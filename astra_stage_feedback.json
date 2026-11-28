@@ -2,27 +2,6 @@
   "schema_version": 1,
   "events": [
     {
-      "at": "2026-10-26T04:25:39.378689+00:00",
-      "stage": "quality",
-      "element": "creative_director",
-      "outcome": "pass",
-      "evidence": {
-        "scores": {
-          "hook": 94.0,
-          "retention": 92.0,
-          "visual": 100.0,
-          "pacing": 100.0,
-          "audio": 97.04,
-          "captions": 97.73,
-          "novelty": 100.0,
-          "coherence": 92.0,
-          "technical": 100.0
-        }
-      },
-      "proposed_action": "",
-      "candidate_id": "rayvan-forge-b4bae1f7ca5266ac"
-    },
-    {
       "at": "2026-10-26T04:25:39.390663+00:00",
       "stage": "render",
       "element": "studio_render",
@@ -7766,6 +7745,17 @@
       },
       "proposed_action": "Diagnose story supply and creative gate failures",
       "candidate_id": ""
+    },
+    {
+      "at": "2026-11-28T18:15:03.933790+00:00",
+      "stage": "quality",
+      "element": "candidate_selection",
+      "outcome": "fail",
+      "evidence": {
+        "reason": "no_approved_original_story_available"
+      },
+      "proposed_action": "Diagnose story supply and creative gate failures",
+      "candidate_id": ""
     }
   ],
   "stage_counts": {
@@ -7874,8 +7864,8 @@
       "regressed": 0
     },
     "quality": {
-      "pass": 106,
-      "fail": 388,
+      "pass": 105,
+      "fail": 389,
       "skip": 0,
       "unknown": 0,
       "improved": 0,
