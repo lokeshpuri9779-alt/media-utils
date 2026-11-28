@@ -32,7 +32,7 @@ def _schema() -> dict:
             "speech": {"type": "string"},
             "headline": {"type": "string"},
             "visual": {"type": "string"},
-            "label": {"type": "string"},
+            "label": {"type": "string", "minLength": 8},
             "story_environment": {"type": "string"},
             "story_beat": {"type": "string"},
             "action": {"type": "string"},
@@ -121,7 +121,7 @@ def _prompt(history=(), creative_brief="") -> str:
         "its id and include its visible name in visual_prompt and required_props. Props "
         "must be visibly present in the scenes where used. Do not rely "
         "on narration to make an absent object appear. Camera framing must make the action "
-        "and props legible. Each scene needs distinct narration/speech, a concise headline, "
+        "and props legible. Each scene needs distinct narration/speech, a concise headline, and a non-empty label of at least eight characters (use a clear 2–4 word scene caption; never return an empty label). "
         "an action, camera, environment, label and story_beat. Include at least one brief "
         "natural dialogue line. The final scene must visibly resolve the opening question. "
         "The separate question field is the final spoken engagement CTA: make it a concise, natural, story-specific question that invites viewers to share what they would do or noticed; do not use a generic like/follow request. The answer field briefly states the actual payoff. "
