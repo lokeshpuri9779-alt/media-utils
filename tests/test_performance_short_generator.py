@@ -78,7 +78,14 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         self.assertEqual(schema["properties"]["scenes"]["minItems"], 7)
         self.assertEqual(schema["properties"]["scenes"]["maxItems"], 7)
         self.assertIn("story_prop", schema["properties"]["scenes"]["items"]["required"])
-        self.assertEqual(schema["properties"]["scenes"]["items"]["properties"]["label"]["minLength"], 8)
+        scene_properties = schema["properties"]["scenes"]["items"]["properties"]
+        self.assertEqual(scene_properties["label"]["minLength"], 8)
+        self.assertEqual(scene_properties["environment"]["minLength"], 8)
+        self.assertEqual(scene_properties["camera"]["minLength"], 8)
+        self.assertEqual(scene_properties["story_beat"]["minLength"], 8)
+        self.assertEqual(scene_properties["action"]["minLength"], 3)
+        self.assertTrue(scene_properties["story_environment"]["enum"])
+        self.assertEqual(schema["properties"]["character_bible"]["minLength"], 15)
 
     def test_prompt_includes_recent_story_exclusions_and_new_plot_rule(self):
         prompt = _prompt([{"title": "Earlier tale", "central_conflict": "A bell went missing"}])
@@ -87,6 +94,8 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         self.assertIn("required_props", prompt)
         self.assertIn("story_prop", prompt)
         self.assertIn("never return an empty label", prompt)
+        self.assertIn("Never omit either environment field", prompt)
+        self.assertIn("Never return empty or undersized fields", prompt)
 
     def test_generator_returns_review_only_candidate(self):
         payload = valid_payload()

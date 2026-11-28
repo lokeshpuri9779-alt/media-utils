@@ -23,25 +23,26 @@ def enabled() -> bool:
 
 
 def _schema() -> dict:
+    from astra_v2.visual_artifact_library import SCENES
     scene = {
         "type": "object",
         "properties": {
             "role": {"type": "string", "enum": list(SCENE_ROLES)},
             "duration_seconds": {"type": "number"},
-            "narration": {"type": "string"},
-            "speech": {"type": "string"},
-            "headline": {"type": "string"},
+            "narration": {"type": "string", "minLength": 8},
+            "speech": {"type": "string", "minLength": 8},
+            "headline": {"type": "string", "minLength": 8},
             "visual": {"type": "string"},
             "label": {"type": "string", "minLength": 8},
-            "story_environment": {"type": "string"},
-            "story_beat": {"type": "string"},
-            "action": {"type": "string"},
-            "visual_prompt": {"type": "string"},
-            "camera": {"type": "string"},
-            "environment": {"type": "string"},
+            "story_environment": {"type": "string", "enum": list(SCENES)},
+            "story_beat": {"type": "string", "minLength": 8},
+            "action": {"type": "string", "minLength": 3},
+            "visual_prompt": {"type": "string", "minLength": 8},
+            "camera": {"type": "string", "minLength": 8},
+            "environment": {"type": "string", "minLength": 8},
             "required_props": {"type": "array", "items": {"type": "string"}},
             "story_prop": {"type": "string", "enum": ["none", *RENDERER_PROPS]},
-            "transition_question": {"type": "string"},
+            "transition_question": {"type": "string", "minLength": 8},
         },
         "required": [
             "role", "duration_seconds", "narration", "speech", "headline",
@@ -72,7 +73,7 @@ def _schema() -> dict:
         "type": "object",
         "properties": {
             "title": {"type": "string"},
-            "character_bible": {"type": "string"},
+            "character_bible": {"type": "string", "minLength": 15, "maxLength": 240},
             "question": {"type": "string"},
             "answer": {"type": "string"},
             "premise": premise,
@@ -109,7 +110,7 @@ def _prompt(history=(), creative_brief="") -> str:
         "causal mechanism original. Invent a different cause-and-effect chain from these "
         "recent stories: " + json.dumps(exclusions, ensure_ascii=False) + ". "
         "Use supported animal subjects only from: " + ", ".join(sorted(VISUALS)) + ". "
-        "Choose a renderer-supported environment from: " + ", ".join(SCENES) + ". "
+        "Choose one exact renderer-supported story_environment token from: " + ", ".join(SCENES) + ". Every scene must include story_environment exactly equal to one of those tokens. Also provide a descriptive environment of at least eight characters for each scene. Never omit either environment field. "
         "Choose exactly ONE canonical animal species token from the supported list and use that exact same literal `visual` field value in all seven scenes (for example, `fox` in every scene, never `fox` in one scene and `red fox` or another species label elsewhere). Do not vary, decorate, pluralize or synonymize the `visual` field. The protagonist species must remain identical throughout; no humans, clothing, humanoids or "
         "other animal species. Supply one precise character_bible (fur/feathers, colors, markings, eyes and body proportions) and repeat that exact description verbatim in every visual_prompt. Keep it identical in all seven scenes. "
         "Every visual_prompt must explicitly show the protagonist and the exact "
@@ -122,7 +123,7 @@ def _prompt(history=(), creative_brief="") -> str:
         "must be visibly present in the scenes where used. Do not rely "
         "on narration to make an absent object appear. Camera framing must make the action "
         "and props legible. Each scene needs distinct narration/speech, a concise headline, and a non-empty label of at least eight characters (use a clear 2–4 word scene caption; never return an empty label). "
-        "an action, camera, environment, label and story_beat. Include at least one brief "
+        "an action of at least three characters, camera and environment descriptions of at least eight characters, and a story_beat of at least eight characters. Never return empty or undersized fields. Include at least one brief "
         "natural dialogue line. The final scene must visibly resolve the opening question. "
         "The separate question field is the final spoken engagement CTA: make it a concise, natural, story-specific question that invites viewers to share what they would do or noticed; do not use a generic like/follow request. The answer field briefly states the actual payoff. "
         "Score honestly: originality /25, hook /20, emotional_payoff /15, progression /15, "
