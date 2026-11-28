@@ -78,6 +78,7 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         self.assertEqual(schema["properties"]["scenes"]["minItems"], 7)
         self.assertEqual(schema["properties"]["scenes"]["maxItems"], 7)
         self.assertIn("story_prop", schema["properties"]["scenes"]["items"]["required"])
+        self.assertEqual(schema["properties"]["scenes"]["items"]["properties"]["label"]["minLength"], 8)
 
     def test_prompt_includes_recent_story_exclusions_and_new_plot_rule(self):
         prompt = _prompt([{"title": "Earlier tale", "central_conflict": "A bell went missing"}])
@@ -85,6 +86,7 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         self.assertIn("different cause-and-effect chain", prompt)
         self.assertIn("required_props", prompt)
         self.assertIn("story_prop", prompt)
+        self.assertIn("never return an empty label", prompt)
 
     def test_generator_returns_review_only_candidate(self):
         payload = valid_payload()
