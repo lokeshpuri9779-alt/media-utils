@@ -17,13 +17,28 @@ class QualityAssetSelectorTests(unittest.TestCase):
             Image.new("RGBA",(256,256),(90+index,100,150,0)).save(self.root/"art"/(name+".png"))
             assets.append({"id":name,"path":"art/"+name+".png","kind":kind,
                            "license":license,"source":"https://example.org/"+name,
-                           "artist":"Test artist","tags":[name],"style":"storybook"})
+                           "artist":"Test artist","tags":[name],"style":"storybook","status":"approved"})
         (self.root/"art"/"manifest.json").write_text(json.dumps({"assets":assets}))
 
     def test_filters_relevance_and_license(self):
         self.assertEqual([a["id"] for a in select_assets(self.root,kind="character",tags=["fox"],style="storybook")],["fox"])
         self.assertEqual(select_assets(self.root,kind="character",tags=["owl"]),[])
         self.assertEqual([a["id"] for a in select_assets(self.root,kind="character",tags=["owl"],allow_attribution=True)],["owl"])
+
+    def test_pending_review_assets_are_never_selected(self):
+        manifest = json.loads((self.root / "art" / "manifest.json").read_text())
+        for asset in manifest["assets"]:
+            asset["status"] = "pending_review"
+        (self.root / "art" / "manifest.json").write_text(json.dumps(manifest))
+        self.assertEqual(select_assets(self.root, kind="character", tags=["fox"]), [])
+        self.assertEqual(select_assets(self.root, kind="background", tags=["tree"]), [])
+
+    def test_missing_approval_status_fails_closed(self):
+        manifest = json.loads((self.root / "art" / "manifest.json").read_text())
+        for asset in manifest["assets"]:
+            asset.pop("status")
+        (self.root / "art" / "manifest.json").write_text(json.dumps(manifest))
+        self.assertEqual(select_assets(self.root, kind="character", tags=["fox"]), [])
 
     def test_generation_gap_is_reported_without_generating(self):
         from astra_v2.quality_asset_selector import select_or_request_generation
