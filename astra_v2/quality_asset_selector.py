@@ -36,7 +36,11 @@ def _select_assets_uncached(root, *, kind, tags=(), style=None, min_size=128, li
     requested={str(tag).lower() for tag in tags}
     ranked=[]
     for entry in manifest["assets"]:
-        if entry["id"] not in verified or entry["kind"]!=kind:
+        # Integrity validation alone does not imply editorial approval. Reusable
+        # asset-pack artifacts are deliberately published as pending_review.
+        # Only an explicitly human-approved manifest entry may enter a render plan.
+        if (entry["id"] not in verified or entry["kind"] != kind
+                or entry.get("status") != "approved"):
             continue
         if entry["license"] in ("CC-BY-3.0", "CC-BY-4.0") and not allow_attribution:
             continue

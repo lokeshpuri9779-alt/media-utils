@@ -33,7 +33,7 @@ class AssetUsageEvidenceTests(unittest.TestCase):
             entries.append({"id": name, "path": "art/" + path.name,
                             "kind": "background", "license": "original",
                             "source": "ASTRA verified-test-generated",
-                            "artist": "ASTRA test", "tags": tags})
+                            "artist": "ASTRA test", "tags": tags, "status": "approved"})
         (self.root / "art" / "manifest.json").write_text(
             json.dumps({"assets": entries}), encoding="utf-8")
         self.environment = patch.dict(os.environ, {

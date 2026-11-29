@@ -90,7 +90,7 @@ class AssetPackCompositorTests(unittest.TestCase):
                 path=root/"art"/(kind+".png")
                 Image.new("RGB",dimensions,(200,90,50)).save(path)
                 entries.append({"id":kind,"path":"art/"+path.name,
-                    "kind":"background","license":"original",
+                    "kind":"background","status":"approved","license":"original",
                     "source":"test generated","artist":"ASTRA test",
                     "tags":["forest",kind]})
             (root/"art"/"manifest.json").write_text(json.dumps({"assets":entries}))
