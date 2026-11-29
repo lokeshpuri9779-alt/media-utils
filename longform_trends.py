@@ -654,6 +654,12 @@ def thumbnail(path, topics):
     im.resize((1280, 720), Image.Resampling.LANCZOS).save(path, 'JPEG', quality=94, optimize=True)
 
 
+def _trend_title(topic):
+    """Use a grammar-neutral title template for singular, plural, and proper-noun topics."""
+    clean_topic=' '.join(str(topic or 'the story').split()).strip()
+    return f'A closer look at {clean_topic} | RAYVAN'
+
+
 def render(out, episode_id, trend_items):
     import time as _time
     render_started=_time.perf_counter()
@@ -752,7 +758,4 @@ def render(out, episode_id, trend_items):
     topic=topics[0]['topic'] if topics else 'Current Story'
     # Natural, topic-led packaging; distribution.py may refine this later from
     # measured search/browse evidence without adding unsupported claims.
-    clean_topic=' '.join(str(topic or 'the story').split()).strip()
-    # Avoid grammar-breaking templates such as "Why symbols Is...".
-    # A neutral phrase remains readable for singular, plural, and proper-noun topics.
-    return f'A closer look at {clean_topic} | RAYVAN',description,report
+    return _trend_title(topic),description,report
