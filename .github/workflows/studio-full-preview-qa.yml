@@ -131,18 +131,18 @@ jobs:
           path: runtime-artifacts/download
       - name: Validate local visual assets before Studio preview
         run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
-      - name: Verify pending production assets are rejected and isolated QA fixtures composite
+      - name: Verify pending production assets are rejected and prepare isolated QA fixtures
         run: |
           python - <<'PY'
           import hashlib
           import json
           import os
-          import tempfile
+          import shutil
           from pathlib import Path
           from PIL import Image, ImageDraw
           from astra_v2.visual_artifact_backdrop import apply_pack_background, choose_scene
           from astra_v2.visual_artifact_library import SCENES
-          
+
           production_root = Path(os.environ['ASTRA_ASSET_PACK_ROOT'])
           production_manifest = json.loads((production_root / 'art' / 'manifest.json').read_text())
           production_backgrounds = [a for a in production_manifest['assets'] if a.get('kind') == 'background']
@@ -150,9 +150,9 @@ jobs:
           assert all(a.get('status') != 'approved' for a in production_backgrounds), (
               'this QA assertion is specifically for the pending-review production pack'
           )
-          
-          # Production candidates must remain blocked until a human review ledger
-          # changes their status. Test that the gate leaves pixels untouched.
+
+          # Pending production candidates must remain blocked until a human
+          # review ledger changes their status.
           for scene in SCENES:
               shot = {'visual': scene}
               assert choose_scene(shot) == scene, scene
@@ -164,61 +164,64 @@ jobs:
                       scene + '/' + video_format + ': pending production art unexpectedly rendered'
                   )
           print('ASTRA_PENDING_PRODUCTION_ASSETS_REJECTED=40', flush=True)
-          
-          # Build a disposable, synthetic QA-only pack. Its approved status is
-          # local to this temporary fixture and is NOT copied to the production
-          # pack or any publishing manifest. This tests the actual compositor
-          # independently of the production human-approval gate.
-          with tempfile.TemporaryDirectory(prefix='astra-approved-qa-fixture-') as temp:
-              fixture_root = Path(temp)
-              art_dir = fixture_root / 'art'
-              art_dir.mkdir()
-              entries = []
-              fixture_count = 0
-              for scene_index, scene in enumerate(SCENES):
-                  for format_index, (video_format, size) in enumerate(
-                      (('shorts', (540, 960)), ('long', (960, 540)))
-                  ):
-                      image = Image.new('RGB', size, (
-                          35 + (scene_index * 7) % 180,
-                          25 + (format_index * 70),
-                          45 + (scene_index * 11) % 170,
-                      ))
-                      draw = ImageDraw.Draw(image)
-                      draw.rectangle((size[0] // 5, size[1] // 5,
-                                      size[0] * 4 // 5, size[1] * 4 // 5),
-                                     fill=(230, 190 - scene_index % 80, 80 + format_index * 50))
-                      asset_id = f'qa-{scene}-{video_format}'
-                      relative_path = f'art/{asset_id}.png'
-                      absolute_path = fixture_root / relative_path
-                      image.save(absolute_path, format='PNG')
-                      digest = hashlib.sha256(absolute_path.read_bytes()).hexdigest()
-                      entries.append({
-                          'id': asset_id, 'path': relative_path, 'kind': 'background',
-                          'license': 'original', 'source': 'isolated-qa-fixture',
-                          'artist': 'ASTRA QA fixture generator', 'style': 'qa-fixture',
-                          'format': video_format, 'scene': scene, 'tags': [scene],
-                          'status': 'approved', 'sha256': digest,
-                      })
-                      fixture_count += 1
-              (art_dir / 'manifest.json').write_text(
-                  json.dumps({'assets': entries}, indent=2), encoding='utf-8'
-              )
-              passed = 0
-              for scene in SCENES:
-                  shot = {'visual': scene}
-                  for video_format, size in (('shorts', (540, 960)), ('long', (960, 540))):
-                      base = Image.new('RGB', size, (11, 22, 33))
-                      result = apply_pack_background(base, shot, 'fixture-' + scene,
-                                                     root=str(fixture_root), video_format=video_format)
-                      assert result.tobytes() != base.tobytes(), (
-                          scene + '/' + video_format + ': isolated approved fixture did not composite'
-                      )
-                      passed += 1
-              assert fixture_count == passed == len(SCENES) * 2
-              print('ASTRA_ISOLATED_QA_FIXTURE_COMPOSITED=' + str(passed), flush=True)
+
+          # Keep approved synthetic fixtures in a separate QA-only root so the
+          # real Studio preview can exercise the renderer without approving or
+          # modifying any production artwork.
+          fixture_root = Path('runtime-artifacts/qa-approved-fixtures')
+          shutil.rmtree(fixture_root, ignore_errors=True)
+          art_dir = fixture_root / 'art'
+          art_dir.mkdir(parents=True)
+          entries = []
+          fixture_count = 0
+          for scene_index, scene in enumerate(SCENES):
+              for format_index, (video_format, size) in enumerate(
+                  (('shorts', (540, 960)), ('long', (960, 540)))
+              ):
+                  image = Image.new('RGB', size, (
+                      35 + (scene_index * 7) % 180,
+                      25 + (format_index * 70),
+                      45 + (scene_index * 11) % 170,
+                  ))
+                  draw = ImageDraw.Draw(image)
+                  draw.rectangle((size[0] // 5, size[1] // 5,
+                                  size[0] * 4 // 5, size[1] * 4 // 5),
+                                 fill=(230, 190 - scene_index % 80, 80 + format_index * 50))
+                  asset_id = f'qa-{scene}-{video_format}'
+                  relative_path = f'art/{asset_id}.png'
+                  absolute_path = fixture_root / relative_path
+                  image.save(absolute_path, format='PNG')
+                  digest = hashlib.sha256(absolute_path.read_bytes()).hexdigest()
+                  entries.append({
+                      'id': asset_id, 'path': relative_path, 'kind': 'background',
+                      'license': 'original', 'source': 'isolated-qa-fixture',
+                      'artist': 'ASTRA QA fixture generator', 'style': 'qa-fixture',
+                      'format': video_format, 'scene': scene, 'tags': [scene],
+                      'status': 'approved', 'sha256': digest,
+                  })
+                  fixture_count += 1
+          (art_dir / 'manifest.json').write_text(
+              json.dumps({'assets': entries}, indent=2), encoding='utf-8'
+          )
+
+          passed = 0
+          for scene in SCENES:
+              shot = {'visual': scene}
+              for video_format, size in (('shorts', (540, 960)), ('long', (960, 540))):
+                  base = Image.new('RGB', size, (11, 22, 33))
+                  result = apply_pack_background(base, shot, 'fixture-' + scene,
+                                                 root=str(fixture_root), video_format=video_format)
+                  assert result.tobytes() != base.tobytes(), (
+                      scene + '/' + video_format + ': isolated approved fixture did not composite'
+                  )
+                  passed += 1
+          assert fixture_count == passed == len(SCENES) * 2
+          print('ASTRA_ISOLATED_QA_FIXTURE_COMPOSITED=' + str(passed), flush=True)
+          print('ASTRA_QA_FIXTURE_ROOT=' + str(fixture_root), flush=True)
           PY
       - name: Render real Studio narration preview (no YouTube upload)
+        env:
+          ASTRA_ASSET_PACK_ROOT: runtime-artifacts/qa-approved-fixtures
         run: |
           set -o pipefail
           mkdir -p /tmp/astra-studio-review
