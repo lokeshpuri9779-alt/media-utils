@@ -14,7 +14,7 @@ class IllustratedStoryboardTests(unittest.TestCase):
         Image.new("RGBA",(128,128),(240,40,20,255)).save(self.root/"art"/"signal.png")
         (self.root/"art"/"manifest.json").write_text(json.dumps({"assets":[{
             "id":"signal","path":"art/signal.png","kind":"prop",
-            "license":"original","source":"local-original","artist":"ASTRA"}]}))
+            "license":"original","source":"local-original","artist":"ASTRA","status":"approved"}]}))
         self.frame=Image.new("RGB",(1080,1920),(0,0,0))
 
     def test_verified_art_appears_in_frame(self):
