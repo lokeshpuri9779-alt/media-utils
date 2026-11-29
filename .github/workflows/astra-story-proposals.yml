@@ -30,6 +30,9 @@ on:
       - 'tests/test_story_cohort_history.py'
       - 'tests/test_story_cohort_quality.py'
       - 'astra_v2/story_mechanism_ledger.py'
+      - 'astra_v2/visual_review_queue.py'
+      - 'astra_v2/production_story_gate.py'
+      - 'tests/test_astra_visual_review_queue.py'
 
 permissions:
   contents: write
@@ -159,6 +162,29 @@ jobs:
         run: /usr/bin/time -f "ASTRA_STAGE_TRIAGE_SECONDS=%e ASTRA_STAGE_TRIAGE_PEAK_KB=%M" python -m astra_v2.story_editorial_report
       - name: Audit production eligibility without promotion
         run: /usr/bin/time -f "ASTRA_STAGE_AUDIT_SECONDS=%e ASTRA_STAGE_AUDIT_PEAK_KB=%M" python -m astra_v2.story_supply_review
+      - name: Build read-only scene-art review queue
+        run: |
+          python -m unittest discover -s tests -p 'test_astra_visual_review_queue.py' -v
+          python -m astra_v2.visual_review_queue
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("runtime-health/visual_review_queue.json").read_text(encoding="utf-8"))
+          if report.get("read_only") is not True or report.get("publication_approval") is not False:
+              raise SystemExit("Scene-art queue must remain read-only and unapproved")
+          for row in report.get("stories", []):
+              if row.get("review_type") == "scene_art_required":
+                  request = row.get("scene_art_request", {})
+                  if request.get("asset_scope") != "exact_story_and_scene_required":
+                      raise SystemExit("Scene-art request is missing exact story/scene scope")
+                  if request.get("publication_approval") is not False:
+                      raise SystemExit("Scene-art request cannot grant publication approval")
+          print("ASTRA_VISUAL_REVIEW_QUEUE_VERIFIED=" + json.dumps({
+              key: report.get(key) for key in (
+                  "status", "visual_review_count", "renderer_art_request_count",
+                  "visual_variety_review_count", "truncated")
+          }, sort_keys=True))
+          PY
       - name: Compare newly generated proposals with historical inventory
         run: python -m astra_v2.story_cohort_quality
       - name: Update bounded cohort trend without approval
@@ -337,6 +363,7 @@ jobs:
           PY
           git add runtime-health/story_proposals.json runtime-health/story_editorial_report.json runtime-health/story_supply_review.json runtime-health/story_review_shortlist.json runtime-health/story_cohort_quality.json runtime-health/story_cohort_history.json runtime-health/story_supply_status.json
           git add runtime-health/story_review_packet.json runtime-health/story_review_stories.json runtime-health/story_review_decisions.json runtime-health/story_review_worksheet.md runtime-health/story_review_evidence.json
+          if [ -f runtime-health/visual_review_queue.json ]; then git add runtime-health/visual_review_queue.json; fi
           if [ -f runtime-health/story_mechanisms.json ]; then git add runtime-health/story_mechanisms.json; fi
           if git diff --cached --quiet; then
             echo "ASTRA_DURABLE_LEDGER_CHANGED=false"
@@ -443,5 +470,6 @@ jobs:
             runtime-health/story_review_preparation.json
             runtime-health/story_review_worksheet.md
             runtime-health/story_review_evidence.json
+            runtime-health/visual_review_queue.json
           if-no-files-found: error
           retention-days: 90
