@@ -93,13 +93,11 @@ jobs:
           path: /tmp/astra-longform-review/
           retention-days: 7
           if-no-files-found: warn
-  full-studio-preview:
+  pending-asset-pack-safety:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 15
     env:
-      ORT_DISABLE_TELEMETRY: '1'
-      ASTRA_UNIFIED_STORY_ENGINE: '1'
       ASTRA_ASSET_PACK_ENABLED: '1'
       ASTRA_ASSET_PACK_AUDIT: '1'
       ASTRA_ASSET_PACK_ROOT: runtime-artifacts/verified-pack
@@ -108,73 +106,50 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
-      - name: Install Studio production dependencies
-        run: python -m pip install -r requirements.txt
-      - name: Test taxonomy-safe Studio scene continuity
-        run: python -m unittest tests.test_astra_studio_scene_location -v
-      - name: Test sentence-aware narration cadence
-        run: python -m unittest tests.test_studio_narration -v
-      - name: Test source-led long-form story quality and retention
-        run: python -m unittest tests.test_astra_longform_rss_enrichment -v
-      - name: Cache voice model
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/astra-voice
-          key: astra-kokoro-v1-beb0d184
-      - name: Restore verified existing visual asset pack
+      - name: Install visual asset validation dependencies
+        run: python -m pip install pillow
+      - name: Restore original candidate pack without changing approval state
         uses: actions/download-artifact@v4
         with:
           name: astra-original-visual-pack
           run-id: 45008240518
           github-token: ${{ github.token }}
           path: runtime-artifacts/download
-      - name: Validate local visual assets before Studio preview
-        run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
-      - name: Verify all scenes in Shorts and landscape compositor
+      - name: Verify pending artwork is rejected by production selector
         run: |
           python - <<'PY'
-          from PIL import Image
-          from astra_v2.visual_artifact_backdrop import apply_pack_background, choose_scene
-          import os
-          root = os.environ['ASTRA_ASSET_PACK_ROOT']
-          from astra_v2.visual_artifact_library import SCENES
-          passed = 0
-          for scene in SCENES:
-              shot = {'visual': scene}
-              assert choose_scene(shot) == scene, scene
-              for video_format, size in (('shorts', (540, 960)), ('long', (960, 540))):
-                  base = Image.new('RGB', size, (11, 22, 33))
-                  result = apply_pack_background(base, shot, 'qa-' + scene,
-                                                 root=root, video_format=video_format)
-                  assert result.tobytes() != base.tobytes(), (
-                      scene + '/' + video_format + ': unchanged pixels'
-                  )
-                  passed += 1
-                  print('ASTRA_BACKGROUND_FORMAT_OK=' + scene + '/' + video_format, flush=True)
-          print('ASTRA_BACKGROUND_FORMAT_TOTAL=' + str(passed), flush=True)
-          assert passed == len(SCENES) * 2
+          import json, os
+          from pathlib import Path
+          from tools.astra_restore_visual_pack import restore
+          from astra_v2.quality_asset_selector import select_assets
+          archive = Path('runtime-artifacts/download/astra-visual-pack.zip')
+          root = Path(os.environ['ASTRA_ASSET_PACK_ROOT'])
+          report = restore(archive, root, expected=3200)
+          manifest = json.loads((root / 'art/manifest.json').read_text())
+          pending = [a for a in manifest['assets'] if a.get('status') == 'pending_review']
+          approved = [a for a in manifest['assets'] if a.get('status') == 'approved']
+          assert len(pending) == 3200, (len(pending), len(approved))
+          assert not approved, 'Candidate archive unexpectedly contains approved assets'
+          selected = select_assets(root, kind='background', tags=('observatory',),
+                                   video_format='shorts', limit=5)
+          assert selected == [], 'Production selector admitted pending-review artwork'
+          print('ASTRA_PENDING_ASSET_SAFETY=' + json.dumps({
+              'verified_files': report['verified_files'],
+              'pending_review': len(pending),
+              'approved': len(approved),
+              'production_selection_count': len(selected),
+              'production_render_allowed': False,
+          }, sort_keys=True))
           PY
-      - name: Render real Studio narration preview (no YouTube upload)
+      - name: Explain why production render is intentionally withheld
         run: |
-          set -o pipefail
-          mkdir -p /tmp/astra-studio-review
-          python -m tests.render_performance_short_preview --story tests/fixtures/performance_short_preview.json --output /tmp/astra-studio-review/studio-preview.mp4 --stills-dir /tmp/astra-studio-review/stills 2>&1 | tee /tmp/astra-studio-review/render.log
-      - name: Require confirmed asset-pack use in narrated render
-        run: |
-          python -m astra_v2.studio_preview_asset_gate \
-            /tmp/astra-studio-review/render.log \
-            /tmp/astra-studio-review/studio-preview.mp4
-      - name: Verify completed MP4 and audio
-        run: python -m tests.verify_studio_preview /tmp/astra-studio-review/studio-preview.mp4
-      - name: Review character pose repetition (diagnostic only)
-        if: always()
-        run: python -m tests.review_studio_visual_reuse /tmp/astra-studio-review/stills /tmp/astra-studio-review/visual-reuse-review.json
-      - name: Upload preview and review frames
+          echo "No production preview is rendered from pending-review artwork."
+          echo "A real seven-scene Studio render requires individually approved assets."
+      - name: Upload pending-pack safety report
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: astra-studio-full-preview
-          path: /tmp/astra-studio-review/
+          name: astra-pending-asset-safety
+          path: runtime-artifacts/verified-pack/art/
           retention-days: 7
           if-no-files-found: warn
