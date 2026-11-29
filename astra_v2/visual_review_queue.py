@@ -1,14 +1,41 @@
 """Read-only queue of authored stories needing visual scene review.
 
-Never rewrites, approves, or publishes a story.
+Renderer-incompatible scenes are emitted as scene-scoped art requests. The
+queue never rewrites, approves, or publishes a story; a generated background
+alone is not treated as character/action evidence.
 """
 import json
 import os
+import re
 from pathlib import Path
 
 from astra_v2.production_story_gate import candidate_issues
 from astra_v2.proposal_history import load_history
 from astra_v2.story_forge import catalog
+
+MAX_REVIEW_ROWS = 500
+_SHOT_NUMBER = re.compile(r"\bshot\s+(\d+)\b", re.I)
+
+
+def _scene_art_request(story, issue):
+    match = _SHOT_NUMBER.search(issue)
+    shot_number = int(match.group(1)) if match else None
+    beats = story.get("story_beats") if isinstance(story.get("story_beats"), list) else []
+    beat = (beats[shot_number - 1] if shot_number and shot_number <= len(beats)
+            and isinstance(beats[shot_number - 1], dict) else {})
+    return {
+        "shot": shot_number,
+        "reason": issue[:400],
+        "scene_id": str(beat.get("scene_id") or (f"scene-{shot_number}" if shot_number else ""))[:100],
+        "subject": str(beat.get("story_subject") or beat.get("subject") or "")[:100],
+        "visual": str(beat.get("visual") or "")[:100],
+        "action": str(beat.get("action") or beat.get("story_action") or "")[:240],
+        "speech": str(beat.get("speech") or "")[:400],
+        "visual_prompt": str(beat.get("visual_prompt") or "")[:500],
+        "environment": str(beat.get("story_environment") or beat.get("environment") or "")[:120],
+        "asset_scope": "exact_story_and_scene_required",
+        "publication_approval": False,
+    }
 
 
 def review_queue(publisher_path="astra_v2_state.json", story_path="astra_story_history.json"):
@@ -17,23 +44,53 @@ def review_queue(publisher_path="astra_v2_state.json", story_path="astra_story_h
             return {"status": "history_unavailable", "missing": str(source), "read_only": True}
     history = load_history(publisher_path, story_path)
     rows = []
+    renderer_art_count = 0
+    variety_count = 0
     for story in catalog(limit=100000):
         issues = candidate_issues(story, history)
-        if "insufficient_visual_variety" not in issues:
-            continue
-        beats = story.get("story_beats") or []
-        visuals = [str(beat.get("visual") or "") for beat in beats if isinstance(beat, dict)]
-        rows.append({
-            "content_id": story.get("content_id"),
-            "title": story.get("title"),
-            "issues": issues,
-            "distinct_visuals": len(set(visuals)),
-            "scene_count": len(visuals),
-            "visuals": visuals,
-            "publication_approved_by_report": False,
-        })
-    return {"status": "review_required", "history_records": len(history),
-            "visual_review_count": len(rows), "stories": rows, "read_only": True}
+        renderer_issues = [issue for issue in issues
+                           if issue.startswith("publication_renderer_incompatible")]
+        if renderer_issues:
+            for issue in renderer_issues:
+                if len(rows) >= MAX_REVIEW_ROWS:
+                    break
+                rows.append({
+                    "review_type": "scene_art_required",
+                    "content_id": story.get("content_id"),
+                    "title": story.get("title"),
+                    "issues": [issue],
+                    "scene_art_request": _scene_art_request(story, issue),
+                    "publication_approved_by_report": False,
+                })
+                renderer_art_count += 1
+        if "insufficient_visual_variety" in issues and len(rows) < MAX_REVIEW_ROWS:
+            beats = story.get("story_beats") or []
+            visuals = [str(beat.get("visual") or "") for beat in beats if isinstance(beat, dict)]
+            rows.append({
+                "review_type": "visual_variety",
+                "content_id": story.get("content_id"),
+                "title": story.get("title"),
+                "issues": ["insufficient_visual_variety"],
+                "distinct_visuals": len(set(visuals)),
+                "scene_count": len(visuals),
+                "visuals": visuals,
+                "publication_approved_by_report": False,
+            })
+            variety_count += 1
+        if len(rows) >= MAX_REVIEW_ROWS:
+            break
+    return {
+        "status": "review_required" if rows else "clear",
+        "history_records": len(history),
+        "visual_review_count": len(rows),
+        "renderer_art_request_count": renderer_art_count,
+        "visual_variety_review_count": variety_count,
+        "max_rows": MAX_REVIEW_ROWS,
+        "truncated": len(rows) >= MAX_REVIEW_ROWS,
+        "stories": rows,
+        "read_only": True,
+        "publication_approval": False,
+    }
 
 
 if __name__ == "__main__":
