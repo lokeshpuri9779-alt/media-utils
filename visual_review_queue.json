@@ -1,7 +1,1421 @@
 {
   "history_records": 1936,
+  "max_rows": 500,
+  "publication_approval": false,
   "read_only": true,
+  "renderer_art_request_count": 64,
   "status": "review_required",
-  "stories": [],
-  "visual_review_count": 0
+  "stories": [
+    {
+      "content_id": "rayvan-forge-ac47de3e1b9f3b49",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "A carpenter secured the pegs, and the mole welcomed shoppers along the correct route.",
+        "subject": "",
+        "visual": "village",
+        "visual_prompt": "village: A carpenter secured the pegs, and the mole welcomed shoppers along the correct route."
+      },
+      "title": "The Mole and the Turning Market Signs"
+    },
+    {
+      "content_id": "rayvan-forge-80c11c9b714647d3",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A badger woke at midnight to find garden sprinklers soaking his seedlings in the cold.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A badger woke at midnight to find garden sprinklers soaking his seedlings in the cold."
+      },
+      "title": "The Badger and the Midnight Sprinklers"
+    },
+    {
+      "content_id": "rayvan-forge-2157969b2905fd6f",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The baker called a technician, who restored the connection and verified safe heat before baking.",
+        "subject": "",
+        "visual": "signal",
+        "visual_prompt": "signal: The baker called a technician, who restored the connection and verified safe heat before baking."
+      },
+      "title": "The Ferret and the Cold Oven"
+    },
+    {
+      "content_id": "rayvan-forge-42ff731d8970abaa",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "After the oven cooled, the baker secured the cap, checked the draft, and baked the morning loaves safely.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: After the oven cooled, the baker secured the cap, checked the draft, and baked the morning loaves safely."
+      },
+      "title": "The Mole and the Silent Bakery"
+    },
+    {
+      "content_id": "rayvan-forge-32c5c0100a79e33a",
+      "issues": [
+        "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-2",
+        "shot": 2,
+        "speech": "She waved a bright flag, but the fog swallowed the signal before the captain could see it.",
+        "subject": "",
+        "visual": "signal",
+        "visual_prompt": "signal: She waved a bright flag, but the fog swallowed the signal before the captain could see it."
+      },
+      "title": "The Otter and the Missing Ferry Bell"
+    },
+    {
+      "content_id": "rayvan-forge-ff415abd6e29a2ac",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A badger discovered rainwater creeping under the library entrance toward shelves of handwritten village records.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: A badger discovered rainwater creeping under the library entrance toward shelves of handwritten village records."
+      },
+      "title": "The Badger and the Floating Library"
+    },
+    {
+      "content_id": "rayvan-forge-c02997da53bd18a1",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: unsupported_mechanical_rig_action_requires_scene_art"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: unsupported_mechanical_rig_action_requires_scene_art",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A beaver found the village floodgate stuck open while the river climbed toward the sleeping houses.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A beaver found the village floodgate stuck open while the river climbed toward the sleeping houses."
+      },
+      "title": "The Beaver and the Floodgate"
+    },
+    {
+      "content_id": "rayvan-forge-961fbeb8df873d4c",
+      "issues": [
+        "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction",
+        "scene_id": "scene-2",
+        "shot": 2,
+        "speech": "He wound its spring again, but the hands slipped backward as the next train rattled through.",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: He wound its spring again, but the hands slipped backward as the next train rattled through."
+      },
+      "title": "The Tortoise and the Station Clock"
+    },
+    {
+      "content_id": "rayvan-forge-b0465efb889e4b92",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "He replaced the peg and marked the bridge closed until the village carpenter inspected every support.",
+        "subject": "",
+        "visual": "signal",
+        "visual_prompt": "signal: He replaced the peg and marked the bridge closed until the village carpenter inspected every support."
+      },
+      "title": "The Weasel and the Rope Bridge"
+    },
+    {
+      "content_id": "rayvan-forge-e3f3ce1d77ed0789",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A badger found the garden's tiny wind-powered flowers frozen before the village science fair opened.",
+        "subject": "",
+        "visual": "clock",
+        "visual_prompt": "clock: A badger found the garden's tiny wind-powered flowers frozen before the village science fair opened."
+      },
+      "title": "The Badger and the Clockwork Garden"
+    },
+    {
+      "content_id": "rayvan-forge-e95945e765f72638",
+      "issues": [
+        "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-2",
+        "shot": 2,
+        "speech": "The captain searched the bank but could not locate the sound and delayed the evening crossing.",
+        "subject": "",
+        "visual": "ship",
+        "visual_prompt": "ship: The captain searched the bank but could not locate the sound and delayed the evening crossing."
+      },
+      "title": "The Crane and the River Bell"
+    },
+    {
+      "content_id": "rayvan-forge-f117ff59af74412d",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The baker kept the harmless rain pipe and invited neighbors to listen during the next gentle shower.",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: The baker kept the harmless rain pipe and invited neighbors to listen during the next gentle shower."
+      },
+      "title": "The Squirrel and the Singing Roof"
+    },
+    {
+      "content_id": "rayvan-forge-26f30c9ae482d7d8",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A raccoon guard found tiny footprints inside the closed museum beside a display of ancient maps.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: A raccoon guard found tiny footprints inside the closed museum beside a display of ancient maps."
+      },
+      "title": "The Raccoon and the Museum Footsteps"
+    },
+    {
+      "content_id": "rayvan-forge-d6703a29658f548d",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The star snapped into focus and the lynx opened the observatory for children to see the night sky.",
+        "subject": "",
+        "visual": "planet",
+        "visual_prompt": "planet: The star snapped into focus and the lynx opened the observatory for children to see the night sky."
+      },
+      "title": "The Lynx and the Starlight Lens"
+    },
+    {
+      "content_id": "rayvan-forge-9a288bfc70ade75e",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The captain followed her markers to the landing, delivered the medicine, and agreed to install permanent fog buoys.",
+        "subject": "",
+        "visual": "ship",
+        "visual_prompt": "ship: The captain followed her markers to the landing, delivered the medicine, and agreed to install permanent fog buoys."
+      },
+      "title": "The Heron and the Fog Ferry"
+    },
+    {
+      "content_id": "rayvan-forge-fbef855f6dfae841",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A lemur station helper found the platform lamps dark as a late passenger train approached through mountain rain.",
+        "subject": "",
+        "visual": "signal",
+        "visual_prompt": "signal: A lemur station helper found the platform lamps dark as a late passenger train approached through mountain rain."
+      },
+      "title": "The Lemur and the Last Railway Lantern"
+    },
+    {
+      "content_id": "rayvan-forge-2eb3c8d5ea3b821a",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "An alpaca night guard heard a strange humming behind the museum portraits after the lights went out.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: An alpaca night guard heard a strange humming behind the museum portraits after the lights went out."
+      },
+      "title": "The Alpaca and the Whispering Museum"
+    },
+    {
+      "content_id": "rayvan-forge-de49d08927c67c6e",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "He noticed empty river shells shielding a fisherman's stove and fitted protective covers around the lanterns.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: He noticed empty river shells shielding a fisherman's stove and fitted protective covers around the lanterns."
+      },
+      "title": "The Pangolin and the River Lanterns"
+    },
+    {
+      "content_id": "rayvan-forge-cd7faa2d947b0cd3",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A badger heard the village windmill stop grinding flour on the morning of the bread contest.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A badger heard the village windmill stop grinding flour on the morning of the bread contest."
+      },
+      "title": "The Badger and the Windmill Song"
+    },
+    {
+      "content_id": "rayvan-forge-ad876f3ccc8cd744",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The train circled the museum as the children cheered and the otter explained how wheels share motion.",
+        "subject": "",
+        "visual": "robot",
+        "visual_prompt": "robot: The train circled the museum as the children cheered and the otter explained how wheels share motion."
+      },
+      "title": "The Otter and the Museum Wheel"
+    },
+    {
+      "content_id": "rayvan-forge-80a517f8438e74af",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The captain saw the flag and heard the bell, then helped the panda install a permanent signal flag.",
+        "subject": "",
+        "visual": "ship",
+        "visual_prompt": "ship: The captain saw the flag and heard the bell, then helped the panda install a permanent signal flag."
+      },
+      "title": "The Panda and the Ferry Bell"
+    },
+    {
+      "content_id": "rayvan-forge-4d4eef1038890516",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The cat and dog carried the repaired book back to the children, and everyone cheered when the story ended.",
+        "subject": "",
+        "visual": "story",
+        "visual_prompt": "story: The cat and dog carried the repaired book back to the children, and everyone cheered when the story ended."
+      },
+      "title": "The Cat, the Dog, and the Missing Chapter"
+    },
+    {
+      "content_id": "rayvan-forge-d0226f59c03ab4ce",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The baker reunited the duckling with its family and shared warm bread.",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: The baker reunited the duckling with its family and shared warm bread."
+      },
+      "title": "The Mouse and the Flour Map"
+    },
+    {
+      "content_id": "rayvan-forge-e9301cfdf11c1721",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A fox watched a child's handmade kite vanish over the windy mountain ridge.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A fox watched a child's handmade kite vanish over the windy mountain ridge."
+      },
+      "title": "The Fox and the Mountain Kite"
+    },
+    {
+      "content_id": "rayvan-forge-4c4ffed7a5c23528",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A badger opened his bakery at midnight and found the contest pie missing.",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: A badger opened his bakery at midnight and found the contest pie missing."
+      },
+      "title": "The Badger and the Midnight Pie"
+    },
+    {
+      "content_id": "rayvan-forge-ce11f95714d8e681",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The baker tuned the pipe caps and greeted customers with a different song each day.",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: The baker tuned the pipe caps and greeted customers with a different song each day."
+      },
+      "title": "The Mole and the Singing Pipes"
+    },
+    {
+      "content_id": "rayvan-forge-3312b1b94a5648f8",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: unsupported_scene_scale_action_requires_scene_art"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: unsupported_scene_scale_action_requires_scene_art",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A beaver promised to deliver medicine before sunset, but the village bridge collapsed beneath the first cart.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A beaver promised to deliver medicine before sunset, but the village bridge collapsed beneath the first cart."
+      },
+      "title": "The Beaver's Midnight Bridge"
+    },
+    {
+      "content_id": "rayvan-forge-2576b852a831a137",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "The village windmill stopped spinning on baking day, leaving the panda baker with sacks of unground wheat.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: The village windmill stopped spinning on baking day, leaving the panda baker with sacks of unground wheat."
+      },
+      "title": "The Panda and the Stubborn Windmill"
+    },
+    {
+      "content_id": "rayvan-forge-25e0d0f2222fc452",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "The baker showed him a warm drainage channel, so they circulated gently heated water around the frozen outlet.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: The baker showed him a warm drainage channel, so they circulated gently heated water around the frozen outlet."
+      },
+      "title": "The Fox and the Frozen Fountain"
+    },
+    {
+      "content_id": "rayvan-forge-ee24494c29dc04c5",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "The captain found emergency paddles beneath the seats, and the duck organized the passengers to row in rhythm.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: The captain found emergency paddles beneath the seats, and the duck organized the passengers to row in rhythm."
+      },
+      "title": "The Duck and the Stalled Ferry"
+    },
+    {
+      "content_id": "rayvan-forge-291a949747d4a2ec",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "The village well ran dry before breakfast, and a badger discovered that every bucket scraped against bare stone.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: The village well ran dry before breakfast, and a badger discovered that every bucket scraped against bare stone."
+      },
+      "title": "The Badger and the Empty Well"
+    },
+    {
+      "content_id": "rayvan-forge-faca2e67f7477e9a",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "A trail of brass filings led behind the blacksmith's shed, where workers had moved the bell for emergency repairs.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: A trail of brass filings led behind the blacksmith's shed, where workers had moved the bell for emergency repairs."
+      },
+      "title": "The Ferret and the Missing Bell"
+    },
+    {
+      "content_id": "rayvan-forge-2584ba24e621f504",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A squirrel baker opened her recipe box before the autumn festival and found the prize-winning pie instructions missing.",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: A squirrel baker opened her recipe box before the autumn festival and found the prize-winning pie instructions missing."
+      },
+      "title": "The Squirrel and the Stolen Recipe"
+    },
+    {
+      "content_id": "rayvan-forge-ffcea19586b385c7",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "The festival balloon broke loose while children waited for their first ride.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: The festival balloon broke loose while children waited for their first ride."
+      },
+      "title": "The Hedgehog and the Runaway Balloon"
+    },
+    {
+      "content_id": "rayvan-forge-b8f093551cb4cdf3",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A badger's compass disappeared just as fog swallowed the hiking trail.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A badger's compass disappeared just as fog swallowed the hiking trail."
+      },
+      "title": "The Badger and the Foggy Compass"
+    },
+    {
+      "content_id": "rayvan-forge-175e1f39b5d0e2f0",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "She replaced the pulley with the carpenter and the knocking stopped.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: She replaced the pulley with the carpenter and the knocking stopped."
+      },
+      "title": "The Otter and the Echoing Well"
+    },
+    {
+      "content_id": "rayvan-forge-eed47bc25d9bfef1",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The captain inspected the mooring and brought everyone aboard safely.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: The captain inspected the mooring and brought everyone aboard safely."
+      },
+      "title": "The Raccoon and the Missing Ferry Rope"
+    },
+    {
+      "content_id": "rayvan-forge-f5cc3884e184c3ce",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "The fox astronomer promised children a view of a bright comet after sunset.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: The fox astronomer promised children a view of a bright comet after sunset."
+      },
+      "title": "The Fox and the Missing Star"
+    },
+    {
+      "content_id": "rayvan-forge-70666810c20af563",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "The marching band's drum fell silent moments before the town parade began.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: The marching band's drum fell silent moments before the town parade began."
+      },
+      "title": "The Badger and the Broken Drum"
+    },
+    {
+      "content_id": "rayvan-forge-3def7e22c2ebe437",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "A potter offered a spare ceramic lantern with openings protected from the wind.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: A potter offered a spare ceramic lantern with openings protected from the wind."
+      },
+      "title": "The Deer and the Glass Lantern"
+    },
+    {
+      "content_id": "rayvan-forge-30707d1b9f9be836",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "She noticed the pendulum weight had slipped after the baker moved the shelf.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: She noticed the pendulum weight had slipped after the baker moved the shelf."
+      },
+      "title": "The Duck and the Fast Clock"
+    },
+    {
+      "content_id": "rayvan-forge-67996e0342505df5",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "He rang the harbor bell and directed the captain toward the drifting boat.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: He rang the harbor bell and directed the captain toward the drifting boat."
+      },
+      "title": "The Hare and the Floating Basket"
+    },
+    {
+      "content_id": "rayvan-forge-105631468ff5afac",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A lynx found rows of carrots missing from the school garden each morning.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A lynx found rows of carrots missing from the school garden each morning."
+      },
+      "title": "The Lynx and the Garden Thief"
+    },
+    {
+      "content_id": "rayvan-forge-026fd31a092d6c8e",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: unsupported_mechanical_rig_action_requires_scene_art"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: unsupported_mechanical_rig_action_requires_scene_art",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "She tied a lifting sling around the bell and asked the dock crew for a winch.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: She tied a lifting sling around the bell and asked the dock crew for a winch."
+      },
+      "title": "The Otter and the Underwater Bell"
+    },
+    {
+      "content_id": "rayvan-forge-04880880f19894d4",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "He asked the miller to lock the blades and climbed the safe maintenance ladder.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: He asked the miller to lock the blades and climbed the safe maintenance ladder."
+      },
+      "title": "The Wolf and the Windmill Kite"
+    },
+    {
+      "content_id": "rayvan-forge-5cff9e3dc6edb8c6",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A badger missed the final ferry while carrying medicine to an island clinic.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A badger missed the final ferry while carrying medicine to an island clinic."
+      },
+      "title": "The Badger and the Last Ferry"
+    },
+    {
+      "content_id": "rayvan-forge-09009a422bac3055",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A duck courier dropped the festival invitations into a puddle before delivery.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A duck courier dropped the festival invitations into a puddle before delivery."
+      },
+      "title": "The Duck and the Rain-Soaked Letters"
+    },
+    {
+      "content_id": "rayvan-forge-7c58fdd2e77f21f8",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "At midnight, a raccoon baker heard his shop bell ring although the door was locked and the street was empty.",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: At midnight, a raccoon baker heard his shop bell ring although the door was locked and the street was empty."
+      },
+      "title": "The Raccoon and the Midnight Bakery"
+    },
+    {
+      "content_id": "rayvan-forge-d7ffc8615a8830ec",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported badger actor requires verified scene artwork",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A badger conductor opened the orchestra's folder and found every sheet of music missing.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: A badger conductor opened the orchestra's folder and found every sheet of music missing."
+      },
+      "title": "The Badger and the Vanishing Music"
+    },
+    {
+      "content_id": "rayvan-forge-6bb686a2e2df0f2a",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "She discovered a blocked stream had stirred the pond with silt and asked the miller to reopen the gentle water channel.",
+        "subject": "",
+        "visual": "ship",
+        "visual_prompt": "ship: She discovered a blocked stream had stirred the pond with silt and asked the miller to reopen the gentle water channel."
+      },
+      "title": "The Heron and the Missing Moon"
+    },
+    {
+      "content_id": "rayvan-forge-04c12cdf615c41b0",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A ferret baker returned from the market to find a giant bowl of dough swelling over the kitchen counter.",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: A ferret baker returned from the market to find a giant bowl of dough swelling over the kitchen counter."
+      },
+      "title": "The Ferret and the Rising Bread"
+    },
+    {
+      "content_id": "rayvan-forge-0a17e7e8a1b8db5d",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A museum guard found an antique compass missing while the alarms stayed silent and every gallery door remained sealed.",
+        "subject": "",
+        "visual": "clock",
+        "visual_prompt": "clock: A museum guard found an antique compass missing while the alarms stayed silent and every gallery door remained sealed."
+      },
+      "title": "The Museum and the Clockwork Thief"
+    },
+    {
+      "content_id": "rayvan-forge-9edbc8b3e414dfb0",
+      "issues": [
+        "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-2",
+        "shot": 2,
+        "speech": "The captain tried reversing, but a powerful current dragged the vessel toward sharp rocks beneath the glowing wall.",
+        "subject": "",
+        "visual": "ship",
+        "visual_prompt": "ship: The captain tried reversing, but a powerful current dragged the vessel toward sharp rocks beneath the glowing wall."
+      },
+      "title": "The Submarine and the Glass Reef"
+    },
+    {
+      "content_id": "rayvan-forge-d3777066e28e54cf",
+      "issues": [
+        "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-2",
+        "shot": 2,
+        "speech": "The mouse waved a warning as another boat approached the seemingly empty water, but its captain saw only a pale shimmer.",
+        "subject": "",
+        "visual": "story",
+        "visual_prompt": "story: The mouse waved a warning as another boat approached the seemingly empty water, but its captain saw only a pale shimmer."
+      },
+      "title": "The Otter and Mouse's Invisible Boat"
+    },
+    {
+      "content_id": "rayvan-forge-2dbbdb6192526ffc",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "The fox noticed the toy train was following a hidden magnetic strip placed for the children's science display.",
+        "subject": "",
+        "visual": "story",
+        "visual_prompt": "story: The fox noticed the toy train was following a hidden magnetic strip placed for the children's science display."
+      },
+      "title": "The Fox and Squirrel's Lost Wish Train"
+    },
+    {
+      "content_id": "rayvan-forge-cf31e74cdfeeacb1",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "A baker teaches him to warm one small coal before trying again",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: A baker teaches him to warm one small coal before trying again"
+      },
+      "title": "The Dragon Who Feared Sparks"
+    },
+    {
+      "content_id": "rayvan-forge-fb24f7c35e45bd9f",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "A child stitches a cloak from fallen autumn leaves",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: A child stitches a cloak from fallen autumn leaves"
+      },
+      "title": "The Phoenix Without Feathers"
+    },
+    {
+      "content_id": "rayvan-forge-9be303361ec946e4",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A guard counts thirteen wet footprints in a locked exhibit",
+        "subject": "",
+        "visual": "museum",
+        "visual_prompt": "museum: A guard counts thirteen wet footprints in a locked exhibit"
+      },
+      "title": "The Museum's Thirteenth Footprint"
+    },
+    {
+      "content_id": "rayvan-forge-332be0384bddbb17",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A fisherman finds the lighthouse burning but its keeper gone",
+        "subject": "",
+        "visual": "ship",
+        "visual_prompt": "ship: A fisherman finds the lighthouse burning but its keeper gone"
+      },
+      "title": "The Missing Lighthouse Keeper"
+    },
+    {
+      "content_id": "rayvan-forge-e27a8a20a27bec89",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A captain hears knocking from a sealed crate during a storm",
+        "subject": "",
+        "visual": "ship",
+        "visual_prompt": "ship: A captain hears knocking from a sealed crate during a storm"
+      },
+      "title": "The Riverboat's Secret Cargo"
+    },
+    {
+      "content_id": "rayvan-forge-48a3ee8a29133046",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "She discovers a damaged filter hiding one part of the spectrum",
+        "subject": "",
+        "visual": "robot",
+        "visual_prompt": "robot: She discovers a damaged filter hiding one part of the spectrum"
+      },
+      "title": "The Galaxy's Missing Color"
+    },
+    {
+      "content_id": "rayvan-forge-b40c69f9f16abb1e",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A blacksmith must repair the town bell before a harvest celebration",
+        "subject": "",
+        "visual": "signal",
+        "visual_prompt": "signal: A blacksmith must repair the town bell before a harvest celebration"
+      },
+      "title": "The Blacksmith's Silent Bell"
+    },
+    {
+      "content_id": "rayvan-forge-bf4ae688a068bcdd",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "The curator retrieves the pearl and repairs the robot's settings",
+        "subject": "",
+        "visual": "ocean",
+        "visual_prompt": "ocean: The curator retrieves the pearl and repairs the robot's settings"
+      },
+      "title": "The Locked Aquarium Vault"
+    },
+    {
+      "content_id": "rayvan-forge-8b83fb4ca0758311",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "A teacher remembers it once guided children through winter snow",
+        "subject": "",
+        "visual": "signal",
+        "visual_prompt": "signal: A teacher remembers it once guided children through winter snow"
+      },
+      "title": "The Dog and the Forgotten Bell"
+    }
+  ],
+  "truncated": false,
+  "visual_review_count": 64,
+  "visual_variety_review_count": 0
 }
