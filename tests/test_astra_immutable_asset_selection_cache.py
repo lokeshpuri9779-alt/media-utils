@@ -27,6 +27,7 @@ class ImmutableAssetSelectionCacheTests(unittest.TestCase):
                 "source": "fixture",
                 "artist": "ASTRA test",
                 "tags": ["forest"],
+                "status": "approved",
             }]
         }))
         self.report = {
