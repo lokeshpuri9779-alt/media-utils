@@ -14,7 +14,7 @@ from astra_v2.proposal_history import load_history
 from astra_v2.story_forge import catalog
 
 MAX_REVIEW_ROWS = 500
-_SHOT_NUMBER = re.compile(r"\\bshot\\s+(\\d+)\\b", re.I)
+_SHOT_NUMBER = re.compile(r"\bshot\s+(\d+)\b", re.I)
 
 
 def _scene_art_request(story, issue):
