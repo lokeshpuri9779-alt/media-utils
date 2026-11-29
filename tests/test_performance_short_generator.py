@@ -96,6 +96,9 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         self.assertIn("never return an empty label", prompt)
         self.assertIn("Never omit either environment field", prompt)
         self.assertIn("Never return empty or undersized fields", prompt)
+        self.assertIn("Default story_prop to none", prompt)
+        self.assertIn("lantern=lantern/lamp/light", prompt)
+        self.assertIn("Never choose a prop merely because narration mentions it", prompt)
 
     def test_generator_returns_review_only_candidate(self):
         payload = valid_payload()
