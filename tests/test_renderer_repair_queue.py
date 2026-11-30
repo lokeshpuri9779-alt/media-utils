@@ -17,6 +17,8 @@ class RendererRepairQueueTests(unittest.TestCase):
             "story_cast": [{"character_id": "fox-1", "name": "Pip",
                             "appearance": "russet fur", "clothing": "blue scarf"}],
             "story_beats": [{"speech": "The bell rang twice.",
+                             "story_environment": "railway platform",
+                             "scene_location": "north platform",
                              "action": "Pip turns toward the signal.",
                              "visual_prompt": "A fox beside a brass railway bell."}],
         }
@@ -48,6 +50,10 @@ class RendererRepairQueueTests(unittest.TestCase):
         self.assertEqual(result["story_context"]["story_cast"][0]["name"], "Pip")
         self.assertEqual(result["story_context"]["story_beats"][0]["action"],
                          "Pip turns toward the signal.")
+        self.assertEqual(result["story_context"]["story_beats"][0]["story_environment"],
+                         "railway platform")
+        self.assertEqual(result["story_context"]["story_beats"][0]["scene_location"],
+                         "north platform")
 
     def test_uses_deterministic_scene_id_only_when_plan_has_none(self):
         story = {"content_id": "story-9"}
