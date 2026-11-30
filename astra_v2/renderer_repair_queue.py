@@ -50,7 +50,8 @@ def _bounded_context(story):
     if isinstance(beats, list):
         context["story_beats"] = [
             {k: _text(row.get(k), 220) for k in
-             ("setting", "visual_prompt", "visual_intent", "visual",
+             ("story_environment", "scene_environment", "scene_location",
+              "setting", "visual_prompt", "visual_intent", "visual",
               "speech", "action", "story_action", "story_prop", "story_subject")
              if _text(row.get(k), 220)}
             for row in beats[:24] if isinstance(row, dict)
