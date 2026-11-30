@@ -1,15 +1,15 @@
 {
   "approved_for_production": 0,
   "historical": {
-    "issue:human_or_model_editorial_review_required": 9101,
+    "issue:human_or_model_editorial_review_required": 9171,
     "issue:narrative_duplicate": 1637,
-    "publication_blocked": 9101,
-    "total": 9101
+    "publication_blocked": 9171,
+    "total": 9171
   },
   "new": {
-    "issue:human_or_model_editorial_review_required": 70,
-    "publication_blocked": 70,
-    "total": 70
+    "issue:human_or_model_editorial_review_required": 73,
+    "publication_blocked": 73,
+    "total": 73
   },
   "publication_enabled": false,
   "schema_version": 1

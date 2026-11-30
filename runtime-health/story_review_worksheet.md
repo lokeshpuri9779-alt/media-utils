@@ -4,249 +4,25 @@ This is a **read-only review aid**, not an approval record. Revise stories subst
 recompute their SHA-256 digests, and obtain explicit editorial decisions before promotion.
 No story in this worksheet is eligible for automatic publishing.
 
-## 1. The Waterwheel Mystery of the Village
+## 1. The Lighthouse Mystery of the Library
 
-- Content ID: \`astra-proposal-03cdfe9a6d06dfe81653\`
-- Original digest: \`a31b88ca6e04e29e3f75ab40e43cc047f9136cf424210fa1830de4ac72dcbb19\`
+- Content ID: \`astra-proposal-67a5f904998e07b1f1c6\`
+- Original digest: \`cc4fdd92ed237f2281f7cb9015baa9e65a686d8cd5187561efc413cbd406d85e\`
 - Status: pending; substantive rewrite required
 
 ### Original narration
 
-**reveal:** A routine check in a flooded village became urgent when the waterwheel turned only at midnight; before the mountain pass closed for winter. The first witness seemed unreliable but held the only missing detail.
-*Visual:* waterwheel
-
-**build:** The investigation began with a set of tide marks on the oldest wall, then checked it against warm water flowing uphill. The protagonist hesitated after an earlier mistake, while the deadline kept closing in. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. The protagonist asked the witness to reconstruct the event without interruption. checked the clue against weather and tide records, but the useful part was hidden inside an ordinary object. The attempt failed; pride gave way to doubt before trust returned.
-*Visual:* story
-
-**twist:** When the team replayed the evidence, The repeated result exposed the missing cause. A reversible test made it possible to act without repeating the earlier mistake. a pressure-fed pipe carried warmer reservoir water uphill through a timed release valve. The missing detail reconciled the conflicting accounts.
-*Visual:* story
-
-**payoff:** A river otter sent a clear signal that guided the missing travelers home. The team added a repeatable check to catch the same failure early. The protagonist showed the neighbors how to check uncertain explanations safely. The witness was invited to help document the corrected record. and made the result easy for children to verify.
-*Visual:* otter
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 2. The Statue Mystery of the Museum
-
-- Content ID: \`astra-proposal-6c92e4af3a99cb1dee8f\`
-- Original digest: \`2feb63cd8e214e48716a3d79711d8c6c0dde2d109bb6170d34960f287d2a163d\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** The otter could not ignore the museum's smallest statue changed position nightly in an underground museum; before the mountain pass closed for winter. A trusted tool produced a confident but misleading result.
-*Visual:* statue
-
-**build:** A river otter set tiny wet footprints beside its case beside a set of tide marks on the oldest wall. The community's most trusted explanation depended on a measurement nobody had repeated. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The protagonist verified its output using a different method. tested the pattern against a hand-drawn timeline, but the safest route was blocked by a fallen tree. The attempt failed; fear turned into curiosity when the clue finally made sense.
-*Visual:* otter
-
-**twist:** The warning predicted the failure more accurately than the first theory. A second instrument exposed a calibration error in the original reading. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The independent measurement uncovered the tool's hidden limitation.
-*Visual:* story
-
-**payoff:** With the danger understood, a river otter opened the hidden channel and restored the town's water. The team included the helper in designing a better early-warning procedure. The team added independent calibration checks to the local procedure. The team required independent verification before future critical decisions. without blaming anyone before the evidence was clear.
-*Visual:* otter
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 3. The Bell Mystery of the Library
-
-- Content ID: \`astra-proposal-f38e96aff3abdf301bb0\`
-- Original digest: \`ba7904cf105d6759a56664820774876922092439baea96c64c5acddc75bb75b6\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** A routine check in a coastal library became urgent when the warning bell rang beneath the lake; before the evacuation bell sent everyone away. The apparent solution worked briefly, then exposed a deeper consequence.
-*Visual:* bell
-
-**build:** The investigation began with a message carried by migrating birds, then checked it against a bell-shaped sonar echo. A ticking deadline made the obvious shortcut tempting, but the shortcut risked the only clue. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The team stopped the fix and measured the new harm. built a small safe model to test the theory, but the useful part was hidden inside an ordinary object. The attempt failed; a seemingly useless object proved essential.
-*Visual:* story
-
-**twist:** When the team replayed the evidence, The warning predicted the failure more accurately than the first theory. A small reversible test exposed why the shortcut would have made the damage worse. the bell hung from a submerged warning cable, and a passing current made its hollow housing ring. The second attempt addressed the underlying cause instead of the symptom.
-*Visual:* story
-
-**payoff:** The team left proof behind: a young astronomer repaired the mechanism and taught the neighbors how to maintain it. The team included the helper in designing a better early-warning procedure. The team kept the safe test procedure for the next emergency. The community adopted a safer long-term maintenance plan. and made the result easy for children to verify.
-*Visual:* story
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 4. The Bridge Mystery of the Library
-
-- Content ID: \`astra-proposal-002b6124d33952d05ef0\`
-- Original digest: \`95fff6084e9efa7804ccb2cb6d83f0bf046181420da87caa247f6e51de57350d\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** A routine check in a coastal library became urgent when every bridge light blinked in a different rhythm; before the last ferry left the harbor. Two allies disagreed about which clue deserved attention.
-*Visual:* bridge
-
-**build:** The investigation began with a set of tide marks on the oldest wall, then checked it against a pattern hidden in the wiring. A convincing early clue pointed toward the wrong explanation and sent the team in the wrong direction. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. They split the investigation into independent tests. built a small safe model to test the theory, but the useful part was hidden inside an ordinary object. The attempt failed; pride gave way to doubt before trust returned.
-*Visual:* story
-
-**twist:** When the team replayed the evidence, Only the second explanation accounted for both observations. The clue was genuine, but it had been interpreted without its surrounding evidence. a shared relay cycled through different delays, so each light followed its own wiring path. Their separate findings became consistent only when combined.
-*Visual:* story
-
-**payoff:** A repair robot repaired the mechanism and taught the neighbors how to maintain it. The team documented the rejected explanation so it would not mislead anyone again. The team documented how the false lead was ruled out, not just the final answer. Both allies received credit and agreed to share evidence earlier. and made the result easy for children to verify.
-*Visual:* robot
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 5. The Signal Mystery of the Greenhouse
-
-- Content ID: \`astra-proposal-d7f0458f3c5e0cb8c446\`
-- Original digest: \`fb550080cc683dce52c93da7f52731733c75107074cc67eb77c3e1bc7ffbb2e1\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** The robot could not ignore the orchard echoed words nobody had spoken in a desert greenhouse; before the annual night market began. A trusted tool produced a confident but misleading result.
-*Visual:* robot
-
-**build:** A repair robot mapped a repeating distress call in the wind against a small mechanical part lodged beneath the floor before choosing a test. A scarce replacement part forced the team to choose which system to restore first. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The protagonist verified its output using a different method. tracked the signal across three locations, but the team had to work without disturbing nesting animals. The attempt failed; a seemingly useless object proved essential.
-*Visual:* robot
-
-**twist:** The clue had not lied; the interpretation had. The traced chain of events identified the hidden trigger. A temporary bypass protected both systems long enough to test the shared cause. wind through a cracked reed and hollow irrigation pipe repeated a pattern like a distress call. The independent measurement uncovered the tool's hidden limitation.
-*Visual:* story
-
-**payoff:** The team left proof behind: a repair robot left a reliable warning system for the next generation. The team isolated the trigger and checked that the safe route stayed open. The team documented the bypass limits and sourced the correct part. The team required independent verification before future critical decisions. without wasting the town limited supplies.
-*Visual:* robot
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 6. The River Mystery of the Market
-
-- Content ID: \`astra-proposal-7c4a88add0fcbc8ba045\`
-- Original digest: \`e4d5faed2c0d32e34af758114f08da3403a54f5959640d078073e8136ec03b75\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** At a floating market, a repair robot faced one urgent puzzle: a river flowed backward for exactly one minute; before the town's water supply ran dry. A strict deadline made careful investigation seem impossible.
-*Visual:* river
-
-**build:** A repair robot mapped a gate buried under the riverbed against a sequence of lights from a passing train before choosing a test. The first repair restored the signal but silently disabled an important warning. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. The protagonist negotiated a temporary safe pause. tracked the signal across three locations, but the team had to work without disturbing nesting animals. The attempt failed; the hero learned that asking for help was the missing step.
-*Visual:* robot
-
-**twist:** One detail overturned the first theory: The repeated result exposed the missing cause. A full-cycle test revealed the warning disappeared only during the repair's final stage. a timed sluice gate briefly reversed the surface current in the narrow channel. The pause allowed a small test that prevented a larger mistake.
-*Visual:* story
-
-**payoff:** Instead of hiding the mistake, a repair robot shared the discovery so the whole community could solve the problem together. The team added a repeatable check to catch the same failure early. The team added an end-to-end safety test before declaring repairs complete. The team created an emergency procedure that protects time for verification. without wasting the town limited supplies.
-*Visual:* robot
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 7. The Door Mystery of the Museum
-
-- Content ID: \`astra-proposal-7084f2bb8c6374af2d60\`
-- Original digest: \`b09b70ac09591d82c9ba7931d0c3325932be4d53542a324ca3fc5be2f5d8e843\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** Before anyone blamed a neighbor, a repair robot had to explain all the shadows pointed toward one locked door in an underground museum; before the last ferry left the harbor. Before acting, the team had to choose between two costly alternatives.
-*Visual:* door
-
-**build:** Two pieces mattered: a clockwork shadow moving against the sun and a melody remembered by an elderly neighbor. A quiet observer noticed that the anomaly happened only when one person was absent. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. A limited trial ruled out the tempting shortcut. compared witness accounts taken separately, but a ticking timer left only minutes to compare the evidence. The attempt failed; an old disagreement was resolved by a small act of kindness.
-*Visual:* story
-
-**twist:** The failed test was the missing link. The warning predicted the failure more accurately than the first theory. The timing matched a routine maintenance cycle rather than anyone's movements. a concealed clockwork shutter redirected a fixed beam, moving its shadow against the sun. The protagonist changed course after the evidence challenged the first plan.
-*Visual:* story
-
-**payoff:** A repair robot turned the discovery into action and restored the night lights and reopened the route before dawn. The team included the helper in designing a better early-warning procedure. The team changed the maintenance schedule and checked the result in public. The final choice preserved the evidence and earned back the community's trust. while keeping the evacuation route open.
-*Visual:* robot
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 8. The Waterwheel Mystery of the Market
-
-- Content ID: \`astra-proposal-e214163cc5e5af246576\`
-- Original digest: \`60ba84e0ed28cf03251e30ee3776305a652d3be77795363f8c220a38816b09df\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** Nobody in a floating market could explain the waterwheel turned only at midnight, so a repair robot began with the physical evidence; before the evacuation bell sent everyone away. A trusted tool produced a confident but misleading result.
-*Visual:* waterwheel
-
-**build:** Rather than guess, a repair robot compared warm water flowing uphill with an overlooked maintenance log. A convincing early clue pointed toward the wrong explanation and sent the team in the wrong direction. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The protagonist verified its output using a different method. compared witness accounts taken separately, but the first explanation failed a simple repeat test. The attempt failed; a lonely task became a shared effort.
-*Visual:* robot
-
-**twist:** Then the evidence changed the case: The reversible test revealed the cause without destroying the clue. The clue was genuine, but it had been interpreted without its surrounding evidence. a pressure-fed pipe carried warmer reservoir water uphill through a timed release valve. The independent measurement uncovered the tool's hidden limitation.
-*Visual:* story
-
-**payoff:** The final test gave a repair robot a choice; a repair robot restored the night lights and reopened the route before dawn. The team preserved the original evidence for future investigators. The team documented how the false lead was ruled out, not just the final answer. The team required independent verification before future critical decisions. while keeping the evacuation route open.
-*Visual:* robot
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 9. The Lighthouse Mystery of the Railway
-
-- Content ID: \`astra-proposal-d18d3074b8112edd1ee1\`
-- Original digest: \`e063328b760210831c4be2b2151ff64282fcedda101e0f544b4abb0f40f90eca\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** A repair robot found the same impossible sign again in an abandoned railway: the lighthouse beam stopped before reaching the sea; before the town's water supply ran dry. Before acting, the team had to choose between two costly alternatives.
+**reveal:** The otter could not ignore the lighthouse beam stopped before reaching the sea in a coastal library; before the last ferry left the harbor. The team could rescue one group immediately or protect everyone later.
 *Visual:* lighthouse
 
-**build:** The investigation began with a constellation reflected in a puddle, then checked it against a jammed brass lens mechanism. The obvious culprit offered a confession that did not match the physical timeline. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. A limited trial ruled out the tempting shortcut. tested the pattern against a hand-drawn timeline, but the safest route was blocked by a fallen tree. The attempt failed; fear turned into curiosity when the clue finally made sense.
-*Visual:* tree
+**build:** A river otter mapped a jammed brass lens mechanism against a melody remembered by an elderly neighbor before choosing a test. A harmless test result changed after the sample was moved, raising suspicion of tampering. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. They created a temporary safeguard while testing the permanent solution. mapped which events happened before each failure, but two witnesses remembered the event differently. The attempt failed; a lonely task became a shared effort.
+*Visual:* otter
 
-**twist:** Only the second explanation accounted for both observations. A reconstruction showed the confession described an event that could not have happened then. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The protagonist changed course after the evidence challenged the first plan.
+**twist:** The failed test was the missing link. The repeated result exposed the missing cause. Repeating the test with sealed controls showed the container, not the sample, caused the change. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The safeguard bought time to resolve the cause without abandoning anyone.
 *Visual:* story
 
-**payoff:** With the danger understood, a repair robot reunited the separated team and returned the lost object. The team documented the rejected explanation so it would not mislead anyone again. The team corrected the timeline before assigning responsibility. The final choice preserved the evidence and earned back the community's trust. and prevented the next scheduled outage.
-*Visual:* robot
+**payoff:** The final test gave a river otter a choice; a river otter redirected the danger toward an empty field and kept the village safe. The team added a repeatable check to catch the same failure early. The team standardized sealed controls for later comparisons. The final solution removed the tradeoff and kept the safeguard available. while protecting the fragile original clue.
+*Visual:* otter
 
 ### Reviewer checklist
 
@@ -256,248 +32,24 @@ No story in this worksheet is eligible for automatic publishing.
 - [ ] Verify narration and visual continuity
 - [ ] Record reviewer, detailed notes and digest of final revised story
 
-## 10. The Statue Mystery of the Library
+## 2. The Lighthouse Mystery of the Observatory
 
-- Content ID: \`astra-proposal-2f02220aac84a997641c\`
-- Original digest: \`867976052f78432f1b24807897e428903ef46ec6cdec9881d703b9f6032eca87\`
+- Content ID: \`astra-proposal-243f645e94fcc4c26797\`
+- Original digest: \`6784044c059e67180d8c241d59b56b0d4c65169501f4602a3c47be44d52fa61b\`
 - Status: pending; substantive rewrite required
 
 ### Original narration
 
-**reveal:** The robot could not ignore the museum's smallest statue changed position nightly in a coastal library; before the last ferry left the harbor. A trusted tool produced a confident but misleading result.
-*Visual:* statue
-
-**build:** A repair robot set tiny wet footprints beside its case beside a set of tide marks on the oldest wall. The protagonist's closest ally wanted to conceal a mistake that had altered the evidence. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The protagonist verified its output using a different method. tested the pattern against a hand-drawn timeline, but the safest route was blocked by a fallen tree. The attempt failed; pride gave way to doubt before trust returned.
-*Visual:* robot
-
-**twist:** When the team replayed the evidence, The reversible test revealed the cause without destroying the clue. The ally's original notes revealed exactly when the clue had changed. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The independent measurement uncovered the tool's hidden limitation.
-*Visual:* story
-
-**payoff:** A repair robot opened the hidden channel and restored the town's water. The team preserved the original evidence for future investigators. The team corrected the record and agreed to disclose mistakes immediately. The team required independent verification before future critical decisions. without blaming anyone before the evidence was clear.
-*Visual:* robot
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 11. The Bridge Mystery of the Market
-
-- Content ID: \`astra-proposal-b20569b21dcf6b5c7e49\`
-- Original digest: \`047bf52fedabea2f101752c31e8f216819de5965ee101c449c5084d2bbb71d3d\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** A routine check in a floating market became urgent when every bridge light blinked in a different rhythm; before the last ferry left the harbor. A strict deadline made careful investigation seem impossible.
-*Visual:* bridge
-
-**build:** The investigation began with a set of tide marks on the oldest wall, then checked it against a pattern hidden in the wiring. The first attempted fix caused a second warning, raising the stakes instead of ending the problem. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The protagonist negotiated a temporary safe pause. checked the clue against weather and tide records, but the useful part was hidden inside an ordinary object. The attempt failed; pride gave way to doubt before trust returned.
-*Visual:* story
-
-**twist:** When the team replayed the evidence, Only the second explanation accounted for both observations. The second warning was a side effect of the attempted fix, not a new mystery. a shared relay cycled through different delays, so each light followed its own wiring path. The pause allowed a small test that prevented a larger mistake.
-*Visual:* story
-
-**payoff:** A curious fox repaired the mechanism and taught the neighbors how to maintain it. The team documented the rejected explanation so it would not mislead anyone again. The team added a check for that side effect before using the repair again. The team created an emergency procedure that protects time for verification. and made the result easy for children to verify.
-*Visual:* fox
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 12. The Bell Mystery of the Museum
-
-- Content ID: \`astra-proposal-185f344c63f45d3bdbdc\`
-- Original digest: \`e2c02de9c84027238c9966318187c247b31db698b23d44780f42d698df9952f1\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** A curious fox found the same impossible sign again in an underground museum: the warning bell rang beneath the lake; before the evacuation bell sent everyone away. Before acting, the team had to choose between two costly alternatives.
-*Visual:* bell
-
-**build:** A curious fox set a bell-shaped sonar echo beside a message carried by migrating birds. A harmless test result changed after the sample was moved, raising suspicion of tampering. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. A limited trial ruled out the tempting shortcut. built a small safe model to test the theory, but the useful part was hidden inside an ordinary object. The attempt failed; a seemingly useless object proved essential.
-*Visual:* fox
-
-**twist:** The clue had not lied; the interpretation had. The warning predicted the failure more accurately than the first theory. Repeating the test with sealed controls showed the container, not the sample, caused the change. the bell hung from a submerged warning cable, and a passing current made its hollow housing ring. The protagonist changed course after the evidence challenged the first plan.
-*Visual:* story
-
-**payoff:** The team left proof behind: a curious fox repaired the mechanism and taught the neighbors how to maintain it. The team included the helper in designing a better early-warning procedure. The team standardized sealed controls for later comparisons. The final choice preserved the evidence and earned back the community's trust. and made the result easy for children to verify.
-*Visual:* fox
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 13. The River Mystery of the Garden
-
-- Content ID: \`astra-proposal-b717d6d9cc33211b0b07\`
-- Original digest: \`966b379ed47cd4ca431e7e768503c8441722cae39633d269cb4227eee1b677bb\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** At a mountain garden, a curious fox faced one urgent puzzle: a river flowed backward for exactly one minute; before the town's water supply ran dry. A strict deadline made careful investigation seem impossible.
-*Visual:* river
-
-**build:** Two pieces mattered: a gate buried under the riverbed and a map drawn on the back of a family photograph. The community's most trusted explanation depended on a measurement nobody had repeated. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. The protagonist negotiated a temporary safe pause. tracked the signal across three locations, but a ticking timer left only minutes to compare the evidence. The attempt failed; the hero learned that asking for help was the missing step.
-*Visual:* story
-
-**twist:** One detail overturned the first theory: The repeated result exposed the missing cause. A second instrument exposed a calibration error in the original reading. a timed sluice gate briefly reversed the surface current in the narrow channel. The pause allowed a small test that prevented a larger mistake.
-*Visual:* story
-
-**payoff:** Instead of hiding the mistake, a curious fox shared the discovery so the whole community could solve the problem together. The team added a repeatable check to catch the same failure early. The team added independent calibration checks to the local procedure. The team created an emergency procedure that protects time for verification. without wasting the town limited supplies.
-*Visual:* fox
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 14. The Door Mystery of the Observatory
-
-- Content ID: \`astra-proposal-551afda7f8b061d9eb60\`
-- Original digest: \`9df753d73fde3f8ebbdbc6899095da92a52d816176a485a4570ab74b9216acf5\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** Before anyone blamed a neighbor, a curious fox had to explain all the shadows pointed toward one locked door in a silent observatory; before the mountain pass closed for winter. The apparent solution worked briefly, then exposed a deeper consequence.
-*Visual:* door
-
-**build:** Two pieces mattered: a clockwork shadow moving against the sun and a melody remembered by an elderly neighbor. A rushed public announcement risked turning an uncertain theory into a dangerous rumor. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The team stopped the fix and measured the new harm. compared witness accounts taken separately, but a ticking timer left only minutes to compare the evidence. The attempt failed; an old disagreement was resolved by a small act of kindness.
-*Visual:* story
-
-**twist:** The failed test was the missing link. Only the second explanation accounted for both observations. A quick controlled check separated what was observed from what was merely assumed. a concealed clockwork shutter redirected a fixed beam, moving its shadow against the sun. The second attempt addressed the underlying cause instead of the symptom.
-*Visual:* story
-
-**payoff:** A curious fox turned the discovery into action and shared the discovery so the whole community could solve the problem together. The team documented the rejected explanation so it would not mislead anyone again. The team published the evidence and its remaining uncertainty together. The community adopted a safer long-term maintenance plan. while keeping the evacuation route open.
-*Visual:* fox
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 15. The Signal Mystery of the Museum
-
-- Content ID: \`astra-proposal-22f197ec07245ae1279b\`
-- Original digest: \`b541876e1b2cfff801820b99347678f3da62f7086db174b94528ad3eee16732f\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** Nobody in an underground museum could explain the signal tower sent messages to an empty sky, so a curious fox began with the physical evidence; before the evacuation bell sent everyone away. A trusted tool produced a confident but misleading result.
-*Visual:* signal
-
-**build:** A curious fox treated an overlooked maintenance log as a lead, not proof, and tested it against a mirror reflecting a distant beacon. The first attempted fix caused a second warning, raising the stakes instead of ending the problem. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The protagonist verified its output using a different method. compared witness accounts taken separately, but a ticking timer left only minutes to compare the evidence. The attempt failed; an old disagreement was resolved by a small act of kindness.
-*Visual:* fox
-
-**twist:** The failed test was the missing link. The reversible test revealed the cause without destroying the clue. The second warning was a side effect of the attempted fix, not a new mystery. the tower's rotating mirror reflected a distant beacon beyond the visible horizon. The independent measurement uncovered the tool's hidden limitation.
-*Visual:* story
-
-**payoff:** A curious fox turned the discovery into action and restored the night lights and reopened the route before dawn. The team preserved the original evidence for future investigators. The team added a check for that side effect before using the repair again. The team required independent verification before future critical decisions. while keeping the evacuation route open.
-*Visual:* fox
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 16. The Snow Mystery of the Observatory
-
-- Content ID: \`astra-proposal-3e8272721bb666bbf9b6\`
-- Original digest: \`d0b52173657c877dc60c936bf55f039dfe4883f0ed16d1a998982cb1989d6fd5\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** A routine check in a silent observatory became urgent when fresh snow appeared inside a sealed room; before the town's water supply ran dry. Two allies disagreed about which clue deserved attention.
-*Visual:* snow
-
-**build:** The investigation began with a child's drawing that matched the broken machine, then checked it against a cold draft from a forgotten tunnel. A warning arrived in a format nobody recognized, so the team nearly discarded it. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. They split the investigation into independent tests. reconstructed the mechanism from its worn parts, but the first explanation failed a simple repeat test. The attempt failed; a lonely task became a shared effort.
-*Visual:* robot
-
-**twist:** The repeated result exposed the missing cause. Comparing its sequence with the original device revealed an older encoding standard. a pressure difference pulled cold air from the snow-filled forgotten tunnel through a floor vent. Their separate findings became consistent only when combined.
-*Visual:* story
-
-**payoff:** The final test gave a curious fox a choice; a curious fox reunited the separated team and returned the lost object. The team added a repeatable check to catch the same failure early. The team added the decoded format to the emergency reference guide. Both allies received credit and agreed to share evidence earlier. and prevented the next scheduled outage.
-*Visual:* fox
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 17. The Snow Mystery of the Greenhouse
-
-- Content ID: \`astra-proposal-4192c9754a49cb378a54\`
-- Original digest: \`f6b5fa97149368edfdb73d9d14fbc1013e2ad337b0d3241b70de4e9cc3313b4c\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** A lighthouse keeper found the same impossible sign again in a desert greenhouse: fresh snow appeared inside a sealed room; before sunrise erased the only clue. Before acting, the team had to choose between two costly alternatives.
-*Visual:* snow
-
-**build:** A lighthouse keeper set a cold draft from a forgotten tunnel beside a message carried by migrating birds. A promised delivery of evidence was delayed, leaving the team with an incomplete picture. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. A limited trial ruled out the tempting shortcut. built a small safe model to test the theory, but the team had to work without disturbing nesting animals. The attempt failed; a seemingly useless object proved essential.
-*Visual:* story
-
-**twist:** The clue had not lied; the interpretation had. The reversible test revealed the cause without destroying the clue. A local copy held the same timestamp and checksum as the missing original. a pressure difference pulled cold air from the snow-filled forgotten tunnel through a floor vent. The protagonist changed course after the evidence challenged the first plan.
-*Visual:* story
-
-**payoff:** The team left proof behind: a lighthouse keeper repaired the mechanism and taught the neighbors how to maintain it. The team preserved the original evidence for future investigators. The team established a verified backup process for critical records. The final choice preserved the evidence and earned back the community's trust. without wasting the town limited supplies.
-*Visual:* story
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 18. The Lighthouse Mystery of the Village
-
-- Content ID: \`astra-proposal-382bc6715feca6658e76\`
-- Original digest: \`2eb444adf1c54529bf4c42ffe876ec64fd68f56c4d60017c1ec51d645de59ce6\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** The keeper could not ignore the lighthouse beam stopped before reaching the sea in a flooded village; before sunrise erased the only clue. A trusted tool produced a confident but misleading result.
+**reveal:** At a silent observatory, a young astronomer faced one urgent puzzle: the lighthouse beam stopped before reaching the sea; before the town's water supply ran dry. A strict deadline made careful investigation seem impossible.
 *Visual:* lighthouse
 
-**build:** A lighthouse keeper set a jammed brass lens mechanism beside a small mechanical part lodged beneath the floor. A warning arrived in a format nobody recognized, so the team nearly discarded it. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The protagonist verified its output using a different method. built a small safe model to test the theory, but the team had to work without disturbing nesting animals. The attempt failed; a seemingly useless object proved essential.
+**build:** Two pieces mattered: a jammed brass lens mechanism and a child's drawing that matched the broken machine. The first attempted fix caused a second warning, raising the stakes instead of ending the problem. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The protagonist negotiated a temporary safe pause. compared witness accounts taken separately, but the first explanation failed a simple repeat test. The attempt failed; pride gave way to doubt before trust returned.
+*Visual:* robot
+
+**twist:** When the team replayed the evidence, The reversible test revealed the cause without destroying the clue. The second warning was a side effect of the attempted fix, not a new mystery. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The pause allowed a small test that prevented a larger mistake.
 *Visual:* story
 
-**twist:** The clue had not lied; the interpretation had. The traced chain of events identified the hidden trigger. Comparing its sequence with the original device revealed an older encoding standard. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The independent measurement uncovered the tool's hidden limitation.
-*Visual:* story
-
-**payoff:** The team left proof behind: a lighthouse keeper left a reliable warning system for the next generation. The team isolated the trigger and checked that the safe route stayed open. The team added the decoded format to the emergency reference guide. The team required independent verification before future critical decisions. without wasting the town limited supplies.
+**payoff:** A young astronomer repaired the mechanism and taught the neighbors how to maintain it. The team preserved the original evidence for future investigators. The team added a check for that side effect before using the repair again. The team created an emergency procedure that protects time for verification. and prevented the next scheduled outage.
 *Visual:* story
 
 ### Reviewer checklist
@@ -508,80 +60,24 @@ No story in this worksheet is eligible for automatic publishing.
 - [ ] Verify narration and visual continuity
 - [ ] Record reviewer, detailed notes and digest of final revised story
 
-## 19. The Map Mystery of the Observatory
+## 3. The Map Mystery of the Railway
 
-- Content ID: \`astra-proposal-d8b0f56aec6dd7a55d49\`
-- Original digest: \`0accbf19cdafe73ee8598ad7e91a6dcedd6d6810fa2630603155ae66353fdc9e\`
+- Content ID: \`astra-proposal-8aa79b1a0314daa27d89\`
+- Original digest: \`297f141c2d317ba92547809911124b74cc8f2943902164cee43f253475fb4d5a\`
 - Status: pending; substantive rewrite required
 
 ### Original narration
 
-**reveal:** Before anyone blamed a neighbor, a lighthouse keeper had to explain the town's oldest map changed each morning in a silent observatory; before the evacuation bell sent everyone away. An earlier mistake left the protagonist reluctant to intervene.
+**reveal:** A routine check in an abandoned railway became urgent when the town's oldest map changed each morning; before sunrise erased the only clue. A strict deadline made careful investigation seem impossible.
 *Visual:* map
 
-**build:** A lighthouse keeper treated an overlooked maintenance log as a lead, not proof, and tested it against new streets etched into a stone tile. The only useful tool gave a confident result that contradicted what everyone could see. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. A friend proposed a reversible action with a clear stopping rule. compared witness accounts taken separately, but a ticking timer left only minutes to compare the evidence. The attempt failed; an old disagreement was resolved by a small act of kindness.
-*Visual:* story
-
-**twist:** The failed test was the missing link. The reversible test revealed the cause without destroying the clue. An independent measurement revealed the tool's hidden limitation. morning condensation revealed a second layer of shallow survey engravings on the stone tile. The cautious trial succeeded because the protagonist acknowledged the old mistake.
-*Visual:* story
-
-**payoff:** A lighthouse keeper turned the discovery into action and restored the night lights and reopened the route before dawn. The team preserved the original evidence for future investigators. The team required a second method before trusting future critical readings. The protagonist taught others how to test uncertain ideas safely. while keeping the evacuation route open.
-*Visual:* story
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 20. The Signal Mystery of the Garden
-
-- Content ID: \`astra-proposal-688d69f7c8a8c52f1401\`
-- Original digest: \`42176e9ca70df7e6dfdefe456bb95c9886bf1468b216fa85341eab39943a234a\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** A lighthouse keeper found the same impossible sign again in a mountain garden: the orchard echoed words nobody had spoken; before the mountain pass closed for winter. Before acting, the team had to choose between two costly alternatives.
-*Visual:* garden
-
-**build:** A lighthouse keeper set a repeating distress call in the wind beside a constellation reflected in a puddle. A witness refused to speak because the investigation might expose a private promise. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. A limited trial ruled out the tempting shortcut. tested the pattern against a hand-drawn timeline, but the safest route was blocked by a fallen tree. The attempt failed; fear turned into curiosity when the clue finally made sense.
+**build:** The investigation began with a small mechanical part lodged beneath the floor, then checked it against new streets etched into a stone tile. A small object appeared in every account but never in the physical evidence. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The protagonist negotiated a temporary safe pause. reconstructed the mechanism from its worn parts, but the safest route was blocked by a fallen tree. The attempt failed; the hero learned that asking for help was the missing step.
 *Visual:* tree
 
-**twist:** Only the second explanation accounted for both observations. The team verified the relevant timing without demanding the private details. wind through a cracked reed and hollow irrigation pipe repeated a pattern like a distress call. The protagonist changed course after the evidence challenged the first plan.
+**twist:** One detail overturned the first theory: The warning predicted the failure more accurately than the first theory. A search of the object's last known location showed it had been described from memory. morning condensation revealed a second layer of shallow survey engravings on the stone tile. The pause allowed a small test that prevented a larger mistake.
 *Visual:* story
 
-**payoff:** With the danger understood, a lighthouse keeper reunited the separated team and returned the lost object. The team documented the rejected explanation so it would not mislead anyone again. The final report protected the witness while preserving the facts needed to prevent recurrence. The final choice preserved the evidence and earned back the community's trust. and prevented the next scheduled outage.
-*Visual:* story
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 21. The Bell Mystery of the Village
-
-- Content ID: \`astra-proposal-218bc818d064d86d9ec7\`
-- Original digest: \`e251e3eaa0133f74486340a7df7736cc3533c50ff52f54a58b809fd8b7593163\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** A storm chaser found the same impossible sign again in a flooded village: the warning bell rang beneath the lake; before the evacuation bell sent everyone away. The apparent solution worked briefly, then exposed a deeper consequence.
-*Visual:* bell
-
-**build:** The investigation began with a message carried by migrating birds, then checked it against a bell-shaped sonar echo. A second witness challenged the first account, so the team had to test both versions. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The team stopped the fix and measured the new harm. built a small safe model to test the theory, but the useful part was hidden inside an ordinary object. The attempt failed; a seemingly useless object proved essential.
-*Visual:* story
-
-**twist:** When the team replayed the evidence, The warning predicted the failure more accurately than the first theory. The conflicting accounts described different moments, not different events. the bell hung from a submerged warning cable, and a passing current made its hollow housing ring. The second attempt addressed the underlying cause instead of the symptom.
-*Visual:* story
-
-**payoff:** The team left proof behind: a storm chaser repaired the mechanism and taught the neighbors how to maintain it. The team included the helper in designing a better early-warning procedure. The team recorded the corrected timeline so the disagreement would not recur. The community adopted a safer long-term maintenance plan. and made the result easy for children to verify.
+**payoff:** Instead of hiding the mistake, a young astronomer restored the night lights and reopened the route before dawn. The team included the helper in designing a better early-warning procedure. The team separated eyewitness recollection from verified evidence in its report. The team created an emergency procedure that protects time for verification. and left a practical check for future caretakers.
 *Visual:* story
 
 ### Reviewer checklist
@@ -592,25 +88,53 @@ No story in this worksheet is eligible for automatic publishing.
 - [ ] Verify narration and visual continuity
 - [ ] Record reviewer, detailed notes and digest of final revised story
 
-## 22. The Lighthouse Mystery of the Library
+## 4. The Signal Mystery of the Library
 
-- Content ID: \`astra-proposal-6c0721e32e83371ae78a\`
-- Original digest: \`96a05275a132b9dc92fa6b63158b21fefcaa2ef86856f46e7ac2cab9e4399312\`
+- Content ID: \`astra-proposal-96c8652fa0860a866b41\`
+- Original digest: \`330d1b2d1940ed08a8087900a516cdfa9bae6fa9192d2e6eb433bfe67f231702\`
 - Status: pending; substantive rewrite required
 
 ### Original narration
 
-**reveal:** The storm chaser could not ignore the lighthouse beam stopped before reaching the sea in a coastal library; before sunrise erased the only clue. A trusted tool produced a confident but misleading result.
+**reveal:** Nobody in a coastal library could explain the signal tower sent messages to an empty sky, so a young astronomer began with the physical evidence; before the town's water supply ran dry. The team could rescue one group immediately or protect everyone later.
+*Visual:* signal
+
+**build:** Rather than guess, a young astronomer compared a mirror reflecting a distant beacon with a constellation reflected in a puddle. A fragile clue could be examined only once before the weather destroyed it. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. They created a temporary safeguard while testing the permanent solution. checked the clue against weather and tide records, but a sudden power cut interrupted the first test. The attempt failed; pride gave way to doubt before trust returned.
+*Visual:* story
+
+**twist:** The repeated result exposed the missing cause. The team captured measurements from several angles before making a reversible test. the tower's rotating mirror reflected a distant beacon beyond the visible horizon. The safeguard bought time to resolve the cause without abandoning anyone.
+*Visual:* story
+
+**payoff:** A young astronomer sent a clear signal that guided the missing travelers home. The team added a repeatable check to catch the same failure early. The preserved measurements let others independently verify the conclusion. The final solution removed the tradeoff and kept the safeguard available. and made the result easy for children to verify.
+*Visual:* story
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 5. The Lighthouse Mystery of the Village
+
+- Content ID: \`astra-proposal-3d343a7bfbde6a0df267\`
+- Original digest: \`b0857c203cccb87fcb44de42c2d0e6a2769493f8693686265bf2f32b8ccdcbf5\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** At a flooded village, a repair robot faced one urgent puzzle: the lighthouse beam stopped before reaching the sea; before the town's water supply ran dry. A strict deadline made careful investigation seem impossible.
 *Visual:* lighthouse
 
-**build:** A storm chaser mapped a jammed brass lens mechanism against a small mechanical part lodged beneath the floor before choosing a test. The anomaly stopped whenever investigators approached, suggesting someone was hiding it. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The protagonist verified its output using a different method. built a small safe model to test the theory, but the team had to work without disturbing nesting animals. The attempt failed; a seemingly useless object proved essential.
+**build:** Two pieces mattered: a jammed brass lens mechanism and a child's drawing that matched the broken machine. A convincing early clue pointed toward the wrong explanation and sent the team in the wrong direction. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The protagonist negotiated a temporary safe pause. compared witness accounts taken separately, but the first explanation failed a simple repeat test. The attempt failed; pride gave way to doubt before trust returned.
+*Visual:* robot
+
+**twist:** When the team replayed the evidence, The reversible test revealed the cause without destroying the clue. The clue was genuine, but it had been interpreted without its surrounding evidence. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The pause allowed a small test that prevented a larger mistake.
 *Visual:* story
 
-**twist:** The clue had not lied; the interpretation had. The traced chain of events identified the hidden trigger. A remote observation revealed that the investigators themselves triggered the shutdown. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The independent measurement uncovered the tool's hidden limitation.
-*Visual:* story
-
-**payoff:** The team left proof behind: a storm chaser left a reliable warning system for the next generation. The team isolated the trigger and checked that the safe route stayed open. The team changed its testing distance and repeated the observation without interference. The team required independent verification before future critical decisions. without wasting the town limited supplies.
-*Visual:* story
+**payoff:** A repair robot repaired the mechanism and taught the neighbors how to maintain it. The team preserved the original evidence for future investigators. The team documented how the false lead was ruled out, not just the final answer. The team created an emergency procedure that protects time for verification. and prevented the next scheduled outage.
+*Visual:* robot
 
 ### Reviewer checklist
 
@@ -620,52 +144,528 @@ No story in this worksheet is eligible for automatic publishing.
 - [ ] Verify narration and visual continuity
 - [ ] Record reviewer, detailed notes and digest of final revised story
 
-## 23. The Signal Mystery of the Market
+## 6. The Statue Mystery of the Railway
 
-- Content ID: \`astra-proposal-a122dce355a7e2ad1d38\`
-- Original digest: \`ed92b57c5d4ec44c082039998c408013ef81d26f72da8ab4144595c8cb74051c\`
+- Content ID: \`astra-proposal-2a5760dcb32729a6c5cd\`
+- Original digest: \`43623a86d742217538fc55ace3b4a18c7af9219fbba0710ca5cb0978e524c325\`
 - Status: pending; substantive rewrite required
 
 ### Original narration
 
-**reveal:** The storm chaser could not ignore the orchard echoed words nobody had spoken in a floating market; before the annual night market began. The team could rescue one group immediately or protect everyone later.
-*Visual:* market
-
-**build:** A storm chaser mapped a repeating distress call in the wind against a sequence of lights from a passing train before choosing a test. A scarce replacement part forced the team to choose which system to restore first. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. They created a temporary safeguard while testing the permanent solution. tracked the signal across three locations, but the team had to work without disturbing nesting animals. The attempt failed; the hero learned that asking for help was the missing step.
-*Visual:* train
-
-**twist:** The clue had not lied; the interpretation had. The traced chain of events identified the hidden trigger. A temporary bypass protected both systems long enough to test the shared cause. wind through a cracked reed and hollow irrigation pipe repeated a pattern like a distress call. The safeguard bought time to resolve the cause without abandoning anyone.
-*Visual:* story
-
-**payoff:** Instead of hiding the mistake, a storm chaser left a reliable warning system for the next generation. The team isolated the trigger and checked that the safe route stayed open. The team documented the bypass limits and sourced the correct part. The final solution removed the tradeoff and kept the safeguard available. without wasting the town limited supplies.
-*Visual:* story
-
-### Reviewer checklist
-
-- [ ] Rewrite weak causal transitions, dialogue and resolution
-- [ ] Verify originality against published and reserved history
-- [ ] Verify distinct, legible 9:16 visual scenes
-- [ ] Verify narration and visual continuity
-- [ ] Record reviewer, detailed notes and digest of final revised story
-
-## 24. The Statue Mystery of the Observatory
-
-- Content ID: \`astra-proposal-cc20fe0cd2facd9518bd\`
-- Original digest: \`9367a72e32a5d38b68947ea88188e78129cfa37fa7ed783b7ddf48be5c4887fa\`
-- Status: pending; substantive rewrite required
-
-### Original narration
-
-**reveal:** The storm chaser could not ignore the museum's smallest statue changed position nightly in a silent observatory; before the town's water supply ran dry. The first witness seemed unreliable but held the only missing detail.
+**reveal:** Before anyone blamed a neighbor, a repair robot had to explain the museum's smallest statue changed position nightly in an abandoned railway; before the mountain pass closed for winter. Before acting, the team had to choose between two costly alternatives.
 *Visual:* statue
 
-**build:** A storm chaser mapped tiny wet footprints beside its case against a sequence of lights from a passing train before choosing a test. A witness refused to speak because the investigation might expose a private promise. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. The protagonist asked the witness to reconstruct the event without interruption. tracked the signal across three locations, but the team had to work without disturbing nesting animals. The attempt failed; the hero learned that asking for help was the missing step.
-*Visual:* train
+**build:** A repair robot treated a set of tide marks on the oldest wall as a lead, not proof, and tested it against tiny wet footprints beside its case. The protagonist recognized a familiar pattern but feared that assumption would bias the test. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. A limited trial ruled out the tempting shortcut. compared witness accounts taken separately, but the first explanation failed a simple repeat test. The attempt failed; a seemingly useless object proved essential.
+*Visual:* robot
 
-**twist:** One detail overturned the first theory: The timeline showed how both witnesses had seen different stages of the same event. The team verified the relevant timing without demanding the private details. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The missing detail reconciled the conflicting accounts.
+**twist:** When the team replayed the evidence, The timeline showed how both witnesses had seen different stages of the same event. A colleague designed a blind check that did not reveal the expected answer. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The protagonist changed course after the evidence challenged the first plan.
 *Visual:* story
 
-**payoff:** Instead of hiding the mistake, a storm chaser shared the discovery so the whole community could solve the problem together. The team published a shared timeline so future warnings could be interpreted correctly. The final report protected the witness while preserving the facts needed to prevent recurrence. The witness was invited to help document the corrected record. without wasting the town limited supplies.
+**payoff:** The team left proof behind: a repair robot left a reliable warning system for the next generation. The team published a shared timeline so future warnings could be interpreted correctly. The team adopted blind checks whenever prior experience could distort judgment. The final choice preserved the evidence and earned back the community's trust. without blaming anyone before the evidence was clear.
+*Visual:* robot
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 7. The Bridge Mystery of the Market
+
+- Content ID: \`astra-proposal-4080d1c9f602eb0f22d6\`
+- Original digest: \`50dd7e90f3e35b82a0e45dfeae146c20eea979918245509057002306e611aed6\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** A repair robot found the same impossible sign again in a floating market: every bridge light blinked in a different rhythm; before the town's water supply ran dry. Before acting, the team had to choose between two costly alternatives.
+*Visual:* bridge
+
+**build:** A repair robot set a pattern hidden in the wiring beside a map drawn on the back of a family photograph. The only useful tool gave a confident result that contradicted what everyone could see. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. A limited trial ruled out the tempting shortcut. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; an old disagreement was resolved by a small act of kindness.
+*Visual:* robot
+
+**twist:** The failed test was the missing link. The timeline showed how both witnesses had seen different stages of the same event. An independent measurement revealed the tool's hidden limitation. a shared relay cycled through different delays, so each light followed its own wiring path. The protagonist changed course after the evidence challenged the first plan.
+*Visual:* story
+
+**payoff:** A repair robot turned the discovery into action and redirected the danger toward an empty field and kept the village safe. The team published a shared timeline so future warnings could be interpreted correctly. The team required a second method before trusting future critical readings. The final choice preserved the evidence and earned back the community's trust. and left a practical check for future caretakers.
+*Visual:* robot
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 8. The Lighthouse Mystery of the Railway
+
+- Content ID: \`astra-proposal-6c4682e650e4dac93320\`
+- Original digest: \`b41d5f0a26ae8a0e059340e5a8d65b9557cfa2fee0507beaf88a8729176cda80\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** The robot could not ignore the lighthouse beam stopped before reaching the sea in an abandoned railway; before the last ferry left the harbor. The first witness seemed unreliable but held the only missing detail.
+*Visual:* lighthouse
+
+**build:** Two pieces mattered: a jammed brass lens mechanism and a melody remembered by an elderly neighbor. A promised delivery of evidence was delayed, leaving the team with an incomplete picture. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The protagonist asked the witness to reconstruct the event without interruption. mapped which events happened before each failure, but two witnesses remembered the event differently. The attempt failed; a lonely task became a shared effort.
+*Visual:* story
+
+**twist:** The failed test was the missing link. Only the second explanation accounted for both observations. A local copy held the same timestamp and checksum as the missing original. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The missing detail reconciled the conflicting accounts.
+*Visual:* story
+
+**payoff:** The final test gave a repair robot a choice; a repair robot reunited the separated team and returned the lost object. The team documented the rejected explanation so it would not mislead anyone again. The team established a verified backup process for critical records. The witness was invited to help document the corrected record. while protecting the fragile original clue.
+*Visual:* robot
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 9. The Door Mystery of the Observatory
+
+- Content ID: \`astra-proposal-113c30551e4d3664812a\`
+- Original digest: \`957c7c1452dd807c32980c27386434178d8a46747e50ea1f7d7582bd355b2637\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** Nobody in a silent observatory could explain all the shadows pointed toward one locked door, so a repair robot began with the physical evidence; before the town's water supply ran dry. A trusted tool produced a confident but misleading result.
+*Visual:* door
+
+**build:** Rather than guess, a repair robot compared a clockwork shadow moving against the sun with a child's drawing that matched the broken machine. A safe-looking route became hazardous whenever the original mechanism activated. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. The protagonist verified its output using a different method. followed the sound to its physical source, but a sudden power cut interrupted the first test. The attempt failed; fear turned into curiosity when the clue finally made sense.
+*Visual:* robot
+
+**twist:** The timeline showed how both witnesses had seen different stages of the same event. A timed observation showed the hazard followed the mechanism's cycle. a concealed clockwork shutter redirected a fixed beam, moving its shadow against the sun. The independent measurement uncovered the tool's hidden limitation.
+*Visual:* story
+
+**payoff:** With the danger understood, a repair robot opened the hidden channel and restored the town's water. The team published a shared timeline so future warnings could be interpreted correctly. The team marked a temporary exclusion zone and repaired the trigger. The team required independent verification before future critical decisions. before the weather changed again.
+*Visual:* robot
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 10. The Map Mystery of the Museum
+
+- Content ID: \`astra-proposal-38a243cac4e5af995054\`
+- Original digest: \`2f90206798db084329b5b44d193015598c9347985b8e52f0a599bc9544c227f5\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** Nobody in an underground museum could explain the town's oldest map changed each morning, so a repair robot began with the physical evidence; before the town's water supply ran dry. A trusted tool produced a confident but misleading result.
+*Visual:* map
+
+**build:** Rather than guess, a repair robot compared new streets etched into a stone tile with a constellation reflected in a puddle. A rushed public announcement risked turning an uncertain theory into a dangerous rumor. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. The protagonist verified its output using a different method. checked the clue against weather and tide records, but a sudden power cut interrupted the first test. The attempt failed; fear turned into curiosity when the clue finally made sense.
+*Visual:* robot
+
+**twist:** The timeline showed how both witnesses had seen different stages of the same event. A quick controlled check separated what was observed from what was merely assumed. morning condensation revealed a second layer of shallow survey engravings on the stone tile. The independent measurement uncovered the tool's hidden limitation.
+*Visual:* story
+
+**payoff:** With the danger understood, a repair robot sent a clear signal that guided the missing travelers home. The team published a shared timeline so future warnings could be interpreted correctly. The team published the evidence and its remaining uncertainty together. The team required independent verification before future critical decisions. before the weather changed again.
+*Visual:* robot
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 11. The Telescope Mystery of the Garden
+
+- Content ID: \`astra-proposal-f02a0bb924dbdedbe06b\`
+- Original digest: \`20b4dc613bd0cdc83d4e3a8321390d38b1a570bf0d71f12354bce65e7ad277bd\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** Before anyone blamed a neighbor, a curious fox had to explain the stars vanished above a single rooftop in a mountain garden; before the last ferry left the harbor. A trusted tool produced a confident but misleading result.
+*Visual:* fox
+
+**build:** Rather than guess, a curious fox compared a lens hidden in a broken telescope with a message carried by migrating birds. The anomaly stopped whenever investigators approached, suggesting someone was hiding it. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. The protagonist verified its output using a different method. reconstructed the mechanism from its worn parts, but the safest route was blocked by a fallen tree. The attempt failed; a seemingly useless object proved essential.
+*Visual:* fox
+
+**twist:** The clue had not lied; the interpretation had. The repeated result exposed the missing cause. A remote observation revealed that the investigators themselves triggered the shutdown. a misaligned rooftop lens scattered light across that patch of sky and washed out the faint stars. The independent measurement uncovered the tool's hidden limitation.
+*Visual:* story
+
+**payoff:** The team left proof behind: a curious fox shared the discovery so the whole community could solve the problem together. The team added a repeatable check to catch the same failure early. The team changed its testing distance and repeated the observation without interference. The team required independent verification before future critical decisions. without blaming anyone before the evidence was clear.
+*Visual:* fox
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 12. The Waterwheel Mystery of the Greenhouse
+
+- Content ID: \`astra-proposal-ebb74cdb44ffb7a1d975\`
+- Original digest: \`b84d2ac2a07274a8193038a61b315fedeb61338b4aebec19e9534faa9aba1868\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** A routine check in a desert greenhouse became urgent when the waterwheel turned only at midnight; before the annual night market began. Two allies disagreed about which clue deserved attention.
+*Visual:* waterwheel
+
+**build:** The investigation began with a sequence of lights from a passing train, then checked it against warm water flowing uphill. A rushed public announcement risked turning an uncertain theory into a dangerous rumor. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. They split the investigation into independent tests. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; the hero learned that asking for help was the missing step.
+*Visual:* train
+
+**twist:** One detail overturned the first theory: The reversible test revealed the cause without destroying the clue. A quick controlled check separated what was observed from what was merely assumed. a pressure-fed pipe carried warmer reservoir water uphill through a timed release valve. Their separate findings became consistent only when combined.
+*Visual:* story
+
+**payoff:** Instead of hiding the mistake, a curious fox restored the night lights and reopened the route before dawn. The team preserved the original evidence for future investigators. The team published the evidence and its remaining uncertainty together. Both allies received credit and agreed to share evidence earlier. and left a practical check for future caretakers.
+*Visual:* fox
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 13. The Bridge Mystery of the Village
+
+- Content ID: \`astra-proposal-7766ff92ce5b57e875f3\`
+- Original digest: \`4f2befcc75f68db9da1c82f49e51016129f860459e97ef7101b0130ec16973a8\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** A curious fox found the same impossible sign again in a flooded village: every bridge light blinked in a different rhythm; before the town's water supply ran dry. Before acting, the team had to choose between two costly alternatives.
+*Visual:* bridge
+
+**build:** A curious fox set a pattern hidden in the wiring beside a sequence of lights from a passing train. A power failure interrupted the only test that could separate the two explanations. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. A limited trial ruled out the tempting shortcut. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; an old disagreement was resolved by a small act of kindness.
+*Visual:* fox
+
+**twist:** One detail overturned the first theory: The traced chain of events identified the hidden trigger. A hand-powered repeat produced the same result and ruled out the suspected electrical fault. a shared relay cycled through different delays, so each light followed its own wiring path. The protagonist changed course after the evidence challenged the first plan.
+*Visual:* story
+
+**payoff:** A curious fox turned the discovery into action and restored the night lights and reopened the route before dawn. The team isolated the trigger and checked that the safe route stayed open. The team kept a manual backup method for future emergencies. The final choice preserved the evidence and earned back the community's trust. and left a practical check for future caretakers.
+*Visual:* fox
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 14. The Signal Mystery of the Village
+
+- Content ID: \`astra-proposal-185de5ab91ad6a183b8a\`
+- Original digest: \`8432f92d4d5da4398d6b50ba35a33b13645f65de5b7a06e522b31763e76709b8\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** At a flooded village, a curious fox faced one urgent puzzle: the orchard echoed words nobody had spoken; before the evacuation bell sent everyone away. A strict deadline made careful investigation seem impossible.
+*Visual:* fox
+
+**build:** Two pieces mattered: a repeating distress call in the wind and an overlooked maintenance log. A sudden crowd made it impossible to repeat the test safely in its usual location. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The protagonist negotiated a temporary safe pause. mapped which events happened before each failure, but two witnesses remembered the event differently. The attempt failed; a lonely task became a shared effort.
+*Visual:* story
+
+**twist:** Then the evidence changed the case: Only the second explanation accounted for both observations. The team built a small scale model that reproduced the same critical behavior. wind through a cracked reed and hollow irrigation pipe repeated a pattern like a distress call. The pause allowed a small test that prevented a larger mistake.
+*Visual:* story
+
+**payoff:** The final test gave a curious fox a choice; a curious fox reunited the separated team and returned the lost object. The team documented the rejected explanation so it would not mislead anyone again. The model became a safe training tool for future investigators. The team created an emergency procedure that protects time for verification. while protecting the fragile original clue.
+*Visual:* fox
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 15. The Statue Mystery of the Museum
+
+- Content ID: \`astra-proposal-976fa413b62777444b97\`
+- Original digest: \`e35ca27ab9cc7ca39b9c1aa3c6e175a9526405061992c30e04d7f819642c96cb\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** At an underground museum, a curious fox faced one urgent puzzle: the museum's smallest statue changed position nightly; before the evacuation bell sent everyone away. A strict deadline made careful investigation seem impossible.
+*Visual:* statue
+
+**build:** Two pieces mattered: tiny wet footprints beside its case and an overlooked maintenance log. A warning arrived in a format nobody recognized, so the team nearly discarded it. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The protagonist negotiated a temporary safe pause. mapped which events happened before each failure, but two witnesses remembered the event differently. The attempt failed; a lonely task became a shared effort.
+*Visual:* story
+
+**twist:** Then the evidence changed the case: The warning predicted the failure more accurately than the first theory. Comparing its sequence with the original device revealed an older encoding standard. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The pause allowed a small test that prevented a larger mistake.
+*Visual:* story
+
+**payoff:** The final test gave a curious fox a choice; a curious fox reunited the separated team and returned the lost object. The team included the helper in designing a better early-warning procedure. The team added the decoded format to the emergency reference guide. The team created an emergency procedure that protects time for verification. while protecting the fragile original clue.
+*Visual:* fox
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 16. The River Mystery of the Village
+
+- Content ID: \`astra-proposal-8b1f02213a88f7038f94\`
+- Original digest: \`cd3ee8cf99aa426f125228b2307712fb2e81f9daae9edd0da84e52694f381130\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** Before anyone blamed a neighbor, a lighthouse keeper had to explain a river flowed backward for exactly one minute in a flooded village; before the last ferry left the harbor. Before acting, the team had to choose between two costly alternatives.
+*Visual:* river
+
+**build:** A lighthouse keeper treated a set of tide marks on the oldest wall as a lead, not proof, and tested it against a gate buried under the riverbed. A sudden crowd made it impossible to repeat the test safely in its usual location. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. A limited trial ruled out the tempting shortcut. compared witness accounts taken separately, but the safest route was blocked by a fallen tree. The attempt failed; a seemingly useless object proved essential.
+*Visual:* tree
+
+**twist:** When the team replayed the evidence, The timeline showed how both witnesses had seen different stages of the same event. The team built a small scale model that reproduced the same critical behavior. a timed sluice gate briefly reversed the surface current in the narrow channel. The protagonist changed course after the evidence challenged the first plan.
+*Visual:* story
+
+**payoff:** The team left proof behind: a lighthouse keeper left a reliable warning system for the next generation. The team published a shared timeline so future warnings could be interpreted correctly. The model became a safe training tool for future investigators. The final choice preserved the evidence and earned back the community's trust. without blaming anyone before the evidence was clear.
+*Visual:* story
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 17. The Map Mystery of the Library
+
+- Content ID: \`astra-proposal-70df8a823f8ee6067c57\`
+- Original digest: \`9bcba6a11e8aa1210158e938bf389912e9d91e692bb11d58239a4152c7883bed\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** Nobody in a coastal library could explain the town's oldest map changed each morning, so a lighthouse keeper began with the physical evidence; before sunrise erased the only clue. The first witness seemed unreliable but held the only missing detail.
+*Visual:* map
+
+**build:** The investigation began with a small mechanical part lodged beneath the floor, then checked it against new streets etched into a stone tile. The first repair restored the signal but silently disabled an important warning. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The protagonist asked the witness to reconstruct the event without interruption. reconstructed the mechanism from its worn parts, but the safest route was blocked by a fallen tree. The attempt failed; the hero learned that asking for help was the missing step.
+*Visual:* tree
+
+**twist:** The clue had not lied; the interpretation had. The warning predicted the failure more accurately than the first theory. A full-cycle test revealed the warning disappeared only during the repair's final stage. morning condensation revealed a second layer of shallow survey engravings on the stone tile. The missing detail reconciled the conflicting accounts.
+*Visual:* story
+
+**payoff:** Instead of hiding the mistake, a lighthouse keeper shared the discovery so the whole community could solve the problem together. The team included the helper in designing a better early-warning procedure. The team added an end-to-end safety test before declaring repairs complete. The witness was invited to help document the corrected record. and left a practical check for future caretakers.
+*Visual:* story
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 18. The Bell Mystery of the Museum
+
+- Content ID: \`astra-proposal-469a91cf47635d15d725\`
+- Original digest: \`08a2fda1c027509c96680567f6f698bd3366d314e4ef252139237c83c4294aa8\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** A lighthouse keeper found the same impossible sign again in an underground museum: the warning bell rang beneath the lake; before the town's water supply ran dry. Before acting, the team had to choose between two costly alternatives.
+*Visual:* bell
+
+**build:** A lighthouse keeper set a bell-shaped sonar echo beside a map drawn on the back of a family photograph. The only useful tool gave a confident result that contradicted what everyone could see. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. A limited trial ruled out the tempting shortcut. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; an old disagreement was resolved by a small act of kindness.
+*Visual:* story
+
+**twist:** The failed test was the missing link. The timeline showed how both witnesses had seen different stages of the same event. An independent measurement revealed the tool's hidden limitation. the bell hung from a submerged warning cable, and a passing current made its hollow housing ring. The protagonist changed course after the evidence challenged the first plan.
+*Visual:* story
+
+**payoff:** A lighthouse keeper turned the discovery into action and redirected the danger toward an empty field and kept the village safe. The team published a shared timeline so future warnings could be interpreted correctly. The team required a second method before trusting future critical readings. The final choice preserved the evidence and earned back the community's trust. while protecting the fragile original clue.
+*Visual:* story
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 19. The Snow Mystery of the Garden
+
+- Content ID: \`astra-proposal-8a68e872bb311215acac\`
+- Original digest: \`87e1d553972c0bdbdbd7bb426d9ebcfd87fb2de6544e5d0b73a3d452773494dd\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** The keeper could not ignore fresh snow appeared inside a sealed room in a mountain garden; before the mountain pass closed for winter. A trusted tool produced a confident but misleading result.
+*Visual:* snow
+
+**build:** A lighthouse keeper mapped a cold draft from a forgotten tunnel against a map drawn on the back of a family photograph before choosing a test. A convincing early clue pointed toward the wrong explanation and sent the team in the wrong direction. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. The protagonist verified its output using a different method. mapped which events happened before each failure, but two witnesses remembered the event differently. The attempt failed; an old disagreement was resolved by a small act of kindness.
+*Visual:* story
+
+**twist:** The failed test was the missing link. The repeated result exposed the missing cause. The clue was genuine, but it had been interpreted without its surrounding evidence. a pressure difference pulled cold air from the snow-filled forgotten tunnel through a floor vent. The independent measurement uncovered the tool's hidden limitation.
+*Visual:* story
+
+**payoff:** A lighthouse keeper turned the discovery into action and redirected the danger toward an empty field and kept the village safe. The team added a repeatable check to catch the same failure early. The team documented how the false lead was ruled out, not just the final answer. The team required independent verification before future critical decisions. while protecting the fragile original clue.
+*Visual:* story
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 20. The Statue Mystery of the Library
+
+- Content ID: \`astra-proposal-b14a9d29ced618badde0\`
+- Original digest: \`5d92c72f50157c3a9435dea446711436654c5a863c3e9f950b1de3929fec3166\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** At a coastal library, a lighthouse keeper faced one urgent puzzle: the museum's smallest statue changed position nightly; before sunrise erased the only clue. Two allies disagreed about which clue deserved attention.
+*Visual:* statue
+
+**build:** Two pieces mattered: tiny wet footprints beside its case and a trail of warm stones beneath the snow. A scarce replacement part forced the team to choose which system to restore first. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. They split the investigation into independent tests. followed the sound to its physical source, but two witnesses remembered the event differently. The attempt failed; a lonely task became a shared effort.
+*Visual:* story
+
+**twist:** Then the evidence changed the case: The warning predicted the failure more accurately than the first theory. A temporary bypass protected both systems long enough to test the shared cause. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. Their separate findings became consistent only when combined.
+*Visual:* story
+
+**payoff:** The final test gave a lighthouse keeper a choice; a lighthouse keeper reunited the separated team and returned the lost object. The team included the helper in designing a better early-warning procedure. The team documented the bypass limits and sourced the correct part. Both allies received credit and agreed to share evidence earlier. before the weather changed again.
+*Visual:* story
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 21. The River Mystery of the Railway
+
+- Content ID: \`astra-proposal-91bd4facee9dfdd4fc80\`
+- Original digest: \`29a00a24396a9bbd8c87f8e89519079423d762a72cfd02c08c2ffa8d04c98791\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** At an abandoned railway, a lighthouse keeper faced one urgent puzzle: a river flowed backward for exactly one minute; before sunrise erased the only clue. The apparent solution worked briefly, then exposed a deeper consequence.
+*Visual:* river
+
+**build:** A lighthouse keeper treated a trail of warm stones beneath the snow as a lead, not proof, and tested it against a gate buried under the riverbed. The obvious culprit offered a confession that did not match the physical timeline. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The team stopped the fix and measured the new harm. followed the sound to its physical source, but a sudden power cut interrupted the first test. The attempt failed; fear turned into curiosity when the clue finally made sense.
+*Visual:* story
+
+**twist:** Then the evidence changed the case: The reversible test revealed the cause without destroying the clue. A reconstruction showed the confession described an event that could not have happened then. a timed sluice gate briefly reversed the surface current in the narrow channel. The second attempt addressed the underlying cause instead of the symptom.
+*Visual:* story
+
+**payoff:** With the danger understood, a lighthouse keeper opened the hidden channel and restored the town's water. The team preserved the original evidence for future investigators. The team corrected the timeline before assigning responsibility. The community adopted a safer long-term maintenance plan. before the weather changed again.
+*Visual:* story
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 22. The Telescope Mystery of the Greenhouse
+
+- Content ID: \`astra-proposal-51de18ba1cf2348abf22\`
+- Original digest: \`8fed64cb121bea9e0147a68c8c71cafd2129c282bd968d5939e2d9fd8b3b620d\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** Before anyone blamed a neighbor, a lighthouse keeper had to explain the stars vanished above a single rooftop in a desert greenhouse; before the annual night market began. Before acting, the team had to choose between two costly alternatives.
+*Visual:* greenhouse
+
+**build:** A lighthouse keeper treated a child's drawing that matched the broken machine as a lead, not proof, and tested it against a lens hidden in a broken telescope. A small object appeared in every account but never in the physical evidence. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. A limited trial ruled out the tempting shortcut. followed the sound to its physical source, but a sudden power cut interrupted the first test. The attempt failed; fear turned into curiosity when the clue finally made sense.
+*Visual:* robot
+
+**twist:** The traced chain of events identified the hidden trigger. A search of the object's last known location showed it had been described from memory. a misaligned rooftop lens scattered light across that patch of sky and washed out the faint stars. The protagonist changed course after the evidence challenged the first plan.
+*Visual:* story
+
+**payoff:** With the danger understood, a lighthouse keeper opened the hidden channel and restored the town's water. The team isolated the trigger and checked that the safe route stayed open. The team separated eyewitness recollection from verified evidence in its report. The final choice preserved the evidence and earned back the community's trust. before the weather changed again.
+*Visual:* story
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 23. The River Mystery of the Garden
+
+- Content ID: \`astra-proposal-e96d2f3cbababe8d211f\`
+- Original digest: \`98428aaf552be8a622454c39bc29a7ff6a7359e1f633527eb010124b284ddee8\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** Before anyone blamed a neighbor, a storm chaser had to explain a river flowed backward for exactly one minute in a mountain garden; before the last ferry left the harbor. An earlier mistake left the protagonist reluctant to intervene.
+*Visual:* river
+
+**build:** Rather than guess, a storm chaser compared a gate buried under the riverbed with a set of tide marks on the oldest wall. A warning arrived in a format nobody recognized, so the team nearly discarded it. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. A friend proposed a reversible action with a clear stopping rule. reconstructed the mechanism from its worn parts, but the safest route was blocked by a fallen tree. The attempt failed; a seemingly useless object proved essential.
+*Visual:* tree
+
+**twist:** The clue had not lied; the interpretation had. The repeated result exposed the missing cause. Comparing its sequence with the original device revealed an older encoding standard. a timed sluice gate briefly reversed the surface current in the narrow channel. The cautious trial succeeded because the protagonist acknowledged the old mistake.
+*Visual:* story
+
+**payoff:** The team left proof behind: a storm chaser shared the discovery so the whole community could solve the problem together. The team added a repeatable check to catch the same failure early. The team added the decoded format to the emergency reference guide. The protagonist taught others how to test uncertain ideas safely. without blaming anyone before the evidence was clear.
+*Visual:* story
+
+### Reviewer checklist
+
+- [ ] Rewrite weak causal transitions, dialogue and resolution
+- [ ] Verify originality against published and reserved history
+- [ ] Verify distinct, legible 9:16 visual scenes
+- [ ] Verify narration and visual continuity
+- [ ] Record reviewer, detailed notes and digest of final revised story
+
+## 24. The Signal Mystery of the Railway
+
+- Content ID: \`astra-proposal-d5fd517caf3359175fe2\`
+- Original digest: \`7fc5c7143d773b83901b09307b60a87be0d4a0c1bbd43c1f814cabe9229df6f9\`
+- Status: pending; substantive rewrite required
+
+### Original narration
+
+**reveal:** A routine check in an abandoned railway became urgent when the signal tower sent messages to an empty sky; before sunrise erased the only clue. A strict deadline made careful investigation seem impossible.
+*Visual:* signal
+
+**build:** The investigation began with a small mechanical part lodged beneath the floor, then checked it against a mirror reflecting a distant beacon. The community's most trusted explanation depended on a measurement nobody had repeated. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The protagonist negotiated a temporary safe pause. reconstructed the mechanism from its worn parts, but the safest route was blocked by a fallen tree. The attempt failed; the hero learned that asking for help was the missing step.
+*Visual:* tree
+
+**twist:** One detail overturned the first theory: The warning predicted the failure more accurately than the first theory. A second instrument exposed a calibration error in the original reading. the tower's rotating mirror reflected a distant beacon beyond the visible horizon. The pause allowed a small test that prevented a larger mistake.
+*Visual:* story
+
+**payoff:** Instead of hiding the mistake, a storm chaser restored the night lights and reopened the route before dawn. The team included the helper in designing a better early-warning procedure. The team added independent calibration checks to the local procedure. The team created an emergency procedure that protects time for verification. and left a practical check for future caretakers.
 *Visual:* story
 
 ### Reviewer checklist
@@ -678,22 +678,22 @@ No story in this worksheet is eligible for automatic publishing.
 
 ## 25. The Waterwheel Mystery of the Garden
 
-- Content ID: \`astra-proposal-910a7c7f395157885ab5\`
-- Original digest: \`1740eac31d7f4ea8c3cfb3d446ed854e610dab1d275edd3265607f1453fe094c\`
+- Content ID: \`astra-proposal-7af8e87bbc0eef9214f3\`
+- Original digest: \`9e71f9fb3ff62d46b2f8cffd437f0eca9a71c976ddd16631f6064da15d8e7c70\`
 - Status: pending; substantive rewrite required
 
 ### Original narration
 
-**reveal:** Nobody in a mountain garden could explain the waterwheel turned only at midnight, so a storm chaser began with the physical evidence; before sunrise erased the only clue. The team could rescue one group immediately or protect everyone later.
+**reveal:** A routine check in a mountain garden became urgent when the waterwheel turned only at midnight; before the town's water supply ran dry. The apparent solution worked briefly, then exposed a deeper consequence.
 *Visual:* waterwheel
 
-**build:** Rather than guess, a storm chaser compared warm water flowing uphill with a trail of warm stones beneath the snow. A second witness challenged the first account, so the team had to test both versions. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. They created a temporary safeguard while testing the permanent solution. reconstructed the mechanism from its worn parts, but the first explanation failed a simple repeat test. The attempt failed; a lonely task became a shared effort.
+**build:** A storm chaser set warm water flowing uphill beside a sequence of lights from a passing train. A quiet observer noticed that the anomaly happened only when one person was absent. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The team stopped the fix and measured the new harm. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; an old disagreement was resolved by a small act of kindness.
+*Visual:* train
+
+**twist:** One detail overturned the first theory: The traced chain of events identified the hidden trigger. The timing matched a routine maintenance cycle rather than anyone's movements. a pressure-fed pipe carried warmer reservoir water uphill through a timed release valve. The second attempt addressed the underlying cause instead of the symptom.
 *Visual:* story
 
-**twist:** Then the evidence changed the case: The traced chain of events identified the hidden trigger. The conflicting accounts described different moments, not different events. a pressure-fed pipe carried warmer reservoir water uphill through a timed release valve. The safeguard bought time to resolve the cause without abandoning anyone.
-*Visual:* story
-
-**payoff:** The final test gave a storm chaser a choice; a storm chaser redirected the danger toward an empty field and kept the village safe. The team isolated the trigger and checked that the safe route stayed open. The team recorded the corrected timeline so the disagreement would not recur. The final solution removed the tradeoff and kept the safeguard available. and prevented the next scheduled outage.
+**payoff:** A storm chaser turned the discovery into action and restored the night lights and reopened the route before dawn. The team isolated the trigger and checked that the safe route stayed open. The team changed the maintenance schedule and checked the result in public. The community adopted a safer long-term maintenance plan. and left a practical check for future caretakers.
 *Visual:* story
 
 ### Reviewer checklist
