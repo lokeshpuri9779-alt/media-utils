@@ -306,8 +306,11 @@ def build_plan(items, offset=0):
             'summary':summary,
         })
     usable=[x for x in source_rows if x['summary']]
-    if not usable:
-        raise RuntimeError('Long-form story rejected: independent headlines exist, but no source summaries are available for substantive narration.')
+    if len(usable) < 2:
+        raise RuntimeError(
+            'Long-form story rejected: two independent publisher summaries are required '
+            'for a source comparison; refusing to render a missing-summary placeholder.'
+        )
     # Keep evidence readable aloud: use the two strongest available summaries,
     # with a strict per-source word budget instead of dumping the full RSS descriptions.
     source_rows=usable[:2]
@@ -372,11 +375,16 @@ def long_quality_gate(plan,topics):
     if not plan or not topics: raise RuntimeError('Long-form creative gate: empty story.')
     beats=[x.get('story_beat') for x in plan]
     sources=topics[0].get('sources') or []
+    summaries=[x for x in sources if len(_clean_summary(x.get('summary'))) >= 35]
+    if len(sources) < 2 or len(summaries) < 2:
+        raise RuntimeError(
+            'Long-form creative gate rejected weak source depth: '
+            'two independent sources with usable summaries are required.'
+        )
     score=45
     score+=min(20,len(set(beats))*3)
-    summaries=[x for x in sources if len(_clean_summary(x.get('summary'))) >= 35]
-    score+=15 if len(sources)>=2 else -30
-    score+=10 if len(summaries)>=1 else -25
+    score+=15
+    score+=10
     score+=10 if {'promise','evidence','complication','implication','takeaway'}.issubset(set(beats)) else -20
     score+=10 if len(set(x.get('visual') for x in plan))>=5 else -15
     report={'score':score,'beats':beats,'visual_modes':[x.get('visual') for x in plan],
@@ -646,6 +654,12 @@ def thumbnail(path, topics):
     im.resize((1280, 720), Image.Resampling.LANCZOS).save(path, 'JPEG', quality=94, optimize=True)
 
 
+def _trend_title(topic):
+    """Use a grammar-neutral title template for singular, plural, and proper-noun topics."""
+    clean_topic=' '.join(str(topic or 'the story').split()).strip()
+    return f'A closer look at {clean_topic} | RAYVAN'
+
+
 def render(out, episode_id, trend_items):
     import time as _time
     render_started=_time.perf_counter()
@@ -744,4 +758,4 @@ def render(out, episode_id, trend_items):
     topic=topics[0]['topic'] if topics else 'Current Story'
     # Natural, topic-led packaging; distribution.py may refine this later from
     # measured search/browse evidence without adding unsupported claims.
-    return f'Why {topic} Is Getting Attention Now | RAYVAN',description,report
+    return _trend_title(topic),description,report
