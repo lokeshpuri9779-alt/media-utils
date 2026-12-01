@@ -79,7 +79,15 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 build_packet(report)
 
-    def test_duplicate_story_scene_identity_rejected(self):
+    def test_exact_duplicate_diagnostic_is_collapsed(self):
+        report = source_report()
+        report["items"][0]["missing_shots"].append(
+            dict(report["items"][0]["missing_shots"][0]))
+        packet = build_packet(report)
+        self.assertEqual(packet["task_count"], 1)
+        self.assertEqual(len(packet["tasks"]), 1)
+
+    def test_conflicting_duplicate_story_scene_identity_rejected(self):
         report = source_report()
         report["items"][0]["missing_shots"].append(
             dict(report["items"][0]["missing_shots"][0], shot=3))
