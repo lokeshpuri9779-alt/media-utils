@@ -17,6 +17,36 @@ def _text(value, limit=160):
     return " ".join(value.split())[:limit] if isinstance(value, str) else ""
 
 
+def _source_beat_scene_id(content_id, shot, source, authored_context, authored_fields):
+    """Bind an ordinal only when the original story beat proves the mapping.
+
+    story_art_direction.illustration_requests assigns zero-padded scene IDs
+    from the original story_beats order. Require matching story identity and
+    exact, whitespace-normalized narration before using that same contract.
+    """
+    story = source.get("story_context") if isinstance(source, dict) else None
+    if (not isinstance(story, dict)
+            or story.get("content_id") != content_id
+            or not isinstance(authored_context, dict)
+            or authored_context.get("source_beat_found") is not True):
+        return ""
+    beats = story.get("story_beats")
+    index = shot - 1
+    if not isinstance(beats, list) or len(beats) > 24 or index >= len(beats):
+        return ""
+    beat = beats[index]
+    source_speech = beat.get("speech") if isinstance(beat, dict) else None
+    authored_speech = authored_fields.get("speech") if isinstance(authored_fields, dict) else None
+    if not isinstance(source_speech, str) or not isinstance(authored_speech, str):
+        return ""
+    normalize = lambda value: " ".join(value.split())
+    if not normalize(source_speech) or normalize(source_speech) != normalize(authored_speech):
+        return ""
+    # This is the same one-based, zero-padded identity used by
+    # story_art_direction.illustration_requests for the exact source beat.
+    return f"{shot:03d}"
+
+
 def _review_brief(fields, story_context):
     """Build a factual illustrator handoff without inventing unresolved scene facts."""
     fields = fields if isinstance(fields, dict) else {}
@@ -100,8 +130,15 @@ def build_repair_queue(selection, *, lane):
                     "authored_fields": excerpts, "review_only": True,
                 },
             }
-            if _text(row.get("scene_id"), 96):
-                evidence["scene_id"] = _text(row["scene_id"], 96)
+            explicit_scene_id = _text(row.get("scene_id"), 96)
+            scene_id = explicit_scene_id or _source_beat_scene_id(
+                cid, shot, source, context, fields
+            )
+            if scene_id:
+                evidence["scene_id"] = scene_id
+                evidence["scene_id_source"] = (
+                    "gap_report" if explicit_scene_id else "verified_story_beat_ordinal"
+                )
             if _text(row.get("renderer_issue"), 220):
                 evidence["renderer_issue"] = _text(row["renderer_issue"], 220)
             if reason == "no_matching_background" and _text(row.get("scene"), 48):
