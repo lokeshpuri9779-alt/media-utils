@@ -1,0 +1,106 @@
+"""Independent artwork review packet tests; no approval or publication side effects."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from astra_v2.artwork_gap_review_packet import build_packet, write_packet
+
+
+def source_report():
+    return {
+        "schema_version": 2,
+        "report_type": "fiction_scene_artwork_repair_queue",
+        "lane": 2,
+        "publication_approval": False,
+        "semantic_quality": "not_verified",
+        "automatic_image_generation": False,
+        "automatic_scene_substitution": False,
+        "items": [{
+            "content_id": "fox-clock-story",
+            "story_context": {"title": "The Fox and the Clock",
+                              "story_cast": [{"name": "Fox"}]},
+            "missing_shots": [{
+                "shot": 2, "scene_id": "fox-clock-002",
+                "reason": "scene_unresolved",
+                "renderer_issue": "unsupported_simultaneous_prop_motion_requires_scene_art",
+                "authored_context": {"source_beat_found": True, "authored_fields": {
+                    "speech": "The fox turns the brass key.",
+                    "story_subject": "fox", "story_prop": "brass key",
+                    "story_action": "turn_key", "untrusted": "ignore"}},
+                "review_brief": {
+                    "known_cast_names": ["Fox"],
+                    "character_design_reference": {"Fox": "russet fur"},
+                    "do_not_infer": ["unwritten location"],
+                },
+            }],
+        }],
+    }
+
+
+class ArtworkGapReviewPacketTests(unittest.TestCase):
+    def test_packet_binds_scene_and_starts_unapproved(self):
+        packet = build_packet(source_report())
+        self.assertEqual(packet["task_count"], 1)
+        task = packet["tasks"][0]
+        self.assertEqual(task["content_id"], "fox-clock-story")
+        self.assertEqual(task["scene_id"], "fox-clock-002")
+        self.assertEqual(task["scene_identity_status"], "bound")
+        self.assertEqual(task["authored_fields"]["story_prop"], "brass key")
+        self.assertNotIn("untrusted", task["authored_fields"])
+        self.assertEqual(task["known_cast_names"], ["Fox"])
+        self.assertFalse(task["independent_review"]["approved"])
+        self.assertFalse(task["independent_review"]["semantic_match"])
+        self.assertFalse(task["independent_review"]["character_continuity"])
+        self.assertFalse(task["archive_eligible"])
+        self.assertFalse(packet["publication_approval"])
+        self.assertFalse(packet["automatic_approval"])
+        self.assertFalse(packet["publication_triggered"])
+
+    def test_missing_scene_id_is_explicitly_not_archive_eligible(self):
+        report = source_report()
+        del report["items"][0]["missing_shots"][0]["scene_id"]
+        task = build_packet(report)["tasks"][0]
+        self.assertEqual(task["scene_identity_status"],
+                         "missing_scene_id_not_archive_eligible")
+        self.assertEqual(task["scene_id"], "")
+        self.assertFalse(task["archive_eligible"])
+
+    def test_rejects_untrusted_or_publication_enabled_report(self):
+        for change in (
+            {"publication_approval": True},
+            {"automatic_image_generation": True},
+            {"automatic_scene_substitution": True},
+            {"semantic_quality": "approved"},
+            {"schema_version": 1},
+        ):
+            report = source_report()
+            report.update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                build_packet(report)
+
+    def test_duplicate_story_scene_identity_rejected(self):
+        report = source_report()
+        report["items"][0]["missing_shots"].append(
+            dict(report["items"][0]["missing_shots"][0], shot=3))
+        with self.assertRaisesRegex(ValueError, "duplicate_artwork_review_identity"):
+            build_packet(report)
+
+    def test_atomic_export_and_no_source_overwrite(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            report = root / "gaps.json"
+            output = root / "review" / "packet.json"
+            report.write_text(json.dumps(source_report()), encoding="utf-8")
+            result = write_packet(report, output)
+            packet = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(result["task_count"], 1)
+            self.assertFalse(result["publication_approval"])
+            self.assertFalse(packet["publication_triggered"])
+            self.assertFalse(output.with_suffix(".json.tmp").exists())
+            with self.assertRaisesRegex(ValueError, "must_not_overwrite"):
+                write_packet(report, report)
+
+
+if __name__ == "__main__":
+    unittest.main()
