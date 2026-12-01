@@ -916,7 +916,7 @@ NEW_AUTHORED_PLOTS.extend([
         ("THE ROPE WAS TANGLED", "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.", "bell", "FOUND THE BELL"),
         ("THE STALLS OPENED", "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.", "bell", "MARKET OPEN"),
     ]),
-]
+])
 
 AUTHORED_KEYS = {row[0] for row in PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + AUTHORED_REPLENISHMENT_OCT2026 + AUTHORED_BATCH_341 + AUTHORED_BATCH_364 + AUTHORED_BATCH_407 + AUTHORED_BATCH_420 + AUTHORED_BATCH_421 + AUTHORED_BATCH_422 + AUTHORED_BATCH_423 + AUTHORED_BATCH_424 + AUTHORED_BATCH_473 + AUTHORED_BATCH_526}
 
