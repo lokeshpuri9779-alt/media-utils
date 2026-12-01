@@ -46,6 +46,7 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
         self.assertEqual(task["content_id"], "fox-clock-story")
         self.assertEqual(task["scene_id"], "fox-clock-002")
         self.assertEqual(task["scene_identity_status"], "bound")
+        self.assertEqual(task["scene_identity_source"], "gap_report")
         self.assertEqual(task["authored_fields"]["story_prop"], "brass key")
         self.assertNotIn("untrusted", task["authored_fields"])
         self.assertEqual(task["known_cast_names"], ["Fox"])
@@ -64,6 +65,7 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
         self.assertEqual(task["scene_identity_status"],
                          "missing_scene_id_not_archive_eligible")
         self.assertEqual(task["scene_id"], "")
+        self.assertEqual(task["scene_identity_source"], "unresolved")
         self.assertFalse(task["archive_eligible"])
 
     def test_rejects_untrusted_or_publication_enabled_report(self):

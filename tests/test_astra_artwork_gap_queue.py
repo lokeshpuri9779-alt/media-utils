@@ -61,6 +61,56 @@ class ArtworkGapQueueTests(unittest.TestCase):
         self.assertFalse(result["publication_approval"])
         self.assertEqual(result["semantic_quality"], "not_verified")
 
+    def test_resolves_scene_id_only_from_exact_original_story_beat(self):
+        story = {
+            "content_id": "story-exact",
+            "story_beats": [
+                {"speech": "The fox finds the brass key."},
+                {"speech": "The owl turns the key in the old clock."},
+            ],
+        }
+        selection = {"background_review_gaps": [{
+            "content_id": "story-exact", "story_context": story,
+            "missing_shots": [{
+                "shot": 2, "reason": "scene_unresolved",
+                "authored_context": {
+                    "source_beat_found": True,
+                    "authored_fields": {"speech": "The owl turns the key in the old clock."},
+                },
+            }],
+        }]}
+        row = build_repair_queue(selection, lane=0)["items"][0]["missing_shots"][0]
+        self.assertEqual(row["scene_id"], "002")
+        self.assertEqual(row["scene_id_source"], "verified_story_beat_ordinal")
+
+    def test_scene_id_resolution_fails_closed_on_mismatch_or_untrusted_source(self):
+        base = {
+            "content_id": "story-exact",
+            "story_context": {
+                "content_id": "story-exact",
+                "story_beats": [{"speech": "The fox finds the brass key."}],
+            },
+            "missing_shots": [{
+                "shot": 1, "reason": "scene_unresolved",
+                "authored_context": {
+                    "source_beat_found": True,
+                    "authored_fields": {"speech": "A different event happens."},
+                },
+            }],
+        }
+        row = build_repair_queue({"background_review_gaps": [base]}, lane=0)["items"][0]["missing_shots"][0]
+        self.assertNotIn("scene_id", row)
+
+        wrong_story = json.loads(json.dumps(base))
+        wrong_story["story_context"]["content_id"] = "another-story"
+        row = build_repair_queue({"background_review_gaps": [wrong_story]}, lane=0)["items"][0]["missing_shots"][0]
+        self.assertNotIn("scene_id", row)
+
+        unverified = json.loads(json.dumps(base))
+        unverified["missing_shots"][0]["authored_context"]["source_beat_found"] = False
+        row = build_repair_queue({"background_review_gaps": [unverified]}, lane=0)["items"][0]["missing_shots"][0]
+        self.assertNotIn("scene_id", row)
+
     def test_no_gaps_create_no_artifact(self):
         with tempfile.TemporaryDirectory() as root:
             self.assertIsNone(save_repair_queue({"background_review_gaps": []},
