@@ -149,7 +149,7 @@ def write_packet(report_path, output_path):
     temporary = destination.with_suffix(destination.suffix + ".tmp")
     try:
         temporary.write_text(json.dumps(packet, ensure_ascii=False, indent=2,
-                                        sort_keys=True) + "\\n", encoding="utf-8")
+                                        sort_keys=True) + "\n", encoding="utf-8")
         temporary.replace(destination)
     finally:
         temporary.unlink(missing_ok=True)
