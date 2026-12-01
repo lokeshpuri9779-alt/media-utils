@@ -43,6 +43,16 @@ class GeminiArtStagingTests(unittest.TestCase):
             self.assertEqual(data["assets"][0]["scene_id"], "001")
             self.assertTrue((manifest.parent / "scene-1.png").is_file())
 
+    def test_noncanonical_scene_id_is_rejected(self):
+        item = self.story()
+        item["story_beats"][0]["scene_id"] = "scene-1"
+        with patch.dict(os.environ, {"ASTRA_GEMINI_ART_ENABLED": "1",
+                                     "GEMINI_API_KEY": "test", "ASTRA_GEMINI_IMAGE_MODEL": "test-image"}):
+            with tempfile.TemporaryDirectory() as temp:
+                with self.assertRaisesRegex(ValueError, "story_scene_id_mismatch"):
+                    generate_staged_art(item, Path(temp) / "staged",
+                                        opener=lambda *args, **kwargs: self.fail("must reject before provider call"))
+
     def test_disabled_fails_closed(self):
         with patch.dict(os.environ, {"ASTRA_GEMINI_ART_ENABLED": "0"}):
             with self.assertRaisesRegex(ValueError, "not_enabled"):
