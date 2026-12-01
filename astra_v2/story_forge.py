@@ -931,7 +931,7 @@ STORY_ENVIRONMENTS = {
 }
 
 
-def catalog(excluded_ids=None, excluded_titles=None, limit=256, excluded_plot_hashes=None, history=None, include_drafts=False, include_expansion=False):
+def catalog(excluded_ids=None, excluded_titles=None, limit=512, excluded_plot_hashes=None, history=None, include_drafts=False, include_expansion=False):
     excluded = set(excluded_ids or ())
     titles = {str(t).casefold().strip() for t in (excluded_titles or ())}
     result = []
