@@ -62,12 +62,12 @@ jobs:
           if failures:
               raise SystemExit("Rejected: " + ", ".join(failures))
           PY
-      - name: Prepare one production story for render smoke test
+      - name: Prepare one renderer-supported authored animal story for render smoke test
         run: |
           python - <<'PY'
           from astra_v2.story_forge import catalog
           from studio_renderer import make_plan, creative_quality_gate, _repair_plan
-          story = next(s for s in catalog() if s["title"] == "The Raccoon and the Midnight Bakery")
+          story = next(s for s in catalog() if s["title"] == "The Mouse and the Market Bell")
           plan = make_plan(story)
           try:
               creative_quality_gate(story, plan)
@@ -91,7 +91,7 @@ jobs:
           python-version: '3.11'
       - name: Install renderer dependencies
         run: python -m pip install --disable-pip-version-check -r requirements.txt
-      - name: Render one complete recovery Short and enforce audiovisual QA
+      - name: Render one complete authored animal Short and enforce audiovisual QA
         timeout-minutes: 20
         run: |
           mkdir -p recovery-render
@@ -101,7 +101,7 @@ jobs:
           from astra_v2.story_forge import catalog
           from studio_renderer import render_short
           from quality_lab import evaluate_studio_render
-          story = next(s for s in catalog() if s["title"] == "The Raccoon and the Midnight Bakery")
+          story = next(s for s in catalog() if s["title"] == "The Mouse and the Market Bell")
           output = Path("recovery-render/recovery-short.mp4")
           report = render_short(story, output)
           decision = evaluate_studio_render(story, report, video_path=output)

@@ -11,6 +11,10 @@ EXPECTED = {
     "The Otter and the Paper Boat Race",
     "The Badger and the Vanishing Music",
     "The Fox and the Festival of Shadows",
+    "The Fox and the Harbor Lantern",
+    "The Otter and the Library Key",
+    "The Owl and the Observatory Clock",
+    "The Mouse and the Market Bell",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -31,6 +35,24 @@ class AuthoredAdditionsTests(unittest.TestCase):
                 self.assertIn(beat["speech"], beat["visual_prompt"])
                 self.assertEqual(beat["visual_intent"], beat["speech"])
                 self.assertTrue(beat["visual"].strip())
+
+
+    def test_new_scenes_have_explicit_taxonomy_backdrops(self):
+        from astra_v2.visual_artifact_backdrop import infer_consistent_story_scene
+        expected = {
+            "The Fox and the Harbor Lantern": "harbor",
+            "The Otter and the Library Key": "library",
+            "The Owl and the Observatory Clock": "observatory",
+            "The Mouse and the Market Bell": "village",
+        }
+        stories = {s["title"]: s for s in catalog(limit=10000)}
+        for title, scene in expected.items():
+            with self.subTest(title=title):
+                story = stories[title]
+                self.assertEqual(story["story_environment"], scene)
+                self.assertEqual(infer_consistent_story_scene(story), scene)
+                self.assertIsNone(publication_rejection(story))
+                self.assertEqual(len(story["story_beats"]), 4)
 
     def test_used_story_is_not_selected_again(self):
         stories = [s for s in catalog() if s["title"] in EXPECTED]
