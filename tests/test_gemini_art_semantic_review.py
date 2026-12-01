@@ -31,11 +31,11 @@ class SemanticArtReviewTests(unittest.TestCase):
             manifest = root / "staging-manifest.json"
             manifest.write_text(json.dumps({"schema": "astra.art.staging.v1",
                 "publication_triggered": False, "assets": [{
-                "scene_id": "scene-1", "story_content_id": "story1",
+                "scene_id": "001", "story_content_id": "story1",
                 "status": "pending_review", "path": image.name,
                 "sha256": hashlib.sha256(image.read_bytes()).hexdigest()}]}))
             response = {"candidates": [{"content": {"parts": [{"text": json.dumps({
-                "scenes": [{"scene_id": "scene-1", "issues": [],
+                "scenes": [{"scene_id": "001", "issues": [],
                             **{k: True for k in CRITERIA}}]})}]}}]}
             with patch.dict(os.environ, {"GEMINI_API_KEY": "fake",
                                           "ASTRA_GEMINI_ART_REVIEW_MODEL": "test-model"}):

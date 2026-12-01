@@ -43,9 +43,10 @@ def generate_staged_art(story, destination, *, opener=None):
             prompt = str(beat.get("visual_prompt") or beat.get("visual") or "").strip()
             if len(prompt) < 12 or len(prompt) > 2400:
                 raise ValueError("invalid_art_prompt")
-            scene_id = str(beat.get("scene_id") or "scene-" + str(i + 1))
-            if not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", scene_id):
-                raise ValueError("invalid_scene_id")
+            scene_id = f"{i + 1:03d}"
+            supplied_scene_id = beat.get("scene_id")
+            if supplied_scene_id is not None and supplied_scene_id != scene_id:
+                raise ValueError("story_scene_id_mismatch")
             body = {"contents": [{"parts": [{"text":
                 "Original family-safe vertical 9:16 cinematic illustration. "
                 "Keep characters and objects consistent across this story. "
