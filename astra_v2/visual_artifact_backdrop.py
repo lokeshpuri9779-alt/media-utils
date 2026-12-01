@@ -21,7 +21,7 @@ SCENE_TERMS = {
     "library": ("sealed archive", "archive room", "archive", "archives", "archive stacks", "record room", "records room", "bookshelf", "bookshelves", "book stacks", "stacks", "shelves", "shelf", "reading room", "library", "bookstore"),
     # Bare "station" also means the International Space Station; require rail context.
     "railway": ("railway", "train", "train station", "railway station",
-                "rail station", "station clock", "station platform", "rail platform",
+                "rail station", "station platform", "rail platform",
                 "metro station", "subway station", "railroad", "locomotive"),
     "village": ("harvest festival", "harvest", "farmland", "farm", "crop fields", "village", "hamlet", "countryside", "wooden cabin", "cabin"),
     "mountain": ("mountain", "summit", "mountains", "cliff", "peak", "gorge"),
