@@ -485,12 +485,27 @@ jobs:
           path: preload-package/
           if-no-files-found: error
           retention-days: 14
-      - name: Archive unapproved fiction artwork repair queue
+      - name: Build independent scene artwork review packet
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p runtime-health/artwork-gap-review-packets
+          report="runtime-health/artwork-gap-reports/lane-${{ matrix.lane }}.json"
+          if test -s "$report"; then
+            python -m astra_v2.artwork_gap_review_packet \
+              --report "$report" \
+              --output "runtime-health/artwork-gap-review-packets/lane-${{ matrix.lane }}.json"
+          else
+            echo "ASTRA_ARTWORK_REVIEW_PACKET=not_applicable"
+          fi
+      - name: Archive unapproved fiction artwork repair queue and review packet
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: astra-artwork-gaps-${{ github.run_id }}-${{ matrix.lane }}
-          path: runtime-health/artwork-gap-reports/
+          path: |
+            runtime-health/artwork-gap-reports/
+            runtime-health/artwork-gap-review-packets/
           if-no-files-found: ignore
           retention-days: 14
       - name: Archive MP4-bound storyboard inspection evidence
