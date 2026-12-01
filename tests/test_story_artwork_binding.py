@@ -29,9 +29,12 @@ class StoryArtworkBindingTests(unittest.TestCase):
         self.write_manifest()
         story = build_story("astra/fixtures/artwork_storyboard_review.json", self.manifest)
         self.assertEqual(len(story["story_beats"]), 4)
+        self.assertEqual([b["scene_id"] for b in story["story_beats"]],
+                         ["001", "002", "003", "004"])
         self.assertTrue(all(b["artwork_manifest_path"] == str(self.manifest.resolve())
                             for b in story["story_beats"]))
         self.assertFalse(story["production_ready"])
+        self.assertEqual(story["review_status"], "pending_review")
 
     def test_pending_assets_fail_closed(self):
         self.write_manifest("pending_review")
