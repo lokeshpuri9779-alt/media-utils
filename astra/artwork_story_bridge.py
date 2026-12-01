@@ -45,7 +45,7 @@ def build_story(path, artwork_manifest=None):
                       "duration": 2.1,
                       **({"artwork_manifest_path": str(Path(artwork_manifest).resolve()),
                           "artwork_asset_id": background,
-                          "scene_id": f"scene-{index + 1:02d}"}
+                          "scene_id": f"{index + 1:03d}"}
                          if artwork_manifest is not None else {})})
     title = data["title"].strip()
     if not 8 <= len(title) <= 75:
