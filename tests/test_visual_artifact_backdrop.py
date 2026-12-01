@@ -33,6 +33,18 @@ class ArtifactBackdropTests(unittest.TestCase):
             with self.subTest(term=term):
                 self.assertEqual(choose_scene({"speech": term}), expected)
 
+    def test_story_specific_location_aliases_resolve_without_generic_fallback(self):
+        cases = (
+            ("A bell rang inside the abandoned clock tower.", "city"),
+            ("A pigeon watched the railway station clock ring twelve.", "railway"),
+            ("The research submarine followed sonar beneath the reef.", "underwater"),
+            ("The historian crossed the old market square.", "city"),
+            ("The night clerk entered the empty hotel room.", "city"),
+        )
+        for prompt, expected in cases:
+            with self.subTest(prompt=prompt):
+                self.assertEqual(choose_scene({"speech": prompt}), expected)
+
     def test_storyboard_visual_terms_match_space_artwork(self):
         for visual in ("orbit", "galaxy", "cosmos", "astronaut", "planet"):
             with self.subTest(visual=visual):
