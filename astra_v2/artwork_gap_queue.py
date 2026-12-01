@@ -17,6 +17,56 @@ def _text(value, limit=160):
     return " ".join(value.split())[:limit] if isinstance(value, str) else ""
 
 
+def _review_brief(fields, story_context):
+    """Build a factual illustrator handoff without inventing unresolved scene facts."""
+    fields = fields if isinstance(fields, dict) else {}
+    story_context = story_context if isinstance(story_context, dict) else {}
+    beat_text = _text(fields.get("speech") or fields.get("visual_intent")
+                      or fields.get("visual_prompt"), 600)
+    cast = story_context.get("story_cast")
+    cast_names = []
+    if isinstance(cast, list):
+        for member in cast[:12]:
+            if isinstance(member, dict) and _text(member.get("name"), 64):
+                cast_names.append(_text(member.get("name"), 64))
+    bible = story_context.get("visual_bible")
+    character_designs = {}
+    if isinstance(bible, dict):
+        for name, design in list(bible.items())[:12]:
+            if isinstance(name, str) and isinstance(design, str) and design.strip():
+                character_designs[_text(name, 64)] = _text(design, 240)
+    known = {
+        "scene_environment": bool(_text(fields.get("scene_environment")
+                                        or fields.get("story_environment")
+                                        or fields.get("setting"))),
+        "scene_location": bool(_text(fields.get("scene_location"))),
+        "visible_action": bool(_text(fields.get("action") or fields.get("story_action"))),
+        "foreground_prop": bool(_text(fields.get("story_prop"))),
+        "subject": bool(_text(fields.get("story_subject"))),
+    }
+    return {
+        "source_beat": beat_text,
+        "known_cast_names": cast_names,
+        "character_design_reference": character_designs,
+        "authored_visual_fields_present": known,
+        "reviewer_must_confirm": [
+            "specific_scene_and_camera_composition",
+            "which_characters_are_visible",
+            "the_narrated_action_is_visibly_depicted",
+            "foreground_props_and_their_actor_relationship",
+            "environment_and_background",
+            "character_and_prop_continuity_with_adjacent_beats",
+        ],
+        "do_not_infer": [
+            "unwritten_location_or_environment",
+            "character_pose_or_action_not_shown_in_source_art",
+            "prop_interaction_or_causal_event_from_a_generic_icon",
+        ],
+        "review_status": "human_art_direction_required",
+        "publication_approval": False,
+    }
+
+
 def build_repair_queue(selection, *, lane):
     """Build bounded, explicitly unapproved evidence from rejected candidates."""
     if not isinstance(selection, dict) or not selection.get("background_review_gaps"):
@@ -65,23 +115,32 @@ def build_repair_queue(selection, *, lane):
                 "publication_approval": False, "semantic_quality": "not_verified",
                 "repair_status": "manual_scene_and_art_review_required",
             }
-            # Keep a bounded full-story art-direction packet so a later review
-            # workflow can preserve cast, visual bible and every scene beat.
-            # This is source context only; it never grants semantic approval.
+            # Preserve bounded source context and add a per-shot reviewer brief.
+            # Missing visual facts stay explicit gaps; nothing is fabricated.
             context = source.get("story_context")
+            safe_context = {}
             if isinstance(context, dict):
                 try:
                     encoded = json.dumps(context, ensure_ascii=False, sort_keys=True)
                     if len(encoded) <= 16000:
-                        item["story_context"] = json.loads(encoded)
+                        safe_context = json.loads(encoded)
+                        item["story_context"] = safe_context
                 except (TypeError, ValueError):
                     pass
+            beats = safe_context.get("story_beats")
+            for evidence in rows:
+                shot_index = evidence["shot"] - 1
+                beat = beats[shot_index] if isinstance(beats, list) and shot_index < len(beats) else {}
+                fields = evidence.get("authored_context", {}).get("authored_fields", {})
+                merged = dict(beat) if isinstance(beat, dict) else {}
+                merged.update(fields)
+                evidence["review_brief"] = _review_brief(merged, safe_context)
             gaps.append(item)
     if not gaps:
         return None
     gaps.sort(key=lambda gap: (-gap["missing_shot_count"], gap["content_id"]))
     return {
-        "schema_version": 1, "lane": lane,
+        "schema_version": 2, "lane": lane,
         "report_type": "fiction_scene_artwork_repair_queue",
         "story_count": len(gaps),
         "missing_shot_count": sum(g["missing_shot_count"] for g in gaps),

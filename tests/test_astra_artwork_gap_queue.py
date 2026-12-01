@@ -49,6 +49,15 @@ class ArtworkGapQueueTests(unittest.TestCase):
             "missing_shots": [{"shot": 1, "reason": "scene_unresolved"}],
         }]}, lane=0)
         self.assertEqual(result["items"][0]["story_context"], story_context)
+        brief = result["items"][0]["missing_shots"][0]["review_brief"]
+        self.assertEqual(brief["source_beat"], "The fox enters the tower.")
+        self.assertEqual(brief["known_cast_names"], ["Fox"])
+        self.assertEqual(brief["character_design_reference"]["fox"], "russet fur, white chest")
+        self.assertFalse(brief["authored_visual_fields_present"]["scene_environment"])
+        self.assertIn("the_narrated_action_is_visibly_depicted", brief["reviewer_must_confirm"])
+        self.assertIn("unwritten_location_or_environment", brief["do_not_infer"])
+        self.assertFalse(brief["publication_approval"])
+        self.assertEqual(result["schema_version"], 2)
         self.assertFalse(result["publication_approval"])
         self.assertEqual(result["semantic_quality"], "not_verified")
 
