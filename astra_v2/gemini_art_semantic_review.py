@@ -32,10 +32,20 @@ def review(story, manifest_path, *, opener=None):
         raise ValueError("review_model_or_key_missing")
     path = Path(manifest_path)
     assets = json.loads(path.read_text())["assets"]
-    if any(a["scene_id"] != f"{i + 1:03d}"
-           or (b.get("scene_id") is not None and b.get("scene_id") != a["scene_id"])
-           for i, (a, b) in enumerate(zip(assets, beats))):
-        raise ValueError("story_scene_order_mismatch")
+    for i, (asset, beat) in enumerate(zip(assets, beats)):
+        canonical_scene_id = f"{i + 1:03d}"
+        if asset["scene_id"] != canonical_scene_id:
+            raise ValueError("story_scene_order_mismatch")
+        authored_scene_id = beat.get("scene_id")
+        preserved_scene_id = asset.get("source_scene_id")
+        if authored_scene_id is None:
+            if preserved_scene_id not in (None, canonical_scene_id):
+                raise ValueError("story_source_scene_identity_mismatch")
+        elif authored_scene_id == canonical_scene_id:
+            if preserved_scene_id not in (None, authored_scene_id):
+                raise ValueError("story_source_scene_identity_mismatch")
+        elif preserved_scene_id != authored_scene_id:
+            raise ValueError("story_source_scene_identity_mismatch")
     parts = [{"text": (
         "You are an independent visual quality auditor, not an artwork approver. "
         "Evaluate every image against its corresponding story scene and all other images. "

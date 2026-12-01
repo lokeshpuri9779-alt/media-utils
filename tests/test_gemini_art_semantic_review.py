@@ -31,8 +31,8 @@ class SemanticArtReviewTests(unittest.TestCase):
             manifest = root / "staging-manifest.json"
             manifest.write_text(json.dumps({"schema": "astra.art.staging.v1",
                 "publication_triggered": False, "assets": [{
-                "scene_id": "001", "story_content_id": "story1",
-                "status": "pending_review", "path": image.name,
+                "scene_id": "001", "source_scene_id": "lake-shore",
+                "story_content_id": "story1", "status": "pending_review", "path": image.name,
                 "sha256": hashlib.sha256(image.read_bytes()).hexdigest()}]}))
             response = {"candidates": [{"content": {"parts": [{"text": json.dumps({
                 "scenes": [{"scene_id": "001", "issues": [],
@@ -40,7 +40,7 @@ class SemanticArtReviewTests(unittest.TestCase):
             with patch.dict(os.environ, {"GEMINI_API_KEY": "fake",
                                           "ASTRA_GEMINI_ART_REVIEW_MODEL": "test-model"}):
                 report = review({"content_id": "story1", "title": "Test",
-                                 "story_beats": [{"visual_prompt": "A fox near a river"}]},
+                                 "story_beats": [{"scene_id": "lake-shore", "visual_prompt": "A fox near a river"}]},
                                 manifest, opener=lambda *a, **k: FakeResponse(response))
             self.assertTrue(report["semantic_pass"])
             self.assertFalse(report["independent_visual_approval"])

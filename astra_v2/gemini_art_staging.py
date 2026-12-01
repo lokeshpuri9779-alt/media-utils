@@ -45,8 +45,10 @@ def generate_staged_art(story, destination, *, opener=None):
                 raise ValueError("invalid_art_prompt")
             scene_id = f"{i + 1:03d}"
             supplied_scene_id = beat.get("scene_id")
-            if supplied_scene_id is not None and supplied_scene_id != scene_id:
-                raise ValueError("story_scene_id_mismatch")
+            if supplied_scene_id is not None and (
+                    not isinstance(supplied_scene_id, str)
+                    or not re.fullmatch(r"[A-Za-z0-9_-]{1,100}", supplied_scene_id)):
+                raise ValueError("invalid_authored_scene_id")
             body = {"contents": [{"parts": [{"text":
                 "Original family-safe vertical 9:16 cinematic illustration. "
                 "Keep characters and objects consistent across this story. "
@@ -83,11 +85,14 @@ def generate_staged_art(story, destination, *, opener=None):
                 name = "scene-" + str(i + 1) + ".png"
                 target = destination / name
                 image.save(target, format="PNG")
-            entries.append({"id": cid + "-" + scene_id, "story_content_id": cid,
-                            "scene_id": scene_id, "category": "background",
+            entry = {"id": cid + "-" + scene_id, "story_content_id": cid,
+                     "scene_id": scene_id, "category": "background",
                             "status": "pending_review", "source": "gemini-image",
                             "path": name, "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
-                            "tags": ["story-specific", "ai-generated"]})
+                            "tags": ["story-specific", "ai-generated"]}
+            if supplied_scene_id is not None:
+                entry["source_scene_id"] = supplied_scene_id
+            entries.append(entry)
         manifest = destination / "staging-manifest.json"
         manifest.write_text(json.dumps({"schema": "astra.art.staging.v1",
                                         "assets": entries, "publication_triggered": False},
