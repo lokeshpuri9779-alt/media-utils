@@ -1,0 +1,165 @@
+"""Build a human-reviewable artwork packet from ASTRA's scene-gap report.
+
+The packet is an intake aid only: it does not generate, approve, or publish art.
+Every decision starts false and is bound to the exact story/scene identity.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+MAX_STORIES = 24
+MAX_SCENES_PER_STORY = 24
+TEXT_FIELDS = (
+    "scene_environment", "story_environment", "scene_location", "setting",
+    "visual_prompt", "visual_intent", "visual", "speech", "action",
+    "story_action", "story_prop", "story_subject",
+)
+
+
+def _text(value, limit=600):
+    return " ".join(value.split())[:limit] if isinstance(value, str) else ""
+
+
+def build_packet(report):
+    """Convert a bounded gap report into explicit per-scene review tasks."""
+    if (not isinstance(report, dict)
+            or report.get("schema_version") != 2
+            or report.get("report_type") != "fiction_scene_artwork_repair_queue"
+            or report.get("publication_approval") is not False
+            or report.get("semantic_quality") != "not_verified"
+            or report.get("automatic_image_generation") is not False
+            or report.get("automatic_scene_substitution") is not False):
+        raise ValueError("untrusted_artwork_gap_report")
+    items = report.get("items")
+    if not isinstance(items, list) or len(items) > MAX_STORIES:
+        raise ValueError("invalid_artwork_gap_items")
+
+    tasks, seen = [], set()
+    for item in items:
+        if not isinstance(item, dict):
+            raise ValueError("invalid_artwork_gap_item")
+        content_id = _text(item.get("content_id"), 96)
+        shots = item.get("missing_shots")
+        if not content_id or not isinstance(shots, list) or len(shots) > MAX_SCENES_PER_STORY:
+            raise ValueError("invalid_artwork_gap_story")
+        context = item.get("story_context")
+        context = context if isinstance(context, dict) else {}
+        title = _text(context.get("title"), 160)
+        for row in shots:
+            if not isinstance(row, dict):
+                raise ValueError("invalid_artwork_gap_scene")
+            shot = row.get("shot")
+            if type(shot) is not int or not 1 <= shot <= 256:
+                raise ValueError("invalid_artwork_gap_shot")
+            scene_id = _text(row.get("scene_id"), 96)
+            key = (content_id, scene_id or f"missing-scene-id-shot-{shot}")
+            if key in seen:
+                raise ValueError("duplicate_artwork_review_identity")
+            seen.add(key)
+            authored = row.get("authored_context")
+            authored = authored if isinstance(authored, dict) else {}
+            fields = authored.get("authored_fields")
+            fields = fields if isinstance(fields, dict) else {}
+            excerpts = {name: _text(fields.get(name)) for name in TEXT_FIELDS
+                        if _text(fields.get(name))}
+            brief = row.get("review_brief")
+            brief = brief if isinstance(brief, dict) else {}
+            tasks.append({
+                "content_id": content_id,
+                "story_title": title,
+                "scene_id": scene_id,
+                "scene_identity_status": "bound" if scene_id else "missing_scene_id_not_archive_eligible",
+                "shot": shot,
+                "gap_reason": row.get("reason") if row.get("reason") in {
+                    "scene_unresolved", "no_matching_background"} else "unknown",
+                "renderer_issue": _text(row.get("renderer_issue"), 220),
+                "authored_context_source": (
+                    "unmodified_story_input" if authored.get("source_beat_found") is True
+                    else "unavailable"
+                ),
+                "authored_fields": excerpts,
+                "known_cast_names": [
+                    _text(x, 64) for x in brief.get("known_cast_names", [])[:12]
+                    if _text(x, 64)
+                ] if isinstance(brief.get("known_cast_names"), list) else [],
+                "character_design_reference": {
+                    _text(k, 64): _text(v, 240)
+                    for k, v in list(brief.get("character_design_reference", {}).items())[:12]
+                    if isinstance(k, str) and _text(k, 64) and isinstance(v, str) and _text(v, 240)
+                } if isinstance(brief.get("character_design_reference"), dict) else {},
+                "review_checklist": [
+                    "Artwork depicts the exact narrated event, not merely its setting",
+                    "Visible characters match the supplied cast and design references",
+                    "Character poses, props, and interactions match the authored beat",
+                    "Environment and background match the authored scene",
+                    "Character and prop continuity match adjacent scenes",
+                    "Artwork is original or has documented permission and license",
+                ],
+                "do_not_infer": brief.get("do_not_infer", [
+                    "unwritten location or environment",
+                    "unwritten character actions or prop interactions",
+                ]),
+                "asset_submission": {
+                    "relative_path": "",
+                    "sha256": "",
+                    "provenance": "",
+                    "license": "",
+                },
+                "independent_review": {
+                    "reviewer": "",
+                    "reviewed_at": "",
+                    "semantic_match": False,
+                    "character_continuity": False,
+                    "approved": False,
+                    "notes": "",
+                },
+                "archive_eligible": False,
+                "publication_approval": False,
+            })
+
+    return {
+        "schema_version": 1,
+        "kind": "astra_independent_scene_artwork_review_packet",
+        "source_report_lane": report.get("lane"),
+        "task_count": len(tasks),
+        "review_status": "pending_human_artwork_and_provenance_review",
+        "semantic_quality": "not_verified",
+        "automatic_image_generation": False,
+        "automatic_approval": False,
+        "publication_approval": False,
+        "publication_triggered": False,
+        "instructions": (
+            "Attach artwork and provenance for each exact story/scene. A reviewer "
+            "must inspect the image itself and complete every independent-review "
+            "field. Missing scene IDs must be resolved from the source story before "
+            "archiving. This packet cannot approve or publish artwork."
+        ),
+        "tasks": tasks,
+    }
+
+
+def write_packet(report_path, output_path):
+    source, destination = Path(report_path), Path(output_path)
+    packet = build_packet(json.loads(source.read_text(encoding="utf-8")))
+    if source.resolve() == destination.resolve():
+        raise ValueError("review_packet_must_not_overwrite_gap_report")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_suffix(destination.suffix + ".tmp")
+    try:
+        temporary.write_text(json.dumps(packet, ensure_ascii=False, indent=2,
+                                        sort_keys=True) + "\n", encoding="utf-8")
+        temporary.replace(destination)
+    finally:
+        temporary.unlink(missing_ok=True)
+    return {"path": str(destination), "task_count": packet["task_count"],
+            "publication_approval": False, "publication_triggered": False}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--report", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    print(json.dumps(write_packet(args.report, args.output), sort_keys=True))
