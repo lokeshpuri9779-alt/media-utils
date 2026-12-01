@@ -81,6 +81,10 @@ def build_packet(report):
                 "story_title": title,
                 "scene_id": scene_id,
                 "scene_identity_status": "bound" if scene_id else "missing_scene_id_not_archive_eligible",
+                "scene_identity_source": (
+                    _text(row.get("scene_id_source"), 48)
+                    or ("gap_report" if scene_id else "unresolved")
+                ),
                 "shot": shot,
                 "gap_reason": row.get("reason") if row.get("reason") in {
                     "scene_unresolved", "no_matching_background"} else "unknown",
