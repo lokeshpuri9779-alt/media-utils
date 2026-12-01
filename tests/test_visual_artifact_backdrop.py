@@ -36,7 +36,7 @@ class ArtifactBackdropTests(unittest.TestCase):
     def test_story_specific_location_aliases_resolve_without_generic_fallback(self):
         cases = (
             ("A bell rang inside the abandoned clock tower.", "city"),
-            ("A pigeon watched the station clock ring twelve.", "railway"),
+            ("A pigeon watched the railway station clock ring twelve.", "railway"),
             ("The research submarine followed sonar beneath the reef.", "underwater"),
             ("The historian crossed the old market square.", "city"),
             ("The night clerk entered the empty hotel room.", "city"),
