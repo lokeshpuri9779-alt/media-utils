@@ -32,7 +32,8 @@ def review(story, manifest_path, *, opener=None):
         raise ValueError("review_model_or_key_missing")
     path = Path(manifest_path)
     assets = json.loads(path.read_text())["assets"]
-    if any(a["scene_id"] != str(b.get("scene_id") or "scene-" + str(i + 1))
+    if any(a["scene_id"] != f"{i + 1:03d}"
+           or (b.get("scene_id") is not None and b.get("scene_id") != a["scene_id"])
            for i, (a, b) in enumerate(zip(assets, beats))):
         raise ValueError("story_scene_order_mismatch")
     parts = [{"text": (
