@@ -891,9 +891,45 @@ NEW_AUTHORED_PLOTS.extend([
         ("THE WIND FOLLOWED MUSIC", "She realized the storm changed direction with each note and composed a low melody that guided it toward an open window.", "book", "CHANGE THE TUNE"),
         ("RAIN FELL ON THE GARDEN", "The little storm escaped into the sky and watered the dry community garden while the workshop settled safely back to earth.", "forest", "PERFECT WEATHER"),
     ]),
-])
+
+    ("fox-harbor-lantern", "The Fox and the Harbor Lantern", "animal adventure", [
+        ("THE DARK BEACON", "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.", "signal", "NO LIGHT"),
+        ("THE WIND WON", "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.", "lantern", "FLAME OUT"),
+        ("A SHELTERED WINDOW", "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.", "lantern", "STEADY BEAM"),
+        ("THE BOAT CAME HOME", "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.", "ship", "SAFE HARBOR"),
+    ]),
+    ("otter-library-key", "The Otter and the Library Key", "animal mystery", [
+        ("THE ARCHIVE WAS LOCKED", "Inside the village library, an otter helper found the archive door locked just before the children's story hour.", "key", "WHERE IS IT"),
+        ("A TRAIL OF PAPER", "The otter followed paper scraps between the library shelves, but the trail ended beside an empty book cart.", "book", "FOLLOW THE CLUE"),
+        ("UNDER THE CART", "The otter lifted the cart's loose cloth and found the missing brass key caught beneath one wooden wheel.", "key", "FOUND IT"),
+        ("STORY HOUR BEGAN", "The otter returned the key to the librarian, who opened the archive and chose a story for every child.", "book", "OPEN THE BOOK"),
+    ]),
+    ("owl-observatory-clock", "The Owl and the Observatory Clock", "animal mystery", [
+        ("THE CLOCK HAD STOPPED", "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.", "clock", "TIME STOOD STILL"),
+        ("THE HANDS WOULD NOT MOVE", "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.", "clock", "STILL STUCK"),
+        ("A LOOSE GEAR", "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.", "wrench", "THE HIDDEN FAULT"),
+        ("THE COMET APPEARED", "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.", "planet", "RIGHT ON TIME"),
+    ]),
+    ("mouse-market-bell", "The Mouse and the Market Bell", "animal adventure", [
+        ("THE MARKET WAS SILENT", "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.", "bell", "NO MORNING RING"),
+        ("BRASS DUST ON THE GROUND", "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.", "bell", "FOLLOW THE TRAIL"),
+        ("THE ROPE WAS TANGLED", "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.", "bell", "FOUND THE BELL"),
+        ("THE STALLS OPENED", "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.", "bell", "MARKET OPEN"),
+    ]),
+]
 
 AUTHORED_KEYS = {row[0] for row in PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + AUTHORED_REPLENISHMENT_OCT2026 + AUTHORED_BATCH_341 + AUTHORED_BATCH_364 + AUTHORED_BATCH_407 + AUTHORED_BATCH_420 + AUTHORED_BATCH_421 + AUTHORED_BATCH_422 + AUTHORED_BATCH_423 + AUTHORED_BATCH_424 + AUTHORED_BATCH_473 + AUTHORED_BATCH_526}
+
+# Explicit settings authored with these plots. They are scene metadata, not
+# inferred from the one-word legacy visual cue; the renderer still requires
+# approved matching artwork and all normal visual/publication checks.
+STORY_ENVIRONMENTS = {
+    "fox-harbor-lantern": "harbor",
+    "otter-library-key": "library",
+    "owl-observatory-clock": "observatory",
+    "mouse-market-bell": "village",
+}
+
 
 def catalog(excluded_ids=None, excluded_titles=None, limit=256, excluded_plot_hashes=None, history=None, include_drafts=False, include_expansion=False):
     excluded = set(excluded_ids or ())
@@ -934,6 +970,7 @@ def catalog(excluded_ids=None, excluded_titles=None, limit=256, excluded_plot_ha
         seen_plots.add(fingerprint)
         result.append({
             "genre": "fiction", "kind": ("authored_causal_story" if key in AUTHORED_KEYS else "unreviewed_causal_draft"),
+            **({"story_environment": STORY_ENVIRONMENTS[key]} if key in STORY_ENVIRONMENTS else {}),
             "production_ready": key in AUTHORED_KEYS, "content_id": cid,
             "plot_fingerprint": fingerprint,
             "title": title, "hook": beats[0][0],
