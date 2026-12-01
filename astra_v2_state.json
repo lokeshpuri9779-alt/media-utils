@@ -15795,11 +15795,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-01T13:40:28.991630+00:00",
+  "last_preflight_at": "2026-12-01T13:52:18.897365+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-01T13:42:11.751410+00:00",
+    "at": "2026-12-01T13:53:20.623323+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -31985,7 +31985,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-01T13:42:11.751326+00:00",
+    "at": "2026-12-01T13:53:20.623260+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "no_approved_original_story_available",
     "character_memory": "not_reported",
@@ -31996,19 +31996,19 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-01T13:42:11.751399+00:00",
+    "at": "2026-12-01T13:53:20.623312+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-01T13:41:17.522189+00:00",
+    "at": "2026-12-01T13:52:52.437762+00:00",
     "outcome": "quality_skip",
     "reason": "no_approved_original_story_available",
     "content_id": "",
     "video_url": "",
     "story_selection": {
-      "considered": 122,
+      "considered": 125,
       "not_ready": 64,
       "policy_rejected": {
         "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 15,
@@ -32025,8 +32025,335 @@
       "duration_rejected": 0,
       "render_qa_rejected": 0,
       "render_exception": {},
-      "background_preflight_rejected": 0,
+      "background_preflight_rejected": 3,
       "background_review_gaps": [
+        {
+          "content_id": "rayvan-forge-29b2fc50b3c760fa",
+          "shot_count": 4,
+          "reason": "missing_backgrounds",
+          "story_context": {
+            "content_id": "rayvan-forge-29b2fc50b3c760fa",
+            "title": "The Fox and the Harbor Lantern",
+            "genre": "fiction",
+            "story_environment": "harbor",
+            "story_beats": [
+              {
+                "visual_prompt": "signal: At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+                "visual_intent": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+                "visual": "signal",
+                "speech": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel."
+              },
+              {
+                "visual_prompt": "lantern: The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+                "visual_intent": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+                "visual": "lantern",
+                "speech": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower."
+              },
+              {
+                "visual_prompt": "lantern: The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+                "visual_intent": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+                "visual": "lantern",
+                "speech": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel."
+              },
+              {
+                "visual_prompt": "ship: The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+                "visual_intent": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+                "visual": "ship",
+                "speech": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "reason": "no_matching_background",
+              "scene": "lighthouse",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "signal: At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+                  "visual_intent": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+                  "visual": "signal",
+                  "speech": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+                  "story_level_environment": "harbor"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            },
+            {
+              "shot": 2,
+              "reason": "no_matching_background",
+              "scene": "harbor",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "lantern: The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+                  "visual_intent": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+                  "visual": "lantern",
+                  "speech": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+                  "story_level_environment": "harbor"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            },
+            {
+              "shot": 3,
+              "reason": "no_matching_background",
+              "scene": "harbor",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "lantern: The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+                  "visual_intent": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+                  "visual": "lantern",
+                  "speech": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+                  "story_level_environment": "harbor"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            },
+            {
+              "shot": 4,
+              "reason": "no_matching_background",
+              "scene": "harbor",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "ship: The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+                  "visual_intent": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+                  "visual": "ship",
+                  "speech": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+                  "story_level_environment": "harbor"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified"
+        },
+        {
+          "content_id": "rayvan-forge-d0b3b9fe21718f3c",
+          "shot_count": 4,
+          "reason": "missing_backgrounds",
+          "story_context": {
+            "content_id": "rayvan-forge-d0b3b9fe21718f3c",
+            "title": "The Owl and the Observatory Clock",
+            "genre": "fiction",
+            "story_environment": "observatory",
+            "story_beats": [
+              {
+                "visual_prompt": "clock: At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+                "visual_intent": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+                "visual": "clock",
+                "speech": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet."
+              },
+              {
+                "visual_prompt": "clock: The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+                "visual_intent": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+                "visual": "clock",
+                "speech": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial."
+              },
+              {
+                "visual_prompt": "wrench: The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+                "visual_intent": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+                "visual": "wrench",
+                "speech": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring."
+              },
+              {
+                "visual_prompt": "planet: The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+                "visual_intent": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+                "visual": "planet",
+                "speech": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "reason": "no_matching_background",
+              "scene": "observatory",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "clock: At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+                  "visual_intent": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+                  "visual": "clock",
+                  "speech": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+                  "story_level_environment": "observatory"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            },
+            {
+              "shot": 2,
+              "reason": "no_matching_background",
+              "scene": "observatory",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "clock: The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+                  "visual_intent": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+                  "visual": "clock",
+                  "speech": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+                  "story_level_environment": "observatory"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            },
+            {
+              "shot": 3,
+              "reason": "no_matching_background",
+              "scene": "observatory",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "wrench: The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+                  "visual_intent": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+                  "visual": "wrench",
+                  "speech": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+                  "story_level_environment": "observatory"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            },
+            {
+              "shot": 4,
+              "reason": "no_matching_background",
+              "scene": "observatory",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "planet: The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+                  "visual_intent": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+                  "visual": "planet",
+                  "speech": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+                  "story_level_environment": "observatory"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified"
+        },
+        {
+          "content_id": "rayvan-forge-1a931ea83c9aa953",
+          "shot_count": 4,
+          "reason": "missing_backgrounds",
+          "story_context": {
+            "content_id": "rayvan-forge-1a931ea83c9aa953",
+            "title": "The Mouse and the Market Bell",
+            "genre": "fiction",
+            "story_environment": "village",
+            "story_beats": [
+              {
+                "visual_prompt": "bell: At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+                "visual_intent": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+                "visual": "bell",
+                "speech": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame."
+              },
+              {
+                "visual_prompt": "bell: The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+                "visual_intent": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+                "visual": "bell",
+                "speech": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart."
+              },
+              {
+                "visual_prompt": "bell: The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+                "visual_intent": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+                "visual": "bell",
+                "speech": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle."
+              },
+              {
+                "visual_prompt": "bell: The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+                "visual_intent": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+                "visual": "bell",
+                "speech": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "reason": "no_matching_background",
+              "scene": "village",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "bell: At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+                  "visual_intent": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+                  "visual": "bell",
+                  "speech": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+                  "story_level_environment": "village"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            },
+            {
+              "shot": 2,
+              "reason": "no_matching_background",
+              "scene": "village",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "bell: The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+                  "visual_intent": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+                  "visual": "bell",
+                  "speech": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+                  "story_level_environment": "village"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            },
+            {
+              "shot": 3,
+              "reason": "no_matching_background",
+              "scene": "village",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "bell: The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+                  "visual_intent": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+                  "visual": "bell",
+                  "speech": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+                  "story_level_environment": "village"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            },
+            {
+              "shot": 4,
+              "reason": "no_matching_background",
+              "scene": "village",
+              "authored_context": {
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_prompt": "bell: The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+                  "visual_intent": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+                  "visual": "bell",
+                  "speech": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+                  "story_level_environment": "village"
+                },
+                "source": "unmodified_story_input",
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified"
+        },
         {
           "content_id": "rayvan-anthology-542cd01a50f64edb",
           "shot_count": 4,
@@ -33179,189 +33506,17 @@
           "publication_approval": false,
           "semantic_quality": "not_verified",
           "repair_status": "manual_scene_and_art_review_required"
-        },
-        {
-          "content_id": "rayvan-original-cloudtailor-v1",
-          "shot_count": 4,
-          "reason": "renderer_incompatible",
-          "story_context": {
-            "content_id": "rayvan-original-cloudtailor-v1",
-            "title": "The Tailor of Thunder",
-            "genre": "fiction",
-            "story_environment": "",
-            "visual_style": "",
-            "story_beats": [
-              {
-                "visual_intent": "A young sky tailor saw a thundercloud split above the orchard.",
-                "visual": "planet",
-                "speech": "A young sky tailor saw a thundercloud split above the orchard."
-              },
-              {
-                "visual_intent": "The torn cloud spilled its rain far beyond the thirsty trees.",
-                "visual": "forest",
-                "speech": "The torn cloud spilled its rain far beyond the thirsty trees."
-              },
-              {
-                "visual_intent": "She used a bright rainbow as thread and stitched the cloud together.",
-                "visual": "signal",
-                "speech": "She used a bright rainbow as thread and stitched the cloud together."
-              },
-              {
-                "visual_intent": "The repaired cloud rained gently, and the orchard filled with blossoms.",
-                "visual": "forest",
-                "speech": "The repaired cloud rained gently, and the orchard filled with blossoms."
-              }
-            ]
-          },
-          "missing_shots": [
-            {
-              "shot": 1,
-              "scene_id": "rayvan-original-cloudtailor-v1:shot:1",
-              "reason": "scene_unresolved",
-              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
-              "authored_context": {
-                "source": "unmodified_story_input",
-                "source_beat_found": true,
-                "authored_fields": {
-                  "story_environment": "space",
-                  "visual_intent": "A young sky tailor saw a thundercloud split above the orchard.",
-                  "visual": "planet",
-                  "speech": "A young sky tailor saw a thundercloud split above the orchard.",
-                  "story_action": "idle"
-                },
-                "review_only": true
-              }
-            }
-          ],
-          "publication_approval": false,
-          "semantic_quality": "not_verified",
-          "repair_status": "manual_scene_and_art_review_required"
-        },
-        {
-          "content_id": "rayvan-original-mirrorbird-v1",
-          "shot_count": 4,
-          "reason": "renderer_incompatible",
-          "story_context": {
-            "content_id": "rayvan-original-mirrorbird-v1",
-            "title": "The Bird in the Mirror",
-            "genre": "fiction",
-            "story_environment": "",
-            "visual_style": "",
-            "story_beats": [
-              {
-                "visual_intent": "A child saw a bright blue bird inside a mirror on a rainy day.",
-                "visual": "door",
-                "speech": "A child saw a bright blue bird inside a mirror on a rainy day."
-              },
-              {
-                "visual_intent": "The reflection showed a nest beside a river that was beginning to flood.",
-                "visual": "forest",
-                "speech": "The reflection showed a nest beside a river that was beginning to flood."
-              },
-              {
-                "visual_intent": "She recognized the old bridge and ran to the river behind her house.",
-                "visual": "ship",
-                "speech": "She recognized the old bridge and ran to the river behind her house."
-              },
-              {
-                "visual_intent": "She moved the nest to higher branches, and the bird sang outside her window.",
-                "visual": "forest",
-                "speech": "She moved the nest to higher branches, and the bird sang outside her window."
-              }
-            ]
-          },
-          "missing_shots": [
-            {
-              "shot": 1,
-              "scene_id": "rayvan-original-mirrorbird-v1:shot:1",
-              "reason": "scene_unresolved",
-              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
-              "authored_context": {
-                "source": "unmodified_story_input",
-                "source_beat_found": true,
-                "authored_fields": {
-                  "story_environment": "forest",
-                  "visual_intent": "A child saw a bright blue bird inside a mirror on a rainy day.",
-                  "visual": "door",
-                  "speech": "A child saw a bright blue bird inside a mirror on a rainy day.",
-                  "story_action": "idle",
-                  "story_subject": "bird"
-                },
-                "review_only": true
-              }
-            }
-          ],
-          "publication_approval": false,
-          "semantic_quality": "not_verified",
-          "repair_status": "manual_scene_and_art_review_required"
-        },
-        {
-          "content_id": "rayvan-original-moonbakery-v1",
-          "shot_count": 4,
-          "reason": "renderer_incompatible",
-          "story_context": {
-            "content_id": "rayvan-original-moonbakery-v1",
-            "title": "The Bakery at Moonrise",
-            "genre": "fiction",
-            "story_environment": "",
-            "visual_style": "",
-            "story_beats": [
-              {
-                "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it.",
-                "visual": "planet",
-                "speech": "A baker discovered his flour glowing whenever moonlight touched it."
-              },
-              {
-                "visual_intent": "Tiny silver crumbs led from the bakery to an abandoned observatory.",
-                "visual": "door",
-                "speech": "Tiny silver crumbs led from the bakery to an abandoned observatory."
-              },
-              {
-                "visual_intent": "Inside he found a lost traveler whose small ship had run out of power.",
-                "visual": "ship",
-                "speech": "Inside he found a lost traveler whose small ship had run out of power."
-              },
-              {
-                "visual_intent": "The warm silver bread powered the ship, and the traveler left a new recipe.",
-                "visual": "signal",
-                "speech": "The warm silver bread powered the ship, and the traveler left a new recipe."
-              }
-            ]
-          },
-          "missing_shots": [
-            {
-              "shot": 1,
-              "scene_id": "rayvan-original-moonbakery-v1:shot:1",
-              "reason": "scene_unresolved",
-              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
-              "authored_context": {
-                "source": "unmodified_story_input",
-                "source_beat_found": true,
-                "authored_fields": {
-                  "story_environment": "space",
-                  "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it.",
-                  "visual": "planet",
-                  "speech": "A baker discovered his flour glowing whenever moonlight touched it.",
-                  "story_action": "idle"
-                },
-                "review_only": true
-              }
-            }
-          ],
-          "publication_approval": false,
-          "semantic_quality": "not_verified",
-          "repair_status": "manual_scene_and_art_review_required"
         }
       ],
       "renderer_repair_rejected": 55,
       "approved": 0,
       "exhausted": true,
-      "rejection_total": 122,
+      "rejection_total": 125,
       "next_action": "review_renderer_incompatible_story_scenes"
     }
   },
   "last_workflow_result": {
-    "at": "2026-12-01T13:42:11.749816+00:00",
+    "at": "2026-12-01T13:53:20.621799+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -33373,39 +33528,366 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-01T13:42:11.750667+00:00",
+    "at": "2026-12-01T13:53:20.622534+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 1,
+        "eligible": 4,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 89,
-        "total": 157
+        "total": 160
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 157,
+        "before": 160,
         "fingerprint": 0,
         "id": 34,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 122,
+        "remaining": 125,
         "title": 1,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 122,
-        "remaining": 0
+        "pool": 125,
+        "remaining": 3
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
         "approved": 0,
-        "background_preflight_rejected": 0,
+        "background_preflight_rejected": 3,
         "background_review_gaps": [
+          {
+            "content_id": "rayvan-forge-29b2fc50b3c760fa",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+                    "story_level_environment": "harbor",
+                    "visual": "signal",
+                    "visual_intent": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+                    "visual_prompt": "signal: At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "lighthouse",
+                "shot": 1
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+                    "story_level_environment": "harbor",
+                    "visual": "lantern",
+                    "visual_intent": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+                    "visual_prompt": "lantern: The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "harbor",
+                "shot": 2
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+                    "story_level_environment": "harbor",
+                    "visual": "lantern",
+                    "visual_intent": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+                    "visual_prompt": "lantern: The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "harbor",
+                "shot": 3
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+                    "story_level_environment": "harbor",
+                    "visual": "ship",
+                    "visual_intent": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+                    "visual_prompt": "ship: The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "harbor",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "missing_backgrounds",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-forge-29b2fc50b3c760fa",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+                  "visual": "signal",
+                  "visual_intent": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+                  "visual_prompt": "signal: At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel."
+                },
+                {
+                  "speech": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+                  "visual": "lantern",
+                  "visual_intent": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+                  "visual_prompt": "lantern: The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower."
+                },
+                {
+                  "speech": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+                  "visual": "lantern",
+                  "visual_intent": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+                  "visual_prompt": "lantern: The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel."
+                },
+                {
+                  "speech": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+                  "visual": "ship",
+                  "visual_intent": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+                  "visual_prompt": "ship: The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely."
+                }
+              ],
+              "story_environment": "harbor",
+              "title": "The Fox and the Harbor Lantern"
+            }
+          },
+          {
+            "content_id": "rayvan-forge-d0b3b9fe21718f3c",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+                    "story_level_environment": "observatory",
+                    "visual": "clock",
+                    "visual_intent": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+                    "visual_prompt": "clock: At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "observatory",
+                "shot": 1
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+                    "story_level_environment": "observatory",
+                    "visual": "clock",
+                    "visual_intent": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+                    "visual_prompt": "clock: The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "observatory",
+                "shot": 2
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+                    "story_level_environment": "observatory",
+                    "visual": "wrench",
+                    "visual_intent": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+                    "visual_prompt": "wrench: The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "observatory",
+                "shot": 3
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+                    "story_level_environment": "observatory",
+                    "visual": "planet",
+                    "visual_intent": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+                    "visual_prompt": "planet: The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "observatory",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "missing_backgrounds",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-forge-d0b3b9fe21718f3c",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+                  "visual": "clock",
+                  "visual_intent": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+                  "visual_prompt": "clock: At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet."
+                },
+                {
+                  "speech": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+                  "visual": "clock",
+                  "visual_intent": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+                  "visual_prompt": "clock: The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial."
+                },
+                {
+                  "speech": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+                  "visual": "wrench",
+                  "visual_intent": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+                  "visual_prompt": "wrench: The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring."
+                },
+                {
+                  "speech": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+                  "visual": "planet",
+                  "visual_intent": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+                  "visual_prompt": "planet: The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky."
+                }
+              ],
+              "story_environment": "observatory",
+              "title": "The Owl and the Observatory Clock"
+            }
+          },
+          {
+            "content_id": "rayvan-forge-1a931ea83c9aa953",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+                    "story_level_environment": "village",
+                    "visual": "bell",
+                    "visual_intent": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+                    "visual_prompt": "bell: At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "village",
+                "shot": 1
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+                    "story_level_environment": "village",
+                    "visual": "bell",
+                    "visual_intent": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+                    "visual_prompt": "bell: The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "village",
+                "shot": 2
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+                    "story_level_environment": "village",
+                    "visual": "bell",
+                    "visual_intent": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+                    "visual_prompt": "bell: The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "village",
+                "shot": 3
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+                    "story_level_environment": "village",
+                    "visual": "bell",
+                    "visual_intent": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+                    "visual_prompt": "bell: The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "no_matching_background",
+                "scene": "village",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "missing_backgrounds",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-forge-1a931ea83c9aa953",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+                  "visual": "bell",
+                  "visual_intent": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+                  "visual_prompt": "bell: At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame."
+                },
+                {
+                  "speech": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+                  "visual": "bell",
+                  "visual_intent": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+                  "visual_prompt": "bell: The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart."
+                },
+                {
+                  "speech": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+                  "visual": "bell",
+                  "visual_intent": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+                  "visual_prompt": "bell: The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle."
+                },
+                {
+                  "speech": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+                  "visual": "bell",
+                  "visual_intent": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+                  "visual_prompt": "bell: The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day."
+                }
+              ],
+              "story_environment": "village",
+              "title": "The Mouse and the Market Bell"
+            }
+          },
           {
             "content_id": "rayvan-anthology-542cd01a50f64edb",
             "missing_shots": [
@@ -34558,181 +35040,9 @@
               "title": "The Train of Lost Lanterns",
               "visual_style": ""
             }
-          },
-          {
-            "content_id": "rayvan-original-cloudtailor-v1",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "A young sky tailor saw a thundercloud split above the orchard.",
-                    "story_action": "idle",
-                    "story_environment": "space",
-                    "visual": "planet",
-                    "visual_intent": "A young sky tailor saw a thundercloud split above the orchard."
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
-                "scene_id": "rayvan-original-cloudtailor-v1:shot:1",
-                "shot": 1
-              }
-            ],
-            "publication_approval": false,
-            "reason": "renderer_incompatible",
-            "repair_status": "manual_scene_and_art_review_required",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-original-cloudtailor-v1",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "A young sky tailor saw a thundercloud split above the orchard.",
-                  "visual": "planet",
-                  "visual_intent": "A young sky tailor saw a thundercloud split above the orchard."
-                },
-                {
-                  "speech": "The torn cloud spilled its rain far beyond the thirsty trees.",
-                  "visual": "forest",
-                  "visual_intent": "The torn cloud spilled its rain far beyond the thirsty trees."
-                },
-                {
-                  "speech": "She used a bright rainbow as thread and stitched the cloud together.",
-                  "visual": "signal",
-                  "visual_intent": "She used a bright rainbow as thread and stitched the cloud together."
-                },
-                {
-                  "speech": "The repaired cloud rained gently, and the orchard filled with blossoms.",
-                  "visual": "forest",
-                  "visual_intent": "The repaired cloud rained gently, and the orchard filled with blossoms."
-                }
-              ],
-              "story_environment": "",
-              "title": "The Tailor of Thunder",
-              "visual_style": ""
-            }
-          },
-          {
-            "content_id": "rayvan-original-mirrorbird-v1",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "A child saw a bright blue bird inside a mirror on a rainy day.",
-                    "story_action": "idle",
-                    "story_environment": "forest",
-                    "story_subject": "bird",
-                    "visual": "door",
-                    "visual_intent": "A child saw a bright blue bird inside a mirror on a rainy day."
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
-                "scene_id": "rayvan-original-mirrorbird-v1:shot:1",
-                "shot": 1
-              }
-            ],
-            "publication_approval": false,
-            "reason": "renderer_incompatible",
-            "repair_status": "manual_scene_and_art_review_required",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-original-mirrorbird-v1",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "A child saw a bright blue bird inside a mirror on a rainy day.",
-                  "visual": "door",
-                  "visual_intent": "A child saw a bright blue bird inside a mirror on a rainy day."
-                },
-                {
-                  "speech": "The reflection showed a nest beside a river that was beginning to flood.",
-                  "visual": "forest",
-                  "visual_intent": "The reflection showed a nest beside a river that was beginning to flood."
-                },
-                {
-                  "speech": "She recognized the old bridge and ran to the river behind her house.",
-                  "visual": "ship",
-                  "visual_intent": "She recognized the old bridge and ran to the river behind her house."
-                },
-                {
-                  "speech": "She moved the nest to higher branches, and the bird sang outside her window.",
-                  "visual": "forest",
-                  "visual_intent": "She moved the nest to higher branches, and the bird sang outside her window."
-                }
-              ],
-              "story_environment": "",
-              "title": "The Bird in the Mirror",
-              "visual_style": ""
-            }
-          },
-          {
-            "content_id": "rayvan-original-moonbakery-v1",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "A baker discovered his flour glowing whenever moonlight touched it.",
-                    "story_action": "idle",
-                    "story_environment": "space",
-                    "visual": "planet",
-                    "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it."
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
-                "scene_id": "rayvan-original-moonbakery-v1:shot:1",
-                "shot": 1
-              }
-            ],
-            "publication_approval": false,
-            "reason": "renderer_incompatible",
-            "repair_status": "manual_scene_and_art_review_required",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-original-moonbakery-v1",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "A baker discovered his flour glowing whenever moonlight touched it.",
-                  "visual": "planet",
-                  "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it."
-                },
-                {
-                  "speech": "Tiny silver crumbs led from the bakery to an abandoned observatory.",
-                  "visual": "door",
-                  "visual_intent": "Tiny silver crumbs led from the bakery to an abandoned observatory."
-                },
-                {
-                  "speech": "Inside he found a lost traveler whose small ship had run out of power.",
-                  "visual": "ship",
-                  "visual_intent": "Inside he found a lost traveler whose small ship had run out of power."
-                },
-                {
-                  "speech": "The warm silver bread powered the ship, and the traveler left a new recipe.",
-                  "visual": "signal",
-                  "visual_intent": "The warm silver bread powered the ship, and the traveler left a new recipe."
-                }
-              ],
-              "story_environment": "",
-              "title": "The Bakery at Moonrise",
-              "visual_style": ""
-            }
           }
         ],
-        "considered": 122,
+        "considered": 125,
         "duration_rejected": 0,
         "not_ready": 64,
         "policy_rejected": {

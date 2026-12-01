@@ -3,7 +3,7 @@
   "max_rows": 500,
   "publication_approval": false,
   "read_only": true,
-  "renderer_art_request_count": 64,
+  "renderer_art_request_count": 65,
   "status": "review_required",
   "stories": [
     {
@@ -1173,6 +1173,28 @@
       "title": "The Submarine and the Glass Reef"
     },
     {
+      "content_id": "rayvan-forge-1f2b67a9cbb35bc7",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "Inside the village library, an otter helper found the archive door locked just before the children's story hour.",
+        "subject": "",
+        "visual": "key",
+        "visual_prompt": "key: Inside the village library, an otter helper found the archive door locked just before the children's story hour."
+      },
+      "title": "The Otter and the Library Key"
+    },
+    {
       "content_id": "rayvan-forge-d3777066e28e54cf",
       "issues": [
         "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
@@ -1416,6 +1438,6 @@
     }
   ],
   "truncated": false,
-  "visual_review_count": 64,
+  "visual_review_count": 65,
   "visual_variety_review_count": 0
 }
