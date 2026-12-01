@@ -18,7 +18,7 @@ class ApprovedArtworkProofTests(unittest.TestCase):
                 ["dawn-valley", "misty-forest", "ocean-storm", "moonlit-valley"])
             self.assertEqual(
                 [x["scene_id"] for x in story["story_beats"]],
-                ["scene-01", "scene-02", "scene-03", "scene-04"])
+                ["001", "002", "003", "004"])
             self.assertTrue(all(x["story_content_id"] == story["content_id"]
                                 for x in story["story_beats"]))
             self.assertTrue(all(x["review_scope"] == "isolated_ci_fixture_only" for x in approved))
