@@ -36,7 +36,7 @@ def build_packet(report):
     if not isinstance(items, list) or len(items) > MAX_STORIES:
         raise ValueError("invalid_artwork_gap_items")
 
-    tasks, seen = [], set()
+    tasks, seen = [], {}
     for item in items:
         if not isinstance(item, dict):
             raise ValueError("invalid_artwork_gap_item")
@@ -55,9 +55,19 @@ def build_packet(report):
                 raise ValueError("invalid_artwork_gap_shot")
             scene_id = _text(row.get("scene_id"), 96)
             key = (content_id, scene_id or f"missing-scene-id-shot-{shot}")
+            signature = json.dumps(
+                {"story_title": title, "scene": row},
+                ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            )
             if key in seen:
+                if seen[key] == signature:
+                    # The gap producer can emit the same diagnostic twice when
+                    # independent checks report the identical missing scene.
+                    # Collapse only byte-equivalent scene evidence; conflicting
+                    # evidence for one story/scene identity remains a hard error.
+                    continue
                 raise ValueError("duplicate_artwork_review_identity")
-            seen.add(key)
+            seen[key] = signature
             authored = row.get("authored_context")
             authored = authored if isinstance(authored, dict) else {}
             fields = authored.get("authored_fields")
