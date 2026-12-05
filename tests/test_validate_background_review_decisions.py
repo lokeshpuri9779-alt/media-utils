@@ -5,7 +5,9 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from tools.validate_background_review_decisions import validate_decisions, PNG_SIGNATURE
+from tools.validate_background_review_decisions import (
+    MAX_ASSET_BYTES, MAX_PACKET_ENTRIES, validate_decisions, PNG_SIGNATURE,
+)
 
 
 class BackgroundReviewDecisionTests(unittest.TestCase):
@@ -43,6 +45,11 @@ class BackgroundReviewDecisionTests(unittest.TestCase):
             "schema": "astra.visual.asset.review-decisions.v1", "decisions": decisions,
         }), encoding="utf-8")
         return packet, decision_path, decisions
+
+    def _rewrite_packet(self, packet, entries):
+        with zipfile.ZipFile(packet, "w", compression=zipfile.ZIP_DEFLATED) as target:
+            for name, content in entries.items():
+                target.writestr(name, content)
 
     def test_valid_decisions_create_non_production_receipt(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -95,9 +102,7 @@ class BackgroundReviewDecisionTests(unittest.TestCase):
             with zipfile.ZipFile(packet, "r") as source:
                 entries = {name: source.read(name) for name in source.namelist()}
             entries["assets/background-0.png"] = PNG_SIGNATURE + b"tampered"
-            with zipfile.ZipFile(packet, "w") as target:
-                for name, content in entries.items():
-                    target.writestr(name, content)
+            self._rewrite_packet(packet, entries)
             with self.assertRaisesRegex(ValueError, "review_packet_asset_hash_mismatch"):
                 validate_decisions(packet, path)
 
@@ -107,10 +112,37 @@ class BackgroundReviewDecisionTests(unittest.TestCase):
             with zipfile.ZipFile(packet, "r") as source:
                 entries = {name: source.read(name) for name in source.namelist()
                            if name != "assets/background-0.png"}
-            with zipfile.ZipFile(packet, "w") as target:
-                for name, content in entries.items():
-                    target.writestr(name, content)
+            self._rewrite_packet(packet, entries)
             with self.assertRaisesRegex(ValueError, "review_packet_asset_missing"):
+                validate_decisions(packet, path)
+
+    def test_duplicate_archive_entry_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            packet, path, _ = self._fixtures(Path(temp))
+            with zipfile.ZipFile(packet, "a") as archive:
+                archive.writestr("review-shortlist.json", "{}")
+            with self.assertRaisesRegex(ValueError, "duplicate_review_packet_entry"):
+                validate_decisions(packet, path)
+
+    def test_archive_entry_count_is_bounded(self):
+        with tempfile.TemporaryDirectory() as temp:
+            packet, path, _ = self._fixtures(Path(temp))
+            with zipfile.ZipFile(packet, "a") as archive:
+                for index in range(MAX_PACKET_ENTRIES):
+                    archive.writestr(f"extra-{index}.txt", "x")
+            with self.assertRaisesRegex(ValueError, "review_packet_entry_limit_exceeded"):
+                validate_decisions(packet, path)
+
+    def test_oversized_image_is_rejected_before_hash_read(self):
+        with tempfile.TemporaryDirectory() as temp:
+            packet, path, _ = self._fixtures(Path(temp))
+            with zipfile.ZipFile(packet, "r") as source:
+                entries = {name: source.read(name) for name in source.namelist()}
+            entries["assets/background-0.png"] = PNG_SIGNATURE + (
+                b"x" * (MAX_ASSET_BYTES + 1)
+            )
+            self._rewrite_packet(packet, entries)
+            with self.assertRaisesRegex(ValueError, "review_packet_asset_size_limit_exceeded"):
                 validate_decisions(packet, path)
 
     def test_empty_review_packet_cannot_create_a_validated_receipt(self):
@@ -122,9 +154,7 @@ class BackgroundReviewDecisionTests(unittest.TestCase):
             shortlist["assets"] = []
             shortlist["asset_count"] = 0
             entries["review-shortlist.json"] = json.dumps(shortlist).encode()
-            with zipfile.ZipFile(packet, "w") as target:
-                for name, content in entries.items():
-                    target.writestr(name, content)
+            self._rewrite_packet(packet, entries)
             path.write_text(json.dumps({
                 "schema": "astra.visual.asset.review-decisions.v1", "decisions": [],
             }), encoding="utf-8")
