@@ -113,6 +113,24 @@ class BackgroundReviewDecisionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "review_packet_asset_missing"):
                 validate_decisions(packet, path)
 
+    def test_empty_review_packet_cannot_create_a_validated_receipt(self):
+        with tempfile.TemporaryDirectory() as temp:
+            packet, path, _ = self._fixtures(Path(temp))
+            with zipfile.ZipFile(packet, "r") as source:
+                entries = {name: source.read(name) for name in source.namelist()}
+            shortlist = json.loads(entries["review-shortlist.json"])
+            shortlist["assets"] = []
+            shortlist["asset_count"] = 0
+            entries["review-shortlist.json"] = json.dumps(shortlist).encode()
+            with zipfile.ZipFile(packet, "w") as target:
+                for name, content in entries.items():
+                    target.writestr(name, content)
+            path.write_text(json.dumps({
+                "schema": "astra.visual.asset.review-decisions.v1", "decisions": [],
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid_review_shortlist"):
+                validate_decisions(packet, path)
+
 
 if __name__ == "__main__":
     unittest.main()
