@@ -19,7 +19,7 @@ class WatchdogTests(TestCase):
     def test_recent_schedule_is_ok(self):
         now = dt.datetime(2026, 10, 22, 12, tzinfo=dt.timezone.utc)
         runs = [{"event": "schedule", "created_at": "2026-10-22T11:55:00Z", "html_url": "https://github.com/example/run/1", "conclusion": "success"}]
-        with patch.object(module, "NOW", now), patch.object(module, "get_json", return_value={"workflow_runs": runs}), patch.dict(os.environ, {"ASTRA_WATCHDOG_MAX_GAP_MINUTES": "45", "GITHUB_STEP_SUMMARY": ""}):
+        with patch.object(module, "NOW", now), patch.object(module, "get_json", return_value={"workflow_runs": runs}), patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(module.main(), 0)
@@ -27,8 +27,8 @@ class WatchdogTests(TestCase):
 
     def test_old_schedule_warns_but_does_not_fail(self):
         now = dt.datetime(2026, 10, 22, 12, tzinfo=dt.timezone.utc)
-        runs = [{"event": "schedule", "created_at": "2026-10-22T10:00:00Z", "conclusion": "success"}]
-        with patch.object(module, "NOW", now), patch.object(module, "get_json", return_value={"workflow_runs": runs}), patch.dict(os.environ, {"ASTRA_WATCHDOG_MAX_GAP_MINUTES": "45", "GITHUB_STEP_SUMMARY": ""}):
+        runs = [{"event": "schedule", "created_at": "2026-10-22T05:00:00Z", "conclusion": "success"}]
+        with patch.object(module, "NOW", now), patch.object(module, "get_json", return_value={"workflow_runs": runs}), patch.dict(os.environ, {"ASTRA_WATCHDOG_MAX_GAP_MINUTES": "390", "GITHUB_STEP_SUMMARY": ""}):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(module.main(), 0)

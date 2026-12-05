@@ -45,12 +45,15 @@ class GithubReadinessTests(unittest.TestCase):
             self.assertIn(pinned, requirements)
             self.assertIn(pinned, publisher)
 
-    def test_four_lane_preload_is_event_driven_without_manual_or_cron_triggers(self):
+    def test_four_lane_preload_is_scheduled_and_publisher_remains_event_driven(self):
         preload, longform, publisher = map(read, (PRELOAD, LONGFORM, PUBLISH))
         for source in (preload, longform, publisher):
             self.assertNotIn("workflow_dispatch:", source)
-            self.assertNotIn("schedule:", source)
-            self.assertNotIn("- cron:", source)
+        self.assertIn("push:", preload)
+        self.assertIn("schedule:", preload)
+        self.assertIn("- cron: '13 */6 * * *'", preload)
+        self.assertNotIn("schedule:", longform)
+        self.assertNotIn("schedule:", publisher)
         self.assertIn("push:", preload)
         trigger = preload.split("concurrency:", 1)[0]
         self.assertIn("branches: [main]", trigger)
@@ -64,6 +67,11 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn('      - "ASTRA V2 - Long-form Preload"', publisher)
         self.assertIn("github.event.workflow_run.conclusion == 'success'", publisher)
         self.assertIn("continue-on-error: true", longform)
+        watchdog = read(ROOT / ".github/workflows/astra-schedule-watchdog.yml")
+        self.assertIn("ASTRA_PUBLISHER_WORKFLOW: astra-v2-preload.yml", watchdog)
+        self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '390'", watchdog)
+        health_watch = read(ROOT / ".github/workflows/astra-v2-health-watch.yml")
+        self.assertIn("if age_minutes > 390 and not active_publishers and not active_preloads:", health_watch)
 
     def test_all_production_paths_pin_the_same_artwork_pack(self):
         publisher, preload, longform = map(read, (PUBLISH, PRELOAD, LONGFORM))

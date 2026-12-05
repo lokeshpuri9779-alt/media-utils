@@ -20,10 +20,10 @@ jobs:
       - name: Verify watchdog unit tests
         run: python -m unittest discover -s tests -p 'test_astra_schedule_watchdog.py' -v
         if: github.event_name == 'pull_request'
-      - name: Check scheduled publisher activity
+      - name: Check scheduled preload activity
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
-          ASTRA_PUBLISHER_WORKFLOW: astra-v2-publish.yml
-          ASTRA_WATCHDOG_MAX_GAP_MINUTES: '45'
+          ASTRA_PUBLISHER_WORKFLOW: astra-v2-preload.yml
+          ASTRA_WATCHDOG_MAX_GAP_MINUTES: '390'
         run: python scripts/astra_schedule_watchdog.py
