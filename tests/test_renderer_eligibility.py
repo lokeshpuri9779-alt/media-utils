@@ -31,6 +31,18 @@ class RendererEligibilityTests(unittest.TestCase):
              patch("astra_v2.unified_story_engine.validate_story_shot", return_value="solo"):
             self.assertEqual(check_renderer_eligibility({"genre": "fiction"}), (True, None, ("solo",)))
 
+    def test_mystery_is_rechecked_at_publication_boundary(self):
+        from astra_v2.publication_quality import publication_rejection
+        story = {"genre": "mystery", "content_id": "mystery-1",
+                 "title": "A Mystery", "production_ready": True}
+        with patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"}), \
+             patch("studio_renderer.make_plan", return_value=[]):
+            eligible, reason, modes = check_renderer_eligibility(story)
+            self.assertFalse(eligible)
+            self.assertIn("Empty directed plan", reason)
+            self.assertEqual(modes, ())
+            self.assertIn("renderer_incompatible", publication_rejection(story))
+
     def test_publication_gate_rechecks_queued_fiction(self):
         from astra_v2.publication_quality import publication_rejection
         story = {"genre": "fiction", "content_id": "story-1", "title": "A Story", "production_ready": True}

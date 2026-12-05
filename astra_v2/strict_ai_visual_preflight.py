@@ -13,7 +13,7 @@ def require_reviewed_story_art(story, *, environ=None):
         return False
     if not isinstance(story, dict):
         raise ValueError("story_required_for_strict_visuals")
-    if story.get("genre") != "fiction":
+    if story.get("genre") not in ("fiction", "mystery"):
         return False
     manifest = story.get("reviewed_art_manifest")
     if not manifest:
