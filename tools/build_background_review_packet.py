@@ -97,7 +97,14 @@ def build_review_packet(manifest_path: Path, output_path: Path) -> dict:
     }
     decisions = {
         "schema": "astra.visual.asset.review-decisions.v1",
-        "decisions": [],
+        "decisions": [
+            {
+                "asset_id": asset["id"], "sha256": asset["sha256"],
+                "decision": "", "reviewer": "", "reviewed_at": "",
+                "review_note": "",
+            }
+            for asset in assets
+        ],
         "instructions": (
             "Add one decision per reviewed asset. Use exact asset_id and sha256. "
             "Include reviewer, ISO-8601 reviewed_at with timezone, decision approve/reject, "
