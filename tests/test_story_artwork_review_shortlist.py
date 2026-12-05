@@ -46,6 +46,31 @@ class StoryArtworkReviewShortlistTests(unittest.TestCase):
             self.assertFalse(result["approved_for_publication"])
             self.assertEqual(result["semantic_quality"], "not_verified")
 
+
+    def test_legacy_pack_without_status_is_review_pending_not_approved(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            art = root / "art"
+            art.mkdir()
+            Image.new("RGB", (720, 1280), "navy").save(art / "observatory-legacy.png")
+            (art / "manifest.json").write_text(json.dumps({"assets": [{
+                "id": "observatory-legacy",
+                "path": "art/observatory-legacy.png",
+                "kind": "background",
+                "license": "original",
+                "source": "ASTRA original illustration",
+                "artist": "ASTRA",
+                "tags": ["observatory"],
+            }]}), encoding="utf-8")
+            result = inspect_story_assets(
+                {"story_beats": [{"speech": "She entered the observatory."}]}, root
+            )
+            shot = result["shots"][0]
+            self.assertEqual(shot["review_candidate_asset_ids"], ["observatory-legacy"])
+            self.assertTrue(shot["review_candidates_pending_human_approval"])
+            self.assertEqual(shot["candidate_asset_ids"], [])
+            self.assertFalse(result["approved_for_publication"])
+
     def test_unapproved_wide_background_is_not_shortlistable_for_shorts(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
