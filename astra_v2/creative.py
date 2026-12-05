@@ -569,7 +569,7 @@ def make_candidate(path, excluded_ids, excluded_titles):
                 "renderer": rendered.get("renderer"), "format": "short",
             }
             title = story["title"]
-            if story["genre"] == "fiction":
+            if story["genre"] in ("fiction", "mystery"):
                 attribution = "\nAn original fictional microstory; all characters and events are fictional."
             else:
                 attribution = "\nSource: " + story.get("source", "")

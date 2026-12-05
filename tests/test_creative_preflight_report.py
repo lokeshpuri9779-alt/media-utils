@@ -125,6 +125,42 @@ class CreativePreflightReportTests(unittest.TestCase):
         self.assertNotIn("PRIVATE_KEY", str(report))
         self.assertFalse(report["publication_triggered"])
 
+    def test_mystery_subgenre_gets_fiction_renderer_diagnostics_on_copy(self):
+        story = sample_story()
+        story["genre"] = "mystery"
+        before = json.dumps(story, sort_keys=True)
+        seen = []
+
+        def checker(candidate):
+            seen.append(candidate)
+            self.assertEqual(candidate["genre"], "mystery")
+            return True, None, ("solo", "solo")
+
+        plan = [
+            {"story_environment": "forest", "speech": "A clue appears in the forest."},
+            {"story_environment": "city", "speech": "The team checks the city records."},
+        ]
+        with patch("studio_renderer.make_plan", return_value=plan) as make_plan:
+            report = analyze_batch({"status": "unreviewed", "stories": [story]},
+                                   checker=checker)
+
+        item = report["candidates"][0]
+        self.assertEqual(len(seen), 1)
+        self.assertIs(seen[0], story)
+        make_plan.assert_called_once()
+        renderer_story = make_plan.call_args.args[0]
+        self.assertIsNot(renderer_story, story)
+        self.assertEqual(renderer_story["genre"], "fiction")
+        self.assertEqual(story["genre"], "mystery")
+        self.assertEqual(json.dumps(story, sort_keys=True), before)
+        self.assertEqual(item["renderer_status"], "structurally_eligible")
+        self.assertEqual(item["renderer_shot_count"], 2)
+        self.assertEqual(item["scene_taxonomy"]["status"], "all_shots_recognized")
+        self.assertFalse(item["semantic_visual_approval"])
+        self.assertFalse(item["editorial_approval"])
+        self.assertFalse(item["publication_approved"])
+        self.assertFalse(report["publication_triggered"])
+
     def test_nonfiction_skips_directed_renderer(self):
         story = sample_story()
         story["genre"] = "documentary"

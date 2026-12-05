@@ -88,7 +88,7 @@ def preflight_fiction_backgrounds(plan, *, genre):
     semantic QA, editorial approval, or permission to publish. The original
     hash-bound post-encode compositor receipt remains mandatory.
     """
-    if (genre != "fiction" or os.getenv("ASTRA_ASSET_PACK_ENABLED") != "1"
+    if (genre not in ("fiction", "mystery") or os.getenv("ASTRA_ASSET_PACK_ENABLED") != "1"
             or os.getenv("ASTRA_ASSET_PACK_AUDIT") != "1"):
         return None
     from astra_v2.visual_artifact_backdrop import analyze_story_scene
@@ -130,7 +130,7 @@ def fiction_compositor_coverage_rejection(story, rendered):
     Pixel coverage is a necessary minimum, NOT semantic or editorial approval.
     Keep unaffected genres and installations without the optional audit unchanged.
     """
-    if story.get("genre") != "fiction" or os.getenv("ASTRA_ASSET_PACK_AUDIT") != "1":
+    if story.get("genre") not in ("fiction", "mystery") or os.getenv("ASTRA_ASSET_PACK_AUDIT") != "1":
         return None
     receipt = rendered.get("asset_pack_usage") if isinstance(rendered, dict) else None
     if not isinstance(receipt, dict):
@@ -150,7 +150,7 @@ def fiction_preload_coverage_rejection(candidate):
     A complete background receipt is necessary, not semantic approval.
     Current-events and installations without the explicit audit are unchanged.
     """
-    if (candidate.get("genre") != "fiction"
+    if (candidate.get("genre") not in ("fiction", "mystery")
             or candidate.get("format") != "short"
             or os.getenv("ASTRA_ASSET_PACK_AUDIT") != "1"):
         return None
