@@ -130,7 +130,7 @@ def fiction_compositor_coverage_rejection(story, rendered):
     Pixel coverage is a necessary minimum, NOT semantic or editorial approval.
     Keep unaffected genres and installations without the optional audit unchanged.
     """
-    if story.get("genre") != "fiction" or os.getenv("ASTRA_ASSET_PACK_AUDIT") != "1":
+    if story.get("genre") not in ("fiction", "mystery") or os.getenv("ASTRA_ASSET_PACK_AUDIT") != "1":
         return None
     receipt = rendered.get("asset_pack_usage") if isinstance(rendered, dict) else None
     if not isinstance(receipt, dict):
