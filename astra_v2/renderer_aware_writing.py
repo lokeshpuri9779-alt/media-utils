@@ -12,9 +12,11 @@ SUPPORTED_ANIMALS = (
     "fox", "rabbit", "cat", "dog", "owl", "mouse", "otter", "squirrel",
 )
 
+# Restrict story-driving objects to dedicated illustrations. Other entries in
+# the renderer's prop table use generic fallback icons and are not reliable
+# evidence that the narrated object/condition is depicted faithfully.
 SUPPORTED_PROPS = (
-    "box", "book", "ball", "flower", "lantern", "key", "bell",
-    "compass", "shield", "heart", "clock",
+    "box", "book", "ball", "flower", "lantern",
 )
 
 # Genre diversity without requesting the unsupported human/robot protagonists
