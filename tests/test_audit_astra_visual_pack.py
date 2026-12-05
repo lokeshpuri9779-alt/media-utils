@@ -54,6 +54,30 @@ class AuditAstraVisualPackTests(unittest.TestCase):
             self.assertEqual(report["hash_mismatches_or_missing_hashes"], 1)
             self.assertEqual(report["integrity_errors"], 1)
 
+    def test_path_traversal_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._make_pack(root)
+            manifest_path = root / "art" / "manifest.json"
+            data = json.loads(manifest_path.read_text())
+            data["assets"][0]["path"] = "../../outside.png"
+            manifest_path.write_text(json.dumps(data))
+            _, report = inspect_pack(root)
+            self.assertEqual(report["path_violations"], 1)
+            self.assertEqual(report["integrity_errors"], 1)
+
+    def test_duplicate_asset_ids_are_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self._make_pack(root)
+            manifest_path = root / "art" / "manifest.json"
+            data = json.loads(manifest_path.read_text())
+            data["assets"][1]["id"] = data["assets"][0]["id"]
+            manifest_path.write_text(json.dumps(data))
+            _, report = inspect_pack(root)
+            self.assertEqual(report["duplicate_ids"], 1)
+            self.assertEqual(report["integrity_errors"], 1)
+
     def test_review_exports_contact_sheet_csv_and_json(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
