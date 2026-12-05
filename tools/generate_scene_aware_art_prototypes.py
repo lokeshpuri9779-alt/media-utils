@@ -138,7 +138,7 @@ def draw_scene(scene, size, seed):
             x=int(w*.68); y=int(h*.34)
             d.rectangle((x-int(w*.025),y,x+int(w*.025),water),fill=(214,207,183,245))
             d.rectangle((x-int(w*.04),y-int(h*.025),x+int(w*.04),y),fill=(*dark,255))
-            d.polygon([(x-int(w*.055),y-int(h*.025)),(x,y-int(h*.085)),(x+int(w*.055),y-int(h*.025))],fill=(*accent,255))
+            d.polygon([(x-int(w*.055),y-int(h*.025)),(x,y-int(h*.085)),(x+int(w*.055),y-int(h*.025))],fill=accent)
         else:
             polygon(d,[(0,water),(int(w*.25),water-int(h*.18)),(int(w*.55),water-int(h*.06)),(w,water),(w,h),(0,h)],(*dark,255))
     elif scene in {"underwater"}:
