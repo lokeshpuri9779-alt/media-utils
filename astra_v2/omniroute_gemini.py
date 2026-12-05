@@ -296,8 +296,14 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                 raise RuntimeError("Gemini transport failed: " + type(exc).__name__) from exc
         else:
             continue
-        # A completed response ends failover; only exhausted transient errors continue.
+        # A token-truncated response is not a completed story. Try the
+        # explicitly configured secondary free model once before failing closed.
         if result is not None:
+            candidates = result.get("candidates") or []
+            if (candidates and candidates[0].get("finishReason") == "MAX_TOKENS"
+                    and model_index + 1 < len(models)):
+                result = None
+                continue
             break
     if result is None:
         raise RuntimeError("Gemini exhausted configured free-tier models without a response")
