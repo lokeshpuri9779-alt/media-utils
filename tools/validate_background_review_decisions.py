@@ -16,14 +16,33 @@ import zipfile
 
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 ASSET_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
+MAX_PACKET_ENTRIES = 64
+MAX_SHORTLIST_BYTES = 2 * 1024 * 1024
+MAX_ASSET_BYTES = 25 * 1024 * 1024
+MAX_TOTAL_UNCOMPRESSED_BYTES = 256 * 1024 * 1024
+
+
+def _archive_info(archive: zipfile.ZipFile) -> dict:
+    infos = archive.infolist()
+    if len(infos) > MAX_PACKET_ENTRIES:
+        raise ValueError("review_packet_entry_limit_exceeded")
+    names = [info.filename for info in infos]
+    if len(names) != len(set(names)):
+        raise ValueError("duplicate_review_packet_entry")
+    if sum(info.file_size for info in infos) > MAX_TOTAL_UNCOMPRESSED_BYTES:
+        raise ValueError("review_packet_uncompressed_size_limit_exceeded")
+    return {info.filename: info for info in infos}
 
 
 def _load_packet(path: Path) -> dict:
     with zipfile.ZipFile(path) as archive:
-        try:
-            shortlist = json.loads(archive.read("review-shortlist.json"))
-        except KeyError as exc:
-            raise ValueError("review_shortlist_missing") from exc
+        infos = _archive_info(archive)
+        shortlist_info = infos.get("review-shortlist.json")
+        if shortlist_info is None:
+            raise ValueError("review_shortlist_missing")
+        if shortlist_info.file_size > MAX_SHORTLIST_BYTES:
+            raise ValueError("review_shortlist_size_limit_exceeded")
+        shortlist = json.loads(archive.read("review-shortlist.json"))
     if (not isinstance(shortlist, dict)
             or shortlist.get("schema") != "astra.visual.asset.review-shortlist.v1"
             or shortlist.get("status") != "pending_independent_human_review"
@@ -40,9 +59,7 @@ def _load_packet(path: Path) -> dict:
 
 def _verify_packet_assets(packet_path: Path, shortlist: dict) -> None:
     with zipfile.ZipFile(packet_path) as archive:
-        names = archive.namelist()
-        if len(names) != len(set(names)):
-            raise ValueError("duplicate_review_packet_entry")
+        infos = _archive_info(archive)
         for asset in shortlist["assets"]:
             if not isinstance(asset, dict):
                 raise ValueError("invalid_shortlist_asset")
@@ -52,6 +69,11 @@ def _verify_packet_assets(packet_path: Path, shortlist: dict) -> None:
             expected_path = f"assets/{asset_id}.png"
             if asset.get("package_file") != expected_path:
                 raise ValueError("invalid_review_packet_asset_path")
+            info = infos.get(expected_path)
+            if info is None:
+                raise ValueError(f"review_packet_asset_missing:{asset_id}")
+            if info.file_size > MAX_ASSET_BYTES:
+                raise ValueError(f"review_packet_asset_size_limit_exceeded:{asset_id}")
             try:
                 image_bytes = archive.read(expected_path)
             except KeyError as exc:
