@@ -7,9 +7,15 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime
+import hashlib
 import json
 from pathlib import Path
+import re
 import zipfile
+
+
+PNG_SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
+ASSET_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 
 
 def _load_packet(path: Path) -> dict:
@@ -23,13 +29,39 @@ def _load_packet(path: Path) -> dict:
             or shortlist.get("status") != "pending_independent_human_review"
             or shortlist.get("production_approved") is not False
             or shortlist.get("publication_approved") is not False
-            or not isinstance(shortlist.get("assets"), list)):
+            or not isinstance(shortlist.get("assets"), list)
+            or shortlist.get("asset_count") != len(shortlist.get("assets", []))):
         raise ValueError("invalid_review_shortlist")
     return shortlist
 
 
+def _verify_packet_assets(packet_path: Path, shortlist: dict) -> None:
+    with zipfile.ZipFile(packet_path) as archive:
+        names = archive.namelist()
+        if len(names) != len(set(names)):
+            raise ValueError("duplicate_review_packet_entry")
+        for asset in shortlist["assets"]:
+            asset_id = asset.get("id")
+            if not isinstance(asset_id, str) or not ASSET_ID_PATTERN.fullmatch(asset_id):
+                raise ValueError("invalid_or_duplicate_shortlist_asset")
+            expected_path = f"assets/{asset_id}.png"
+            if asset.get("package_file") != expected_path:
+                raise ValueError("invalid_review_packet_asset_path")
+            try:
+                image_bytes = archive.read(expected_path)
+            except KeyError as exc:
+                raise ValueError(f"review_packet_asset_missing:{asset_id}") from exc
+            if not image_bytes.startswith(PNG_SIGNATURE):
+                raise ValueError(f"review_packet_asset_not_png:{asset_id}")
+            actual_digest = hashlib.sha256(image_bytes).hexdigest()
+            if actual_digest != asset.get("sha256"):
+                raise ValueError(f"review_packet_asset_hash_mismatch:{asset_id}")
+
+
 def validate_decisions(packet_path: Path, decisions_path: Path) -> dict:
-    shortlist = _load_packet(Path(packet_path))
+    packet_path = Path(packet_path)
+    shortlist = _load_packet(packet_path)
+    _verify_packet_assets(packet_path, shortlist)
     decisions_doc = json.loads(Path(decisions_path).read_text(encoding="utf-8"))
     if (not isinstance(decisions_doc, dict)
             or decisions_doc.get("schema") != "astra.visual.asset.review-decisions.v1"
@@ -41,7 +73,8 @@ def validate_decisions(packet_path: Path, decisions_path: Path) -> dict:
         if not isinstance(asset, dict):
             raise ValueError("invalid_shortlist_asset")
         asset_id, digest = asset.get("id"), asset.get("sha256")
-        if (not isinstance(asset_id, str) or not asset_id or asset_id in expected
+        if (not isinstance(asset_id, str) or not ASSET_ID_PATTERN.fullmatch(asset_id)
+                or asset_id in expected
                 or not isinstance(digest, str) or len(digest) != 64
                 or any(c not in "0123456789abcdef" for c in digest)
                 or asset.get("status") != "pending_review"):
