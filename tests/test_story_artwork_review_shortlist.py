@@ -38,8 +38,7 @@ class StoryArtworkReviewShortlistTests(unittest.TestCase):
             result = inspect_story_assets(story, root)
             shot = result["shots"][0]
             self.assertEqual(shot["review_candidate_asset_ids"], ["observatory-review-01"])
-            self.assertEqual(shot["review_candidate_hashes"]["observatory-review-01"], 
-                             shot["review_candidate_hashes"]["observatory-review-01"])
+            self.assertRegex(shot["review_candidate_hashes"]["observatory-review-01"], r"^[0-9a-f]{64}$")
             self.assertTrue(shot["review_candidates_pending_human_approval"])
             self.assertFalse(shot["has_verified_match"])
             self.assertEqual(shot["candidate_asset_ids"], [])
