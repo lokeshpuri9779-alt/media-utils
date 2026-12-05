@@ -36,10 +36,12 @@ class BackgroundReviewPacketTests(unittest.TestCase):
             self.assertEqual(result["assets"], 18)
             with zipfile.ZipFile(output) as archive:
                 shortlist = json.loads(archive.read("review-shortlist.json"))
-                decisions = json.loads(archive.read("review-decisions.json"))
+                decisions = json.loads(archive.read("review-decisions.template.json"))
+                self.assertEqual(shortlist["schema"], "astra.visual.asset.review-shortlist.v1")
+                self.assertEqual(shortlist["status"], "pending_independent_human_review")
+                self.assertFalse(shortlist["production_approved"])
+                self.assertFalse(shortlist["publication_approved"])
                 self.assertEqual(shortlist["asset_count"], 18)
-                self.assertFalse(shortlist["automatic_approval"])
-                self.assertFalse(shortlist["publication_approval"])
                 self.assertEqual(decisions["decisions"], [])
                 for asset in shortlist["assets"]:
                     data = archive.read(asset["package_file"])
