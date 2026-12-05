@@ -154,6 +154,7 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertEqual(len(requests), 1)
         config = requests[0]["generationConfig"]
         self.assertEqual(config["responseMimeType"], "application/json")
+        self.assertEqual(config["maxOutputTokens"], 4800)
         self.assertNotIn("responseSchema", config)
         schema = config["responseJsonSchema"]
         self.assertEqual(schema["type"], "object")
