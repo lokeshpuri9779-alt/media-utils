@@ -100,6 +100,19 @@ def reconcile_pending(youtube: Youtube, state: dict, channel_name: str):
     return confirmed, in_process, needs_review
 
 
+def channel_config():
+    """Read the publishing channel lock without importing the full renderer."""
+    config = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+    key = os.getenv("ASTRA_CHANNEL", config.get("default", "rayvan"))
+    channel = (config.get("channels") or {}).get(key)
+    if not channel or not channel.get("publish_enabled", False):
+        raise RuntimeError("Invalid or disabled publishing channel.")
+    expected = str(channel.get("expected_channel_id") or "")
+    if not expected.startswith("UC") or len(expected) < 15:
+        raise RuntimeError("Expected YouTube channel ID is invalid.")
+    return key, expected
+
+
 def main():
     state = state_for_day(read_json(STATE_FILE))
     report = {
@@ -109,7 +122,6 @@ def main():
         "video_url": None,
     }
     try:
-        from astra_v2.run import channel_config
         channel_name, expected_id = channel_config()
         report["channel"] = channel_name
         authenticated = False
