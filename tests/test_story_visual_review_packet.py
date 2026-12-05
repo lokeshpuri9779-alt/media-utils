@@ -42,6 +42,24 @@ def evidence(story, digest="a" * 64):
 
 
 class StoryVisualReviewPacketTests(unittest.TestCase):
+    def test_mystery_story_can_create_review_packet_without_approval(self):
+        story = original_story()
+        story["genre"] = "mystery"
+        before = json.dumps(story, sort_keys=True)
+        source = snapshot(story, [
+            {"story_subject": "fox", "story_action": "inspect", "story_environment": "forest"},
+            {"story_subject": "fox", "story_action": "follow", "story_environment": "forest"},
+        ])
+        self.assertEqual(source["status"], "captured")
+        self.assertEqual(json.dumps(story, sort_keys=True), before)
+        receipt, manifest = evidence(story)
+        packet = build_packet(source, receipt, manifest)
+        self.assertEqual(packet["content_id"], story["content_id"])
+        self.assertEqual(packet["review_status"], "pending_independent_visual_inspection")
+        self.assertEqual(packet["semantic_quality"], "not_verified")
+        self.assertFalse(packet["publication_approval"])
+        self.assertFalse(packet["publication_triggered"])
+
     def test_storyboard_is_immutable_and_links_mp4_not_false_approval(self):
         story = original_story()
         plan = [
