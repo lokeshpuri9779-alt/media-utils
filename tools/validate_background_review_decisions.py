@@ -41,6 +41,8 @@ def _verify_packet_assets(packet_path: Path, shortlist: dict) -> None:
         if len(names) != len(set(names)):
             raise ValueError("duplicate_review_packet_entry")
         for asset in shortlist["assets"]:
+            if not isinstance(asset, dict):
+                raise ValueError("invalid_shortlist_asset")
             asset_id = asset.get("id")
             if not isinstance(asset_id, str) or not ASSET_ID_PATTERN.fullmatch(asset_id):
                 raise ValueError("invalid_or_duplicate_shortlist_asset")
