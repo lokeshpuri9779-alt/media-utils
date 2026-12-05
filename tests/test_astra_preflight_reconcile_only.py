@@ -39,7 +39,8 @@ def test_reconcile_only_mode_never_checks_render_due_or_starts_generation(monkey
     monkeypatch.setenv("ASTRA_CHANNEL", "rayvan")
     monkeypatch.setattr(preflight, "read_json", lambda path: state)
     monkeypatch.setattr(preflight, "state_for_day", lambda value: value)
-    monkeypatch.setattr(preflight, "write_json", lambda path, value: None)
+    writes = []
+    monkeypatch.setattr(preflight, "write_json", lambda path, value: writes.append((path, value)))
     monkeypatch.setattr(preflight, "Youtube", FakeYoutube)
     monkeypatch.setattr(preflight, "channel_config", lambda: ("rayvan", "UC1234567890123456789012"))
     monkeypatch.setattr(
@@ -56,4 +57,5 @@ def test_reconcile_only_mode_never_checks_render_due_or_starts_generation(monkey
     assert report["reason"] == "status_reconciliation_only"
     assert report["pending_video_ids"] == ["video-processing-1"]
     assert state["last_outcome"] == "quality_skip"
+    assert all(path != preflight.STATE_FILE for path, _ in writes)
     assert state["pending"]["video-processing-1"]
