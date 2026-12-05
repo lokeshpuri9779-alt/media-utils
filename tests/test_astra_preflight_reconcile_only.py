@@ -37,6 +37,7 @@ def test_reconcile_only_mode_never_checks_render_due_or_starts_generation(monkey
 
     monkeypatch.setenv("ASTRA_RECONCILE_ONLY", "1")
     monkeypatch.setenv("ASTRA_CHANNEL", "rayvan")
+    monkeypatch.delenv("GITHUB_OUTPUT", raising=False)
     monkeypatch.setattr(preflight, "read_json", lambda path: state)
     monkeypatch.setattr(preflight, "state_for_day", lambda value: value)
     writes = []
