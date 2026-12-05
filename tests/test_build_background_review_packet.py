@@ -31,8 +31,11 @@ class BackgroundReviewPacketTests(unittest.TestCase):
             manifest = root / "art" / "manifest.json"
             manifest.write_text(json.dumps({"assets": rows}), encoding="utf-8")
             output = root / "review.zip"
+            repeat_output = root / "review-repeat.zip"
 
             result = build_review_packet(manifest, output)
+            build_review_packet(manifest, repeat_output)
+            self.assertEqual(output.read_bytes(), repeat_output.read_bytes())
             self.assertEqual(result["assets"], 18)
             with zipfile.ZipFile(output) as archive:
                 shortlist = json.loads(archive.read("review-shortlist.json"))
@@ -77,6 +80,50 @@ class BackgroundReviewPacketTests(unittest.TestCase):
             manifest.write_text(json.dumps({"assets": rows}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "asset_hash_mismatch"):
                 build_review_packet(manifest, root / "review.zip")
+
+    def test_rejects_unsafe_asset_ids_and_paths(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            art = root / "art"
+            art.mkdir()
+            outside = root / "outside.png"
+            outside.write_bytes(PNG_SIGNATURE + b"image")
+            manifest = art / "manifest.json"
+
+            unsafe_id = {
+                "id": "../escape", "kind": "background", "format": "shorts",
+                "scene": "observatory", "status": "pending_review",
+                "path": "outside.png",
+                "sha256": hashlib.sha256(outside.read_bytes()).hexdigest(),
+            }
+            manifest.write_text(json.dumps({"assets": [unsafe_id]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "invalid_asset_id"):
+                build_review_packet(manifest, root / "unsafe-id.zip")
+
+            unsafe_path = {
+                **unsafe_id, "id": "safe-id", "path": "../outside.png",
+            }
+            manifest.write_text(json.dumps({"assets": [unsafe_path]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "asset_file_missing_or_unsafe"):
+                build_review_packet(manifest, root / "unsafe-path.zip")
+
+    def test_rejects_duplicate_pending_asset_ids(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "art" / "shorts").mkdir(parents=True)
+            data = PNG_SIGNATURE + b"image"
+            source = root / "art" / "shorts" / "asset.png"
+            source.write_bytes(data)
+            row = {
+                "id": "duplicate-id", "kind": "background", "format": "shorts",
+                "scene": "observatory", "status": "pending_review",
+                "path": "art/shorts/asset.png",
+                "sha256": hashlib.sha256(data).hexdigest(),
+            }
+            manifest = root / "art" / "manifest.json"
+            manifest.write_text(json.dumps({"assets": [row, row]}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "duplicate_asset_id"):
+                build_review_packet(manifest, root / "duplicate.zip")
 
 
 if __name__ == "__main__":
