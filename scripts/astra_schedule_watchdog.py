@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monitor GitHub scheduled publisher executions without dispatching or publishing."""
+"""Monitor GitHub scheduled preload executions without dispatching or publishing."""
 import datetime as dt
 import json
 import os
@@ -10,8 +10,8 @@ import urllib.request
 
 API = "https://api.github.com"
 OWNER_REPO = os.environ["GITHUB_REPOSITORY"]
-WORKFLOW = os.environ.get("ASTRA_PUBLISHER_WORKFLOW", "astra-v2-publish.yml")
-MAX_GAP_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_MAX_GAP_MINUTES", "45"))
+WORKFLOW = os.environ.get("ASTRA_PUBLISHER_WORKFLOW", "astra-v2-preload.yml")
+MAX_GAP_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_MAX_GAP_MINUTES", "390"))
 NOW = dt.datetime.now(dt.timezone.utc)
 
 def get_json(url):
@@ -60,7 +60,7 @@ def main():
             out.write(f"- Minutes since last scheduled run: {age}\n")
             out.write("- Monitor only: no workflow dispatch, upload, or production state changes.\n")
     if alert:
-        print("::warning::ASTRA publisher scheduled execution is overdue or unavailable")
+        print("::warning::ASTRA scheduled preload execution is overdue or unavailable")
     return 0  # Alert through logs/summary, not a failing workflow.
 
 if __name__ == "__main__":
