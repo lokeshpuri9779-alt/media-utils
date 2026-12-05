@@ -115,6 +115,7 @@ def channel_config():
 
 def main():
     state = state_for_day(read_json(STATE_FILE))
+    reconcile_only = os.getenv("ASTRA_RECONCILE_ONLY", "0") == "1"
     report = {
         "at": utcnow().isoformat(),
         "outcome": "preflight",
@@ -135,7 +136,6 @@ def main():
                 pending_video_ids=pending,
                 needs_review=review,
             )
-        reconcile_only = os.getenv("ASTRA_RECONCILE_ONLY", "0") == "1"
         if reconcile_only:
             # This mode is intentionally read/reconcile-only: it never checks
             # render eligibility or authorizes a fresh generation attempt.
@@ -146,9 +146,11 @@ def main():
             allowed, reason = due(state, utcnow(), limit=limit, spacing_minutes=interval)
         report["render_due"] = allowed
         report["reason"] = reason
-        # Persist scheduler evidence even when no upload is attempted.
-        state["last_preflight_at"] = report["at"]
-        state["last_preflight_reason"] = reason
+        # Normal preflight persists scheduler evidence. The status-only poller
+        # avoids journal churn while YouTube is still processing an unchanged ID.
+        if not reconcile_only:
+            state["last_preflight_at"] = report["at"]
+            state["last_preflight_reason"] = reason
         # Normal publisher preflight checks OAuth before generation. The
         # dedicated poller authenticates only when a pending upload exists.
         if not reconcile_only and allowed and not authenticated:
@@ -180,11 +182,13 @@ def main():
         state["last_outcome"] = "failure"
         raise
     finally:
-        state["last_preflight_at"] = report["at"]
-        state["last_preflight_outcome"] = report["outcome"]
+        persist_state = (not reconcile_only or report["outcome"] in {"published", "needs_review", "failure"})
+        if persist_state:
+            state["last_preflight_at"] = report["at"]
+            state["last_preflight_outcome"] = report["outcome"]
+            write_json(STATE_FILE, state)
         report.update(attempts_today=state["attempts"], confirmed_today=state["confirmed_today"],
                       pending=len(state["pending"]), blocked_until=state.get("blocked_until") or None)
-        write_json(STATE_FILE, state)
         write_json(REPORT_FILE, report)
         output = os.environ.get("GITHUB_OUTPUT")
         if output:
