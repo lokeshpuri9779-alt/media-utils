@@ -5,17 +5,23 @@ import unittest
 import zipfile
 from pathlib import Path
 
-from tools.validate_background_review_decisions import validate_decisions
+from tools.validate_background_review_decisions import validate_decisions, PNG_SIGNATURE
 
 
 class BackgroundReviewDecisionTests(unittest.TestCase):
     def _fixtures(self, root):
         assets = []
         decisions = []
+        image_payloads = {}
         for index in range(3):
             asset_id = f"background-{index}"
-            digest = hashlib.sha256(asset_id.encode()).hexdigest()
-            assets.append({"id": asset_id, "sha256": digest, "status": "pending_review"})
+            image_bytes = PNG_SIGNATURE + asset_id.encode()
+            digest = hashlib.sha256(image_bytes).hexdigest()
+            assets.append({
+                "id": asset_id, "sha256": digest, "status": "pending_review",
+                "package_file": f"assets/{asset_id}.png",
+            })
+            image_payloads[f"assets/{asset_id}.png"] = image_bytes
             decisions.append({
                 "asset_id": asset_id, "sha256": digest, "decision": "approve",
                 "reviewer": "Independent reviewer",
@@ -28,8 +34,10 @@ class BackgroundReviewDecisionTests(unittest.TestCase):
                 "schema": "astra.visual.asset.review-shortlist.v1",
                 "status": "pending_independent_human_review",
                 "production_approved": False, "publication_approved": False,
-                "assets": assets,
+                "asset_count": len(assets), "assets": assets,
             }))
+            for name, content in image_payloads.items():
+                archive.writestr(name, content)
         decision_path = root / "decisions.json"
         decision_path.write_text(json.dumps({
             "schema": "astra.visual.asset.review-decisions.v1", "decisions": decisions,
@@ -79,6 +87,30 @@ class BackgroundReviewDecisionTests(unittest.TestCase):
             path.write_text(json.dumps({"schema": "astra.visual.asset.review-decisions.v1",
                                         "decisions": decisions}))
             with self.assertRaisesRegex(ValueError, "duplicate_review_decision"):
+                validate_decisions(packet, path)
+
+    def test_tampered_image_bytes_rejected_even_when_review_hash_matches_shortlist(self):
+        with tempfile.TemporaryDirectory() as temp:
+            packet, path, _ = self._fixtures(Path(temp))
+            with zipfile.ZipFile(packet, "r") as source:
+                entries = {name: source.read(name) for name in source.namelist()}
+            entries["assets/background-0.png"] = PNG_SIGNATURE + b"tampered"
+            with zipfile.ZipFile(packet, "w") as target:
+                for name, content in entries.items():
+                    target.writestr(name, content)
+            with self.assertRaisesRegex(ValueError, "review_packet_asset_hash_mismatch"):
+                validate_decisions(packet, path)
+
+    def test_missing_packaged_image_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            packet, path, _ = self._fixtures(Path(temp))
+            with zipfile.ZipFile(packet, "r") as source:
+                entries = {name: source.read(name) for name in source.namelist()
+                           if name != "assets/background-0.png"}
+            with zipfile.ZipFile(packet, "w") as target:
+                for name, content in entries.items():
+                    target.writestr(name, content)
+            with self.assertRaisesRegex(ValueError, "review_packet_asset_missing"):
                 validate_decisions(packet, path)
 
 
