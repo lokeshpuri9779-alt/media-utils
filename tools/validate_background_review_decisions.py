@@ -1,0 +1,119 @@
+"""Validate returned human decisions for a hash-bound ASTRA background review packet.
+
+This records review decisions only. It never edits art/manifest.json, approves
+assets for production, or grants story/publication approval.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime
+import json
+from pathlib import Path
+import zipfile
+
+
+def _load_packet(path: Path) -> dict:
+    with zipfile.ZipFile(path) as archive:
+        try:
+            shortlist = json.loads(archive.read("review-shortlist.json"))
+        except KeyError as exc:
+            raise ValueError("review_shortlist_missing") from exc
+    if (not isinstance(shortlist, dict)
+            or shortlist.get("review_status") != "pending_human_review"
+            or shortlist.get("automatic_approval") is not False
+            or shortlist.get("publication_approval") is not False
+            or not isinstance(shortlist.get("assets"), list)):
+        raise ValueError("invalid_review_shortlist")
+    return shortlist
+
+
+def validate_decisions(packet_path: Path, decisions_path: Path) -> dict:
+    shortlist = _load_packet(Path(packet_path))
+    decisions_doc = json.loads(Path(decisions_path).read_text(encoding="utf-8"))
+    if (not isinstance(decisions_doc, dict)
+            or decisions_doc.get("schema") != "astra.visual.asset.review-decisions.v1"
+            or not isinstance(decisions_doc.get("decisions"), list)):
+        raise ValueError("invalid_review_decisions_schema")
+
+    expected = {}
+    for asset in shortlist["assets"]:
+        if not isinstance(asset, dict):
+            raise ValueError("invalid_shortlist_asset")
+        asset_id, digest = asset.get("id"), asset.get("sha256")
+        if (not isinstance(asset_id, str) or not asset_id or asset_id in expected
+                or not isinstance(digest, str) or len(digest) != 64
+                or any(c not in "0123456789abcdef" for c in digest)
+                or asset.get("status") != "pending_review"):
+            raise ValueError("invalid_or_duplicate_shortlist_asset")
+        expected[asset_id] = digest
+
+    supplied = {}
+    for row in decisions_doc["decisions"]:
+        if not isinstance(row, dict):
+            raise ValueError("invalid_decision_row")
+        asset_id, digest = row.get("asset_id"), row.get("sha256")
+        if not isinstance(asset_id, str) or asset_id not in expected:
+            raise ValueError("unknown_review_asset")
+        if asset_id in supplied:
+            raise ValueError("duplicate_review_decision")
+        if digest != expected[asset_id]:
+            raise ValueError("review_decision_hash_mismatch")
+        if row.get("decision") not in ("approve", "reject"):
+            raise ValueError("invalid_human_review_decision")
+        reviewer = row.get("reviewer")
+        if not isinstance(reviewer, str) or not reviewer.strip():
+            raise ValueError("reviewer_required")
+        timestamp = row.get("reviewed_at")
+        if not isinstance(timestamp, str):
+            raise ValueError("timezone_aware_review_timestamp_required")
+        try:
+            parsed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("invalid_review_timestamp") from exc
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError("timezone_aware_review_timestamp_required")
+        note = row.get("review_note")
+        if not isinstance(note, str) or len(note.strip()) < 20:
+            raise ValueError("specific_review_note_required")
+        supplied[asset_id] = {
+            "asset_id": asset_id, "sha256": digest,
+            "decision": row["decision"], "reviewer": reviewer.strip(),
+            "reviewed_at": timestamp, "review_note": note.strip(),
+        }
+
+    missing = sorted(set(expected) - set(supplied))
+    if missing:
+        raise ValueError("incomplete_review_decisions:" + ",".join(missing))
+
+    approved = sum(row["decision"] == "approve" for row in supplied.values())
+    rejected = len(supplied) - approved
+    return {
+        "schema": "astra.visual.asset.review-receipt.v1",
+        "packet_asset_count": len(expected),
+        "decisions_recorded": len(supplied),
+        "approved_for_visual_review": approved,
+        "rejected": rejected,
+        "human_visual_decisions_validated": True,
+        "production_approval": False,
+        "publication_approval": False,
+        "manifest_modified": False,
+        "assets": [supplied[key] for key in sorted(supplied)],
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--packet", type=Path, required=True)
+    parser.add_argument("--decisions", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    receipt = validate_decisions(args.packet, args.decisions)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n",
+                           encoding="utf-8")
+    print(json.dumps({key: value for key, value in receipt.items() if key != "assets"},
+                     sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
