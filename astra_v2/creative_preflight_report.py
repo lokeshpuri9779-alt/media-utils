@@ -56,7 +56,10 @@ def scene_taxonomy_diagnostic(story):
     This measures recognizable scene terms only: no asset inventory, rendered
     pixels, semantic fidelity, editorial decision, model call or publication.
     """
-    if story.get("genre") != "fiction":
+    # Mystery is a fiction subgenre with authored story beats and uses the
+    # same directed Studio scene plan. Keep unrelated genres out of this
+    # fiction-specific taxonomy diagnostic.
+    if story.get("genre") not in ("fiction", "mystery"):
         return {"status": "not_applicable", "shot_count": 0,
                 "recognized_shots": 0, "unresolved_shots": 0}
     try:
@@ -120,12 +123,18 @@ def analyze_batch(document, checker=None):
         except (TypeError, ValueError):
             script = {"status": "unavailable", "cliche_count": 0,
                       "repeated_sentence_count": 0, "approval": False}
-        # Non-fiction is not assessed by the directed-fiction renderer.
-        if story.get("genre") != "fiction":
+        # Mystery is a fiction subgenre. Normalize only a private diagnostic
+        # copy because the shared renderer preflight currently keys its directed
+        # scene checks on genre == "fiction". Never rewrite the source proposal.
+        if story.get("genre") not in ("fiction", "mystery"):
             status, category, shot_count = "not_applicable", "not_fiction", 0
         else:
+            from copy import deepcopy
+            renderer_story = deepcopy(story)
+            if renderer_story.get("genre") == "mystery":
+                renderer_story["genre"] = "fiction"
             try:
-                eligible, reason, modes = checker(story)
+                eligible, reason, modes = checker(renderer_story)
                 if eligible is True:
                     status = "structurally_eligible"
                     category = "none"
