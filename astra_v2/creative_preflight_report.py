@@ -31,11 +31,11 @@ def _reason_category(reason):
     if "signal_graphic_does_not_depict_narrated_event" in value:
         return "non_faithful_signal_graphic"
     if "unsupported_simultaneous_prop_motion" in value:
-        return "unsupported_simultaneous_prop_motion"
+        return "simultaneous_prop_action_not_supported"
     if "unsupported_mechanical_rig_action" in value:
         return "unsupported_mechanical_action"
     if "unsupported_scene_scale_action" in value:
-        return "unsupported_scene_scale_action"
+        return "scene_scale_interaction_not_supported"
     if "unsupported_badger_actor" in value:
         return "unsupported_animal_actor"
     if "scene_art" in value or "reviewed_art" in value or "missing_art" in value:
