@@ -76,8 +76,9 @@ jobs:
           if preload_latest.get("conclusion") != "success":
               print("ASTRA_HEALTH=FAIL:last_preload_run_failed")
               sys.exit(1)
-          # Allow idle periods; this checks stale infrastructure, not upload quotas.
-          if age_minutes > 90 and not active_publishers and not active_preloads:
+          # Preload cadence is every six hours; allow 30 minutes of scheduler/runner jitter.
+          # This is an infrastructure heartbeat, not an upload-quota retry.
+          if age_minutes > 390 and not active_publishers and not active_preloads:
               print("ASTRA_HEALTH=FAIL:publisher_event_chain_stale")
               sys.exit(1)
           if active_publishers or active_preloads:
