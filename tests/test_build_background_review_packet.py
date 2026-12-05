@@ -42,7 +42,15 @@ class BackgroundReviewPacketTests(unittest.TestCase):
                 self.assertFalse(shortlist["production_approved"])
                 self.assertFalse(shortlist["publication_approved"])
                 self.assertEqual(shortlist["asset_count"], 18)
-                self.assertEqual(decisions["decisions"], [])
+                self.assertEqual(len(decisions["decisions"]), 18)
+                for row in decisions["decisions"]:
+                    self.assertEqual(row["sha256"], next(
+                        asset["sha256"] for asset in shortlist["assets"]
+                        if asset["id"] == row["asset_id"]))
+                    self.assertEqual(row["decision"], "")
+                    self.assertEqual(row["reviewer"], "")
+                    self.assertEqual(row["reviewed_at"], "")
+                    self.assertEqual(row["review_note"], "")
                 for asset in shortlist["assets"]:
                     data = archive.read(asset["package_file"])
                     self.assertEqual(hashlib.sha256(data).hexdigest(), asset["sha256"])
