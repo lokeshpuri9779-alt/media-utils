@@ -120,9 +120,9 @@ class CreativePreflightReportTests(unittest.TestCase):
         cases = (
             ("subject_icon_cannot_depict_narrated_interaction", "unsupported_subject_icon_interaction"),
             ("signal_graphic_does_not_depict_narrated_event", "non_faithful_signal_graphic"),
-            ("unsupported_simultaneous_prop_motion", "unsupported_simultaneous_prop_motion"),
+            ("unsupported_simultaneous_prop_motion", "simultaneous_prop_action_not_supported"),
             ("unsupported_mechanical_rig_action", "unsupported_mechanical_action"),
-            ("unsupported_scene_scale_action", "unsupported_scene_scale_action"),
+            ("unsupported_scene_scale_action", "scene_scale_interaction_not_supported"),
             ("unsupported_badger_actor", "unsupported_animal_actor"),
         )
         with patch("astra_v2.creative_preflight_report.scene_taxonomy_diagnostic",
