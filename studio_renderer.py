@@ -1849,9 +1849,28 @@ def _repair_plan(ch,plan,attempt):
         repaired.append(x)
     return repaired
 
+def prepare_renderer_story(ch):
+    """Return renderer input while preserving the authored mystery genre upstream.
+
+    Mystery currently shares the fiction visual grammar. Keep the authored
+    record untouched and make the compatibility mapping explicit at the
+    renderer boundary; editorial metadata and publication gates retain
+    genre="mystery".
+    """
+    if not isinstance(ch, dict):
+        raise TypeError("story must be a dictionary")
+    if ch.get("genre") != "mystery":
+        return ch
+    renderer_story = dict(ch)
+    renderer_story["genre"] = "fiction"
+    return renderer_story
+
+
 def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None):
     import time as _time
     render_started=_time.perf_counter()
+    authored_genre=ch.get('genre','challenge')
+    ch=prepare_renderer_story(ch)
     genre=ch.get('genre','challenge')
     if genre not in THEMES: raise ValueError('Unsupported genre')
     if genre == 'fiction' and os.environ.get('ASTRA_UNIFIED_STORY_ENGINE', '0') == '1':
@@ -2045,7 +2064,7 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
     pack_receipt = finish_asset_audit(out, renderer=VERSION, expected_shots=len(plan))
     encode_seconds=_time.perf_counter()-encode_started
     total_seconds=_time.perf_counter()-render_started
-    report={'cover_path':str(cover_path) if cover_candidates else None,'renderer':VERSION,'genre':genre,'frames':count,'duration':round(actual_duration,3),
+    report={'cover_path':str(cover_path) if cover_candidates else None,'renderer':VERSION,'genre':authored_genre,'renderer_genre':genre,'frames':count,'duration':round(actual_duration,3),
             'render_performance':{
                 'asset_resolution_seconds':round(asset_seconds,3),
                 'narration_synthesis_seconds':round(narration_seconds,3),
