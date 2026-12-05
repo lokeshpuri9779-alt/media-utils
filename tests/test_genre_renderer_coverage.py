@@ -16,16 +16,18 @@ class GenreRendererCoverageTests(unittest.TestCase):
         self.assertTrue(all(row["unreviewed_stories"] == 8 for row in report["genres"].values()))
         self.assertTrue(all(not story["production_ready"] for story in stories))
 
-    def test_counts_every_visual_label_in_bounded_beats(self):
+    def test_counts_visual_labels_without_calling_non_props_unsupported(self):
         stories = [genre_proposal(0)]
         report = genre_renderer_coverage(stories)
         row = next(iter(report["genres"].values()))
         self.assertEqual(row["beats"], 4)
         self.assertEqual(
-            row["faithful_labels"] + row["generic_fallback_labels"] + row["unsupported_labels"],
+            row["faithful_prop_labels"] + row["generic_prop_labels"] + row["non_prop_visual_labels"],
             row["beats"],
         )
-        self.assertGreaterEqual(row["measured_rate"], row["faithful_rate"])
+        self.assertGreaterEqual(
+            row["prop_registry_overlap_rate"], row["faithful_prop_label_rate"]
+        )
 
     def test_handles_missing_or_malformed_story_beats(self):
         report = genre_renderer_coverage([
@@ -33,7 +35,7 @@ class GenreRendererCoverageTests(unittest.TestCase):
         ])
         self.assertEqual(report["genres"]["test"]["stories"], 1)
         self.assertEqual(report["genres"]["test"]["beats"], 0)
-        self.assertEqual(report["genres"]["test"]["faithful_rate"], 0.0)
+        self.assertEqual(report["genres"]["test"]["faithful_prop_label_rate"], 0.0)
 
 
 if __name__ == "__main__":
