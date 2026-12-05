@@ -78,6 +78,14 @@ def reconcile_pending(youtube: Youtube, state: dict, channel_name: str):
             if entry.get("day") == state.get("day"):
                 state["confirmed_today"] = int(state.get("confirmed_today", 0)) + 1
             del state["pending"][video_id]
+            # Keep novelty history synchronized with API-confirmed public videos.
+            try:
+                from astra_v2.verified_story_history import record_confirmed
+                record_confirmed(
+                    os.getenv("ASTRA_STORY_HISTORY_PATH", "astra_story_history.json"),
+                    cid, state["published"][cid])
+            except (OSError, ValueError, TypeError) as history_error:
+                print("ASTRA_VERIFIED_STORY_HISTORY=unavailable:" + type(history_error).__name__)
             confirmed.append(video_id)
         elif upload_status in {"failed", "rejected", "deleted"} or privacy == "private":
             state.setdefault("needs_review", {})[video_id] = {
@@ -92,8 +100,22 @@ def reconcile_pending(youtube: Youtube, state: dict, channel_name: str):
     return confirmed, in_process, needs_review
 
 
+def channel_config():
+    """Read the publishing channel lock without importing the full renderer."""
+    config = json.loads(Path("channels.json").read_text(encoding="utf-8"))
+    key = os.getenv("ASTRA_CHANNEL", config.get("default", "rayvan"))
+    channel = (config.get("channels") or {}).get(key)
+    if not channel or not channel.get("publish_enabled", False):
+        raise RuntimeError("Invalid or disabled publishing channel.")
+    expected = str(channel.get("expected_channel_id") or "")
+    if not expected.startswith("UC") or len(expected) < 15:
+        raise RuntimeError("Expected YouTube channel ID is invalid.")
+    return key, expected
+
+
 def main():
     state = state_for_day(read_json(STATE_FILE))
+    reconcile_only = os.getenv("ASTRA_RECONCILE_ONLY", "0") == "1"
     report = {
         "at": utcnow().isoformat(),
         "outcome": "preflight",
@@ -101,7 +123,6 @@ def main():
         "video_url": None,
     }
     try:
-        from astra_v2.run import channel_config
         channel_name, expected_id = channel_config()
         report["channel"] = channel_name
         authenticated = False
@@ -115,17 +136,24 @@ def main():
                 pending_video_ids=pending,
                 needs_review=review,
             )
-        limit = min(100, max(1, int(os.getenv("ASTRA_MAX_DAILY_UPLOADS", "100"))))
-        interval = max(5, int(os.getenv("ASTRA_MIN_UPLOAD_INTERVAL_MINUTES", "5")))
-        allowed, reason = due(state, utcnow(), limit=limit, spacing_minutes=interval)
+        if reconcile_only:
+            # This mode is intentionally read/reconcile-only: it never checks
+            # render eligibility or authorizes a fresh generation attempt.
+            allowed, reason = False, "status_reconciliation_only"
+        else:
+            limit = min(100, max(1, int(os.getenv("ASTRA_MAX_DAILY_UPLOADS", "100"))))
+            interval = max(5, int(os.getenv("ASTRA_MIN_UPLOAD_INTERVAL_MINUTES", "5")))
+            allowed, reason = due(state, utcnow(), limit=limit, spacing_minutes=interval)
         report["render_due"] = allowed
         report["reason"] = reason
-        # Persist scheduler evidence even when no upload is attempted.
-        state["last_preflight_at"] = report["at"]
-        state["last_preflight_reason"] = reason
-        # Check OAuth before downloading render dependencies or creating media.
-        # Never attempt a public upload when neither configured identity works.
-        if allowed and not authenticated:
+        # Normal preflight persists scheduler evidence. The status-only poller
+        # avoids journal churn while YouTube is still processing an unchanged ID.
+        if not reconcile_only:
+            state["last_preflight_at"] = report["at"]
+            state["last_preflight_reason"] = reason
+        # Normal publisher preflight checks OAuth before generation. The
+        # dedicated poller authenticates only when a pending upload exists.
+        if not reconcile_only and allowed and not authenticated:
             with Youtube(expected_id) as youtube:
                 youtube.authorize()  # primary -> community fallback, channel locked
             report["oauth_preflight"] = "authorized"
@@ -144,7 +172,8 @@ def main():
         if report.get("oauth_preflight") == "authorized":
             state.pop("last_error", None)
             state.pop("last_error_at", None)
-        state["last_outcome"] = report["outcome"]
+        if not reconcile_only or report.get("confirmed_prior") or report.get("needs_review"):
+            state["last_outcome"] = report["outcome"]
         return report
     except Exception as exc:
         report.update(outcome="failure", reason=type(exc).__name__ + ": " + str(exc)[:150])
@@ -153,11 +182,13 @@ def main():
         state["last_outcome"] = "failure"
         raise
     finally:
-        state["last_preflight_at"] = report["at"]
-        state["last_preflight_outcome"] = report["outcome"]
+        persist_state = (not reconcile_only or report["outcome"] in {"published", "needs_review", "failure"})
+        if persist_state:
+            state["last_preflight_at"] = report["at"]
+            state["last_preflight_outcome"] = report["outcome"]
+            write_json(STATE_FILE, state)
         report.update(attempts_today=state["attempts"], confirmed_today=state["confirmed_today"],
                       pending=len(state["pending"]), blocked_until=state.get("blocked_until") or None)
-        write_json(STATE_FILE, state)
         write_json(REPORT_FILE, report)
         output = os.environ.get("GITHUB_OUTPUT")
         if output:

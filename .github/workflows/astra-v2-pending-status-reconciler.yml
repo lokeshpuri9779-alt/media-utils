@@ -1,0 +1,77 @@
+name: ASTRA V2 - Pending YouTube Status Reconciler
+
+# Reconcile only already-uploaded videos; this workflow never renders or uploads.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '*/10 * * * *'
+
+permissions:
+  contents: write
+
+# Serialize state reconciliation with the publisher so both cannot overwrite
+# the durable astra-state journal at the same time.
+concurrency:
+  group: astra-v2-publishing
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install the minimal YouTube adapter dependency
+        run: python -m pip install --disable-pip-version-check httpx==0.28.1
+      - name: Restore durable publisher state
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin astra-state
+          for f in performance.json astra_v2_state.json astra_stage_feedback.json SHORTS.md astra_story_history.json; do
+            git checkout origin/astra-state -- "$f" 2>/dev/null || true
+          done
+          test -s astra_v2_state.json
+      - name: Reconcile pending YouTube processing status only
+        id: reconcile
+        env:
+          ASTRA_CHANNEL: rayvan
+          ASTRA_RECONCILE_ONLY: '1'
+          ASTRA_STORY_HISTORY_PATH: astra_story_history.json
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          YOUTUBE_COMMUNITY_CLIENT_ID: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_ID }}
+          YOUTUBE_COMMUNITY_CLIENT_SECRET: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_SECRET }}
+          YOUTUBE_COMMUNITY_REFRESH_TOKEN: ${{ secrets.YOUTUBE_COMMUNITY_REFRESH_TOKEN }}
+        shell: bash
+        run: |
+          set -uo pipefail
+          python -m astra_v2.preflight
+          result=$?
+          set -e
+          mkdir -p /tmp/astra-reconcile-state
+          for f in performance.json astra_v2_state.json SHORTS.md astra_story_history.json; do
+            if [ -f "$f" ]; then cp "$f" "/tmp/astra-reconcile-state/$f"; fi
+          done
+          git checkout -B astra-state origin/astra-state
+          for f in performance.json astra_v2_state.json SHORTS.md astra_story_history.json; do
+            if [ -f "/tmp/astra-reconcile-state/$f" ]; then cp "/tmp/astra-reconcile-state/$f" "$f"; fi
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in performance.json astra_v2_state.json SHORTS.md astra_story_history.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "Reconcile verified YouTube processing status [skip ci]"
+            git push origin HEAD:refs/heads/astra-state
+          else
+            echo "ASTRA_RECONCILE_STATE=unchanged"
+          fi
+          exit "$result"
