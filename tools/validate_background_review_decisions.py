@@ -30,6 +30,9 @@ def _load_packet(path: Path) -> dict:
             or shortlist.get("production_approved") is not False
             or shortlist.get("publication_approved") is not False
             or not isinstance(shortlist.get("assets"), list)
+            or not shortlist.get("assets")
+            or not isinstance(shortlist.get("asset_count"), int)
+            or isinstance(shortlist.get("asset_count"), bool)
             or shortlist.get("asset_count") != len(shortlist.get("assets", []))):
         raise ValueError("invalid_review_shortlist")
     return shortlist
