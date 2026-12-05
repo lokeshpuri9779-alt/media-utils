@@ -40,7 +40,7 @@ class GeminiRouteTests(unittest.TestCase):
             "ASTRA_GEMINI_MODEL": "gemini-3.1-flash-lite",
             "ASTRA_GEMINI_FALLBACK_MODEL": "gemini-2.5-flash-lite",
         }, clear=True), patch.object(omniroute_gemini.urllib.request, "urlopen", side_effect=fake_urlopen):
-            with self.assertRaisesRegex(ValueError, "finishReason=MAX_TOKENS"):
+            with self.assertRaisesRegex(ValueError, "no candidates"):
                 omniroute_gemini.generate(set(), set())
         self.assertEqual(len(requested), 2)
         self.assertIn("gemini-2.5-flash-lite", requested[-1])
@@ -84,7 +84,7 @@ class GeminiRouteTests(unittest.TestCase):
         }, clear=True), patch.object(
             omniroute_gemini.urllib.request, "urlopen", side_effect=fake_urlopen
         ):
-            with self.assertRaisesRegex(ValueError, "no candidates"):
+            with self.assertRaisesRegex(ValueError, "finishReason=MAX_TOKENS"):
                 omniroute_gemini.generate(set(), set())
         self.assertEqual(len(requested), 2)
         self.assertIn("gemini-3.8-flash", requested[0])
