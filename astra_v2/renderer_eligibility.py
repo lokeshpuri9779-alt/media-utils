@@ -22,8 +22,9 @@ def check_renderer_eligibility(story):
     try:
         from astra_v2.layer_contract import scene_layers
         from astra_v2.unified_story_engine import validate_story_shot
-        from studio_renderer import make_plan
-        plan = make_plan(dict(story))
+        from studio_renderer import make_plan, prepare_renderer_story
+        renderer_story = prepare_renderer_story(dict(story))
+        plan = make_plan(renderer_story)
         if not plan:
             raise CreativeReject("Empty directed plan")
         modes = []
