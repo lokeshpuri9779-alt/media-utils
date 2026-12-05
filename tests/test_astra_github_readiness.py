@@ -70,6 +70,8 @@ class GithubReadinessTests(unittest.TestCase):
         watchdog = read(ROOT / ".github/workflows/astra-schedule-watchdog.yml")
         self.assertIn("ASTRA_PUBLISHER_WORKFLOW: astra-v2-preload.yml", watchdog)
         self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '390'", watchdog)
+        health_watch = read(ROOT / ".github/workflows/astra-v2-health-watch.yml")
+        self.assertIn("if age_minutes > 390 and not active_publishers and not active_preloads:", health_watch)
 
     def test_all_production_paths_pin_the_same_artwork_pack(self):
         publisher, preload, longform = map(read, (PUBLISH, PRELOAD, LONGFORM))
