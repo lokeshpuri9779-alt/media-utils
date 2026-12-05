@@ -24,7 +24,7 @@ class StrictVisualPreflightTests(unittest.TestCase):
     def test_strict_mystery_accepts_manifest_for_downstream_validation(self):
         self.assertTrue(require_reviewed_story_art({
             "genre":"mystery","content_id":"abc","reviewed_art_manifest":"assets/reviewed.json"},
-            environ={"ASTRA_REQUIRE_REVIEWED_AI_VISUALS":"1"})
+            environ={"ASTRA_REQUIRE_REVIEWED_AI_VISUALS":"1"}))
 
     def test_other_genres_not_affected(self):
         self.assertFalse(require_reviewed_story_art({"genre":"news"},
