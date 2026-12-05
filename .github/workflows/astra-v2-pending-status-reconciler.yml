@@ -54,6 +54,7 @@ jobs:
           set -uo pipefail
           python -m astra_v2.preflight
           result=$?
+          set -e
           mkdir -p /tmp/astra-reconcile-state
           for f in performance.json astra_v2_state.json SHORTS.md astra_story_history.json; do
             if [ -f "$f" ]; then cp "$f" "/tmp/astra-reconcile-state/$f"; fi
