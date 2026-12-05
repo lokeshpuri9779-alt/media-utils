@@ -15,6 +15,7 @@ from pathlib import Path, PurePosixPath
 SCENES = ("observatory", "city", "underwater")
 PER_SCENE = 6
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
+ASSET_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 
 
 def _sha256(path: Path) -> str:
@@ -28,10 +29,22 @@ def _sha256(path: Path) -> str:
 def _safe_source(root: Path, relative: str) -> Path:
     if not isinstance(relative, str) or not relative:
         raise ValueError("asset_path_required")
+    parts = relative.split("/")
+    if (relative.startswith("/") or "\\" in relative or "\x00" in relative
+            or any(part in ("", ".", "..") for part in parts)):
+        raise ValueError("asset_file_missing_or_unsafe")
     candidate = (root / relative).resolve()
     if not candidate.is_relative_to(root.resolve()) or not candidate.is_file():
         raise ValueError("asset_file_missing_or_unsafe")
     return candidate
+
+
+def _write_deterministic(archive: zipfile.ZipFile, name: str, content: bytes | str) -> None:
+    info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+    info.compress_type = zipfile.ZIP_DEFLATED
+    info.create_system = 3
+    info.external_attr = 0o100644 << 16
+    archive.writestr(info, content)
 
 
 def build_review_packet(manifest_path: Path, output_path: Path) -> dict:
@@ -41,6 +54,7 @@ def build_review_packet(manifest_path: Path, output_path: Path) -> dict:
         raise ValueError("invalid_visual_asset_manifest")
     root = manifest_path.parent.parent.resolve()
     selected = []
+    seen_asset_ids = set()
 
     for scene in SCENES:
         candidates = []
@@ -51,8 +65,11 @@ def build_review_packet(manifest_path: Path, output_path: Path) -> dict:
                     or row.get("scene") != scene or row.get("status") != "pending_review"):
                 continue
             asset_id, digest = row.get("id"), row.get("sha256")
-            if not isinstance(asset_id, str) or not asset_id:
-                raise ValueError("asset_id_required")
+            if not isinstance(asset_id, str) or not ASSET_ID_PATTERN.fullmatch(asset_id):
+                raise ValueError("invalid_asset_id")
+            if asset_id in seen_asset_ids:
+                raise ValueError(f"duplicate_asset_id:{asset_id}")
+            seen_asset_ids.add(asset_id)
             if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
                 raise ValueError("invalid_asset_sha256")
             source = _safe_source(root, row.get("path"))
@@ -130,13 +147,17 @@ hash-bound approval workflow and story-specific visual QA.
 """
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(output_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        archive.writestr("README.md", readme)
-        archive.writestr("review-shortlist.json",
-                         json.dumps(shortlist, indent=2, sort_keys=True) + "\n")
-        archive.writestr("review-decisions.template.json",
-                         json.dumps(decisions, indent=2, sort_keys=True) + "\n")
-        for name, content in payloads.items():
-            archive.writestr(name, content)
+        _write_deterministic(archive, "README.md", readme)
+        _write_deterministic(
+            archive, "review-shortlist.json",
+            json.dumps(shortlist, indent=2, sort_keys=True) + "\n",
+        )
+        _write_deterministic(
+            archive, "review-decisions.template.json",
+            json.dumps(decisions, indent=2, sort_keys=True) + "\n",
+        )
+        for name in sorted(payloads):
+            _write_deterministic(archive, name, payloads[name])
     return {"path": str(output_path), "assets": len(assets),
             "scenes": list(SCENES), "automatic_approval": False,
             "publication_approval": False}
