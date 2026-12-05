@@ -49,6 +49,7 @@ class AutonomousStoryProposalTests(unittest.TestCase):
         self.assertGreaterEqual(len({item["story_beats"][0]["visual"] for item in candidates}), 8)
         self.assertGreaterEqual(len({item["story_beats"][2]["speech"] for item in candidates}), 8)
         self.assertTrue(all(item["kind"] == "unreviewed_causal_draft" for item in candidates))
+        self.assertTrue(all(item["genre"] == "mystery" for item in candidates))
         self.assertTrue(all(item["production_ready"] is False for item in candidates))
         self.assertTrue(all(item["title"] != f"Unreviewed story proposal {i + 1}"
                             for i, item in enumerate(candidates)))
