@@ -5,6 +5,9 @@ on:
   # No path filter: code, workflow, editorial, and recovery changes all trigger it.
   push:
     branches: [main]
+  schedule:
+    # Refill approved inventory on a bounded cadence; publisher runs only after a successful preload.
+    - cron: '13 */6 * * *'
 
 # Keep one coherent four-lane render batch active at a time.
 # Scheduled triggers that arrive during a batch must not cancel its jobs.
