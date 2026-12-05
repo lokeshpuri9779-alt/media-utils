@@ -19,9 +19,10 @@ def _load_packet(path: Path) -> dict:
         except KeyError as exc:
             raise ValueError("review_shortlist_missing") from exc
     if (not isinstance(shortlist, dict)
-            or shortlist.get("review_status") != "pending_human_review"
-            or shortlist.get("automatic_approval") is not False
-            or shortlist.get("publication_approval") is not False
+            or shortlist.get("schema") != "astra.visual.asset.review-shortlist.v1"
+            or shortlist.get("status") != "pending_independent_human_review"
+            or shortlist.get("production_approved") is not False
+            or shortlist.get("publication_approved") is not False
             or not isinstance(shortlist.get("assets"), list)):
         raise ValueError("invalid_review_shortlist")
     return shortlist
