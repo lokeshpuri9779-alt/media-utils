@@ -239,5 +239,17 @@ class RendererAwareWritingTests(unittest.TestCase):
         self.assertIn("Valid", recent_plot_exclusions([{"title": "Valid"}]))
 
 
+    def test_domain_bank_never_names_generic_fallback_props(self):
+        import re
+        from astra_v2.pillow_duo_scene import PROPS
+        unsupported = set(PROPS) - set(SUPPORTED_PROPS)
+        domain_tokens = set(re.findall(
+            r"[a-z]+", " ".join(RENDERER_AWARE_DOMAINS).casefold()
+        ))
+        self.assertFalse(domain_tokens & unsupported,
+                         "renderer domains name non-faithful props: "
+                         + repr(sorted(domain_tokens & unsupported)))
+
+
 if __name__ == "__main__":
     unittest.main()
