@@ -25,7 +25,9 @@ def _pending_review_backgrounds(root, scene, video_format, report, manifest, *, 
         asset_id = entry.get("id") if isinstance(entry, dict) else None
         if not asset_id or asset_id not in verified:
             continue
-        if entry.get("kind") != "background" or entry.get("status") != "pending_review":
+        # The immutable procedural pack predates an explicit status field.
+        # Treat a missing status as pending review, never as approved.
+        if entry.get("kind") != "background" or entry.get("status") not in (None, "", "pending_review"):
             continue
         if scene not in {str(tag).lower() for tag in entry.get("tags", [])}:
             continue
@@ -38,7 +40,7 @@ def _pending_review_backgrounds(root, scene, video_format, report, manifest, *, 
             "id": asset_id,
             "sha256": verified[asset_id]["sha256"],
             "path": verified[asset_id]["path"],
-            "status": "pending_review",
+            "status": entry.get("status") or "pending_review",
         })
     rows.sort(key=lambda row: row["id"])
     return rows[:max(0, limit)]
