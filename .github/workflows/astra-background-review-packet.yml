@@ -5,7 +5,9 @@ on:
   pull_request:
     paths:
       - 'tools/build_background_review_packet.py'
+      - 'tools/validate_background_review_decisions.py'
       - 'tests/test_build_background_review_packet.py'
+      - 'tests/test_validate_background_review_decisions.py'
       - '.github/workflows/astra-background-review-packet.yml'
 
 permissions:
@@ -21,6 +23,10 @@ jobs:
         with:
           python-version: '3.11'
       - name: Run isolated review packet tests
-        run: python -m unittest discover -s tests -p 'test_build_background_review_packet.py' -v
-      - name: Compile review packet builder
-        run: python -m py_compile tools/build_background_review_packet.py
+        run: |
+          python -m unittest discover -s tests -p 'test_build_background_review_packet.py' -v
+          python -m unittest discover -s tests -p 'test_validate_background_review_decisions.py' -v
+      - name: Compile review packet tools
+        run: |
+          python -m py_compile tools/build_background_review_packet.py
+          python -m py_compile tools/validate_background_review_decisions.py
