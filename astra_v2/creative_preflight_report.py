@@ -42,14 +42,17 @@ def scene_taxonomy_diagnostic(story):
     This measures recognizable scene terms only: no asset inventory, rendered
     pixels, semantic fidelity, editorial decision, model call or publication.
     """
-    if story.get("genre") != "fiction":
+    if story.get("genre") not in ("fiction", "mystery"):
         return {"status": "not_applicable", "shot_count": 0,
                 "recognized_shots": 0, "unresolved_shots": 0}
     try:
         from copy import deepcopy
         from studio_renderer import make_plan
         from astra_v2.visual_artifact_backdrop import analyze_story_scene
-        plan = make_plan(deepcopy(story))
+        renderer_story = deepcopy(story)
+        if renderer_story.get("genre") == "mystery":
+            renderer_story["genre"] = "fiction"
+        plan = make_plan(renderer_story)
         if not isinstance(plan, (list, tuple)) or not 1 <= len(plan) <= 100:
             raise ValueError("invalid_studio_plan")
         recognized = 0
@@ -106,8 +109,9 @@ def analyze_batch(document, checker=None):
         except (TypeError, ValueError):
             script = {"status": "unavailable", "cliche_count": 0,
                       "repeated_sentence_count": 0, "approval": False}
-        # Non-fiction is not assessed by the directed-fiction renderer.
-        if story.get("genre") != "fiction":
+        # Mystery is a fiction subgenre; the eligibility checker applies the
+        # same renderer adapter used by production. Non-fiction stays excluded.
+        if story.get("genre") not in ("fiction", "mystery"):
             status, category, shot_count = "not_applicable", "not_fiction", 0
         else:
             try:

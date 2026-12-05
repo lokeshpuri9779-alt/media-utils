@@ -47,7 +47,7 @@ def _human_action_metadata_status(beat, shot):
 
 def snapshot(story, plan=None):
     """Capture an immutable, bounded visual checklist before video encoding."""
-    if not isinstance(story, dict) or story.get("genre") != "fiction":
+    if not isinstance(story, dict) or story.get("genre") not in ("fiction", "mystery"):
         return None
     beats = story.get("story_beats")
     if not isinstance(beats, list) or len(beats) > MAX_BEATS:
