@@ -10,7 +10,7 @@ import hashlib
 import json
 import re
 import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 SCENES = ("observatory", "city", "underwater")
 PER_SCENE = 6
