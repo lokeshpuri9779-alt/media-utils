@@ -13,14 +13,12 @@ from astra_v2.quality_asset_selector import select_assets
 from astra_v2.visual_artifact_backdrop import analyze_story_scene
 
 
-def _pending_review_backgrounds(root, scene, video_format, *, limit=5):
+def _pending_review_backgrounds(root, scene, video_format, report, manifest, *, limit=5):
     """Return integrity-verified review candidates without making them renderable.
 
     This deliberately does not call the production selector with relaxed
     approval rules. Pending-review IDs are surfaced only for human inspection.
     """
-    report = validate_library(root)
-    manifest = json.loads((Path(root) / "art" / "manifest.json").read_text(encoding="utf-8"))
     verified = {asset["id"]: asset for asset in report["assets"]}
     rows = []
     for entry in manifest["assets"]:
@@ -57,6 +55,9 @@ def inspect_story_assets(story, asset_root, *, video_format="shorts"):
         raise ValueError("story_beats must be a list")
     root = Path(asset_root)
     pack_present = (root / "art" / "manifest.json").is_file()
+    review_report = validate_library(root) if pack_present else None
+    review_manifest = (json.loads((root / "art" / "manifest.json").read_text(encoding="utf-8"))
+                       if pack_present else None)
     found_by_scene = {}
     review_by_scene = {}
     rows = []
@@ -78,7 +79,7 @@ def inspect_story_assets(story, asset_root, *, video_format="shorts"):
                     root, kind="background", tags=(scene,),
                     video_format=video_format, limit=3)
                 review_by_scene[scene] = _pending_review_backgrounds(
-                    root, scene, video_format, limit=5)
+                    root, scene, video_format, review_report, review_manifest, limit=5)
             matches = found_by_scene[scene]
             review = review_by_scene[scene]
             reason = None if matches else "no_approved_background"
