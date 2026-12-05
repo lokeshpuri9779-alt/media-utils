@@ -87,9 +87,14 @@ def build_review_packet(manifest_path: Path, output_path: Path) -> dict:
         assets.append(record)
         payloads[package_file] = source.read_bytes()
 
-    shortlist = {"asset_count": len(assets), "review_status": "pending_human_review",
-                 "automatic_approval": False, "publication_approval": False,
-                 "assets": assets}
+    shortlist = {
+        "schema": "astra.visual.asset.review-shortlist.v1",
+        "status": "pending_independent_human_review",
+        "production_approved": False,
+        "publication_approved": False,
+        "asset_count": len(assets),
+        "assets": assets,
+    }
     decisions = {
         "schema": "astra.visual.asset.review-decisions.v1",
         "decisions": [],
@@ -108,7 +113,7 @@ observatory, city, and underwater environments. All are pending review.
 1. Inspect every image at full size against its intended scene use.
 2. Check that it depicts the named environment clearly and is compositionally useful.
 3. Record approve/reject, reviewer, timezone-aware timestamp, and a specific note
-   in review-decisions.json. Preserve the exact asset ID and SHA-256.
+   in review-decisions.template.json. Preserve the exact asset ID and SHA-256.
 4. Do not approve an image based only on its hash, filename, or generated origin.
 5. Return the completed decisions and this unchanged packet to the project owner.
 
@@ -121,7 +126,7 @@ hash-bound approval workflow and story-specific visual QA.
         archive.writestr("README.md", readme)
         archive.writestr("review-shortlist.json",
                          json.dumps(shortlist, indent=2, sort_keys=True) + "\n")
-        archive.writestr("review-decisions.json",
+        archive.writestr("review-decisions.template.json",
                          json.dumps(decisions, indent=2, sort_keys=True) + "\n")
         for name, content in payloads.items():
             archive.writestr(name, content)
