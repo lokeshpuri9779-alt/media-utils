@@ -25,8 +25,10 @@ class BackgroundReviewDecisionTests(unittest.TestCase):
         packet = root / "packet.zip"
         with zipfile.ZipFile(packet, "w") as archive:
             archive.writestr("review-shortlist.json", json.dumps({
-                "review_status": "pending_human_review", "automatic_approval": False,
-                "publication_approval": False, "assets": assets,
+                "schema": "astra.visual.asset.review-shortlist.v1",
+                "status": "pending_independent_human_review",
+                "production_approved": False, "publication_approved": False,
+                "assets": assets,
             }))
         decision_path = root / "decisions.json"
         decision_path.write_text(json.dumps({
