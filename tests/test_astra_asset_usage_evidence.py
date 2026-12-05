@@ -163,6 +163,19 @@ class AssetUsageEvidenceTests(unittest.TestCase):
             fiction_preload_coverage_rejection(candidate),
             "fiction_scene_background_coverage_incomplete")
 
+    def test_mystery_background_preflight_requires_approved_art(self):
+        with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
+            with patch("astra_v2.quality_asset_selector.select_assets", return_value=[]):
+                report = preflight_fiction_backgrounds([
+                    {"story_environment": "observatory"},
+                ], genre="mystery")
+        self.assertEqual(report["status"], "blocked")
+        self.assertEqual(report["missing_shots"], [{
+            "shot": 1, "reason": "no_matching_background",
+            "scene": "observatory",
+        }])
+        self.assertFalse(report["publication_approval"])
+
     def test_background_preflight_reports_possible_not_approved(self):
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
             with patch("astra_v2.quality_asset_selector.select_assets",
