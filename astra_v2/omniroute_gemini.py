@@ -254,7 +254,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json",
                              "responseJsonSchema": response_schema,
-                             "temperature": 0.9, "maxOutputTokens": 2400}}).encode()
+                             "temperature": 0.9, "maxOutputTokens": 4800}}).encode()
     # A second explicitly configured free-tier model may recover from a removed
     # model (404) or transient failures. Never bypass auth, quota or policy errors.
     fallback = os.getenv("ASTRA_GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
