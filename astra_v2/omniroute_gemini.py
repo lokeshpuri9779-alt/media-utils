@@ -310,8 +310,9 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     candidates = result.get("candidates") or []
     if not candidates:
         raise ValueError("Gemini returned no candidates")
-    if candidates[0].get("finishReason") not in (None, "STOP"):
-        raise ValueError("Gemini response incomplete")
+    finish_reason = candidates[0].get("finishReason")
+    if finish_reason not in (None, "STOP"):
+        raise ValueError("Gemini response incomplete: finishReason=" + str(finish_reason))
     parts = (candidates[0].get("content") or {}).get("parts") or []
     data = json.loads("".join(part.get("text", "") for part in parts))
     title = data.get("title")
