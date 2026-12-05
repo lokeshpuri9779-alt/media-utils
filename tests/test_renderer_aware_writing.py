@@ -43,6 +43,8 @@ class RendererAwareWritingTests(unittest.TestCase):
         from astra_v2.pillow_duo_scene import ACTORS, PROPS
         self.assertLessEqual(set(SUPPORTED_ANIMALS), set(ACTORS))
         self.assertLessEqual(set(SUPPORTED_PROPS), set(PROPS))
+        from astra_v2.renderer_capabilities import STORY_FAITHFUL_PROPS
+        self.assertEqual(set(SUPPORTED_PROPS), set(STORY_FAITHFUL_PROPS))
         from astra_v2.visual_artifact_library import SCENES
         self.assertEqual(len(RENDERER_AWARE_DOMAINS), 12)
         self.assertTrue(all(any(scene in domain.split() for scene in SCENES)
