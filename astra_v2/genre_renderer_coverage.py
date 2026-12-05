@@ -1,14 +1,14 @@
-"""Read-only visual capability coverage diagnostics for unreviewed story proposals.
+"""Read-only diagnostics for visual-label overlap with the renderer prop registry.
 
-This report measures whether authored visual labels map to dedicated renderer
-illustrations. It is not semantic review, renderer approval, or publication
-eligibility. It never mutates candidates or changes any gate.
+Visual labels that are not prop-registry keys are not automatically errors:
+they may describe actors, settings, or other visual concepts. This report is
+not semantic review, renderer approval, or publication eligibility.
 """
 from __future__ import annotations
 
 
 def genre_renderer_coverage(stories):
-    """Return bounded aggregate coverage by genre for proposal story beats."""
+    """Return bounded aggregate label overlap by genre without mutating stories."""
     from astra_v2.renderer_capabilities import renderer_prop_capabilities
 
     props = renderer_prop_capabilities()
@@ -20,8 +20,8 @@ def genre_renderer_coverage(stories):
             continue
         genre = str(story.get("genre") or "unknown")[:48]
         row = rows.setdefault(genre, {
-            "stories": 0, "beats": 0, "faithful_labels": 0,
-            "generic_fallback_labels": 0, "unsupported_labels": 0,
+            "stories": 0, "beats": 0, "faithful_prop_labels": 0,
+            "generic_prop_labels": 0, "non_prop_visual_labels": 0,
             "unreviewed_stories": 0,
         })
         row["stories"] += 1
@@ -38,17 +38,20 @@ def genre_renderer_coverage(stories):
                 continue
             row["beats"] += 1
             if label in faithful:
-                row["faithful_labels"] += 1
+                row["faithful_prop_labels"] += 1
             elif label in generic:
-                row["generic_fallback_labels"] += 1
+                row["generic_prop_labels"] += 1
             else:
-                row["unsupported_labels"] += 1
+                # Not a prop key; do not misclassify as unsupported.
+                row["non_prop_visual_labels"] += 1
 
     for row in rows.values():
         total = row["beats"]
-        row["faithful_rate"] = round(row["faithful_labels"] / total, 4) if total else 0.0
-        row["measured_rate"] = round(
-            (row["faithful_labels"] + row["generic_fallback_labels"]) / total, 4
+        row["faithful_prop_label_rate"] = round(
+            row["faithful_prop_labels"] / total, 4
+        ) if total else 0.0
+        row["prop_registry_overlap_rate"] = round(
+            (row["faithful_prop_labels"] + row["generic_prop_labels"]) / total, 4
         ) if total else 0.0
     return {
         "status": "diagnostic_only",
