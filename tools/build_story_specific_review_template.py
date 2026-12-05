@@ -1,6 +1,6 @@
-"""Build a story-specific review template from visual decisions and explicit scene mapping.
+"""Build a story-specific review template with authored and canonical scene IDs.
 
-This is a handoff aid only. It does not create an archive receipt or approve
+This is a handoff aid only. It never creates an archive receipt or approves
 semantic fit, continuity, production use, or publication.
 """
 import argparse
@@ -8,7 +8,30 @@ import json
 from pathlib import Path
 
 
-def build_story_review_template(story, visual_receipt, mapping, scene_count):
+def _scene_identity(story, scene_count):
+    beats = story.get("story_beats")
+    if isinstance(beats, list) and beats:
+        authored = []
+        for beat in beats:
+            if not isinstance(beat, dict):
+                raise ValueError("invalid_story_beat")
+            scene_id = beat.get("scene_id")
+            if not isinstance(scene_id, str) or not scene_id.strip():
+                raise ValueError("authored_scene_id_required")
+            authored.append(scene_id)
+        if len(set(authored)) != len(authored):
+            raise ValueError("duplicate_authored_scene_id")
+        if scene_count is not None and scene_count != len(authored):
+            raise ValueError("scene_count_does_not_match_story")
+        return {f"{i:03d}": scene_id for i, scene_id in enumerate(authored, 1)}
+    if not isinstance(scene_count, int) or isinstance(scene_count, bool) or scene_count < 1:
+        raise ValueError("story_scene_plan_required")
+    return {f"{i:03d}": f"{i:03d}" for i in range(1, scene_count + 1)}
+
+
+def build_story_review_template(story, visual_receipt, mapping, scene_count=None):
+    if not isinstance(story, dict):
+        raise ValueError("invalid_story")
     content_id = story.get("content_id")
     if not isinstance(content_id, str) or not content_id.strip():
         raise ValueError("story_content_id_required")
@@ -22,9 +45,9 @@ def build_story_review_template(story, visual_receipt, mapping, scene_count):
         raise ValueError("invalid_visual_review_receipt")
     if not isinstance(mapping, dict):
         raise ValueError("explicit_asset_scene_mapping_required")
-    if not isinstance(scene_count, int) or scene_count < 1:
-        raise ValueError("story_has_no_scenes")
 
+    canonical_to_authored = _scene_identity(story, scene_count)
+    authored_to_canonical = {v: k for k, v in canonical_to_authored.items()}
     decisions = {}
     for row in visual_receipt["assets"]:
         if not isinstance(row, dict):
@@ -45,10 +68,11 @@ def build_story_review_template(story, visual_receipt, mapping, scene_count):
     used_scenes = set()
     assets = []
     for asset_id in sorted(mapping):
-        scene_id = mapping[asset_id]
-        if not isinstance(scene_id, str) or scene_id not in {
-            f"{index:03d}" for index in range(1, scene_count + 1)
-        }:
+        requested_scene = mapping[asset_id]
+        if not isinstance(requested_scene, str):
+            raise ValueError("mapping_contains_unknown_scene")
+        scene_id = requested_scene if requested_scene in canonical_to_authored else authored_to_canonical.get(requested_scene)
+        if scene_id is None:
             raise ValueError("mapping_contains_unknown_scene")
         if scene_id in used_scenes:
             raise ValueError("multiple_assets_mapped_to_same_scene")
@@ -59,6 +83,7 @@ def build_story_review_template(story, visual_receipt, mapping, scene_count):
             "sha256": decision["sha256"],
             "story_content_id": content_id,
             "scene_id": scene_id,
+            "authored_scene_id": canonical_to_authored[scene_id],
             "visual_review_decision": "approve",
             "semantic_match": None,
             "character_continuity": None,
@@ -70,23 +95,27 @@ def build_story_review_template(story, visual_receipt, mapping, scene_count):
             "publication_approved": False,
         })
 
-    required = {f"{index:03d}" for index in range(1, scene_count + 1)}
+    required = set(canonical_to_authored)
     return {
         "schema": "astra.artwork.story-specific-review-template.v1",
         "story_content_id": content_id,
-        "scene_count": scene_count,
+        "scene_count": len(required),
         "mapped_visual_assets": len(assets),
-        "unmapped_scenes": sorted(required - used_scenes),
+        "unmapped_scenes": [
+            {"scene_id": scene_id, "authored_scene_id": canonical_to_authored[scene_id]}
+            for scene_id in sorted(required - used_scenes)
+        ],
         "assets": assets,
         "archive_receipt_created": False,
         "production_approval": False,
         "publication_approval": False,
         "manifest_modified": False,
         "instructions": (
-            "Independently review each asset against its exact story scene. "
-            "Visual approval does not establish semantic match or character continuity. "
-            "This template is not an archive receipt and cannot be passed directly "
-            "to production intake."
+            "Independently review each asset against its exact authored story scene. "
+            "scene_id is the canonical renderer/archive ID; authored_scene_id preserves "
+            "the source story ID. Visual approval does not establish semantic match or "
+            "character continuity. This template is not an archive receipt and cannot "
+            "be passed directly to production intake."
         ),
     }
 
@@ -96,7 +125,7 @@ def main():
     parser.add_argument("--story", required=True, type=Path)
     parser.add_argument("--visual-receipt", required=True, type=Path)
     parser.add_argument("--mapping", required=True, type=Path)
-    parser.add_argument("--scene-count", required=True, type=int)
+    parser.add_argument("--scene-count", type=int)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
     result = build_story_review_template(
