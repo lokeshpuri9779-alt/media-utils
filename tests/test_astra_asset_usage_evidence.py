@@ -147,6 +147,22 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_AUDIT": "0"}):
             self.assertIsNone(fiction_preload_coverage_rejection({**valid, "asset_pack_usage": None}))
 
+    def test_mystery_uses_fiction_asset_coverage_gates(self):
+        story = {"genre": "mystery", "content_id": "mystery-coverage"}
+        partial = {"shot_count": 4, "composited_shots": 1,
+                   "asset_coverage_status": "partial"}
+        self.assertEqual(
+            fiction_compositor_coverage_rejection(
+                story, {"asset_pack_usage": partial}),
+            "fiction_scene_background_coverage_incomplete")
+        candidate = {
+            "genre": "mystery", "format": "short",
+            "asset_pack_usage": partial,
+        }
+        self.assertEqual(
+            fiction_preload_coverage_rejection(candidate),
+            "fiction_scene_background_coverage_incomplete")
+
     def test_background_preflight_reports_possible_not_approved(self):
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
             with patch("astra_v2.quality_asset_selector.select_assets",
