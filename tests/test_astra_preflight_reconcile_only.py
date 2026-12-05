@@ -41,18 +41,13 @@ def test_reconcile_only_mode_never_checks_render_due_or_starts_generation(monkey
     monkeypatch.setattr(preflight, "state_for_day", lambda value: value)
     monkeypatch.setattr(preflight, "write_json", lambda path, value: None)
     monkeypatch.setattr(preflight, "Youtube", FakeYoutube)
+    monkeypatch.setattr(preflight, "channel_config", lambda: ("rayvan", "UC1234567890123456789012"))
     monkeypatch.setattr(
         preflight,
         "due",
         lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("render due must not run")),
     )
 
-    from astra_v2 import run
-    monkeypatch.setattr(
-        run,
-        "channel_config",
-        lambda: ("rayvan", "UC1234567890123456789012"),
-    )
 
     report = preflight.main()
 
