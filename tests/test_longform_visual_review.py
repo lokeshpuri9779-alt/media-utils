@@ -85,6 +85,9 @@ class LongformVisualReviewTests(unittest.TestCase):
                 report = json.loads(zipped.read("render-report.json"))
                 self.assertEqual(report["content_id"], "episode-123")
                 self.assertEqual(report["render_sha256"], packet["render_sha256"])
+                instructions = zipped.read("REVIEW-INSTRUCTIONS.txt").decode("utf-8")
+                self.assertIn("Any video change requires a new review packet", instructions)
+                self.assertIn("ASTRA Long-form Review Approval", instructions)
 
     def test_review_cannot_rewrite_original_scene_narration_or_timing(self):
         review = build_review_template(self.report)
@@ -152,8 +155,6 @@ class LongformVisualReviewTests(unittest.TestCase):
             self.assertEqual(persisted.read_bytes(), source.read_bytes())
             self.assertEqual(manifest["render_sha256"], result["render_sha256"])
             self.assertFalse(manifest["approved_for_publication"])
-                instructions = zipped.read("REVIEW-INSTRUCTIONS.txt").decode("utf-8")
-                self.assertIn("Any video change requires a new review packet", instructions)
             self.assertEqual(manifest["status"], "pending_review")
 
     def test_packet_rejects_unsafe_content_id(self):
