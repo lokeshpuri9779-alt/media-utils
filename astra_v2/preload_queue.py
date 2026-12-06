@@ -6,6 +6,7 @@ this repository's own successful, trusted main-branch preload workflow.
 """
 from __future__ import annotations
 
+import base64
 import hashlib
 from datetime import datetime, timezone
 import json
@@ -42,6 +43,36 @@ def _api(path):
     result = subprocess.run(["gh", "api", path], capture_output=True, text=True,
                             timeout=30, check=True)
     return json.loads(result.stdout)
+
+
+
+def _longform_visual_approval_rejection(candidate, source_run, repo, approval_runs=None):
+    """Require a registry receipt bound to this exact render and trusted CI runs."""
+    content_id = str(candidate.get("content_id") or "")
+    render_hash = str(candidate.get("sha256") or "").lower()
+    if not content_id or len(render_hash) != 64:
+        return "candidate_identity_or_hash_invalid"
+    receipt_key = hashlib.sha256(content_id.encode("utf-8")).hexdigest()
+    try:
+        stored = _api(
+            f"repos/{repo}/contents/receipts/{receipt_key}.json?ref=astra-review-approvals")
+        if not isinstance(stored, dict) or not isinstance(stored.get("content"), str):
+            return "approval_receipt_missing"
+        receipt = json.loads(base64.b64decode(stored["content"]).decode("utf-8"))
+        approval_id = str(receipt.get("approval_workflow_run_id") or "")
+        if not approval_id.isdigit():
+            return "approval_workflow_identity_missing"
+        if approval_runs is None:
+            approval_runs = {}
+        if approval_id not in approval_runs:
+            approval_runs[approval_id] = _api(
+                f"repos/{repo}/actions/runs/{approval_id}")
+        from astra_v2.longform_approval import validate_longform_approval_receipt
+        return validate_longform_approval_receipt(
+            candidate, receipt, source_run, approval_runs[approval_id])
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError,
+            ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+        return "approval_registry_unavailable:" + type(exc).__name__
 
 
 def artifacts():
@@ -405,6 +436,7 @@ def take(excluded_ids, excluded_titles, output, allow_long=True):
     # Several approved artifacts often belong to one four-lane preload run.
     # Verify each run once per queue scan rather than issuing duplicate API calls.
     trusted_runs = {}
+    approval_runs = {}
     for entry in sorted(artifacts(), key=priority):
         if not _artifact_fresh(entry, max_age_hours):
             print("ASTRA_PRELOAD_STALE_SKIP=" + str(entry.get("name", "")))
@@ -484,6 +516,14 @@ def take(excluded_ids, excluded_titles, output, allow_long=True):
                         continue
                     if candidate["format"] == "long" and not allow_long:
                         continue
+                    if candidate["format"] == "long" and os.getenv("ASTRA_REQUIRE_LONGFORM_VISUAL_APPROVAL", "0") == "1":
+                        approval_rejection = _longform_visual_approval_rejection(
+                            candidate, run, repo, approval_runs)
+                        if approval_rejection:
+                            print("ASTRA_LONGFORM_VISUAL_APPROVAL_SKIP=" + json.dumps({
+                                "content_id": cid, "reason": approval_rejection,
+                            }, sort_keys=True))
+                            continue
                     if candidate["format"] == "short":
                         caption_qa = candidate.get("caption_qa")
                         if (not isinstance(caption_qa, dict)
