@@ -85,9 +85,12 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
+          import hashlib
+          import io
           import json
           import os
           from pathlib import Path
+          import subprocess
           import zipfile
 
           root = Path("downloaded-review")
@@ -109,34 +112,38 @@ jobs:
                   (packet / name).write_bytes(archive.read(name))
 
           report = json.loads((packet / "render-report.json").read_text(encoding="utf-8"))
+          if not isinstance(report, dict):
+              raise SystemExit("Original render report must be a JSON object")
           content_id = str(report.get("content_id") or "")
           render_name = str(report.get("render_file") or "")
           if not content_id or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for ch in content_id) or ".." in content_id:
               raise SystemExit("Original render report has an unsafe content ID")
           if not render_name or Path(render_name).name != render_name or not render_name.lower().endswith(".mp4"):
               raise SystemExit("Original render report has an unsafe MP4 filename")
-          artifacts = json.loads(os.popen(
-              "gh api repos/" + os.environ["REPOSITORY"] + "/actions/runs/" +
-              os.environ["SOURCE_RUN_ID"] + "/artifacts?per_page=100").read())
+          listing = subprocess.run(
+              ["gh", "api", "repos/" + os.environ["REPOSITORY"] + "/actions/runs/" +
+               os.environ["SOURCE_RUN_ID"] + "/artifacts?per_page=100"],
+              capture_output=True, text=True, timeout=30, check=True)
+          artifacts = json.loads(listing.stdout)
           package_name = "astra-preloaded-" + content_id
           matches = [item for item in artifacts.get("artifacts", [])
                      if item.get("name") == package_name and item.get("expired") is False]
           if len(matches) != 1:
               raise SystemExit("Original source run must contain exactly one unexpired video package")
-          import subprocess
           downloaded = subprocess.run(
               ["gh", "api", "repos/" + os.environ["REPOSITORY"] + "/actions/artifacts/" +
                str(matches[0]["id"]) + "/zip"], capture_output=True, timeout=90, check=False)
           if downloaded.returncode or len(downloaded.stdout or b"") > 220 * 1024 * 1024:
               raise SystemExit("Original video package download failed or exceeded size limit")
-          import hashlib
-          with zipfile.ZipFile(__import__("io").BytesIO(downloaded.stdout)) as package_zip:
+          with zipfile.ZipFile(io.BytesIO(downloaded.stdout)) as package_zip:
               package_names = package_zip.namelist()
               allowed_package = {"candidate.json", "video.mp4", "cover.jpg", "cover_wide.jpg"}
               if len(package_names) != len(set(package_names)) or not {"candidate.json", "video.mp4"}.issubset(set(package_names)) or not set(package_names).issubset(allowed_package):
                   raise SystemExit("Original video package members are invalid")
               candidate = json.loads(package_zip.read("candidate.json"))
               video_bytes = package_zip.read("video.mp4")
+          if not isinstance(candidate, dict):
+              raise SystemExit("Original candidate manifest must be a JSON object")
           digest = hashlib.sha256(video_bytes).hexdigest()
           if candidate.get("content_id") != content_id or candidate.get("format") != "long" or candidate.get("sha256") != digest or report.get("render_sha256") != digest:
               raise SystemExit("Original video package does not match the render report")
