@@ -72,7 +72,7 @@ def main():
     result = build_queue(args.manifest, limit=args.limit)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n",
+    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
     print(json.dumps({
         "total_candidates": result["total_candidates"],
