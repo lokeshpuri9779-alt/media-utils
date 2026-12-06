@@ -30,7 +30,7 @@ class WikimediaBackgroundPreviewTests(unittest.TestCase):
                 "schema": "astra.wikimedia-background-discovery.v1",
                 "scenes": {"city": [{
                     "title": "File:City.jpg",
-                    "preview_url": "https://upload.wikimedia.org/thumb.jpg",
+                    "preview_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/test.jpg",
                     "license": "CC-BY-4.0", "artist": "Photographer",
                 }]},
             }), encoding="utf-8")
