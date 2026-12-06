@@ -91,11 +91,26 @@ def validate_visual_review(render_report: dict[str, Any], review: dict[str, Any]
         for item in reviewed
         if isinstance(item, dict)
     }
+    expected_by_id = {
+        str(scene.get("scene_id") or scene.get("id") or f"scene-{i:03d}"): (i, scene)
+        for i, scene in enumerate(expected, start=1)
+    }
     approved_count = 0
     for scene_id in expected_ids:
         item = by_id.get(scene_id)
         if not item:
             continue
+        index, source_scene = expected_by_id[scene_id]
+        expected_fields = {
+            "scene_number": index,
+            "start": source_scene.get("start"),
+            "end": source_scene.get("end"),
+            "narration": str(source_scene.get("speech") or source_scene.get("narration") or ""),
+            "visual_description": str(source_scene.get("visual_description") or source_scene.get("visual") or ""),
+        }
+        for field, expected_value in expected_fields.items():
+            if item.get(field) != expected_value:
+                failures.append(f"{scene_id}: original {field} was modified")
         if item.get("reviewed") is not True:
             failures.append(f"{scene_id}: not marked reviewed")
             continue
