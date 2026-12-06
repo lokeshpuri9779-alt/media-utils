@@ -48,6 +48,9 @@ def _plain(value):
 def _license(metadata):
     short = _plain(metadata.get("LicenseShortName", {}).get("value", "")).lower()
     url = str(metadata.get("LicenseUrl", {}).get("value", "")).strip()
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme == "http" and parsed.hostname == "creativecommons.org":
+        url = urllib.parse.urlunparse(parsed._replace(scheme="https"))
     if "cc0" in short and "creativecommons.org/publicdomain/zero/1.0" in url:
         return "CC0-1.0", url
     if ("cc by-sa 4.0" in short or "cc-by-sa-4.0" in short) and "creativecommons.org/licenses/by-sa/4.0" in url:
