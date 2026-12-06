@@ -45,6 +45,7 @@ class LongformReviewWorkflowTests(unittest.TestCase):
     def test_publisher_requires_human_approval_for_long_form(self):
         source = (ROOT / ".github/workflows/astra-v2-publish.yml").read_text(encoding="utf-8")
         self.assertIn("ASTRA_REQUIRE_LONGFORM_VISUAL_APPROVAL: '1'", source)
+        self.assertIn("ASTRA_LONG_ENABLED: '0'", source)
 
 
 if __name__ == "__main__":
