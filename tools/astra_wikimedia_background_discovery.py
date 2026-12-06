@@ -17,13 +17,14 @@ from pathlib import Path
 API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "ASTRA-Cinematic-Background-Research/1.0 (noncommercial review workflow)"
 SCENE_QUERIES = {
-    "observatory": "observatory telescope night sky observatory building photography",
-    "city": "city skyline night architecture aerial photography",
-    "underwater": "underwater ocean reef seascape photography",
-    "desert": "desert dunes landscape sunset photography",
+    "observatory": "observatory OR telescope OR astronomical observatory",
+    "city": "city skyline OR cityscape OR urban skyline",
+    "underwater": "underwater OR coral reef OR ocean reef",
+    "desert": "desert dunes OR sand dunes OR desert landscape",
 }
-MIN_WIDTH, MIN_HEIGHT = 720, 1280
-MIN_RATIO, MAX_RATIO = 0.50, 0.65
+MIN_SHORT_EDGE, MIN_LONG_EDGE = 720, 1280
+MIN_RATIO, MAX_RATIO = 0.35, 2.0
+PORTRAIT_RATIO_MIN, PORTRAIT_RATIO_MAX = 0.50, 0.65
 
 
 class _TextOnly(HTMLParser):
@@ -82,7 +83,7 @@ def discover_scene(scene, *, limit=20, opener=None):
         "format": "json",
         "formatversion": 2,
         "generator": "search",
-        "gsrsearch": "filetype:bitmap " + SCENE_QUERIES[scene],
+        "gsrsearch": SCENE_QUERIES[scene],
         "gsrnamespace": 6,
         "gsrlimit": limit,
         "prop": "imageinfo",
@@ -94,7 +95,9 @@ def discover_scene(scene, *, limit=20, opener=None):
         info = (page.get("imageinfo") or [{}])[0]
         width, height = int(info.get("width", 0)), int(info.get("height", 0))
         ratio = width / height if height else 0
-        if width < MIN_WIDTH or height < MIN_HEIGHT or not MIN_RATIO <= ratio <= MAX_RATIO:
+        if min(width, height) < MIN_SHORT_EDGE or max(width, height) < MIN_LONG_EDGE:
+            continue
+        if not MIN_RATIO <= ratio <= MAX_RATIO:
             continue
         if info.get("mime") not in {"image/jpeg", "image/png", "image/webp"}:
             continue
@@ -118,6 +121,7 @@ def discover_scene(scene, *, limit=20, opener=None):
             "width": width,
             "height": height,
             "aspect_ratio": round(ratio, 5),
+            "requires_portrait_crop": not PORTRAIT_RATIO_MIN <= ratio <= PORTRAIT_RATIO_MAX,
             "mime": info.get("mime"),
             "discovery_status": "candidate_only",
             "style": "unverified_human_review_required",
