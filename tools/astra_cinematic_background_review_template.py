@@ -49,7 +49,7 @@ def export_template(manifest_path, output_path):
     }
     target = Path(output_path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n",
+    target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
     return result
 
