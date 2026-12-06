@@ -53,6 +53,27 @@ class WikimediaAcquisitionTests(unittest.TestCase):
             self.assertEqual(manifest["assets"][0]["status"], "pending_review")
             self.assertTrue((root / "out" / manifest["assets"][0]["path"]).is_file())
 
+    def test_limits_repeated_creator_per_scene(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (900, 1600), (40, 60, 80)).save(buffer, format="JPEG")
+        discovery_data = self._discovery()
+        duplicate = dict(discovery_data["scenes"]["observatory"][0])
+        duplicate["title"] = "File:Observatory second angle.jpg"
+        duplicate["source"] = "https://upload.wikimedia.org/second.jpg"
+        duplicate["preview_url"] = "https://thumb.wikimedia.org/thumb/second.jpg"
+        duplicate["source_page"] = "https://commons.wikimedia.org/wiki/File:Observatory_second_angle.jpg"
+        discovery_data["scenes"]["observatory"].append(duplicate)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            discovery = root / "discovery.json"
+            discovery.write_text(json.dumps(discovery_data), encoding="utf-8")
+            with patch("tools.astra_wikimedia_background_acquisition.urllib.request.urlopen",
+                       return_value=Response(buffer.getvalue())) as mocked:
+                report = acquire_candidates(discovery, root / "out")
+            self.assertEqual(report["acquired_count"], 1)
+            self.assertEqual(mocked.call_count, 1)
+            self.assertIn("creator_already_represented_in_scene",
+                          [x["reason"] for x in report["failures"]])
     def test_rejects_redirect_outside_wikimedia(self):
         buffer = io.BytesIO()
         Image.new("RGB", (900, 1600), (40, 60, 80)).save(buffer, format="JPEG")
