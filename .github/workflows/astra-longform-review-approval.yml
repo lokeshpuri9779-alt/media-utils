@@ -188,5 +188,6 @@ jobs:
         with:
           name: astra-validated-longform-review-${{ inputs.source_run_id }}
           path: validated-review-receipt.json
+          overwrite: true
           if-no-files-found: error
           retention-days: 90
