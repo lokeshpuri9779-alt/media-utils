@@ -87,6 +87,20 @@ class CinematicBackgroundIntakeTests(unittest.TestCase):
             self.assertEqual(receipt["attribution"], entry["attribution"])
             self.assertEqual(receipt["editorial_status"], "pending_review")
 
+    def test_accepts_cc_by_sa_with_attribution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entry = self._candidate(root)
+            entry.update({
+                "license": "CC-BY-SA-4.0",
+                "source": "https://upload.wikimedia.org/example.jpg",
+                "source_page": "https://commons.wikimedia.org/wiki/File:Example.jpg",
+                "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+                "artist": "Photographer",
+                "attribution": "Photographer, CC BY-SA 4.0, Wikimedia Commons",
+            })
+            receipt = validate_candidate(root, entry)
+            self.assertEqual(receipt["license"], "CC-BY-SA-4.0")
     def test_rejects_unsubstantiated_original_url_as_ownership(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
