@@ -1,6 +1,7 @@
 """Preload queue integrity, provenance and duplicate regression tests."""
 import base64
 import hashlib
+import io
 import json
 import os
 import tempfile
@@ -133,13 +134,41 @@ class PreloadQueueTests(unittest.TestCase):
                     "event": "workflow_dispatch", "head_branch": "main",
                     "conclusion": "success", "actor": {"login": "reviewer"}}
         stored = {"content": base64.b64encode(json.dumps(receipt).encode()).decode()}
-        with patch.object(queue, "_api", side_effect=[stored, approval]):
-            self.assertIsNone(queue._longform_visual_approval_rejection(
-                candidate, source, "owner/repo", {}))
+        artifact_listing = {"artifacts": [{
+            "id": 99, "name": "astra-validated-longform-review-12345",
+            "expired": False, "size_in_bytes": 4096,
+        }]}
+        archive_bytes = io.BytesIO()
+        with zipfile.ZipFile(archive_bytes, "w") as zipped:
+            zipped.writestr("validated-review-receipt.json", json.dumps(receipt))
+        downloaded = Mock(returncode=0, stdout=archive_bytes.getvalue())
+        with patch.object(queue, "_api", side_effect=[stored, approval, artifact_listing]):
+            with patch.object(queue.subprocess, "run", return_value=downloaded):
+                self.assertIsNone(queue._longform_visual_approval_rejection(
+                    candidate, source, "owner/repo", {}))
         changed = dict(candidate, sha256="b" * 64)
-        with patch.object(queue, "_api", return_value=stored):
-            self.assertEqual(queue._longform_visual_approval_rejection(
-                changed, source, "owner/repo", {}), "approval_render_hash_mismatch")
+        with patch.object(queue, "_api", side_effect=[stored, approval, artifact_listing]):
+            with patch.object(queue.subprocess, "run", return_value=downloaded):
+                self.assertEqual(queue._longform_visual_approval_rejection(
+                    changed, source, "owner/repo", {}), "approval_render_hash_mismatch")
+
+    def test_registry_receipt_must_match_approval_run_artifact(self):
+        candidate = {"format": "long", "content_id": "episode-123", "sha256": "a" * 64}
+        receipt = {"source_run_id": "12345", "approval_workflow_run_id": "67890"}
+        stored = {"content": base64.b64encode(json.dumps(receipt).encode()).decode()}
+        approval = {"id": 67890}
+        listing = {"artifacts": [{
+            "id": 99, "name": "astra-validated-longform-review-12345",
+            "expired": False, "size_in_bytes": 100,
+        }]}
+        other = io.BytesIO()
+        with zipfile.ZipFile(other, "w") as zipped:
+            zipped.writestr("validated-review-receipt.json", json.dumps({"content_id": "tampered"}))
+        with patch.object(queue, "_api", side_effect=[stored, approval, listing]):
+            with patch.object(queue.subprocess, "run", return_value=Mock(returncode=0, stdout=other.getvalue())):
+                self.assertEqual(queue._longform_visual_approval_rejection(
+                    candidate, {"id": 12345}, "owner/repo", {}),
+                    "registry_receipt_does_not_match_workflow_artifact")
 
     def test_long_form_queue_fails_closed_when_registry_is_unavailable(self):
         candidate = {"format": "long", "content_id": "episode-123", "sha256": "a" * 64}
