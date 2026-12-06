@@ -1,0 +1,163 @@
+"""Discover portrait photographic background candidates from Wikimedia Commons.
+
+Discovery is metadata-only: it downloads no image bytes, does not create intake
+manifest entries, and never approves or authorizes an asset.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import urllib.parse
+import urllib.request
+from html import unescape
+from html.parser import HTMLParser
+from pathlib import Path
+
+API = "https://commons.wikimedia.org/w/api.php"
+USER_AGENT = "ASTRA-Cinematic-Background-Research/1.0 (noncommercial review workflow)"
+SCENE_QUERIES = {
+    "observatory": "observatory telescope night sky observatory building photography",
+    "city": "city skyline night architecture aerial photography",
+    "underwater": "underwater ocean reef seascape photography",
+    "desert": "desert dunes landscape sunset photography",
+}
+MIN_WIDTH, MIN_HEIGHT = 720, 1280
+MIN_RATIO, MAX_RATIO = 0.50, 0.65
+
+
+class _TextOnly(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_data(self, data):
+        self.parts.append(data)
+
+    def text(self):
+        return " ".join(" ".join(self.parts).split())
+
+
+def _plain(value):
+    parser = _TextOnly()
+    parser.feed(unescape(str(value or "")))
+    return parser.text()
+
+
+def _license(metadata):
+    short = _plain(metadata.get("LicenseShortName", {}).get("value", "")).lower()
+    url = str(metadata.get("LicenseUrl", {}).get("value", "")).strip()
+    if "cc0" in short and "creativecommons.org/publicdomain/zero/1.0" in url:
+        return "CC0-1.0", url
+    if ("cc by 4.0" in short or "cc-by-4.0" in short) and "creativecommons.org/licenses/by/4.0" in url:
+        return "CC-BY-4.0", url
+    if "public domain mark" in short and "creativecommons.org/publicdomain/mark/1.0" in url:
+        return "public-domain", url
+    return None, url
+
+
+def _request_json(params, opener=None):
+    query = urllib.parse.urlencode(params)
+    request = urllib.request.Request(
+        API + "?" + query,
+        headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
+    )
+    response = (opener or urllib.request.urlopen)(request, timeout=25)
+    with response:
+        payload = json.loads(response.read().decode("utf-8"))
+    if payload.get("error"):
+        raise RuntimeError("commons_api_error:" + str(payload["error"].get("code", "unknown")))
+    return payload
+
+
+def discover_scene(scene, *, limit=20, opener=None):
+    if scene not in SCENE_QUERIES:
+        raise ValueError("unknown_scene")
+    if not 1 <= limit <= 50:
+        raise ValueError("limit_out_of_range")
+    payload = _request_json({
+        "action": "query",
+        "format": "json",
+        "formatversion": 2,
+        "generator": "search",
+        "gsrsearch": "filetype:bitmap " + SCENE_QUERIES[scene],
+        "gsrnamespace": 6,
+        "gsrlimit": limit,
+        "prop": "imageinfo",
+        "iiprop": "url|size|mime|extmetadata",
+    }, opener=opener)
+    pages = payload.get("query", {}).get("pages", [])
+    candidates = []
+    for page in pages:
+        info = (page.get("imageinfo") or [{}])[0]
+        width, height = int(info.get("width", 0)), int(info.get("height", 0))
+        ratio = width / height if height else 0
+        if width < MIN_WIDTH or height < MIN_HEIGHT or not MIN_RATIO <= ratio <= MAX_RATIO:
+            continue
+        if info.get("mime") not in {"image/jpeg", "image/png", "image/webp"}:
+            continue
+        meta = info.get("extmetadata") or {}
+        license_name, license_url = _license(meta)
+        if not license_name:
+            continue
+        artist = _plain(meta.get("Artist", {}).get("value", ""))
+        attribution = _plain(meta.get("Attribution", {}).get("value", ""))
+        if license_name == "CC-BY-4.0" and not artist:
+            continue
+        candidates.append({
+            "title": page.get("title", ""),
+            "scene": scene,
+            "source": info.get("url", ""),
+            "source_page": info.get("descriptionurl", ""),
+            "license": license_name,
+            "license_url": license_url,
+            "artist": artist,
+            "attribution": attribution or artist,
+            "width": width,
+            "height": height,
+            "aspect_ratio": round(ratio, 5),
+            "mime": info.get("mime"),
+            "discovery_status": "candidate_only",
+            "style": "unverified_human_review_required",
+            "downloaded": False,
+            "approval_changed": False,
+            "render_authorized": False,
+            "publication_authorized": False,
+        })
+    return candidates
+
+
+def discover_all(*, limit=20, opener=None):
+    results = {scene: discover_scene(scene, limit=limit, opener=opener)
+               for scene in SCENE_QUERIES}
+    return {
+        "schema": "astra.wikimedia-background-discovery.v1",
+        "source": "Wikimedia Commons API",
+        "scene_counts": {scene: len(items) for scene, items in results.items()},
+        "scenes": results,
+        "metadata_only": True,
+        "images_downloaded": False,
+        "intake_manifest_modified": False,
+        "approval_changed": False,
+        "render_authorized": False,
+        "publication_authorized": False,
+        "human_review_required": True,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--limit", type=int, default=20)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+    report = discover_all(limit=args.limit)
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    print(json.dumps({"scene_counts": report["scene_counts"],
+                      "metadata_only": True, "approval_changed": False,
+                      "publication_authorized": False}, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
