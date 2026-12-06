@@ -22,7 +22,7 @@ def render_packet(manifest_path, output_dir, *, limit=6, intake_manifest=None):
     by_id = {row.get("id"): row for row in manifest["assets"] if isinstance(row, dict)}
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    tile_w, image_h, label_h = 240, 300, 62
+    tile_w, image_h, label_h = 240, 300, 126
     columns = 3
     gap, header_h = 18, 48
     cards = []
@@ -37,7 +37,7 @@ def render_packet(manifest_path, output_dir, *, limit=6, intake_manifest=None):
                 preview.thumbnail((tile_w, image_h), Image.Resampling.LANCZOS)
                 canvas = Image.new("RGB", (tile_w, image_h), (28, 32, 42))
                 canvas.paste(preview, ((tile_w-preview.width)//2, (image_h-preview.height)//2))
-            cards.append((group["scene"], candidate["id"], canvas))
+            cards.append((group["scene"], candidate, canvas))
 
     rows = max(1, (len(cards) + columns - 1) // columns)
     sheet = Image.new("RGB", (gap + columns*(tile_w+gap),
@@ -46,13 +46,26 @@ def render_packet(manifest_path, output_dir, *, limit=6, intake_manifest=None):
     draw = ImageDraw.Draw(sheet)
     draw.text((gap, 14), "ASTRA — PENDING SCENE BACKGROUNDS / HUMAN REVIEW ONLY",
               fill=(245, 245, 245), font=ImageFont.load_default())
-    for index, (scene, ident, thumb) in enumerate(cards):
+    for index, (scene, candidate, thumb) in enumerate(cards):
         x = gap + (index % columns)*(tile_w+gap)
         y = header_h + gap + (index // columns)*(image_h+label_h+gap)
         sheet.paste(thumb, (x, y))
-        draw.text((x, y+image_h+5), f"{scene} | {ident[:30]}",
+        title = str(candidate.get("source_title") or candidate.get("id") or "")[:34]
+        artist = str(candidate.get("artist") or "not supplied")[:30]
+        license_name = str(candidate.get("license") or "not supplied")[:32]
+        attribution = str(candidate.get("attribution") or "not supplied")[:30]
+        digest = str(candidate.get("sha256") or "missing")[:20]
+        draw.text((x, y+image_h+4), f"{scene} | {title}",
                   fill=(235, 239, 245), font=ImageFont.load_default())
-        draw.text((x, y+image_h+22), "PENDING REVIEW — NOT APPROVED",
+        draw.text((x, y+image_h+20), f"Creator: {artist}",
+                  fill=(210, 218, 228), font=ImageFont.load_default())
+        draw.text((x, y+image_h+36), f"Licence: {license_name}",
+                  fill=(210, 218, 228), font=ImageFont.load_default())
+        draw.text((x, y+image_h+52), f"Attribution: {attribution}",
+                  fill=(210, 218, 228), font=ImageFont.load_default())
+        draw.text((x, y+image_h+68), f"SHA256: {digest}",
+                  fill=(210, 218, 228), font=ImageFont.load_default())
+        draw.text((x, y+image_h+88), "PENDING REVIEW — NOT APPROVED",
                   fill=(255, 205, 120), font=ImageFont.load_default())
 
     image_path = output_dir / "scene-background-review-contact-sheet.jpg"
