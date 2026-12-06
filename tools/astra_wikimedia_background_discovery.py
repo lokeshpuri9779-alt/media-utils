@@ -91,7 +91,7 @@ def discover_scene(scene, *, limit=20, opener=None):
         "gsrlimit": limit,
         "prop": "imageinfo",
         "iiprop": "url|size|mime|extmetadata",
-        "iiurlwidth": 480,
+        "iiurlwidth": 1600,
     }, opener=opener)
     pages = payload.get("query", {}).get("pages", [])
     candidates = []
