@@ -1,0 +1,103 @@
+"""Fail-closed scene-by-scene visual review contract for long-form renders.
+
+This module does not infer semantic accuracy from filenames, tags, or cut
+frequency. A human reviewer must explicitly attest each scene.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+
+def build_review_template(render_report: dict[str, Any]) -> dict[str, Any]:
+    """Create a review template from the renderer's ordered scene list."""
+    scenes = render_report.get("scenes") or []
+    items = []
+    for index, scene in enumerate(scenes, start=1):
+        scene_id = str(scene.get("scene_id") or scene.get("id") or f"scene-{index:03d}")
+        items.append({
+            "scene_id": scene_id,
+            "scene_number": index,
+            "start": scene.get("start"),
+            "end": scene.get("end"),
+            "narration": str(scene.get("speech") or scene.get("narration") or ""),
+            "visual_description": str(scene.get("visual_description") or scene.get("visual") or ""),
+            "reviewed": False,
+            "depicts_narration": None,
+            "reviewer": "",
+            "notes": "",
+        })
+    return {
+        "schema_version": 1,
+        "status": "pending_review",
+        "content_id": str(render_report.get("content_id") or ""),
+        "scene_count": len(items),
+        "semantic_quality": "not_human_verified",
+        "approved_for_publication": False,
+        "scenes": items,
+    }
+
+
+def validate_visual_review(render_report: dict[str, Any], review: dict[str, Any] | None) -> dict[str, Any]:
+    """Require an explicit, complete, positive human review for every scene."""
+    expected = render_report.get("scenes") or []
+    failures: list[str] = []
+    if not isinstance(review, dict):
+        return {
+            "pass": False,
+            "status": "missing_review",
+            "reviewed_scene_count": 0,
+            "expected_scene_count": len(expected),
+            "failures": ["scene-by-scene visual review is missing"],
+        }
+
+    if review.get("schema_version") != 1:
+        failures.append("unsupported visual review schema version")
+    if review.get("content_id") != str(render_report.get("content_id") or ""):
+        failures.append("visual review content_id does not match render")
+    reviewed = review.get("scenes")
+    if not isinstance(reviewed, list):
+        reviewed = []
+        failures.append("visual review scenes must be a list")
+
+    expected_ids = [
+        str(scene.get("scene_id") or scene.get("id") or f"scene-{i:03d}")
+        for i, scene in enumerate(expected, start=1)
+    ]
+    reviewed_ids = [str(item.get("scene_id") or "") for item in reviewed if isinstance(item, dict)]
+    if len(reviewed_ids) != len(expected_ids) or set(reviewed_ids) != set(expected_ids):
+        failures.append("visual review must contain exactly one entry for every rendered scene")
+
+    by_id = {
+        str(item.get("scene_id") or ""): item
+        for item in reviewed
+        if isinstance(item, dict)
+    }
+    approved_count = 0
+    for scene_id in expected_ids:
+        item = by_id.get(scene_id)
+        if not item:
+            continue
+        if item.get("reviewed") is not True:
+            failures.append(f"{scene_id}: not marked reviewed")
+            continue
+        if item.get("depicts_narration") is not True:
+            failures.append(f"{scene_id}: visual does not affirmatively depict narration")
+            continue
+        if not str(item.get("reviewer") or "").strip():
+            failures.append(f"{scene_id}: reviewer identity is missing")
+            continue
+        approved_count += 1
+
+    if review.get("status") != "approved":
+        failures.append("visual review status is not approved")
+    if review.get("approved_for_publication") is not True:
+        failures.append("visual review is not approved for publication")
+
+    passed = not failures and approved_count == len(expected_ids) and bool(expected_ids)
+    return {
+        "pass": passed,
+        "status": "approved" if passed else "rejected_or_incomplete",
+        "reviewed_scene_count": approved_count,
+        "expected_scene_count": len(expected_ids),
+        "failures": failures,
+    }
