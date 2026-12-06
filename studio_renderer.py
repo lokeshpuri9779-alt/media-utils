@@ -722,9 +722,14 @@ def draw_visual(im,s,t,u,accent):
         return
     if s.get('artwork_asset_id'):
         raise CreativeReject('Required scene illustration is unavailable or invalid')
-    if s.get('story_subject') and draw_subject(im, s['story_subject'], t, accent, s.get('story_action','idle')):
-        draw_interaction_prop(im, s, t)
-        return
+    if s.get('story_subject'):
+        actor_layer = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        if draw_subject(actor_layer, s['story_subject'], t, accent, s.get('story_action','idle')):
+            # Transform the character and its interaction prop as one layer.
+            draw_interaction_prop(actor_layer, s, t)
+            framed = compose_subject_layer(actor_layer, s.get('story_composition', 'center'))
+            im.paste(framed, (0, 0), framed)
+            return
     # All graphics live above the caption zone, away from Shorts controls.
     cx,cy=505,865
     if visual in {'planet','orbit','compare'}:
