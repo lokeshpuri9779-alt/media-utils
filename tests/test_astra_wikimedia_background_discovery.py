@@ -86,6 +86,15 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
                    return_value=_response(payload)):
             self.assertEqual(discover_scene("underwater"), [])
 
+    def test_filters_underwater_ecosystem_diagram_from_title_without_description(self):
+        payload = self._payload()
+        payload["query"]["pages"][0]["title"] = (
+            "File:Interdependencies of coral reef, seagrass and mangrove ecosystems.png"
+        )
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   return_value=_response(payload)):
+            self.assertEqual(discover_scene("underwater"), [])
+
     def test_searches_multiple_distinct_scene_queries(self):
         payload = self._payload()
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
