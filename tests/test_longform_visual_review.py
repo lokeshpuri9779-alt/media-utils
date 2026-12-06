@@ -184,7 +184,7 @@ class LongformVisualReviewTests(unittest.TestCase):
             self.assertTrue(archive.is_file())
             self.assertFalse(result["approved_for_publication"])
             with __import__("zipfile").ZipFile(archive) as zipped:
-                self.assertEqual(set(zipped.namelist()), {"visual-review.json", "render.mp4", "REVIEW-INSTRUCTIONS.txt"})
+                self.assertEqual(set(zipped.namelist()), {"visual-review.json", "render-report.json", "render.mp4", "REVIEW-INSTRUCTIONS.txt"})
                 manifest = json.loads(zipped.read("visual-review.json"))
                 self.assertFalse(manifest["approved_for_publication"])
 
