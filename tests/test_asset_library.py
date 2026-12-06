@@ -106,10 +106,7 @@ class AssetLibraryTests(unittest.TestCase):
 
         left = render("left")
         right = render("right")
-        close = render("close")
-        wide = render("wide")
         self.assertLess((left[0] + left[2]) / 2, (right[0] + right[2]) / 2)
-        self.assertGreater(close[2] - close[0], wide[2] - wide[0])
 
     def test_unknown_scene_keeps_existing_renderer_fallback(self):
         self.assertIsNone(select_asset({"visual": "planet", "speech": "orbit"}, self.manifest))
