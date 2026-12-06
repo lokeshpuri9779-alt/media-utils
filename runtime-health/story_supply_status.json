@@ -1,20 +1,20 @@
 {
   "approved_for_production": 0,
   "commit": "bf0a220d70bc680c5772b76aead630437e9025c7",
-  "editorial_issues_flagged": 9780,
+  "editorial_issues_flagged": 9857,
   "editorial_reason_counts": {
-    "human_or_model_editorial_review_required": 9780,
+    "human_or_model_editorial_review_required": 9857,
     "narrative_duplicate": 1637
   },
-  "editorial_review_queue_count": 8143,
+  "editorial_review_queue_count": 8220,
   "new_plot_first_candidates": 0,
-  "publication_quality_blocks": 9780,
+  "publication_quality_blocks": 9857,
   "publication_rejection_reason_counts": {
-    "unreviewed_causal_draft": 9780
+    "unreviewed_causal_draft": 9857
   },
   "schema_version": 1,
-  "structurally_sound_unreviewed_count": 8143,
-  "total_unreviewed_inventory": 9780,
+  "structurally_sound_unreviewed_count": 8220,
+  "total_unreviewed_inventory": 9857,
   "workflow_attempt": "1",
-  "workflow_run_id": "47566149275"
+  "workflow_run_id": "47623975428"
 }

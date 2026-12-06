@@ -2,7 +2,7 @@
   "approved_count": 0,
   "assessments": [
     {
-      "content_id": "astra-proposal-5aab2a9c14b193723013",
+      "content_id": "astra-proposal-a006d0905f49c65344a5",
       "decision": "not_approved",
       "issues": [
         "human_or_model_editorial_review_required",
@@ -11,43 +11,13 @@
       "production_ready": false,
       "publication_triggered": false,
       "recommendation": "reject_or_revise",
-      "story_sha256": "1b3e2e7b0074f0a845cdaad0d75ee1ee59ee1db4073d824e796fbabe94f5708d",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 221
-    },
-    {
-      "content_id": "astra-proposal-d32220d845646e7e38f3",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "6fe341ad56edc0c4b2ec32e9cd4702d544474c2678e6a9d726f9ebba5131b5a2",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 244
-    },
-    {
-      "content_id": "astra-proposal-8024c3d3582cd209e813",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "7f230f002a58b009f46e25b947d997aa98109b1d7f4e52169e7c159aac0dac72",
+      "story_sha256": "af09dd2a888e06ef3dcbaf4f778909b8eeea7cbb894931dac5ac82562f756510",
       "structural_pass": false,
       "unique_visuals": 2,
-      "word_count": 223
+      "word_count": 248
     },
     {
-      "content_id": "astra-proposal-cc3242b1a06d0a1f0f61",
+      "content_id": "astra-proposal-e1ff41bc5e5424e45e3b",
       "decision": "not_approved",
       "issues": [
         "human_or_model_editorial_review_required",
@@ -56,28 +26,13 @@
       "production_ready": false,
       "publication_triggered": false,
       "recommendation": "reject_or_revise",
-      "story_sha256": "d8fa7344e0568b348878aedd1e6fb77bd3568ae581529fffa5f3278bcbfcf329",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 228
-    },
-    {
-      "content_id": "astra-proposal-50a4216340add7a79853",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "ce661af68e961ee83390da25728dce72b63da3b5351b40543f2f0b9e74d4f8b8",
+      "story_sha256": "4c972b81e839265f52901d131bfdb2cbd0add6c591fdf5205ef0fe24c7312b8e",
       "structural_pass": false,
       "unique_visuals": 2,
       "word_count": 232
     },
     {
-      "content_id": "astra-proposal-b9de9d49f11162b0e6bf",
+      "content_id": "astra-proposal-d6f942f1973c2a48f165",
       "decision": "not_approved",
       "issues": [
         "human_or_model_editorial_review_required",
@@ -86,268 +41,13 @@
       "production_ready": false,
       "publication_triggered": false,
       "recommendation": "reject_or_revise",
-      "story_sha256": "5bf8811f1cffadd944c1f185a3e7551126e7750f807132695605e7dda67afd07",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 224
-    },
-    {
-      "content_id": "astra-proposal-302b9ee92c2f40415512",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "e8c16be1f93643b795f932e4ecd474cebdb196b52a0c825fd0a84fb73edd8782",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 224
-    },
-    {
-      "content_id": "astra-proposal-0afc14b44b4f34605ffb",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "e576e10195762cae32042e784ffe944f3917692d2779dada528b1f88d55d2eb9",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 234
-    },
-    {
-      "content_id": "astra-proposal-3f35fdc7bee6bf86c11e",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "5db1610d5c847c6a7bba9b90a03a56fa661332a8dfd756504175630776e2ba84",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 233
-    },
-    {
-      "content_id": "astra-proposal-46be30b41817a4336ea9",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "6ef26161e042862d848d42efd3e9e232af55b5df07df21c8ddff1172331dba99",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 241
-    },
-    {
-      "content_id": "astra-proposal-0f34785e390ade22b670",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "5aba73dd4f822dba4480b080e7f1afb0e56ec17af257bc4390aa1ea7136c17dc",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 235
-    },
-    {
-      "content_id": "astra-proposal-f1ff2502ee965b17794e",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "eb67400b007d2f0cbeb52645a01ff098d439fdd729859e788428d7e9a6bb037a",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 230
-    },
-    {
-      "content_id": "astra-proposal-57b3ecd74a8c117bc0b1",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "ffac1c094bcfaf4ba3ad53abdb021f9c0f44ac58e614db27bdfa29f385a9fb76",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 246
-    },
-    {
-      "content_id": "astra-proposal-6822f04136820e4f194b",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "f30591e8c5524c247e96f0bd5c52c181f403ea34ddfbf09a91bde0f7dbb1d36c",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 233
-    },
-    {
-      "content_id": "astra-proposal-36ac3a274f6708a098c2",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "9bd1b7f022410b55a3ebb4033887ac565650f7996098d736381bec6dcf2636d0",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 232
-    },
-    {
-      "content_id": "astra-proposal-a4ba2e17a3a20119a8f5",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "133581285ca9893e7ea1f85fd49ec53d8bc6f47957c5796fc7c63a92d7f15266",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 241
-    },
-    {
-      "content_id": "astra-proposal-40e0cca70faec34edfd9",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "015e7cd00617ca4b9b246a6d046f65915fc9d21d0400a0c826f731e579f54a6d",
-      "structural_pass": false,
-      "unique_visuals": 2,
-      "word_count": 249
-    },
-    {
-      "content_id": "astra-proposal-ec67a5233fb5cd09dded",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "8e2eeb02047cbf744b6f998f9636a97e5ecab281b2f59d391a4498c853dce62f",
-      "structural_pass": false,
-      "unique_visuals": 2,
-      "word_count": 254
-    },
-    {
-      "content_id": "astra-proposal-282ea29839f7e9458d65",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "c30522e489667ccdd77a7ba13b54be073fbfbf4ffc831a26fa5050b7c2726809",
-      "structural_pass": false,
-      "unique_visuals": 2,
-      "word_count": 233
-    },
-    {
-      "content_id": "astra-proposal-8a24c833c7117ee9db2c",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "c2bd22135e7b0cd3724cf225d58af7e5024f45d01ef389d44dfe3a36e2064593",
-      "structural_pass": false,
-      "unique_visuals": 3,
-      "word_count": 244
-    },
-    {
-      "content_id": "astra-proposal-5774d3ce1b8464f679d5",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "905b2f75136a856867592df515b174b0bfae3525eb3beee9dcff24e77d5ed10c",
-      "structural_pass": false,
-      "unique_visuals": 2,
-      "word_count": 231
-    },
-    {
-      "content_id": "astra-proposal-14fd029be7323e2ea059",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "4a9e5b4a0bdf56203e4a8b057093fd430eda3b1260d6b634c3300d24bed86322",
-      "structural_pass": false,
-      "unique_visuals": 2,
-      "word_count": 225
-    },
-    {
-      "content_id": "astra-proposal-6d30aabf2d7dd1c7adfb",
-      "decision": "not_approved",
-      "issues": [
-        "human_or_model_editorial_review_required",
-        "publication_unreviewed_causal_draft"
-      ],
-      "production_ready": false,
-      "publication_triggered": false,
-      "recommendation": "reject_or_revise",
-      "story_sha256": "f45fc7544ff32b1e9d301d646a0925b9f25640a2d3e893484bb28fc48d06fb2c",
+      "story_sha256": "e545c9acdd4b9fb3f08d16bef2523e26bd0ca4ff8b8240851fb1d2cb89b4566a",
       "structural_pass": false,
       "unique_visuals": 2,
       "word_count": 236
     },
     {
-      "content_id": "astra-proposal-5a934cd9ef7f9df0469e",
+      "content_id": "astra-proposal-dcb763a8077ee6acbf14",
       "decision": "not_approved",
       "issues": [
         "human_or_model_editorial_review_required",
@@ -356,13 +56,13 @@
       "production_ready": false,
       "publication_triggered": false,
       "recommendation": "reject_or_revise",
-      "story_sha256": "6fdc8fd05882b8e7006bab1349f9166f629adfbedd107b636f452d0bc4095d1c",
+      "story_sha256": "fb95ec43d2bf0b8dcfad3a4d678962b3157e185e737f53a33f699721e3ac8664",
       "structural_pass": false,
-      "unique_visuals": 2,
-      "word_count": 226
+      "unique_visuals": 3,
+      "word_count": 237
     },
     {
-      "content_id": "astra-proposal-dc0d6eb22670348412dd",
+      "content_id": "astra-proposal-7d6df29348ac5db733b9",
       "decision": "not_approved",
       "issues": [
         "human_or_model_editorial_review_required",
@@ -371,10 +71,310 @@
       "production_ready": false,
       "publication_triggered": false,
       "recommendation": "reject_or_revise",
-      "story_sha256": "0db4247fd97f0487690d0d759be42bc0161b85ee84ee9bd7b18e0dcd4778d6e7",
+      "story_sha256": "89b9f10d803be4bbbb20fc26f6b7eea83b689981fbdd2ed1c836774b4bca8493",
       "structural_pass": false,
       "unique_visuals": 2,
-      "word_count": 235
+      "word_count": 241
+    },
+    {
+      "content_id": "astra-proposal-b198265a7218fdefbaf7",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "c90dfe51b9fbdb74ba632f40417ff9209e20abbac580f8e99b58807a7e833666",
+      "structural_pass": false,
+      "unique_visuals": 2,
+      "word_count": 222
+    },
+    {
+      "content_id": "astra-proposal-b09d7b7df71b514f6f3a",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "cf0a7f25b138c3940398a9eb23c6204eadbfd9d8f06f11e823050a0338a1656b",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 238
+    },
+    {
+      "content_id": "astra-proposal-72d55d8c52c6d1dae975",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "0fb130e3654ee567c9dc4e314bfa25c2bbf80aa395b3e86c0a57b07c4d659e4b",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 225
+    },
+    {
+      "content_id": "astra-proposal-e7619648f4172bc9ea57",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "d0860d9e47d58fd65fe8ca19bfec44a9d8aa6351c37c6d9864fd5db21b7c10e0",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 229
+    },
+    {
+      "content_id": "astra-proposal-68e5d920ba3b8bf6cfa3",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "19ce097830be18bf87dd62fd0e5925836fb4308a8460eb82810d77242df4adbd",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 240
+    },
+    {
+      "content_id": "astra-proposal-b83e1356700152b4a206",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "60d05623814c2bc313b5a08cd3631559ace90f3dec350920a564d5bc10ecb8ae",
+      "structural_pass": false,
+      "unique_visuals": 4,
+      "word_count": 231
+    },
+    {
+      "content_id": "astra-proposal-1b39e080b751760bb00d",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "9c5a67b0207855fd5948bc436e4bd7f082779609ace62151f435d7ebbc99ee71",
+      "structural_pass": false,
+      "unique_visuals": 2,
+      "word_count": 256
+    },
+    {
+      "content_id": "astra-proposal-1fb872c61deb23e49175",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "7b0b946e0d60a4ca00726d0158a2ea0dd90a263df9e6f05436bd4901f5115e4e",
+      "structural_pass": false,
+      "unique_visuals": 4,
+      "word_count": 244
+    },
+    {
+      "content_id": "astra-proposal-a33655a84dcf51309d10",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "f0e86d73c187f4d8b878b89be4477fa2259879060e85f4ae8356a0c3efff5269",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 237
+    },
+    {
+      "content_id": "astra-proposal-3726df430cc5c1fedaad",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "d7c122bfb499c67d5bc4c84c58660d14e23e222eb8017208437cae842483123e",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 232
+    },
+    {
+      "content_id": "astra-proposal-e9de2b5dd71666666a26",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "d55d5f191aa52ea091b3f07b4201786d2e925861db14a9131e2dde518365f1a9",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 237
+    },
+    {
+      "content_id": "astra-proposal-9b870626c4f67c785bc5",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "81519459623d777a04327095a428d3fd19f4f1aacbf2fab72b86d7328c0d375a",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 243
+    },
+    {
+      "content_id": "astra-proposal-5013b316faebefdaa83b",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "a79f9710769205e128f8504dfb63596b35ee757fcfde8bc167318bf6651a7bf8",
+      "structural_pass": false,
+      "unique_visuals": 2,
+      "word_count": 237
+    },
+    {
+      "content_id": "astra-proposal-684819cf400a06064a0b",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "3cbe8870cd5e8cc9863724a58eb2fb25e20f4b4681857f41162f666890792be1",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 242
+    },
+    {
+      "content_id": "astra-proposal-c3bde672b2d6d0123c6a",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "c65e23f24c37c1d6caeaf134d3caba8b8adc65320b3363e4f0e81853116a5d19",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 234
+    },
+    {
+      "content_id": "astra-proposal-6471261f50bceee826c7",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "b2048791548c877dbdcab1b8e3c86b6871d398323e9c31b140000259b71006c3",
+      "structural_pass": false,
+      "unique_visuals": 2,
+      "word_count": 230
+    },
+    {
+      "content_id": "astra-proposal-1d1fe42457514727c00d",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "608f529ec43cdfe869413a6d7e21b0c063454258e3b4f1ffe4b16be4dfcbf6c1",
+      "structural_pass": false,
+      "unique_visuals": 2,
+      "word_count": 231
+    },
+    {
+      "content_id": "astra-proposal-5b94fcab3afc0de06a2c",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "258c9198cc5418ef619d83f572ffdc6dfbec748bcc34d6a8841ca287fb931407",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 241
+    },
+    {
+      "content_id": "astra-proposal-e2ef27ffdada13d7a988",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "fc8da70be94ad13916b6a110d5ecd4fd8811da17da1f22da61455ae7b34af889",
+      "structural_pass": false,
+      "unique_visuals": 3,
+      "word_count": 225
+    },
+    {
+      "content_id": "astra-proposal-7977cc005bd7b3da10bd",
+      "decision": "not_approved",
+      "issues": [
+        "human_or_model_editorial_review_required",
+        "publication_unreviewed_causal_draft"
+      ],
+      "production_ready": false,
+      "publication_triggered": false,
+      "recommendation": "reject_or_revise",
+      "story_sha256": "b6732bd908ff3f3aafe34172bfb6eb2d4fc957e93ffbcbd0a4838e3a11397490",
+      "structural_pass": false,
+      "unique_visuals": 2,
+      "word_count": 229
     }
   ],
   "publication_triggered": false,
