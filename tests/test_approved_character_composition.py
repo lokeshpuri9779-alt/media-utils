@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 from astra.asset_library import draw_asset_for_scene
 
@@ -33,15 +33,10 @@ class ApprovedCharacterCompositionTests(unittest.TestCase):
                     frame, {"artwork_asset_id": "reviewed-fox",
                             "story_composition": layout},
                     manifest_path=manifest))
-                pixels = frame.load()
-                xs, ys = [], []
-                for y in range(1920):
-                    for x in range(1080):
-                        if pixels[x, y] == (230, 120, 50):
-                            xs.append(x)
-                            ys.append(y)
-                self.assertTrue(xs)
-                return (min(xs), min(ys), max(xs) + 1, max(ys) + 1)
+                bounds = ImageChops.difference(
+                    frame, Image.new("RGB", frame.size, (12, 16, 28))).getbbox()
+                self.assertIsNotNone(bounds)
+                return bounds
 
             left = render("left")
             right = render("right")
