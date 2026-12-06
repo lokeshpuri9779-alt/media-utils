@@ -4,7 +4,7 @@ import urllib.error
 from email.message import Message
 from unittest.mock import patch
 
-from tools.astra_wikimedia_background_discovery import _request_json, discover_all, discover_scene
+from tools.astra_wikimedia_background_discovery import SCENE_QUERIES, _request_json, discover_all, discover_scene
 
 
 def _response(payload):
@@ -76,13 +76,23 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
                    return_value=_response(payload)):
             self.assertEqual(discover_scene("underwater"), [])
 
+    def test_filters_underwater_diagram_candidates(self):
+        payload = self._payload()
+        payload["query"]["pages"][0]["title"] = "File:Seagrass ecosystem infographic.jpg"
+        payload["query"]["pages"][0]["imageinfo"][0]["extmetadata"]["ImageDescription"] = {
+            "value": "Educational illustration diagram of a seagrass ecosystem"
+        }
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   return_value=_response(payload)):
+            self.assertEqual(discover_scene("underwater"), [])
+
     def test_searches_multiple_distinct_scene_queries(self):
         payload = self._payload()
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
                    return_value=_response(payload)) as mocked:
             items = discover_scene("observatory", limit=5)
         self.assertEqual(len(items), 1)
-        self.assertEqual(mocked.call_count, 3)
+        self.assertEqual(mocked.call_count, len(SCENE_QUERIES['observatory']))
         self.assertIn("astronomical observatory", items[0]["search_query"])
     def test_accepts_cc_by_sa_4_license_with_exact_url(self):
         payload = self._payload(license_name="CC BY-SA 4.0",
