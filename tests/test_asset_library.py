@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw
 
 from astra.asset_library import draw_asset_for_scene, load_assets, select_asset, generate_semantic_assets
 
@@ -61,6 +61,30 @@ class AssetLibraryTests(unittest.TestCase):
             frame, {"story_subject": "fox", "visual": "forest"}, 1.0, self.manifest
         ))
         self.assertNotEqual(frame.getpixel((90, 160)), (12, 18, 30))
+
+    def test_approved_character_art_honors_shot_layout_position_and_scale(self):
+        asset_path = self.root / "art" / "assets" / "fox.png"
+        sprite = Image.new("RGBA", (1200, 1200), (0, 0, 0, 0))
+        ImageDraw.Draw(sprite).ellipse((300, 180, 900, 1080),
+                                      fill=(240, 100, 40, 255))
+        sprite.save(asset_path)
+
+        def render(layout):
+            frame = Image.new("RGB", (1080, 1920), (12, 18, 30))
+            self.assertTrue(draw_asset_for_scene(
+                frame, {"artwork_asset_id": "fox-main",
+                        "story_composition": layout}, 0.0, self.manifest))
+            bounds = ImageChops.difference(
+                frame, Image.new("RGB", frame.size, (12, 18, 30))).getbbox()
+            self.assertIsNotNone(bounds)
+            return bounds
+
+        left = render("left")
+        right = render("right")
+        close = render("close")
+        wide = render("wide")
+        self.assertLess((left[0] + left[2]) / 2, (right[0] + right[2]) / 2)
+        self.assertGreater(close[2] - close[0], wide[2] - wide[0])
 
     def test_unknown_scene_keeps_existing_renderer_fallback(self):
         self.assertIsNone(select_asset({"visual": "planet", "speech": "orbit"}, self.manifest))
