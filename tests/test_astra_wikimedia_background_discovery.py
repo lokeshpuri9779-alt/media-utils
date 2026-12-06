@@ -44,15 +44,16 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertEqual(items[0]["discovery_status"], "candidate_only")
 
     def test_accepts_cc_by_sa_4_license_with_exact_url(self):
-        payload = self._payload(license_name="CC BY-NC 4.0",
-                                license_url="https://creativecommons.org/licenses/by-nc/4.0/")
+        payload = self._payload(license_name="CC BY-SA 4.0",
+                                license_url="https://creativecommons.org/licenses/by-sa/4.0/")
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
                    return_value=_response(payload)):
             items = discover_scene("city")
         self.assertEqual(items[0]["license"], "CC-BY-SA-4.0")
+
     def test_rejects_unapproved_license_family(self):
-        payload = self._payload(license_name="CC BY-SA 4.0",
-                                license_url="https://creativecommons.org/licenses/by-sa/4.0/")
+        payload = self._payload(license_name="CC BY-NC 4.0",
+                                license_url="https://creativecommons.org/licenses/by-nc/4.0/")
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
                    return_value=_response(payload)):
             self.assertEqual(discover_scene("city"), [])
