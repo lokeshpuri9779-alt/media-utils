@@ -17,10 +17,26 @@ from pathlib import Path
 API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "ASTRA-Cinematic-Background-Research/1.0 (noncommercial review workflow)"
 SCENE_QUERIES = {
-    "observatory": "observatory OR telescope OR astronomical observatory",
-    "city": "city skyline OR cityscape OR urban skyline",
-    "underwater": "underwater OR coral reef OR ocean reef",
-    "desert": "desert dunes OR sand dunes OR desert landscape",
+    "observatory": (
+        "astronomical observatory telescope",
+        "radio telescope observatory",
+        "observatory dome night sky",
+    ),
+    "city": (
+        "city skyline skyscrapers",
+        "urban aerial cityscape",
+        "city architecture waterfront skyline",
+    ),
+    "underwater": (
+        "coral reef underwater landscape",
+        "kelp forest underwater seascape",
+        "underwater reef seascape without divers",
+    ),
+    "desert": (
+        "sand dunes desert landscape",
+        "aerial desert dunes landscape",
+        "rocky desert landscape",
+    ),
 }
 MIN_SHORT_EDGE, MIN_LONG_EDGE = 720, 1280
 MIN_RATIO, MAX_RATIO = 0.35, 2.0
@@ -81,75 +97,89 @@ def discover_scene(scene, *, limit=20, opener=None):
         raise ValueError("unknown_scene")
     if not 1 <= limit <= 50:
         raise ValueError("limit_out_of_range")
-    payload = _request_json({
-        "action": "query",
-        "format": "json",
-        "formatversion": 2,
-        "generator": "search",
-        "gsrsearch": SCENE_QUERIES[scene],
-        "gsrnamespace": 6,
-        "gsrlimit": limit,
-        "prop": "imageinfo",
-        "iiprop": "url|size|mime|extmetadata",
-        "iiurlwidth": 1600,
-    }, opener=opener)
-    pages = payload.get("query", {}).get("pages", [])
     candidates = []
     seen_source_pages = set()
     seen_source_files = set()
-    for page in pages:
-        info = (page.get("imageinfo") or [{}])[0]
-        width, height = int(info.get("width", 0)), int(info.get("height", 0))
-        ratio = width / height if height else 0
-        if min(width, height) < MIN_SHORT_EDGE or max(width, height) < MIN_LONG_EDGE:
-            continue
-        if not MIN_RATIO <= ratio <= MAX_RATIO:
-            continue
-        crop_width = min(width, int(height * 9 / 16)) if width >= height else width
-        crop_height = min(height, int(width * 16 / 9)) if height >= width else height
-        if crop_width < MIN_SHORT_EDGE or crop_height < MIN_LONG_EDGE:
-            continue
-        if info.get("mime") not in {"image/jpeg", "image/png", "image/webp"}:
-            continue
-        meta = info.get("extmetadata") or {}
-        license_name, license_url = _license(meta)
-        if not license_name:
-            continue
-        artist = _plain(meta.get("Artist", {}).get("value", ""))
-        attribution = _plain(meta.get("Attribution", {}).get("value", ""))
-        if license_name in {"CC-BY-4.0", "CC-BY-SA-4.0"} and not artist:
-            continue
-        source_page = str(info.get("descriptionurl", "")).split("#", 1)[0].rstrip("/")
-        source_file = str(info.get("url", "")).split("?", 1)[0]
-        if not source_page or not source_file:
-            continue
-        if source_page in seen_source_pages or source_file in seen_source_files:
-            continue
-        seen_source_pages.add(source_page)
-        seen_source_files.add(source_file)
-        candidates.append({
-            "title": page.get("title", ""),
-            "scene": scene,
-            "source": info.get("url", ""),
-            "source_page": info.get("descriptionurl", ""),
-            "preview_url": info.get("thumburl", ""),
-            "license": license_name,
-            "license_url": license_url,
-            "artist": artist,
-            "attribution": attribution or artist,
-            "width": width,
-            "height": height,
-            "aspect_ratio": round(ratio, 5),
-            "requires_portrait_crop": not PORTRAIT_RATIO_MIN <= ratio <= PORTRAIT_RATIO_MAX,
-            "portrait_crop_dimensions": [crop_width, crop_height],
-            "mime": info.get("mime"),
-            "discovery_status": "candidate_only",
-            "style": "unverified_human_review_required",
-            "downloaded": False,
-            "approval_changed": False,
-            "render_authorized": False,
-            "publication_authorized": False,
-        })
+    for query in SCENE_QUERIES[scene]:
+        payload = _request_json({
+            "action": "query",
+            "format": "json",
+            "formatversion": 2,
+            "generator": "search",
+            "gsrsearch": query,
+            "gsrnamespace": 6,
+            "gsrlimit": limit,
+            "prop": "imageinfo",
+            "iiprop": "url|size|mime|extmetadata",
+            "iiurlwidth": 1600,
+        }, opener=opener)
+        pages = payload.get("query", {}).get("pages", [])
+        for page in pages:
+            if len(candidates) >= limit:
+                break
+            info = (page.get("imageinfo") or [{}])[0]
+            width, height = int(info.get("width", 0)), int(info.get("height", 0))
+            ratio = width / height if height else 0
+            if min(width, height) < MIN_SHORT_EDGE or max(width, height) < MIN_LONG_EDGE:
+                continue
+            if not MIN_RATIO <= ratio <= MAX_RATIO:
+                continue
+            crop_width = min(width, int(height * 9 / 16)) if width >= height else width
+            crop_height = min(height, int(width * 16 / 9)) if height >= width else height
+            if crop_width < MIN_SHORT_EDGE or crop_height < MIN_LONG_EDGE:
+                continue
+            if info.get("mime") not in {"image/jpeg", "image/png", "image/webp"}:
+                continue
+            meta = info.get("extmetadata") or {}
+            license_name, license_url = _license(meta)
+            if not license_name:
+                continue
+            artist = _plain(meta.get("Artist", {}).get("value", ""))
+            attribution = _plain(meta.get("Attribution", {}).get("value", ""))
+            description = _plain(meta.get("ImageDescription", {}).get("value", ""))
+            title = page.get("title", "")
+            # Keep likely background plates; reject obvious human/diver foreground subjects.
+            searchable = (title + " " + description).lower()
+            if scene == "underwater" and any(term in searchable for term in
+                    ("scuba diver", "diver underwater", "underwater diver", "diving with")):
+                continue
+            if license_name in {"CC-BY-4.0", "CC-BY-SA-4.0"} and not artist:
+                continue
+            source_page = str(info.get("descriptionurl", "")).split("#", 1)[0].rstrip("/")
+            source_file = str(info.get("url", "")).split("?", 1)[0]
+            if not source_page or not source_file:
+                continue
+            if source_page in seen_source_pages or source_file in seen_source_files:
+                continue
+            seen_source_pages.add(source_page)
+            seen_source_files.add(source_file)
+            candidates.append({
+                "title": title,
+                "scene": scene,
+                "search_query": query,
+                "description": description[:500],
+                "source": info.get("url", ""),
+                "source_page": info.get("descriptionurl", ""),
+                "preview_url": info.get("thumburl", ""),
+                "license": license_name,
+                "license_url": license_url,
+                "artist": artist,
+                "attribution": attribution or artist,
+                "width": width,
+                "height": height,
+                "aspect_ratio": round(ratio, 5),
+                "requires_portrait_crop": not PORTRAIT_RATIO_MIN <= ratio <= PORTRAIT_RATIO_MAX,
+                "portrait_crop_dimensions": [crop_width, crop_height],
+                "mime": info.get("mime"),
+                "discovery_status": "candidate_only",
+                "style": "unverified_human_review_required",
+                "downloaded": False,
+                "approval_changed": False,
+                "render_authorized": False,
+                "publication_authorized": False,
+            })
+        if len(candidates) >= limit:
+            break
     return candidates
 
 
