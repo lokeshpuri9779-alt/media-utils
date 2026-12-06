@@ -29,8 +29,10 @@ SCENE_QUERIES = {
     ),
     "underwater": (
         "coral reef underwater landscape",
+        "underwater coral reef tropical ocean",
+        "coral reef fish underwater",
         "kelp forest underwater seascape",
-        "underwater reef seascape without divers",
+        "marine ecosystem coral reef",
     ),
     "desert": (
         "sand dunes desert landscape",
