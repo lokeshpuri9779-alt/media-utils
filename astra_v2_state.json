@@ -3,7 +3,7 @@
   "day": "2026-12-06",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 1,
-  "confirmed_today": 0,
+  "confirmed_today": 1,
   "last_attempt_at": "2026-12-06T14:54:48.997870+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -15802,44 +15802,42 @@
       "plot_fingerprint": "",
       "story_beats": [],
       "genre": "current"
-    }
-  },
-  "pending": {
-    "aP20uoTbSmk": {
-      "content_id": "trend-brief-2026-12-06-am",
+    },
+    "trend-brief-2026-12-06-am": {
+      "video_id": "aP20uoTbSmk",
+      "confirmed_at": "2026-12-06T14:56:46.743724+00:00",
       "title": "A closer look at siloam springs | RAYVAN",
-      "day": "2026-12-06",
-      "uploaded_at": "2026-12-06T14:54:51.529383+00:00",
-      "genre": "current",
       "format": "long",
+      "uploaded_at": "2026-12-06T14:54:51.529383+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "",
       "story_beats": [],
-      "renderer": "studio-7.3.1"
+      "genre": "current"
     }
   },
-  "last_outcome": "processing",
-  "last_error": "",
-  "last_preflight_at": "2026-12-06T14:53:42.291242+00:00",
-  "last_preflight_reason": "ready",
-  "last_preflight_outcome": "ready",
+  "pending": {},
+  "last_outcome": "published",
+  "last_preflight_at": "2026-12-06T14:56:46.192194+00:00",
+  "last_preflight_reason": "min_interval",
+  "last_preflight_outcome": "published",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-06T14:54:54.723419+00:00",
+    "at": "2026-12-06T14:56:46.868826+00:00",
     "early_tests": "success",
     "preflight_step": "success",
-    "render_due": "true",
+    "render_due": "false",
     "job_status_before_persist": "success",
-    "dependencies_step": "success",
-    "publish_step": "success",
+    "dependencies_step": "skipped",
+    "publish_step": "skipped",
     "cover_tests": "",
-    "motion_tests": "success",
-    "animal_tests": "success",
-    "cover_package_tests": "success",
-    "quality_tests": "success",
-    "policy_tests": "success",
-    "queue_tests": "success",
-    "oauth_tests": "success",
-    "layer_tests": "success"
+    "motion_tests": "skipped",
+    "animal_tests": "skipped",
+    "cover_package_tests": "skipped",
+    "quality_tests": "skipped",
+    "policy_tests": "skipped",
+    "queue_tests": "skipped",
+    "oauth_tests": "skipped",
+    "layer_tests": "skipped"
   },
   "last_feedback_attempt_at": "2026-12-06T07:26:11.103600+00:00",
   "reserved": {
@@ -32030,10 +32028,10 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-06T14:54:54.723379+00:00",
-    "publication_outcome": "processing",
-    "publication_reason": "",
-    "character_memory": "not_approved_or_missing_identity",
+    "at": "2026-12-06T14:56:46.868741+00:00",
+    "publication_outcome": "published",
+    "publication_reason": "min_interval",
+    "character_memory": "not_reported",
     "character_memory_error": null,
     "first_candidate_manifest": false,
     "existing_character_proposal": false,
@@ -32041,9 +32039,9 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-06T14:54:54.723412+00:00",
+    "at": "2026-12-06T14:56:46.868812+00:00",
     "history_file_present": true,
-    "publication_outcome": "processing",
+    "publication_outcome": "published",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
@@ -32055,22 +32053,22 @@
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-06T14:54:54.722793+00:00",
-    "preflight_due": "true",
+    "at": "2026-12-06T14:56:46.867912+00:00",
+    "preflight_due": "false",
     "preflight_step": "success",
-    "publish_step": "success",
+    "publish_step": "skipped",
     "job_status_before_persist": "success",
-    "outcome": "processing",
-    "reason": "",
-    "fresh_upload_attempted": true,
+    "outcome": "published",
+    "reason": "min_interval",
+    "fresh_upload_attempted": false,
     "fresh_publication_confirmed": false,
-    "reconciled_previous_publication": false
+    "reconciled_previous_publication": true
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-06T14:54:54.723301+00:00",
-    "collection_status": "not_applicable_preloaded_candidate",
-    "publish_step": "success",
-    "selection_source": "preload_artifact",
+    "at": "2026-12-06T14:56:46.868695+00:00",
+    "collection_status": "not_applicable_publisher_skipped",
+    "publish_step": "skipped",
+    "selection_source": "no_render",
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   }
