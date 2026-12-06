@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 import re
+import time
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
@@ -85,7 +86,7 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
                     raise ValueError("unsupported_license")
                 if license_name in {"CC-BY-4.0", "CC-BY-SA-4.0"} and not candidate.get("artist"):
                     raise ValueError("attribution_missing")
-                raw = _download(candidate.get("source"), opener=opener)
+                raw = _download(candidate.get("preview_url") or candidate.get("source"), opener=opener)
                 with Image.open(BytesIO(raw)) as opened:
                     opened.verify()
                 with Image.open(BytesIO(raw)) as opened:
@@ -120,6 +121,7 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
                     "editorial_status": "pending_review",
                 })
                 count += 1
+                time.sleep(1.0)
             except Exception as exc:
                 report["failed_count"] += 1
                 report["failures"].append({
