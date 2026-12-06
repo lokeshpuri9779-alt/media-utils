@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 import re
 import shutil
+import zipfile
 
 
 def build_review_template(render_report: dict[str, Any]) -> dict[str, Any]:
@@ -157,5 +158,38 @@ def write_review_packet(
         "manifest_path": str(manifest_path),
         "render_path": str(copied_video),
         "render_sha256": render_hash,
+        "approved_for_publication": False,
+    }
+
+
+def archive_review_packet(packet_dir: str | Path, archive_path: str | Path) -> dict[str, Any]:
+    """Create a portable CI artifact containing the render and pending review manifest."""
+    packet = Path(packet_dir).resolve()
+    manifest_path = packet / "visual-review.json"
+    if not packet.is_dir() or not manifest_path.is_file():
+        raise ValueError("review packet or visual-review.json is missing")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    render_name = str(manifest.get("render_file") or "")
+    if not render_name or Path(render_name).name != render_name:
+        raise ValueError("review manifest contains an unsafe render filename")
+    render_path = packet / render_name
+    if not render_path.is_file() or render_path.stat().st_size <= 0:
+        raise ValueError("review packet render is missing or empty")
+    digest = hashlib.sha256()
+    with render_path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != str(manifest.get("render_sha256") or ""):
+        raise ValueError("review packet render fingerprint does not match manifest")
+    if manifest.get("status") != "pending_review" or manifest.get("approved_for_publication") is not False:
+        raise ValueError("only pending, non-approved review packets may be archived")
+    destination = Path(archive_path)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        archive.write(manifest_path, arcname="visual-review.json")
+        archive.write(render_path, arcname=render_name)
+    return {
+        "archive_path": str(destination),
+        "render_sha256": digest.hexdigest(),
         "approved_for_publication": False,
     }
