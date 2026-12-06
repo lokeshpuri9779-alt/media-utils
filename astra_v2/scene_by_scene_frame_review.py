@@ -13,6 +13,7 @@ from pathlib import Path
 
 import av
 from PIL import Image, ImageDraw
+from astra_v2.scene_visual_repetition import visual_repetition_report
 
 MAX_SCENES = 24
 TILE_WIDTH = 320
@@ -77,6 +78,7 @@ def create_scene_review_sheet(video_path, output_path, scene_midpoints_seconds):
         if len(samples) != len(times):
             raise ValueError("not_all_scene_midpoints_decoded")
 
+    repetition = visual_repetition_report([row[2] for row in samples])
     rows = (len(samples) + COLUMNS - 1) // COLUMNS
     sheet = Image.new("RGB", (COLUMNS * TILE_WIDTH, rows * TILE_HEIGHT), (24, 24, 24))
     draw = ImageDraw.Draw(sheet)
@@ -107,6 +109,7 @@ def create_scene_review_sheet(video_path, output_path, scene_midpoints_seconds):
         "scene_count": len(entries),
         "scenes": entries,
         "coverage": "one decoded frame at each supplied scene midpoint",
+        "visual_repetition": repetition,
         "pixel_semantics": "not_verified",
         "human_visual_review_required": True,
         "approved_for_publication": False,
@@ -115,7 +118,7 @@ def create_scene_review_sheet(video_path, output_path, scene_midpoints_seconds):
         json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     return {"path": str(output), "manifest": str(output.with_suffix(".json")),
             "scene_count": len(entries), "source_mp4_sha256": digest.hexdigest(),
-            "contact_sheet_sha256": sheet_hash,
+            "contact_sheet_sha256": sheet_hash, "visual_repetition": repetition,
             "approved_for_publication": False}
 
 
