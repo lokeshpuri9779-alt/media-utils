@@ -106,6 +106,35 @@ class UnifiedEngineTests(unittest.TestCase):
                          story_motion.evaluate(1.25))
         self.assertGreater(story_motion.evaluate(2.3).walk, .95)
 
+    def test_solo_renderer_applies_story_composition_to_decoded_subject_layer(self):
+        from astra_v2.unified_story_engine import _draw_solo
+        from astra_v2.pillow_duo_scene import _stage
+
+        shot = {
+            "story_cast": ("fox",),
+            "speech": "The fox studies a lantern.",
+            "story_visual_seed": "composition-regression",
+            "story_action": "look",
+        }
+
+        def subject_bounds(layout):
+            stage = Image.new("RGB", (1080, 1920), (12, 18, 30))
+            _stage(__import__("PIL").ImageDraw.Draw(stage),
+                   {**shot, "story_composition": layout}, 0.4)
+            frame = stage.copy()
+            _draw_solo(frame, {**shot, "story_composition": layout}, 0.4)
+            diff = ImageChops.difference(frame, stage)
+            bounds = diff.getbbox()
+            self.assertIsNotNone(bounds)
+            return bounds
+
+        left = subject_bounds("left")
+        right = subject_bounds("right")
+        left_center = (left[0] + left[2]) / 2
+        right_center = (right[0] + right[2]) / 2
+        self.assertLess(left_center, right_center)
+        self.assertGreater(right_center - left_center, 200)
+
     def test_true_pillow_frames_are_rendered(self):
         for names in (("owl",), ("fox", "rabbit"),
                       ("fox", "rabbit", "owl")):
