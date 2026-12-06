@@ -1,0 +1,36 @@
+name: ASTRA Cinematic Background Intake
+
+on:
+  pull_request:
+    paths:
+      - "tools/astra_cinematic_background_intake.py"
+      - "tools/astra_scene_background_review_packet.py"
+      - "tests/test_astra_cinematic_background_*.py"
+      - ".github/workflows/astra-cinematic-background-intake.yml"
+  push:
+    branches:
+      - "astra/cinematic-background-intake"
+    paths:
+      - "tools/astra_cinematic_background_intake.py"
+      - "tools/astra_scene_background_review_packet.py"
+      - "tests/test_astra_cinematic_background_*.py"
+      - ".github/workflows/astra-cinematic-background-intake.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image validation dependency
+        run: python -m pip install --disable-pip-version-check "Pillow==11.3.0"
+      - name: Run intake and review integration tests
+        run: |
+          python -m unittest discover -s tests -p "test_astra_cinematic_background_intake.py" -v
+          python -m unittest discover -s tests -p "test_astra_cinematic_background_review_integration.py" -v
