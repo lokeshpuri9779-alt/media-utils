@@ -32,6 +32,36 @@ jobs:
       - name: Check out validator
         uses: actions/checkout@v4
 
+      - name: Verify source is a successful trusted main-branch preload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SOURCE_RUN_ID" in
+            ''|*[!0-9]*) echo "Invalid source run ID"; exit 1 ;;
+          esac
+          case "$SOURCE_ARTIFACT_NAME" in
+            "astra-longform-visual-review-$SOURCE_RUN_ID"-*) ;;
+            *) echo "Artifact name is not bound to the supplied source run"; exit 1 ;;
+          esac
+          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" > source-run.json
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          run = json.loads(Path("source-run.json").read_text(encoding="utf-8"))
+          if str(run.get("id")) != os.environ["SOURCE_RUN_ID"]:
+              raise SystemExit("Source run ID mismatch")
+          if run.get("name") not in ("ASTRA V2 - Preload Approved Videos", "ASTRA V2 - Long-form Preload"):
+              raise SystemExit("Source run is not an approved ASTRA preload workflow")
+          if run.get("head_branch") != "main" or run.get("conclusion") != "success":
+              raise SystemExit("Source preload must be successful and originate from main")
+          PY
+
       - name: Download original pending review artifact
         uses: actions/download-artifact@v4
         with:
