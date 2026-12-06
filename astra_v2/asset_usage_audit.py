@@ -231,16 +231,17 @@ def finish(video_path, *, renderer, expected_shots=None):
             review_dir = Path(os.getenv(
                 "ASTRA_VISUAL_REVIEW_DIR", "runtime-health/visual-review"))
             output = review_dir / f"{safe}-{suffix}.jpg"
-            if isinstance(review_source, dict):
-                beat_times = review_source.get("beat_midpoint_times_seconds")
-                if not isinstance(beat_times, list) or not beat_times:
-                    raise ValueError("story_midpoint_timing_unavailable")
+            beat_times = (
+                review_source.get("beat_midpoint_times_seconds")
+                if isinstance(review_source, dict) else None
+            )
+            if isinstance(beat_times, list) and beat_times:
                 from astra_v2.scene_by_scene_frame_review import create_scene_review_sheet
                 evidence = create_scene_review_sheet(path, output, beat_times)
             else:
-                # Non-fiction/legacy callers have no authored beat timing.
-                # Preserve the four-frame diagnostic contract; never imply
-                # scene-by-scene alignment or create a fiction review packet.
+                # Legacy/non-fiction callers without authored midpoint timing
+                # retain the four-frame diagnostic contract. Never infer scene
+                # alignment or emit a scene-linked story review packet.
                 from astra_v2.render_contact_sheet import create_contact_sheet
                 evidence = create_contact_sheet(path, output)
             if evidence["source_mp4_sha256"] != result["video_sha256"]:
