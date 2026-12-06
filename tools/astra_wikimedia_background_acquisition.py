@@ -77,6 +77,7 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
     }
     for scene, candidates in discovery.get("scenes", {}).items():
         count = 0
+        seen_creators = set()
         for candidate in candidates:
             if count >= limit_per_scene:
                 break
@@ -86,6 +87,13 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
                     raise ValueError("unsupported_license")
                 if license_name in {"CC-BY-4.0", "CC-BY-SA-4.0"} and not candidate.get("artist"):
                     raise ValueError("attribution_missing")
+                creator_key = str(candidate.get("artist") or "").strip().casefold()
+                if creator_key and creator_key in seen_creators:
+                    report["failures"].append({
+                        "scene": scene, "title": candidate.get("title", ""),
+                        "reason": "creator_already_represented_in_scene",
+                    })
+                    continue
                 raw = _download(candidate.get("preview_url") or candidate.get("source"), opener=opener)
                 with Image.open(BytesIO(raw)) as opened:
                     opened.verify()
@@ -121,6 +129,8 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
                     "editorial_status": "pending_review",
                 })
                 count += 1
+                if creator_key:
+                    seen_creators.add(creator_key)
                 time.sleep(1.0)
             except Exception as exc:
                 report["failed_count"] += 1
