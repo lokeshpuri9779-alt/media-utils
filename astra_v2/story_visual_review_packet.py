@@ -166,7 +166,8 @@ def build_packet(source, asset_receipt, contact_manifest):
         and all(type(t) in (int, float) and math.isfinite(t) for t in planned_times)
         and all(abs(a - b) <= 0.001 for a, b in zip(times, planned_times))
     )
-    if strategy in ("planned_beat_midpoints", "scene_by_scene_midpoints") and not aligned:
+    if (strategy in ("planned_beat_midpoints", "scene_by_scene_midpoints")
+            and isinstance(planned_times, list) and not aligned):
         raise ValueError("storybeat_frame_timestamps_mismatch")
     # A four-frame uniform sample is NOT guaranteed to align with four story
     # shots, even when both happen to have the same count.
