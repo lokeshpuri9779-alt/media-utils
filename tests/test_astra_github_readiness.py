@@ -137,10 +137,11 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("ASTRA_STORY_SELECTION", preload)
         self.assertIn("- name: Archive readable preload result", preload)
 
-    def test_longform_publishing_is_enabled_but_remains_quality_gated(self):
+    def test_longform_preparation_is_available_but_production_publishing_stays_disabled(self):
         publisher, longform = read(PUBLISH), read(LONGFORM)
         controller = read(ROOT / "astra_v2/run.py")
-        self.assertIn("ASTRA_LONG_ENABLED: '1'", publisher)
+        self.assertIn("ASTRA_LONG_ENABLED: '0'", publisher)
+        self.assertIn("ASTRA_REQUIRE_LONGFORM_VISUAL_APPROVAL: '1'", publisher)
         self.assertIn("ASTRA_LONG_ONLY: '1'", longform)
         self.assertIn("longform_candidate_due", controller)
         self.assertIn("spacing_hours=12", controller)
