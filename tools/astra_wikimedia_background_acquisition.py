@@ -19,20 +19,20 @@ from PIL import Image
 
 from tools.astra_cinematic_background_intake import validate_candidate
 
-ALLOWED_SOURCE_HOST = "upload.wikimedia.org"
+ALLOWED_SOURCE_HOSTS = frozenset({"upload.wikimedia.org", "thumb.wikimedia.org"})
 MAX_SOURCE_BYTES = 25_000_000
 USER_AGENT = "ASTRA-Cinematic-Background-Intake/1.0"
 
 
 def _download(url, opener=None):
     parsed = urlparse(str(url or ""))
-    if parsed.scheme != "https" or parsed.hostname != ALLOWED_SOURCE_HOST:
+    if parsed.scheme != "https" or parsed.hostname not in ALLOWED_SOURCE_HOSTS:
         raise ValueError("untrusted_source_url")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     response = (opener or urllib.request.urlopen)(request, timeout=30)
     with response:
         final_url = getattr(response, "geturl", lambda: url)()
-        if urlparse(final_url).hostname != ALLOWED_SOURCE_HOST:
+        if urlparse(final_url).hostname not in ALLOWED_SOURCE_HOSTS:
             raise ValueError("untrusted_source_redirect")
         content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
         if content_type not in {"image/jpeg", "image/png", "image/webp"}:
