@@ -73,7 +73,7 @@ def record_decisions(manifest_path, decisions_path, output_path, *, reviewer):
         "human_review_recorded": True,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(ledger, indent=2, sort_keys=True) + "\\n",
+    output_path.write_text(json.dumps(ledger, indent=2, sort_keys=True) + "\n",
                            encoding="utf-8")
     return ledger
 
