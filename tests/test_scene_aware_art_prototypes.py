@@ -44,5 +44,32 @@ class SceneAwarePrototypeTests(unittest.TestCase):
             self.assertTrue(all((output / a["path"]).is_file() for a in manifest["assets"]))
 
 
+    def test_generated_pack_passes_integrity_validator_but_selector_keeps_it_out(self):
+        import json
+        import sys
+        from astra_v2.illustrated_asset_validation import validate_library
+        from astra_v2.quality_asset_selector import select_assets
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            old_argv = sys.argv
+            try:
+                sys.argv = ["generate_scene_aware_art_prototypes.py",
+                            "--output", str(output), "--width", "180",
+                            "--height", "320", "--variants", "1"]
+                main()
+            finally:
+                sys.argv = old_argv
+            report = validate_library(output)
+            self.assertEqual(report["verified_files"], len(SCENES))
+            manifest = json.loads((output / "art" / "manifest.json").read_text())
+            self.assertTrue(all(a["license"] == "original" for a in manifest["assets"]))
+            self.assertTrue(all(a["source"] and a["artist"] for a in manifest["assets"]))
+            self.assertEqual(
+                select_assets(output, kind="background", tags=("observatory",),
+                              video_format="shorts", limit=5),
+                [],
+            )
+            self.assertTrue(all(a["status"] == "pending_review" for a in manifest["assets"]))
+
 if __name__ == "__main__":
     unittest.main()
