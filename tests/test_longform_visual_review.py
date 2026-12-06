@@ -7,6 +7,7 @@ class LongformVisualReviewTests(unittest.TestCase):
     def setUp(self):
         self.report = {
             "content_id": "episode-123",
+            "render_sha256": "a" * 64,
             "scenes": [
                 {"id": "s1", "speech": "A ship enters the harbour.", "visual": "harbour"},
                 {"id": "s2", "speech": "The lighthouse guides it.", "visual": "lighthouse"},
@@ -49,6 +50,16 @@ class LongformVisualReviewTests(unittest.TestCase):
             item.update(reviewed=True, depicts_narration=True, reviewer="editor")
         review["scenes"][1]["scene_id"] = "s1"
         self.assertFalse(validate_visual_review(self.report, review)["pass"])
+
+    def test_changed_render_hash_invalidates_previous_review(self):
+        review = build_review_template(self.report)
+        review.update(status="approved", approved_for_publication=True)
+        for item in review["scenes"]:
+            item.update(reviewed=True, depicts_narration=True, reviewer="editor")
+        changed = dict(self.report, render_sha256="b" * 64)
+        result = validate_visual_review(changed, review)
+        self.assertFalse(result["pass"])
+        self.assertIn("visual review SHA-256 fingerprint does not match render", result["failures"])
 
     def test_wrong_episode_review_cannot_be_reused(self):
         review = build_review_template(self.report)
