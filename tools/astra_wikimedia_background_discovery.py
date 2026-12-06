@@ -88,6 +88,7 @@ def discover_scene(scene, *, limit=20, opener=None):
         "gsrlimit": limit,
         "prop": "imageinfo",
         "iiprop": "url|size|mime|extmetadata",
+        "iiurlwidth": 480,
     }, opener=opener)
     pages = payload.get("query", {}).get("pages", [])
     candidates = []
@@ -114,6 +115,7 @@ def discover_scene(scene, *, limit=20, opener=None):
             "scene": scene,
             "source": info.get("url", ""),
             "source_page": info.get("descriptionurl", ""),
+            "preview_url": info.get("thumburl", ""),
             "license": license_name,
             "license_url": license_url,
             "artist": artist,
