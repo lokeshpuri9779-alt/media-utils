@@ -244,7 +244,7 @@ def archive_review_packet(packet_dir: str | Path, archive_path: str | Path, incl
     destination.parent.mkdir(parents=True, exist_ok=True)
     instructions = """ASTRA LONG-FORM VISUAL REVIEW
 
-1. Play render.mp4 from beginning to end.
+1. From the same Actions run, download astra-preloaded-<content_id> and play its video.mp4 from beginning to end. The review ZIP contains metadata only to avoid storing a second copy of the video.
 2. Open visual-review.json and inspect every scene in order.
 3. For each scene, set reviewed to true only after checking the matching video interval.
 4. Set depicts_narration to true only when the actual image clearly depicts the spoken event or subject. If uncertain or mismatched, leave false.
