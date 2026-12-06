@@ -12,6 +12,7 @@ on:
       - "tests/test_astra_wikimedia_background_discovery.py"
       - "tools/astra_scene_background_review_packet.py"
       - "tools/astra_cinematic_background_review_decisions.py"
+      - "tools/astra_cinematic_background_review_template.py"
       - "tests/test_astra_cinematic_background_*.py"
       - ".github/workflows/astra-cinematic-background-intake.yml"
   push:
@@ -42,6 +43,7 @@ jobs:
           python -m unittest discover -s tests -p "test_astra_cinematic_background_intake.py" -v
           python -m unittest discover -s tests -p "test_astra_cinematic_background_review_integration.py" -v
           python -m unittest discover -s tests -p "test_astra_cinematic_background_review_decisions.py" -v
+          python -m unittest discover -s tests -p "test_astra_cinematic_background_review_template.py" -v
           python -m unittest discover -s tests -p "test_astra_wikimedia_background_discovery.py" -v
           python -m unittest discover -s tests -p "test_astra_wikimedia_background_preview.py" -v
           python -m unittest discover -s tests -p "test_astra_wikimedia_background_acquisition.py" -v
