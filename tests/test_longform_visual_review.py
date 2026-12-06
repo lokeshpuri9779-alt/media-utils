@@ -71,6 +71,21 @@ class LongformVisualReviewTests(unittest.TestCase):
             self.assertFalse(result["pass"])
             self.assertEqual(result["status"], "missing_render_report")
 
+    def test_metadata_only_review_archive_reuses_original_video_artifact(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video = root / "source.mp4"
+            video.write_bytes(b"actual rendered video")
+            packet = write_review_packet(self.report, video, root / "packets")
+            archive = root / "metadata-only.zip"
+            archive_review_packet(packet["packet_dir"], archive, include_render=False)
+            import zipfile
+            with zipfile.ZipFile(archive) as zipped:
+                self.assertEqual(set(zipped.namelist()), {
+                    "visual-review.json", "render-report.json", "REVIEW-INSTRUCTIONS.txt"
+                })
+                self.assertNotIn("render.mp4", zipped.namelist())
+
     def test_review_packet_archive_includes_original_render_report(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
