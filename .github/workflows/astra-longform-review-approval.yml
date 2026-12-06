@@ -18,10 +18,10 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write
 
 concurrency:
-  group: astra-longform-review-approval-${{ inputs.source_run_id }}-${{ inputs.source_artifact_name }}
+  group: astra-longform-review-approval-registry
   cancel-in-progress: false
 
 jobs:
@@ -74,6 +74,7 @@ jobs:
         id: validate
         env:
           REVIEW_MANIFEST: ${{ inputs.review_manifest }}
+          APPROVER: ${{ github.actor }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
           SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
         shell: bash
@@ -110,6 +111,11 @@ jobs:
           review = json.loads(review_text)
           if not isinstance(review, dict):
               raise SystemExit("Submitted review manifest must be a JSON object")
+          approver = os.environ["APPROVER"].casefold()
+          reviewers = [str(scene.get("reviewer") or "").strip().casefold()
+                       for scene in review.get("scenes", []) if isinstance(scene, dict)]
+          if not reviewers or any(reviewer != approver for reviewer in reviewers):
+              raise SystemExit("Every scene reviewer must match the authenticated GitHub Actions approver")
           Path("submitted-review.json").write_text(
               json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
@@ -127,6 +133,8 @@ jobs:
               "approved_for_publication": True,
               "source_run_id": "${{ inputs.source_run_id }}",
               "source_artifact_name": "${{ inputs.source_artifact_name }}",
+              "approved_by_github_actor": "${{ github.actor }}",
+              "approval_workflow_run_id": "${{ github.run_id }}",
               "content_id": result["content_id"],
               "render_sha256": result["render_sha256"],
               "reviewed_scene_count": result["reviewed_scene_count"],
@@ -136,6 +144,42 @@ jobs:
           Path("validated-review-receipt.json").write_text(
               json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
+
+      - name: Persist validated approval receipt to dedicated registry branch
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REGISTRY_BRANCH: astra-review-approvals
+        shell: bash
+        run: |
+          set -euo pipefail
+          content_id="$(python -c 'import json; print(json.load(open("validated-review-receipt.json"))["content_id"])')"
+          receipt_key="$(python -c 'import hashlib,sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest())' "$content_id")"
+          receipt_path="receipts/$receipt_key.json"
+          if ! gh api "repos/$REPOSITORY/git/ref/heads/$REGISTRY_BRANCH" >/dev/null 2>&1; then
+            gh api --method POST "repos/$REPOSITORY/git/refs" \
+              -f ref="refs/heads/$REGISTRY_BRANCH" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          if gh api "repos/$REPOSITORY/contents/$receipt_path?ref=$REGISTRY_BRANCH" > existing-receipt.json 2>/dev/null; then
+            python - <<'PY'
+          import base64
+          import json
+          from pathlib import Path
+          existing = json.loads(Path("existing-receipt.json").read_text(encoding="utf-8"))
+          current = base64.b64decode(existing["content"]).decode("utf-8")
+          proposed = Path("validated-review-receipt.json").read_text(encoding="utf-8")
+          if json.loads(current) != json.loads(proposed):
+              raise SystemExit("A different approval receipt already exists for this content ID; refusing overwrite")
+          PY
+            echo "ASTRA_REVIEW_RECEIPT=already_registered"
+          else
+            encoded="$(base64 -w 0 validated-review-receipt.json)"
+            gh api --method PUT "repos/$REPOSITORY/contents/$receipt_path" \
+              -f message="Register validated ASTRA visual approval $content_id" \
+              -f content="$encoded" -f branch="$REGISTRY_BRANCH" >/dev/null
+            echo "ASTRA_REVIEW_RECEIPT=registered"
+          fi
 
       - name: Store validated review receipt for later publisher integration
         if: success()
