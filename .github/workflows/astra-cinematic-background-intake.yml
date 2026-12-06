@@ -43,7 +43,7 @@ jobs:
       - name: Discover Wikimedia Commons candidates (metadata only)
         run: |
           mkdir -p runtime-artifacts/wikimedia-discovery
-          python tools/astra_wikimedia_background_discovery.py --limit 10 --output runtime-artifacts/wikimedia-discovery/candidates.json
+          python tools/astra_wikimedia_background_discovery.py --limit 20 --output runtime-artifacts/wikimedia-discovery/candidates.json
           python tools/astra_wikimedia_background_preview.py --discovery runtime-artifacts/wikimedia-discovery/candidates.json --output-dir runtime-artifacts/wikimedia-discovery/previews
       - name: Upload candidate discovery report for human review
         uses: actions/upload-artifact@v4
