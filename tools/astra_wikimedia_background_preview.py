@@ -9,18 +9,22 @@ import urllib.request
 
 from PIL import Image, ImageDraw, ImageFont
 
-ALLOWED_HOST = "upload.wikimedia.org"
+ALLOWED_HOSTS = frozenset({"upload.wikimedia.org", "thumb.wikimedia.org"})
 USER_AGENT = "ASTRA-Cinematic-Background-Review/1.0"
 MAX_PREVIEW_BYTES = 2_000_000
 
 
 def _download_preview(url, opener=None):
     parsed = urlparse(str(url or ""))
-    if parsed.scheme != "https" or parsed.hostname != ALLOWED_HOST:
+    if parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS:
         raise ValueError("untrusted_preview_url")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     response = (opener or urllib.request.urlopen)(request, timeout=20)
     with response:
+        final_url = getattr(response, "geturl", lambda: url)()
+        final_host = (urlparse(final_url).hostname or "").lower()
+        if final_host not in ALLOWED_HOSTS:
+            raise ValueError("untrusted_preview_redirect")
         content_type = response.headers.get("Content-Type", "image/jpeg").split(";")[0]
         if not content_type.startswith("image/"):
             raise ValueError("preview_not_image")
