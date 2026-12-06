@@ -49,6 +49,8 @@ def _license(metadata):
     url = str(metadata.get("LicenseUrl", {}).get("value", "")).strip()
     if "cc0" in short and "creativecommons.org/publicdomain/zero/1.0" in url:
         return "CC0-1.0", url
+    if ("cc by-sa 4.0" in short or "cc-by-sa-4.0" in short) and "creativecommons.org/licenses/by-sa/4.0" in url:
+        return "CC-BY-SA-4.0", url
     if ("cc by 4.0" in short or "cc-by-4.0" in short) and "creativecommons.org/licenses/by/4.0" in url:
         return "CC-BY-4.0", url
     if "public domain mark" in short and "creativecommons.org/publicdomain/mark/1.0" in url:
