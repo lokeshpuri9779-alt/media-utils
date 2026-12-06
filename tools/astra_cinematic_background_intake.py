@@ -14,6 +14,7 @@ from PIL import Image
 
 SCENES = frozenset({"observatory", "city", "underwater", "desert"})
 LICENSES = frozenset({"CC0-1.0", "CC-BY-4.0", "public-domain", "original"})
+TRUSTED_SOURCE_HOSTS = frozenset({"commons.wikimedia.org", "upload.wikimedia.org"})
 MIN_WIDTH = 720
 MIN_HEIGHT = 1280
 MIN_RATIO = 0.50
@@ -21,13 +22,34 @@ MAX_RATIO = 0.65
 REQUIRED_STYLE = "cinematic-photoreal"
 
 
-def _valid_source(source: object, license_name: str) -> bool:
-    if not isinstance(source, str) or not source.strip():
+def _https_url(value: object) -> bool:
+    if not isinstance(value, str) or not value.strip():
         return False
+    parsed = urlparse(value)
+    return parsed.scheme == "https" and bool(parsed.hostname)
+
+
+def _valid_source(entry: dict, license_name: str) -> bool:
+    source = entry.get("source")
     if license_name == "original":
-        return source.startswith(("original:", "https://"))
-    parsed = urlparse(source)
-    return parsed.scheme == "https" and bool(parsed.netloc)
+        # A URL alone cannot establish ownership of original artwork.
+        return (isinstance(source, str) and source.startswith("original:")
+                and len(source.split(":", 1)[1].strip()) >= 8)
+    if not _https_url(source) or not _https_url(entry.get("source_page")):
+        return False
+    if not _https_url(entry.get("license_url")):
+        return False
+    host = (urlparse(source).hostname or "").lower()
+    page_host = (urlparse(entry["source_page"]).hostname or "").lower()
+    if host not in TRUSTED_SOURCE_HOSTS or page_host not in TRUSTED_SOURCE_HOSTS:
+        return False
+    license_url = entry["license_url"].lower().rstrip("/")
+    expected = {
+        "CC0-1.0": ("creativecommons.org/publicdomain/zero/1.0",),
+        "CC-BY-4.0": ("creativecommons.org/licenses/by/4.0",),
+        "public-domain": ("creativecommons.org/publicdomain/mark/1.0",),
+    }[license_name]
+    return any(token in license_url for token in expected)
 
 
 def validate_candidate(root: str | Path, entry: dict) -> dict:
@@ -51,11 +73,13 @@ def validate_candidate(root: str | Path, entry: dict) -> dict:
     license_name = entry.get("license")
     if license_name not in LICENSES:
         raise ValueError("unsupported_license")
-    if not _valid_source(entry.get("source"), license_name):
+    if not _valid_source(entry, license_name):
         raise ValueError("source_provenance_missing")
-    if license_name == "CC-BY-4.0" and not entry.get("artist"):
+    if license_name == "CC-BY-4.0" and not all(
+            isinstance(entry.get(field), str) and entry[field].strip()
+            for field in ("artist", "attribution")):
         raise ValueError("attribution_missing")
-    if license_name == "original" and not entry.get("artist"):
+    if license_name in {"public-domain", "original"} and not entry.get("artist"):
         raise ValueError("creator_missing")
 
     rel = entry.get("path")
@@ -93,6 +117,9 @@ def validate_candidate(root: str | Path, entry: dict) -> dict:
         "aspect_ratio": round(ratio, 5),
         "license": license_name,
         "source": entry["source"],
+        "source_page": entry.get("source_page"),
+        "license_url": entry.get("license_url"),
+        "attribution": entry.get("attribution"),
         "artist": entry.get("artist"),
         "technical_validation": "passed",
         "editorial_status": "pending_review",
