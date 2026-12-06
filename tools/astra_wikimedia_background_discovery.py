@@ -101,8 +101,12 @@ def _request_json(params, opener=None, *, sleep=time.sleep, max_attempts=5):
                 payload = json.loads(response.read().decode("utf-8"))
             if payload.get("error"):
                 code = str(payload["error"].get("code", "unknown"))
-                if code in {"ratelimited", "maxlag"} and attempt < max_attempts - 1:
-                    sleep(min(2 ** attempt, 16))
+                transient_api_errors = {
+                    "ratelimited", "maxlag", "cirrussearch-too-busy-error",
+                    "readonly", "internal_api_error_DBConnectionError",
+                }
+                if code in transient_api_errors and attempt < max_attempts - 1:
+                    sleep(min(2 ** attempt, 30))
                     continue
                 raise RuntimeError("commons_api_error:" + code)
             return payload
