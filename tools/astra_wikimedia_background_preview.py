@@ -92,7 +92,7 @@ def build_preview_sheets(discovery_path, output_dir, *, opener=None):
             "failures": failures,
         }
     (output_dir / "preview-summary.json").write_text(
-        json.dumps(summary, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return summary
 
 
