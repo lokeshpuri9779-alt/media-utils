@@ -3,7 +3,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from longform_visual_review import archive_review_packet, build_review_template, validate_visual_review, write_review_packet
+from longform_visual_review import archive_review_packet, build_review_template, validate_review_packet, validate_visual_review, write_review_packet
 
 
 class LongformVisualReviewTests(unittest.TestCase):
@@ -23,6 +23,39 @@ class LongformVisualReviewTests(unittest.TestCase):
         self.assertFalse(template["approved_for_publication"])
         self.assertEqual(template["semantic_quality"], "not_human_verified")
         self.assertEqual(len(template["scenes"]), 2)
+
+    def test_completed_review_is_bound_to_original_report_and_video_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video = root / "source.mp4"
+            video.write_bytes(b"actual rendered video")
+            packet = write_review_packet(self.report, video, root / "packets")
+            review_path = Path(packet["manifest_path"])
+            review = json.loads(review_path.read_text(encoding="utf-8"))
+            review.update(status="approved", approved_for_publication=True)
+            for scene in review["scenes"]:
+                scene.update(reviewed=True, depicts_narration=True, reviewer="reviewer-1")
+            self.assertTrue(validate_review_packet(packet["packet_dir"], review)["pass"])
+            rendered = Path(packet["render_path"])
+            rendered.write_bytes(rendered.read_bytes() + b"tampered")
+            result = validate_review_packet(packet["packet_dir"], review)
+            self.assertFalse(result["pass"])
+            self.assertEqual(result["status"], "render_hash_mismatch")
+
+    def test_review_packet_archive_includes_original_render_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video = root / "source.mp4"
+            video.write_bytes(b"actual rendered video")
+            packet = write_review_packet(self.report, video, root / "packets")
+            archive = root / "review.zip"
+            archive_review_packet(packet["packet_dir"], archive)
+            import zipfile
+            with zipfile.ZipFile(archive) as zipped:
+                self.assertIn("render-report.json", zipped.namelist())
+                report = json.loads(zipped.read("render-report.json"))
+                self.assertEqual(report["content_id"], "episode-123")
+                self.assertEqual(report["render_sha256"], packet["render_sha256"])
 
     def test_missing_review_fails_closed(self):
         result = validate_visual_review(self.report, None)
