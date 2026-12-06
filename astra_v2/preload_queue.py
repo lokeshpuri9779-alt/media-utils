@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import io
 from datetime import datetime, timezone
 import json
 import os
@@ -67,9 +68,29 @@ def _longform_visual_approval_rejection(candidate, source_run, repo, approval_ru
         if approval_id not in approval_runs:
             approval_runs[approval_id] = _api(
                 f"repos/{repo}/actions/runs/{approval_id}")
+        approval_run = approval_runs[approval_id]
+        artifact_name = "astra-validated-longform-review-" + str(receipt.get("source_run_id") or "")
+        artifact_listing = _api(
+            f"repos/{repo}/actions/runs/{approval_id}/artifacts?per_page=100")
+        matches = [item for item in artifact_listing.get("artifacts", [])
+                   if item.get("name") == artifact_name and item.get("expired") is False]
+        if len(matches) != 1 or int(matches[0].get("size_in_bytes") or 0) > 2 * 1024 * 1024:
+            return "validated_receipt_artifact_missing_or_ambiguous"
+        downloaded = subprocess.run(
+            ["gh", "api", f"repos/{repo}/actions/artifacts/{matches[0]['id']}/zip"],
+            capture_output=True, timeout=60, check=False)
+        if downloaded.returncode or len(downloaded.stdout or b"") > 2 * 1024 * 1024:
+            return "validated_receipt_artifact_download_failed"
+        with zipfile.ZipFile(io.BytesIO(downloaded.stdout)) as archive:
+            names = archive.namelist()
+            if names != ["validated-review-receipt.json"]:
+                return "validated_receipt_artifact_members_invalid"
+            artifact_receipt = json.loads(archive.read(names[0]).decode("utf-8"))
+        if artifact_receipt != receipt:
+            return "registry_receipt_does_not_match_workflow_artifact"
         from astra_v2.longform_approval import validate_longform_approval_receipt
         return validate_longform_approval_receipt(
-            candidate, receipt, source_run, approval_runs[approval_id])
+            candidate, receipt, source_run, approval_run)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError,
             ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
         return "approval_registry_unavailable:" + type(exc).__name__
