@@ -67,7 +67,7 @@ def create_scene_review_sheet(video_path, output_path, scene_midpoints_seconds):
                 if frame.pts is None:
                     continue
                 frame_time = float(frame.pts * stream.time_base)
-                while next_index < len(times) and frame_time >= times[next_index]:
+                if next_index < len(times) and frame_time >= times[next_index]:
                     samples.append((next_index + 1, times[next_index], frame.to_image().convert("RGB")))
                     next_index += 1
                 if next_index == len(times):
@@ -112,7 +112,7 @@ def create_scene_review_sheet(video_path, output_path, scene_midpoints_seconds):
         "approved_for_publication": False,
     }
     output.with_suffix(".json").write_text(
-        json.dumps(manifest, sort_keys=True, indent=2) + "\\n", encoding="utf-8")
+        json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
     return {"path": str(output), "manifest": str(output.with_suffix(".json")),
             "scene_count": len(entries), "source_mp4_sha256": digest.hexdigest(),
             "contact_sheet_sha256": sheet_hash,
