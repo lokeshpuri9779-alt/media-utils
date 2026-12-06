@@ -1,6 +1,9 @@
 import unittest
+import json
+import tempfile
+from pathlib import Path
 
-from longform_visual_review import build_review_template, validate_visual_review
+from longform_visual_review import build_review_template, validate_visual_review, write_review_packet
 
 
 class LongformVisualReviewTests(unittest.TestCase):
@@ -60,6 +63,27 @@ class LongformVisualReviewTests(unittest.TestCase):
         result = validate_visual_review(changed, review)
         self.assertFalse(result["pass"])
         self.assertIn("visual review SHA-256 fingerprint does not match render", result["failures"])
+
+    def test_packet_persists_render_and_pending_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.mp4"
+            source.write_bytes(b"fake-video-bytes")
+            result = write_review_packet(self.report, source, root / "packets")
+            manifest = json.loads(Path(result["manifest_path"]).read_text(encoding="utf-8"))
+            persisted = Path(result["render_path"])
+            self.assertTrue(persisted.is_file())
+            self.assertEqual(persisted.read_bytes(), source.read_bytes())
+            self.assertEqual(manifest["render_sha256"], result["render_sha256"])
+            self.assertFalse(manifest["approved_for_publication"])
+            self.assertEqual(manifest["status"], "pending_review")
+
+    def test_packet_rejects_unsafe_content_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "source.mp4"
+            source.write_bytes(b"video")
+            with self.assertRaises(ValueError):
+                write_review_packet(dict(self.report, content_id="../escape"), source, Path(tmp) / "packets")
 
     def test_wrong_episode_review_cannot_be_reused(self):
         review = build_review_template(self.report)
