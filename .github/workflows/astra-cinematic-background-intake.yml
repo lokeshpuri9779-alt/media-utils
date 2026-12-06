@@ -48,7 +48,7 @@ jobs:
           mkdir -p runtime-artifacts/wikimedia-discovery
           python tools/astra_wikimedia_background_discovery.py --limit 20 --output runtime-artifacts/wikimedia-discovery/candidates.json
           python tools/astra_wikimedia_background_preview.py --discovery runtime-artifacts/wikimedia-discovery/candidates.json --output-dir runtime-artifacts/wikimedia-discovery/previews
-          python tools/astra_wikimedia_background_acquisition.py --discovery runtime-artifacts/wikimedia-discovery/candidates.json --output-root runtime-artifacts/wikimedia-intake --limit-per-scene 4
+          python -m tools.astra_wikimedia_background_acquisition --discovery runtime-artifacts/wikimedia-discovery/candidates.json --output-root runtime-artifacts/wikimedia-intake --limit-per-scene 4
           python tools/astra_cinematic_background_intake.py --root runtime-artifacts/wikimedia-intake --manifest art/cinematic-background-intake.json --output runtime-artifacts/wikimedia-intake/intake-validation.json
           python -m tools.astra_scene_background_review_packet --manifest runtime-artifacts/wikimedia-intake/art/cinematic-background-intake.json --output-dir runtime-artifacts/wikimedia-intake/review-packet --limit 6
       - name: Upload candidate discovery report for human review
