@@ -5,6 +5,9 @@ on:
   pull_request:
     paths:
       - 'astra/artwork_story_bridge.py'
+      - 'astra_v2/asset_usage_audit.py'
+      - 'astra_v2/scene_by_scene_frame_review.py'
+      - 'astra_v2/story_visual_review_packet.py'
       - 'tests/test_artwork_story_bridge.py'
       - 'astra/artwork_provenance.py'
       - 'tests/test_artwork_provenance.py'
@@ -34,6 +37,8 @@ jobs:
       ASTRA_UNIFIED_STORY_ENGINE: '1'
       ASTRA_OPENAI_ENABLED: '0'
       ASTRA_OPENAI_ALLOW_PAID_API: '0'
+      ASTRA_VISUAL_REVIEW_SHEET: '1'
+      ASTRA_VISUAL_REVIEW_DIR: 'runtime-health/visual-review'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -115,5 +120,6 @@ jobs:
             astra-approved-artwork-review.mp4
             astra-approved-artwork-review.artwork.json
             astra-artwork-pixel-proof.json
+            runtime-health/visual-review/*
           retention-days: 14
           if-no-files-found: error
