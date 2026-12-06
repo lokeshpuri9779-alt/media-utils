@@ -7,6 +7,7 @@ this repository's own successful, trusted main-branch preload workflow.
 from __future__ import annotations
 
 import base64
+import binascii
 import hashlib
 import io
 from datetime import datetime, timezone
@@ -92,7 +93,8 @@ def _longform_visual_approval_rejection(candidate, source_run, repo, approval_ru
         return validate_longform_approval_receipt(
             candidate, receipt, source_run, approval_run)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError,
-            ValueError, TypeError, KeyError, json.JSONDecodeError, zipfile.BadZipFile) as exc:
+            ValueError, TypeError, KeyError, UnicodeDecodeError, binascii.Error,
+            json.JSONDecodeError, zipfile.BadZipFile) as exc:
         return "approval_registry_unavailable:" + type(exc).__name__
 
 
