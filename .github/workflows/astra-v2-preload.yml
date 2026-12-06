@@ -488,6 +488,14 @@ jobs:
           path: preload-package/
           if-no-files-found: error
           retention-days: 14
+      - name: Persist long-form human visual review packet separately
+        if: steps.render.outputs.content_id != '' && hashFiles('runtime-health/longform-visual-review/*.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-longform-visual-review-${{ github.run_id }}-${{ matrix.lane }}
+          path: runtime-health/longform-visual-review/*.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Build independent scene artwork review packet
         if: always()
         continue-on-error: true
