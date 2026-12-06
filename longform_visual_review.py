@@ -64,7 +64,9 @@ def validate_visual_review(render_report: dict[str, Any], review: dict[str, Any]
         for i, scene in enumerate(expected, start=1)
     ]
     reviewed_ids = [str(item.get("scene_id") or "") for item in reviewed if isinstance(item, dict)]
-    if len(reviewed_ids) != len(expected_ids) or set(reviewed_ids) != set(expected_ids):
+    if len(set(expected_ids)) != len(expected_ids):
+        failures.append("render report contains duplicate scene identifiers")
+    if len(reviewed_ids) != len(expected_ids) or len(set(reviewed_ids)) != len(reviewed_ids) or set(reviewed_ids) != set(expected_ids):
         failures.append("visual review must contain exactly one entry for every rendered scene")
 
     by_id = {
