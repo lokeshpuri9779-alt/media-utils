@@ -21,6 +21,8 @@ on:
     paths:
       - "tools/astra_cinematic_background_intake.py"
       - "tools/astra_scene_background_review_packet.py"
+      - "tools/astra_cinematic_background_review_decisions.py"
+      - "tools/astra_cinematic_background_review_template.py"
       - "tests/test_astra_cinematic_background_*.py"
       - ".github/workflows/astra-cinematic-background-intake.yml"
 
