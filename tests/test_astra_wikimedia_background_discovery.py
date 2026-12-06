@@ -57,13 +57,15 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
                    return_value=_response(payload)):
             self.assertEqual(discover_scene("city"), [])
 
-    def test_rejects_landscape_dimensions(self):
+    def test_retains_landscape_source_with_crop_flag(self):
         payload = self._payload()
         info = payload["query"]["pages"][0]["imageinfo"][0]
         info["width"], info["height"] = 1600, 900
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
                    return_value=_response(payload)):
-            self.assertEqual(discover_scene("desert"), [])
+            items = discover_scene("desert")
+        self.assertEqual(len(items), 1)
+        self.assertTrue(items[0]["requires_portrait_crop"])
 
     def test_all_scene_report_is_non_authorizing(self):
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
