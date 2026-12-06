@@ -41,8 +41,11 @@ class SceneBySceneFrameReviewTests(unittest.TestCase):
         self.assertFalse(report["publication_approval"])
 
     def test_does_not_flag_visually_distinct_compositions(self):
-        first = Image.new("RGB", (320, 568), (10, 20, 30))
-        second = Image.new("RGB", (320, 568), (220, 210, 190))
+        first = Image.new("RGB", (320, 568), (30, 30, 30))
+        second = Image.new("RGB", (320, 568), (30, 30, 30))
+        draw = ImageDraw.Draw(second)
+        for x in range(40, 280, 30):
+            draw.line((x, 130, x, 430), fill=(235, 235, 235), width=12)
         report = visual_repetition_report([first, second])
         self.assertFalse(report["repetition_detected"])
         self.assertEqual(report["unique_visual_ratio"], 1.0)
