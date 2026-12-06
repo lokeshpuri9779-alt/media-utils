@@ -42,6 +42,35 @@ class LongformVisualReviewTests(unittest.TestCase):
             self.assertFalse(result["pass"])
             self.assertEqual(result["status"], "render_hash_mismatch")
 
+    def test_review_rejects_reordered_scenes_and_wrong_scene_count(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video = root / "source.mp4"
+            video.write_bytes(b"actual rendered video")
+            packet = write_review_packet(self.report, video, root / "packets")
+            review = json.loads(Path(packet["manifest_path"]).read_text(encoding="utf-8"))
+            review.update(status="approved", approved_for_publication=True)
+            for scene in review["scenes"]:
+                scene.update(reviewed=True, depicts_narration=True, reviewer="reviewer-1")
+            review["scenes"].reverse()
+            result = validate_review_packet(packet["packet_dir"], review)
+            self.assertFalse(result["pass"])
+            self.assertIn("visual review scene order does not match original render", result["failures"])
+            review["scenes"].reverse()
+            review["scene_count"] = 1
+            result = validate_review_packet(packet["packet_dir"], review)
+            self.assertFalse(result["pass"])
+            self.assertIn("visual review scene_count does not match original render", result["failures"])
+
+    def test_review_packet_requires_original_report(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            packet = root / "packet"
+            packet.mkdir()
+            result = validate_review_packet(packet, {})
+            self.assertFalse(result["pass"])
+            self.assertEqual(result["status"], "missing_render_report")
+
     def test_review_packet_archive_includes_original_render_report(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
