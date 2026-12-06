@@ -86,6 +86,31 @@ class AssetLibraryTests(unittest.TestCase):
         self.assertLess((left[0] + left[2]) / 2, (right[0] + right[2]) / 2)
         self.assertGreater(close[2] - close[0], wide[2] - wide[0])
 
+    def test_studio_draw_visual_uses_approved_art_layout(self):
+        # Exercise the real Studio dispatch path, not only the asset helper.
+        from studio_renderer import draw_visual
+
+        def render(layout):
+            frame = Image.new("RGB", (1080, 1920), (12, 18, 30))
+            scene = {
+                "visual": "forest",
+                "artwork_manifest_path": str(self.manifest),
+                "artwork_asset_id": "fox-main",
+                "story_composition": layout,
+            }
+            draw_visual(frame, scene, 0.0, 0.5, (255, 255, 255))
+            bounds = ImageChops.difference(
+                frame, Image.new("RGB", frame.size, (12, 18, 30))).getbbox()
+            self.assertIsNotNone(bounds)
+            return bounds
+
+        left = render("left")
+        right = render("right")
+        close = render("close")
+        wide = render("wide")
+        self.assertLess((left[0] + left[2]) / 2, (right[0] + right[2]) / 2)
+        self.assertGreater(close[2] - close[0], wide[2] - wide[0])
+
     def test_unknown_scene_keeps_existing_renderer_fallback(self):
         self.assertIsNone(select_asset({"visual": "planet", "speech": "orbit"}, self.manifest))
 
