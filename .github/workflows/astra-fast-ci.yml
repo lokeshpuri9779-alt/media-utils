@@ -208,6 +208,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_editorial_shortlist_handoff.py' -v
           python -m unittest discover -s tests -p 'test_editorial_workflow_handoff.py' -v
+          python -m unittest discover -s tests -p 'test_longform_review_workflow.py' -v
       - name: Audit configured intake with complete current history
         run: |
           set -euo pipefail
