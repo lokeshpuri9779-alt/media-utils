@@ -37,3 +37,13 @@ jobs:
           python -m unittest discover -s tests -p "test_astra_cinematic_background_intake.py" -v
           python -m unittest discover -s tests -p "test_astra_cinematic_background_review_integration.py" -v
           python -m unittest discover -s tests -p "test_astra_wikimedia_background_discovery.py" -v
+      - name: Discover Wikimedia Commons candidates (metadata only)
+        run: |
+          mkdir -p runtime-artifacts/wikimedia-discovery
+          python tools/astra_wikimedia_background_discovery.py --limit 10 --output runtime-artifacts/wikimedia-discovery/candidates.json
+      - name: Upload candidate discovery report for human review
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-wikimedia-background-candidates
+          path: runtime-artifacts/wikimedia-discovery/candidates.json
+          retention-days: 14
