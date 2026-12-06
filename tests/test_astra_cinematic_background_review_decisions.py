@@ -38,6 +38,19 @@ class CinematicBackgroundReviewDecisionTests(unittest.TestCase):
         self.assertFalse(result["publication_authorized"])
         self.assertEqual(self.manifest.read_text(), before)
 
+    def test_accepts_exported_template_wrapper_directly(self):
+        self.decisions.write_text(json.dumps({
+            "schema": "astra.cinematic-background-human-review-template.v1",
+            "decisions": [{
+                "asset_id": "observatory-a1", "sha256": "a" * 64,
+                "decision": "approve", "note": "Reviewed visually",
+            }],
+        }))
+        result = record_decisions(self.manifest, self.decisions, self.output,
+                                  reviewer="reviewer")
+        self.assertEqual(result["record_count"], 1)
+        self.assertEqual(result["records"][0]["review_status"], "human_approved")
+
     def test_supports_reject_and_hold(self):
         self.decisions.write_text(json.dumps([
             {"asset_id": "observatory-a1", "sha256": "a" * 64, "decision": "hold"}
