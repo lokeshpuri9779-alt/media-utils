@@ -43,6 +43,9 @@ def _valid_source(entry: dict, license_name: str) -> bool:
     page_host = (urlparse(entry["source_page"]).hostname or "").lower()
     if host not in TRUSTED_SOURCE_HOSTS or page_host not in TRUSTED_SOURCE_HOSTS:
         return False
+    license_parsed = urlparse(entry["license_url"])
+    if (license_parsed.hostname or "").lower() != "creativecommons.org":
+        return False
     license_url = entry["license_url"].lower().rstrip("/")
     expected = {
         "CC0-1.0": ("creativecommons.org/publicdomain/zero/1.0",),
