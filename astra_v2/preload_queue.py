@@ -92,7 +92,7 @@ def _longform_visual_approval_rejection(candidate, source_run, repo, approval_ru
         return validate_longform_approval_receipt(
             candidate, receipt, source_run, approval_run)
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError,
-            ValueError, TypeError, KeyError, json.JSONDecodeError) as exc:
+            ValueError, TypeError, KeyError, json.JSONDecodeError, zipfile.BadZipFile) as exc:
         return "approval_registry_unavailable:" + type(exc).__name__
 
 
