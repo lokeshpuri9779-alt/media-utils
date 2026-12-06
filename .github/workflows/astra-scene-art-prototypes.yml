@@ -52,7 +52,7 @@ jobs:
           from pathlib import Path
           from PIL import Image, ImageDraw, ImageFont
           root = Path("/tmp/astra-scene-art-prototypes")
-          files = sorted(root.glob("prototype-*.png"))
+          files = sorted((root / "art").glob("prototype-*.png"))
           assert len(files) == 20, f"expected 20 scene plates, found {len(files)}"
           tile_w, tile_h, label_h = 180, 320, 30
           sheet = Image.new("RGB", (tile_w * 5, (tile_h + label_h) * 4), "#111827")
