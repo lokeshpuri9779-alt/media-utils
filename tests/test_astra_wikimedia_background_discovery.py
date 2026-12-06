@@ -1,8 +1,10 @@
 import json
 import unittest
+import urllib.error
+from email.message import Message
 from unittest.mock import patch
 
-from tools.astra_wikimedia_background_discovery import discover_all, discover_scene
+from tools.astra_wikimedia_background_discovery import _request_json, discover_all, discover_scene
 
 
 def _response(payload):
@@ -17,6 +19,18 @@ def _response(payload):
 
 
 class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
+    def test_retries_http_429_and_honors_retry_after(self):
+        headers = Message()
+        headers["Retry-After"] = "0"
+        throttled = urllib.error.HTTPError("https://commons.wikimedia.org/w/api.php", 429,
+                                           "Too Many Requests", headers, None)
+        opener = unittest.mock.Mock(side_effect=[throttled, _response({"query": {"pages": []}})])
+        sleeper = unittest.mock.Mock()
+        result = _request_json({"action": "query"}, opener=opener, sleep=sleeper)
+        self.assertEqual(result, {"query": {"pages": []}})
+        self.assertEqual(opener.call_count, 2)
+        sleeper.assert_called_once_with(0.0)
+
     def _payload(self, *, license_name="CC BY 4.0", license_url="https://creativecommons.org/licenses/by/4.0/"):
         return {"query": {"pages": [{
             "title": "File:Night observatory.jpg",
