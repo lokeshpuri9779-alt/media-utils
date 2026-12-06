@@ -205,7 +205,7 @@ def main():
         archive_preload_if_enabled(package)
         destination = Path("preload-package")
         destination.mkdir(exist_ok=True)
-        for name in ("candidate.json", "video.mp4", "cover.jpg", "cover_wide.jpg"):
+        for name in ("candidate.json", "video.mp4", "cover.jpg", "cover_wide.jpg", "visual-review-packet.zip"):
             if (package / name).is_file():
                 (destination / name).write_bytes((package / name).read_bytes())
         packaged = time.monotonic()
