@@ -182,6 +182,25 @@ def main():
         print("ASTRA_PRODUCTION_MEDIA_VERIFIED=" + json.dumps({
             "content_id": candidate["content_id"], **media_proof}, sort_keys=True))
         package = prepare(video, candidate)
+        # Persist a pending human-review packet for every long-form render.
+        # This is separate from technical QA and never approves publication.
+        if candidate.get("format") == "long":
+            review_report = candidate.get("visual_review_report")
+            if not isinstance(review_report, dict) or not isinstance(review_report.get("scenes"), list) or not review_report["scenes"]:
+                raise RuntimeError("Long-form render is missing its ordered scene review report")
+            from longform_visual_review import write_review_packet, archive_review_packet
+            packet_root = Path(tmp) / "visual-review-packets"
+            packet = write_review_packet(review_report, video, packet_root)
+            archive_path = package / "visual-review-packet.zip"
+            archive_result = archive_review_packet(packet["packet_dir"], archive_path)
+            print("ASTRA_LONGFORM_VISUAL_REVIEW_PACKET=" + json.dumps({
+                "content_id": candidate["content_id"],
+                "render_sha256": archive_result["render_sha256"],
+                "archive": "preload-package/visual-review-packet.zip",
+                "status": "pending_review",
+                "approved_for_publication": False,
+            }, sort_keys=True))
+
         from astra_v2.adaptive_package_archive import archive_preload_if_enabled
         archive_preload_if_enabled(package)
         destination = Path("preload-package")
