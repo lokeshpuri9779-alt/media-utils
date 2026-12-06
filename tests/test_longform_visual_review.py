@@ -76,6 +76,8 @@ class LongformVisualReviewTests(unittest.TestCase):
             self.assertEqual(persisted.read_bytes(), source.read_bytes())
             self.assertEqual(manifest["render_sha256"], result["render_sha256"])
             self.assertFalse(manifest["approved_for_publication"])
+                instructions = zipped.read("REVIEW-INSTRUCTIONS.txt").decode("utf-8")
+                self.assertIn("Any video change requires a new review packet", instructions)
             self.assertEqual(manifest["status"], "pending_review")
 
     def test_packet_rejects_unsafe_content_id(self):
@@ -105,7 +107,7 @@ class LongformVisualReviewTests(unittest.TestCase):
             self.assertTrue(archive.is_file())
             self.assertFalse(result["approved_for_publication"])
             with __import__("zipfile").ZipFile(archive) as zipped:
-                self.assertEqual(set(zipped.namelist()), {"visual-review.json", "render.mp4"})
+                self.assertEqual(set(zipped.namelist()), {"visual-review.json", "render.mp4", "REVIEW-INSTRUCTIONS.txt"})
                 manifest = json.loads(zipped.read("visual-review.json"))
                 self.assertFalse(manifest["approved_for_publication"])
 
