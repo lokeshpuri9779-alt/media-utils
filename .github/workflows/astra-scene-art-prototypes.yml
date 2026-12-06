@@ -46,7 +46,32 @@ jobs:
           assert all((root / a["path"]).is_file() for a in manifest["assets"])
           print("20 scene prototypes verified; publication approvals: 0")
           PY
-      - name: Upload review-only prototypes
+      - name: Build labelled contact sheet for human review
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          root = Path("/tmp/astra-scene-art-prototypes")
+          files = sorted(root.glob("prototype-*.png"))
+          assert len(files) == 20, f"expected 20 scene plates, found {len(files)}"
+          tile_w, tile_h, label_h = 180, 320, 30
+          sheet = Image.new("RGB", (tile_w * 5, (tile_h + label_h) * 4), "#111827")
+          draw = ImageDraw.Draw(sheet)
+          for index, path in enumerate(files):
+              with Image.open(path) as source:
+                  image = source.convert("RGB")
+                  image.thumbnail((tile_w - 8, tile_h - 8))
+                  x = (index % 5) * tile_w + (tile_w - image.width) // 2
+                  y = (index // 5) * (tile_h + label_h) + (tile_h - image.height) // 2
+                  sheet.paste(image, (x, y))
+              label = path.stem.removeprefix("prototype-").removesuffix("-01")
+              draw.text(((index % 5) * tile_w + 8,
+                         (index // 5) * (tile_h + label_h) + tile_h + 5),
+                        label, fill="#ffffff")
+          sheet.save(root / "contact-sheet.jpg", quality=92, optimize=True)
+          print("Built a 5x4 contact sheet for 20 pending-review scenes")
+          PY
+      - name: Upload review-only prototypes and contact sheet
         uses: actions/upload-artifact@v4
         with:
           name: astra-scene-aware-art-prototypes
