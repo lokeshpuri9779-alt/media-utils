@@ -29,6 +29,10 @@ on:
       - 'tests/test_episode_four_human_performance.py'
       - 'tools/astra_scene_background_review_queue.py'
       - 'tools/astra_scene_background_review_packet.py'
+      - 'tools/astra_cinematic_background_intake.py'
+      - 'art/cinematic-background-intake.json'
+      - 'tests/test_astra_cinematic_background_intake.py'
+      - 'tests/test_astra_cinematic_background_review_integration.py'
       - 'tests/test_astra_scene_background_review_packet.py'
 
 permissions:
@@ -86,10 +90,14 @@ jobs:
           path: runtime-artifacts/download
       - name: Validate 3200 background files before rendering
         run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+      - name: Stage separate cinematic intake manifest
+        run: |
+          mkdir -p runtime-artifacts/verified-pack/art
+          cp art/cinematic-background-intake.json runtime-artifacts/verified-pack/art/cinematic-background-intake.json
       - name: Build pending scene-background review packet
         run: |
           python -m unittest discover -s tests -p 'test_astra_scene_background_review_packet.py' -v
-          python -m tools.astra_scene_background_review_packet --manifest runtime-artifacts/verified-pack/art/manifest.json --output-dir runtime-artifacts/episode-four/art-review --limit 6
+          python -m tools.astra_scene_background_review_packet --manifest runtime-artifacts/verified-pack/art/manifest.json --output-dir runtime-artifacts/episode-four/art-review --limit 6 --intake-manifest art/cinematic-background-intake.json
       - name: Full original Episode 4 Studio render, no publishing
         run: |
           mkdir -p runtime-artifacts/episode-four
