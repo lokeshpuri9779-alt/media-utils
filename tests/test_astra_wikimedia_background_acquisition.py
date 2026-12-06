@@ -27,6 +27,7 @@ class WikimediaAcquisitionTests(unittest.TestCase):
             "scenes": {"observatory": [{
                 "title": "File:Observatory.jpg",
                 "source": "https://upload.wikimedia.org/example.jpg",
+                "preview_url": "https://upload.wikimedia.org/thumb/example.jpg",
                 "source_page": "https://commons.wikimedia.org/wiki/File:Observatory.jpg",
                 "license": "CC-BY-4.0",
                 "license_url": "https://creativecommons.org/licenses/by/4.0/",
