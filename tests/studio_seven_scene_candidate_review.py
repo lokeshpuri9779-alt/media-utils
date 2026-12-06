@@ -37,7 +37,7 @@ def main() -> None:
     scene_receipt = []
     for index, scene in enumerate(scenes, 1):
         start = float(scene["start"])
-        end = float(scene["end"])
+        end = float(scene.get("end", start + float(scene["duration"])))
         if not end > start:
             raise SystemExit(f"invalid_scene_timing_{index}")
         midpoint = round((start + end) / 2, 3)
