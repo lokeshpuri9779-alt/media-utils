@@ -185,7 +185,7 @@ def write_review_packet(
     report["render_sha256"] = render_hash
     report["render_file"] = video_name
     (packet / "render-report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     review = build_review_template(report)
     review["render_file"] = video_name
     review["render_bytes"] = copied_video.stat().st_size
