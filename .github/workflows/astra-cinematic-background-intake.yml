@@ -58,6 +58,32 @@ jobs:
           python tools/astra_cinematic_background_intake.py --root runtime-artifacts/wikimedia-intake --manifest art/cinematic-background-intake.json --output runtime-artifacts/wikimedia-intake/intake-validation.json
           python -m tools.astra_scene_background_review_packet --manifest runtime-artifacts/wikimedia-intake/art/cinematic-background-intake.json --output-dir runtime-artifacts/wikimedia-intake/review-packet --limit 6
           python -m tools.astra_cinematic_background_review_template --manifest runtime-artifacts/wikimedia-intake/art/cinematic-background-intake.json --output runtime-artifacts/wikimedia-intake/review-packet/human-review-decisions-template.json
+          python - <<'PY'
+          import json
+          import re
+          from pathlib import Path
+
+          manifest = json.loads(Path("runtime-artifacts/wikimedia-intake/art/cinematic-background-intake.json").read_text())
+          template = json.loads(Path("runtime-artifacts/wikimedia-intake/review-packet/human-review-decisions-template.json").read_text())
+          pending = [a for a in manifest["assets"] if isinstance(a, dict) and a.get("status", "pending_review") == "pending_review" and isinstance(a.get("id"), str) and a.get("id") and isinstance(a.get("sha256"), str) and re.fullmatch(r"[0-9a-f]{64}", a["sha256"])]
+          expected = {a["id"]: a["sha256"] for a in pending}
+          decisions = template.get("decisions")
+          if len(expected) != len(pending):
+              raise SystemExit("duplicate_pending_asset_id")
+          if template.get("schema") != "astra.cinematic-background-human-review-template.v1":
+              raise SystemExit("invalid_review_template_schema")
+          if not isinstance(decisions, list):
+              raise SystemExit("review_template_decisions_missing")
+          actual = {d.get("asset_id"): d.get("sha256") for d in decisions if isinstance(d, dict)}
+          if len(actual) != len(decisions) or actual != expected:
+              raise SystemExit("review_template_manifest_mismatch")
+          if any(d.get("decision") != "" or d.get("note") != "" for d in decisions):
+              raise SystemExit("review_template_contains_decisions")
+          for flag in ("human_decisions_supplied", "production_manifest_modified", "render_authorized", "publication_authorized"):
+              if template.get(flag) is not False:
+                  raise SystemExit("unsafe_review_template_flag:" + flag)
+          print(f"Validated blank human-review template for {len(decisions)} pending assets")
+          PY
       - name: Upload candidate discovery report for human review
         uses: actions/upload-artifact@v4
         with:
