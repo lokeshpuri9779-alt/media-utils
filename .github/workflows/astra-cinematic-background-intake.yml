@@ -6,7 +6,9 @@ on:
       - "tools/astra_cinematic_background_intake.py"
       - "tools/astra_wikimedia_background_discovery.py"
       - "tools/astra_wikimedia_background_preview.py"
+      - "tools/astra_wikimedia_background_acquisition.py"
       - "tests/test_astra_wikimedia_background_preview.py"
+      - "tests/test_astra_wikimedia_background_acquisition.py"
       - "tests/test_astra_wikimedia_background_discovery.py"
       - "tools/astra_scene_background_review_packet.py"
       - "tests/test_astra_cinematic_background_*.py"
@@ -40,14 +42,20 @@ jobs:
           python -m unittest discover -s tests -p "test_astra_cinematic_background_review_integration.py" -v
           python -m unittest discover -s tests -p "test_astra_wikimedia_background_discovery.py" -v
           python -m unittest discover -s tests -p "test_astra_wikimedia_background_preview.py" -v
+          python -m unittest discover -s tests -p "test_astra_wikimedia_background_acquisition.py" -v
       - name: Discover Wikimedia Commons candidates (metadata only)
         run: |
           mkdir -p runtime-artifacts/wikimedia-discovery
           python tools/astra_wikimedia_background_discovery.py --limit 20 --output runtime-artifacts/wikimedia-discovery/candidates.json
           python tools/astra_wikimedia_background_preview.py --discovery runtime-artifacts/wikimedia-discovery/candidates.json --output-dir runtime-artifacts/wikimedia-discovery/previews
+          python tools/astra_wikimedia_background_acquisition.py --discovery runtime-artifacts/wikimedia-discovery/candidates.json --output-root runtime-artifacts/wikimedia-intake --limit-per-scene 4
+          python tools/astra_cinematic_background_intake.py --root runtime-artifacts/wikimedia-intake --manifest art/cinematic-background-intake.json --output runtime-artifacts/wikimedia-intake/intake-validation.json
+          python -m tools.astra_scene_background_review_packet --manifest runtime-artifacts/wikimedia-intake/art/cinematic-background-intake.json --output-dir runtime-artifacts/wikimedia-intake/review-packet --limit 6
       - name: Upload candidate discovery report for human review
         uses: actions/upload-artifact@v4
         with:
           name: astra-wikimedia-background-candidates
-          path: runtime-artifacts/wikimedia-discovery/
+          path: |
+            runtime-artifacts/wikimedia-discovery/
+            runtime-artifacts/wikimedia-intake/
           retention-days: 14
