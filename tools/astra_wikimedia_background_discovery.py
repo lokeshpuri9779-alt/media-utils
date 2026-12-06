@@ -8,8 +8,10 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import urllib.error
 import urllib.parse
 import urllib.request
+import time
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
@@ -80,18 +82,36 @@ def _license(metadata):
     return None, url
 
 
-def _request_json(params, opener=None):
+def _request_json(params, opener=None, *, sleep=time.sleep, max_attempts=5):
+    """Request Commons metadata with bounded backoff for transient throttling."""
     query = urllib.parse.urlencode(params)
     request = urllib.request.Request(
         API + "?" + query,
         headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
     )
-    response = (opener or urllib.request.urlopen)(request, timeout=25)
-    with response:
-        payload = json.loads(response.read().decode("utf-8"))
-    if payload.get("error"):
-        raise RuntimeError("commons_api_error:" + str(payload["error"].get("code", "unknown")))
-    return payload
+    fetch = opener or urllib.request.urlopen
+    for attempt in range(max_attempts):
+        try:
+            response = fetch(request, timeout=25)
+            with response:
+                payload = json.loads(response.read().decode("utf-8"))
+            if payload.get("error"):
+                code = str(payload["error"].get("code", "unknown"))
+                if code in {"ratelimited", "maxlag"} and attempt < max_attempts - 1:
+                    sleep(min(2 ** attempt, 16))
+                    continue
+                raise RuntimeError("commons_api_error:" + code)
+            return payload
+        except urllib.error.HTTPError as exc:
+            if exc.code not in {429, 500, 502, 503, 504} or attempt >= max_attempts - 1:
+                raise
+            retry_after = exc.headers.get("Retry-After") if exc.headers else None
+            try:
+                delay = float(retry_after) if retry_after else min(2 ** attempt, 16)
+            except (TypeError, ValueError):
+                delay = min(2 ** attempt, 16)
+            sleep(max(0.0, min(delay, 30.0)))
+    raise RuntimeError("commons_request_retries_exhausted")
 
 
 def discover_scene(scene, *, limit=20, opener=None):
