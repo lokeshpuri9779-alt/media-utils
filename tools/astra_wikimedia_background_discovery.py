@@ -166,10 +166,18 @@ def discover_scene(scene, *, limit=20, opener=None):
             title = page.get("title", "")
             # Keep likely background plates; reject obvious human/diver foreground subjects.
             searchable = (title + " " + description).lower()
-            if scene == "underwater" and any(term in searchable for term in
-                    ("scuba diver", "diver underwater", "underwater diver", "diving with",
-                     "infographic", "diagram", "seagrass ecosystem", "educational illustration")):
-                continue
+            if scene == "underwater":
+                title_searchable = title.lower()
+                obvious_nonphoto = (
+                    "scuba diver", "diver underwater", "underwater diver", "diving with",
+                    "infographic", "diagram", "educational illustration",
+                )
+                ecosystem_diagram = (
+                    "interdependencies" in title_searchable
+                    or ("seagrass" in title_searchable and "mangrove" in title_searchable)
+                )
+                if any(term in searchable for term in obvious_nonphoto) or ecosystem_diagram:
+                    continue
             if license_name in {"CC-BY-4.0", "CC-BY-SA-4.0"} and not artist:
                 continue
             source_page = str(info.get("descriptionurl", "")).split("#", 1)[0].rstrip("/")
