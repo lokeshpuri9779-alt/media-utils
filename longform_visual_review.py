@@ -118,6 +118,41 @@ def validate_visual_review(render_report: dict[str, Any], review: dict[str, Any]
     }
 
 
+def validate_review_packet(packet_dir: str | Path, review: dict[str, Any] | None) -> dict[str, Any]:
+    """Validate a completed review against the packet's original scene report and actual video bytes."""
+    packet = Path(packet_dir)
+    report_path = packet / "render-report.json"
+    if not report_path.is_file():
+        return {"pass": False, "status": "missing_render_report",
+                "failures": ["original render report is missing"]}
+    try:
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, TypeError):
+        return {"pass": False, "status": "invalid_render_report",
+                "failures": ["original render report is unreadable"]}
+    render_name = str(report.get("render_file") or "")
+    if not render_name or Path(render_name).name != render_name:
+        return {"pass": False, "status": "invalid_render_filename",
+                "failures": ["render report contains an unsafe render filename"]}
+    video = packet / render_name
+    if not video.is_file() or video.stat().st_size <= 0:
+        return {"pass": False, "status": "missing_render",
+                "failures": ["reviewed render is missing or empty"]}
+    digest = hashlib.sha256()
+    with video.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    actual_hash = digest.hexdigest()
+    expected_hash = str(report.get("render_sha256") or "").strip().lower()
+    if actual_hash != expected_hash:
+        return {"pass": False, "status": "render_hash_mismatch",
+                "failures": ["actual video SHA-256 does not match original render report"]}
+    result = validate_visual_review(report, review)
+    result["render_sha256"] = actual_hash
+    result["content_id"] = str(report.get("content_id") or "")
+    return result
+
+
 def write_review_packet(
     render_report: dict[str, Any],
     video_path: str | Path,
@@ -148,6 +183,9 @@ def write_review_packet(
 
     report = dict(render_report)
     report["render_sha256"] = render_hash
+    report["render_file"] = video_name
+    (packet / "render-report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     review = build_review_template(report)
     review["render_file"] = video_name
     review["render_bytes"] = copied_video.stat().st_size
@@ -199,6 +237,7 @@ This archive is a review handoff, not a publication authorization. Editing this 
 """
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(manifest_path, arcname="visual-review.json")
+        archive.write(packet / "render-report.json", arcname="render-report.json")
         archive.write(render_path, arcname=render_name)
         archive.writestr("REVIEW-INSTRUCTIONS.txt", instructions)
     return {
