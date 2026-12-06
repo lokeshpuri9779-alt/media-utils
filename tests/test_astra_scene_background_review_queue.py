@@ -22,6 +22,13 @@ class SceneBackgroundReviewQueueTests(unittest.TestCase):
                     "format": "shorts", "scene": scene, "tags": [scene],
                     "status": status, "style": "stylized-illustration",
                     "sha256": "a" * 64,
+                    "source_title": f"{scene} source image",
+                    "source": "https://upload.wikimedia.org/example.png",
+                    "source_page": "https://commons.wikimedia.org/wiki/File:Example",
+                    "license": "CC-BY-4.0",
+                    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                    "artist": "Example Creator",
+                    "attribution": "Example Creator / CC BY 4.0",
                 })
             manifest = root / "art/manifest.json"
             manifest.parent.mkdir(exist_ok=True)
@@ -32,6 +39,12 @@ class SceneBackgroundReviewQueueTests(unittest.TestCase):
             self.assertEqual(by_scene["city"]["candidate_count"], 0)
             self.assertEqual(by_scene["underwater"]["candidate_count"], 1)
             self.assertTrue(result["scenes"][0]["human_review_required"])
+            candidate = by_scene["observatory"]["candidates"][0]
+            self.assertEqual(candidate["source_title"], "observatory source image")
+            self.assertEqual(candidate["artist"], "Example Creator")
+            self.assertEqual(candidate["license"], "CC-BY-4.0")
+            self.assertEqual(candidate["attribution"], "Example Creator / CC BY 4.0")
+            self.assertTrue(candidate["source_page"].startswith("https://commons.wikimedia.org/"))
             self.assertFalse(result["approval_changed"])
             self.assertFalse(result["publication_authorized"])
 
