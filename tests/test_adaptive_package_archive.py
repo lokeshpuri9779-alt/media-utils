@@ -59,6 +59,14 @@ class PackageArchiveTests(unittest.TestCase):
             self.assertEqual(path.read_bytes(), (destination / path.name).read_bytes())
         self.assertEqual(self.inspections, ["short", "short", "short"])
 
+    def test_visual_review_zip_must_remain_outside_publisher_package(self):
+        # Human review artifacts are stored as a separate Actions artifact.
+        # Adding one to the publisher's strict package would invalidate it.
+        (self.package / "visual-review-packet.zip").write_bytes(b"review-only")
+        with self.assertRaisesRegex(ValueError, "invalid_package_members"):
+            self.archive.put(self.package)
+        self.assertFalse((self.package / "visual-review-packet.zip").is_symlink())
+
     def test_local_backend_accepts_existing_legacy_package(self):
         store = ArtifactStore(self.root / "local")
         archive = PackageArchive(store, inspector=self.inspect)

@@ -762,4 +762,5 @@ def make_long_candidate(path, excluded_ids, excluded_titles):
             "media": inspect_video(path, fmt="long"),
             "synthetic": bool(verdict.get("ai_disclosure_required")),
             "genre": str(meta.get("genre") or "educational"), "format": "long",
-            "renderer": renderer.strip()}
+            "renderer": renderer.strip(),
+            "visual_review_report": meta.get("visual_review_report")}

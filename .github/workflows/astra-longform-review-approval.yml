@@ -1,0 +1,235 @@
+name: ASTRA Long-form Review Approval
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "GitHub Actions run ID that created the pending long-form review packet"
+        required: true
+        type: string
+      source_artifact_name:
+        description: "Exact artifact name, e.g. astra-longform-visual-review-123456-0"
+        required: true
+        type: string
+      review_manifest:
+        description: "Paste the completed visual-review.json contents. Do not change content_id or render_sha256."
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: astra-longform-review-approval-registry
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out validator
+        uses: actions/checkout@v4
+
+      - name: Verify source is a successful trusted main-branch preload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$SOURCE_RUN_ID" in
+            ''|*[!0-9]*) echo "Invalid source run ID"; exit 1 ;;
+          esac
+          case "$SOURCE_ARTIFACT_NAME" in
+            "astra-longform-visual-review-$SOURCE_RUN_ID"-*) ;;
+            *) echo "Artifact name is not bound to the supplied source run"; exit 1 ;;
+          esac
+          gh api "repos/$REPOSITORY/actions/runs/$SOURCE_RUN_ID" > source-run.json
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          run = json.loads(Path("source-run.json").read_text(encoding="utf-8"))
+          if str(run.get("id")) != os.environ["SOURCE_RUN_ID"]:
+              raise SystemExit("Source run ID mismatch")
+          if run.get("name") not in ("ASTRA V2 - Preload Approved Videos", "ASTRA V2 - Long-form Preload"):
+              raise SystemExit("Source run is not an approved ASTRA preload workflow")
+          if run.get("head_branch") != "main" or run.get("conclusion") != "success":
+              raise SystemExit("Source preload must be successful and originate from main")
+          PY
+
+      - name: Download original pending review artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.source_artifact_name }}
+          path: downloaded-review
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Rebuild packet safely and validate submitted review
+        id: validate
+        env:
+          REVIEW_MANIFEST: ${{ inputs.review_manifest }}
+          APPROVER: ${{ github.actor }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
+          APPROVAL_WORKFLOW_RUN_ID: ${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import Path
+          import subprocess
+          import zipfile
+
+          root = Path("downloaded-review")
+          archives = sorted(root.glob("*.zip"))
+          if len(archives) != 1:
+              raise SystemExit(f"Expected exactly one review ZIP, found {len(archives)}")
+          packet = Path("review-packet")
+          packet.mkdir()
+          with zipfile.ZipFile(archives[0]) as archive:
+              names = archive.namelist()
+              if len(names) != len(set(names)):
+                  raise SystemExit("Review ZIP contains duplicate member names")
+              if any(Path(name).name != name or name in ("", ".", "..") for name in names):
+                  raise SystemExit("Review ZIP contains an unsafe path")
+              required = {"visual-review.json", "render-report.json", "REVIEW-INSTRUCTIONS.txt"}
+              if set(names) != required:
+                  raise SystemExit("Review ZIP must contain only the three expected metadata files")
+              for name in required:
+                  (packet / name).write_bytes(archive.read(name))
+
+          report = json.loads((packet / "render-report.json").read_text(encoding="utf-8"))
+          if not isinstance(report, dict):
+              raise SystemExit("Original render report must be a JSON object")
+          content_id = str(report.get("content_id") or "")
+          render_name = str(report.get("render_file") or "")
+          if not content_id or any(ch not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-" for ch in content_id) or ".." in content_id:
+              raise SystemExit("Original render report has an unsafe content ID")
+          if not render_name or Path(render_name).name != render_name or not render_name.lower().endswith(".mp4"):
+              raise SystemExit("Original render report has an unsafe MP4 filename")
+          listing = subprocess.run(
+              ["gh", "api", "repos/" + os.environ["REPOSITORY"] + "/actions/runs/" +
+               os.environ["SOURCE_RUN_ID"] + "/artifacts?per_page=100"],
+              capture_output=True, text=True, timeout=30, check=True)
+          artifacts = json.loads(listing.stdout)
+          package_name = "astra-preloaded-" + content_id
+          matches = [item for item in artifacts.get("artifacts", [])
+                     if item.get("name") == package_name and item.get("expired") is False]
+          if len(matches) != 1:
+              raise SystemExit("Original source run must contain exactly one unexpired video package")
+          downloaded = subprocess.run(
+              ["gh", "api", "repos/" + os.environ["REPOSITORY"] + "/actions/artifacts/" +
+               str(matches[0]["id"]) + "/zip"], capture_output=True, timeout=90, check=False)
+          if downloaded.returncode or len(downloaded.stdout or b"") > 220 * 1024 * 1024:
+              raise SystemExit("Original video package download failed or exceeded size limit")
+          with zipfile.ZipFile(io.BytesIO(downloaded.stdout)) as package_zip:
+              package_names = package_zip.namelist()
+              allowed_package = {"candidate.json", "video.mp4", "cover.jpg", "cover_wide.jpg"}
+              if len(package_names) != len(set(package_names)) or not {"candidate.json", "video.mp4"}.issubset(set(package_names)) or not set(package_names).issubset(allowed_package):
+                  raise SystemExit("Original video package members are invalid")
+              candidate = json.loads(package_zip.read("candidate.json"))
+              video_bytes = package_zip.read("video.mp4")
+          if not isinstance(candidate, dict):
+              raise SystemExit("Original candidate manifest must be a JSON object")
+          digest = hashlib.sha256(video_bytes).hexdigest()
+          if candidate.get("content_id") != content_id or candidate.get("format") != "long" or candidate.get("sha256") != digest or report.get("render_sha256") != digest:
+              raise SystemExit("Original video package does not match the render report")
+          (packet / render_name).write_bytes(video_bytes)
+
+          review_text = os.environ.get("REVIEW_MANIFEST", "")
+          review = json.loads(review_text)
+          if not isinstance(review, dict):
+              raise SystemExit("Submitted review manifest must be a JSON object")
+          approver = os.environ["APPROVER"].casefold()
+          reviewers = [str(scene.get("reviewer") or "").strip().casefold()
+                       for scene in review.get("scenes", []) if isinstance(scene, dict)]
+          if not reviewers or any(reviewer != approver for reviewer in reviewers):
+              raise SystemExit("Every scene reviewer must match the authenticated GitHub Actions approver")
+          Path("submitted-review.json").write_text(
+              json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+          set -o pipefail
+          python scripts/validate_longform_review.py --packet review-packet --review submitted-review.json | tee review-validation.json
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          result = json.loads(Path("review-validation.json").read_text(encoding="utf-8"))
+          if result.get("pass") is not True:
+              raise SystemExit("Human review did not pass validation")
+          receipt = {
+              "schema_version": 1,
+              "status": "validated_approval",
+              "approved_for_publication": True,
+              "source_run_id": os.environ["SOURCE_RUN_ID"],
+              "source_artifact_name": os.environ["SOURCE_ARTIFACT_NAME"],
+              "approved_by_github_actor": os.environ["APPROVER"],
+              "approval_workflow_run_id": os.environ["APPROVAL_WORKFLOW_RUN_ID"],
+              "content_id": result["content_id"],
+              "render_sha256": result["render_sha256"],
+              "reviewed_scene_count": result["reviewed_scene_count"],
+              "expected_scene_count": result["expected_scene_count"],
+              "validation": result,
+          }
+          Path("validated-review-receipt.json").write_text(
+              json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          PY
+
+      - name: Persist validated approval receipt to dedicated registry branch
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          REGISTRY_BRANCH: astra-review-approvals
+        shell: bash
+        run: |
+          set -euo pipefail
+          content_id="$(python -c 'import json; print(json.load(open("validated-review-receipt.json"))["content_id"])')"
+          receipt_key="$(python -c 'import hashlib,sys; print(hashlib.sha256(sys.argv[1].encode()).hexdigest())' "$content_id")"
+          receipt_path="receipts/$receipt_key.json"
+          if ! gh api "repos/$REPOSITORY/git/ref/heads/$REGISTRY_BRANCH" >/dev/null 2>&1; then
+            gh api --method POST "repos/$REPOSITORY/git/refs" \
+              -f ref="refs/heads/$REGISTRY_BRANCH" -f sha="$GITHUB_SHA" >/dev/null
+          fi
+          if gh api "repos/$REPOSITORY/contents/$receipt_path?ref=$REGISTRY_BRANCH" > existing-receipt.json 2>/dev/null; then
+            python - <<'PY'
+          import base64
+          import json
+          from pathlib import Path
+          existing = json.loads(Path("existing-receipt.json").read_text(encoding="utf-8"))
+          current = base64.b64decode(existing["content"]).decode("utf-8")
+          proposed = Path("validated-review-receipt.json").read_text(encoding="utf-8")
+          if json.loads(current) != json.loads(proposed):
+              raise SystemExit("A different approval receipt already exists for this content ID; refusing overwrite")
+          PY
+            echo "ASTRA_REVIEW_RECEIPT=already_registered"
+          else
+            encoded="$(base64 -w 0 validated-review-receipt.json)"
+            gh api --method PUT "repos/$REPOSITORY/contents/$receipt_path" \
+              -f message="Register validated ASTRA visual approval $content_id" \
+              -f content="$encoded" -f branch="$REGISTRY_BRANCH" >/dev/null
+            echo "ASTRA_REVIEW_RECEIPT=registered"
+          fi
+
+      - name: Store validated review receipt for later publisher integration
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-validated-longform-review-${{ inputs.source_run_id }}
+          path: validated-review-receipt.json
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 90

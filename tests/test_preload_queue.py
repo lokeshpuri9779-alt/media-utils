@@ -1,5 +1,7 @@
 """Preload queue integrity, provenance and duplicate regression tests."""
+import base64
 import hashlib
+import io
 import json
 import os
 import tempfile
@@ -111,6 +113,69 @@ class PreloadQueueTests(unittest.TestCase):
             meta = json.loads((folder / "candidate.json").read_text())
             self.assertEqual(meta["sha256"], hashlib.sha256(b"safe-media-test").hexdigest())
             self.assertEqual((folder / "video.mp4").read_bytes(), b"safe-media-test")
+
+
+    def test_long_form_queue_requires_registry_receipt_bound_to_exact_render(self):
+        candidate = {"format": "long", "content_id": "episode-123", "sha256": "a" * 64}
+        receipt = {
+            "schema_version": 1, "status": "validated_approval",
+            "approved_for_publication": True, "source_run_id": "12345",
+            "source_artifact_name": "astra-longform-visual-review-12345-0",
+            "approved_by_github_actor": "reviewer",
+            "approval_workflow_run_id": "67890", "content_id": "episode-123",
+            "render_sha256": "a" * 64,
+            "validation": {"pass": True, "status": "approved",
+                           "content_id": "episode-123", "render_sha256": "a" * 64,
+                           "reviewed_scene_count": 2, "expected_scene_count": 2},
+        }
+        source = {"id": 12345, "name": "ASTRA V2 - Preload Approved Videos",
+                  "head_branch": "main", "conclusion": "success"}
+        approval = {"id": 67890, "name": "ASTRA Long-form Review Approval",
+                    "event": "workflow_dispatch", "head_branch": "main",
+                    "conclusion": "success", "actor": {"login": "reviewer"}}
+        stored = {"content": base64.b64encode(json.dumps(receipt).encode()).decode()}
+        artifact_listing = {"artifacts": [{
+            "id": 99, "name": "astra-validated-longform-review-12345",
+            "expired": False, "size_in_bytes": 4096,
+        }]}
+        archive_bytes = io.BytesIO()
+        with zipfile.ZipFile(archive_bytes, "w") as zipped:
+            zipped.writestr("validated-review-receipt.json", json.dumps(receipt))
+        downloaded = Mock(returncode=0, stdout=archive_bytes.getvalue())
+        with patch.object(queue, "_api", side_effect=[stored, approval, artifact_listing]):
+            with patch.object(queue.subprocess, "run", return_value=downloaded):
+                self.assertIsNone(queue._longform_visual_approval_rejection(
+                    candidate, source, "owner/repo", {}))
+        changed = dict(candidate, sha256="b" * 64)
+        with patch.object(queue, "_api", side_effect=[stored, approval, artifact_listing]):
+            with patch.object(queue.subprocess, "run", return_value=downloaded):
+                self.assertEqual(queue._longform_visual_approval_rejection(
+                    changed, source, "owner/repo", {}), "approval_render_hash_mismatch")
+
+    def test_registry_receipt_must_match_approval_run_artifact(self):
+        candidate = {"format": "long", "content_id": "episode-123", "sha256": "a" * 64}
+        receipt = {"source_run_id": "12345", "approval_workflow_run_id": "67890"}
+        stored = {"content": base64.b64encode(json.dumps(receipt).encode()).decode()}
+        approval = {"id": 67890}
+        listing = {"artifacts": [{
+            "id": 99, "name": "astra-validated-longform-review-12345",
+            "expired": False, "size_in_bytes": 100,
+        }]}
+        other = io.BytesIO()
+        with zipfile.ZipFile(other, "w") as zipped:
+            zipped.writestr("validated-review-receipt.json", json.dumps({"content_id": "tampered"}))
+        with patch.object(queue, "_api", side_effect=[stored, approval, listing]):
+            with patch.object(queue.subprocess, "run", return_value=Mock(returncode=0, stdout=other.getvalue())):
+                self.assertEqual(queue._longform_visual_approval_rejection(
+                    candidate, {"id": 12345}, "owner/repo", {}),
+                    "registry_receipt_does_not_match_workflow_artifact")
+
+    def test_long_form_queue_fails_closed_when_registry_is_unavailable(self):
+        candidate = {"format": "long", "content_id": "episode-123", "sha256": "a" * 64}
+        with patch.object(queue, "_api", side_effect=FileNotFoundError("registry unavailable")):
+            result = queue._longform_visual_approval_rejection(
+                candidate, {"id": 1}, "owner/repo", {})
+        self.assertEqual(result, "approval_registry_unavailable:FileNotFoundError")
 
 
 if __name__ == "__main__":

@@ -107,6 +107,14 @@ jobs:
       - name: Render quality-approved long video
         id: render
         run: python -m astra_v2.preload_worker
+      - name: Store pending long-form visual review packet separately
+        if: steps.render.outputs.content_id != '' && hashFiles('runtime-health/longform-visual-review/*.zip') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-longform-visual-review-${{ github.run_id }}-longform
+          path: runtime-health/longform-visual-review/*.zip
+          if-no-files-found: error
+          retention-days: 7
       - name: Store long-form video
         if: steps.render.outputs.content_id != ''
         uses: actions/upload-artifact@v4

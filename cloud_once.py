@@ -1201,6 +1201,12 @@ def make_long(out, episode_id):
     CONTENT_META['long_quality_gate']=long_qa
     CONTENT_META['creative_quality']=report.get('creative_quality')
     CONTENT_META['story_beats']=report.get('story_beats',[])
+    # Preserve the renderer's ordered scene timeline for a later human review packet.
+    # This is evidence for review only; it never marks a scene semantically approved.
+    CONTENT_META['visual_review_report']={
+        'content_id':str(report.get('content_id') or episode_id),
+        'scenes':report.get('scenes') or [],
+    }
     # Trend deep-dives carry their own verified source manifest; the evergreen
     # episode retains the curated SOURCES list.
     report_sources=report.get('sources') or []
