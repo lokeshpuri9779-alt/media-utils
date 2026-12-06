@@ -223,30 +223,31 @@ def finish(video_path, *, renderer, expected_shots=None):
     suffix = hashlib.sha256(state["content_id"].encode("utf-8")).hexdigest()[:12]
     receipt = directory / f"{safe}-{suffix}.json"
     receipt.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    # Review-only decoded MP4 samples. Never treat pixel evidence as semantic
-    # approval or let a diagnostic failure alter publication eligibility.
+    # Review-only decoded MP4 samples. Never treat timestamp alignment as
+    # semantic approval or let a diagnostic failure alter publication eligibility.
     if os.getenv("ASTRA_VISUAL_REVIEW_SHEET") == "1":
         try:
-            from astra_v2.render_contact_sheet import create_contact_sheet
-            review_dir = Path(os.getenv(
-                "ASTRA_VISUAL_REVIEW_DIR", "runtime-health/visual-review"))
             review_source = state.get("review_source")
             beat_times = (review_source.get("beat_midpoint_times_seconds")
                           if isinstance(review_source, dict) else None)
-            evidence = create_contact_sheet(
-                path, review_dir / f"{safe}-{suffix}.jpg",
-                sample_times_seconds=beat_times)
+            if not isinstance(beat_times, list) or not beat_times:
+                raise ValueError("story_midpoint_timing_unavailable")
+            from astra_v2.scene_by_scene_frame_review import create_scene_review_sheet
+            review_dir = Path(os.getenv(
+                "ASTRA_VISUAL_REVIEW_DIR", "runtime-health/visual-review"))
+            evidence = create_scene_review_sheet(
+                path, review_dir / f"{safe}-{suffix}.jpg", beat_times)
             if evidence["source_mp4_sha256"] != result["video_sha256"]:
                 raise RuntimeError("review_frame_source_hash_mismatch")
             print("ASTRA_VISUAL_REVIEW_SHEET=" + json.dumps(
                 evidence, sort_keys=True), flush=True)
-            # Bind actual decoded MP4 samples to the exact authored narration,
-            # visual prompts and compositor decisions, WITHOUT auto-approving.
-            if state.get("review_source") is not None:
+            # Bind one decoded frame to each exact authored narration midpoint.
+            # Timestamp identity is not proof that the image depicts the action.
+            if review_source is not None:
                 try:
                     from astra_v2.story_visual_review_packet import write_packet
                     packet = write_packet(
-                        state["review_source"], result,
+                        review_source, result,
                         json.loads(Path(evidence["manifest"]).read_text(encoding="utf-8")),
                         Path(evidence["path"]).with_suffix(".story-review.json"),
                         contact_sheet_path=evidence["path"],
@@ -259,18 +260,20 @@ def finish(video_path, *, renderer, expected_shots=None):
                         "semantic_quality": "not_verified", "publication_approval": False,
                     }, sort_keys=True), flush=True)
         except Exception as exc:
-            # Log only fixed diagnostic codes: never echo exception text, paths,
-            # subprocess stderr, credentials, or other potentially private data.
+            # Log fixed diagnostic codes only; never echo paths or subprocess data.
             known_reasons = {
                 "video_decode_unavailable", "missing_video_stream",
-                "video_duration_unavailable", "frame_decode_failed",
-                "missing_decoded_frame", "review_frame_source_hash_mismatch",
+                "video_duration_unavailable", "video_frame_decode_failed",
+                "not_all_scene_midpoints_decoded", "scene_midpoints_must_be_strictly_increasing",
+                "story_midpoint_timing_unavailable", "review_frame_source_hash_mismatch",
             }
-            reason = str(exc) if type(exc) is RuntimeError and str(exc) in known_reasons else "unspecified"
+            reason = str(exc) if type(exc) in (RuntimeError, ValueError) and str(exc) in known_reasons else "unspecified"
             print("ASTRA_VISUAL_REVIEW_SHEET=" + json.dumps({
                 "status": "unavailable", "exception_type": type(exc).__name__,
                 "reason": reason, "semantic_quality": "not_verified",
+                "publication_approval": False,
             }, sort_keys=True), flush=True)
+
     print("ASTRA_ASSET_USAGE_RECEIPT=" + json.dumps({
         "path": str(receipt), "content_id": result["content_id"],
         "shot_count": count, "composited_shots": result["composited_shots"],
