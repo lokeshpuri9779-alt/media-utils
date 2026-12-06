@@ -1,0 +1,42 @@
+name: ASTRA Wikimedia Background Discovery
+
+on:
+  workflow_dispatch:
+    inputs:
+      per_scene:
+        description: "Maximum candidates to inspect per scene (1-50)"
+        required: false
+        default: "20"
+  push:
+    branches:
+      - "astra/cinematic-background-intake"
+    paths:
+      - "tools/astra_wikimedia_background_discovery.py"
+      - ".github/workflows/astra-wikimedia-background-discovery.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Query Wikimedia Commons metadata only
+        env:
+          PER_SCENE: ${{ inputs.per_scene || '20' }}
+        run: |
+          mkdir -p runtime-artifacts/wikimedia-discovery
+          python tools/astra_wikimedia_background_discovery.py \
+            --limit "$PER_SCENE" \
+            --output runtime-artifacts/wikimedia-discovery/candidates.json
+      - name: Upload discovery report for human selection
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-wikimedia-background-candidates
+          path: runtime-artifacts/wikimedia-discovery/candidates.json
+          retention-days: 14
