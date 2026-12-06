@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 from PIL import Image
 
 SCENES = frozenset({"observatory", "city", "underwater", "desert"})
-LICENSES = frozenset({"CC0-1.0", "CC-BY-4.0", "public-domain", "original"})
+LICENSES = frozenset({"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "public-domain", "original"})
 TRUSTED_SOURCE_HOSTS = frozenset({"commons.wikimedia.org", "upload.wikimedia.org"})
 MIN_WIDTH = 720
 MIN_HEIGHT = 1280
@@ -50,6 +50,7 @@ def _valid_source(entry: dict, license_name: str) -> bool:
     expected = {
         "CC0-1.0": ("creativecommons.org/publicdomain/zero/1.0",),
         "CC-BY-4.0": ("creativecommons.org/licenses/by/4.0",),
+        "CC-BY-SA-4.0": ("creativecommons.org/licenses/by-sa/4.0",),
         "public-domain": ("creativecommons.org/publicdomain/mark/1.0",),
     }[license_name]
     return any(token in license_url for token in expected)
@@ -78,7 +79,7 @@ def validate_candidate(root: str | Path, entry: dict) -> dict:
         raise ValueError("unsupported_license")
     if not _valid_source(entry, license_name):
         raise ValueError("source_provenance_missing")
-    if license_name == "CC-BY-4.0" and not all(
+    if license_name in {"CC-BY-4.0", "CC-BY-SA-4.0"} and not all(
             isinstance(entry.get(field), str) and entry[field].strip()
             for field in ("artist", "attribution")):
         raise ValueError("attribution_missing")
