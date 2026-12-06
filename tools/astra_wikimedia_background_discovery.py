@@ -95,6 +95,8 @@ def discover_scene(scene, *, limit=20, opener=None):
     }, opener=opener)
     pages = payload.get("query", {}).get("pages", [])
     candidates = []
+    seen_source_pages = set()
+    seen_source_files = set()
     for page in pages:
         info = (page.get("imageinfo") or [{}])[0]
         width, height = int(info.get("width", 0)), int(info.get("height", 0))
@@ -111,8 +113,16 @@ def discover_scene(scene, *, limit=20, opener=None):
             continue
         artist = _plain(meta.get("Artist", {}).get("value", ""))
         attribution = _plain(meta.get("Attribution", {}).get("value", ""))
-        if license_name == "CC-BY-4.0" and not artist:
+        if license_name in {"CC-BY-4.0", "CC-BY-SA-4.0"} and not artist:
             continue
+        source_page = str(info.get("descriptionurl", "")).split("#", 1)[0].rstrip("/")
+        source_file = str(info.get("url", "")).split("?", 1)[0]
+        if not source_page or not source_file:
+            continue
+        if source_page in seen_source_pages or source_file in seen_source_files:
+            continue
+        seen_source_pages.add(source_page)
+        seen_source_files.add(source_file)
         candidates.append({
             "title": page.get("title", ""),
             "scene": scene,
