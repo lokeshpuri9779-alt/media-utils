@@ -57,6 +57,44 @@ class CinematicBackgroundIntakeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "sha256_mismatch"):
                 validate_candidate(root, entry)
 
+    def test_rejects_external_source_without_license_page(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entry = self._candidate(root)
+            entry.update({
+                "license": "CC-BY-4.0",
+                "source": "https://upload.wikimedia.org/example.png",
+                "artist": "Photographer",
+                "attribution": "Photographer / Wikimedia Commons",
+            })
+            with self.assertRaisesRegex(ValueError, "source_provenance_missing"):
+                validate_candidate(root, entry)
+
+    def test_accepts_commons_source_only_with_matching_license_and_attribution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entry = self._candidate(root)
+            entry.update({
+                "license": "CC-BY-4.0",
+                "source": "https://upload.wikimedia.org/example.png",
+                "source_page": "https://commons.wikimedia.org/wiki/File:Example.png",
+                "license_url": "https://creativecommons.org/licenses/by/4.0/",
+                "artist": "Photographer",
+                "attribution": "Photographer, CC BY 4.0, Wikimedia Commons",
+            })
+            receipt = validate_candidate(root, entry)
+            self.assertEqual(receipt["license"], "CC-BY-4.0")
+            self.assertEqual(receipt["attribution"], entry["attribution"])
+            self.assertEqual(receipt["editorial_status"], "pending_review")
+
+    def test_rejects_unsubstantiated_original_url_as_ownership(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            entry = self._candidate(root)
+            entry["source"] = "https://example.com/my-own-art.png"
+            with self.assertRaisesRegex(ValueError, "source_provenance_missing"):
+                validate_candidate(root, entry)
+
     def test_manifest_report_never_approves(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
