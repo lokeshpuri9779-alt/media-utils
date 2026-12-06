@@ -81,7 +81,7 @@ jobs:
           if not isinstance(review, dict):
               raise SystemExit("Submitted review manifest must be a JSON object")
           Path("submitted-review.json").write_text(
-              json.dumps(review, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+              json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
           set -o pipefail
           python scripts/validate_longform_review.py --packet review-packet --review submitted-review.json | tee review-validation.json
@@ -104,7 +104,7 @@ jobs:
               "validation": result,
           }
           Path("validated-review-receipt.json").write_text(
-              json.dumps(receipt, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+              json.dumps(receipt, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
 
       - name: Store validated review receipt for later publisher integration
