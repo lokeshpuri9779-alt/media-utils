@@ -29,6 +29,8 @@ def record_decisions(manifest_path, decisions_path, output_path, *, reviewer):
     known = {row.get("id"): row for row in rows
              if isinstance(row, dict) and isinstance(row.get("id"), str)}
     incoming = json.loads(decisions_path.read_text(encoding="utf-8"))
+    if isinstance(incoming, dict) and incoming.get("schema") == "astra.cinematic-background-human-review-template.v1":
+        incoming = incoming.get("decisions")
     if not isinstance(incoming, list):
         raise ValueError("decisions_must_be_list")
     seen = set()
