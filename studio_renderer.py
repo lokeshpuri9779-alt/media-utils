@@ -26,6 +26,7 @@ from imageio_ffmpeg import get_ffmpeg_exe
 from semantic_broll import infer_visual_intent
 from character_animation import character_storyboard
 from astra_v2.story_visuals import select_subject, draw_subject
+from astra_v2.scene_subject_composition import compose_subject_layer
 from astra_v2.story_action_motion import choose_action
 from astra_v2.interaction_props import draw_interaction_prop
 from astra.asset_library import draw_asset_for_scene
@@ -466,7 +467,9 @@ def make_plan(ch):
         if story_prop is None and ch.get('story_beats'):
             from astra_v2.pillow_duo_scene import infer_story_prop
             story_prop = infer_story_prop(ch)
-        for shot in formatted:
+        composition_layouts = ('left', 'right', 'close', 'wide', 'center', 'right', 'left')
+        for shot_index, shot in enumerate(formatted):
+            shot['story_composition'] = composition_layouts[shot_index % len(composition_layouts)]
             shot['story_title'] = str(ch.get('title') or '')
             if ch.get('format_profile') == 'shorts_v2_7scene':
                 shot['performance_short'] = True
