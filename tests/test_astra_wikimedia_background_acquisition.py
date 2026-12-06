@@ -12,7 +12,7 @@ from tools.astra_wikimedia_background_acquisition import acquire_candidates, _po
 
 class Response:
     headers = {"Content-Type": "image/jpeg"}
-    def __init__(self, raw, final_url="https://upload.wikimedia.org/example.jpg"):
+    def __init__(self, raw, final_url="https://thumb.wikimedia.org/thumb/example.jpg"):
         self.raw, self.final_url = raw, final_url
     def __enter__(self): return self
     def __exit__(self, *args): return False
@@ -27,7 +27,7 @@ class WikimediaAcquisitionTests(unittest.TestCase):
             "scenes": {"observatory": [{
                 "title": "File:Observatory.jpg",
                 "source": "https://upload.wikimedia.org/example.jpg",
-                "preview_url": "https://upload.wikimedia.org/thumb/example.jpg",
+                "preview_url": "https://thumb.wikimedia.org/thumb/example.jpg",
                 "source_page": "https://commons.wikimedia.org/wiki/File:Observatory.jpg",
                 "license": "CC-BY-4.0",
                 "license_url": "https://creativecommons.org/licenses/by/4.0/",
