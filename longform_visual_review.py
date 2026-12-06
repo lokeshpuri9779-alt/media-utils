@@ -6,6 +6,11 @@ frequency. A human reviewer must explicitly attest each scene.
 from __future__ import annotations
 
 from typing import Any
+import hashlib
+import json
+from pathlib import Path
+import re
+import shutil
 
 
 def build_review_template(render_report: dict[str, Any]) -> dict[str, Any]:
@@ -109,4 +114,48 @@ def validate_visual_review(render_report: dict[str, Any], review: dict[str, Any]
         "reviewed_scene_count": approved_count,
         "expected_scene_count": len(expected_ids),
         "failures": failures,
+    }
+
+
+def write_review_packet(
+    render_report: dict[str, Any],
+    video_path: str | Path,
+    output_dir: str | Path,
+) -> dict[str, Any]:
+    """Persist an immutable render copy and its pending scene-review manifest."""
+    source = Path(video_path)
+    if not source.is_file() or source.stat().st_size <= 0:
+        raise ValueError("render video is missing or empty")
+    content_id = str(render_report.get("content_id") or "").strip()
+    if not content_id or not re.fullmatch(r"[A-Za-z0-9._-]{1,160}", content_id):
+        raise ValueError("content_id is missing or contains unsafe path characters")
+
+    packet = Path(output_dir) / content_id
+    packet.mkdir(parents=True, exist_ok=False)
+    digest = hashlib.sha256()
+    with source.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    render_hash = digest.hexdigest()
+
+    video_name = "render" + (source.suffix.lower() or ".mp4")
+    copied_video = packet / video_name
+    shutil.copy2(source, copied_video)
+    copied_hash = hashlib.sha256(copied_video.read_bytes()).hexdigest()
+    if copied_hash != render_hash:
+        raise RuntimeError("persisted render fingerprint changed during packet creation")
+
+    report = dict(render_report)
+    report["render_sha256"] = render_hash
+    review = build_review_template(report)
+    review["render_file"] = video_name
+    review["render_bytes"] = copied_video.stat().st_size
+    manifest_path = packet / "visual-review.json"
+    manifest_path.write_text(json.dumps(review, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {
+        "packet_dir": str(packet),
+        "manifest_path": str(manifest_path),
+        "render_path": str(copied_video),
+        "render_sha256": render_hash,
+        "approved_for_publication": False,
     }
