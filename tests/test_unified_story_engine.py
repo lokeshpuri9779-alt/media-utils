@@ -107,6 +107,7 @@ class UnifiedEngineTests(unittest.TestCase):
         self.assertGreater(story_motion.evaluate(2.3).walk, .95)
 
     def test_solo_renderer_applies_story_composition_to_decoded_subject_layer(self):
+        from PIL import ImageDraw
         from astra_v2.unified_story_engine import _draw_solo
         from astra_v2.pillow_duo_scene import _stage
 
@@ -119,9 +120,9 @@ class UnifiedEngineTests(unittest.TestCase):
 
         def subject_bounds(layout):
             stage = Image.new("RGB", (1080, 1920), (12, 18, 30))
-            _stage(__import__("PIL").ImageDraw.Draw(stage),
+            _stage(ImageDraw.Draw(stage),
                    {**shot, "story_composition": layout}, 0.4)
-            frame = stage.copy()
+            frame = Image.new("RGB", (1080, 1920), (12, 18, 30))
             _draw_solo(frame, {**shot, "story_composition": layout}, 0.4)
             diff = ImageChops.difference(frame, stage)
             bounds = diff.getbbox()
