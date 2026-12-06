@@ -1,0 +1,117 @@
+name: ASTRA Long-form Review Approval
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "GitHub Actions run ID that created the pending long-form review packet"
+        required: true
+        type: string
+      source_artifact_name:
+        description: "Exact artifact name, e.g. astra-longform-visual-review-123456-0"
+        required: true
+        type: string
+      review_manifest:
+        description: "Paste the completed visual-review.json contents. Do not change content_id or render_sha256."
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: astra-longform-review-approval-${{ inputs.source_run_id }}-${{ inputs.source_artifact_name }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out validator
+        uses: actions/checkout@v4
+
+      - name: Download original pending review artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.source_artifact_name }}
+          path: downloaded-review
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Rebuild packet safely and validate submitted review
+        id: validate
+        env:
+          REVIEW_MANIFEST: ${{ inputs.review_manifest }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          import zipfile
+
+          root = Path("downloaded-review")
+          archives = sorted(root.glob("*.zip"))
+          if len(archives) != 1:
+              raise SystemExit(f"Expected exactly one review ZIP, found {len(archives)}")
+          packet = Path("review-packet")
+          packet.mkdir()
+          with zipfile.ZipFile(archives[0]) as archive:
+              names = archive.namelist()
+              if len(names) != len(set(names)):
+                  raise SystemExit("Review ZIP contains duplicate member names")
+              if any(Path(name).name != name or name in ("", ".", "..") for name in names):
+                  raise SystemExit("Review ZIP contains an unsafe path")
+              required = {"visual-review.json", "render-report.json", "REVIEW-INSTRUCTIONS.txt"}
+              if not required.issubset(set(names)):
+                  raise SystemExit("Review ZIP is missing required review evidence")
+              renders = [name for name in names if name.startswith("render.") and name not in required]
+              if len(renders) != 1 or not renders[0].lower().endswith(".mp4"):
+                  raise SystemExit("Review ZIP must contain exactly one MP4 render")
+              for name in required | {renders[0]}:
+                  (packet / name).write_bytes(archive.read(name))
+
+          review_text = os.environ.get("REVIEW_MANIFEST", "")
+          review = json.loads(review_text)
+          if not isinstance(review, dict):
+              raise SystemExit("Submitted review manifest must be a JSON object")
+          Path("submitted-review.json").write_text(
+              json.dumps(review, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
+          set -o pipefail
+          python scripts/validate_longform_review.py --packet review-packet --review submitted-review.json | tee review-validation.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("review-validation.json").read_text(encoding="utf-8"))
+          if result.get("pass") is not True:
+              raise SystemExit("Human review did not pass validation")
+          receipt = {
+              "schema_version": 1,
+              "status": "validated_approval",
+              "approved_for_publication": True,
+              "source_run_id": "${{ inputs.source_run_id }}",
+              "source_artifact_name": "${{ inputs.source_artifact_name }}",
+              "content_id": result["content_id"],
+              "render_sha256": result["render_sha256"],
+              "reviewed_scene_count": result["reviewed_scene_count"],
+              "expected_scene_count": result["expected_scene_count"],
+              "validation": result,
+          }
+          Path("validated-review-receipt.json").write_text(
+              json.dumps(receipt, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
+
+      - name: Store validated review receipt for later publisher integration
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-validated-longform-review-${{ inputs.source_run_id }}
+          path: validated-review-receipt.json
+          if-no-files-found: error
+          retention-days: 90
