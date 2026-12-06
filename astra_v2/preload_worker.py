@@ -191,12 +191,14 @@ def main():
             from longform_visual_review import write_review_packet, archive_review_packet
             packet_root = Path(tmp) / "visual-review-packets"
             packet = write_review_packet(review_report, video, packet_root)
-            archive_path = package / "visual-review-packet.zip"
+            review_output = Path("runtime-health/longform-visual-review")
+            review_output.mkdir(parents=True, exist_ok=True)
+            archive_path = review_output / (candidate["content_id"] + ".zip")
             archive_result = archive_review_packet(packet["packet_dir"], archive_path)
             print("ASTRA_LONGFORM_VISUAL_REVIEW_PACKET=" + json.dumps({
                 "content_id": candidate["content_id"],
                 "render_sha256": archive_result["render_sha256"],
-                "archive": "preload-package/visual-review-packet.zip",
+                "archive": str(archive_path),
                 "status": "pending_review",
                 "approved_for_publication": False,
             }, sort_keys=True))
@@ -205,7 +207,7 @@ def main():
         archive_preload_if_enabled(package)
         destination = Path("preload-package")
         destination.mkdir(exist_ok=True)
-        for name in ("candidate.json", "video.mp4", "cover.jpg", "cover_wide.jpg", "visual-review-packet.zip"):
+        for name in ("candidate.json", "video.mp4", "cover.jpg", "cover_wide.jpg"):
             if (package / name).is_file():
                 (destination / name).write_bytes((package / name).read_bytes())
         packaged = time.monotonic()
