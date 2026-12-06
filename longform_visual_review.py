@@ -30,6 +30,7 @@ def build_review_template(render_report: dict[str, Any]) -> dict[str, Any]:
         "schema_version": 1,
         "status": "pending_review",
         "content_id": str(render_report.get("content_id") or ""),
+        "render_sha256": str(render_report.get("render_sha256") or ""),
         "scene_count": len(items),
         "semantic_quality": "not_human_verified",
         "approved_for_publication": False,
@@ -54,6 +55,12 @@ def validate_visual_review(render_report: dict[str, Any], review: dict[str, Any]
         failures.append("unsupported visual review schema version")
     if review.get("content_id") != str(render_report.get("content_id") or ""):
         failures.append("visual review content_id does not match render")
+    expected_hash = str(render_report.get("render_sha256") or "").strip().lower()
+    review_hash = str(review.get("render_sha256") or "").strip().lower()
+    if not expected_hash or len(expected_hash) != 64:
+        failures.append("render report is missing a valid SHA-256 fingerprint")
+    if review_hash != expected_hash:
+        failures.append("visual review SHA-256 fingerprint does not match render")
     reviewed = review.get("scenes")
     if not isinstance(reviewed, list):
         reviewed = []
