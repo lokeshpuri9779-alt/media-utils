@@ -185,9 +185,22 @@ def archive_review_packet(packet_dir: str | Path, archive_path: str | Path) -> d
         raise ValueError("only pending, non-approved review packets may be archived")
     destination = Path(archive_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    instructions = """ASTRA LONG-FORM VISUAL REVIEW
+
+1. Play render.mp4 from beginning to end.
+2. Open visual-review.json and inspect every scene in order.
+3. For each scene, set reviewed to true only after checking the matching video interval.
+4. Set depicts_narration to true only when the actual image clearly depicts the spoken event or subject. If uncertain or mismatched, leave false.
+5. Enter a reviewer identifier and concise notes for any mismatch.
+6. Set top-level status to approved and approved_for_publication to true only when every scene passes.
+7. Do not change content_id or render_sha256. Any video change requires a new review packet.
+
+This archive is a review handoff, not a publication authorization. Editing this JSON alone does not publish anything. The publisher must independently validate the manifest against the exact render hash.
+"""
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(manifest_path, arcname="visual-review.json")
         archive.write(render_path, arcname=render_name)
+        archive.writestr("REVIEW-INSTRUCTIONS.txt", instructions)
     return {
         "archive_path": str(destination),
         "render_sha256": digest.hexdigest(),
