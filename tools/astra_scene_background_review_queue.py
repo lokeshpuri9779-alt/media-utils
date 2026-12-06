@@ -1,0 +1,87 @@
+"""Build a human-review queue for missing fiction scene backgrounds.
+
+This tool never approves assets or changes their manifest status. It surfaces
+only existing, scene-matched, portrait backgrounds from a restored ASTRA pack.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+REQUIRED_SCENES = ("observatory", "city", "underwater", "desert")
+
+
+def build_queue(manifest_path, scenes=REQUIRED_SCENES, limit=6):
+    manifest_path = Path(manifest_path)
+    root = manifest_path.parent.parent.resolve()
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    rows = data.get("assets")
+    if not isinstance(rows, list):
+        raise ValueError("invalid_asset_manifest")
+    if not 1 <= int(limit) <= 50:
+        raise ValueError("limit_out_of_range")
+    result = {
+        "schema": "astra.scene-background-review-queue.v1",
+        "approval_changed": False,
+        "publication_authorized": False,
+        "scenes": [],
+    }
+    for scene in scenes:
+        candidates = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            tags = row.get("tags")
+            if (row.get("kind") != "background"
+                    or row.get("format") != "shorts"
+                    or row.get("scene") != scene
+                    or not isinstance(tags, list) or scene not in tags
+                    or row.get("status") != "pending_review"):
+                continue
+            rel = row.get("path")
+            if not isinstance(rel, str):
+                continue
+            path = (root / rel).resolve()
+            if root not in path.parents or not path.is_file():
+                continue
+            candidates.append({
+                "id": row.get("id"),
+                "scene": scene,
+                "path": rel,
+                "status": "pending_review",
+                "style": row.get("style"),
+                "sha256": row.get("sha256"),
+            })
+        result["scenes"].append({
+            "scene": scene,
+            "candidate_count": len(candidates),
+            "candidates": candidates[:limit],
+            "human_review_required": True,
+        })
+    result["total_candidates"] = sum(x["candidate_count"] for x in result["scenes"])
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--manifest", required=True)
+    parser.add_argument("--output", required=True)
+    parser.add_argument("--limit", type=int, default=6)
+    args = parser.parse_args()
+    result = build_queue(args.manifest, limit=args.limit)
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n",
+                      encoding="utf-8")
+    print(json.dumps({
+        "total_candidates": result["total_candidates"],
+        "scenes": [{"scene": x["scene"], "candidate_count": x["candidate_count"]}
+                   for x in result["scenes"]],
+        "approval_changed": False,
+        "publication_authorized": False,
+    }, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
