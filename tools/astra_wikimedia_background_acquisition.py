@@ -1,0 +1,153 @@
+"""Acquire Commons candidates into a temporary, pending-review Shorts intake pack.
+
+Only supported Wikimedia originals are downloaded. Images are center-cropped without
+upscaling; every generated manifest entry remains pending human review.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import urllib.request
+from pathlib import Path
+from urllib.parse import urlparse
+from io import BytesIO
+
+from PIL import Image
+
+from tools.astra_cinematic_background_intake import validate_candidate
+
+ALLOWED_SOURCE_HOST = "upload.wikimedia.org"
+MAX_SOURCE_BYTES = 25_000_000
+USER_AGENT = "ASTRA-Cinematic-Background-Intake/1.0"
+
+
+def _download(url, opener=None):
+    parsed = urlparse(str(url or ""))
+    if parsed.scheme != "https" or parsed.hostname != ALLOWED_SOURCE_HOST:
+        raise ValueError("untrusted_source_url")
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    response = (opener or urllib.request.urlopen)(request, timeout=30)
+    with response:
+        final_url = getattr(response, "geturl", lambda: url)()
+        if urlparse(final_url).hostname != ALLOWED_SOURCE_HOST:
+            raise ValueError("untrusted_source_redirect")
+        content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
+        if content_type not in {"image/jpeg", "image/png", "image/webp"}:
+            raise ValueError("unsupported_source_mime")
+        raw = response.read(MAX_SOURCE_BYTES + 1)
+    if len(raw) > MAX_SOURCE_BYTES:
+        raise ValueError("source_too_large")
+    return raw
+
+
+def _portrait_crop(image):
+    image = image.convert("RGB")
+    width, height = image.size
+    target_ratio = 9 / 16
+    if width / height > target_ratio:
+        crop_width = int(height * target_ratio)
+        left = (width - crop_width) // 2
+        image = image.crop((left, 0, left + crop_width, height))
+    else:
+        crop_height = int(width / target_ratio)
+        top = (height - crop_height) // 2
+        image = image.crop((0, top, width, top + crop_height))
+    if image.width < 720 or image.height < 1280:
+        raise ValueError("portrait_crop_resolution_too_low")
+    return image
+
+
+def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener=None):
+    discovery = json.loads(Path(discovery_path).read_text(encoding="utf-8"))
+    if discovery.get("schema") != "astra.wikimedia-background-discovery.v1":
+        raise ValueError("invalid_discovery_report")
+    root = Path(output_root).resolve()
+    asset_dir = root / "art/shorts/backgrounds"
+    asset_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {"schema": "astra.cinematic-background-intake.v1", "assets": []}
+    report = {
+        "schema": "astra.wikimedia-background-acquisition.v1",
+        "acquired_count": 0, "failed_count": 0, "scene_counts": {},
+        "assets": [], "failures": [], "approval_changed": False,
+        "render_authorized": False, "publication_authorized": False,
+        "human_review_required": True, "editorial_status": "pending_review",
+    }
+    for scene, candidates in discovery.get("scenes", {}).items():
+        count = 0
+        for candidate in candidates:
+            if count >= limit_per_scene:
+                break
+            try:
+                license_name = candidate.get("license")
+                if license_name not in {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "public-domain"}:
+                    raise ValueError("unsupported_license")
+                if license_name in {"CC-BY-4.0", "CC-BY-SA-4.0"} and not candidate.get("artist"):
+                    raise ValueError("attribution_missing")
+                raw = _download(candidate.get("source"), opener=opener)
+                with Image.open(BytesIO(raw)) as opened:
+                    opened.verify()
+                with Image.open(BytesIO(raw)) as opened:
+                    cropped = _portrait_crop(opened)
+                buffer = BytesIO()
+                cropped.save(buffer, format="PNG", optimize=True)
+                png = buffer.getvalue()
+                digest = hashlib.sha256(png).hexdigest()
+                filename = f"{scene}-{digest[:12]}.png"
+                relative_path = f"art/shorts/backgrounds/{filename}"
+                destination = root / relative_path
+                destination.write_bytes(png)
+                entry = {
+                    "id": f"{scene}-{digest[:12]}", "kind": "background",
+                    "format": "shorts", "scene": scene, "tags": [scene],
+                    "style": "cinematic-photoreal", "status": "pending_review",
+                    "license": license_name, "source": candidate["source"],
+                    "source_page": candidate["source_page"],
+                    "license_url": candidate["license_url"],
+                    "artist": candidate.get("artist", ""),
+                    "attribution": candidate.get("attribution", ""),
+                    "path": relative_path, "sha256": digest,
+                    "source_title": candidate.get("title", ""),
+                }
+                validate_candidate(root, entry)
+                manifest["assets"].append(entry)
+                report["assets"].append({
+                    "id": entry["id"], "scene": scene, "path": relative_path,
+                    "dimensions": list(cropped.size), "license": license_name,
+                    "source_page": candidate["source_page"],
+                    "attribution": entry["attribution"],
+                    "editorial_status": "pending_review",
+                })
+                count += 1
+            except Exception as exc:
+                report["failed_count"] += 1
+                report["failures"].append({
+                    "scene": scene, "title": candidate.get("title", ""),
+                    "reason": str(exc)[:160],
+                })
+        report["scene_counts"][scene] = count
+    manifest_path = root / "art/cinematic-background-intake.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    report["acquired_count"] = len(manifest["assets"])
+    report_path = root / "acquisition-report.json"
+    report_path.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--discovery", required=True)
+    parser.add_argument("--output-root", required=True)
+    parser.add_argument("--limit-per-scene", type=int, default=4)
+    args = parser.parse_args()
+    report = acquire_candidates(args.discovery, args.output_root,
+                                limit_per_scene=args.limit_per_scene)
+    print(json.dumps({k: report[k] for k in (
+        "acquired_count", "failed_count", "scene_counts",
+        "approval_changed", "publication_authorized")}, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
