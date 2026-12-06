@@ -161,7 +161,7 @@ def main():
     report = discover_all(limit=args.limit)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps({"scene_counts": report["scene_counts"],
                       "metadata_only": True, "approval_changed": False,
                       "publication_authorized": False}, sort_keys=True))
