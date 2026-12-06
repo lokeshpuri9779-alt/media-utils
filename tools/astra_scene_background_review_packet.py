@@ -58,7 +58,7 @@ def render_packet(manifest_path, output_dir, *, limit=6):
     image_path = output_dir / "scene-background-review-contact-sheet.jpg"
     sheet.save(image_path, quality=90, optimize=True)
     queue_path = output_dir / "scene-background-review-queue.json"
-    queue_path.write_text(json.dumps(queue, indent=2, sort_keys=True) + "\\n",
+    queue_path.write_text(json.dumps(queue, indent=2, sort_keys=True) + "\n",
                           encoding="utf-8")
     summary = {
         "schema": "astra.scene-background-review-packet.v1",
@@ -72,7 +72,7 @@ def render_packet(manifest_path, output_dir, *, limit=6):
         "human_review_required": True,
     }
     (output_dir / "scene-background-review-summary.json").write_text(
-        json.dumps(summary, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return summary
 
 
