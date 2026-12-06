@@ -1,5 +1,7 @@
 import unittest
 
+from PIL import Image, ImageDraw
+
 from astra_v2.scene_by_scene_frame_review import validate_midpoints
 
 
