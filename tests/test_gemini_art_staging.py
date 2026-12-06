@@ -43,15 +43,22 @@ class GeminiArtStagingTests(unittest.TestCase):
             self.assertEqual(data["assets"][0]["scene_id"], "001")
             self.assertTrue((manifest.parent / "scene-1.png").is_file())
 
-    def test_noncanonical_scene_id_is_rejected(self):
+    def test_authored_scene_id_is_preserved_alongside_canonical_ordinal(self):
         item = self.story()
-        item["story_beats"][0]["scene_id"] = "scene-1"
+        item["story_beats"][0]["scene_id"] = "lake-shore"
+        buf = io.BytesIO()
+        Image.new("RGB", (360, 640), (20, 50, 80)).save(buf, "PNG")
+        payload = {"candidates": [{"content": {"parts": [{"inlineData": {
+            "mimeType": "image/png", "data": base64.b64encode(buf.getvalue()).decode()}}]}}]}
         with patch.dict(os.environ, {"ASTRA_GEMINI_ART_ENABLED": "1",
                                      "GEMINI_API_KEY": "test", "ASTRA_GEMINI_IMAGE_MODEL": "test-image"}):
             with tempfile.TemporaryDirectory() as temp:
-                with self.assertRaisesRegex(ValueError, "story_scene_id_mismatch"):
-                    generate_staged_art(item, Path(temp) / "staged",
-                                        opener=lambda *args, **kwargs: self.fail("must reject before provider call"))
+                manifest = generate_staged_art(item, Path(temp) / "staged",
+                    opener=lambda *args, **kwargs: FakeResponse(payload))
+        asset = json.loads(manifest.read_text())["assets"][0]
+        self.assertEqual(asset["scene_id"], "001")
+        self.assertEqual(asset["source_scene_id"], "lake-shore")
+        self.assertEqual(asset["status"], "pending_review")
 
     def test_disabled_fails_closed(self):
         with patch.dict(os.environ, {"ASTRA_GEMINI_ART_ENABLED": "0"}):
