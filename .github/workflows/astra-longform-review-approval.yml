@@ -124,6 +124,7 @@ jobs:
           python scripts/validate_longform_review.py --packet review-packet --review submitted-review.json | tee review-validation.json
           python - <<'PY'
           import json
+          import os
           from pathlib import Path
           result = json.loads(Path("review-validation.json").read_text(encoding="utf-8"))
           if result.get("pass") is not True:
