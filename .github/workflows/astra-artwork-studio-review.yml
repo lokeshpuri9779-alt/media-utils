@@ -23,6 +23,7 @@ on:
       - 'tests/test_prepare_reviewed_video.py'
       - 'tests/test_astra_story_handoff.py'
       - 'tests/studio_approved_mp4_e2e.py'
+      - 'tests/studio_seven_scene_candidate_review.py'
       - 'astra/fixtures/artwork_storyboard_review.json'
       - '.github/workflows/astra-artwork-studio-review.yml'
 
@@ -71,6 +72,8 @@ jobs:
         run: python -m unittest tests.test_astra_story_handoff -v
       - name: Verify complete approved-scene Studio MP4 offline
         run: python -m tests.studio_approved_mp4_e2e
+      - name: Render and decode the actual seven-scene performance candidate
+        run: python -m tests.studio_seven_scene_candidate_review
       - name: Render with existing Studio and Kokoro
         run: |
           python - <<'PY'
@@ -123,5 +126,6 @@ jobs:
             astra-approved-artwork-review.artwork.json
             astra-artwork-pixel-proof.json
             runtime-health/visual-review/*
+            runtime-health/seven-scene-review/*
           retention-days: 14
           if-no-files-found: error
