@@ -108,6 +108,34 @@ class AssetLibraryTests(unittest.TestCase):
         right = render("right")
         self.assertLess((left[0] + left[2]) / 2, (right[0] + right[2]) / 2)
 
+    def test_unified_solo_renderer_applies_focal_layout(self):
+        from astra_v2.unified_story_engine import _draw_solo
+        from astra_v2.pillow_duo_scene import _stage
+
+        shot = {
+            "story_cast": ["fox"],
+            "speech": "The fox studies a lantern.",
+            "story_visual_seed": "composition-regression",
+            "story_action": "look",
+        }
+
+        def subject_bounds(layout):
+            configured = {**shot, "story_composition": layout}
+            stage = Image.new("RGB", (1080, 1920), (12, 18, 30))
+            _stage(ImageDraw.Draw(stage), configured, 0.4)
+            frame = stage.copy()
+            _draw_solo(frame, configured, 0.4)
+            bounds = ImageChops.difference(frame, stage).getbbox()
+            self.assertIsNotNone(bounds)
+            return bounds
+
+        left = subject_bounds("left")
+        right = subject_bounds("right")
+        left_center = (left[0] + left[2]) / 2
+        right_center = (right[0] + right[2]) / 2
+        self.assertLess(left_center, right_center)
+        self.assertGreater(right_center - left_center, 200)
+
     def test_unknown_scene_keeps_existing_renderer_fallback(self):
         self.assertIsNone(select_asset({"visual": "planet", "speech": "orbit"}, self.manifest))
 
