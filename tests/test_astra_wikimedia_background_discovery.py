@@ -1,0 +1,78 @@
+import json
+import unittest
+from unittest.mock import patch
+
+from tools.astra_wikimedia_background_discovery import discover_all, discover_scene
+
+
+def _response(payload):
+    class Response:
+        def __enter__(self):
+            return self
+        def __exit__(self, *args):
+            return False
+        def read(self):
+            return json.dumps(payload).encode("utf-8")
+    return Response()
+
+
+class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
+    def _payload(self, *, license_name="CC BY 4.0", license_url="https://creativecommons.org/licenses/by/4.0/"):
+        return {"query": {"pages": [{
+            "title": "File:Night observatory.jpg",
+            "imageinfo": [{
+                "url": "https://upload.wikimedia.org/example.jpg",
+                "descriptionurl": "https://commons.wikimedia.org/wiki/File:Night_observatory.jpg",
+                "width": 900, "height": 1600, "mime": "image/jpeg",
+                "extmetadata": {
+                    "LicenseShortName": {"value": license_name},
+                    "LicenseUrl": {"value": license_url},
+                    "Artist": {"value": "<a>Jane Creator</a>"},
+                    "Attribution": {"value": "Jane Creator / CC BY 4.0"},
+                },
+            }],
+        }]}}
+
+    def test_returns_metadata_only_candidates(self):
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   return_value=_response(self._payload())):
+            items = discover_scene("observatory", limit=5)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["license"], "CC-BY-4.0")
+        self.assertFalse(items[0]["downloaded"])
+        self.assertFalse(items[0]["approval_changed"])
+        self.assertEqual(items[0]["discovery_status"], "candidate_only")
+
+    def test_rejects_unapproved_license_family(self):
+        payload = self._payload(license_name="CC BY-SA 4.0",
+                                license_url="https://creativecommons.org/licenses/by-sa/4.0/")
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   return_value=_response(payload)):
+            self.assertEqual(discover_scene("city"), [])
+
+    def test_rejects_landscape_dimensions(self):
+        payload = self._payload()
+        info = payload["query"]["pages"][0]["imageinfo"][0]
+        info["width"], info["height"] = 1600, 900
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   return_value=_response(payload)):
+            self.assertEqual(discover_scene("desert"), [])
+
+    def test_all_scene_report_is_non_authorizing(self):
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   return_value=_response(self._payload())):
+            report = discover_all(limit=2)
+        self.assertEqual(set(report["scenes"]), {"observatory", "city", "underwater", "desert"})
+        self.assertTrue(report["metadata_only"])
+        self.assertFalse(report["images_downloaded"])
+        self.assertFalse(report["intake_manifest_modified"])
+        self.assertFalse(report["approval_changed"])
+        self.assertFalse(report["publication_authorized"])
+
+    def test_rejects_unknown_scene(self):
+        with self.assertRaisesRegex(ValueError, "unknown_scene"):
+            discover_scene("mars")
+
+
+if __name__ == "__main__":
+    unittest.main()
