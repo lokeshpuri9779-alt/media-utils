@@ -196,7 +196,7 @@ def main():
             review_output = Path("runtime-health/longform-visual-review")
             review_output.mkdir(parents=True, exist_ok=True)
             archive_path = review_output / (candidate["content_id"] + ".zip")
-            archive_result = archive_review_packet(packet["packet_dir"], archive_path)
+            archive_result = archive_review_packet(packet["packet_dir"], archive_path, include_render=False)
             print("ASTRA_LONGFORM_VISUAL_REVIEW_PACKET=" + json.dumps({
                 "content_id": candidate["content_id"],
                 "render_sha256": archive_result["render_sha256"],
