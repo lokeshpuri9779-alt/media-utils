@@ -43,7 +43,7 @@ jobs:
           python -m unittest discover -s tests -p "test_astra_wikimedia_background_discovery.py" -v
           python -m unittest discover -s tests -p "test_astra_wikimedia_background_preview.py" -v
           python -m unittest discover -s tests -p "test_astra_wikimedia_background_acquisition.py" -v
-      - name: Discover Wikimedia Commons candidates (metadata only)
+      - name: Discover, acquire and validate Wikimedia Commons candidates
         run: |
           mkdir -p runtime-artifacts/wikimedia-discovery
           python tools/astra_wikimedia_background_discovery.py --limit 20 --output runtime-artifacts/wikimedia-discovery/candidates.json
@@ -54,7 +54,7 @@ jobs:
       - name: Upload candidate discovery report for human review
         uses: actions/upload-artifact@v4
         with:
-          name: astra-wikimedia-background-candidates
+          name: astra-cinematic-background-review-pack
           path: |
             runtime-artifacts/wikimedia-discovery/
             runtime-artifacts/wikimedia-intake/
