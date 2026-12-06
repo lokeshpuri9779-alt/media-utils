@@ -105,6 +105,10 @@ def discover_scene(scene, *, limit=20, opener=None):
             continue
         if not MIN_RATIO <= ratio <= MAX_RATIO:
             continue
+        crop_width = min(width, int(height * 9 / 16)) if width >= height else width
+        crop_height = min(height, int(width * 16 / 9)) if height >= width else height
+        if crop_width < MIN_SHORT_EDGE or crop_height < MIN_LONG_EDGE:
+            continue
         if info.get("mime") not in {"image/jpeg", "image/png", "image/webp"}:
             continue
         meta = info.get("extmetadata") or {}
@@ -137,6 +141,7 @@ def discover_scene(scene, *, limit=20, opener=None):
             "height": height,
             "aspect_ratio": round(ratio, 5),
             "requires_portrait_crop": not PORTRAIT_RATIO_MIN <= ratio <= PORTRAIT_RATIO_MAX,
+            "portrait_crop_dimensions": [crop_width, crop_height],
             "mime": info.get("mime"),
             "discovery_status": "candidate_only",
             "style": "unverified_human_review_required",
