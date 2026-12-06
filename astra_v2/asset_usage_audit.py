@@ -228,22 +228,28 @@ def finish(video_path, *, renderer, expected_shots=None):
     if os.getenv("ASTRA_VISUAL_REVIEW_SHEET") == "1":
         try:
             review_source = state.get("review_source")
-            beat_times = (review_source.get("beat_midpoint_times_seconds")
-                          if isinstance(review_source, dict) else None)
-            if not isinstance(beat_times, list) or not beat_times:
-                raise ValueError("story_midpoint_timing_unavailable")
-            from astra_v2.scene_by_scene_frame_review import create_scene_review_sheet
             review_dir = Path(os.getenv(
                 "ASTRA_VISUAL_REVIEW_DIR", "runtime-health/visual-review"))
-            evidence = create_scene_review_sheet(
-                path, review_dir / f"{safe}-{suffix}.jpg", beat_times)
+            output = review_dir / f"{safe}-{suffix}.jpg"
+            if isinstance(review_source, dict):
+                beat_times = review_source.get("beat_midpoint_times_seconds")
+                if not isinstance(beat_times, list) or not beat_times:
+                    raise ValueError("story_midpoint_timing_unavailable")
+                from astra_v2.scene_by_scene_frame_review import create_scene_review_sheet
+                evidence = create_scene_review_sheet(path, output, beat_times)
+            else:
+                # Non-fiction/legacy callers have no authored beat timing.
+                # Preserve the four-frame diagnostic contract; never imply
+                # scene-by-scene alignment or create a fiction review packet.
+                from astra_v2.render_contact_sheet import create_contact_sheet
+                evidence = create_contact_sheet(path, output)
             if evidence["source_mp4_sha256"] != result["video_sha256"]:
                 raise RuntimeError("review_frame_source_hash_mismatch")
             print("ASTRA_VISUAL_REVIEW_SHEET=" + json.dumps(
                 evidence, sort_keys=True), flush=True)
             # Bind one decoded frame to each exact authored narration midpoint.
             # Timestamp identity is not proof that the image depicts the action.
-            if review_source is not None:
+            if isinstance(review_source, dict):
                 try:
                     from astra_v2.story_visual_review_packet import write_packet
                     packet = write_packet(
