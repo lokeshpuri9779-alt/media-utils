@@ -245,8 +245,20 @@ def draw_asset_for_scene(image: Image.Image, scene: dict, t: float = 0.0,
     if source.width < 256 or source.height < 256:
         return False
     if category == "character":
-        max_w, max_h = int(width * 0.76), int(height * 0.55)
-        center_x, center_y = width // 2, int(height * 0.48)
+        # Apply the same shot layout metadata used by procedural actors. The
+        # approved-art path used to return before the procedural compositor,
+        # leaving every reviewed character centered regardless of shot intent.
+        layouts = {
+            "center": (0.92, 0.50, 0.48),
+            "left": (0.82, 0.32, 0.48),
+            "right": (0.82, 0.68, 0.48),
+            "close": (1.12, 0.50, 0.43),
+            "wide": (0.72, 0.50, 0.52),
+        }
+        scale, focus_x, focus_y = layouts.get(
+            str(scene.get("story_composition") or "center"), layouts["center"])
+        max_w, max_h = int(width * 0.76 * scale), int(height * 0.55 * scale)
+        center_x, center_y = int(width * focus_x), int(height * focus_y)
     elif category == "prop":
         max_w, max_h = int(width * 0.48), int(height * 0.30)
         center_x, center_y = width // 2, int(height * 0.53)
