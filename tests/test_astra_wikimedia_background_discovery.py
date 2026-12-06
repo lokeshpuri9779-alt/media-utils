@@ -43,6 +43,15 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertFalse(items[0]["approval_changed"])
         self.assertEqual(items[0]["discovery_status"], "candidate_only")
 
+    def test_deduplicates_multiple_variants_of_same_commons_file(self):
+        payload = self._payload()
+        duplicate = json.loads(json.dumps(payload["query"]["pages"][0]))
+        duplicate["imageinfo"][0]["url"] = "https://upload.wikimedia.org/example.jpg?width=800"
+        payload["query"]["pages"].append(duplicate)
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   return_value=_response(payload)):
+            items = discover_scene("observatory")
+        self.assertEqual(len(items), 1)
     def test_accepts_cc_by_sa_4_license_with_exact_url(self):
         payload = self._payload(license_name="CC BY-SA 4.0",
                                 license_url="https://creativecommons.org/licenses/by-sa/4.0/")
