@@ -1,7 +1,8 @@
 """Build a human-review queue for missing fiction scene backgrounds.
 
-This tool never approves assets or changes their manifest status. It surfaces
-only existing, scene-matched, portrait backgrounds from a restored ASTRA pack.
+The original visual-pack manifest predates explicit scene/status/format fields.
+This reader derives only what is unambiguously encoded by the asset path and
+scene tag; absent status remains pending_review. It never approves assets.
 """
 from __future__ import annotations
 
@@ -33,16 +34,25 @@ def build_queue(manifest_path, scenes=REQUIRED_SCENES, limit=6):
             if not isinstance(row, dict):
                 continue
             tags = row.get("tags")
-            if (row.get("kind") != "background"
-                    or row.get("format") != "shorts"
-                    or row.get("scene") != scene
-                    or not isinstance(tags, list) or scene not in tags
-                    or row.get("status") != "pending_review"):
-                continue
             rel = row.get("path")
-            if not isinstance(rel, str):
+            if not isinstance(tags, list) or scene not in tags:
                 continue
-            path = (root / rel).resolve()
+            if row.get("kind") != "background" or not isinstance(rel, str):
+                continue
+            normalized = Path(rel)
+            parts = normalized.parts
+            # The restored production pack uses art/shorts/backgrounds/<scene>-*.png.
+            if len(parts) < 4 or parts[:3] != ("art", "shorts", "backgrounds"):
+                continue
+            if row.get("format", "shorts") != "shorts":
+                continue
+            declared_scene = row.get("scene")
+            if declared_scene is not None and declared_scene != scene:
+                continue
+            status = row.get("status", "pending_review")
+            if status != "pending_review":
+                continue
+            path = (root / normalized).resolve()
             if root not in path.parents or not path.is_file():
                 continue
             candidates.append({
@@ -72,7 +82,7 @@ def main():
     result = build_queue(args.manifest, limit=args.limit)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
+    output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n",
                       encoding="utf-8")
     print(json.dumps({
         "total_candidates": result["total_candidates"],
