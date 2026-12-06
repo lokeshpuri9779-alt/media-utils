@@ -219,8 +219,8 @@ def write_review_packet(
     }
 
 
-def archive_review_packet(packet_dir: str | Path, archive_path: str | Path) -> dict[str, Any]:
-    """Create a portable CI artifact containing the render and pending review manifest."""
+def archive_review_packet(packet_dir: str | Path, archive_path: str | Path, include_render: bool = True) -> dict[str, Any]:
+    """Create a portable CI artifact containing the pending review manifest and optionally its render."""
     packet = Path(packet_dir).resolve()
     manifest_path = packet / "visual-review.json"
     if not packet.is_dir() or not manifest_path.is_file():
@@ -252,7 +252,7 @@ def archive_review_packet(packet_dir: str | Path, archive_path: str | Path) -> d
 6. Set top-level status to approved and approved_for_publication to true only when every scene passes.
 7. Do not change content_id or render_sha256. Any video change requires a new review packet.
 8. Use the numeric Actions run ID of the run that created this packet as source_run_id.
-9. The source artifact name is astra-longform-visual-review-<source_run_id>-longform.
+9. The source artifact name is astra-longform-visual-review-<source_run_id>-longform for the dedicated long-form workflow; use the exact artifact name shown in Actions.
 10. On the main branch, open Actions > ASTRA Long-form Review Approval > Run workflow. Supply source_run_id, the exact source_artifact_name, and the completed visual-review.json contents as review_manifest.
 11. Set every scene's reviewer field to your authenticated GitHub username. The workflow checks this against the actual workflow-dispatch actor.
 
@@ -261,7 +261,8 @@ This archive is a review handoff, not a publication authorization. Editing this 
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(manifest_path, arcname="visual-review.json")
         archive.write(packet / "render-report.json", arcname="render-report.json")
-        archive.write(render_path, arcname=render_name)
+        if include_render:
+            archive.write(render_path, arcname=render_name)
         archive.writestr("REVIEW-INSTRUCTIONS.txt", instructions)
     return {
         "archive_path": str(destination),
