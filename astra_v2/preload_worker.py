@@ -188,6 +188,8 @@ def main():
             review_report = candidate.get("visual_review_report")
             if not isinstance(review_report, dict) or not isinstance(review_report.get("scenes"), list) or not review_report["scenes"]:
                 raise RuntimeError("Long-form render is missing its ordered scene review report")
+            if str(review_report.get("content_id") or "") != str(candidate.get("content_id") or ""):
+                raise RuntimeError("Long-form visual review report content_id does not match candidate")
             from longform_visual_review import write_review_packet, archive_review_packet
             packet_root = Path(tmp) / "visual-review-packets"
             packet = write_review_packet(review_report, video, packet_root)
