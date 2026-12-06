@@ -31,6 +31,16 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertEqual(opener.call_count, 2)
         sleeper.assert_called_once_with(0.0)
 
+    def test_retries_commons_cirrussearch_busy_error(self):
+        busy = _response({"error": {"code": "cirrussearch-too-busy-error"}})
+        success = _response({"query": {"pages": []}})
+        opener = unittest.mock.Mock(side_effect=[busy, busy, success])
+        sleeper = unittest.mock.Mock()
+        result = _request_json({"action": "query"}, opener=opener, sleep=sleeper)
+        self.assertEqual(result, {"query": {"pages": []}})
+        self.assertEqual(opener.call_count, 3)
+        self.assertEqual([call.args[0] for call in sleeper.call_args_list], [1, 2])
+
     def _payload(self, *, license_name="CC BY 4.0", license_url="https://creativecommons.org/licenses/by/4.0/"):
         return {"query": {"pages": [{
             "title": "File:Night observatory.jpg",
