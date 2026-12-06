@@ -20,9 +20,11 @@ API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "ASTRA-Cinematic-Background-Research/1.0 (noncommercial review workflow)"
 SCENE_QUERIES = {
     "observatory": (
-        "astronomical observatory telescope",
-        "radio telescope observatory",
-        "observatory dome night sky",
+        "astronomical observatory telescope dome",
+        "radio telescope array landscape",
+        "astronomical observatory at night",
+        "telescope under observatory dome",
+        "mountaintop astronomical observatory building",
     ),
     "city": (
         "city skyline skyscrapers",
@@ -35,6 +37,8 @@ SCENE_QUERIES = {
         "coral reef fish underwater",
         "kelp forest underwater seascape",
         "marine ecosystem coral reef",
+        "underwater coral garden fish seascape",
+        "tropical reef underwater wide angle",
     ),
     "desert": (
         "sand dunes desert landscape",
@@ -163,7 +167,8 @@ def discover_scene(scene, *, limit=20, opener=None):
             # Keep likely background plates; reject obvious human/diver foreground subjects.
             searchable = (title + " " + description).lower()
             if scene == "underwater" and any(term in searchable for term in
-                    ("scuba diver", "diver underwater", "underwater diver", "diving with")):
+                    ("scuba diver", "diver underwater", "underwater diver", "diving with",
+                     "infographic", "diagram", "seagrass ecosystem", "educational illustration")):
                 continue
             if license_name in {"CC-BY-4.0", "CC-BY-SA-4.0"} and not artist:
                 continue
