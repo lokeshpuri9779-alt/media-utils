@@ -251,8 +251,12 @@ def archive_review_packet(packet_dir: str | Path, archive_path: str | Path) -> d
 5. Enter a reviewer identifier and concise notes for any mismatch.
 6. Set top-level status to approved and approved_for_publication to true only when every scene passes.
 7. Do not change content_id or render_sha256. Any video change requires a new review packet.
+8. Use the numeric Actions run ID of the run that created this packet as source_run_id.
+9. The source artifact name is astra-longform-visual-review-<source_run_id>-longform.
+10. On the main branch, open Actions > ASTRA Long-form Review Approval > Run workflow. Supply source_run_id, the exact source_artifact_name, and the completed visual-review.json contents as review_manifest.
+11. Set every scene's reviewer field to your authenticated GitHub username. The workflow checks this against the actual workflow-dispatch actor.
 
-This archive is a review handoff, not a publication authorization. Editing this JSON alone does not publish anything. The publisher must independently validate the manifest against the exact render hash.
+This archive is a review handoff, not a publication authorization. Editing this JSON alone does not publish anything. The approval workflow independently validates the manifest against the original packet and stores a hash-bound receipt; the publisher rechecks that receipt before long-form selection.
 """
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         archive.write(manifest_path, arcname="visual-review.json")
