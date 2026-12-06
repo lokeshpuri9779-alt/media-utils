@@ -188,6 +188,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_astra_shorts_fingerprint_lifecycle.py' -v
           python -m unittest discover -s tests -p 'test_astra_preload_novelty.py' -v
           python -m unittest discover -s tests -p 'test_preload_queue.py' -v
+          python -m unittest discover -s tests -p 'test_longform_approval.py' -v
+          python -m unittest discover -s tests -p 'test_longform_visual_review.py' -v
           python -m unittest discover -s tests -p 'test_astra_preload_covers.py' -v
           python -m unittest discover -s tests -p 'test_astra_production_readiness.py' -v
           python -m unittest discover -s tests -p 'test_astra_publisher_ffprobe_fallback.py' -v
