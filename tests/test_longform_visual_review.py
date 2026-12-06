@@ -3,7 +3,7 @@ import json
 import tempfile
 from pathlib import Path
 
-from longform_visual_review import build_review_template, validate_visual_review, write_review_packet
+from longform_visual_review import archive_review_packet, build_review_template, validate_visual_review, write_review_packet
 
 
 class LongformVisualReviewTests(unittest.TestCase):
@@ -92,6 +92,32 @@ class LongformVisualReviewTests(unittest.TestCase):
             item.update(reviewed=True, depicts_narration=True, reviewer="editor")
         review["content_id"] = "different-episode"
         self.assertFalse(validate_visual_review(self.report, review)["pass"])
+
+
+    def test_pending_packet_can_be_archived_for_ci_artifact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.mp4"
+            source.write_bytes(b"fake-video-bytes")
+            packet = write_review_packet(self.report, source, root / "packets")
+            archive = root / "review-packet.zip"
+            result = archive_review_packet(packet["packet_dir"], archive)
+            self.assertTrue(archive.is_file())
+            self.assertFalse(result["approved_for_publication"])
+            with __import__("zipfile").ZipFile(archive) as zipped:
+                self.assertEqual(set(zipped.namelist()), {"visual-review.json", "render.mp4"})
+                manifest = json.loads(zipped.read("visual-review.json"))
+                self.assertFalse(manifest["approved_for_publication"])
+
+    def test_archive_rejects_modified_render(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "source.mp4"
+            source.write_bytes(b"fake-video-bytes")
+            packet = write_review_packet(self.report, source, root / "packets")
+            Path(packet["render_path"]).write_bytes(b"modified")
+            with self.assertRaises(ValueError):
+                archive_review_packet(packet["packet_dir"], root / "review.zip")
 
 
 if __name__ == "__main__":
