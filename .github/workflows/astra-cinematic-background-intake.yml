@@ -57,6 +57,7 @@ jobs:
           python -m tools.astra_wikimedia_background_acquisition --discovery runtime-artifacts/wikimedia-discovery/candidates.json --output-root runtime-artifacts/wikimedia-intake --limit-per-scene 4
           python tools/astra_cinematic_background_intake.py --root runtime-artifacts/wikimedia-intake --manifest art/cinematic-background-intake.json --output runtime-artifacts/wikimedia-intake/intake-validation.json
           python -m tools.astra_scene_background_review_packet --manifest runtime-artifacts/wikimedia-intake/art/cinematic-background-intake.json --output-dir runtime-artifacts/wikimedia-intake/review-packet --limit 6
+          python -m tools.astra_cinematic_background_review_template --manifest runtime-artifacts/wikimedia-intake/art/cinematic-background-intake.json --output runtime-artifacts/wikimedia-intake/review-packet/human-review-decisions-template.json
       - name: Upload candidate discovery report for human review
         uses: actions/upload-artifact@v4
         with:
