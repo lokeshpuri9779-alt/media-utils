@@ -86,6 +86,20 @@ class LongformVisualReviewTests(unittest.TestCase):
                 self.assertEqual(report["content_id"], "episode-123")
                 self.assertEqual(report["render_sha256"], packet["render_sha256"])
 
+    def test_review_cannot_rewrite_original_scene_narration_or_timing(self):
+        review = build_review_template(self.report)
+        review.update(status="approved", approved_for_publication=True)
+        for item in review["scenes"]:
+            item.update(reviewed=True, depicts_narration=True, reviewer="editor")
+        review["scenes"][0]["narration"] = "A different narrated event."
+        review["scenes"][1]["start"] = 999
+        result = validate_visual_review(self.report, review)
+        self.assertFalse(result["pass"])
+        self.assertTrue(any("s1: original narration was modified" in failure
+                            for failure in result["failures"]))
+        self.assertTrue(any("s2: original start was modified" in failure
+                            for failure in result["failures"]))
+
     def test_missing_review_fails_closed(self):
         result = validate_visual_review(self.report, None)
         self.assertFalse(result["pass"])
