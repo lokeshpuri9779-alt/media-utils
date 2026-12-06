@@ -78,6 +78,7 @@ jobs:
           APPROVER: ${{ github.actor }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
           SOURCE_ARTIFACT_NAME: ${{ inputs.source_artifact_name }}
+          APPROVAL_WORKFLOW_RUN_ID: ${{ github.run_id }}
         shell: bash
         run: |
           set -euo pipefail
@@ -133,10 +134,10 @@ jobs:
               "schema_version": 1,
               "status": "validated_approval",
               "approved_for_publication": True,
-              "source_run_id": "${{ inputs.source_run_id }}",
-              "source_artifact_name": "${{ inputs.source_artifact_name }}",
-              "approved_by_github_actor": "${{ github.actor }}",
-              "approval_workflow_run_id": "${{ github.run_id }}",
+              "source_run_id": os.environ["SOURCE_RUN_ID"],
+              "source_artifact_name": os.environ["SOURCE_ARTIFACT_NAME"],
+              "approved_by_github_actor": os.environ["APPROVER"],
+              "approval_workflow_run_id": os.environ["APPROVAL_WORKFLOW_RUN_ID"],
               "content_id": result["content_id"],
               "render_sha256": result["render_sha256"],
               "reviewed_scene_count": result["reviewed_scene_count"],
