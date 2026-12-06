@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 from tools.astra_scene_background_review_queue import build_queue
 
 
-def render_packet(manifest_path, output_dir, *, limit=6):
+def render_packet(manifest_path, output_dir, *, limit=6, intake_manifest=None):
     manifest_path = Path(manifest_path)
     output_dir = Path(output_dir)
     root = manifest_path.parent.parent.resolve()
@@ -60,6 +60,26 @@ def render_packet(manifest_path, output_dir, *, limit=6):
     queue_path = output_dir / "scene-background-review-queue.json"
     queue_path.write_text(json.dumps(queue, indent=2, sort_keys=True) + "\n",
                           encoding="utf-8")
+
+    intake_summary = None
+    if intake_manifest is not None:
+        # Validate the separate curated cinematic intake without mixing it into
+        # the legacy production selector or granting any approval.
+        from tools.astra_cinematic_background_intake import validate_manifest
+        intake_report = validate_manifest(root, intake_manifest)
+        intake_path = output_dir / "cinematic-background-intake-report.json"
+        intake_path.write_text(json.dumps(intake_report, indent=2, sort_keys=True) + "\n",
+                                encoding="utf-8")
+        intake_summary = {
+            "candidate_count": intake_report["candidate_count"],
+            "scene_counts": intake_report["scene_counts"],
+            "report": intake_path.name,
+            "editorial_status": "pending_review",
+            "approval_changed": False,
+            "render_authorized": False,
+            "publication_authorized": False,
+        }
+
     summary = {
         "schema": "astra.scene-background-review-packet.v1",
         "candidate_count_rendered": len(cards),
@@ -67,6 +87,7 @@ def render_packet(manifest_path, output_dir, *, limit=6):
         "scenes": [{"scene": x["scene"], "candidate_count": x["candidate_count"]}
                    for x in queue["scenes"]],
         "contact_sheet": image_path.name,
+        "cinematic_intake": intake_summary,
         "approval_changed": False,
         "publication_authorized": False,
         "human_review_required": True,
@@ -81,9 +102,11 @@ def main():
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--limit", type=int, default=6)
+    parser.add_argument("--intake-manifest",
+                        help="Optional separate curated cinematic intake manifest")
     args = parser.parse_args()
-    print(json.dumps(render_packet(args.manifest, args.output_dir, limit=args.limit),
-                     sort_keys=True))
+    print(json.dumps(render_packet(args.manifest, args.output_dir, limit=args.limit,
+                                   intake_manifest=args.intake_manifest), sort_keys=True))
 
 
 if __name__ == "__main__":
