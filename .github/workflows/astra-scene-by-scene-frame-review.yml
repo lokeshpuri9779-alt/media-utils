@@ -1,0 +1,26 @@
+name: ASTRA Scene-by-Scene Frame Review
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "astra_v2/scene_by_scene_frame_review.py"
+      - "tests/test_scene_by_scene_frame_review.py"
+      - ".github/workflows/astra-scene-by-scene-frame-review.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-review-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install review-only decoder dependencies
+        run: python -m pip install av pillow
+      - name: Test scene midpoint contract
+        run: python -m unittest discover -s tests -p 'test_scene_by_scene_frame_review.py' -v
