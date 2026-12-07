@@ -92,7 +92,7 @@ def narration_word_count(story):
                for beat in (story.get("story_beats") or []))
 
 
-def script_duration_preflight(story, minimum_words=152, maximum_words=168):
+def script_duration_preflight(story, minimum_words=164, maximum_words=172):
     """Reject scripts unlikely to reach 50-59s at the measured natural voice rate.
 
     This is only an inexpensive preflight. The encoded MP4 duration remains
