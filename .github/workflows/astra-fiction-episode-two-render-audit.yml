@@ -5,6 +5,9 @@ on:
   pull_request:
     paths:
       - '.github/workflows/astra-fiction-episode-two-render-audit.yml'
+      - 'tools/astra_promote_episode_approved_cinematic_assets.py'
+      - 'tests/test_astra_promote_episode_approved_cinematic_assets.py'
+      - 'art/reviews/episode-1-3-cinematic-approval-scope.json'
       - 'astra_v2/human_story_performance.py'
       - 'astra_v2/human_story_composition.py'
       - 'tests/test_human_story_composition.py'
@@ -81,6 +84,22 @@ jobs:
           path: runtime-artifacts/download
       - name: Validate 3200 background files before rendering
         run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+      - name: Download pinned user-approved cinematic intake
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-cinematic-background-review-pack
+          run-id: 47846324586
+          github-token: \${{ github.token }}
+          path: runtime-artifacts/intake-download
+      - name: Promote hash-verified assets approved for this episode
+        run: |
+          python -m unittest discover -s tests -p 'test_astra_promote_episode_approved_cinematic_assets.py' -v
+          python -m tools.astra_promote_episode_approved_cinematic_assets \\
+            --intake-root runtime-artifacts/intake-download \\
+            --pack-root runtime-artifacts/verified-pack \\
+            --approval-scope art/reviews/episode-1-3-cinematic-approval-scope.json \\
+            --episode-id rayvan-season-01-episode-02 \\
+            --output runtime-artifacts/episode-two/approved-cinematic-assets.json
       - name: Full original Episode 2 Studio render, no publishing
         run: |
           mkdir -p runtime-artifacts/episode-two
