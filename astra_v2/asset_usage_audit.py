@@ -116,8 +116,9 @@ def preflight_fiction_backgrounds(plan, *, genre):
             missing.append({"shot": index, "reason": "scene_unresolved"})
             continue
         if scene not in scene_has_art:
+            selected_style = os.getenv("ASTRA_ASSET_PACK_STYLE") or None
             scene_has_art[scene] = bool(select_assets(
-                root, kind="background", tags=(scene,),
+                root, kind="background", tags=(scene,), style=selected_style,
                 video_format="shorts", limit=1))
         if not scene_has_art[scene]:
             missing.append({"shot": index, "reason": "no_matching_background",
