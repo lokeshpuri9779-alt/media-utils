@@ -65,8 +65,11 @@ def observe(shot_number, analysis, status, identity, *, asset=None, before=None,
     }
     if asset is not None:
         decision["asset"] = {
-            k: asset[k] for k in ("id", "path", "sha256", "license", "source", "artist")
-            if k in asset
+            k: asset[k] for k in (
+                "id", "path", "sha256", "license", "source", "source_page",
+                "license_url", "artist", "attribution", "source_title",
+                "derivative_of", "derivation_note",
+            ) if k in asset
         }
         if before is None or after is None:
             raise ValueError("rendered asset evidence requires both compositor frames")
