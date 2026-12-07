@@ -131,7 +131,7 @@ def build_episode_packet(intake_root, manifest_path, output_dir, *,
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--intake-root", required=True)
-    parser.add_argument("--manifest", default="wikimedia-intake/art/cinematic-background-intake.json")
+    parser.add_argument("--manifest", default="art/cinematic-background-intake.json")
     parser.add_argument("--output-dir", required=True)
     parser.add_argument("--episode-id", required=True)
     parser.add_argument("--required-scenes", required=True,
