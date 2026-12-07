@@ -53,11 +53,12 @@ def pinned_run_id(root: Path) -> int:
 
 def pinned_cinematic_intake_run_id(root: Path) -> int:
     values = []
-    for rel in (".github/workflows/astra-v2-publish.yml",
-                ".github/workflows/astra-v2-preload.yml"):
+    for rel in (".github/workflows/astra-fiction-episode-render-audit.yml",
+                ".github/workflows/astra-fiction-episode-two-render-audit.yml",
+                ".github/workflows/astra-fiction-episode-three-render-audit.yml"):
         source = (root / rel).read_text(encoding="utf-8")
         values.append(_pinned_step_run_id(
-            source, "Download pinned, user-approved observatory intake",
+            source, "Download pinned user-approved episode artwork",
             "astra-cinematic-background-review-pack"))
     if len(set(values)) != 1:
         raise ValueError("cinematic_intake_run_id_mismatch")
