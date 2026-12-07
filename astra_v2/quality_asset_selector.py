@@ -70,7 +70,9 @@ def _select_assets_uncached(root, *, kind, tags=(), style=None, min_size=128, li
         ranked.append((score,entry["id"],entry))
     ranked.sort(key=lambda row:(-row[0],row[1]))
     provenance_fields = ("source_page", "license_url", "attribution",
-                         "source_title", "derivative_of", "derivation_note")
+                         "source_title", "derivative_of", "source_asset_sha256",
+                         "source_original_asset_id", "source_original_asset_sha256",
+                         "derivation_note")
     return [{"id":entry["id"],"path":entry["path"],"score":score,
              "sha256":verified[entry["id"]]["sha256"],
              "license":entry["license"],"source":entry["source"],
