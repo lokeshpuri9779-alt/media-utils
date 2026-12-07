@@ -28,6 +28,7 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
         asset = {
             "id": "observatory-demo", "scene": "observatory",
             "sha256": digest, "path": relative, "license": "CC-BY-SA-4.0",
+            "source": "https://upload.wikimedia.org/demo.png",
             "source_page": "https://commons.wikimedia.org/wiki/File:Demo.jpg",
             "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
             "artist": "Demo Creator", "attribution": "Demo Creator",
