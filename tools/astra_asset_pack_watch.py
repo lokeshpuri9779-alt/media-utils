@@ -22,18 +22,44 @@ WORKFLOWS = (
 ASSET_NAME = "astra-original-visual-pack"
 
 
+def _pinned_step_run_id(source: str, step_name: str, artifact_name: str) -> int:
+    marker = f"- name: {step_name}"
+    start = source.find(marker)
+    if start < 0:
+        raise ValueError("pinned_artifact_step_missing")
+    end = source.find("\n      - name:", start + len(marker))
+    block = source[start:] if end < 0 else source[start:end]
+    ids = re.findall(r"(?m)^\s+run-id:\s*(\d+)\s*$", block)
+    if len(ids) != 1 or f"name: {artifact_name}" not in block:
+        raise ValueError("unverified_artifact_step")
+    return int(ids[0])
+
+
 def pinned_run_id(root: Path) -> int:
     values = []
     for rel in WORKFLOWS:
         source = (root / rel).read_text(encoding="utf-8")
-        ids = re.findall(r"(?m)^\s+run-id:\s*(\d+)\s*$", source)
-        if len(ids) != 1 or "--expected 3200" not in source:
+        run_id = _pinned_step_run_id(source, "Download reviewed reusable visual pack",
+                                     ASSET_NAME)
+        if "--expected 3200" not in source:
             raise ValueError(f"unverified_asset_workflow:{rel}")
-        values.append(int(ids[0]))
+        values.append(run_id)
     if len(set(values)) != 1:
         raise ValueError("artwork_pack_run_id_mismatch")
     return values[0]
 
+
+def pinned_cinematic_intake_run_id(root: Path) -> int:
+    values = []
+    for rel in (".github/workflows/astra-v2-publish.yml",
+                ".github/workflows/astra-v2-preload.yml"):
+        source = (root / rel).read_text(encoding="utf-8")
+        values.append(_pinned_step_run_id(
+            source, "Download pinned, user-approved observatory intake",
+            "astra-cinematic-background-review-pack"))
+    if len(set(values)) != 1:
+        raise ValueError("cinematic_intake_run_id_mismatch")
+    return values[0]
 
 def inspect_artifacts(payload: dict, *, now: datetime, warning_days: float = 7.0) -> dict:
     matches = [item for item in payload.get("artifacts", [])
