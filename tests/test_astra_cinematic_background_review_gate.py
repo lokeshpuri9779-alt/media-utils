@@ -32,12 +32,15 @@ class CinematicBackgroundReviewGateTests(unittest.TestCase):
             })
         self.intake.write_text(json.dumps({
             "schema": "astra.cinematic-background-intake-report.v1",
+            "candidate_count": len(assets),
+            "scene_counts": {"city": 1, "desert": 0, "observatory": 2, "underwater": 1},
             "assets": assets, "approval_changed": False,
             "render_authorized": False, "publication_authorized": False,
         }))
         self.ledger.write_text(json.dumps({
             "schema": "astra.cinematic-background-human-review.v1",
-            "records": records, "production_manifest_modified": False,
+            "records": records, "record_count": len(records),
+            "production_manifest_modified": False,
             "production_approval_changed": False, "render_authorized": False,
             "publication_authorized": False, "human_review_recorded": True,
         }))
@@ -56,6 +59,7 @@ class CinematicBackgroundReviewGateTests(unittest.TestCase):
     def test_missing_underwater_approval_blocks_audit_eligibility(self):
         ledger = json.loads(self.ledger.read_text())
         ledger["records"] = [x for x in ledger["records"] if x["scene"] != "underwater"]
+        ledger["record_count"] = len(ledger["records"])
         self.ledger.write_text(json.dumps(ledger))
         result = build_gate(self.intake, self.ledger)
         self.assertFalse(result["audit_eligible"])
@@ -66,6 +70,27 @@ class CinematicBackgroundReviewGateTests(unittest.TestCase):
         ledger["records"][0]["sha256"] = "f" * 64
         self.ledger.write_text(json.dumps(ledger))
         with self.assertRaisesRegex(ValueError, "ledger_asset_hash_not_in_intake"):
+            build_gate(self.intake, self.ledger)
+
+    def test_tampered_intake_candidate_count_fails_closed(self):
+        intake = json.loads(self.intake.read_text())
+        intake["candidate_count"] += 1
+        self.intake.write_text(json.dumps(intake))
+        with self.assertRaisesRegex(ValueError, "intake_candidate_count_mismatch"):
+            build_gate(self.intake, self.ledger)
+
+    def test_tampered_intake_scene_counts_fail_closed(self):
+        intake = json.loads(self.intake.read_text())
+        intake["scene_counts"]["underwater"] = 0
+        self.intake.write_text(json.dumps(intake))
+        with self.assertRaisesRegex(ValueError, "intake_scene_counts_mismatch"):
+            build_gate(self.intake, self.ledger)
+
+    def test_tampered_ledger_record_count_fails_closed(self):
+        ledger = json.loads(self.ledger.read_text())
+        ledger["record_count"] -= 1
+        self.ledger.write_text(json.dumps(ledger))
+        with self.assertRaisesRegex(ValueError, "ledger_record_count_mismatch"):
             build_gate(self.intake, self.ledger)
 
 
