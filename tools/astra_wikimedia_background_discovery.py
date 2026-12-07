@@ -33,6 +33,7 @@ SCENE_QUERIES = {
     ),
     "underwater": (
         "underwater seascape wide angle landscape",
+        "underwater reef wide angle photography",
         "underwater coral reef landscape wide angle",
         "underwater ocean canyon landscape",
         "underwater kelp forest landscape wide angle",
@@ -68,7 +69,7 @@ SCENE_RELEVANCE = {
                           "under construction", "construction site", "scaffolding"),
     },
     "underwater": {
-        "positive": ("underwater landscape", "underwater seascape", "kelp forest",
+        "positive": ("coral reef", "underwater landscape", "underwater seascape", "kelp forest",
                      "underwater ocean canyon", "underwater reef wall",
                      "underwater panorama", "coral garden", "ocean floor",
                      "marine landscape", "underwater scenery", "seagrass meadow",
