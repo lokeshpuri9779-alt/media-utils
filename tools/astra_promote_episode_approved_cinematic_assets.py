@@ -285,7 +285,8 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
                     "id", "kind", "format", "scene", "tags", "style", "path",
                     "sha256", "status", "license", "source", "source_page",
                     "license_url", "artist", "attribution", "derivative_of",
-                    "derivation_note") if key in variant})
+                    "source_asset_sha256", "source_original_asset_id",
+                    "source_original_asset_sha256", "derivation_note") if key in variant})
                 existing_ids.add(variant["id"])
             selected.append({
                 "asset_id": variant["id"], "scene": variant["scene"],
@@ -295,6 +296,9 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
                 "license_url": variant["license_url"],
                 "artist": variant["artist"], "attribution": variant["attribution"],
                 "derived_from_approved_asset": variant["derivative_of"],
+                "source_asset_sha256": variant["source_asset_sha256"],
+                "source_original_asset_id": variant["source_original_asset_id"],
+                "source_original_asset_sha256": variant["source_original_asset_sha256"],
                 "derivation_note": variant["derivation_note"],
             })
 
