@@ -74,6 +74,28 @@ class WikimediaAcquisitionTests(unittest.TestCase):
             self.assertEqual(mocked.call_count, 1)
             self.assertIn("creator_already_represented_in_scene",
                           [x["reason"] for x in report["failures"]])
+    def test_retries_original_when_thumbnail_crop_is_too_small(self):
+        small = io.BytesIO()
+        Image.new("RGB", (1280, 960), (20, 40, 60)).save(small, format="JPEG")
+        large = io.BytesIO()
+        Image.new("RGB", (3114, 2336), (60, 80, 100)).save(large, format="JPEG")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            discovery = root / "discovery.json"
+            discovery.write_text(json.dumps(self._discovery()), encoding="utf-8")
+            responses = [
+                Response(small.getvalue(), "https://thumb.wikimedia.org/thumb/example.jpg"),
+                Response(large.getvalue(), "https://upload.wikimedia.org/example.jpg"),
+            ]
+            with patch("tools.astra_wikimedia_background_acquisition.urllib.request.urlopen",
+                       side_effect=responses) as mocked:
+                report = acquire_candidates(discovery, root / "out")
+            self.assertEqual(report["acquired_count"], 1)
+            self.assertEqual(mocked.call_count, 2)
+            self.assertEqual(report["assets"][0]["dimensions"], [1314, 2336])
+            self.assertFalse(report["approval_changed"])
+            self.assertFalse(report["publication_authorized"])
+
     def test_rejects_redirect_outside_wikimedia(self):
         buffer = io.BytesIO()
         Image.new("RGB", (900, 1600), (40, 60, 80)).save(buffer, format="JPEG")
