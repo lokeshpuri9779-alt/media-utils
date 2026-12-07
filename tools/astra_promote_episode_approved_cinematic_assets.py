@@ -157,8 +157,13 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
             }
             entries.append(production_entry)
             existing_ids.add(asset_id)
-        selected.append({"asset_id": asset_id, "scene": asset["scene"],
-                         "sha256": expected["sha256"], "license": asset["license"]})
+        selected.append({
+            "asset_id": asset_id, "scene": asset["scene"],
+            "sha256": expected["sha256"], "license": asset["license"],
+            "path": asset["path"], "source": asset.get("source"),
+            "source_page": asset["source_page"], "license_url": asset["license_url"],
+            "artist": asset["artist"], "attribution": asset["attribution"],
+        })
 
     if episode_id in (
         "rayvan-season-01-episode-01",
@@ -198,7 +203,12 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
             selected.append({
                 "asset_id": variant["id"], "scene": variant["scene"],
                 "sha256": variant["sha256"], "license": variant["license"],
+                "path": variant["path"], "source": variant.get("source"),
+                "source_page": variant["source_page"],
+                "license_url": variant["license_url"],
+                "artist": variant["artist"], "attribution": variant["attribution"],
                 "derived_from_approved_asset": variant["derivative_of"],
+                "derivation_note": variant["derivation_note"],
             })
 
     production_path.write_text(json.dumps(production, indent=2, sort_keys=True) + "\n",
