@@ -6,6 +6,7 @@ renderer or publishing path until compatibility is proven in a separate rollout.
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 
 SCENE_ROLES = (
@@ -77,7 +78,7 @@ def validate_short_outline(outline: dict, history=()) -> dict:
     visual_subjects = {str(scene.get("visual", "")).strip() for scene in scenes if isinstance(scene, dict)}
     if len(visual_subjects) != 1:
         raise ValueError("protagonist_species_must_remain_consistent")
-    total = 0.0
+    durations = []
     for index, (scene, expected_role) in enumerate(zip(scenes, SCENE_ROLES), start=1):
         if not isinstance(scene, dict):
             raise ValueError(f"scene_{index}_invalid")
@@ -86,7 +87,7 @@ def validate_short_outline(outline: dict, history=()) -> dict:
         duration = scene.get("duration_seconds")
         if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not 3.0 <= duration <= 10.0:
             raise ValueError(f"scene_{index}_duration_invalid")
-        total += float(duration)
+        durations.append(float(duration))
         for field in ("narration", "action", "visual_prompt", "camera", "environment", "headline", "speech", "label"):
             minimum_length = 3 if field == "action" else 8
             if not isinstance(scene.get(field), str) or len(scene[field].strip()) < minimum_length:
@@ -111,6 +112,7 @@ def validate_short_outline(outline: dict, history=()) -> dict:
                 raise ValueError(f"scene_{index}_required_prop_not_in_visual_prompt:{prop}")
         if index < 7 and not isinstance(scene.get("transition_question"), str):
             raise ValueError(f"scene_{index}_transition_question_missing")
+    total = math.fsum(durations)
     if not MIN_SECONDS < total < MAX_SECONDS:
         raise ValueError("short_duration_out_of_range")
 
