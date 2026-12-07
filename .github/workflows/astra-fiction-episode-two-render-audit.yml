@@ -30,6 +30,35 @@ on:
       - 'astra_v2/unified_story_engine.py'
       - 'astra_v2/omniroute_local.py'
       - 'tests/test_season_mara_continuity.py'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/astra-fiction-episode-two-render-audit.yml'
+      - 'astra_v2/human_story_performance.py'
+      - 'astra_v2/human_story_composition.py'
+      - 'tests/test_human_story_composition.py'
+      - 'astra_v2/human_performance_cues.py'
+      - 'tests/test_human_physical_acting.py'
+      - 'astra_v2/human_prop_interaction.py'
+      - 'tests/test_human_prop_interaction.py'
+      - 'astra_v2/human_skeletal_rig.py'
+      - 'tests/test_human_skeletal_rig.py'
+      - 'astra_v2/human_illustrated_materials.py'
+      - 'tests/test_human_illustrated_materials.py'
+      - 'astra_v2/human_stage_depth.py'
+      - 'tests/test_human_stage_depth.py'
+      - 'astra_v2/human_action_choreography.py'
+      - 'tests/test_human_story_choreography.py'
+      - 'tests/test_expressive_mara_performance.py'
+      - 'astra_v2/human_cinematic_camera.py'
+      - 'studio_renderer.py'
+      - 'tools/astra_promote_episode_approved_cinematic_assets.py'
+      - 'tests/test_astra_promote_episode_approved_cinematic_assets.py'
+      - 'art/reviews/episode-1-3-cinematic-approval-scope.json'
+      - 'tests/test_human_cinematic_staging.py'
+      - 'astra_v2/unified_story_engine.py'
+      - 'astra_v2/omniroute_local.py'
+      - 'tests/test_season_mara_continuity.py'
 
 permissions:
   contents: read
