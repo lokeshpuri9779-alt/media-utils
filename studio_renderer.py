@@ -26,6 +26,7 @@ from imageio_ffmpeg import get_ffmpeg_exe
 from semantic_broll import infer_visual_intent
 from character_animation import character_storyboard
 from astra_v2.story_visuals import select_subject, draw_subject
+from astra_v2.scene_subject_composition import compose_subject_layer
 from astra_v2.story_action_motion import choose_action
 from astra_v2.interaction_props import draw_interaction_prop
 from astra.asset_library import draw_asset_for_scene
@@ -466,7 +467,9 @@ def make_plan(ch):
         if story_prop is None and ch.get('story_beats'):
             from astra_v2.pillow_duo_scene import infer_story_prop
             story_prop = infer_story_prop(ch)
-        for shot in formatted:
+        composition_layouts = ('left', 'right', 'close', 'wide', 'center', 'right', 'left')
+        for shot_index, shot in enumerate(formatted):
+            shot['story_composition'] = composition_layouts[shot_index % len(composition_layouts)]
             shot['story_title'] = str(ch.get('title') or '')
             if ch.get('format_profile') == 'shorts_v2_7scene':
                 shot['performance_short'] = True
@@ -719,9 +722,14 @@ def draw_visual(im,s,t,u,accent):
         return
     if s.get('artwork_asset_id'):
         raise CreativeReject('Required scene illustration is unavailable or invalid')
-    if s.get('story_subject') and draw_subject(im, s['story_subject'], t, accent, s.get('story_action','idle')):
-        draw_interaction_prop(im, s, t)
-        return
+    if s.get('story_subject'):
+        actor_layer = Image.new('RGBA', im.size, (0, 0, 0, 0))
+        if draw_subject(actor_layer, s['story_subject'], t, accent, s.get('story_action','idle')):
+            # Transform the character and its interaction prop as one layer.
+            draw_interaction_prop(actor_layer, s, t)
+            framed = compose_subject_layer(actor_layer, s.get('story_composition', 'center'))
+            im.paste(framed, (0, 0), framed)
+            return
     # All graphics live above the caption zone, away from Shorts controls.
     cx,cy=505,865
     if visual in {'planet','orbit','compare'}:
@@ -1264,8 +1272,16 @@ def render_frame(plan,t,genre,total):
         from astra_v2.visual_artifact_backdrop import choose_scene
         if choose_scene(s) is None and genre == 'space':
             pack_shot = dict(s, story_environment='space')
-        im = apply_pack_background(im, pack_shot, visual_identity,
-                                   video_format='shorts', shot_number=index + 1)
+        scene_name = choose_scene(pack_shot)
+        scene_occurrence = sum(
+            1 for prior in plan[:index]
+            if choose_scene(prior) == scene_name
+        )
+        im = apply_pack_background(
+            im, pack_shot, visual_identity,
+            video_format='shorts', shot_number=index + 1,
+            selection_index=scene_occurrence,
+        )
     # Opt-in visual artifact backdrops: keep publisher default unchanged until
     # full-render quality validation approves the new visual treatment.
     if genre == 'fiction' and os.getenv('ASTRA_VISUAL_ARTIFACT_BACKDROPS', '0') == '1':

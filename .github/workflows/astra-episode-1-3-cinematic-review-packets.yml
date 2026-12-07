@@ -1,0 +1,59 @@
+name: ASTRA Episode 1-3 Cinematic Asset Review Packets
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/astra-episode-1-3-cinematic-review-packets.yml'
+      - 'tools/astra_episode_cinematic_review_packet.py'
+      - 'tests/test_astra_episode_cinematic_review_packet.py'
+      - 'tools/astra_cinematic_background_intake.py'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  review-packets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install image validation dependency
+        run: python -m pip install Pillow
+      - name: Test hash-bound episode review packet generator
+        run: python -m unittest discover -s tests -p 'test_astra_episode_cinematic_review_packet.py' -v
+      - name: Download pinned Wikimedia cinematic intake candidates
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-cinematic-background-review-pack
+          run-id: 47846324586
+          github-token: ${{ github.token }}
+          path: runtime-artifacts/intake-download
+      - name: Build separate pending-review packets for Episodes 1–3
+        run: |
+          python -m tools.astra_episode_cinematic_review_packet \
+            --intake-root runtime-artifacts/intake-download/wikimedia-intake \
+            --output-dir runtime-artifacts/episode-01-review \
+            --episode-id rayvan-season-01-episode-01 \
+            --required-scenes observatory
+          python -m tools.astra_episode_cinematic_review_packet \
+            --intake-root runtime-artifacts/intake-download/wikimedia-intake \
+            --output-dir runtime-artifacts/episode-02-review \
+            --episode-id rayvan-season-01-episode-02 \
+            --required-scenes observatory,city
+          python -m tools.astra_episode_cinematic_review_packet \
+            --intake-root runtime-artifacts/intake-download/wikimedia-intake \
+            --output-dir runtime-artifacts/episode-03-review \
+            --episode-id rayvan-season-01-episode-03 \
+            --required-scenes observatory,city
+      - name: Upload review-only packets
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-season-one-episodes-1-3-cinematic-review-packets
+          path: runtime-artifacts/episode-*-review/
+          if-no-files-found: error
+          retention-days: 14

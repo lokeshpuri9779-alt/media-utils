@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: astra-fast-ci-${{ github.event.pull_request.number || github.ref }}
@@ -32,6 +33,21 @@ jobs:
     env:
       ASTRA_TEST_POSTGRES_DSN: postgresql://postgres:astra-ci-only@localhost:5432/astra_test?sslmode=disable
     steps:
+      - name: Cancel obsolete queued and running audits for this PR branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          gh run list --repo "$GITHUB_REPOSITORY" --branch "$BRANCH_NAME" --limit 100 \
+            --json databaseId,headSha,status > "$RUNNER_TEMP/branch-runs.json"
+          jq -r --arg sha "$CURRENT_SHA" \
+            '.[] | select(.headSha != $sha and (.status == "queued" or .status == "in_progress")) | .databaseId' \
+            "$RUNNER_TEMP/branch-runs.json" |
+          while read -r run_id; do
+            [ -n "$run_id" ] || continue
+            gh run cancel "$run_id" --repo "$GITHUB_REPOSITORY" || true
+          done
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:

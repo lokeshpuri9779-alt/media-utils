@@ -110,16 +110,22 @@ def validate_story_shot(shot):
 
 def _draw_solo(image, shot, t):
     """The same Puppet/Stage actor used for Duo, without an invented partner."""
-    from PIL import ImageDraw
+    from PIL import Image, ImageDraw
     from astra_v2.pillow_duo_scene import _actor, _stage, _prop, prop_position
     from astra_v2.procedural_visual_library import character_recipe, visual_identity
+    from astra_v2.scene_subject_composition import compose_subject_layer
     if image.size != (1080, 1920):
         raise CreativeReject("Unified Studio: solo scene expects 1080x1920")
     cast = _resolved_cast(shot)
     if len(cast) != 1:
         raise CreativeReject("Unified Studio: solo character identity changed")
-    draw = ImageDraw.Draw(image)
-    _stage(draw, shot, t)
+    _stage(ImageDraw.Draw(image), shot, t)
+    # Keep the actor and its interaction prop together on a transparent layer.
+    # This is the actual production path used by seven-scene performance Shorts;
+    # applying composition to the layer prevents the stage/background from
+    # expanding the subject bounds and preserves the authored focal layout.
+    actor_layer = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    draw = ImageDraw.Draw(actor_layer)
     name = cast[0]
     action = str(shot.get("story_action") or "look").lower()
     prop = scene_prop(shot)
@@ -136,6 +142,10 @@ def _draw_solo(image, shot, t):
            visual_recipe=recipe)
     if prop:
         _prop(draw, prop, *position, t, action=action)
+    composed = compose_subject_layer(
+        actor_layer, str(shot.get("story_composition") or "center"))
+    rendered = Image.alpha_composite(image.convert("RGBA"), composed)
+    image.paste(rendered.convert(image.mode))
     return True
 
 

@@ -5,6 +5,16 @@ on:
   pull_request:
     paths:
       - '.github/workflows/astra-fiction-episode-three-render-audit.yml'
+      - 'tools/astra_promote_episode_approved_cinematic_assets.py'
+      - 'tools/astra_restore_visual_pack.py'
+      - 'tests/test_astra_restore_visual_pack.py'
+      - 'astra_v2/quality_asset_selector.py'
+      - 'astra_v2/visual_artifact_backdrop.py'
+      - 'tests/test_astra_asset_pack_compositor.py'
+      - 'astra_v2/asset_usage_audit.py'
+      - 'tests/test_quality_asset_selector.py'
+      - 'tests/test_astra_promote_episode_approved_cinematic_assets.py'
+      - 'art/reviews/episode-1-3-cinematic-approval-scope.json'
       - 'astra_v2/human_story_performance.py'
       - 'astra_v2/human_story_composition.py'
       - 'tests/test_human_story_composition.py'
@@ -44,6 +54,7 @@ jobs:
       ASTRA_ASSET_PACK_ENABLED: '1'
       ASTRA_ASSET_PACK_AUDIT: '1'
       ASTRA_ASSET_PACK_IMMUTABLE: '1'
+      ASTRA_ASSET_PACK_STYLE: graphic-novel-illustration
       ASTRA_ASSET_PACK_ROOT: runtime-artifacts/verified-pack
       ASTRA_ASSET_AUDIT_DIR: runtime-artifacts/episode-three/receipts
       ASTRA_OPENAI_ENABLED: '0'
@@ -73,6 +84,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_human_story_composition.py' -v
           python -m unittest discover -s tests -p 'test_human_cinematic_staging.py' -v
           python -m unittest discover -s tests -p 'test_omniroute_local.py' -v
+          python -m unittest discover -s tests -p 'test_astra_asset_pack_compositor.py' -v
+          python -m unittest discover -s tests -p 'test_astra_restore_visual_pack.py' -v
       - name: Restore verified original background pack
         uses: actions/download-artifact@v4
         with:
@@ -82,6 +95,22 @@ jobs:
           path: runtime-artifacts/download
       - name: Validate 3200 background files before rendering
         run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+      - name: Download pinned user-approved cinematic intake
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-cinematic-background-review-pack
+          run-id: 47846324586
+          github-token: ${{ github.token }}
+          path: runtime-artifacts/intake-download
+      - name: Promote hash-verified assets approved for this episode
+        run: |
+          python -m unittest discover -s tests -p 'test_astra_promote_episode_approved_cinematic_assets.py' -v
+          python -m tools.astra_promote_episode_approved_cinematic_assets \
+            --intake-root runtime-artifacts/intake-download \
+            --pack-root runtime-artifacts/verified-pack \
+            --approval-scope art/reviews/episode-1-3-cinematic-approval-scope.json \
+            --episode-id rayvan-season-01-episode-03 \
+            --output runtime-artifacts/episode-three/approved-cinematic-assets.json
       - name: Full original Episode 3 Studio render, no publishing
         run: |
           mkdir -p runtime-artifacts/episode-three

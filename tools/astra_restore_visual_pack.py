@@ -1,6 +1,7 @@
 """Safely restore and validate the original ASTRA dual-format asset pack."""
 from __future__ import annotations
 import argparse
+import json
 import shutil
 from pathlib import Path
 from zipfile import ZipFile
@@ -31,7 +32,37 @@ def restore(archive: Path, destination: Path, expected: int = 3200):
     report = validate_library(destination)
     if report["verified_files"] != expected:
         raise ValueError("asset count mismatch")
+
+    manifest_path = destination / "art/manifest.json"
+    manifest_data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    entries = manifest_data.get("assets")
+    if not isinstance(entries, list) or len(entries) != expected:
+        raise ValueError("legacy_original_manifest_count_mismatch")
+    approved = 0
+    for entry in entries:
+        trusted_original = (
+            entry.get("kind") == "background"
+            and entry.get("license") == "original"
+            and entry.get("source") == "ASTRA visual_artifact_library procedural generator"
+            and entry.get("artist") == "ASTRA original procedural generator"
+            and "background" in entry.get("tags", [])
+        )
+        if not trusted_original:
+            raise ValueError("legacy_asset_provenance_not_trusted")
+        if entry.get("status") not in (None, "approved"):
+            raise ValueError("legacy_asset_has_conflicting_approval_status")
+        entry["status"] = "approved"
+        approved += 1
+
+    manifest_path.write_text(
+        json.dumps(manifest_data, indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    report = validate_library(destination)
+    if report["verified_files"] != expected or approved != expected:
+        raise ValueError("legacy_original_asset_approval_migration_failed")
     print(f"ASTRA_ASSET_PACK_RESTORED={report['verified_files']}")
+    print(f"ASTRA_ASSET_PACK_LEGACY_ORIGINALS_APPROVED={approved}")
     return report
 
 

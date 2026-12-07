@@ -288,6 +288,44 @@ PLOT_ENGINES = (
     ),
 )
 
+
+def plot_engine_proposal(index):
+    """Build a four-beat draft from a distinct, premise-level plot engine.
+
+    Plot engines are deliberately a separate generation lane: their causal
+    problem, investigation, explanation and outcome stay together rather than
+    being mixed into an unrelated mystery. These remain unreviewed proposals.
+    """
+    if not isinstance(index, int) or isinstance(index, bool) or index < 0:
+        raise ValueError("Invalid proposal index")
+    engine_index = (index // 4) % len(PLOT_ENGINES)
+    premise, investigation, reveal, resolution = PLOT_ENGINES[engine_index]
+    actor, _role = _pick(index, ACTORS, 1)
+    setting, setting_visual = _pick(index, SETTINGS, 7)
+    beats = (
+        ("reveal", f"In {setting}, {actor} discovered the central problem: {premise[0].lower() + premise[1:]}."),
+        ("build", f"{actor.capitalize()} {investigation[0].lower() + investigation[1:]}. The team checked each step before changing the system."),
+        ("twist", f"The evidence exposed the real cause: {reveal[0].lower() + reveal[1:]}. The first assumption was no longer credible."),
+        ("payoff", f"With the cause understood, the team {resolution[0].lower() + resolution[1:]}. They recorded the result so it could be independently checked."),
+    )
+    story_beats = [
+        {"story_beat": role, "speech": speech,
+         "visual": _visual_for_beat(speech, setting_visual, "story")}
+        for role, speech in beats
+    ]
+    fingerprint_text = " ".join(beat["speech"] for beat in story_beats).casefold()
+    return {
+        "content_id": "astra-engine-proposal-" + hashlib.sha256(
+            f"plot-engine-{index}".encode()).hexdigest()[:20],
+        "title": f"The {setting.split()[-1].capitalize()} Case: Engine {engine_index + 1}",
+        "kind": "unreviewed_causal_draft",
+        "production_ready": False,
+        "proposal_index": index,
+        "plot_engine_id": f"plot-engine-{engine_index + 1}",
+        "plot_fingerprint": hashlib.sha256(fingerprint_text.encode()).hexdigest(),
+        "story_beats": story_beats,
+    }
+
 # Narrative architectures change the order and agency of the investigation.
 # Every arc still resolves its initial problem and remains unreviewed.
 NARRATIVE_ARCHITECTURES = (
@@ -620,7 +658,9 @@ def replenish(path, count=24, history=()):
     for _ in range(count * 200):
         if len(added) >= count:
             break
-        if next_index % 2:
+        if next_index % 4 == 2:
+            candidate = plot_engine_proposal(next_index)
+        elif next_index % 2:
             from astra_v2.genre_story_supply import genre_proposal, balanced_genre_index, balanced_structure_index
             candidate = genre_proposal(
                 next_index,

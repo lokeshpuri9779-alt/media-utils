@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 KINDS = frozenset(("character", "background", "prop", "pose", "effect"))
-LICENSES = frozenset(("CC0-1.0", "CC-BY-4.0", "CC-BY-3.0", "public-domain", "original"))
+LICENSES = frozenset(("CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "CC-BY-3.0", "public-domain", "original"))
 MAX_BYTES = 16 * 1024 * 1024
 
 def validate_library(root, manifest="art/manifest.json"):
