@@ -94,7 +94,7 @@ def _portrait_crop(image):
     return image
 
 
-def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener=None):
+def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener=None, sleeper=time.sleep):
     discovery = json.loads(Path(discovery_path).read_text(encoding="utf-8"))
     if discovery.get("schema") != "astra.wikimedia-background-discovery.v1":
         raise ValueError("invalid_discovery_report")
@@ -128,7 +128,7 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
                         "reason": "creator_already_represented_in_scene",
                     })
                     continue
-                raw = _download(candidate.get("preview_url") or candidate.get("source"), opener=opener)
+                raw = _download(candidate.get("preview_url") or candidate.get("source"), opener=opener, sleeper=sleeper)
                 with Image.open(BytesIO(raw)) as opened:
                     opened.verify()
                 try:
@@ -140,7 +140,7 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
                     # original only for this resolution failure; never upscale.
                     if str(exc) != "portrait_crop_resolution_too_low":
                         raise
-                    original_raw = _download(candidate.get("source"), opener=opener)
+                    original_raw = _download(candidate.get("source"), opener=opener, sleeper=sleeper)
                     with Image.open(BytesIO(original_raw)) as opened:
                         opened.verify()
                     with Image.open(BytesIO(original_raw)) as opened:
@@ -177,7 +177,7 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
                 count += 1
                 if creator_key:
                     seen_creators.add(creator_key)
-                time.sleep(1.0)
+                sleeper(1.0)
             except Exception as exc:
                 report["failed_count"] += 1
                 report["failures"].append({
