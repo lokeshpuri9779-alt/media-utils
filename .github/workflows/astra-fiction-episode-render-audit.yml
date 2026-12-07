@@ -135,7 +135,7 @@ jobs:
           github-token: ${{ github.token }}
           path: runtime-artifacts/download
       - name: Verify source artwork integrity
-        run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+        run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200 --approve-original-backgrounds
       - name: Download pinned user-approved episode artwork
         uses: actions/download-artifact@v4
         with:
