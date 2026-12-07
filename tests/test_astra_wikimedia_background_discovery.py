@@ -124,6 +124,19 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
                    return_value=_response(payload)):
             self.assertEqual(discover_scene("underwater"), [])
 
+    def test_filters_underwater_portraits_archaeology_and_reef_decor(self):
+        for title in (
+            "File:Underwater portrait of a female snorkeler hiding.jpg",
+            "File:Black Sea Underwater Archaeological Expedition.jpg",
+            "File:Artificial Reef Decor.jpg",
+        ):
+            with self.subTest(title=title):
+                payload = self._payload()
+                payload["query"]["pages"][0]["title"] = title
+                with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                           return_value=_response(payload)):
+                    self.assertEqual(discover_scene("underwater"), [])
+
     def test_filters_underwater_signage_as_background_candidate(self):
         result = score_scene_relevance(
             "underwater", "File:RMS Rhone National Park sign on ocean floor.jpg"
