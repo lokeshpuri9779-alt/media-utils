@@ -50,7 +50,7 @@ PROMPT = (
     "specific sound cues only when caused by visible action (a bell rings, "
     "ice cracks, paws scrape); never add a detached sound-effects list. "
     "Every beat must change the situation, reveal character or add evidence; "
-    "no filler, repeated exposition or generic moral. Write 38-42 spoken words per beat (152-168 total) so natural narration can meet the real 50-59 second Shorts gate without padding. "
+    "no filler, repeated exposition or generic moral. Write 41-43 spoken words per beat (164-172 total) so natural narration can meet the real 50-59 second Shorts gate without padding. "
     "Return only JSON keys title, question, answer, beats. Each beat needs "
     "headline, speech, visual, visual_prompt, story_environment, label, story_beat. "
     "visual must be one of: " + ", ".join(sorted(VISUALS)) + ". It names the "
@@ -62,7 +62,7 @@ PROMPT = (
     "animal action in that environment. Across four beats, create at least "
     "three genuinely different shots through action, composition, location or "
     "a supported prop; do not create variety by changing animal tags. "
-    "Speech must contain 38-42 words per beat, with 152-168 words total. "
+    "Speech must contain 41-43 words per beat, with 164-172 words total. "
     "story_beat one of reveal, build, mechanism, twist, payoff; beat one reveal, "
     "beat four payoff, middle beats build/mechanism/twist. Title 8-75 chars. "
     "Avoid copyrighted characters. "
@@ -168,8 +168,8 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
         if beat.get("story_beat") not in ROLES:
             raise ValueError(provider + " invalid narrative role")
         words = len(beat["speech"].split())
-        if not 38 <= words <= 42:
-            raise ValueError(provider + " narration word count invalid (38-42 words per beat)")
+        if not 41 <= words <= 43:
+            raise ValueError(provider + " narration word count invalid (41-43 words per beat)")
         if i == 0 and beat["story_beat"] != "reveal":
             raise ValueError(provider + " first beat must reveal")
         if i == 3 and beat["story_beat"] != "payoff":
