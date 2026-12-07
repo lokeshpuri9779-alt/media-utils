@@ -1,4 +1,5 @@
 import hashlib
+import io
 import json
 import tempfile
 import unittest
@@ -17,7 +18,9 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
         intake = root / "intake"
         source_root = intake / "wikimedia-intake"
         source_root.mkdir(parents=True)
-        data = b"approved observatory pixels"
+        buffer = io.BytesIO()
+        Image.new("RGB", (320, 568), (40, 60, 90)).save(buffer, format="PNG")
+        data = buffer.getvalue()
         digest = hashlib.sha256(data).hexdigest()
         relative = "art/shorts/backgrounds/observatory-demo.png"
         (source_root / relative).parent.mkdir(parents=True)
@@ -39,7 +42,7 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
         approval.write_text(json.dumps({
             "schema": "astra.episode-scoped-cinematic-approval.v1",
             "safeguards": {"hash_bound": True, "license_provenance_preserved": True},
-            "episodes": [{"episode_id": "rayvan-season-01-episode-01",
+            "episodes": [{"episode_id": "rayvan-season-01-episode-02",
                           "assets": ["observatory-demo"]}],
             "decisions": [{**{k: asset[k] for k in
                              ("id", "scene", "sha256", "license", "source_page",
@@ -55,7 +58,7 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             intake, pack, approval, digest = self.fixture(Path(tmp))
             result = promote_episode_assets(intake, pack, approval,
-                                            "rayvan-season-01-episode-01")
+                                            "rayvan-season-01-episode-02")
             manifest = json.loads((pack / "art/manifest.json").read_text())
             self.assertEqual(result["promoted_asset_count"], 1)
             self.assertEqual(result["assets"][0]["artist"], "Demo Creator")
@@ -65,12 +68,18 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
             self.assertFalse(result["render_authorized"])
             self.assertFalse(result["publication_authorized"])
             self.assertFalse(result["source_pack_modified"])
-            self.assertEqual(manifest["assets"][0]["status"], "approved")
-            self.assertEqual(manifest["assets"][0]["sha256"], digest)
-            self.assertEqual(manifest["assets"][0]["license_url"],
+            source_entry = next(item for item in manifest["assets"]
+                                if item["id"] == "observatory-demo")
+            derivative_entry = next(item for item in manifest["assets"]
+                                    if item["id"] == result["assets"][0]["asset_id"])
+            self.assertEqual(source_entry["status"], "source_only")
+            self.assertEqual(source_entry["sha256"], digest)
+            self.assertEqual(derivative_entry["status"], "approved")
+            self.assertEqual(derivative_entry["license_url"],
                              "https://creativecommons.org/licenses/by-sa/4.0")
+            self.assertEqual(derivative_entry["style"], "graphic-novel-illustration")
             self.assertEqual((pack / "art/shorts/backgrounds/observatory-demo.png").read_bytes(),
-                             b"approved observatory pixels")
+                             data)
 
     def test_rejects_source_hash_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
