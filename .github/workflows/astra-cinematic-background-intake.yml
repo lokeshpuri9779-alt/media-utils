@@ -29,7 +29,8 @@ on:
 # Only the newest intake run for this PR/branch should consume Commons API
 # quota and create a review artifact. Superseded CI runs are safe to cancel.
 concurrency:
-  group: astra-cinematic-background-intake-${{ github.event.pull_request.number || github.ref }}
+  # PR and push events for the same branch must share one group.
+  group: astra-cinematic-background-intake-${{ github.event.pull_request.head.ref || github.ref_name }}
   cancel-in-progress: true
 
 permissions:
