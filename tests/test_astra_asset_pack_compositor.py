@@ -81,6 +81,30 @@ class AssetPackCompositorTests(unittest.TestCase):
                                  "Consecutive story shots reused one background")
                 self.assertEqual(picks,[selected(i) for i in range(1,5)])
 
+    def test_pinned_episode_background_style_is_forwarded_to_selector(self):
+        from astra_v2.visual_artifact_backdrop import _cached_pack_background
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "art").mkdir()
+            image_path = root / "art" / "background.png"
+            Image.new("RGB", (100, 180), (35, 55, 75)).save(image_path)
+            candidates = [{"id": "illustrated-observatory",
+                           "path": "art/background.png"}]
+            with patch("astra_v2.quality_asset_selector.select_assets",
+                       return_value=candidates) as selector, patch.dict(
+                os.environ, {
+                    "ASTRA_ASSET_PACK_ENABLED": "1",
+                    "ASTRA_ASSET_PACK_IMMUTABLE": "1",
+                    "ASTRA_ASSET_PACK_STYLE": "graphic-novel-illustration",
+                }
+            ):
+                _cached_pack_background.cache_clear()
+                _cached_pack_background(str(root), "observatory", "style-pin",
+                                         "shorts", (100, 180), 0)
+                self.assertEqual(selector.call_args.kwargs["style"],
+                                 "graphic-novel-illustration")
+                _cached_pack_background.cache_clear()
+
     def test_short_and_long_keep_output_dimensions(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
