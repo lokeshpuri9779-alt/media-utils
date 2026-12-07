@@ -138,7 +138,7 @@ def _cached_pack_background(root_path, scene, identity, video_format, size, shot
     from astra_v2.quality_asset_selector import select_assets
     from PIL import ImageOps
     root = Path(root_path)
-    selected_style = "graphic-novel-illustration" if scene == "observatory" else None
+    selected_style = os.getenv("ASTRA_ASSET_PACK_STYLE") or None
     candidates = select_assets(root, kind="background", tags=(scene,),
                                style=selected_style,
                                video_format=video_format, limit=50)
