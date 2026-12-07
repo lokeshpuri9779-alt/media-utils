@@ -172,6 +172,7 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
         raise ValueError("production_manifest_assets_invalid")
     existing_ids = {item.get("id") for item in entries if isinstance(item, dict)}
     selected = []
+    derivatives_by_source = {}
     for asset_id in approved_ids:
         asset = by_id.get(asset_id)
         if asset is None:
@@ -182,48 +183,76 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
             raise ValueError("asset_not_explicitly_approved")
         if expected.get("sha256") != asset.get("sha256"):
             raise ValueError("approval_hash_does_not_match_intake")
-        for field in ("scene", "license", "source_page", "license_url", "artist", "attribution", "path"):
+        for field in ("scene", "license", "source_page", "license_url",
+                      "artist", "attribution", "path"):
             if not asset.get(field) or expected.get(field) != asset.get(field):
                 raise ValueError("asset_provenance_mismatch")
         source = source_root / asset["path"]
         if not source.is_file() or sha256(source) != expected["sha256"]:
             raise ValueError("source_asset_hash_mismatch")
-        target = pack_root / asset["path"]
-        target.parent.mkdir(parents=True, exist_ok=True)
-        if target.exists() and sha256(target) != expected["sha256"]:
+        raw_target = pack_root / asset["path"]
+        raw_target.parent.mkdir(parents=True, exist_ok=True)
+        if raw_target.exists() and sha256(raw_target) != expected["sha256"]:
             raise ValueError("production_asset_path_collision")
-        if not target.exists():
-            shutil.copyfile(source, target)
+        if not raw_target.exists():
+            shutil.copyfile(source, raw_target)
+
+        # Keep the exact approved original in the isolated pack as a provenance
+        # source, but do not let the compositor select it directly. The selected
+        # production asset is the styled derivative below.
         if asset_id in existing_ids:
-            existing = next(x for x in entries if isinstance(x, dict) and x.get("id") == asset_id)
-            if existing.get("sha256") != expected["sha256"] or existing.get("status") != "approved":
+            existing = next(x for x in entries
+                            if isinstance(x, dict) and x.get("id") == asset_id)
+            if (existing.get("sha256") != expected["sha256"]
+                    or existing.get("status") != "source_only"):
                 raise ValueError("production_asset_id_collision")
         else:
-            production_entry = {
+            entries.append({
                 "id": asset["id"], "kind": asset.get("kind", "background"),
                 "format": asset.get("format", "shorts"), "scene": asset["scene"],
                 "tags": asset.get("tags", []), "style": asset.get("style", "cinematic-photoreal"),
                 "path": asset["path"], "sha256": expected["sha256"],
-                "status": "approved", "license": asset["license"],
+                "status": "source_only", "license": asset["license"],
                 "source": asset.get("source"), "source_page": asset["source_page"],
                 "license_url": asset["license_url"], "artist": asset["artist"],
                 "attribution": asset["attribution"],
-            }
-            entries.append(production_entry)
+            })
             existing_ids.add(asset_id)
+
+        derivative = create_stylized_cinematic_derivative(pack_root, raw_target, asset)
+        if derivative["id"] in existing_ids:
+            existing_derivative = next(
+                x for x in entries
+                if isinstance(x, dict) and x.get("id") == derivative["id"]
+            )
+            if (existing_derivative.get("sha256") != derivative["sha256"]
+                    or existing_derivative.get("status") != "approved"):
+                raise ValueError("stylized_derivative_id_collision")
+        else:
+            entries.append({key: derivative[key] for key in (
+                "id", "kind", "format", "scene", "tags", "style", "path",
+                "sha256", "status", "license", "source", "source_page",
+                "license_url", "artist", "attribution", "derivative_of",
+                "source_asset_sha256", "derivation_note") if key in derivative})
+            existing_ids.add(derivative["id"])
+        derivatives_by_source[asset_id] = derivative
         selected.append({
-            "asset_id": asset_id, "scene": asset["scene"],
-            "sha256": expected["sha256"], "license": asset["license"],
-            "path": asset["path"], "source": asset.get("source"),
-            "source_page": asset["source_page"], "license_url": asset["license_url"],
-            "artist": asset["artist"], "attribution": asset["attribution"],
+            "asset_id": derivative["id"], "scene": derivative["scene"],
+            "sha256": derivative["sha256"], "license": derivative["license"],
+            "path": derivative["path"], "source": derivative.get("source"),
+            "source_page": derivative["source_page"],
+            "license_url": derivative["license_url"],
+            "artist": derivative["artist"], "attribution": derivative["attribution"],
+            "derived_from_approved_asset": asset_id,
+            "source_asset_sha256": expected["sha256"],
+            "derivation_note": derivative["derivation_note"],
         })
 
     if episode_id in (
         "rayvan-season-01-episode-01",
         "rayvan-season-01-episode-03",
     ):
-        observatory_sources = [by_id[item_id] for item_id in approved_ids
+        observatory_sources = [derivatives_by_source[item_id] for item_id in approved_ids
                                if by_id[item_id].get("scene") == "observatory"]
         if len(observatory_sources) < 2:
             raise ValueError("approved_observatory_sources_insufficient")
