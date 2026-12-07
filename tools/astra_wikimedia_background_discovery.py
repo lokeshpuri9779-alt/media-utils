@@ -279,7 +279,10 @@ def discover_scene(scene, *, limit=20, opener=None):
                 continue
             seen_source_pages.add(source_page)
             seen_source_files.add(source_file)
-            # The search response already includes thumburl via iiurlwidth=1600.\n            # Avoid one extra Commons API request per candidate; no original-file\n            # fallback here because review previews have a strict 2 MB limit.\n            preview_url = str(info.get("thumburl", "")).strip()
+            # The search response already includes thumburl via iiurlwidth=1600.
+            # Avoid one extra Commons API request per candidate; no original-file
+            # fallback here because review previews have a strict 2 MB limit.
+            preview_url = str(info.get("thumburl", "")).strip()
             candidates.append({
                 "title": title,
                 "scene": scene,
