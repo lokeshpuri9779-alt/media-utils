@@ -9,6 +9,7 @@ on:
       - 'tools/astra_restore_visual_pack.py'
       - 'tests/test_astra_restore_visual_pack.py'
       - 'astra_v2/quality_asset_selector.py'
+      - 'astra_v2/visual_artifact_backdrop.py'
       - 'astra_v2/asset_usage_audit.py'
       - 'tests/test_quality_asset_selector.py'
       - 'tests/test_astra_promote_episode_approved_cinematic_assets.py'
@@ -52,6 +53,7 @@ jobs:
       ASTRA_ASSET_PACK_ENABLED: '1'
       ASTRA_ASSET_PACK_AUDIT: '1'
       ASTRA_ASSET_PACK_IMMUTABLE: '1'
+      ASTRA_ASSET_PACK_STYLE: graphic-novel-illustration
       ASTRA_ASSET_PACK_ROOT: runtime-artifacts/verified-pack
       ASTRA_ASSET_AUDIT_DIR: runtime-artifacts/episode-two/receipts
       ASTRA_OPENAI_ENABLED: '0'
