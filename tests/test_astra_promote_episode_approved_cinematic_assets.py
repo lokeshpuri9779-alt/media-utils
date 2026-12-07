@@ -7,7 +7,7 @@ from pathlib import Path
 from PIL import Image
 
 from tools.astra_promote_episode_approved_cinematic_assets import (
-    create_episode_three_observatory_variant, promote_episode_assets,
+    create_approved_observatory_crop_variant, promote_episode_assets,
 )
 
 
