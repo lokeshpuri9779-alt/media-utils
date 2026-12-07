@@ -18,18 +18,21 @@ class PyAVMediaInspectionTests(unittest.TestCase):
         cls.landscape = root / "landscape.mp4"
         ffmpeg = get_ffmpeg_exe()
 
-        def render(path, size, audio):
+        def render(path, size, audio, duration=2):
             command = [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
                        "-f", "lavfi", "-i", f"testsrc2=size={size}:rate=10"]
             if audio:
                 command += ["-f", "lavfi", "-i", "sine=frequency=440:sample_rate=24000"]
-            command += ["-t", "2", "-c:v", "libx264", "-pix_fmt", "yuv420p"]
+            command += ["-t", str(duration), "-c:v", "libx264", "-pix_fmt", "yuv420p"]
             if audio:
                 command += ["-c:a", "aac", "-shortest"]
             command += [str(path)]
-            subprocess.run(command, check=True, timeout=30)
+            subprocess.run(command, check=True, timeout=90)
 
-        render(cls.valid, "360x640", True)
+        # A valid short must satisfy the production 50–59 second contract.
+        # Keep negative fixtures short: their missing audio / orientation is
+        # rejected independently of the valid-short duration assertion.
+        render(cls.valid, "360x640", True, duration=52)
         render(cls.silent, "360x640", False)
         render(cls.landscape, "640x360", True)
 
@@ -40,7 +43,8 @@ class PyAVMediaInspectionTests(unittest.TestCase):
     def test_decodes_real_video_and_audio(self):
         result = inspect_video(self.valid)
         self.assertEqual((result["width"], result["height"]), (360, 640))
-        self.assertGreater(result["seconds"], 0)
+        self.assertGreater(result["seconds"], 50)
+        self.assertLess(result["seconds"], 60)
         self.assertGreater(result["size"], 30_000)
 
     def test_missing_audio_is_rejected(self):
