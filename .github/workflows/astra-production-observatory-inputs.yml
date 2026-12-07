@@ -1,0 +1,100 @@
+name: ASTRA Durable Approved Observatory Inputs
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/astra-production-observatory-inputs.yml'
+      - 'tools/astra_promote_episode_approved_cinematic_assets.py'
+      - 'tests/test_astra_promote_episode_approved_cinematic_assets.py'
+      - 'art/reviews/episode-1-3-cinematic-approval-scope.json'
+      - 'tools/astra_restore_visual_pack.py'
+      - 'astra_v2/illustrated_asset_validation.py'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  verify-and-renew:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned artwork validation dependency
+        run: python -m pip install --disable-pip-version-check 'Pillow==11.3.0'
+      - name: Download original verified 3,200-asset pack
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-original-visual-pack
+          run-id: 45008240518
+          github-token: ${{ github.token }}
+          path: runtime-artifacts/source-pack
+      - name: Download pinned user-approved cinematic intake
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-cinematic-background-review-pack
+          run-id: 47846324586
+          github-token: ${{ github.token }}
+          path: runtime-artifacts/source-intake
+      - name: Restore and verify source pack
+        run: python -m tools.astra_restore_visual_pack runtime-artifacts/source-pack/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+      - name: Verify approval, source hashes, licence chain and derivative pack
+        run: |
+          python -m unittest discover -s tests -p 'test_astra_promote_episode_approved_cinematic_assets.py' -v
+          python -m tools.astra_promote_episode_approved_cinematic_assets \
+            --intake-root runtime-artifacts/source-intake \
+            --pack-root runtime-artifacts/verified-pack \
+            --approval-scope art/reviews/episode-1-3-cinematic-approval-scope.json \
+            --episode-id rayvan-season-01-episode-01 \
+            --output runtime-health/approved-observatory-assets.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from astra_v2.illustrated_asset_validation import validate_library
+          root = Path('runtime-artifacts/verified-pack')
+          report = validate_library(root)
+          assert report['verified_files'] >= 3200
+          manifest = json.loads((root / 'art/manifest.json').read_text())
+          approved = [a for a in manifest['assets']
+                      if a.get('status') == 'approved'
+                      and a.get('scene') == 'observatory'
+                      and (a.get('id', '').startswith('illustrated-observatory-')
+                           or a.get('id', '').startswith('observatory-approved-crop-episode-one-'))]
+          assert len(approved) == 4, len(approved)
+          required = ('sha256', 'license', 'source_page', 'license_url', 'artist', 'attribution')
+          assert all(all(a.get(field) for field in required) for a in approved)
+          print('ASTRA_APPROVED_OBSERVATORY_ASSETS=4')
+          print('ASTRA_SOURCE_PACK_VERIFIED_FILES=' + str(report['verified_files']))
+          PY
+      - name: Prepare durable original visual-pack artifact
+        run: |
+          mkdir -p runtime-artifacts/durable-intake
+          cp runtime-artifacts/source-pack/astra-visual-pack.zip runtime-artifacts/astra-visual-pack.zip
+          cp -R runtime-artifacts/source-intake/wikimedia-intake runtime-artifacts/durable-intake/
+      - name: Renew original visual pack with 90-day retention
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-original-visual-pack
+          path: runtime-artifacts/astra-visual-pack.zip
+          if-no-files-found: error
+          retention-days: 90
+      - name: Renew user-approved cinematic intake with 90-day retention
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-cinematic-background-review-pack
+          path: runtime-artifacts/durable-intake/
+          if-no-files-found: error
+          retention-days: 90
+      - name: Archive isolated promoted pack for audit only
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-approved-observatory-pack-audit-${{ github.run_id }}
+          path: |
+            runtime-health/approved-observatory-assets.json
+            runtime-artifacts/verified-pack/art/manifest.json
+          if-no-files-found: error
+          retention-days: 14
