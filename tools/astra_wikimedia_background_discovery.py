@@ -215,7 +215,7 @@ def discover_scene(scene, *, limit=20, opener=None):
     seen_source_pages = set()
     seen_source_files = set()
     for query in SCENE_QUERIES[scene]:
-        payload = _request_json({
+        search_params = {
             "action": "query",
             "format": "json",
             "formatversion": 2,
@@ -225,8 +225,18 @@ def discover_scene(scene, *, limit=20, opener=None):
             "gsrlimit": limit,
             "prop": "imageinfo",
             "iiprop": "url|size|mime|extmetadata",
-            "iiurlwidth": 1600,
-        }, opener=opener)
+            "iiurlwidth": 1200,
+        }
+        try:
+            payload = _request_json(search_params, opener=opener)
+        except RuntimeError as exc:
+            # Commons may reject thumbnail URL parameters during API normalization.
+            # Retry metadata-only; discovery remains useful and never falls back to
+            # downloading full-resolution originals for review previews.
+            if str(exc) != "commons_api_error:urlparamnormal":
+                raise
+            search_params.pop("iiurlwidth", None)
+            payload = _request_json(search_params, opener=opener)
         pages = payload.get("query", {}).get("pages", [])
         for page in pages:
             if len(candidates) >= limit:
