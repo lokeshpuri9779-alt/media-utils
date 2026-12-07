@@ -98,6 +98,35 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_astra_scene_background_review_packet.py' -v
           python -m tools.astra_scene_background_review_packet --manifest runtime-artifacts/verified-pack/art/manifest.json --output-dir runtime-artifacts/episode-four/art-review --limit 6 --intake-manifest art/cinematic-background-intake.json
+      - name: Report scene-matched background preflight before rendering
+        run: |
+          mkdir -p runtime-artifacts/episode-four
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from astra_v2.omniroute_local import catalog
+          from astra_v2.asset_usage_audit import preflight_fiction_backgrounds
+          from studio_renderer import make_plan
+          record=next(s for s in catalog() if s['content_id']=='rayvan-season-01-episode-04')
+          plan=make_plan(record)
+          result=preflight_fiction_backgrounds(plan, genre=record.get('genre'))
+          report={
+            'content_id': record['content_id'],
+            'status': (result or {}).get('status', 'not_applicable'),
+            'reason': (result or {}).get('reason', 'preflight_not_required'),
+            'shot_count': len(plan),
+            'missing_shots': (result or {}).get('missing_shots', []),
+            'semantic_quality': 'not_verified',
+            'publication_approval': False,
+            'render_authorized': False,
+            'publication_authorized': False,
+          }
+          path=Path('runtime-artifacts/episode-four/background-preflight.json')
+          path.write_text(json.dumps(report,indent=2)+'\\n')
+          print('ASTRA_EPISODE_FOUR_BACKGROUND_PREFLIGHT='+json.dumps(report,sort_keys=True))
+          if report['status']=='blocked':
+            raise SystemExit('Episode Four render blocked: '+report['reason'])
+          PY
       - name: Full original Episode 4 Studio render, no publishing
         run: |
           mkdir -p runtime-artifacts/episode-four
