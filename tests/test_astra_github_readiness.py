@@ -9,7 +9,8 @@ import re
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from tools.astra_asset_pack_watch import inspect_artifacts, pinned_run_id
+from tools.astra_asset_pack_watch import (inspect_artifacts, pinned_run_id,
+                                          pinned_cinematic_intake_run_id)
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,6 +83,14 @@ class GithubReadinessTests(unittest.TestCase):
             self.assertIn("astra-original-visual-pack", source)
         self.assertIn("ASTRA_ASSET_PACK_ENABLED: ${{ vars.ASTRA_ASSET_PACK_ENABLED || '1' }}", preload)
         self.assertIn("ASTRA_ASSET_PACK_ENABLED: '1'", publisher)
+
+    def test_approved_cinematic_intake_is_pinned_by_named_download_step(self):
+        run_id = pinned_cinematic_intake_run_id(ROOT)
+        self.assertEqual(run_id, 47846324586)
+        for workflow in (PUBLISH, PRELOAD):
+            source = read(workflow)
+            self.assertIn("astra-cinematic-background-review-pack", source)
+            self.assertIn("Download pinned, user-approved observatory intake", source)
 
     def test_image_validation_import_precedes_artifact_restoration(self):
         # Both media preload lanes download and validate the pinned pack
