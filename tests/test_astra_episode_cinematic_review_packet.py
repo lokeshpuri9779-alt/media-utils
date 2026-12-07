@@ -51,6 +51,10 @@ class EpisodeCinematicReviewPacketTests(unittest.TestCase):
             self.assertFalse(template["production_manifest_modified"])
             self.assertFalse(template["render_authorized"])
             self.assertFalse(template["publication_authorized"])
+            decision = template["decisions"][0]
+            self.assertEqual(decision["source_page"], "https://commons.wikimedia.org/wiki/File:observatory.png")
+            self.assertEqual(decision["license_url"], "https://creativecommons.org/licenses/by/4.0/")
+            self.assertEqual(decision["attribution"], "Artist observatory, CC BY 4.0")
             self.assertTrue((out / result["contact_sheet"]).is_file())
 
     def test_hash_mismatch_fails_closed(self):
