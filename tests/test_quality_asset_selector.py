@@ -33,6 +33,9 @@ class QualityAssetSelectorTests(unittest.TestCase):
             "attribution": "Example Creator",
             "source_title": "File:Example.jpg",
             "derivative_of": "approved-source-id",
+            "source_asset_sha256": "a" * 64,
+            "source_original_asset_id": "original-source-id",
+            "source_original_asset_sha256": "b" * 64,
             "derivation_note": "Approved crop derivative",
         })
         (self.root / "art" / "manifest.json").write_text(json.dumps(manifest))
@@ -44,6 +47,9 @@ class QualityAssetSelectorTests(unittest.TestCase):
                          "https://creativecommons.org/licenses/by-sa/4.0")
         self.assertEqual(selected[0]["attribution"], "Example Creator")
         self.assertEqual(selected[0]["derivative_of"], "approved-source-id")
+        self.assertEqual(selected[0]["source_asset_sha256"], "a" * 64)
+        self.assertEqual(selected[0]["source_original_asset_id"], "original-source-id")
+        self.assertEqual(selected[0]["source_original_asset_sha256"], "b" * 64)
 
     def test_pending_review_assets_are_never_selected(self):
         manifest = json.loads((self.root / "art" / "manifest.json").read_text())
