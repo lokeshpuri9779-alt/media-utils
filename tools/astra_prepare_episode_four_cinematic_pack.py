@@ -169,6 +169,7 @@ def main():
     if not isinstance(existing, list):
         raise SystemExit("restored_production_manifest_invalid")
     existing_ids = {item.get("id") for item in existing if isinstance(item, dict)}
+    expected_verified_files = len(existing) + len(selected)
     for entry in selected:
         if entry["id"] in existing_ids:
             raise SystemExit("cinematic_asset_id_collision")
@@ -182,7 +183,7 @@ def main():
     production_manifest.write_text(json.dumps(production, indent=2, sort_keys=True) + "\n",
                                    encoding="utf-8")
     validation = validate_library(pack_root)
-    if validation["verified_files"] < 3210:
+    if validation["verified_files"] != expected_verified_files:
         raise SystemExit("cinematic_pack_validation_incomplete")
 
     print(json.dumps({
