@@ -127,6 +127,23 @@ class PerformanceShortContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "story_prop_not_visible"):
             validate_short_outline(outline)
 
+    def test_outline_duration_must_be_strictly_between_50_and_60_seconds(self):
+        outline = sample_outline()
+        for scene in outline["scenes"]:
+            scene["duration_seconds"] = 50.1 / 7
+        self.assertTrue(validate_short_outline(outline)["valid"])
+        for scene in outline["scenes"]:
+            scene["duration_seconds"] = 50.0 / 7
+        with self.assertRaisesRegex(ValueError, "short_duration_out_of_range"):
+            validate_short_outline(outline)
+        for scene in outline["scenes"]:
+            scene["duration_seconds"] = 59.9 / 7
+        self.assertTrue(validate_short_outline(outline)["valid"])
+        for scene in outline["scenes"]:
+            scene["duration_seconds"] = 60.0 / 7
+        with self.assertRaisesRegex(ValueError, "short_duration_out_of_range"):
+            validate_short_outline(outline)
+
     def test_actual_rendered_duration_is_hard_limited(self):
         validate_rendered_duration(52.5)
         validate_rendered_duration(50.1)
