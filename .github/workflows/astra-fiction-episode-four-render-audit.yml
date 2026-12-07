@@ -110,7 +110,7 @@ jobs:
       - name: Build scene-background review packet from pinned approved set
         run: |
           python -m unittest discover -s tests -p 'test_astra_scene_background_review_packet.py' -v
-          python -m tools.astra_scene_background_review_packet --manifest runtime-artifacts/verified-pack/art/manifest.json --output-dir runtime-artifacts/episode-four/art-review --limit 6 --intake-manifest runtime-artifacts/verified-pack/art/cinematic-background-intake.json
+          python -m tools.astra_scene_background_review_packet --manifest runtime-artifacts/verified-pack/art/manifest.json --output-dir runtime-artifacts/episode-four/art-review --limit 6 --intake-manifest art/cinematic-background-intake.json
       - name: Report scene-matched background preflight before rendering
         run: |
           mkdir -p runtime-artifacts/episode-four
