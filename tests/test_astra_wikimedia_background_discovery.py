@@ -313,7 +313,7 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
             "underwater", "File:Underwater fish portrait.jpg", "A single fish species photographed underwater"
         )
         self.assertFalse(result["eligible"])
-        self.assertIn("fish", result["rejected_terms"])
+        self.assertIn("fish species", result["rejected_terms"])
 
     def test_scene_relevance_accepts_wide_environmental_underwater_plates(self):
         for title in (
