@@ -25,7 +25,7 @@ from tools.astra_cinematic_background_intake import validate_candidate
 
 ALLOWED_SOURCE_HOSTS = frozenset({"upload.wikimedia.org", "thumb.wikimedia.org"})
 MAX_SOURCE_BYTES = 25_000_000
-MAX_DOWNLOAD_WORKERS = 2
+MAX_DOWNLOAD_WORKERS = 1
 DOWNLOAD_TIMEOUT_SECONDS = 15
 DOWNLOAD_ATTEMPTS = 3
 MAX_RETRY_AFTER_SECONDS = 5
@@ -101,7 +101,7 @@ def _portrait_crop(image):
 
 
 def _acquire_scene(scene, candidates, root, *, limit_per_scene, opener, sleeper):
-    """Process one scene serially; scenes run concurrently in a bounded pool."""
+    """Process one scene serially; Commons requests are globally serialized."""
     assets = []
     failures = []
     count = 0
@@ -196,8 +196,9 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
     }
     scenes = list(discovery.get("scenes", {}).items())
     if scenes:
-        # One worker per scene preserves creator de-duplication and candidate
-        # ordering while allowing independent scene downloads to overlap.
+        # Wikimedia Commons returned sustained HTTP 429 responses with two
+        # concurrent scene workers. Serialize source requests to reduce load;
+        # executor.map still preserves deterministic scene ordering.
         with ThreadPoolExecutor(max_workers=min(MAX_DOWNLOAD_WORKERS, len(scenes))) as pool:
             results = list(pool.map(
                 lambda item: _acquire_scene(
