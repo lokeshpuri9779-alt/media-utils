@@ -183,7 +183,7 @@ class AssetUsageEvidenceTests(unittest.TestCase):
             {"shot": 1, "reason": "no_matching_background", "scene": "railway"}])
 
     def test_background_preflight_blocks_partial_and_caches_missing_scene(self):
-        def matching(root, *, kind, tags, video_format, limit):
+        def matching(root, *, kind, tags, style=None, video_format, limit):
             return [{"id": "forest-art"}] if tags == ("forest",) else []
 
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
