@@ -591,12 +591,11 @@ def voice_plan(plan, genre, max_duration=None, voice_name='af_heart', voice_spee
                  duration=max(float(s['min_duration']),len(samples)/RATE+.24))
         s['end']=s['start']+s['duration']
         cursor=s['end']
-    # Narration is allowed to run for its natural complete duration.
-    # Preserve all spoken beats; never reject or re-synthesize solely to
-    # satisfy an arbitrary narration-length target.
-    if any(s.get('performance_short') for s in plan):
-        from astra_v2.performance_short_contract import validate_rendered_duration
-        validate_rendered_duration(cursor)
+    # Narration stays at its natural speed: never pad, slow, or truncate speech.
+    # Every Short must naturally land strictly between 50 and 60 seconds; scene
+    # holds and narration are planned from the story's actual content.
+    from astra_v2.performance_short_contract import validate_rendered_duration
+    validate_rendered_duration(cursor)
     return cursor
 
 
