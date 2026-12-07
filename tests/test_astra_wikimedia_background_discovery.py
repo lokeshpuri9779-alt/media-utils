@@ -131,7 +131,7 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
                    return_value=_response(payload)) as mocked:
             items = discover_scene("observatory", limit=5)
         self.assertEqual(len(items), 1)
-        self.assertEqual(mocked.call_count, len(SCENE_QUERIES['observatory']) + 1)
+        self.assertEqual(mocked.call_count, len(SCENE_QUERIES["observatory"]))
         self.assertIn("astronomical observatory", items[0]["search_query"])
     def test_accepts_cc_by_sa_4_license_with_exact_url(self):
         payload = self._payload(license_name="CC BY-SA 4.0",
