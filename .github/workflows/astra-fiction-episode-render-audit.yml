@@ -49,7 +49,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 jobs:
   fiction-episode:
@@ -69,6 +69,21 @@ jobs:
       ASTRA_OPENAI_ENABLED: '0'
       ASTRA_OPENAI_ALLOW_PAID_API: '0'
     steps:
+      - name: Cancel obsolete queued and running audits for this PR branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          gh run list --repo "$GITHUB_REPOSITORY" --branch "$BRANCH_NAME" --limit 100 \
+            --json databaseId,headSha,status > "$RUNNER_TEMP/branch-runs.json"
+          jq -r --arg sha "$CURRENT_SHA" \
+            '.[] | select(.headSha != $sha and (.status == "queued" or .status == "in_progress")) | .databaseId' \
+            "$RUNNER_TEMP/branch-runs.json" |
+          while read -r run_id; do
+            [ -n "$run_id" ] || continue
+            gh run cancel "$run_id" --repo "$GITHUB_REPOSITORY" || true
+          done
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
