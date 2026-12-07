@@ -34,6 +34,7 @@ SCENE_QUERIES = {
     "underwater": (
         "underwater seascape wide angle landscape",
         "underwater reef wide angle photography",
+        "underwater marine landscape panorama",
         "underwater coral reef landscape wide angle",
         "underwater ocean canyon landscape",
         "underwater kelp forest landscape wide angle",
