@@ -14,9 +14,9 @@ class EpisodeCinematicReviewPacketTests(unittest.TestCase):
         art = root / "wikimedia-intake/art/shorts/backgrounds"
         art.mkdir(parents=True)
         entries = []
-        for scene in ("observatory", "city", "underwater", "desert"):
+        for index, scene in enumerate(("observatory", "city", "underwater", "desert")):
             path = art / f"{scene}.png"
-            Image.new("RGB", (900, 1600), (40, 60, 80)).save(path)
+            Image.new("RGB", (900, 1600), (40 + index, 60, 80)).save(path)
             digest = hashlib.sha256(path.read_bytes()).hexdigest()
             entries.append({
                 "id": f"{scene}-candidate", "kind": "background",
