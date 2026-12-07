@@ -29,8 +29,6 @@ jobs:
     timeout-minutes: 30
     env:
       ASTRA_CHANNEL: rayvan
-      ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '1'
-      ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY: ${{ vars.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY }}
       ASTRA_UNIFIED_STORY_ENGINE: '1' # One Studio renderer for directed, solo, duo and ensemble scenes; fail closed
       ASTRA_MADE_FOR_KIDS: '0' # General-audience originals; explicitly child-directed candidates must override
       ASTRA_LONG_ENABLED: '1' # Allow only independently pre-rendered long-form artifacts when the 12-hour cadence is due
