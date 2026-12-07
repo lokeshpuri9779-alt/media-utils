@@ -312,6 +312,24 @@ jobs:
           python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
           # Cache only the pack restored and SHA-verified immediately above.
           echo 'ASTRA_ASSET_PACK_IMMUTABLE=1' >> "$GITHUB_ENV"
+      - name: Download pinned, user-approved observatory intake
+        if: env.ASTRA_ASSET_PACK_ENABLED == '1'
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-cinematic-background-review-pack
+          run-id: 47846324586
+          github-token: ${{ github.token }}
+          path: runtime-artifacts/intake-download
+      - name: Promote hash-verified approved observatory art into isolated pack
+        if: env.ASTRA_ASSET_PACK_ENABLED == '1'
+        run: |
+          python -m unittest discover -s tests -p 'test_astra_promote_episode_approved_cinematic_assets.py' -v
+          python -m tools.astra_promote_episode_approved_cinematic_assets \
+            --intake-root runtime-artifacts/intake-download \
+            --pack-root runtime-artifacts/verified-pack \
+            --approval-scope art/reviews/episode-1-3-cinematic-approval-scope.json \
+            --episode-id rayvan-season-01-episode-01 \
+            --output runtime-health/approved-observatory-assets.json
 
       - name: Generate, validate, publish, and verify
         id: publish_video
