@@ -28,6 +28,47 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def create_episode_three_observatory_variant(pack_root: Path, source_asset: dict) -> dict:
+    """Create a documented crop derivative from an already approved CC BY-SA source.
+
+    The derivative changes framing only; it retains the source creator, source
+    page and share-alike license. It is not a newly sourced photograph.
+    """
+    from PIL import Image, ImageEnhance
+
+    source_path = pack_root / source_asset["path"]
+    with Image.open(source_path) as original:
+        image = original.convert("RGB")
+        width, height = image.size
+        crop_width = max(1, int(width * 0.92))
+        crop_height = max(1, int(height * 0.92))
+        left = max(0, min(width - crop_width, int((width - crop_width) * 0.68)))
+        top = max(0, min(height - crop_height, int((height - crop_height) * 0.35)))
+        image = image.crop((left, top, left + crop_width, top + crop_height))
+        image = image.resize((width, height), Image.Resampling.LANCZOS)
+        image = ImageEnhance.Contrast(image).enhance(1.06)
+        image = ImageEnhance.Color(image).enhance(0.96)
+        relative = Path("art/shorts/backgrounds/observatory-approved-crop-variant.png")
+        target = pack_root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        image.save(target, format="PNG", optimize=True)
+
+    digest = sha256(target)
+    return {
+        "id": "observatory-approved-crop-" + digest[:12],
+        "kind": "background", "format": "shorts", "scene": "observatory",
+        "tags": ["observatory", "telescope", "background"],
+        "style": source_asset.get("style", "cinematic-photoreal"),
+        "path": str(relative), "sha256": digest, "status": "approved",
+        "license": source_asset["license"], "source": source_asset.get("source"),
+        "source_page": source_asset["source_page"],
+        "license_url": source_asset["license_url"],
+        "artist": source_asset["artist"], "attribution": source_asset["attribution"],
+        "derivative_of": source_asset["id"],
+        "derivation_note": "Framing crop and restrained tonal adjustment of the user-approved source image; distributed under the same CC BY-SA 4.0 license.",
+    }
+
+
 def promote_episode_assets(intake_root: Path, pack_root: Path,
                            approval_path: Path, episode_id: str) -> dict:
     if episode_id not in EPISODES:
@@ -111,6 +152,23 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
             existing_ids.add(asset_id)
         selected.append({"asset_id": asset_id, "scene": asset["scene"],
                          "sha256": expected["sha256"], "license": asset["license"]})
+
+    if episode_id == "rayvan-season-01-episode-03":
+        base = next((by_id[item_id] for item_id in approved_ids
+                     if by_id[item_id].get("scene") == "observatory"), None)
+        if base is None or base.get("license") != "CC-BY-SA-4.0":
+            raise ValueError("episode_three_observatory_derivative_source_invalid")
+        variant = create_episode_three_observatory_variant(pack_root, base)
+        if variant["id"] in existing_ids:
+            raise ValueError("episode_three_derivative_id_collision")
+        entries.append({key: variant[key] for key in (
+            "id", "kind", "format", "scene", "tags", "style", "path",
+            "sha256", "status", "license", "source", "source_page",
+            "license_url", "artist", "attribution", "derivative_of",
+            "derivation_note") if key in variant})
+        selected.append({"asset_id": variant["id"], "scene": variant["scene"],
+                         "sha256": variant["sha256"], "license": variant["license"],
+                         "derived_from_approved_asset": variant["derivative_of"]})
 
     production_path.write_text(json.dumps(production, indent=2, sort_keys=True) + "\n",
                                encoding="utf-8")
