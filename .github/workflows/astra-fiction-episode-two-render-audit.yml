@@ -6,6 +6,9 @@ on:
     paths:
       - '.github/workflows/astra-fiction-episode-two-render-audit.yml'
       - 'tools/astra_promote_episode_approved_cinematic_assets.py'
+      - 'astra_v2/quality_asset_selector.py'
+      - 'astra_v2/asset_usage_audit.py'
+      - 'tests/test_quality_asset_selector.py'
       - 'tests/test_astra_promote_episode_approved_cinematic_assets.py'
       - 'art/reviews/episode-1-3-cinematic-approval-scope.json'
       - 'astra_v2/human_story_performance.py'
