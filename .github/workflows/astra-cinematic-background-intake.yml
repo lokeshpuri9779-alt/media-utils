@@ -26,6 +26,12 @@ on:
       - "tests/test_astra_cinematic_background_*.py"
       - ".github/workflows/astra-cinematic-background-intake.yml"
 
+# Only the newest intake run for this PR/branch should consume Commons API
+# quota and create a review artifact. Superseded CI runs are safe to cancel.
+concurrency:
+  group: astra-cinematic-background-intake-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
