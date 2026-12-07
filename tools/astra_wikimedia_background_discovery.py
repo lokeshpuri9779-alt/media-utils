@@ -186,6 +186,26 @@ def _request_json(params, opener=None, *, sleep=time.sleep, max_attempts=5):
     raise RuntimeError("commons_request_retries_exhausted")
 
 
+def _preview_url_for_title(title, *, opener=None):
+    """Fetch a thumbnail independently so one unrenderable file cannot abort a scene."""
+    try:
+        payload = _request_json({
+            "action": "query",
+            "format": "json",
+            "formatversion": 2,
+            "titles": title,
+            "prop": "imageinfo",
+            "iiprop": "url",
+        }, opener=opener)
+    except RuntimeError as exc:
+        if str(exc) == "commons_api_error:urlparamnormal":
+            return ""
+        raise
+    pages = payload.get("query", {}).get("pages", [])
+    info = (pages[0].get("imageinfo") or [{}])[0] if pages else {}
+    return str(info.get("thumburl", ""))
+
+
 def discover_scene(scene, *, limit=20, opener=None):
     if scene not in SCENE_QUERIES:
         raise ValueError("unknown_scene")
@@ -259,6 +279,7 @@ def discover_scene(scene, *, limit=20, opener=None):
                 continue
             seen_source_pages.add(source_page)
             seen_source_files.add(source_file)
+            preview_url = _preview_url_for_title(title, opener=opener) or source_file
             candidates.append({
                 "title": title,
                 "scene": scene,
@@ -267,7 +288,7 @@ def discover_scene(scene, *, limit=20, opener=None):
                 "scene_relevance": relevance,
                 "source": info.get("url", ""),
                 "source_page": info.get("descriptionurl", ""),
-                "preview_url": info.get("thumburl", ""),
+                "preview_url": preview_url,
                 "license": license_name,
                 "license_url": license_url,
                 "artist": artist,
