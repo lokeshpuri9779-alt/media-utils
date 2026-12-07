@@ -78,8 +78,10 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
             self.assertEqual(derivative_entry["license_url"],
                              "https://creativecommons.org/licenses/by-sa/4.0")
             self.assertEqual(derivative_entry["style"], "graphic-novel-illustration")
-            self.assertEqual((pack / "art/shorts/backgrounds/observatory-demo.png").read_bytes(),
-                             data)
+            self.assertEqual(
+                (pack / "art/shorts/backgrounds/observatory-demo.png").read_bytes(),
+                (intake / "wikimedia-intake/art/shorts/backgrounds/observatory-demo.png").read_bytes(),
+            )
 
     def test_rejects_source_hash_mismatch(self):
         with tempfile.TemporaryDirectory() as tmp:
