@@ -133,7 +133,7 @@ def choose_scene(shot):
     return analyze_story_scene(shot)["scene"]
 
 @lru_cache(maxsize=64)
-def _cached_pack_background(root_path, scene, identity, video_format, size, shot_number=None):
+def _cached_pack_background(root_path, scene, identity, video_format, size, selection_index=0):
     """Return both decoded art and its verified provenance, cached per shot."""
     from astra_v2.quality_asset_selector import select_assets
     from PIL import ImageOps
@@ -143,14 +143,13 @@ def _cached_pack_background(root_path, scene, identity, video_format, size, shot
     if not candidates:
         return None
     seed = int.from_bytes(hashlib.sha256(str(identity).encode()).digest()[:4], "big")
-    # Reuse an environment's style but vary the actual artwork viewpoint by
-    # authored shot. A story-stable identity alone previously reused ONE PNG
-    # for every beat, even when 50 verified alternatives were available.
+    # Rotate by occurrence within this scene, not absolute shot number. A
+    # two-image scene used in shots 1 and 3 otherwise repeats the same image.
     count = len(candidates)
     stride = max(1, count // 4)
     while math.gcd(stride, count) != 1:
         stride += 1
-    offset = (int(shot_number) - 1) if shot_number is not None else 0
+    offset = max(0, int(selection_index))
     chosen = candidates[(seed + offset * stride) % count]
     with Image.open(root / chosen["path"]) as source:
         backdrop = ImageOps.fit(source.convert("RGB"), size,
@@ -159,7 +158,7 @@ def _cached_pack_background(root_path, scene, identity, video_format, size, shot
 
 
 def apply_pack_background(image, shot, identity, *, root=None, video_format="shorts",
-                          shot_number=None):
+                          shot_number=None, selection_index=0):
     """Apply a validated background and audit what the compositor really used."""
     from astra_v2.asset_usage_audit import observe
     if video_format not in ("shorts", "long"):
@@ -184,7 +183,7 @@ def apply_pack_background(image, shot, identity, *, root=None, video_format="sho
     cache_allowed = (os.getenv("ASTRA_ASSET_PACK_ENABLED") == "1" and
                      os.getenv("ASTRA_ASSET_PACK_IMMUTABLE") == "1")
     loader = _cached_pack_background if cache_allowed else _cached_pack_background.__wrapped__
-    selection = loader(root_path, scene, str(identity), video_format, image.size, shot_number)
+    selection = loader(root_path, scene, str(identity), video_format, image.size, selection_index)
     if selection is None:
         observe(shot_number, analysis, "no_matching_background", identity)
         return image
