@@ -2,14 +2,6 @@ name: ASTRA Durable Approved Observatory Inputs
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - '.github/workflows/astra-production-observatory-inputs.yml'
-      - 'tools/astra_promote_episode_approved_cinematic_assets.py'
-      - 'tests/test_astra_promote_episode_approved_cinematic_assets.py'
-      - 'art/reviews/episode-1-3-cinematic-approval-scope.json'
-      - 'tools/astra_restore_visual_pack.py'
-      - 'astra_v2/illustrated_asset_validation.py'
 
 permissions:
   contents: read
