@@ -253,6 +253,15 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertFalse(result["eligible"])
         self.assertIn("sea cucumber", result["rejected_terms"])
 
+    def test_scene_relevance_rejects_taxonomic_coral_specimen_as_background(self):
+        result = score_scene_relevance(
+            "underwater",
+            "Coral (Acropora hemprichii), Red Sea",
+            "Coral specimen photographed underwater near a reef",
+        )
+        self.assertFalse(result["eligible"])
+        self.assertIn("coral (", result["rejected_terms"])
+
     def test_scene_relevance_rejects_observatory_construction_site(self):
         result = score_scene_relevance(
             "observatory",
