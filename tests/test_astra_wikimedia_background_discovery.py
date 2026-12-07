@@ -46,6 +46,7 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
             "title": "File:Night observatory.jpg",
             "imageinfo": [{
                 "url": "https://upload.wikimedia.org/example.jpg",
+                "thumburl": "https://thumb.wikimedia.org/example-thumb.jpg",
                 "descriptionurl": "https://commons.wikimedia.org/wiki/File:Night_observatory.jpg",
                 "width": 900, "height": 1600, "mime": "image/jpeg",
                 "extmetadata": {
@@ -67,17 +68,24 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertFalse(items[0]["approval_changed"])
         self.assertEqual(items[0]["discovery_status"], "candidate_only")
 
-    def test_bad_thumbnail_for_one_file_does_not_abort_scene_discovery(self):
+    def test_uses_search_response_thumbnail_without_extra_api_request(self):
         payload = self._payload()
-        def opener(request, timeout=25):
-            if "titles=" in request.full_url:
-                return _response({"error": {"code": "urlparamnormal"}})
-            return _response(payload)
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
-                   side_effect=opener):
+                   return_value=_response(payload)) as mocked:
             items = discover_scene("observatory", limit=5)
         self.assertEqual(len(items), 1)
-        self.assertEqual(items[0]["preview_url"], "https://upload.wikimedia.org/example.jpg")
+        self.assertEqual(items[0]["preview_url"],
+                         "https://thumb.wikimedia.org/example-thumb.jpg")
+        self.assertEqual(mocked.call_count, len(SCENE_QUERIES["observatory"]))
+
+    def test_missing_thumbnail_does_not_fall_back_to_full_resolution_original(self):
+        payload = self._payload()
+        payload["query"]["pages"][0]["imageinfo"][0].pop("thumburl")
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   return_value=_response(payload)):
+            items = discover_scene("observatory", limit=5)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["preview_url"], "")
 
     def test_deduplicates_multiple_variants_of_same_commons_file(self):
         payload = self._payload()
