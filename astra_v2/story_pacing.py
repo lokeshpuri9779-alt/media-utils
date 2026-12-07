@@ -45,7 +45,7 @@ def review_pacing(story: dict, format_name: str = "shorts") -> dict:
     total = sum(counts)
     first = speeches[0].casefold() if speeches else ""
     full = " ".join(speeches).casefold()
-    lower_target, upper_target = ((96, 152) if format_name == "shorts"
+    lower_target, upper_target = ((152, 168) if format_name == "shorts"
                                   else (900, 1800))
     issues = []
     if not speeches:
@@ -90,7 +90,7 @@ def review_pacing(story: dict, format_name: str = "shorts") -> dict:
         "status": "needs_story_development" if issues else "pacing_signals_present",
         "format": format_name,
         "word_count": total,
-        "estimated_seconds_at_150_wpm": round(total / 150 * 60),
+        "estimated_seconds_at_180_wpm": round(total / 180 * 60),
         "beat_count": len(speeches),
         "beat_word_counts": counts,
         "dialogue_beat_count": dialogue_lines,
@@ -110,11 +110,11 @@ def validate_generated_story(beats, provider="ASTRA"):
               for beat in beats if isinstance(beat, dict)]
     if len(counts) != 4:
         raise ValueError(provider + " returned an invalid story beat")
-    if any(count < 24 or count > 38 for count in counts):
-        raise ValueError(provider + " narration must be 24-38 words per beat")
+    if any(count < 38 or count > 42 for count in counts):
+        raise ValueError(provider + " narration must be 38-42 words per beat")
     total = sum(counts)
-    if not 96 <= total <= 152:
-        raise ValueError(provider + " narration must total 96-152 words")
+    if not 152 <= total <= 168:
+        raise ValueError(provider + " narration must total 152-168 words")
     speeches = [str(beat.get("speech") or "").strip() for beat in beats]
     dialogue_beats = sum(
         1 for speech in speeches if re.search(r'["“].+?["”]', speech)
