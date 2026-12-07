@@ -89,6 +89,7 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
 
     def test_retries_metadata_only_when_commons_rejects_thumbnail_parameter(self):
         payload = self._payload()
+        payload["query"]["pages"][0]["imageinfo"][0].pop("thumburl", None)
         calls = []
         def opener(request, timeout=25):
             calls.append(request.full_url)
