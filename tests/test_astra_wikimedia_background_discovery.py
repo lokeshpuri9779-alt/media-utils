@@ -124,6 +124,13 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
                    return_value=_response(payload)):
             self.assertEqual(discover_scene("underwater"), [])
 
+    def test_filters_underwater_signage_as_background_candidate(self):
+        result = score_scene_relevance(
+            "underwater", "File:RMS Rhone National Park sign on ocean floor.jpg"
+        )
+        self.assertFalse(result["eligible"])
+        self.assertIn("sign on ocean floor", result["rejected_terms"])
+
     def test_filters_underwater_diagram_candidates(self):
         payload = self._payload()
         payload["query"]["pages"][0]["title"] = "File:Seagrass ecosystem infographic.jpg"
