@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from pathlib import Path
-from astra_v2.autonomous_story_proposals import (replenish, proposal, MYSTERIES, MYSTERY_CAUSES, CAUSAL_PATHS, RESOLUTIONS)
+from astra_v2.autonomous_story_proposals import (replenish, proposal, plot_engine_proposal, PLOT_ENGINES, MYSTERIES, MYSTERY_CAUSES, CAUSAL_PATHS, RESOLUTIONS)
 from astra_v2.publication_quality import publication_rejection
 
 
@@ -62,6 +62,38 @@ class AutonomousStoryProposalTests(unittest.TestCase):
         self.assertGreaterEqual(len(investigation), 30)
         self.assertGreaterEqual(len(payoff), 30)
         self.assertEqual(len({item["plot_fingerprint"] for item in candidates}), 1200)
+
+    def test_plot_engines_generate_distinct_causal_proposals(self):
+        candidates = [plot_engine_proposal(4 * index + 2)
+                      for index in range(len(PLOT_ENGINES))]
+        self.assertEqual(len({item["plot_engine_id"] for item in candidates}),
+                         len(PLOT_ENGINES))
+        self.assertEqual(len({item["plot_fingerprint"] for item in candidates}),
+                         len(PLOT_ENGINES))
+        for item, engine in zip(candidates, PLOT_ENGINES):
+            speeches = [beat["speech"] for beat in item["story_beats"]]
+            self.assertEqual([beat["story_beat"] for beat in item["story_beats"]],
+                             ["reveal", "build", "twist", "payoff"])
+            self.assertIn(engine[0].lower(), speeches[0].lower())
+            self.assertIn(engine[1].lower(), speeches[1].lower())
+            self.assertIn(engine[2].lower(), speeches[2].lower())
+            self.assertIn(engine[3].lower(), speeches[3].lower())
+            self.assertEqual(item["kind"], "unreviewed_causal_draft")
+            self.assertIs(item["production_ready"], False)
+            self.assertTrue(publication_rejection(item))
+
+    def test_plot_engine_lane_is_used_by_persistent_replenishment(self):
+        with tempfile.TemporaryDirectory() as root:
+            path = Path(root) / "proposals.json"
+            replenish(path, count=8)
+            state = json.loads(path.read_text())
+            engine_items = [item for item in state["proposals"]
+                            if item.get("plot_engine_id")]
+            self.assertGreaterEqual(len(engine_items), 1)
+            self.assertTrue(all(item["production_ready"] is False
+                                for item in engine_items))
+            self.assertTrue(all(publication_rejection(item)
+                                for item in engine_items))
 
     def test_each_visual_tag_is_supported_by_its_own_beat(self):
         import re
