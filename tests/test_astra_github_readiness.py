@@ -158,6 +158,7 @@ class GithubReadinessTests(unittest.TestCase):
 
     def test_preload_has_zero_spend_fallback_and_visible_result_summary(self):
         preload = read(PRELOAD)
+        publisher = read(PUBLISH)
         self.assertIn("ASTRA_OMNIROUTE_ORDER: 'gemini,openrouter'", preload)
         self.assertIn("ASTRA_OPENROUTER_MODEL: 'openrouter/free'", preload)
         self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", preload)
