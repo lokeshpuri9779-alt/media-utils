@@ -160,12 +160,17 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
             raise ValueError("episode_three_observatory_derivative_source_invalid")
         variant = create_episode_three_observatory_variant(pack_root, base)
         if variant["id"] in existing_ids:
-            raise ValueError("episode_three_derivative_id_collision")
-        entries.append({key: variant[key] for key in (
-            "id", "kind", "format", "scene", "tags", "style", "path",
-            "sha256", "status", "license", "source", "source_page",
-            "license_url", "artist", "attribution", "derivative_of",
-            "derivation_note") if key in variant})
+            existing_variant = next(x for x in entries
+                                     if isinstance(x, dict) and x.get("id") == variant["id"])
+            if (existing_variant.get("sha256") != variant["sha256"]
+                    or existing_variant.get("status") != "approved"):
+                raise ValueError("episode_three_derivative_id_collision")
+        else:
+            entries.append({key: variant[key] for key in (
+                "id", "kind", "format", "scene", "tags", "style", "path",
+                "sha256", "status", "license", "source", "source_page",
+                "license_url", "artist", "attribution", "derivative_of",
+                "derivation_note") if key in variant})
         selected.append({"asset_id": variant["id"], "scene": variant["scene"],
                          "sha256": variant["sha256"], "license": variant["license"],
                          "derived_from_approved_asset": variant["derivative_of"]})
