@@ -123,9 +123,13 @@ def create_approved_observatory_crop_variant(pack_root: Path, source_asset: dict
         "license_url": source_asset["license_url"],
         "artist": source_asset["artist"], "attribution": source_asset["attribution"],
         "derivative_of": source_asset["id"],
+        "source_asset_sha256": source_asset["sha256"],
+        "source_original_asset_id": source_asset.get("derivative_of"),
+        "source_original_asset_sha256": source_asset.get("source_asset_sha256"),
         "derivation_note": (
-            f"Framing crop and restrained tonal adjustment ({variant_key}) of the "
-            "user-approved source image; distributed under the same CC BY-SA 4.0 license."
+            f"Framing crop and restrained tonal adjustment ({variant_key}) of an "
+            "illustrated derivative of the user-approved source image; original "
+            "creator and license attribution retained."
         ),
     }
 
