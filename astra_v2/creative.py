@@ -14,6 +14,17 @@ class CreativeSkip(Exception):
         self.selection = selection
 
 
+def duration_within_format(seconds, fmt="short"):
+    """Shorts must be strictly 50–60s; long-form keeps its existing 60–3600s range."""
+    try:
+        value = float(seconds)
+    except (TypeError, ValueError):
+        return False
+    if fmt == "long":
+        return 60.0 <= value <= 3600.0
+    return 50.0 < value < 60.0
+
+
 def inspect_video(path, fmt="short"):
     """Inspect and decode the real MP4 with pinned PyAV; no system ffprobe needed."""
     if not path.is_file() or path.stat().st_size < 30_000:
@@ -52,7 +63,10 @@ def inspect_video(path, fmt="short"):
     except Exception as exc:
         raise CreativeSkip("media_probe_or_decode_failed") from exc
 
-    good = (60 <= seconds <= 3600 and width >= 640 and height >= 360 and width > height) if fmt == "long" else (seconds > 0 and width >= 360 and height >= 640 and height > width)
+    good = (duration_within_format(seconds, fmt)
+            and ((width >= 640 and height >= 360 and width > height)
+                 if fmt == "long" else
+                 (width >= 360 and height >= 640 and height > width)))
     if not good:
         raise CreativeSkip("video_audio_orientation_or_duration_failed")
     return {"seconds": round(seconds, 2), "size": path.stat().st_size,
