@@ -138,8 +138,9 @@ def _cached_pack_background(root_path, scene, identity, video_format, size, sele
     from astra_v2.quality_asset_selector import select_assets
     from PIL import ImageOps
     root = Path(root_path)
+    selected_style = os.getenv("ASTRA_ASSET_PACK_STYLE") or None
     candidates = select_assets(root, kind="background", tags=(scene,),
-                               video_format=video_format, limit=50)
+                               style=selected_style, video_format=video_format, limit=50)
     if not candidates:
         return None
     seed = int.from_bytes(hashlib.sha256(str(identity).encode()).digest()[:4], "big")
