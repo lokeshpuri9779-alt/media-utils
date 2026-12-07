@@ -79,7 +79,7 @@ SCENE_RELEVANCE = {
         "hard_negative": ("diagram", "infographic", "collage", "close-up", "macro",
                           "specimen", "aquarium tank", "sea cucumber", "holothuria",
                           "nudibranch", "wire coral", "coral specimen", "coral macro",
-                          "single coral", "individual coral", "national park sign",
+                          "single coral", "individual coral", "coral (", "national park sign",
                           "underwater sign", "no spearfishing", "sign on ocean floor",
                           "plaque", "marker"),
     },
