@@ -162,7 +162,7 @@ class OmniRouteTests(unittest.TestCase):
             self.assertFalse(omniroute.enabled())
             self.assertIsNone(omniroute.generate(set(), set()))
 
-    def test_openrouter_free_request_avoids_optional_json_mode(self):
+    def test_openrouter_free_request_uses_explicit_zero_cost_model(self):
         import json
         captured = {}
         class Response:
@@ -170,7 +170,7 @@ class OmniRouteTests(unittest.TestCase):
             def __exit__(self, *args): return False
             def read(self):
                 return json.dumps({"choices": [{"message": {
-                    "content": '{"title":"A Quiet Forest","beats":[]}'
+                    "content": [{"type": "text", "text": '{"title":"A Quiet Forest","beats":[]}'}]
                 }}]}).encode()
         def fake_urlopen(request, timeout):
             captured["body"] = json.loads(request.data.decode())
@@ -179,9 +179,24 @@ class OmniRouteTests(unittest.TestCase):
             with patch("astra_v2.omniroute.urllib.request.urlopen", side_effect=fake_urlopen):
                 data = omniroute._openai_compatible(
                     "OpenRouter", "https://example.invalid/chat/completions",
-                    "openrouter/free", "OPENROUTER_API_KEY", set())
+                    "nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY", set())
         self.assertEqual(data["title"], "A Quiet Forest")
+        self.assertEqual(captured["body"]["model"], "nvidia/nemotron-3-ultra-550b-a55b:free")
         self.assertNotIn("response_format", captured["body"])
+
+    def test_openrouter_empty_response_logs_shape_without_content(self):
+        import json
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self):
+                return json.dumps({"choices": [{"message": {"content": None}, "finish_reason": "length"}]}).encode()
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test"}, clear=True):
+            with patch("astra_v2.omniroute.urllib.request.urlopen", return_value=Response()):
+                with self.assertRaisesRegex(ValueError, "finish_reason=length"):
+                    omniroute._openai_compatible(
+                        "OpenRouter", "https://example.invalid/chat/completions",
+                        "nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY", set())
 
     def test_openrouter_paid_model_rejected(self):
         with patch.dict(os.environ, {
