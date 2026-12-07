@@ -178,6 +178,7 @@ def to_renderer_beats(outline: dict) -> list:
             "story_prop": scene.get("story_prop"),
             "transition_question": scene.get("transition_question", ""),
             "performance_role": scene["role"],
+            "performance_short": True,
         })
     return beats
 
