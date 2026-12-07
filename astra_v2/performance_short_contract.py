@@ -11,8 +11,8 @@ import re
 SCENE_ROLES = (
     "hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"
 )
-MIN_SECONDS = 28.0
-MAX_SECONDS = 40.0
+MIN_SECONDS = 50.0
+MAX_SECONDS = 60.0
 MIN_SCORE = 80
 RENDERER_PROPS = (
     "box", "book", "ball", "flower", "lantern", "key", "bell",
@@ -57,7 +57,7 @@ def premise_fingerprint(premise: dict) -> str:
 
 
 def validate_short_outline(outline: dict, history=()) -> dict:
-    """Validate a seven-scene 28–40s outline; never grants production approval."""
+    """Validate a seven-scene 50–60s outline; never grants production approval."""
     if not isinstance(outline, dict):
         raise ValueError("outline_must_be_object")
     character_bible = outline.get("character_bible")
@@ -84,7 +84,7 @@ def validate_short_outline(outline: dict, history=()) -> dict:
         if scene.get("role") != expected_role:
             raise ValueError(f"scene_{index}_role_invalid")
         duration = scene.get("duration_seconds")
-        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not 2.5 <= duration <= 7.0:
+        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not 3.0 <= duration <= 10.0:
             raise ValueError(f"scene_{index}_duration_invalid")
         total += float(duration)
         for field in ("narration", "action", "visual_prompt", "camera", "environment", "headline", "speech", "label"):
@@ -111,7 +111,7 @@ def validate_short_outline(outline: dict, history=()) -> dict:
                 raise ValueError(f"scene_{index}_required_prop_not_in_visual_prompt:{prop}")
         if index < 7 and not isinstance(scene.get("transition_question"), str):
             raise ValueError(f"scene_{index}_transition_question_missing")
-    if not MIN_SECONDS <= total <= MAX_SECONDS:
+    if not MIN_SECONDS < total < MAX_SECONDS:
         raise ValueError("short_duration_out_of_range")
 
     scorecard = outline.get("scorecard")
@@ -183,12 +183,12 @@ def to_renderer_beats(outline: dict) -> list:
 
 
 def validate_rendered_duration(duration_seconds: float) -> None:
-    """Reject actual voice/video timelines outside the 28–40 second target."""
+    """Reject actual voice/video timelines unless strictly between 50 and 60 seconds."""
     try:
         duration = float(duration_seconds)
     except (TypeError, ValueError):
         raise ValueError("rendered_duration_invalid")
-    if not MIN_SECONDS <= duration <= MAX_SECONDS:
+    if not MIN_SECONDS < duration < MAX_SECONDS:
         raise ValueError("rendered_duration_out_of_range")
 
 
