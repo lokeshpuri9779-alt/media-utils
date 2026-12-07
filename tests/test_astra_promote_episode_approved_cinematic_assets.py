@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.astra_promote_episode_approved_cinematic_assets import promote_episode_assets
+from PIL import Image\n\nfrom tools.astra_promote_episode_approved_cinematic_assets import (\n    create_episode_three_observatory_variant, promote_episode_assets,\n)
 
 
 class EpisodeAssetPromotionTests(unittest.TestCase):
@@ -71,6 +71,31 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "source_asset_hash_mismatch"):
                 promote_episode_assets(intake, pack, approval,
                                        "rayvan-season-01-episode-01")
+
+    def test_episode_three_variant_keeps_source_license_and_attribution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            pack = Path(tmp) / "pack"
+            source_path = pack / "art/shorts/backgrounds/source.png"
+            source_path.parent.mkdir(parents=True)
+            Image.new("RGB", (320, 568), (40, 60, 90)).save(source_path)
+            source = {
+                "id": "observatory-source", "path": "art/shorts/backgrounds/source.png",
+                "license": "CC-BY-SA-4.0",
+                "source": "https://upload.wikimedia.org/demo.png",
+                "source_page": "https://commons.wikimedia.org/wiki/File:Demo.jpg",
+                "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+                "artist": "Demo Creator", "attribution": "Demo Creator",
+                "style": "cinematic-photoreal"
+            }
+            variant = create_episode_three_observatory_variant(pack, source)
+            self.assertEqual(variant["license"], source["license"])
+            self.assertEqual(variant["source_page"], source["source_page"])
+            self.assertEqual(variant["artist"], source["artist"])
+            self.assertEqual(variant["derivative_of"], source["id"])
+            self.assertEqual(variant["status"], "approved")
+            self.assertEqual(len(variant["sha256"]), 64)
+            with Image.open(pack / variant["path"]) as rendered:
+                self.assertEqual(rendered.size, (320, 568))
 
     def test_rejects_episode_outside_explicit_approval_scope(self):
         with tempfile.TemporaryDirectory() as tmp:
