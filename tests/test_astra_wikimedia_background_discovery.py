@@ -67,6 +67,18 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertFalse(items[0]["approval_changed"])
         self.assertEqual(items[0]["discovery_status"], "candidate_only")
 
+    def test_bad_thumbnail_for_one_file_does_not_abort_scene_discovery(self):
+        payload = self._payload()
+        def opener(request, timeout=25):
+            if "titles=" in request.full_url:
+                return _response({"error": {"code": "urlparamnormal"}})
+            return _response(payload)
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   side_effect=opener):
+            items = discover_scene("observatory", limit=5)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["preview_url"], "https://upload.wikimedia.org/example.jpg")
+
     def test_deduplicates_multiple_variants_of_same_commons_file(self):
         payload = self._payload()
         duplicate = json.loads(json.dumps(payload["query"]["pages"][0]))
@@ -111,7 +123,7 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
                    return_value=_response(payload)) as mocked:
             items = discover_scene("observatory", limit=5)
         self.assertEqual(len(items), 1)
-        self.assertEqual(mocked.call_count, len(SCENE_QUERIES['observatory']))
+        self.assertEqual(mocked.call_count, len(SCENE_QUERIES['observatory']) + 1)
         self.assertIn("astronomical observatory", items[0]["search_query"])
     def test_accepts_cc_by_sa_4_license_with_exact_url(self):
         payload = self._payload(license_name="CC BY-SA 4.0",
