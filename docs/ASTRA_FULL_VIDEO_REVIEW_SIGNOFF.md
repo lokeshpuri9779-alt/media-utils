@@ -43,7 +43,7 @@ fd = os.open(private_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
 with os.fdopen(fd, "wb") as stream:
     stream.write(private_bytes)
 encoded = base64.b64encode(public_bytes).decode("ascii")
-public_path.write_text(encoded + "\\n", encoding="ascii")
+public_path.write_text(encoded + "\n", encoding="ascii")
 print("ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY=" + encoded)
 print("Private key saved locally; do not upload or commit it.")
 PY
