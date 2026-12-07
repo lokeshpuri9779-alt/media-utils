@@ -68,7 +68,8 @@ def observe(shot_number, analysis, status, identity, *, asset=None, before=None,
             k: asset[k] for k in (
                 "id", "path", "sha256", "license", "source", "source_page",
                 "license_url", "artist", "attribution", "source_title",
-                "derivative_of", "derivation_note",
+                "derivative_of", "source_asset_sha256", "source_original_asset_id",
+                "source_original_asset_sha256", "derivation_note",
             ) if k in asset
         }
         if before is None or after is None:
