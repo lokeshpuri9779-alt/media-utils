@@ -98,6 +98,7 @@ class PerformanceShortContractTests(unittest.TestCase):
         self.assertEqual(beats[0]["duration"], 7.5)
         self.assertEqual(beats[0]["story_beat"], "reveal")
         self.assertEqual(beats[-1]["story_beat"], "payoff")
+        self.assertTrue(all(beat["performance_short"] for beat in beats))
 
     def test_story_planning_accepts_seven_scene_performance_record(self):
         outline = sample_outline()
