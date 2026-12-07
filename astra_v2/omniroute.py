@@ -129,8 +129,9 @@ def _openai_compatible(provider, base_url, model, secret, excluded_titles):
         "model": model,
         "messages": [{"role": "system", "content": "Return valid JSON only. Follow schema exactly."},
                      {"role": "user", "content": prompt}],
-        "temperature": 0.8, "max_tokens": 1800,
-        "response_format": {"type": "json_object"}
+        # OpenRouter's free router may select models without JSON-mode support.
+        # The system and user prompts still require valid JSON.
+        "temperature": 0.8, "max_tokens": 1800
     }).encode()
     req = urllib.request.Request(base_url, data=body, method="POST", headers={
         "Authorization": "Bearer " + os.environ[secret],
