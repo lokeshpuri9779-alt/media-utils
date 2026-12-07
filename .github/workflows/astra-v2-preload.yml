@@ -5,6 +5,7 @@ on:
   # No path filter: code, workflow, editorial, and recovery changes all trigger it.
   push:
     branches: [main]
+  workflow_dispatch:
   schedule:
     # Refill approved inventory on a bounded cadence; publisher runs only after a successful preload.
     - cron: '13 */6 * * *'
