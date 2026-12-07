@@ -224,6 +224,27 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         )
         self.assertFalse(result["eligible"])
         self.assertTrue(result["rejected_terms"])
+
+    def test_scene_relevance_rejects_desert_plant_specimen(self):
+        result = score_scene_relevance(
+            "desert",
+            "Ephedra nevadensis shrub in rocky desert landscape",
+        )
+        self.assertFalse(result["eligible"])
+        self.assertIn("shrub", result["rejected_terms"])
+
+    def test_scene_relevance_rejects_city_construction_plate(self):
+        result = score_scene_relevance(
+            "city",
+            "Skyline Tower under construction with scaffolding",
+        )
+        self.assertFalse(result["eligible"])
+        self.assertTrue(result["rejected_terms"])
+
+    def test_underwater_search_includes_wide_environment_queries(self):
+        queries = SCENE_QUERIES["underwater"]
+        self.assertIn("underwater seascape wide angle", queries)
+        self.assertIn("underwater marine landscape panorama", queries)
     def test_discovery_records_relevance_evidence(self):
         payload = self._payload()
         payload["query"]["pages"][0]["title"] = "File:Night observatory dome.jpg"
