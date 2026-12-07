@@ -1,0 +1,84 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.astra_promote_episode_approved_cinematic_assets import promote_episode_assets
+
+
+class EpisodeAssetPromotionTests(unittest.TestCase):
+    def fixture(self, root):
+        intake = root / "intake"
+        source_root = intake / "wikimedia-intake"
+        source_root.mkdir(parents=True)
+        data = b"approved observatory pixels"
+        digest = hashlib.sha256(data).hexdigest()
+        relative = "art/shorts/backgrounds/observatory-demo.png"
+        (source_root / relative).parent.mkdir(parents=True)
+        (source_root / relative).write_bytes(data)
+        asset = {
+            "id": "observatory-demo", "scene": "observatory",
+            "sha256": digest, "path": relative, "license": "CC-BY-SA-4.0",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Demo.jpg",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "artist": "Demo Creator", "attribution": "Demo Creator",
+            "kind": "background", "format": "shorts", "tags": ["observatory"],
+            "style": "cinematic-photoreal"
+        }
+        (source_root / "art/cinematic-background-intake.json").parent.mkdir(parents=True)
+        (source_root / "art/cinematic-background-intake.json").write_text(
+            json.dumps({"schema": "astra.cinematic-background-intake-manifest.v1",
+                        "assets": [asset]}), encoding="utf-8")
+        approval = root / "approval.json"
+        approval.write_text(json.dumps({
+            "schema": "astra.episode-scoped-cinematic-approval.v1",
+            "safeguards": {"hash_bound": True, "license_provenance_preserved": True},
+            "episodes": [{"episode_id": "rayvan-season-01-episode-01",
+                          "assets": ["observatory-demo"]}],
+            "decisions": [{**{k: asset[k] for k in
+                             ("id", "scene", "sha256", "license", "source_page",
+                              "license_url", "artist", "attribution", "path")},
+                           "asset_id": "observatory-demo", "decision": "approve"}]
+        }), encoding="utf-8")
+        pack = root / "pack"
+        (pack / "art").mkdir(parents=True)
+        (pack / "art/manifest.json").write_text(json.dumps({"assets": []}), encoding="utf-8")
+        return intake, pack, approval, digest
+
+    def test_promotes_only_episode_scoped_hash_verified_asset(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            intake, pack, approval, digest = self.fixture(Path(tmp))
+            result = promote_episode_assets(intake, pack, approval,
+                                            "rayvan-season-01-episode-01")
+            manifest = json.loads((pack / "art/manifest.json").read_text())
+            self.assertEqual(result["promoted_asset_count"], 1)
+            self.assertFalse(result["render_authorized"])
+            self.assertFalse(result["publication_authorized"])
+            self.assertFalse(result["source_pack_modified"])
+            self.assertEqual(manifest["assets"][0]["status"], "approved")
+            self.assertEqual(manifest["assets"][0]["sha256"], digest)
+            self.assertEqual(manifest["assets"][0]["license_url"],
+                             "https://creativecommons.org/licenses/by-sa/4.0")
+            self.assertEqual((pack / "art/shorts/backgrounds/observatory-demo.png").read_bytes(),
+                             b"approved observatory pixels")
+
+    def test_rejects_source_hash_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            intake, pack, approval, _ = self.fixture(Path(tmp))
+            source = intake / "wikimedia-intake/art/shorts/backgrounds/observatory-demo.png"
+            source.write_bytes(b"tampered")
+            with self.assertRaisesRegex(ValueError, "source_asset_hash_mismatch"):
+                promote_episode_assets(intake, pack, approval,
+                                       "rayvan-season-01-episode-01")
+
+    def test_rejects_episode_outside_explicit_approval_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            intake, pack, approval, _ = self.fixture(Path(tmp))
+            with self.assertRaisesRegex(ValueError, "episode_not_in_approved_scope"):
+                promote_episode_assets(intake, pack, approval,
+                                       "rayvan-season-01-episode-04")
+
+
+if __name__ == "__main__":
+    unittest.main()
