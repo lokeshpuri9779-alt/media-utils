@@ -6,6 +6,8 @@ on:
     paths:
       - '.github/workflows/astra-fiction-episode-render-audit.yml'
       - 'tools/astra_promote_episode_approved_cinematic_assets.py'
+      - 'tools/astra_restore_visual_pack.py'
+      - 'tests/test_astra_restore_visual_pack.py'
       - 'astra_v2/quality_asset_selector.py'
       - 'astra_v2/asset_usage_audit.py'
       - 'tests/test_quality_asset_selector.py'
@@ -91,6 +93,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_human_physical_acting.py' -v
           python -m unittest discover -s tests -p 'test_human_story_composition.py' -v
           python -m unittest discover -s tests -p 'test_human_cinematic_staging.py' -v
+          python -m unittest discover -s tests -p 'test_astra_restore_visual_pack.py' -v
       - name: Restore original verified artwork
         uses: actions/download-artifact@v4
         with:
