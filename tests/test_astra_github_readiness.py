@@ -121,7 +121,7 @@ class GithubReadinessTests(unittest.TestCase):
     def test_publisher_enforces_independent_signed_full_video_review(self):
         publisher = read(PUBLISH)
         self.assertIn("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '1'", publisher)
-        self.assertIn("ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY: \${{ vars.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY }}", publisher)
+        self.assertIn("ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY: ${{ vars.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY }}", publisher)
         self.assertIn("astra-video-reviews", read(ROOT / "astra_v2/semantic_review_handoff.py"))
         controller = read(ROOT / "astra_v2/run.py")
         self.assertIn("supported_review_candidate", controller)
