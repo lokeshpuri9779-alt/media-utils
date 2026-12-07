@@ -20,6 +20,12 @@ on:
       - "astra/cinematic-background-intake"
     paths:
       - "tools/astra_cinematic_background_intake.py"
+      - "tools/astra_wikimedia_background_discovery.py"
+      - "tools/astra_wikimedia_background_preview.py"
+      - "tools/astra_wikimedia_background_acquisition.py"
+      - "tests/test_astra_wikimedia_background_discovery.py"
+      - "tests/test_astra_wikimedia_background_preview.py"
+      - "tests/test_astra_wikimedia_background_acquisition.py"
       - "tools/astra_scene_background_review_packet.py"
       - "tools/astra_cinematic_background_review_decisions.py"
       - "tools/astra_cinematic_background_review_template.py"
