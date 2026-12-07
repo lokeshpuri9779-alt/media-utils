@@ -127,7 +127,7 @@ def main():
     }
     selected.append(underwater)
 
-    intake_manifest = output_root / "cinematic-background-intake.json"
+    intake_manifest = pack_root / "art/cinematic-background-intake.json"
     intake_manifest.write_text(json.dumps({
         "schema": "astra.cinematic-background-intake-manifest.v1",
         "assets": selected,
