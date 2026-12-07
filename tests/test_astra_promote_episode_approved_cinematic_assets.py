@@ -26,7 +26,7 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
             "kind": "background", "format": "shorts", "tags": ["observatory"],
             "style": "cinematic-photoreal"
         }
-        (source_root / "art/cinematic-background-intake.json").parent.mkdir(parents=True)
+        (source_root / "art/cinematic-background-intake.json").parent.mkdir(parents=True, exist_ok=True)
         (source_root / "art/cinematic-background-intake.json").write_text(
             json.dumps({"schema": "astra.cinematic-background-intake-manifest.v1",
                         "assets": [asset]}), encoding="utf-8")
