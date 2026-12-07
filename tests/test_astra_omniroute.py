@@ -57,12 +57,12 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(result["cliffhanger_beat_count"], 2)
         self.assertFalse(result["approval"])
         without_dialogue = [dict(beat) for beat in beats]
-        without_dialogue[2]["speech"] = " ".join(["word"] * 40) + "."
+        without_dialogue[2]["speech"] = " ".join(["word"] * 41) + "."
         with self.assertRaisesRegex(ValueError, "dialogue line"):
             validate_generated_story(without_dialogue)
         without_hooks = [dict(beat) for beat in beats]
-        without_hooks[0]["speech"] = " ".join(["word"] * 40) + "."
-        without_hooks[1]["speech"] = " ".join(["word"] * 40) + "."
+        without_hooks[0]["speech"] = " ".join(["word"] * 41) + "."
+        without_hooks[1]["speech"] = " ".join(["word"] * 41) + "."
         with self.assertRaisesRegex(ValueError, "scene-ending hooks"):
             validate_generated_story(without_hooks)
         with self.assertRaisesRegex(ValueError, "41-43 words"):
@@ -70,7 +70,7 @@ class OmniRouteTests(unittest.TestCase):
 
     def test_duration_preflight_rejects_short_legacy_scripts_before_render(self):
         from astra_v2.creative import script_duration_preflight
-        good = {"story_beats": [{"speech": " ".join(["word"] * 40)} for _ in range(4)]}
+        good = {"story_beats": [{"speech": " ".join(["word"] * 41)} for _ in range(4)]}
         short = {"story_beats": [{"speech": " ".join(["word"] * 20)} for _ in range(4)]}
         too_long = {"story_beats": [{"speech": " ".join(["word"] * 44)} for _ in range(4)]}
         self.assertTrue(script_duration_preflight(good))
