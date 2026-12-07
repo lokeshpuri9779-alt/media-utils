@@ -47,6 +47,54 @@ SCENE_QUERIES = {
     ),
 }
 MIN_SHORT_EDGE, MIN_LONG_EDGE = 720, 1280
+# Metadata relevance is deliberately a conservative pre-screen, not visual QA.
+# A candidate must describe the requested environment, not merely contain a
+# related object (for example, a telescope close-up is not an observatory plate).
+SCENE_RELEVANCE = {
+    "observatory": {
+        "positive": ("observatory", "telescope dome", "radio telescope array",
+                     "mountaintop telescope", "observatory building", "observatory night"),
+        "hard_negative": ("diagram", "infographic", "collage", "telescope eyepiece",
+                          "telescope close-up", "telescope parts"),
+    },
+    "city": {
+        "positive": ("city skyline", "cityscape", "skyscraper", "urban skyline",
+                     "waterfront skyline", "city aerial", "downtown skyline"),
+        "hard_negative": ("diagram", "infographic", "collage", "city map", "architecture plan"),
+    },
+    "underwater": {
+        "positive": ("coral reef", "underwater landscape", "underwater seascape",
+                     "kelp forest", "tropical reef", "underwater fish", "ocean floor"),
+        "hard_negative": ("diagram", "infographic", "collage", "close-up", "macro",
+                          "specimen", "aquarium tank"),
+    },
+    "desert": {
+        "positive": ("sand dune", "sand dunes", "desert landscape", "desert dunes",
+                     "sand sea", "sahara", "arid landscape", "badlands"),
+        "hard_negative": ("diagram", "infographic", "collage", "vehicle interior",
+                          "road trip", "desert highway"),
+    },
+}
+
+
+def score_scene_relevance(scene, title, description=""):
+    """Return a conservative metadata-only scene relevance decision."""
+    if scene not in SCENE_RELEVANCE:
+        raise ValueError("unknown_scene")
+    text = (str(title or "") + " " + str(description or "")).lower()
+    profile = SCENE_RELEVANCE[scene]
+    matched = [term for term in profile["positive"] if term in text]
+    rejected = [term for term in profile["hard_negative"] if term in text]
+    score = min(100, len(matched) * 35)
+    if rejected:
+        return {"score": 0, "matched_terms": matched,
+                "rejected_terms": rejected, "eligible": False,
+                "reason": "hard_negative_metadata_match"}
+    eligible = bool(matched)
+    return {"score": score, "matched_terms": matched,
+            "rejected_terms": [], "eligible": eligible,
+            "reason": "scene_terms_matched" if eligible else "no_scene_environment_match"}
+
 MIN_RATIO, MAX_RATIO = 0.35, 2.0
 PORTRAIT_RATIO_MIN, PORTRAIT_RATIO_MAX = 0.50, 0.65
 
@@ -170,6 +218,9 @@ def discover_scene(scene, *, limit=20, opener=None):
             title = page.get("title", "")
             # Keep likely background plates; reject obvious human/diver foreground subjects.
             searchable = (title + " " + description).lower()
+            relevance = score_scene_relevance(scene, title, description)
+            if not relevance["eligible"]:
+                continue
             if scene == "underwater":
                 title_searchable = title.lower()
                 obvious_nonphoto = (
@@ -196,7 +247,7 @@ def discover_scene(scene, *, limit=20, opener=None):
                 "title": title,
                 "scene": scene,
                 "search_query": query,
-                "description": description[:500],
+                "description": description[:500],\n                "scene_relevance": relevance,
                 "source": info.get("url", ""),
                 "source_page": info.get("descriptionurl", ""),
                 "preview_url": info.get("thumburl", ""),
