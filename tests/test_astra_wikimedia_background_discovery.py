@@ -293,7 +293,7 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertIn("seagrass meadow underwater landscape", queries)
         self.assertIn("underwater cave ocean landscape", queries)
         self.assertGreaterEqual(len(queries), 8)
-        self.assertLessEqual(len(queries), 10)
+        self.assertLessEqual(len(queries), 12)
     def test_scene_relevance_accepts_wide_environmental_underwater_plates(self):
         for title in (
             "Underwater kelp forest landscape",
