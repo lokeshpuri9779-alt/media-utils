@@ -118,6 +118,15 @@ class GithubReadinessTests(unittest.TestCase):
                 self.assertIn("Pillow==11.3.0", source)
                 self.assertIn("ASTRA_ASSET_VALIDATION_IMPORT=ready", source)
 
+    def test_publisher_enforces_independent_signed_full_video_review(self):
+        publisher = read(PUBLISH)
+        self.assertIn("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '1'", publisher)
+        self.assertIn("ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY: \${{ vars.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY }}", publisher)
+        self.assertIn("astra-video-reviews", read(ROOT / "astra_v2/semantic_review_handoff.py"))
+        controller = read(ROOT / "astra_v2/run.py")
+        self.assertIn("supported_review_candidate", controller)
+        self.assertIn("semantic_video_review", controller)
+
     def test_preload_media_probe_uses_pinned_pyav_without_system_apt(self):
         preload = read(PRELOAD)
         requirements = read(REQUIREMENTS)
