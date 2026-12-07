@@ -39,6 +39,14 @@ SCENE_QUERIES = {
         "marine ecosystem coral reef",
         "underwater coral garden fish seascape",
         "tropical reef underwater wide angle",
+        "underwater seascape wide angle",
+        "underwater ocean landscape blue water",
+        "underwater marine landscape panorama",
+        "underwater scenery tropical ocean",
+        "kelp forest underwater wide angle",
+        "coral garden underwater panorama",
+        "ocean floor underwater landscape",
+        "tropical fish swimming over reef wide angle",
     ),
     "desert": (
         "sand dunes desert landscape",
@@ -61,11 +69,14 @@ SCENE_RELEVANCE = {
     "city": {
         "positive": ("city skyline", "cityscape", "skyscraper", "urban skyline",
                      "waterfront skyline", "city aerial", "downtown skyline"),
-        "hard_negative": ("diagram", "infographic", "collage", "city map", "architecture plan"),
+        "hard_negative": ("diagram", "infographic", "collage", "city map", "architecture plan",
+                          "under construction", "construction site", "scaffolding"),
     },
     "underwater": {
         "positive": ("coral reef", "underwater landscape", "underwater seascape",
-                     "kelp forest", "tropical reef", "underwater fish", "ocean floor"),
+                     "kelp forest", "tropical reef", "underwater fish", "ocean floor",
+                     "marine landscape", "underwater scenery", "underwater panorama",
+                     "coral garden", "underwater ocean"),
         "hard_negative": ("diagram", "infographic", "collage", "close-up", "macro",
                           "specimen", "aquarium tank", "sea cucumber", "holothuria",
                           "nudibranch", "wire coral", "coral specimen", "coral macro",
@@ -76,7 +87,8 @@ SCENE_RELEVANCE = {
                      "sand sea", "sahara", "arid landscape", "badlands"),
         "hard_negative": ("diagram", "infographic", "collage", "vehicle interior",
                           "road trip", "desert highway", "road through the desert",
-                          "rocky path", "desert road", "highway"),
+                          "rocky path", "desert road", "highway", "shrub",
+                          "plant specimen", "botanical", "ephedra"),
     },
 }
 
