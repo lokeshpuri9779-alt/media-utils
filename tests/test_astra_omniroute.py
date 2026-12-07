@@ -18,6 +18,10 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Do NOT mislabel grassland", omniroute.PROMPT)
         self.assertIn("story_environment", omniroute.PROMPT)
         self.assertIn("three genuinely different shots", omniroute.PROMPT)
+        self.assertIn("The currently reusable simple props are:", omniroute.PROMPT)
+        self.assertIn("one supported pose per beat", omniroute.PROMPT)
+        self.assertIn("Each visual_prompt must start by naming its primary animal species", omniroute.PROMPT)
+        self.assertIn("independent editorial, artwork, and publisher gates", omniroute.PROMPT)
 
     def test_all_provider_prompts_require_fast_suspense_and_fuller_narration(self):
         self.assertIn("cold-open", omniroute.PROMPT)
