@@ -48,8 +48,9 @@ class GithubReadinessTests(unittest.TestCase):
 
     def test_four_lane_preload_is_scheduled_and_publisher_remains_event_driven(self):
         preload, longform, publisher = map(read, (PRELOAD, LONGFORM, PUBLISH))
-        for source in (preload, longform, publisher):
-            self.assertNotIn("workflow_dispatch:", source)
+        self.assertIn("workflow_dispatch:", preload)
+        self.assertNotIn("workflow_dispatch:", longform)
+        self.assertNotIn("workflow_dispatch:", publisher)
         self.assertIn("push:", preload)
         self.assertIn("schedule:", preload)
         self.assertIn("- cron: '13 */6 * * *'", preload)
