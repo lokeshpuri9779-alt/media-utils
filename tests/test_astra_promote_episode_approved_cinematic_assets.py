@@ -4,7 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from PIL import Image\n\nfrom tools.astra_promote_episode_approved_cinematic_assets import (\n    create_episode_three_observatory_variant, promote_episode_assets,\n)
+from PIL import Image
+
+from tools.astra_promote_episode_approved_cinematic_assets import (
+    create_episode_three_observatory_variant, promote_episode_assets,
+)
 
 
 class EpisodeAssetPromotionTests(unittest.TestCase):
