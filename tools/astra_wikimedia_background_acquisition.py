@@ -97,8 +97,20 @@ def acquire_candidates(discovery_path, output_root, *, limit_per_scene=4, opener
                 raw = _download(candidate.get("preview_url") or candidate.get("source"), opener=opener)
                 with Image.open(BytesIO(raw)) as opened:
                     opened.verify()
-                with Image.open(BytesIO(raw)) as opened:
-                    cropped = _portrait_crop(opened)
+                try:
+                    with Image.open(BytesIO(raw)) as opened:
+                        cropped = _portrait_crop(opened)
+                except ValueError as exc:
+                    # Commons thumbnails are often too small after a 9:16 crop,
+                    # even when the original is large enough. Retry the trusted
+                    # original only for this resolution failure; never upscale.
+                    if str(exc) != "portrait_crop_resolution_too_low":
+                        raise
+                    original_raw = _download(candidate.get("source"), opener=opener)
+                    with Image.open(BytesIO(original_raw)) as opened:
+                        opened.verify()
+                    with Image.open(BytesIO(original_raw)) as opened:
+                        cropped = _portrait_crop(opened)
                 buffer = BytesIO()
                 cropped.save(buffer, format="PNG", optimize=True)
                 png = buffer.getvalue()
