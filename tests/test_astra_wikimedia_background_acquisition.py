@@ -2,6 +2,7 @@ import io
 import json
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 from unittest.mock import patch
 
@@ -93,6 +94,26 @@ class WikimediaAcquisitionTests(unittest.TestCase):
             self.assertEqual(report["acquired_count"], 1)
             self.assertEqual(mocked.call_count, 2)
             self.assertEqual(report["assets"][0]["dimensions"], [1314, 2336])
+            self.assertFalse(report["approval_changed"])
+            self.assertFalse(report["publication_authorized"])
+
+    def test_retries_http_429_using_retry_after_header(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (900, 1600), (40, 60, 80)).save(buffer, format="JPEG")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            discovery = root / "discovery.json"
+            discovery.write_text(json.dumps(self._discovery()), encoding="utf-8")
+            throttled = urllib.error.HTTPError(
+                "https://thumb.wikimedia.org/thumb/example.jpg", 429,
+                "Too Many Requests", {"Retry-After": "3"}, None)
+            with patch("tools.astra_wikimedia_background_acquisition.urllib.request.urlopen",
+                       side_effect=[throttled, Response(buffer.getvalue())]) as mocked, \\
+                 patch("tools.astra_wikimedia_background_acquisition.time.sleep") as sleeper:
+                report = acquire_candidates(discovery, root / "out")
+            self.assertEqual(report["acquired_count"], 1)
+            self.assertEqual(mocked.call_count, 2)
+            sleeper.assert_called_once_with(3.0)
             self.assertFalse(report["approval_changed"])
             self.assertFalse(report["publication_authorized"])
 
