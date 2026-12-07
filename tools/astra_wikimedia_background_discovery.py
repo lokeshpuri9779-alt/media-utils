@@ -32,6 +32,7 @@ SCENE_QUERIES = {
         "city architecture waterfront skyline",
     ),
     "underwater": (
+        "coral reef underwater",
         "underwater reef wide angle photography",
         "underwater marine landscape panorama",
         "kelp forest underwater wide angle",
@@ -40,6 +41,8 @@ SCENE_QUERIES = {
         "coral reef panorama underwater",
         "underwater blue ocean seascape",
         "underwater reef slope landscape",
+        "underwater marine life reef",
+        "underwater ocean floor coral",
     ),    "desert": (
         "sand dunes desert landscape",
         "aerial desert dunes landscape",
@@ -67,6 +70,7 @@ SCENE_RELEVANCE = {
     "underwater": {
         "positive": ("coral reef", "underwater landscape", "underwater seascape",
                      "kelp forest", "tropical reef", "underwater fish", "ocean floor",
+                     "reef", "marine life", "underwater",
                      "marine landscape", "underwater scenery", "underwater panorama",
                      "coral garden", "underwater ocean", "reef wall", "reef slope",
                      "seagrass meadow", "sea grass meadow", "underwater cave",
