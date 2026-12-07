@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 REQUIRED_COUNTS = {"observatory": 2, "city": 1, "underwater": 1}
+VALID_REVIEW_STATES = {"human_approved", "human_rejected", "on_hold"}
 
 
 def build_gate(intake_report_path, ledger_path, required_counts=REQUIRED_COUNTS):
@@ -19,29 +20,58 @@ def build_gate(intake_report_path, ledger_path, required_counts=REQUIRED_COUNTS)
         raise ValueError("invalid_intake_report")
     if ledger.get("schema") != "astra.cinematic-background-human-review.v1":
         raise ValueError("invalid_human_review_ledger")
-    if ledger.get("production_manifest_modified") is not False:
-        raise ValueError("unexpected_manifest_mutation")
+    if (ledger.get("production_manifest_modified") is not False
+            or ledger.get("production_approval_changed") is not False
+            or ledger.get("render_authorized") is not False
+            or ledger.get("publication_authorized") is not False
+            or ledger.get("human_review_recorded") is not True):
+        raise ValueError("invalid_review_ledger_safety_flags")
+    if (intake.get("approval_changed") is not False
+            or intake.get("render_authorized") is not False
+            or intake.get("publication_authorized") is not False):
+        raise ValueError("invalid_intake_safety_flags")
+    entries = intake.get("assets")
+    records = ledger.get("records")
+    if not isinstance(entries, list) or not isinstance(records, list):
+        raise ValueError("invalid_asset_or_review_records")
     technical = {}
-    for asset in intake.get("assets", []):
+    for asset in entries:
+        if not isinstance(asset, dict):
+            raise ValueError("invalid_intake_asset")
         key = (asset.get("asset_id"), asset.get("sha256"))
         if not all(key) or key in technical:
             raise ValueError("invalid_or_duplicate_intake_asset")
-        if asset.get("technical_validation") != "passed":
-            raise ValueError("asset_not_technically_valid")
+        if (asset.get("technical_validation") != "passed"
+                or asset.get("editorial_status") != "pending_review"):
+            raise ValueError("asset_not_pending_technical_intake")
+        if (asset.get("approval_changed") is not False
+                or asset.get("render_authorized") is not False
+                or asset.get("publication_authorized") is not False):
+            raise ValueError("invalid_asset_safety_flags")
         technical[key] = asset
     approved = []
     seen = set()
-    for record in ledger.get("records", []):
+    for record in records:
+        if not isinstance(record, dict):
+            raise ValueError("invalid_review_record")
         key = (record.get("asset_id"), record.get("sha256"))
-        if key in seen:
-            raise ValueError("duplicate_ledger_record")
+        if not all(key) or key in seen:
+            raise ValueError("duplicate_or_invalid_ledger_record")
         seen.add(key)
         asset = technical.get(key)
         if asset is None:
             raise ValueError("ledger_asset_hash_not_in_intake")
         if record.get("scene") != asset.get("scene"):
             raise ValueError("ledger_scene_mismatch")
-        if record.get("review_status") == "human_approved":
+        if record.get("review_status") not in VALID_REVIEW_STATES:
+            raise ValueError("invalid_review_status")
+        if not isinstance(record.get("reviewer"), str) or not record["reviewer"].strip():
+            raise ValueError("reviewer_missing")
+        if (record.get("production_approval_changed") is not False
+                or record.get("render_authorized") is not False
+                or record.get("publication_authorized") is not False):
+            raise ValueError("invalid_review_record_safety_flags")
+        if record["review_status"] == "human_approved":
             approved.append({"asset_id": key[0], "sha256": key[1],
                              "scene": asset["scene"], "path": asset["path"],
                              "license": asset["license"]})
