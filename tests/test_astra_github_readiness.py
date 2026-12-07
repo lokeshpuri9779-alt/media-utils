@@ -87,6 +87,7 @@ class GithubReadinessTests(unittest.TestCase):
     def test_approved_cinematic_intake_is_pinned_by_named_download_step(self):
         run_id = pinned_cinematic_intake_run_id(ROOT)
         self.assertGreater(run_id, 0)
+        self.assertEqual(pinned_run_id(ROOT), run_id)
         for workflow in (PUBLISH, PRELOAD):
             source = read(workflow)
             self.assertIn("astra-cinematic-background-review-pack", source)
