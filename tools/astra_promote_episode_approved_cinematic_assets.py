@@ -247,6 +247,10 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
             "source_page": derivative["source_page"],
             "license_url": derivative["license_url"],
             "artist": derivative["artist"], "attribution": derivative["attribution"],
+            "credit_line": (
+                f"{derivative['artist']} — {derivative['license']} — "
+                f"{derivative['source_page']} — {derivative['license_url']}"
+            ),
             "derived_from_approved_asset": asset_id,
             "source_asset_sha256": expected["sha256"],
             "derivation_note": derivative["derivation_note"],
@@ -295,6 +299,10 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
                 "source_page": variant["source_page"],
                 "license_url": variant["license_url"],
                 "artist": variant["artist"], "attribution": variant["attribution"],
+                "credit_line": (
+                    f"{variant['artist']} — {variant['license']} — "
+                    f"{variant['source_page']} — {variant['license_url']}"
+                ),
                 "derived_from_approved_asset": variant["derivative_of"],
                 "source_asset_sha256": variant["source_asset_sha256"],
                 "source_original_asset_id": variant["source_original_asset_id"],
