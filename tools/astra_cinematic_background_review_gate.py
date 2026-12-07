@@ -13,6 +13,25 @@ REQUIRED_COUNTS = {"observatory": 2, "city": 1, "underwater": 1}
 VALID_REVIEW_STATES = {"human_approved", "human_rejected", "on_hold"}
 
 
+def _validate_report_integrity(intake, entries):
+    candidate_count = intake.get("candidate_count")
+    if type(candidate_count) is not int or candidate_count != len(entries):
+        raise ValueError("intake_candidate_count_mismatch")
+    declared = intake.get("scene_counts")
+    if not isinstance(declared, dict):
+        raise ValueError("intake_scene_counts_missing")
+    scenes = set(declared)
+    if any(not isinstance(scene, str) or not scene for scene in scenes):
+        raise ValueError("intake_scene_counts_invalid")
+    if any(type(count) is not int or count < 0 for count in declared.values()):
+        raise ValueError("intake_scene_counts_invalid")
+    scenes.update(asset.get("scene") for asset in entries if isinstance(asset, dict))
+    actual = {scene: sum(asset.get("scene") == scene for asset in entries)
+              for scene in sorted(scenes)}
+    if declared != actual:
+        raise ValueError("intake_scene_counts_mismatch")
+
+
 def build_gate(intake_report_path, ledger_path, required_counts=REQUIRED_COUNTS):
     intake = json.loads(Path(intake_report_path).read_text(encoding="utf-8"))
     ledger = json.loads(Path(ledger_path).read_text(encoding="utf-8"))
@@ -34,6 +53,10 @@ def build_gate(intake_report_path, ledger_path, required_counts=REQUIRED_COUNTS)
     records = ledger.get("records")
     if not isinstance(entries, list) or not isinstance(records, list):
         raise ValueError("invalid_asset_or_review_records")
+    _validate_report_integrity(intake, entries)
+    record_count = ledger.get("record_count")
+    if type(record_count) is not int or record_count != len(records):
+        raise ValueError("ledger_record_count_mismatch")
     technical = {}
     for asset in entries:
         if not isinstance(asset, dict):
@@ -105,7 +128,7 @@ def main():
     result = build_gate(args.intake_report, args.ledger)
     target = Path(args.output)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n",
+    target.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
                       encoding="utf-8")
     print(json.dumps({k: result[k] for k in (
         "approved_asset_count", "approved_scene_counts", "missing_scene_counts",
