@@ -7,7 +7,8 @@ from pathlib import Path
 from PIL import Image
 
 from tools.astra_promote_episode_approved_cinematic_assets import (
-    create_approved_observatory_crop_variant, promote_episode_assets,
+    create_approved_observatory_crop_variant, create_stylized_cinematic_derivative,
+    promote_episode_assets,
 )
 
 
@@ -80,7 +81,7 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
                 promote_episode_assets(intake, pack, approval,
                                        "rayvan-season-01-episode-01")
 
-    def test_episode_three_variant_keeps_source_license_and_attribution(self):
+    def test_stylized_and_crop_derivatives_keep_license_and_source_chain(self):
         with tempfile.TemporaryDirectory() as tmp:
             pack = Path(tmp) / "pack"
             source_path = pack / "art/shorts/backgrounds/source.png"
@@ -88,6 +89,8 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
             Image.new("RGB", (320, 568), (40, 60, 90)).save(source_path)
             source = {
                 "id": "observatory-source", "path": "art/shorts/backgrounds/source.png",
+                "sha256": hashlib.sha256(source_path.read_bytes()).hexdigest(),
+                "scene": "observatory", "tags": ["observatory"],
                 "license": "CC-BY-SA-4.0",
                 "source": "https://upload.wikimedia.org/demo.png",
                 "source_page": "https://commons.wikimedia.org/wiki/File:Demo.jpg",
@@ -95,15 +98,28 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
                 "artist": "Demo Creator", "attribution": "Demo Creator",
                 "style": "cinematic-photoreal"
             }
-            variant = create_episode_three_observatory_variant(pack, source)
+            illustrated = create_stylized_cinematic_derivative(pack, source_path, source)
+            self.assertEqual(illustrated["style"], "graphic-novel-illustration")
+            self.assertEqual(illustrated["license"], source["license"])
+            self.assertEqual(illustrated["source_page"], source["source_page"])
+            self.assertEqual(illustrated["artist"], source["artist"])
+            self.assertEqual(illustrated["derivative_of"], source["id"])
+            self.assertEqual(illustrated["source_asset_sha256"], source["sha256"])
+            self.assertEqual(illustrated["status"], "approved")
+
+            variant = create_approved_observatory_crop_variant(
+                pack, illustrated, "episode-three-a"
+            )
             self.assertEqual(variant["license"], source["license"])
             self.assertEqual(variant["source_page"], source["source_page"])
             self.assertEqual(variant["artist"], source["artist"])
-            self.assertEqual(variant["derivative_of"], source["id"])
+            self.assertEqual(variant["derivative_of"], illustrated["id"])
+            self.assertEqual(variant["source_original_asset_id"], source["id"])
             self.assertEqual(variant["status"], "approved")
             self.assertEqual(len(variant["sha256"]), 64)
             with Image.open(pack / variant["path"]) as rendered:
                 self.assertEqual(rendered.size, (320, 568))
+
 
     def test_rejects_episode_outside_explicit_approval_scope(self):
         with tempfile.TemporaryDirectory() as tmp:
