@@ -109,6 +109,7 @@ def main():
             raise SystemExit("moore_reef_source_dimensions_invalid")
         left = (width - crop_width) // 2
         image = image.crop((left, 0, left + crop_width, height))
+        image = image.resize((1080, 1920), Image.Resampling.LANCZOS)
         underwater_path = destination / "underwater-moore-reef.png"
         image.save(underwater_path, format="PNG", optimize=True)
 
