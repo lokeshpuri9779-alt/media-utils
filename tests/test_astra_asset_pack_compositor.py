@@ -81,6 +81,29 @@ class AssetPackCompositorTests(unittest.TestCase):
                                  "Consecutive story shots reused one background")
                 self.assertEqual(picks,[selected(i) for i in range(1,5)])
 
+    def test_observatory_uses_graphic_novel_derivatives_only(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "art").mkdir()
+            image_path = root / "art" / "background.png"
+            Image.new("RGB", (100, 180), (35, 55, 75)).save(image_path)
+            candidates = [{"id": "illustrated-observatory", "path": "art/background.png"}]
+            with patch("astra_v2.quality_asset_selector.select_assets",
+                       return_value=candidates) as selector, patch.dict(
+                os.environ, {"ASTRA_ASSET_PACK_ENABLED": "1",
+                             "ASTRA_ASSET_PACK_IMMUTABLE": "1"}
+            ):
+                _cached_pack_background.cache_clear()
+                _cached_pack_background(str(root), "observatory", "style-test",
+                                        "shorts", (100, 180), 0)
+                self.assertEqual(selector.call_args.kwargs["style"],
+                                 "graphic-novel-illustration")
+                _cached_pack_background.cache_clear()
+                _cached_pack_background(str(root), "forest", "style-test",
+                                        "shorts", (100, 180), 0)
+                self.assertIsNone(selector.call_args.kwargs["style"])
+                _cached_pack_background.cache_clear()
+
     def test_short_and_long_keep_output_dimensions(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
