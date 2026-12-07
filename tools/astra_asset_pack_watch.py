@@ -39,8 +39,10 @@ def pinned_run_id(root: Path) -> int:
     values = []
     for rel in WORKFLOWS:
         source = (root / rel).read_text(encoding="utf-8")
-        run_id = _pinned_step_run_id(source, "Download reviewed reusable visual pack",
-                                     ASSET_NAME)
+        step_name = ("Restore verified visual assets for production render"
+                     if rel.endswith("astra-v2-publish.yml")
+                     else "Download reviewed reusable visual pack")
+        run_id = _pinned_step_run_id(source, step_name, ASSET_NAME)
         if "--expected 3200" not in source:
             raise ValueError(f"unverified_asset_workflow:{rel}")
         values.append(run_id)
