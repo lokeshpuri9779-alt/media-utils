@@ -25,7 +25,7 @@ from tools.astra_cinematic_background_intake import validate_candidate
 
 ALLOWED_SOURCE_HOSTS = frozenset({"upload.wikimedia.org", "thumb.wikimedia.org"})
 MAX_SOURCE_BYTES = 25_000_000
-MAX_DOWNLOAD_WORKERS = 4
+MAX_DOWNLOAD_WORKERS = 2
 DOWNLOAD_TIMEOUT_SECONDS = 15
 DOWNLOAD_ATTEMPTS = 3
 MAX_RETRY_AFTER_SECONDS = 5
