@@ -19,15 +19,15 @@ class CinematicBackgroundReviewGateTests(unittest.TestCase):
             digest = str(index) * 64
             assets.append({"asset_id": asset_id, "sha256": digest, "scene": scene,
                            "path": f"art/shorts/backgrounds/{asset_id}.png",
-                           "license": "CC0-1.0", "technical_validation": "passed"})
+                           "license": "CC0-1.0", "technical_validation": "passed",\n                           "editorial_status": "pending_review", "approval_changed": False,\n                           "render_authorized": False, "publication_authorized": False})
             records.append({"asset_id": asset_id, "sha256": digest, "scene": scene,
-                            "review_status": "human_approved"})
+                            "review_status": "human_approved", "reviewer": "reviewer",\n                            "production_approval_changed": False, "render_authorized": False,\n                            "publication_authorized": False})
         self.intake.write_text(json.dumps({
-            "schema": "astra.cinematic-background-intake-report.v1", "assets": assets
+            "schema": "astra.cinematic-background-intake-report.v1", "assets": assets,\n            "approval_changed": False, "render_authorized": False,\n            "publication_authorized": False
         }))
         self.ledger.write_text(json.dumps({
             "schema": "astra.cinematic-background-human-review.v1",
-            "records": records, "production_manifest_modified": False
+            "records": records, "production_manifest_modified": False,\n            "production_approval_changed": False, "render_authorized": False,\n            "publication_authorized": False, "human_review_recorded": True
         }))
 
     def tearDown(self):
