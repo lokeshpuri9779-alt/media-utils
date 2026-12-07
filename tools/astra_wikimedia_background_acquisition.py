@@ -30,6 +30,11 @@ DOWNLOAD_TIMEOUT_SECONDS = 15
 DOWNLOAD_ATTEMPTS = 3
 MAX_RETRY_AFTER_SECONDS = 5
 USER_AGENT = "ASTRA-Cinematic-Background-Intake/1.0"
+# The user explicitly selected this Commons candidate for Episode Four.
+# Try it before unrelated underwater search results; it remains pending review.
+PRIORITY_TITLES = {
+    "underwater": ("File:Moore Reef underwater ReefScape.jpg",),
+}
 
 
 def _retry_after_seconds(value):
@@ -106,7 +111,12 @@ def _acquire_scene(scene, candidates, root, *, limit_per_scene, opener, sleeper)
     failures = []
     count = 0
     seen_creators = set()
-    for candidate in candidates:
+    priority = {title: index for index, title in enumerate(PRIORITY_TITLES.get(scene, ()))}
+    ordered_candidates = sorted(
+        candidates,
+        key=lambda item: (priority.get(item.get("title"), len(priority)),),
+    )
+    for candidate in ordered_candidates:
         if count >= limit_per_scene:
             break
         try:
