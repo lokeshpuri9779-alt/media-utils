@@ -10,7 +10,10 @@ import hashlib
 import json
 import re
 import time
+import urllib.error
 import urllib.request
+from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlparse
 from io import BytesIO
@@ -24,12 +27,43 @@ MAX_SOURCE_BYTES = 25_000_000
 USER_AGENT = "ASTRA-Cinematic-Background-Intake/1.0"
 
 
-def _download(url, opener=None):
+def _retry_after_seconds(value):
+    if not value:
+        return None
+    try:
+        return max(0.0, min(60.0, float(value)))
+    except (TypeError, ValueError):
+        try:
+            target = parsedate_to_datetime(value)
+            if target.tzinfo is None:
+                target = target.replace(tzinfo=timezone.utc)
+            return max(0.0, min(60.0, (target - datetime.now(timezone.utc)).total_seconds()))
+        except (TypeError, ValueError, OverflowError):
+            return None
+
+
+def _download(url, opener=None, *, sleeper=time.sleep, max_attempts=4):
     parsed = urlparse(str(url or ""))
     if parsed.scheme != "https" or parsed.hostname not in ALLOWED_SOURCE_HOSTS:
         raise ValueError("untrusted_source_url")
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-    response = (opener or urllib.request.urlopen)(request, timeout=30)
+    fetch = opener or urllib.request.urlopen
+    for attempt in range(max_attempts):
+        try:
+            response = fetch(request, timeout=30)
+            break
+        except urllib.error.HTTPError as exc:
+            retryable = exc.code in {429, 500, 502, 503, 504}
+            if not retryable or attempt + 1 >= max_attempts:
+                raise
+            delay = _retry_after_seconds(exc.headers.get("Retry-After"))
+            sleeper(delay if delay is not None else min(30.0, 2.0 ** attempt))
+        except (urllib.error.URLError, TimeoutError, OSError):
+            if attempt + 1 >= max_attempts:
+                raise
+            sleeper(min(30.0, 2.0 ** attempt))
+    else:
+        raise RuntimeError("download_retry_exhausted")
     with response:
         final_url = getattr(response, "geturl", lambda: url)()
         if urlparse(final_url).hostname not in ALLOWED_SOURCE_HOSTS:
