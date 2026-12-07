@@ -25,6 +25,26 @@ class QualityAssetSelectorTests(unittest.TestCase):
         self.assertEqual(select_assets(self.root,kind="character",tags=["owl"]),[])
         self.assertEqual([a["id"] for a in select_assets(self.root,kind="character",tags=["owl"],allow_attribution=True)],["owl"])
 
+    def test_selected_assets_retain_license_attribution_provenance(self):
+        manifest = json.loads((self.root / "art" / "manifest.json").read_text())
+        manifest["assets"][2].update({
+            "source_page": "https://commons.wikimedia.org/wiki/File:Example.jpg",
+            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+            "attribution": "Example Creator",
+            "source_title": "File:Example.jpg",
+            "derivative_of": "approved-source-id",
+            "derivation_note": "Approved crop derivative",
+        })
+        (self.root / "art" / "manifest.json").write_text(json.dumps(manifest))
+        selected = select_assets(self.root, kind="background", tags=["tree"])
+        self.assertEqual(len(selected), 1)
+        self.assertEqual(selected[0]["source_page"],
+                         "https://commons.wikimedia.org/wiki/File:Example.jpg")
+        self.assertEqual(selected[0]["license_url"],
+                         "https://creativecommons.org/licenses/by-sa/4.0")
+        self.assertEqual(selected[0]["attribution"], "Example Creator")
+        self.assertEqual(selected[0]["derivative_of"], "approved-source-id")
+
     def test_pending_review_assets_are_never_selected(self):
         manifest = json.loads((self.root / "art" / "manifest.json").read_text())
         for asset in manifest["assets"]:
