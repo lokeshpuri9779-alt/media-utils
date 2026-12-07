@@ -5,6 +5,16 @@ on:
   pull_request:
     paths:
       - '.github/workflows/astra-fiction-episode-render-audit.yml'
+      - 'tools/astra_promote_episode_approved_cinematic_assets.py'
+      - 'tools/astra_restore_visual_pack.py'
+      - 'tests/test_astra_restore_visual_pack.py'
+      - 'astra_v2/quality_asset_selector.py'
+      - 'astra_v2/visual_artifact_backdrop.py'
+      - 'tests/test_astra_asset_pack_compositor.py'
+      - 'astra_v2/asset_usage_audit.py'
+      - 'tests/test_quality_asset_selector.py'
+      - 'tests/test_astra_promote_episode_approved_cinematic_assets.py'
+      - 'art/reviews/episode-1-3-cinematic-approval-scope.json'
       - 'astra_v2/human_story_performance.py'
       - 'astra_v2/human_floorboard_reveal.py'
       - 'tests/test_human_floorboard_reveal.py'
@@ -39,7 +49,7 @@ on:
 
 permissions:
   contents: read
-  actions: read
+  actions: write
 
 jobs:
   fiction-episode:
@@ -53,11 +63,27 @@ jobs:
       ASTRA_ASSET_PACK_ENABLED: '1'
       ASTRA_ASSET_PACK_AUDIT: '1'
       ASTRA_ASSET_PACK_IMMUTABLE: '1'
+      ASTRA_ASSET_PACK_STYLE: graphic-novel-illustration
       ASTRA_ASSET_PACK_ROOT: runtime-artifacts/verified-pack
       ASTRA_ASSET_AUDIT_DIR: runtime-artifacts/fiction-episode/receipts
       ASTRA_OPENAI_ENABLED: '0'
       ASTRA_OPENAI_ALLOW_PAID_API: '0'
     steps:
+      - name: Cancel obsolete queued and running audits for this PR branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CURRENT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          BRANCH_NAME: ${{ github.head_ref || github.ref_name }}
+        run: |
+          gh run list --repo "$GITHUB_REPOSITORY" --branch "$BRANCH_NAME" --limit 100 \
+            --json databaseId,headSha,status > "$RUNNER_TEMP/branch-runs.json"
+          jq -r --arg sha "$CURRENT_SHA" \
+            '.[] | select(.headSha != $sha and (.status == "queued" or .status == "in_progress")) | .databaseId' \
+            "$RUNNER_TEMP/branch-runs.json" |
+          while read -r run_id; do
+            [ -n "$run_id" ] || continue
+            gh run cancel "$run_id" --repo "$GITHUB_REPOSITORY" || true
+          done
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
@@ -85,6 +111,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_human_physical_acting.py' -v
           python -m unittest discover -s tests -p 'test_human_story_composition.py' -v
           python -m unittest discover -s tests -p 'test_human_cinematic_staging.py' -v
+          python -m unittest discover -s tests -p 'test_astra_restore_visual_pack.py' -v
       - name: Restore original verified artwork
         uses: actions/download-artifact@v4
         with:
@@ -94,6 +121,22 @@ jobs:
           path: runtime-artifacts/download
       - name: Verify source artwork integrity
         run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+      - name: Download pinned user-approved cinematic intake
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-cinematic-background-review-pack
+          run-id: 47846324586
+          github-token: ${{ github.token }}
+          path: runtime-artifacts/intake-download
+      - name: Promote hash-verified assets approved for this episode
+        run: |
+          python -m unittest discover -s tests -p 'test_astra_promote_episode_approved_cinematic_assets.py' -v
+          python -m tools.astra_promote_episode_approved_cinematic_assets \
+            --intake-root runtime-artifacts/intake-download \
+            --pack-root runtime-artifacts/verified-pack \
+            --approval-scope art/reviews/episode-1-3-cinematic-approval-scope.json \
+            --episode-id rayvan-season-01-episode-01 \
+            --output runtime-artifacts/fiction-episode/approved-cinematic-assets.json
       - name: Render actual existing Season 1 Episode 1 with Studio
         run: |
           mkdir -p runtime-artifacts/fiction-episode

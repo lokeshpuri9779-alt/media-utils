@@ -1,0 +1,143 @@
+{
+  "schema": "astra.cinematic-background-human-review.v1",
+  "records": [
+    {
+      "asset_id": "city-e7af8b38ae2f",
+      "scene": "city",
+      "sha256": "e7af8b38ae2fef6db536438fd0fbe8443a8bf9f805e11e14cdd31626e4543d06",
+      "decision": "approve",
+      "review_status": "human_approved",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "User explicitly authorized approval of city candidates after visual review.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "city-28ae11575004",
+      "scene": "city",
+      "sha256": "28ae115750042d0a8f4ce256aca112a78034a929ffd0a35c9b5611cd123c7496",
+      "decision": "approve",
+      "review_status": "human_approved",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "User explicitly authorized approval of city candidates after visual review.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "city-5724f7386217",
+      "scene": "city",
+      "sha256": "5724f73862176fd635a2f482662b120d5f592574c8229ee681343a6516740536",
+      "decision": "approve",
+      "review_status": "human_approved",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "User explicitly authorized approval of city candidates after visual review.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "city-9b11320ab75b",
+      "scene": "city",
+      "sha256": "9b11320ab75bd2e0913a97542f18c3e1d932a88d356f06f88c269f29bfebdadf",
+      "decision": "approve",
+      "review_status": "human_approved",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "User explicitly authorized approval of city candidates after visual review.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "desert-492d9408f25c",
+      "scene": "desert",
+      "sha256": "492d9408f25c4f550ff491d70b759224527e5ec07a18e107bce4e04911edb32d",
+      "decision": "approve",
+      "review_status": "human_approved",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "User explicitly authorized approval of desert candidates after visual review.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "desert-d4cc3f60c6cc",
+      "scene": "desert",
+      "sha256": "d4cc3f60c6cceaa63ea0b3cf2f4a8e4c00ae76d190bd0fc9f2a8c4e78f29b1c5",
+      "decision": "approve",
+      "review_status": "human_approved",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "User explicitly authorized approval of desert candidates after visual review.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "desert-65357025036b",
+      "scene": "desert",
+      "sha256": "65357025036b11e139c38f56d9cf365114309acb2edce5f2ac85fa69564d4242",
+      "decision": "approve",
+      "review_status": "human_approved",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "User explicitly authorized approval of desert candidates after visual review.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "observatory-da626f2e2d2d",
+      "scene": "observatory",
+      "sha256": "da626f2e2d2d9a0e603cc0537cc80c3112c5fdc731cbe88df13f514ec454fddb",
+      "decision": "approve",
+      "review_status": "human_approved",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "User explicitly authorized approval of observatory candidates after visual review.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "observatory-e887ee678391",
+      "scene": "observatory",
+      "sha256": "e887ee6783913f0e1e7237393c60d80d70a7da55d70fe7a2bef032215367afaa",
+      "decision": "approve",
+      "review_status": "human_approved",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "User explicitly authorized approval of observatory candidates after visual review.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "underwater-156989c9874e",
+      "scene": "underwater",
+      "sha256": "156989c9874e9dda30932a365c162e5b8653338e932b1adcb84eae43b82d97e8",
+      "decision": "hold",
+      "review_status": "on_hold",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "Held: reef-sub/tourist submarine image is not a suitable general underwater cinematic environment.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "asset_id": "underwater-68812e648877",
+      "scene": "underwater",
+      "sha256": "68812e6488778d72507fbe61c240e4dbdab0c1afe24ebafcda05529736d0f003",
+      "decision": "hold",
+      "review_status": "on_hold",
+      "reviewer": "lokeshpuri9779-alt",
+      "note": "Held: shark in an underwater habitat is not a suitable general underwater cinematic environment.",
+      "production_approval_changed": false,
+      "render_authorized": false,
+      "publication_authorized": false
+    }
+  ],
+  "record_count": 11,
+  "production_manifest_modified": false,
+  "production_approval_changed": false,
+  "render_authorized": false,
+  "publication_authorized": false,
+  "human_review_recorded": true
+}

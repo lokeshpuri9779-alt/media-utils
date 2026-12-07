@@ -1272,8 +1272,16 @@ def render_frame(plan,t,genre,total):
         from astra_v2.visual_artifact_backdrop import choose_scene
         if choose_scene(s) is None and genre == 'space':
             pack_shot = dict(s, story_environment='space')
-        im = apply_pack_background(im, pack_shot, visual_identity,
-                                   video_format='shorts', shot_number=index + 1)
+        scene_name = choose_scene(pack_shot)
+        scene_occurrence = sum(
+            1 for prior in plan[:index]
+            if choose_scene(prior) == scene_name
+        )
+        im = apply_pack_background(
+            im, pack_shot, visual_identity,
+            video_format='shorts', shot_number=index + 1,
+            selection_index=scene_occurrence,
+        )
     # Opt-in visual artifact backdrops: keep publisher default unchanged until
     # full-render quality validation approves the new visual treatment.
     if genre == 'fiction' and os.getenv('ASTRA_VISUAL_ARTIFACT_BACKDROPS', '0') == '1':

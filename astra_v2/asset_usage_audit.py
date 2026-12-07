@@ -65,8 +65,12 @@ def observe(shot_number, analysis, status, identity, *, asset=None, before=None,
     }
     if asset is not None:
         decision["asset"] = {
-            k: asset[k] for k in ("id", "path", "sha256", "license", "source", "artist")
-            if k in asset
+            k: asset[k] for k in (
+                "id", "path", "sha256", "license", "source", "source_page",
+                "license_url", "artist", "attribution", "source_title",
+                "derivative_of", "source_asset_sha256", "source_original_asset_id",
+                "source_original_asset_sha256", "derivation_note",
+            ) if k in asset
         }
         if before is None or after is None:
             raise ValueError("rendered asset evidence requires both compositor frames")
@@ -112,8 +116,9 @@ def preflight_fiction_backgrounds(plan, *, genre):
             missing.append({"shot": index, "reason": "scene_unresolved"})
             continue
         if scene not in scene_has_art:
+            selected_style = os.getenv("ASTRA_ASSET_PACK_STYLE") or None
             scene_has_art[scene] = bool(select_assets(
-                root, kind="background", tags=(scene,),
+                root, kind="background", tags=(scene,), style=selected_style,
                 video_format="shorts", limit=1))
         if not scene_has_art[scene]:
             missing.append({"shot": index, "reason": "no_matching_background",

@@ -62,6 +62,13 @@ def build_queue(manifest_path, scenes=REQUIRED_SCENES, limit=6):
                 "status": "pending_review",
                 "style": row.get("style"),
                 "sha256": row.get("sha256"),
+                "source_title": row.get("source_title", row.get("title", "")),
+                "source": row.get("source", ""),
+                "source_page": row.get("source_page", ""),
+                "license": row.get("license", ""),
+                "license_url": row.get("license_url", ""),
+                "artist": row.get("artist", ""),
+                "attribution": row.get("attribution", ""),
             })
         result["scenes"].append({
             "scene": scene,
