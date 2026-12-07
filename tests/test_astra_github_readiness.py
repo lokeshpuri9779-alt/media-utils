@@ -84,14 +84,23 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("ASTRA_ASSET_PACK_ENABLED: ${{ vars.ASTRA_ASSET_PACK_ENABLED || '1' }}", preload)
         self.assertIn("ASTRA_ASSET_PACK_ENABLED: '1'", publisher)
 
-    def test_approved_cinematic_intake_is_pinned_by_named_download_step(self):
+    def test_approved_cinematic_intake_is_pinned_only_by_episode_workflows(self):
         run_id = pinned_cinematic_intake_run_id(ROOT)
         self.assertGreater(run_id, 0)
         self.assertEqual(pinned_run_id(ROOT), run_id)
-        for workflow in (PUBLISH, PRELOAD):
+        episode_workflows = (
+            ROOT / ".github/workflows/astra-fiction-episode-render-audit.yml",
+            ROOT / ".github/workflows/astra-fiction-episode-two-render-audit.yml",
+            ROOT / ".github/workflows/astra-fiction-episode-three-render-audit.yml",
+        )
+        for workflow in episode_workflows:
             source = read(workflow)
             self.assertIn("astra-cinematic-background-review-pack", source)
-            self.assertIn("Download pinned, user-approved observatory intake", source)
+            self.assertIn("Download pinned user-approved episode artwork", source)
+        for workflow in (PUBLISH, PRELOAD):
+            source = read(workflow)
+            self.assertNotIn("astra-cinematic-background-review-pack", source)
+            self.assertNotIn("Download pinned user-approved episode artwork", source)
 
     def test_image_validation_import_precedes_artifact_restoration(self):
         # Both media preload lanes download and validate the pinned pack
