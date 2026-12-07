@@ -23,7 +23,7 @@ if ! have_video_tools; then
     fi
   done
   timeout 120s sudo apt-get update -qq -o Acquire::Retries=2
-  if ! timeout 600s sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -o Acquire::Retries=2 ffmpeg; then
+  if ! timeout 900s sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends -o Acquire::Retries=2 ffmpeg; then
     echo "::error::Cannot install free system ffmpeg/ffprobe; refusing an unverified render." >&2
     exit 1
   fi
