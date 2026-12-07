@@ -26,7 +26,7 @@
   "performance_scenes": [
     {
       "role": "hook",
-      "duration_seconds": 7.5,
+      "duration_seconds": 9,
       "narration": "A fox finds a lantern glowing beside the forest trail.",
       "speech": "A fox finds a lantern glowing beside the forest trail.",
       "headline": "A LIGHT IN THE WOODS",
@@ -46,7 +46,7 @@
     },
     {
       "role": "stakes",
-      "duration_seconds": 4.5,
+      "duration_seconds": 7.75,
       "narration": "Its flame fades whenever the fox approaches one dark stone.",
       "speech": "Its flame fades whenever the fox approaches one dark stone.",
       "headline": "THE LIGHT GOES OUT",
@@ -67,7 +67,7 @@
     },
     {
       "role": "attempt",
-      "duration_seconds": 4.5,
+      "duration_seconds": 7.75,
       "narration": "A brass key glints beneath that stone, just out of reach.",
       "speech": "A brass key glints beneath that stone, just out of reach.",
       "headline": "A KEY UNDER STONE",
@@ -88,7 +88,7 @@
     },
     {
       "role": "setback",
-      "duration_seconds": 4.5,
+      "duration_seconds": 7.75,
       "narration": "The key slips away and stops beside a hidden crack.",
       "speech": "The key slips away and stops beside a hidden crack.",
       "headline": "THE KEY ESCAPES",
@@ -108,7 +108,7 @@
     },
     {
       "role": "discovery",
-      "duration_seconds": 4.5,
+      "duration_seconds": 7.75,
       "narration": "The lantern beam reveals a treasure chest beneath tangled roots.",
       "speech": "The lantern beam reveals a treasure chest beneath tangled roots.",
       "headline": "HIDDEN TREASURE",
@@ -129,7 +129,7 @@
     },
     {
       "role": "climax",
-      "duration_seconds": 4.5,
+      "duration_seconds": 7.75,
       "narration": "The fox turns the key, and the chest lock clicks open.",
       "speech": "The fox turns the key, and the chest lock clicks open.",
       "headline": "THE LOCK TURNS",
@@ -150,7 +150,7 @@
     },
     {
       "role": "payoff",
-      "duration_seconds": 4.5,
+      "duration_seconds": 7.75,
       "narration": "Inside, a glowing seed lights the fox's winding path home.",
       "speech": "Inside, a glowing seed lights the fox's winding path home.",
       "headline": "A LIGHT TO KEEP",
