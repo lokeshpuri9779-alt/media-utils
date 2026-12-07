@@ -158,6 +158,27 @@ class OmniRouteTests(unittest.TestCase):
             self.assertFalse(omniroute.enabled())
             self.assertIsNone(omniroute.generate(set(), set()))
 
+    def test_openrouter_free_request_avoids_optional_json_mode(self):
+        import json
+        captured = {}
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self):
+                return json.dumps({"choices": [{"message": {
+                    "content": '{"title":"A Quiet Forest","beats":[]}'
+                }}]}).encode()
+        def fake_urlopen(request, timeout):
+            captured["body"] = json.loads(request.data.decode())
+            return Response()
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test"}, clear=True):
+            with patch("astra_v2.omniroute.urllib.request.urlopen", side_effect=fake_urlopen):
+                data = omniroute._openai_compatible(
+                    "OpenRouter", "https://example.invalid/chat/completions",
+                    "openrouter/free", "OPENROUTER_API_KEY", set())
+        self.assertEqual(data["title"], "A Quiet Forest")
+        self.assertNotIn("response_format", captured["body"])
+
     def test_openrouter_paid_model_rejected(self):
         with patch.dict(os.environ, {
             "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
