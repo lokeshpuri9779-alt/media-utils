@@ -57,6 +57,10 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
                                             "rayvan-season-01-episode-01")
             manifest = json.loads((pack / "art/manifest.json").read_text())
             self.assertEqual(result["promoted_asset_count"], 1)
+            self.assertEqual(result["assets"][0]["artist"], "Demo Creator")
+            self.assertIn("CC-BY-SA-4.0", result["assets"][0]["credit_line"])
+            self.assertEqual(result["assets"][0]["license_url"],
+                             "https://creativecommons.org/licenses/by-sa/4.0")
             self.assertFalse(result["render_authorized"])
             self.assertFalse(result["publication_authorized"])
             self.assertFalse(result["source_pack_modified"])
