@@ -87,6 +87,23 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertEqual(len(items), 1)
         self.assertEqual(items[0]["preview_url"], "")
 
+    def test_retries_metadata_only_when_commons_rejects_thumbnail_parameter(self):
+        payload = self._payload()
+        calls = []
+        def opener(request, timeout=25):
+            calls.append(request.full_url)
+            if "iiurlwidth" in request.full_url:
+                return _response({"error": {"code": "urlparamnormal"}})
+            return _response(payload)
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   side_effect=opener):
+            items = discover_scene("observatory", limit=1)
+        self.assertEqual(len(items), 1)
+        self.assertEqual(len(calls), 2)
+        self.assertIn("iiurlwidth", calls[0])
+        self.assertNotIn("iiurlwidth", calls[1])
+        self.assertEqual(items[0]["preview_url"], "")
+
     def test_deduplicates_multiple_variants_of_same_commons_file(self):
         payload = self._payload()
         duplicate = json.loads(json.dumps(payload["query"]["pages"][0]))
