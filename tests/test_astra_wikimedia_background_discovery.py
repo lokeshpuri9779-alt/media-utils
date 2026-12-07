@@ -198,6 +198,32 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
                                        "Wide-angle coral reef underwater landscape")
         self.assertTrue(result["eligible"])
         self.assertIn("coral reef", result["matched_terms"])
+
+    def test_scene_relevance_rejects_species_closeup_as_underwater_background(self):
+        result = score_scene_relevance(
+            "underwater",
+            "Pepino de mar (Holothuria fuscogilva)",
+            "Sea cucumber found near coral reefs",
+        )
+        self.assertFalse(result["eligible"])
+        self.assertIn("sea cucumber", result["rejected_terms"])
+
+    def test_scene_relevance_rejects_observatory_construction_site(self):
+        result = score_scene_relevance(
+            "observatory",
+            "ESO telescope dome under construction",
+        )
+        self.assertFalse(result["eligible"])
+        self.assertIn("under construction", result["rejected_terms"])
+
+    def test_scene_relevance_rejects_desert_road_and_vehicle_plate(self):
+        result = score_scene_relevance(
+            "desert",
+            "Road through the desert landscape",
+            "Vehicle travelling on a desert road",
+        )
+        self.assertFalse(result["eligible"])
+        self.assertTrue(result["rejected_terms"])
     def test_discovery_records_relevance_evidence(self):
         payload = self._payload()
         payload["query"]["pages"][0]["title"] = "File:Night observatory dome.jpg"
