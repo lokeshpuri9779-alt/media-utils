@@ -81,6 +81,39 @@ class AssetPackCompositorTests(unittest.TestCase):
                                  "Consecutive story shots reused one background")
                 self.assertEqual(picks,[selected(i) for i in range(1,5)])
 
+    def test_repeated_scene_occurrences_rotate_two_approved_candidates(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "art").mkdir()
+            candidates = []
+            for number in range(2):
+                name = f"observatory-{number}.png"
+                Image.new("RGB", (100, 180), (number * 100, 60, 105)).save(root / "art" / name)
+                candidates.append({"id": str(number), "path": "art/" + name})
+            with patch("astra_v2.quality_asset_selector.select_assets",
+                       return_value=candidates), patch.dict(
+                os.environ, {"ASTRA_ASSET_PACK_ENABLED": "1",
+                             "ASTRA_ASSET_PACK_IMMUTABLE": "1"}
+            ):
+                _cached_pack_background.cache_clear()
+                def selected(occurrence):
+                    return _cached_pack_background(
+                        str(root), "observatory", "season-1", "shorts",
+                        (100, 180), 3, occurrence
+                    )[1]["id"]
+                first = selected(0)
+                second = selected(1)
+                self.assertNotEqual(first, second)
+                self.assertEqual([selected(0), selected(1)], [first, second])
+                _cached_pack_background.cache_clear()
+
+    def test_studio_renderer_uses_scene_occurrence_not_absolute_shot_number(self):
+        source = (Path(__file__).resolve().parents[1] / "studio_renderer.py").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("scene_occurrence", source)
+        self.assertIn("selection_index=scene_occurrence", source)
+
     def test_observatory_uses_graphic_novel_derivatives_only(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
