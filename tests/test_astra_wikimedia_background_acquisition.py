@@ -54,6 +54,35 @@ class WikimediaAcquisitionTests(unittest.TestCase):
             self.assertEqual(manifest["assets"][0]["status"], "pending_review")
             self.assertTrue((root / "out" / manifest["assets"][0]["path"]).is_file())
 
+    def test_user_selected_moore_reef_is_attempted_before_other_underwater_candidates(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (900, 1600), (40, 60, 80)).save(buffer, format="JPEG")
+        data = self._discovery()
+        first = dict(data["scenes"]["observatory"][0])
+        first.update({
+            "title": "File:Other underwater reef.jpg",
+            "source": "https://upload.wikimedia.org/other.jpg",
+            "preview_url": "https://thumb.wikimedia.org/thumb/other.jpg",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Other_underwater_reef.jpg",
+        })
+        selected = dict(first)
+        selected.update({
+            "title": "File:Moore Reef underwater ReefScape.jpg",
+            "source": "https://upload.wikimedia.org/moore.jpg",
+            "preview_url": "https://thumb.wikimedia.org/thumb/moore.jpg",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Moore_Reef_underwater_ReefScape.jpg",
+        })
+        data["scenes"] = {"underwater": [first, selected]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            discovery = root / "discovery.json"
+            discovery.write_text(json.dumps(data), encoding="utf-8")
+            with patch("tools.astra_wikimedia_background_acquisition.urllib.request.urlopen",
+                       return_value=Response(buffer.getvalue())) as mocked:
+                acquire_candidates(discovery, root / "out", limit_per_scene=1)
+            first_request = mocked.call_args_list[0].args[0]
+            self.assertIn("moore.jpg", first_request.full_url)
+
     def test_limits_repeated_creator_per_scene(self):
         buffer = io.BytesIO()
         Image.new("RGB", (900, 1600), (40, 60, 80)).save(buffer, format="JPEG")
