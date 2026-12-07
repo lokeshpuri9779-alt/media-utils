@@ -48,8 +48,9 @@ class GithubReadinessTests(unittest.TestCase):
 
     def test_four_lane_preload_is_scheduled_and_publisher_remains_event_driven(self):
         preload, longform, publisher = map(read, (PRELOAD, LONGFORM, PUBLISH))
-        for source in (preload, longform, publisher):
-            self.assertNotIn("workflow_dispatch:", source)
+        self.assertIn("workflow_dispatch:", preload)
+        self.assertNotIn("workflow_dispatch:", longform)
+        self.assertNotIn("workflow_dispatch:", publisher)
         self.assertIn("push:", preload)
         self.assertIn("schedule:", preload)
         self.assertIn("- cron: '13 */6 * * *'", preload)
@@ -157,9 +158,11 @@ class GithubReadinessTests(unittest.TestCase):
 
     def test_preload_has_zero_spend_fallback_and_visible_result_summary(self):
         preload = read(PRELOAD)
+        publisher = read(PUBLISH)
         self.assertIn("ASTRA_OMNIROUTE_ORDER: 'gemini,openrouter'", preload)
         self.assertIn("ASTRA_OPENROUTER_MODEL: 'openrouter/free'", preload)
-        self.assertIn("vars.ASTRA_OPENROUTER_ENABLED || '0'", preload)
+        self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", preload)
+        self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", publisher)
         self.assertIn("secrets.OPENROUTER_API_KEY", preload)
         self.assertIn("- name: Show readable preload result", preload)
         self.assertIn("ASTRA_STORY_SELECTION", preload)

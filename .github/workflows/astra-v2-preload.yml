@@ -40,7 +40,7 @@ jobs:
       ASTRA_OMNIROUTE_ORDER: 'gemini,openrouter'
       # Zero-spend fallback only; OpenRouter is used only when its explicit
       # repository variable and secret are configured, with openrouter/free.
-      ASTRA_OPENROUTER_ENABLED: ${{ vars.ASTRA_OPENROUTER_ENABLED || '0' }}
+      ASTRA_OPENROUTER_ENABLED: '1' # Use only if OPENROUTER_API_KEY exists; model is pinned to openrouter/free
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       ASTRA_OPENROUTER_MODEL: 'openrouter/free'
       ASTRA_GEMINI_ENABLED: ${{ matrix.lane == 0 && '1' || '0' }}

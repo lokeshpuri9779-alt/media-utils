@@ -92,9 +92,17 @@ def narration_word_count(story):
                for beat in (story.get("story_beats") or []))
 
 
-def script_duration_preflight(story, minimum_words=0):
-    """No narration word-count or duration target; keep all story beats."""
-    return True
+def script_duration_preflight(story, minimum_words=164, maximum_words=172):
+    """Reject scripts unlikely to reach 50-59s at the measured natural voice rate.
+
+    This is only an inexpensive preflight. The encoded MP4 duration remains
+    authoritative, and narration is never slowed, padded or truncated.
+    """
+    beats = story.get("story_beats") if isinstance(story, dict) else None
+    if not isinstance(beats, list) or len(beats) != 4:
+        return False
+    words = narration_word_count(story)
+    return int(minimum_words) <= words <= int(maximum_words)
 
 
 def publisher_history_ids(state):
