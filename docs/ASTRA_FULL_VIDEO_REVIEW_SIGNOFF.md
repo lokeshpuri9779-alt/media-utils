@@ -14,6 +14,43 @@ An independently authorized human must hold a PEM Ed25519 private key **outside 
 
 Create a JSON checklist with exactly `complete_video_reviewed` and `beat_checks`. Start with `complete_video_reviewed: false` and four ordered beat entries, each with `beat` 1–4 and all four booleans set to false: `character_visible`, `narrated_action_visible`, `visual_prompt_matches_video`, `setting_and_prop_continuity`. Only change these to true after independently watching the *complete MP4* and establishing each claim. **Never** make unsupported claims to obtain a signature.
 
+### Generate the reviewer key on the reviewer's own computer
+
+Do this **outside GitHub Actions and outside the ASTRA producer environment**. Install the repository's pinned Python dependencies locally, then run the following once in a private working directory. It refuses to overwrite existing keys:
+
+```bash
+python - <<'PY'
+import base64, os
+from pathlib import Path
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+private_path = Path("reviewer-private.pem")
+public_path = Path("reviewer-public-base64.txt")
+if private_path.exists() or public_path.exists():
+    raise SystemExit("Refusing to overwrite an existing reviewer key")
+key = Ed25519PrivateKey.generate()
+private_bytes = key.private_bytes(
+    serialization.Encoding.PEM,
+    serialization.PrivateFormat.PKCS8,
+    serialization.NoEncryption(),
+)
+public_bytes = key.public_key().public_bytes(
+    serialization.Encoding.Raw,
+    serialization.PublicFormat.Raw,
+)
+fd = os.open(private_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+with os.fdopen(fd, "wb") as stream:
+    stream.write(private_bytes)
+encoded = base64.b64encode(public_bytes).decode("ascii")
+public_path.write_text(encoded + "\\n", encoding="ascii")
+print("ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY=" + encoded)
+print("Private key saved locally; do not upload or commit it.")
+PY
+```
+
+Keep `reviewer-private.pem` on the reviewer's device, backed up securely and never shared with the producer or uploaded to GitHub. Add only the printed base64 public key as the repository Actions variable `ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY`. The `reviewer-public-base64.txt` file is the trusted-public-key input for the offline signing command. If the reviewer loses the private key, generate a new pair and replace the public variable only after coordinating a new review identity; old signatures will no longer validate.
+
 ## Offline command, once independently reviewed
 
 ```bash
