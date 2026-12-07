@@ -18,6 +18,10 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Do NOT mislabel grassland", omniroute.PROMPT)
         self.assertIn("story_environment", omniroute.PROMPT)
         self.assertIn("three genuinely different shots", omniroute.PROMPT)
+        self.assertIn("The currently reusable simple props are:", omniroute.PROMPT)
+        self.assertIn("one supported pose per beat", omniroute.PROMPT)
+        self.assertIn("Each visual_prompt must start by naming its primary animal species", omniroute.PROMPT)
+        self.assertIn("independent editorial, artwork, and publisher gates", omniroute.PROMPT)
 
     def test_all_provider_prompts_require_fast_suspense_and_fuller_narration(self):
         self.assertIn("cold-open", omniroute.PROMPT)
@@ -157,6 +161,27 @@ class OmniRouteTests(unittest.TestCase):
         with patch.dict(os.environ, {}, clear=True):
             self.assertFalse(omniroute.enabled())
             self.assertIsNone(omniroute.generate(set(), set()))
+
+    def test_openrouter_free_request_avoids_optional_json_mode(self):
+        import json
+        captured = {}
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self):
+                return json.dumps({"choices": [{"message": {
+                    "content": '{"title":"A Quiet Forest","beats":[]}'
+                }}]}).encode()
+        def fake_urlopen(request, timeout):
+            captured["body"] = json.loads(request.data.decode())
+            return Response()
+        with patch.dict(os.environ, {"OPENROUTER_API_KEY": "test"}, clear=True):
+            with patch("astra_v2.omniroute.urllib.request.urlopen", side_effect=fake_urlopen):
+                data = omniroute._openai_compatible(
+                    "OpenRouter", "https://example.invalid/chat/completions",
+                    "openrouter/free", "OPENROUTER_API_KEY", set())
+        self.assertEqual(data["title"], "A Quiet Forest")
+        self.assertNotIn("response_format", captured["body"])
 
     def test_openrouter_paid_model_rejected(self):
         with patch.dict(os.environ, {

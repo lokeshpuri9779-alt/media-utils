@@ -9,7 +9,7 @@ from collections import Counter
 
 from astra_v2.openai_creative import VISUALS, ROLES, visual_subject_matches
 from astra_v2.visual_artifact_library import SCENES
-from astra_v2.renderer_aware_writing import background_scene_authoring_guidance
+from astra_v2.renderer_aware_writing import background_scene_authoring_guidance, writing_guidance
 from astra_v2.story_subject_taxonomy import SUBJECTS
 
 PROMPT = (
@@ -67,7 +67,7 @@ PROMPT = (
     "beat four payoff, middle beats build/mechanism/twist. Title 8-75 chars. "
     "Avoid copyrighted characters. "
 )
-PROMPT += background_scene_authoring_guidance() + " Prior titles to avoid: "
+PROMPT += writing_guidance() + " Prior titles to avoid: "
 
 
 
@@ -129,8 +129,9 @@ def _openai_compatible(provider, base_url, model, secret, excluded_titles):
         "model": model,
         "messages": [{"role": "system", "content": "Return valid JSON only. Follow schema exactly."},
                      {"role": "user", "content": prompt}],
-        "temperature": 0.8, "max_tokens": 1800,
-        "response_format": {"type": "json_object"}
+        # OpenRouter's free router may select models without JSON-mode support.
+        # The system and user prompts still require valid JSON.
+        "temperature": 0.8, "max_tokens": 1800
     }).encode()
     req = urllib.request.Request(base_url, data=body, method="POST", headers={
         "Authorization": "Bearer " + os.environ[secret],
