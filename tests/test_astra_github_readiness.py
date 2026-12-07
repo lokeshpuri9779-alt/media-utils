@@ -9,7 +9,8 @@ import re
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from tools.astra_asset_pack_watch import inspect_artifacts, pinned_run_id
+from tools.astra_asset_pack_watch import (inspect_artifacts, pinned_run_id,
+                                          pinned_cinematic_intake_run_id)
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -83,6 +84,24 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("ASTRA_ASSET_PACK_ENABLED: ${{ vars.ASTRA_ASSET_PACK_ENABLED || '1' }}", preload)
         self.assertIn("ASTRA_ASSET_PACK_ENABLED: '1'", publisher)
 
+    def test_approved_cinematic_intake_is_pinned_only_by_episode_workflows(self):
+        run_id = pinned_cinematic_intake_run_id(ROOT)
+        self.assertGreater(run_id, 0)
+        self.assertEqual(pinned_run_id(ROOT), run_id)
+        episode_workflows = (
+            ROOT / ".github/workflows/astra-fiction-episode-render-audit.yml",
+            ROOT / ".github/workflows/astra-fiction-episode-two-render-audit.yml",
+            ROOT / ".github/workflows/astra-fiction-episode-three-render-audit.yml",
+        )
+        for workflow in episode_workflows:
+            source = read(workflow)
+            self.assertIn("astra-cinematic-background-review-pack", source)
+            self.assertIn("Download pinned user-approved episode artwork", source)
+        for workflow in (PUBLISH, PRELOAD):
+            source = read(workflow)
+            self.assertNotIn("astra-cinematic-background-review-pack", source)
+            self.assertNotIn("Download pinned user-approved episode artwork", source)
+
     def test_image_validation_import_precedes_artifact_restoration(self):
         # Both media preload lanes download and validate the pinned pack
         # before their full renderer dependencies, so Pillow is not optional.
@@ -98,6 +117,15 @@ class GithubReadinessTests(unittest.TestCase):
                 self.assertLess(restore, full)
                 self.assertIn("Pillow==11.3.0", source)
                 self.assertIn("ASTRA_ASSET_VALIDATION_IMPORT=ready", source)
+
+    def test_publisher_enforces_independent_signed_full_video_review(self):
+        publisher = read(PUBLISH)
+        self.assertIn("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '1'", publisher)
+        self.assertIn("ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY: ${{ vars.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY }}", publisher)
+        self.assertIn("astra-video-reviews", read(ROOT / "astra_v2/semantic_review_handoff.py"))
+        controller = read(ROOT / "astra_v2/run.py")
+        self.assertIn("supported_review_candidate", controller)
+        self.assertIn("semantic_video_review", controller)
 
     def test_preload_media_probe_uses_pinned_pyav_without_system_apt(self):
         preload = read(PRELOAD)

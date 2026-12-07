@@ -302,16 +302,19 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: astra-original-visual-pack
-          run-id: 45008240518
+          run-id: 47895591221
           github-token: ${{ github.token }}
           path: runtime-artifacts/download
 
       - name: Validate production asset pack
         if: steps.preflight.outputs.render_due == 'true'
         run: |
-          python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+          python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200 --approve-original-backgrounds
           # Cache only the pack restored and SHA-verified immediately above.
           echo 'ASTRA_ASSET_PACK_IMMUTABLE=1' >> "$GITHUB_ENV"
+      # Episode-scoped user-approved artwork is not injected into the
+      # general publisher render. The 3,200-asset pack remains the general
+      # inventory; dedicated episode workflows enforce their own approval scope.
 
       - name: Generate, validate, publish, and verify
         id: publish_video

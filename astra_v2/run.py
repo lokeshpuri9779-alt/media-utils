@@ -272,8 +272,24 @@ def run():
                 # can be required before reserving a video ID or uploading.
                 # Existing schedules are unchanged until the controlled
                 # reviewer/key/evidence handoff is deliberately configured.
-                if candidate.get("format") == "short" and candidate.get("genre") == "fiction":
-                    review_required = os.getenv("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW", "0") == "1"
+                review_required = os.getenv("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW", "0") == "1"
+                supported_review_candidate = (
+                    candidate.get("format") == "short"
+                    and candidate.get("genre") == "fiction"
+                )
+                if review_required and not supported_review_candidate:
+                    # The current signed reviewer contract covers four-beat
+                    # fiction Shorts only. Do not let another format or genre
+                    # bypass the exact-video review interlock.
+                    report["semantic_video_review"] = {
+                        "status": "not_supported", "required": True}
+                    report.update(
+                        outcome="quality_skip",
+                        reason="semantic_video_review_candidate_type_not_supported",
+                        content_id=cid,
+                    )
+                    return report
+                if supported_review_candidate:
                     report["semantic_video_review"] = {
                         "status": "not_verified", "required": review_required}
                     if (review_required or

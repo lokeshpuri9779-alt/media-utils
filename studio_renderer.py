@@ -591,12 +591,11 @@ def voice_plan(plan, genre, max_duration=None, voice_name='af_heart', voice_spee
                  duration=max(float(s['min_duration']),len(samples)/RATE+.24))
         s['end']=s['start']+s['duration']
         cursor=s['end']
-    # Narration is allowed to run for its natural complete duration.
-    # Preserve all spoken beats; never reject or re-synthesize solely to
-    # satisfy an arbitrary narration-length target.
-    if any(s.get('performance_short') for s in plan):
-        from astra_v2.performance_short_contract import validate_rendered_duration
-        validate_rendered_duration(cursor)
+    # Narration stays at its natural speed: never pad, slow, or truncate speech.
+    # Every Short must naturally land strictly between 50 and 60 seconds; scene
+    # holds and narration are planned from the story's actual content.
+    from astra_v2.performance_short_contract import validate_rendered_duration
+    validate_rendered_duration(cursor)
     return cursor
 
 
@@ -1264,8 +1263,17 @@ def render_frame(plan,t,genre,total):
         from astra_v2.visual_artifact_backdrop import choose_scene
         if choose_scene(s) is None and genre == 'space':
             pack_shot = dict(s, story_environment='space')
-        im = apply_pack_background(im, pack_shot, visual_identity,
-                                   video_format='shorts', shot_number=index + 1)
+        scene_name = choose_scene(pack_shot)
+        scene_occurrence = (
+            sum(1 for previous in plan[:index]
+                if choose_scene(previous) == scene_name)
+            if scene_name is not None else 0
+        )
+        im = apply_pack_background(
+            im, pack_shot, visual_identity,
+            video_format='shorts', shot_number=index + 1,
+            selection_index=scene_occurrence,
+        )
     # Opt-in visual artifact backdrops: keep publisher default unchanged until
     # full-render quality validation approves the new visual treatment.
     if genre == 'fiction' and os.getenv('ASTRA_VISUAL_ARTIFACT_BACKDROPS', '0') == '1':

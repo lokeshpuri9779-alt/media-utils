@@ -17,6 +17,7 @@ class CodecBootstrapTests(unittest.TestCase):
         self.assertIn("command -v ffprobe",source)
         self.assertRegex(source, r"apt-get install -y .*ffmpeg")
         self.assertIn("have_video_tools ||",source)
+        self.assertIn("timeout 900s sudo env DEBIAN_FRONTEND=noninteractive apt-get install",source)
         self.assertIn("exit 1",source)
 
     def test_bootstrap_avoids_slow_hosted_runner_regional_mirror(self):
