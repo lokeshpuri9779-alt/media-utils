@@ -148,6 +148,7 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
 
     def test_accepts_high_resolution_landscape_crop(self):
         payload = self._payload()
+        payload["query"]["pages"][0]["title"] = "File:Desert sand dunes landscape.jpg"
         info = payload["query"]["pages"][0]["imageinfo"][0]
         info["width"], info["height"] = 2000, 1400
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
