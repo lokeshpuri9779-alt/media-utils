@@ -273,6 +273,8 @@ def discover_scene(scene, *, limit=20, opener=None):
                 title_searchable = title.lower()
                 obvious_nonphoto = (
                     "scuba diver", "diver underwater", "underwater diver", "diving with",
+                    "snorkeler", "snorkeller", "portrait", "archaeological", "expedition",
+                    "reef decor", "reef décor", "artificial reef decor", "aquarium decoration",
                     "infographic", "diagram", "educational illustration",
                 )
                 ecosystem_diagram = (
