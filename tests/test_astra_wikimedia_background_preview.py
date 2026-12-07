@@ -11,7 +11,9 @@ from tools.astra_wikimedia_background_preview import build_preview_sheets, _down
 
 class Response:
     headers = {"Content-Type": "image/jpeg"}
-    def __init__(self, raw): self.raw = raw
+    def __init__(self, raw, final_url="https://thumb.wikimedia.org/wikipedia/commons/thumb/test.jpg"):
+        self.raw, self.final_url = raw, final_url
+    def geturl(self): return self.final_url
     def __enter__(self): return self
     def __exit__(self, *args): return False
     def read(self, limit=-1): return self.raw[:limit]
@@ -42,6 +44,13 @@ class WikimediaBackgroundPreviewTests(unittest.TestCase):
             self.assertFalse(summary["approval_changed"])
             self.assertFalse(summary["publication_authorized"])
             self.assertTrue((root / "out/city-candidate-review.jpg").is_file())
+
+    def test_rejects_https_to_http_redirect_even_on_allowed_host(self):
+        with self.assertRaisesRegex(ValueError, "untrusted_preview_redirect"):
+            _download_preview(
+                "https://thumb.wikimedia.org/image.jpg",
+                opener=lambda request, timeout: Response(b"not-used", "http://thumb.wikimedia.org/image.jpg"),
+            )
 
     def test_rejects_untrusted_thumbnail_host(self):
         with self.assertRaisesRegex(ValueError, "untrusted_preview_url"):

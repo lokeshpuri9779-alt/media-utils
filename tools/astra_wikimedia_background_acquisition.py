@@ -66,7 +66,8 @@ def _download(url, opener=None, *, sleeper=time.sleep, max_attempts=4):
         raise RuntimeError("download_retry_exhausted")
     with response:
         final_url = getattr(response, "geturl", lambda: url)()
-        if urlparse(final_url).hostname not in ALLOWED_SOURCE_HOSTS:
+        final_parsed = urlparse(final_url)
+        if final_parsed.scheme != "https" or final_parsed.hostname not in ALLOWED_SOURCE_HOSTS:
             raise ValueError("untrusted_source_redirect")
         content_type = response.headers.get("Content-Type", "").split(";", 1)[0].lower()
         if content_type not in {"image/jpeg", "image/png", "image/webp"}:

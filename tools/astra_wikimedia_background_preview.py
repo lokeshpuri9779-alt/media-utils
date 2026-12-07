@@ -23,7 +23,7 @@ def _download_preview(url, opener=None):
     with response:
         final_url = getattr(response, "geturl", lambda: url)()
         final_host = (urlparse(final_url).hostname or "").lower()
-        if final_host not in ALLOWED_HOSTS:
+        if urlparse(final_url).scheme != "https" or final_host not in ALLOWED_HOSTS:
             raise ValueError("untrusted_preview_redirect")
         content_type = response.headers.get("Content-Type", "image/jpeg").split(";")[0]
         if not content_type.startswith("image/"):

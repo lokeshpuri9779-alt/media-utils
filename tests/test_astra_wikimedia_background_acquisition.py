@@ -130,6 +130,19 @@ class WikimediaAcquisitionTests(unittest.TestCase):
             self.assertEqual(report["acquired_count"], 0)
             self.assertEqual(report["failures"][0]["reason"], "untrusted_source_redirect")
 
+    def test_rejects_https_to_http_redirect_even_on_allowed_host(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (900, 1600), (40, 60, 80)).save(buffer, format="JPEG")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            discovery = root / "discovery.json"
+            discovery.write_text(json.dumps(self._discovery()), encoding="utf-8")
+            with patch("tools.astra_wikimedia_background_acquisition.urllib.request.urlopen",
+                       return_value=Response(buffer.getvalue(), "http://thumb.wikimedia.org/file.jpg")):
+                report = acquire_candidates(discovery, root / "out")
+            self.assertEqual(report["acquired_count"], 0)
+            self.assertEqual(report["failures"][0]["reason"], "untrusted_source_redirect")
+
     def test_rejects_upscale_required_portrait_crop(self):
         with self.assertRaisesRegex(ValueError, "portrait_crop_resolution_too_low"):
             _portrait_crop(Image.new("RGB", (600, 1000)))
