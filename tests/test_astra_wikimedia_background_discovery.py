@@ -288,8 +288,21 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
 
     def test_underwater_search_includes_wide_environment_queries(self):
         queries = SCENE_QUERIES["underwater"]
-        self.assertIn("underwater seascape wide angle", queries)
+        self.assertIn("underwater reef wide angle photography", queries)
         self.assertIn("underwater marine landscape panorama", queries)
+        self.assertIn("seagrass meadow underwater landscape", queries)
+        self.assertIn("underwater cave ocean landscape", queries)
+        self.assertGreaterEqual(len(queries), 25)
+    def test_scene_relevance_accepts_wide_environmental_underwater_plates(self):
+        for title in (
+            "Underwater kelp forest landscape",
+            "Seagrass meadow underwater landscape",
+            "Underwater cave ocean landscape",
+            "Underwater reef wall panorama",
+        ):
+            with self.subTest(title=title):
+                self.assertTrue(score_scene_relevance("underwater", title)["eligible"])
+
     def test_discovery_records_relevance_evidence(self):
         payload = self._payload()
         payload["query"]["pages"][0]["title"] = "File:Night observatory dome.jpg"
