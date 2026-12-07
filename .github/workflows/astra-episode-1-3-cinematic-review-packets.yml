@@ -36,17 +36,17 @@ jobs:
       - name: Build separate pending-review packets for Episodes 1–3
         run: |
           python -m tools.astra_episode_cinematic_review_packet \
-            --intake-root runtime-artifacts/intake-download \
+            --intake-root runtime-artifacts/intake-download/wikimedia-intake \
             --output-dir runtime-artifacts/episode-01-review \
             --episode-id rayvan-season-01-episode-01 \
             --required-scenes observatory
           python -m tools.astra_episode_cinematic_review_packet \
-            --intake-root runtime-artifacts/intake-download \
+            --intake-root runtime-artifacts/intake-download/wikimedia-intake \
             --output-dir runtime-artifacts/episode-02-review \
             --episode-id rayvan-season-01-episode-02 \
             --required-scenes observatory,city
           python -m tools.astra_episode_cinematic_review_packet \
-            --intake-root runtime-artifacts/intake-download \
+            --intake-root runtime-artifacts/intake-download/wikimedia-intake \
             --output-dir runtime-artifacts/episode-03-review \
             --episode-id rayvan-season-01-episode-03 \
             --required-scenes observatory,city
