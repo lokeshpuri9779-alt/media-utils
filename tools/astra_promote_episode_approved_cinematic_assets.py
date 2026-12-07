@@ -28,6 +28,60 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def create_stylized_cinematic_derivative(pack_root: Path, source_path: Path,
+                                       source_asset: dict) -> dict:
+    """Convert an approved photo into a graphic-novel background derivative.
+
+    The transformation reduces photographic texture and adds restrained ink
+    contours so the backgrounds sit closer to ASTRA's illustrated characters.
+    Creator, source and share-alike/attribution terms remain attached.
+    """
+    from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+
+    with Image.open(source_path) as original:
+        image = original.convert("RGB")
+        width, height = image.size
+        small = image.resize((max(180, width // 2), max(180, height // 2)),
+                             Image.Resampling.LANCZOS)
+        small = small.filter(ImageFilter.MedianFilter(size=3))
+        quantized = small.quantize(colors=28, method=Image.Quantize.MEDIANCUT).convert("RGB")
+        base = quantized.resize((width, height), Image.Resampling.LANCZOS)
+        edges = ImageOps.autocontrast(
+            base.convert("L").filter(ImageFilter.FIND_EDGES)
+        )
+        edges = edges.point(lambda value: 0 if value < 48 else min(180, int(value * 0.9)))
+        ink = Image.new("RGB", (width, height), (18, 24, 36))
+        illustrated = Image.composite(ink, base, edges)
+        illustrated = ImageEnhance.Color(illustrated).enhance(1.18)
+        illustrated = ImageEnhance.Contrast(illustrated).enhance(1.10)
+        relative = Path(
+            f"art/shorts/backgrounds/illustrated-{source_asset['id']}.png"
+        )
+        target = pack_root / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        illustrated.save(target, format="PNG", optimize=True)
+
+    digest = sha256(target)
+    return {
+        "id": f"illustrated-{source_asset['id']}-{digest[:12]}",
+        "kind": "background", "format": "shorts",
+        "scene": source_asset["scene"], "tags": source_asset.get("tags", [source_asset["scene"]]),
+        "style": "graphic-novel-illustration", "path": str(relative),
+        "sha256": digest, "status": "approved",
+        "license": source_asset["license"], "source": source_asset.get("source"),
+        "source_page": source_asset["source_page"],
+        "license_url": source_asset["license_url"],
+        "artist": source_asset["artist"], "attribution": source_asset["attribution"],
+        "derivative_of": source_asset["id"],
+        "source_asset_sha256": source_asset["sha256"],
+        "derivation_note": (
+            "Color-quantized, texture-reduced and edge-enhanced graphic-novel "
+            "derivative of the user-approved source image; original creator and "
+            "license attribution retained."
+        ),
+    }
+
+
 def create_approved_observatory_crop_variant(pack_root: Path, source_asset: dict, variant_key: str) -> dict:
     """Create a documented crop derivative from an already approved CC BY-SA source.
 
