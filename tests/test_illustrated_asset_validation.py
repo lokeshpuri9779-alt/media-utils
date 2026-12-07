@@ -35,11 +35,13 @@ class IllustratedAssetValidationTests(unittest.TestCase):
                            "source_page": "https://commons.wikimedia.org/wiki/File:Example.png",
                            "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
                            "attribution": "Example Creator"})
+        self.write([self.entry])
         result = validate_library(self.root)
         self.assertEqual(result["verified_files"], 1)
 
     def test_rejects_cc_by_sa_without_complete_attribution(self):
         self.entry.update({"kind": "background", "license": "CC-BY-SA-4.0"})
+        self.write([self.entry])
         with self.assertRaisesRegex(ValueError, "complete share-alike attribution"):
             validate_library(self.root)
 
