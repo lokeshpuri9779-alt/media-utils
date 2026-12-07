@@ -91,7 +91,7 @@ class EpisodeAssetPromotionTests(unittest.TestCase):
             source.write_bytes(b"tampered")
             with self.assertRaisesRegex(ValueError, "source_asset_hash_mismatch"):
                 promote_episode_assets(intake, pack, approval,
-                                       "rayvan-season-01-episode-01")
+                                       "rayvan-season-01-episode-02")
 
     def test_stylized_and_crop_derivatives_keep_license_and_source_chain(self):
         with tempfile.TemporaryDirectory() as tmp:
