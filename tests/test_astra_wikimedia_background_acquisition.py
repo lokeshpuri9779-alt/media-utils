@@ -108,9 +108,10 @@ class WikimediaAcquisitionTests(unittest.TestCase):
                 "https://thumb.wikimedia.org/thumb/example.jpg", 429,
                 "Too Many Requests", {"Retry-After": "3"}, None)
             with patch("tools.astra_wikimedia_background_acquisition.urllib.request.urlopen",
-                       side_effect=[throttled, Response(buffer.getvalue())]) as mocked, \\
-                 patch("tools.astra_wikimedia_background_acquisition.time.sleep") as sleeper:
-                report = acquire_candidates(discovery, root / "out")
+                       side_effect=[throttled, Response(buffer.getvalue())]) as mocked:
+                with patch("tools.astra_wikimedia_background_acquisition.time.sleep") as sleeper:
+                    report = acquire_candidates(discovery, root / "out")
+                    sleeper.assert_called_once_with(3.0)
             self.assertEqual(report["acquired_count"], 1)
             self.assertEqual(mocked.call_count, 2)
             sleeper.assert_called_once_with(3.0)
