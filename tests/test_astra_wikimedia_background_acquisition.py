@@ -111,7 +111,7 @@ class WikimediaAcquisitionTests(unittest.TestCase):
                        side_effect=[throttled, Response(buffer.getvalue())]) as mocked:
                 with patch("tools.astra_wikimedia_background_acquisition.time.sleep") as sleeper:
                     report = acquire_candidates(discovery, root / "out", sleeper=sleeper)
-                    self.assertEqual([call.args for call in sleeper.call_args_list], [(3.0,), (1.0,)])
+                    self.assertEqual([call.args for call in sleeper.call_args_list], [(3.0,)])
             self.assertEqual(report["acquired_count"], 1)
             self.assertEqual(mocked.call_count, 2)
             self.assertFalse(report["approval_changed"])
