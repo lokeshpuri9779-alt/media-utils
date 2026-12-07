@@ -41,8 +41,8 @@ class StoryHandoffTests(unittest.TestCase):
     def test_seven_scene_review_candidate_survives_handoff_without_promotion(self):
         source = json.loads(Path("tests/fixtures/performance_short_preview.json").read_text(encoding="utf-8"))
         source.update({
-            "performance_validation": {"valid": True, "duration_seconds": 31.5},
-            "visual_duration_seconds": 31.5,
+            "performance_validation": {"valid": True, "duration_seconds": 55.5},
+            "visual_duration_seconds": 55.5,
             "plot_fingerprint": "a" * 64,
             "story_beats": [{"speech": "A clear scene action unfolds.", "visual": "fox"} for _ in range(7)],
         })
@@ -66,7 +66,7 @@ class StoryHandoffTests(unittest.TestCase):
     def test_seven_scene_candidate_builds_real_studio_plan_without_approval(self):
         from studio_renderer import make_plan
         source = json.loads(Path("tests/fixtures/performance_short_preview.json").read_text(encoding="utf-8"))
-        source["performance_validation"] = {"valid": True, "duration_seconds": 31.5}
+        source["performance_validation"] = {"valid": True, "duration_seconds": 55.5}
         source["visual_duration_seconds"] = 31.5
         plan = make_plan(dict(source))
         self.assertEqual(len(plan), 7)
