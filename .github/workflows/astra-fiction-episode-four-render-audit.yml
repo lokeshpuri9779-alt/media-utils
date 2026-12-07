@@ -122,7 +122,7 @@ jobs:
             'publication_authorized': False,
           }
           path=Path('runtime-artifacts/episode-four/background-preflight.json')
-          path.write_text(json.dumps(report,indent=2)+'\\n')
+          path.write_text(json.dumps(report,indent=2)+'\n')
           print('ASTRA_EPISODE_FOUR_BACKGROUND_PREFLIGHT='+json.dumps(report,sort_keys=True))
           if report['status']=='blocked':
             raise SystemExit('Episode Four render blocked: '+report['reason'])
