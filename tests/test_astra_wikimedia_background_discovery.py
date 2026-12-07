@@ -4,7 +4,7 @@ import urllib.error
 from email.message import Message
 from unittest.mock import patch
 
-from tools.astra_wikimedia_background_discovery import SCENE_QUERIES, _request_json, discover_all, discover_scene
+from tools.astra_wikimedia_background_discovery import (SCENE_QUERIES, _request_json, discover_all, discover_scene, score_scene_relevance)
 
 
 def _response(payload):
@@ -116,6 +116,7 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
     def test_accepts_cc_by_sa_4_license_with_exact_url(self):
         payload = self._payload(license_name="CC BY-SA 4.0",
                                 license_url="https://creativecommons.org/licenses/by-sa/4.0/")
+        payload["query"]["pages"][0]["title"] = "File:City skyline at dusk.jpg"
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
                    return_value=_response(payload)):
             items = discover_scene("city")
@@ -132,6 +133,7 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
     def test_rejects_unapproved_license_family(self):
         payload = self._payload(license_name="CC BY-NC 4.0",
                                 license_url="https://creativecommons.org/licenses/by-nc/4.0/")
+        payload["query"]["pages"][0]["title"] = "File:City skyline at dusk.jpg"
         with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
                    return_value=_response(payload)):
             self.assertEqual(discover_scene("city"), [])
@@ -170,6 +172,35 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown_scene"):
             discover_scene("mars")
 
+    def test_scene_relevance_rejects_telescope_equipment_closeup(self):
+        result = score_scene_relevance("observatory", "Telescope eyepiece close-up")
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["reason"], "hard_negative_metadata_match")
+
+    def test_scene_relevance_requires_environment_not_related_object(self):
+        result = score_scene_relevance("observatory", "Astronomical telescope")
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["reason"], "no_scene_environment_match")
+
+    def test_scene_relevance_accepts_city_skyline(self):
+        result = score_scene_relevance("city", "Panoramic city skyline at dusk")
+        self.assertTrue(result["eligible"])
+        self.assertGreaterEqual(result["score"], 35)
+
+    def test_scene_relevance_rejects_underwater_collage(self):
+        result = score_scene_relevance("underwater", "Coral reef ecosystem collage")
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["reason"], "hard_negative_metadata_match")
+
+    def test_discovery_records_relevance_evidence(self):
+        payload = self._payload()
+        payload["query"]["pages"][0]["title"] = "File:Night observatory dome.jpg"
+        with patch("tools.astra_wikimedia_background_discovery.urllib.request.urlopen",
+                   return_value=_response(payload)):
+            items = discover_scene("observatory")
+        self.assertEqual(len(items), 1)
+        self.assertTrue(items[0]["scene_relevance"]["eligible"])
+        self.assertIn("observatory", items[0]["scene_relevance"]["matched_terms"])
 
 if __name__ == "__main__":
     unittest.main()
