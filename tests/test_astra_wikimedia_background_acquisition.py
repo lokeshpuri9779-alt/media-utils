@@ -117,6 +117,22 @@ class WikimediaAcquisitionTests(unittest.TestCase):
             self.assertFalse(report["approval_changed"])
             self.assertFalse(report["publication_authorized"])
 
+    def test_serializes_commons_download_workers_after_rate_limit_observation(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (900, 1600), (40, 60, 80)).save(buffer, format="JPEG")
+        discovery_data = self._discovery()
+        discovery_data["scenes"]["city"] = [dict(discovery_data["scenes"]["observatory"][0], artist="Another Creator")]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            discovery = root / "discovery.json"
+            discovery.write_text(json.dumps(discovery_data), encoding="utf-8")
+            with patch("tools.astra_wikimedia_background_acquisition.urllib.request.urlopen",
+                       return_value=Response(buffer.getvalue())):
+                report = acquire_candidates(discovery, root / "out")
+            self.assertEqual(report["download_workers"], 1)
+            self.assertEqual(report["acquired_count"], 2)
+            self.assertEqual(list(report["scene_counts"]), ["observatory", "city"])
+
     def test_rejects_redirect_outside_wikimedia(self):
         buffer = io.BytesIO()
         Image.new("RGB", (900, 1600), (40, 60, 80)).save(buffer, format="JPEG")
