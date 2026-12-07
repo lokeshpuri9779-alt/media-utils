@@ -55,7 +55,8 @@ SCENE_RELEVANCE = {
         "positive": ("observatory", "telescope dome", "radio telescope array",
                      "mountaintop telescope", "observatory building", "observatory night"),
         "hard_negative": ("diagram", "infographic", "collage", "telescope eyepiece",
-                          "telescope close-up", "telescope parts"),
+                          "telescope close-up", "telescope parts", "under construction",
+                          "construction site", "interior room", "ceiling of"),
     },
     "city": {
         "positive": ("city skyline", "cityscape", "skyscraper", "urban skyline",
@@ -66,13 +67,16 @@ SCENE_RELEVANCE = {
         "positive": ("coral reef", "underwater landscape", "underwater seascape",
                      "kelp forest", "tropical reef", "underwater fish", "ocean floor"),
         "hard_negative": ("diagram", "infographic", "collage", "close-up", "macro",
-                          "specimen", "aquarium tank"),
+                          "specimen", "aquarium tank", "sea cucumber", "holothuria",
+                          "nudibranch", "wire coral", "coral specimen", "coral macro",
+                          "single coral", "individual coral"),
     },
     "desert": {
         "positive": ("sand dune", "sand dunes", "desert landscape", "desert dunes",
                      "sand sea", "sahara", "arid landscape", "badlands"),
         "hard_negative": ("diagram", "infographic", "collage", "vehicle interior",
-                          "road trip", "desert highway"),
+                          "road trip", "desert highway", "road through the desert",
+                          "rocky path", "desert road", "highway"),
     },
 }
 
