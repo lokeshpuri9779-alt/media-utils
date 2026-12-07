@@ -303,6 +303,15 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertIn("underwater cave ocean landscape", queries)
         self.assertGreaterEqual(len(queries), 8)
         self.assertLessEqual(len(queries), 12)
+    def test_underwater_search_includes_broad_recall_queries(self):
+        queries = SCENE_QUERIES["underwater"]
+        self.assertIn("underwater", queries)
+        self.assertIn("underwater reef", queries)
+        self.assertIn("underwater ocean", queries)
+        self.assertIn("underwater landscape", queries)
+        self.assertGreaterEqual(len(queries), 8)
+        self.assertLessEqual(len(queries), 12)
+
     def test_scene_relevance_accepts_generic_underwater_environment_title(self):
         result = score_scene_relevance("underwater", "File:Underwater seascape photography.jpg")
         self.assertTrue(result["eligible"])
