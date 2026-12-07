@@ -170,7 +170,7 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertIn("Keep at least one protagonist visual tag consistent", requests[0]["contents"][0]["parts"][0]["text"])
         self.assertIn("at least three genuinely different shots", requests[0]["contents"][0]["parts"][0]["text"])
         self.assertIn("cold-opens on a specific disruption", requests[0]["contents"][0]["parts"][0]["text"])
-        self.assertIn("38-42 whitespace-separated words", requests[0]["contents"][0]["parts"][0]["text"])
+        self.assertIn("41-43 whitespace-separated words", requests[0]["contents"][0]["parts"][0]["text"])
         prompt = requests[0]["contents"][0]["parts"][0]["text"]
         self.assertIn("actual spoken words inside double quotation marks", prompt)
         self.assertIn("stable personality trait", prompt)
@@ -210,16 +210,16 @@ class GeminiRouteTests(unittest.TestCase):
                 "objects": {"Bell": "A small brass bell with a simple loop."},
             },
             "beats": [
-                {"headline": "A bell in the clearing", "speech": "Why was the brass bell ringing beside an empty clearing? Pip stopped before the narrow trail, certain the sound was warning someone about danger ahead. Then the bell rang behind him—who was there? The visitors waited below.",
+                {"headline": "A bell in the clearing", "speech": "Why was the brass bell ringing beside an empty clearing? Pip stopped before the narrow trail, certain the sound was warning someone about danger ahead. Then the bell rang behind him—who was there? The visitors waited below. The crowd held its breath.",
                  "visual": "fox", "visual_prompt": "A fox trots through a forest clearing and spots a small brass bell under a fern.",
                  "story_environment": "forest", "label": "The first sound", "story_beat": "reveal"},
-                {"headline": "A careful pause", "speech": "Pip followed the bell toward the stream, but the sound moved behind him each time he stepped forward. \"Stay close!\" he called. Why was it moving? Pip noticed the echo changed whenever the wind crossed the narrow stream.",
+                {"headline": "A careful pause", "speech": "Pip followed the bell toward the stream, but the sound moved behind him each time he stepped forward. \"Stay close!\" he called. Why was it moving? Pip noticed the echo changed whenever the wind crossed the narrow stream. The owl was near.",
                  "visual": "fox", "visual_prompt": "A fox waits beside a forest stream and listens to a small brass bell in the breeze.",
                  "story_environment": "forest", "label": "Listening twice", "story_beat": "build"},
-                {"headline": "The owl explains", "speech": "Oren revealed the bell marked a hidden safe turn, not a shortcut; its echo came from a second bell tied beyond the reeds on the far bank. Only then did the owl emerge. The second bell marked the safest crossing.",
+                {"headline": "The owl explains", "speech": "Oren revealed the bell marked a hidden safe turn, not a shortcut; its echo came from a second bell tied beyond the reeds on the far bank. Only then did the owl emerge. The second bell marked the safest crossing for every traveler.",
                  "visual": "owl", "visual_prompt": "An owl watches a fox beside a forest path as the small brass bell rings softly.",
                  "story_environment": "forest", "label": "A safer route", "story_beat": "mechanism"},
-                {"headline": "The marked trail", "speech": "Pip rang the second bell, and its clear note guided Oren across the marked trail; the warning had protected travelers from a washed-out path all along. Oren finally understood why the bells were paired. The route was safe again.",
+                {"headline": "The marked trail", "speech": "Pip rang the second bell, and its clear note guided Oren across the marked trail; the warning had protected travelers from a washed-out path all along. Oren finally understood why the bells were paired. The route was safe again before the rain.",
                  "visual": "fox", "visual_prompt": "A fox returns the brass bell to a forest marker while an owl watches from a branch.",
                  "story_environment": "forest", "label": "A shared guide", "story_beat": "payoff"},
             ],
