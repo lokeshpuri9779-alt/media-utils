@@ -1,0 +1,119 @@
+{
+  "schema": "astra.episode-scoped-cinematic-approval.v1",
+  "approval_recorded_at": "2026-12-07T22:35:00+05:30",
+  "approval_basis": "The user explicitly confirmed approval of all candidate images in Episodes 1, 2, and 3, including the observatory images licensed CC BY-SA 4.0.",
+  "episodes": [
+    {
+      "episode_id": "rayvan-season-01-episode-01",
+      "assets": [
+        "observatory-da626f2e2d2d",
+        "observatory-e887ee678391"
+      ]
+    },
+    {
+      "episode_id": "rayvan-season-01-episode-02",
+      "assets": [
+        "observatory-da626f2e2d2d",
+        "observatory-e887ee678391",
+        "city-e7af8b38ae2f",
+        "city-28ae11575004",
+        "city-5724f7386217",
+        "city-9b11320ab75b"
+      ]
+    },
+    {
+      "episode_id": "rayvan-season-01-episode-03",
+      "assets": [
+        "observatory-da626f2e2d2d",
+        "observatory-e887ee678391",
+        "city-e7af8b38ae2f",
+        "city-28ae11575004",
+        "city-5724f7386217",
+        "city-9b11320ab75b"
+      ]
+    }
+  ],
+  "unique_asset_count": 6,
+  "episode_asset_assignments": 14,
+  "decisions": [
+    {
+      "asset_id": "observatory-da626f2e2d2d",
+      "scene": "observatory",
+      "sha256": "da626f2e2d2d9a0e603cc0537cc80c3112c5fdc731cbe88df13f514ec454fddb",
+      "license": "CC-BY-SA-4.0",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Astronomical_Observatory_University_of_Illinois_at_Urbana-Champaign_from_north.jpg",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "artist": "Beyond My Ken",
+      "attribution": "Beyond My Ken",
+      "path": "art/shorts/backgrounds/observatory-da626f2e2d2d.png",
+      "decision": "approve"
+    },
+    {
+      "asset_id": "observatory-e887ee678391",
+      "scene": "observatory",
+      "sha256": "e887ee6783913f0e1e7237393c60d80d70a7da55d70fe7a2bef032215367afaa",
+      "license": "CC-BY-SA-4.0",
+      "source_page": "https://commons.wikimedia.org/wiki/File:2-m_telescope_dome_(Ond%C5%99ejov_observatory).jpg",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+      "artist": "Sergei Schmalz",
+      "attribution": "Sergei Schmalz",
+      "path": "art/shorts/backgrounds/observatory-e887ee678391.png",
+      "decision": "approve"
+    },
+    {
+      "asset_id": "city-e7af8b38ae2f",
+      "scene": "city",
+      "sha256": "e7af8b38ae2fef6db536438fd0fbe8443a8bf9f805e11e14cdd31626e4543d06",
+      "license": "CC0-1.0",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Hong_Kong_skyscrapers_in_a_night_of_typhoon.jpg",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "artist": "Wilfredo Rodríguez (Wilfredor)",
+      "attribution": "Wilfredo Rodríguez (Wilfredor)",
+      "path": "art/shorts/backgrounds/city-e7af8b38ae2f.png",
+      "decision": "approve"
+    },
+    {
+      "asset_id": "city-28ae11575004",
+      "scene": "city",
+      "sha256": "28ae115750042d0a8f4ce256aca112a78034a929ffd0a35c9b5611cd123c7496",
+      "license": "CC0-1.0",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Milan_skyline_skyscrapers_of_Porta_Nuova_business_district.jpg",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "artist": "Francesco Ungaro",
+      "attribution": "Francesco Ungaro",
+      "path": "art/shorts/backgrounds/city-28ae11575004.png",
+      "decision": "approve"
+    },
+    {
+      "asset_id": "city-5724f7386217",
+      "scene": "city",
+      "sha256": "5724f73862176fd635a2f482662b120d5f592574c8229ee681343a6516740536",
+      "license": "CC0-1.0",
+      "source_page": "https://commons.wikimedia.org/wiki/File:City_Skyline_Urban_Skyscrapers_(Unsplash).jpg",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "artist": "Anthony DELANOIX anthonydelanoix",
+      "attribution": "Anthony DELANOIX anthonydelanoix",
+      "path": "art/shorts/backgrounds/city-5724f7386217.png",
+      "decision": "approve"
+    },
+    {
+      "asset_id": "city-9b11320ab75b",
+      "scene": "city",
+      "sha256": "9b11320ab75bd2e0913a97542f18c3e1d932a88d356f06f88c269f29bfebdadf",
+      "license": "CC-BY-4.0",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Skyline_Tower_(New_York_City)_jeh.jpg",
+      "license_url": "https://creativecommons.org/licenses/by/4.0",
+      "artist": "Jim.henderson",
+      "attribution": "Jim.henderson",
+      "path": "art/shorts/backgrounds/city-9b11320ab75b.png",
+      "decision": "approve"
+    }
+  ],
+  "safeguards": {
+    "hash_bound": true,
+    "license_provenance_preserved": true,
+    "production_manifest_promoted": false,
+    "render_authorized": false,
+    "publication_authorized": false
+  }
+}
