@@ -23,7 +23,7 @@ def sample_outline():
     for i, role in enumerate(SCENE_ROLES):
         scenes.append({
             "role": role,
-            "duration_seconds": 4.5,
+            "duration_seconds": 7.5,
             "narration": f"Scene {i+1} advances the rescue with a clear consequence.",
             "speech": f"Scene {i+1} advances the rescue with a clear consequence.",
             "headline": f"RESCUE BEAT {i+1}",
@@ -61,7 +61,7 @@ class PerformanceShortContractTests(unittest.TestCase):
         result = validate_short_outline(sample_outline())
         self.assertTrue(result["valid"])
         self.assertEqual(result["scene_count"], 7)
-        self.assertEqual(result["duration_seconds"], 31.5)
+        self.assertEqual(result["duration_seconds"], 52.5)
         self.assertFalse(result["approved"])
         self.assertFalse(result["production_ready"])
         self.assertFalse(result["published"])
@@ -95,7 +95,7 @@ class PerformanceShortContractTests(unittest.TestCase):
     def test_adapts_to_seven_studio_scenes_without_approval(self):
         beats = to_renderer_beats(sample_outline())
         self.assertEqual(len(beats), 7)
-        self.assertEqual(beats[0]["duration"], 4.5)
+        self.assertEqual(beats[0]["duration"], 7.5)
         self.assertEqual(beats[0]["story_beat"], "reveal")
         self.assertEqual(beats[-1]["story_beat"], "payoff")
 
@@ -128,13 +128,13 @@ class PerformanceShortContractTests(unittest.TestCase):
             validate_short_outline(outline)
 
     def test_actual_rendered_duration_is_hard_limited(self):
-        validate_rendered_duration(31.5)
-        validate_rendered_duration(28)
-        validate_rendered_duration(40)
+        validate_rendered_duration(52.5)
+        validate_rendered_duration(50.1)
+        validate_rendered_duration(59.9)
         with self.assertRaisesRegex(ValueError, "rendered_duration_out_of_range"):
-            validate_rendered_duration(40.1)
+            validate_rendered_duration(60.0)
         with self.assertRaisesRegex(ValueError, "rendered_duration_out_of_range"):
-            validate_rendered_duration(27.9)
+            validate_rendered_duration(50.0)
 
     def test_rejects_four_beat_legacy_story(self):
         outline = sample_outline()
