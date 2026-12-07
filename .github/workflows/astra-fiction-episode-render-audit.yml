@@ -56,7 +56,7 @@ jobs:
       ASTRA_ASSET_PACK_ENABLED: '1'
       ASTRA_ASSET_PACK_AUDIT: '1'
       ASTRA_ASSET_PACK_IMMUTABLE: '1'
-      ASTRA_ASSET_PACK_STYLE: 'graphic-novel-illustration'
+      ASTRA_ASSET_PACK_STYLE: 'graphic-novel-illustration' # Episode-scoped illustrated derivatives only
       ASTRA_ASSET_PACK_ROOT: runtime-artifacts/verified-pack
       ASTRA_ASSET_AUDIT_DIR: runtime-artifacts/fiction-episode/receipts
       ASTRA_OPENAI_ENABLED: '0'
