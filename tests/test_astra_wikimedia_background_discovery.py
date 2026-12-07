@@ -193,6 +193,11 @@ class WikimediaBackgroundDiscoveryTests(unittest.TestCase):
         self.assertFalse(result["eligible"])
         self.assertEqual(result["reason"], "hard_negative_metadata_match")
 
+    def test_relevance_can_use_description_when_title_is_generic(self):
+        result = score_scene_relevance("underwater", "File:Ocean photo.jpg",
+                                       "Wide-angle coral reef underwater landscape")
+        self.assertTrue(result["eligible"])
+        self.assertIn("coral reef", result["matched_terms"])
     def test_discovery_records_relevance_evidence(self):
         payload = self._payload()
         payload["query"]["pages"][0]["title"] = "File:Night observatory dome.jpg"
