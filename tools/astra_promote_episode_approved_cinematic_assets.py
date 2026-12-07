@@ -112,7 +112,7 @@ def promote_episode_assets(intake_root: Path, pack_root: Path,
         selected.append({"asset_id": asset_id, "scene": asset["scene"],
                          "sha256": expected["sha256"], "license": asset["license"]})
 
-    production_path.write_text(json.dumps(production, indent=2, sort_keys=True) + "\\n",
+    production_path.write_text(json.dumps(production, indent=2, sort_keys=True) + "\n",
                                encoding="utf-8")
     return {
         "episode_id": episode_id, "promoted_asset_count": len(selected),
@@ -133,7 +133,7 @@ def main():
     result = promote_episode_assets(args.intake_root, args.pack_root,
                                     args.approval_scope, args.episode_id)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\\n",
+    args.output.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n",
                            encoding="utf-8")
     print(json.dumps({k: result[k] for k in
                       ("episode_id", "promoted_asset_count", "render_authorized",
