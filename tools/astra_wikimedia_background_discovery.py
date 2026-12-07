@@ -47,6 +47,10 @@ SCENE_QUERIES = {
         "coral garden underwater panorama",
         "ocean floor underwater landscape",
         "tropical fish swimming over reef wide angle",
+        "vertical coral reef underwater photography",
+        "underwater coral reef portrait orientation",
+        "vertical underwater seascape coral garden",
+        "portrait underwater tropical fish reef",
     ),
     "desert": (
         "sand dunes desert landscape",
