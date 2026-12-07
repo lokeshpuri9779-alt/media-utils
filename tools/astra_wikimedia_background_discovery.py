@@ -45,6 +45,7 @@ SCENE_QUERIES = {
         "underwater tropical reef panorama",
         "underwater rock formations ocean landscape",
         "underwater sea grass meadow landscape",
+        "seagrass meadow underwater landscape",
     ),    "desert": (
         "sand dunes desert landscape",
         "aerial desert dunes landscape",
