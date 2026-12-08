@@ -14315,6 +14315,75 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-65f3e0f937688127",
+      "video_id": "FzURC4Vxgpk",
+      "confirmed_at": "2026-12-08T18:17:17.632432+00:00",
+      "title": "The Fox and Rabbit and the Folded Map",
+      "plot_fingerprint": "b243584ae56ffa387b6e4eadbb678aef00453e46c9fd9e42f7128509d6905072",
+      "story_beats": [
+        {
+          "headline": "THE WRONG FORK",
+          "speech": "The fox and rabbit walked along the forest trail and found a small book beside a fallen marker. They had taken the wrong fork as mist thickened around the trail. The book might show the way home before dusk reached the valley.",
+          "visual": "book",
+          "visual_prompt": "book: The fox and rabbit walked along the forest trail and found a small book beside a fallen marker. They had taken the wrong fork as mist thickened around the trail. The book might show the way home before dusk reached the valley.",
+          "visual_intent": "The fox and rabbit walked along the forest trail and found a small book beside a fallen marker. They had taken the wrong fork as mist thickened around the trail. The book might show the way home before dusk reached the valley.",
+          "label": "A MAP IN THE MIST",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "fox": "walk",
+            "rabbit": "walk"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE BOOK OPENS",
+          "speech": "The rabbit opened the book while the fox held it steady. Inside, a hand-drawn trail crossed three hills and ended at a river bend. Their footprints matched the first turn, but the next marker was missing as the daylight slowly faded.",
+          "visual": "book",
+          "visual_prompt": "book: The rabbit opened the book while the fox held it steady. Inside, a hand-drawn trail crossed three hills and ended at a river bend. Their footprints matched the first turn, but the next marker was missing as the daylight slowly faded.",
+          "visual_intent": "The rabbit opened the book while the fox held it steady. Inside, a hand-drawn trail crossed three hills and ended at a river bend. Their footprints matched the first turn, but the next marker was missing as the daylight slowly faded.",
+          "label": "FOLLOW THE DRAWN TRAIL",
+          "story_beat": "build",
+          "story_actor_actions": {
+            "rabbit": "open",
+            "fox": "carry"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN MARKER",
+          "speech": "The rabbit pointed to a tiny star drawn beside the river bend while the fox held the book open to find the correct path together before nightfall. A fallen wooden sign lay nearby, hiding the trail's second marker beneath its broken post.",
+          "visual": "book",
+          "visual_prompt": "book: The rabbit pointed to a tiny star drawn beside the river bend while the fox held the book open to find the correct path together before nightfall. A fallen wooden sign lay nearby, hiding the trail's second marker beneath its broken post.",
+          "visual_intent": "The rabbit pointed to a tiny star drawn beside the river bend while the fox held the book open to find the correct path together before nightfall. A fallen wooden sign lay nearby, hiding the trail's second marker beneath its broken post.",
+          "label": "THE CLUE MATCHES",
+          "story_beat": "twist",
+          "story_actor_actions": {
+            "rabbit": "point",
+            "fox": "carry"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE WAY HOME",
+          "speech": "The fox carried the book while the rabbit walked toward the river bend. They found the marker under the fallen sign and followed its arrow back to the village gate as stars appeared above the rooftops before the cold winter night settled.",
+          "visual": "book",
+          "visual_prompt": "book: The fox carried the book while the rabbit walked toward the river bend. They found the marker under the fallen sign and followed its arrow back to the village gate as stars appeared above the rooftops before the cold winter night settled.",
+          "visual_intent": "The fox carried the book while the rabbit walked toward the river bend. They found the marker under the fallen sign and followed its arrow back to the village gate as stars appeared above the rooftops before the cold winter night settled.",
+          "label": "HOME BEFORE NIGHT",
+          "story_beat": "payoff",
+          "story_actor_actions": {
+            "fox": "carry",
+            "rabbit": "walk"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
