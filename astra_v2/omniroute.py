@@ -144,7 +144,18 @@ def _openai_compatible(provider, base_url, model, secret, excluded_titles, retry
         with urllib.request.urlopen(req, timeout=45) as response:
             result = json.load(response)
     except urllib.error.HTTPError as exc:
-        raise RuntimeError(provider + " HTTP " + str(exc.code)) from exc
+        # Preserve provider diagnostics without exposing credentials or request content.
+        try:
+            payload = json.loads(exc.read(4096).decode("utf-8", "replace"))
+        except (ValueError, UnicodeError):
+            payload = {}
+        error = payload.get("error") if isinstance(payload, dict) else {}
+        error = error if isinstance(error, dict) else {}
+        code = re.sub(r"[^A-Za-z0-9_.-]", "", str(error.get("code", "")))[:80]
+        message = re.sub(r"[\\r\\n\\t]+", " ", str(error.get("message", "")))
+        message = re.sub(r"[^A-Za-z0-9 .,;:_/()'=-]", "", message)[:180]
+        detail = (" code=" + code if code else "") + (" message=" + message if message else "")
+        raise RuntimeError(provider + " HTTP " + str(exc.code) + detail) from exc
     except (urllib.error.URLError, TimeoutError) as exc:
         raise RuntimeError(provider + " transport failed: " + type(exc).__name__) from exc
     choices = result.get("choices") or []
