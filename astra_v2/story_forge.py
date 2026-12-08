@@ -927,11 +927,11 @@ NEW_AUTHORED_PLOTS.extend([
 
 # A duration-ready, fully authored fox-and-rabbit Short for zero-provider operation.
 NEW_AUTHORED_PLOTS.append((
-    "ember-pip-fernwood-bell", "Ember and Pip's Fernwood Bell", "animal adventure", [
-        ("THE BELL IN THE ROOTS", "At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a brass bell tangled among willow roots; each gust made its handle tremble with a faint note beneath the stones.", "forest", "A SOUND BELOW"),
-        ("THE CHANNEL IS BLOCKED", "Ember the fox opened the stream's wooden channel beneath the leaves while Pip the rabbit pushed aside fallen branches. They cleared the opening together, but no water returned; the bell stayed silent as the friends searched the bank for another clue before sunset.", "tree", "NO WATER YET"),
-        ("THE SPRING UNDER STONE", "Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.", "forest", "THE HIDDEN SOURCE"),
-        ("THE MEADOW RETURNS", "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, animals gathered, and the brass bell rang in the breeze above their new meeting place beneath the willow.", "forest", "THE BELL RINGS AGAIN"),
+    "fernwood-path-chest", "The Chest Blocking Fernwood Path", "animal adventure", [
+        ("THE CHEST IN THE PATH", "At Fernwood's edge, Ember the fox walked along a narrow path after the last storm. Pip the rabbit watched as he found a small wooden chest beside an old willow; it blocked their way, and neither friend could move it alone.", "forest", "A CHEST IN THE WAY"),
+        ("THE CLASP IS STUCK", "Ember the fox opened the chest's small clasp while Pip the rabbit pushed loose leaves away. The lid stayed heavy, so they paused together and studied the chest, wondering why someone had left it in the middle of their path before dusk.", "tree", "THE CHEST WILL NOT OPEN"),
+        ("CARRY IT TO THE CLEARING", "Ember the fox and Pip the rabbit carried the chest along the path, taking turns when the ground grew uneven. They found a quiet clearing beneath the willow, where the chest could rest without blocking anyone's way before the forest quieted.", "forest", "A CLEAR PLACE"),
+        ("THE PATH IS OPEN", "Ember the fox and Pip the rabbit pulled the chest into the clearing and set it down side by side. Then they returned to the open path, pleased that travelers could pass safely beneath the willow trees once again that day.", "forest", "THE WAY IS CLEAR"),
     ],
 ))
 
@@ -946,7 +946,7 @@ STORY_ENVIRONMENTS = {
     "owl-observatory-clock": "observatory",
     "mouse-market-bell": "village",
     "fox-rabbit-copper-fin-rescue": "forest",
-    "ember-pip-fernwood-bell": "forest",
+    "fernwood-path-chest": "forest",
 }
 
 

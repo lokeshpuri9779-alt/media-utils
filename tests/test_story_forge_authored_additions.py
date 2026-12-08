@@ -18,7 +18,7 @@ EXPECTED = {
     "The Owl and the Observatory Clock",
     "The Mouse and the Market Bell",
     "The Copper Fin Rescue",
-    "Ember and Pip's Fernwood Bell",
+    "The Chest Blocking Fernwood Path",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -45,7 +45,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
                         {"rabbit": "carry", "fox": "walk"},
                     ],
                 )
-            if story["title"] == "Ember and Pip's Fernwood Bell":
+            if story["title"] == "The Chest Blocking Fernwood Path":
                 self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
                                     for b in story["story_beats"]))
                 self.assertEqual(
@@ -78,7 +78,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
             "The Owl and the Observatory Clock": "observatory",
             "The Mouse and the Market Bell": "village",
             "The Copper Fin Rescue": "forest",
-            "Ember and Pip's Fernwood Bell": "forest",
+            "The Chest Blocking Fernwood Path": "forest",
         }
         stories = {s["title"]: s for s in catalog(limit=10000)}
         for title, scene in expected.items():
