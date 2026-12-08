@@ -161,7 +161,7 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("vars.ASTRA_GROQ_FREE_CONFIRMED", preload)
         self.assertIn("ASTRA_GROQ_MODEL: 'openai/gpt-oss-120b'", preload)
         self.assertIn("ASTRA_OPENROUTER_MODEL: 'openrouter/free'", preload)
-        self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", preload)
+        self.assertIn("ASTRA_OPENROUTER_ENABLED: ${{ matrix.lane == 0 && '1' || '0' }}", preload)
         self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", publisher)
         self.assertIn("secrets.OPENROUTER_API_KEY", preload)
         self.assertIn("- name: Show readable preload result", preload)
