@@ -67,7 +67,7 @@ jobs:
           python - <<'PY'
           from astra_v2.story_forge import catalog
           from studio_renderer import make_plan, creative_quality_gate, _repair_plan
-          story = next(s for s in catalog() if s["title"] == "The Chest Blocking Fernwood Stream")
+          story = next(s for s in catalog() if s["title"] == "The Chest Blocking Fernwood Path")
           plan = make_plan(story)
           try:
               creative_quality_gate(story, plan)
@@ -107,7 +107,7 @@ jobs:
           from astra_v2.creative import script_duration_preflight
           from studio_renderer import render_short
           from quality_lab import evaluate_studio_render
-          story = next(s for s in catalog() if s["title"] == "The Chest Blocking Fernwood Stream")
+          story = next(s for s in catalog() if s["title"] == "The Chest Blocking Fernwood Path")
           if not script_duration_preflight(story):
               raise SystemExit("Authored recovery story failed 50-59 second script preflight")
           output = Path("recovery-render/recovery-short.mp4")
