@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2026-12-08",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 2,
-  "confirmed_today": 1,
-  "last_attempt_at": "2026-12-08T12:06:27.129736+00:00",
+  "attempts": 3,
+  "confirmed_today": 2,
+  "last_attempt_at": "2026-12-08T12:13:22.412061+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -15826,16 +15826,14 @@
       "plot_fingerprint": "",
       "story_beats": [],
       "genre": "current"
-    }
-  },
-  "pending": {
-    "fKu4_vnC_Qk": {
-      "content_id": "rayvan-forge-0e889bdbd849c222",
+    },
+    "rayvan-forge-0e889bdbd849c222": {
+      "video_id": "fKu4_vnC_Qk",
+      "confirmed_at": "2026-12-08T12:12:29.965698+00:00",
       "title": "The Chest Blocking Fernwood Path",
-      "day": "2026-12-08",
-      "uploaded_at": "2026-12-08T12:06:28.957853+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-08T12:06:28.957853+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "d3d4003b4c85d9e508d2579bfad30b7ed047f03311d8b5d0a9de8f1cbc41411b",
       "story_beats": [
@@ -15900,16 +15898,91 @@
           "duration": 2.1
         }
       ],
+      "genre": "fiction"
+    }
+  },
+  "pending": {
+    "rVPrG5U932Q": {
+      "content_id": "rayvan-forge-2258fd65639511a4",
+      "title": "Ember and Pip's Fernwood Bell",
+      "day": "2026-12-08",
+      "uploaded_at": "2026-12-08T12:13:24.216810+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "3f18c8bd9c49ad571709cacebee725ff7e208eea31bb2afdbd12ed629769fdfa",
+      "story_beats": [
+        {
+          "headline": "THE BELL IN THE ROOTS",
+          "speech": "At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a brass bell tangled among willow roots; each gust made its handle tremble with a faint note beneath the stones.",
+          "visual": "forest",
+          "visual_prompt": "forest: At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a brass bell tangled among willow roots; each gust made its handle tremble with a faint note beneath the stones.",
+          "visual_intent": "At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a brass bell tangled among willow roots; each gust made its handle tremble with a faint note beneath the stones.",
+          "label": "A SOUND BELOW",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "fox": "walk",
+            "rabbit": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE CHANNEL IS BLOCKED",
+          "speech": "Ember the fox opened the stream's wooden channel beneath the leaves while Pip the rabbit pushed aside fallen branches. They cleared the opening together, but no water returned; the bell stayed silent as the friends searched the bank for another clue before sunset.",
+          "visual": "tree",
+          "visual_prompt": "tree: Ember the fox opened the stream's wooden channel beneath the leaves while Pip the rabbit pushed aside fallen branches. They cleared the opening together, but no water returned; the bell stayed silent as the friends searched the bank for another clue before sunset.",
+          "visual_intent": "Ember the fox opened the stream's wooden channel beneath the leaves while Pip the rabbit pushed aside fallen branches. They cleared the opening together, but no water returned; the bell stayed silent as the friends searched the bank for another clue before sunset.",
+          "label": "NO WATER YET",
+          "story_beat": "build",
+          "story_actor_actions": {
+            "fox": "open",
+            "rabbit": "push"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SPRING UNDER STONE",
+          "speech": "Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.",
+          "visual": "forest",
+          "visual_prompt": "forest: Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.",
+          "visual_intent": "Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.",
+          "label": "THE HIDDEN SOURCE",
+          "story_beat": "twist",
+          "story_actor_actions": {
+            "fox": "carry",
+            "rabbit": "carry"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MEADOW RETURNS",
+          "speech": "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, animals gathered, and the brass bell rang in the breeze above their new meeting place beneath the willow.",
+          "visual": "forest",
+          "visual_prompt": "forest: Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, animals gathered, and the brass bell rang in the breeze above their new meeting place beneath the willow.",
+          "visual_intent": "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, animals gathered, and the brass bell rang in the breeze above their new meeting place beneath the willow.",
+          "label": "THE BELL RINGS AGAIN",
+          "story_beat": "payoff",
+          "story_actor_actions": {
+            "fox": "pull",
+            "rabbit": "pull"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
       "renderer": "studio-7.3.1"
     }
   },
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2026-12-08T12:05:33.337829+00:00",
+  "last_preflight_at": "2026-12-08T12:12:29.575280+00:00",
   "last_preflight_reason": "ready",
-  "last_preflight_outcome": "ready",
+  "last_preflight_outcome": "published",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-08T12:06:29.347885+00:00",
+    "at": "2026-12-08T12:13:24.590623+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -32193,10 +32266,81 @@
       ],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-forge-2258fd65639511a4": {
+      "at": "2026-12-08T12:13:22.412036+00:00",
+      "title": "Ember and Pip's Fernwood Bell",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "3f18c8bd9c49ad571709cacebee725ff7e208eea31bb2afdbd12ed629769fdfa",
+      "story_beats": [
+        {
+          "headline": "THE BELL IN THE ROOTS",
+          "speech": "At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a brass bell tangled among willow roots; each gust made its handle tremble with a faint note beneath the stones.",
+          "visual": "forest",
+          "visual_prompt": "forest: At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a brass bell tangled among willow roots; each gust made its handle tremble with a faint note beneath the stones.",
+          "visual_intent": "At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a brass bell tangled among willow roots; each gust made its handle tremble with a faint note beneath the stones.",
+          "label": "A SOUND BELOW",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "fox": "walk",
+            "rabbit": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE CHANNEL IS BLOCKED",
+          "speech": "Ember the fox opened the stream's wooden channel beneath the leaves while Pip the rabbit pushed aside fallen branches. They cleared the opening together, but no water returned; the bell stayed silent as the friends searched the bank for another clue before sunset.",
+          "visual": "tree",
+          "visual_prompt": "tree: Ember the fox opened the stream's wooden channel beneath the leaves while Pip the rabbit pushed aside fallen branches. They cleared the opening together, but no water returned; the bell stayed silent as the friends searched the bank for another clue before sunset.",
+          "visual_intent": "Ember the fox opened the stream's wooden channel beneath the leaves while Pip the rabbit pushed aside fallen branches. They cleared the opening together, but no water returned; the bell stayed silent as the friends searched the bank for another clue before sunset.",
+          "label": "NO WATER YET",
+          "story_beat": "build",
+          "story_actor_actions": {
+            "fox": "open",
+            "rabbit": "push"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SPRING UNDER STONE",
+          "speech": "Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.",
+          "visual": "forest",
+          "visual_prompt": "forest: Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.",
+          "visual_intent": "Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.",
+          "label": "THE HIDDEN SOURCE",
+          "story_beat": "twist",
+          "story_actor_actions": {
+            "fox": "carry",
+            "rabbit": "carry"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MEADOW RETURNS",
+          "speech": "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, animals gathered, and the brass bell rang in the breeze above their new meeting place beneath the willow.",
+          "visual": "forest",
+          "visual_prompt": "forest: Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, animals gathered, and the brass bell rang in the breeze above their new meeting place beneath the willow.",
+          "visual_intent": "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, animals gathered, and the brass bell rang in the breeze above their new meeting place beneath the willow.",
+          "label": "THE BELL RINGS AGAIN",
+          "story_beat": "payoff",
+          "story_actor_actions": {
+            "fox": "pull",
+            "rabbit": "pull"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-08T12:06:29.347825+00:00",
+    "at": "2026-12-08T12:13:24.590564+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -32207,21 +32351,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-08T12:06:29.347874+00:00",
+    "at": "2026-12-08T12:13:24.590613+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-08T12:06:12.695302+00:00",
+    "at": "2026-12-08T12:13:08.719340+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-0e889bdbd849c222",
-    "video_url": "https://www.youtube.com/watch?v=fKu4_vnC_Qk",
+    "content_id": "rayvan-forge-2258fd65639511a4",
+    "video_url": "https://www.youtube.com/watch?v=rVPrG5U932Q",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-08T12:06:29.346877+00:00",
+    "at": "2026-12-08T12:13:24.589593+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -32233,7 +32377,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-08T12:06:29.347748+00:00",
+    "at": "2026-12-08T12:13:24.590481+00:00",
     "collection_status": "not_applicable_preloaded_candidate",
     "publish_step": "success",
     "selection_source": "preload_artifact",

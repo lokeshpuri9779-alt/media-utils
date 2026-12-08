@@ -14177,6 +14177,75 @@
       "video_id": "QNI_aM1kU84",
       "confirmed_at": "2026-12-08T12:01:48.029654+00:00",
       "title": "A closer look at ceedee lamb | RAYVAN"
+    },
+    {
+      "content_id": "rayvan-forge-0e889bdbd849c222",
+      "video_id": "fKu4_vnC_Qk",
+      "confirmed_at": "2026-12-08T12:12:29.965698+00:00",
+      "title": "The Chest Blocking Fernwood Path",
+      "plot_fingerprint": "d3d4003b4c85d9e508d2579bfad30b7ed047f03311d8b5d0a9de8f1cbc41411b",
+      "story_beats": [
+        {
+          "headline": "THE CHEST IN THE PATH",
+          "speech": "At Fernwood's edge, Ember the fox walked along a narrow path after the last storm. Pip the rabbit watched as he found a small wooden chest beside an old willow; it blocked their way, and neither friend could move it alone.",
+          "visual": "forest",
+          "visual_prompt": "forest: At Fernwood's edge, Ember the fox walked along a narrow path after the last storm. Pip the rabbit watched as he found a small wooden chest beside an old willow; it blocked their way, and neither friend could move it alone.",
+          "visual_intent": "At Fernwood's edge, Ember the fox walked along a narrow path after the last storm. Pip the rabbit watched as he found a small wooden chest beside an old willow; it blocked their way, and neither friend could move it alone.",
+          "label": "A CHEST IN THE WAY",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "fox": "walk",
+            "rabbit": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE CLASP IS STUCK",
+          "speech": "Ember the fox opened the chest's small clasp while Pip the rabbit pushed loose leaves away. The lid stayed heavy, so they paused together and studied the chest, wondering why someone had left it in the middle of their path before dusk.",
+          "visual": "tree",
+          "visual_prompt": "tree: Ember the fox opened the chest's small clasp while Pip the rabbit pushed loose leaves away. The lid stayed heavy, so they paused together and studied the chest, wondering why someone had left it in the middle of their path before dusk.",
+          "visual_intent": "Ember the fox opened the chest's small clasp while Pip the rabbit pushed loose leaves away. The lid stayed heavy, so they paused together and studied the chest, wondering why someone had left it in the middle of their path before dusk.",
+          "label": "THE CHEST WILL NOT OPEN",
+          "story_beat": "build",
+          "story_actor_actions": {
+            "fox": "open",
+            "rabbit": "push"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "CARRY IT TO THE CLEARING",
+          "speech": "Ember the fox and Pip the rabbit carried the chest along the path, taking turns when the ground grew uneven. They found a quiet clearing beneath the willow, where the chest could rest without blocking anyone's way before the forest quieted.",
+          "visual": "forest",
+          "visual_prompt": "forest: Ember the fox and Pip the rabbit carried the chest along the path, taking turns when the ground grew uneven. They found a quiet clearing beneath the willow, where the chest could rest without blocking anyone's way before the forest quieted.",
+          "visual_intent": "Ember the fox and Pip the rabbit carried the chest along the path, taking turns when the ground grew uneven. They found a quiet clearing beneath the willow, where the chest could rest without blocking anyone's way before the forest quieted.",
+          "label": "A CLEAR PLACE",
+          "story_beat": "twist",
+          "story_actor_actions": {
+            "fox": "carry",
+            "rabbit": "carry"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE PATH IS OPEN",
+          "speech": "Ember the fox and Pip the rabbit pulled the chest into the clearing and set it down side by side. Then they returned to the open path, pleased that travelers could pass safely beneath the willow trees once again that day.",
+          "visual": "forest",
+          "visual_prompt": "forest: Ember the fox and Pip the rabbit pulled the chest into the clearing and set it down side by side. Then they returned to the open path, pleased that travelers could pass safely beneath the willow trees once again that day.",
+          "visual_intent": "Ember the fox and Pip the rabbit pulled the chest into the clearing and set it down side by side. Then they returned to the open path, pleased that travelers could pass safely beneath the willow trees once again that day.",
+          "label": "THE WAY IS CLEAR",
+          "story_beat": "payoff",
+          "story_actor_actions": {
+            "fox": "pull",
+            "rabbit": "pull"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
