@@ -36,9 +36,13 @@ class AuthoredAdditionsTests(unittest.TestCase):
                 self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
                                     for b in story["story_beats"]))
                 self.assertEqual(
-                    [b["story_actor_actions"].get("squirrel")
-                     for b in story["story_beats"]],
-                    ["walk", "open", "point", "carry"],
+                    [b["story_actor_actions"] for b in story["story_beats"]],
+                    [
+                        {"fox": "walk", "rabbit": "walk"},
+                        {"rabbit": "open", "fox": "carry"},
+                        {"rabbit": "point", "fox": "carry"},
+                        {"fox": "carry", "rabbit": "walk"},
+                    ],
                 )
             # The renderer and review packet must receive the scene action,
             # not only a one-word prop label such as "clock" or "door".
