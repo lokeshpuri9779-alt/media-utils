@@ -125,17 +125,17 @@ def enabled():
 
 def _openai_compatible(provider, base_url, model, secret, excluded_titles, retry_guidance=""):
     prompt = PROMPT + retry_guidance + json.dumps(sorted(excluded_titles)[:100])
-    body = json.dumps({
+    request_body = {
         "model": model,
         "messages": [{"role": "system", "content": "Return valid JSON only. Follow schema exactly."},
                      {"role": "user", "content": prompt}],
-        # OpenRouter's free router may select models without JSON-mode support.
-        # The system and user prompts still require valid JSON.
-        # Nemotron may spend the entire completion budget on hidden reasoning and return no message.content.
-        # This task needs a concise, schema-validated story, not exposed reasoning tokens.
+        # Disable hidden reasoning: the task needs a complete story completion.
         "reasoning": {"enabled": False},
-        "temperature": 0.8, "max_tokens": 2400
-    }).encode()
+        "temperature": 0.55, "max_tokens": 4096
+    }
+    if model == "baidu/ernie-5.5-flash-preview:free":
+        request_body["response_format"] = {"type": "json_object"}
+    body = json.dumps(request_body).encode()
     req = urllib.request.Request(base_url, data=body, method="POST", headers={
         "Authorization": "Bearer " + os.environ[secret],
         "Content-Type": "application/json", "HTTP-Referer": "https://github.com/lokeshpuri9779-alt/media-utils",
@@ -262,11 +262,11 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                 print("ASTRA_OMNIROUTE_PROVIDER=nvidia")
                 return story
             elif provider == "openrouter" and _enabled("ASTRA_OPENROUTER_ENABLED", "OPENROUTER_API_KEY"):
-                model = os.getenv("ASTRA_OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
+                model = os.getenv("ASTRA_OPENROUTER_MODEL", "baidu/ernie-5.5-flash-preview:free")
                 if model != "openrouter/free" and not model.endswith(":free"):
                     raise ValueError("OpenRouter model must be openrouter/free or use :free to enforce zero-spend policy")
                 retry_guidance = ""
-                for attempt in range(2):
+                for attempt in range(3):
                     data = _openai_compatible("OpenRouter", "https://openrouter.ai/api/v1/chat/completions",
                         model, "OPENROUTER_API_KEY", excluded_titles, retry_guidance=retry_guidance)
                     try:
@@ -295,30 +295,23 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                                     "whitespace": whitespace_counts,
                                     "validator": validator_counts,
                                 }, sort_keys=True))
-                        if attempt == 0 and (
-                            narration_length_error
-                            or "story_environment must appear in visual_prompt" in reason
-                        ):
+                        environment_error = "story_environment must appear in visual_prompt" in reason
+                        if attempt < 2 and (narration_length_error or environment_error):
                             if narration_length_error:
-                                print("ASTRA_OPENROUTER_WORD_COUNT_RETRY=1")
-                                retry_guidance = (
-                                    "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four beats "
-                                    "must contain exactly 42 words counted by the pattern [A-Za-z0-9']+ and exactly 42 "
-                                    "whitespace-separated tokens in its speech field. Avoid hyphenated or slash-joined terms. "
-                                    "Count each beat separately before returning JSON. Do not shorten any beat. "
-                                    "Keep all other story, species, scene, originality and safety requirements.\n"
-                                )
-                            else:
-                                print("ASTRA_OPENROUTER_ENVIRONMENT_TAG_RETRY=1")
-                                retry_guidance = (
-                                    "\nCORRECTION REQUIRED: Rewrite the entire story and repair every visual_prompt. "
-                                    "For each beat, copy its story_environment value verbatim into visual_prompt "
-                                    "as 'Environment tag: <story_environment>.' Keep the scene's natural visual "
-                                    "description and ensure it depicts the narrated action using only supported "
-                                    "simple animal characters, poses, and reusable props. Do not use human actors, "
-                                    "abstract signal graphics, or unsupported interactions. Preserve all narration "
-                                    "word counts, causal continuity, originality, and safety requirements.\n"
-                                )
+                                print("ASTRA_OPENROUTER_WORD_COUNT_RETRY=" + str(attempt + 1))
+                            if environment_error:
+                                print("ASTRA_OPENROUTER_ENVIRONMENT_TAG_RETRY=" + str(attempt + 1))
+                            retry_guidance = (
+                                "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
+                                "must contain exactly 42 words counted by [A-Za-z0-9']+ and exactly 42 "
+                                "whitespace-separated tokens. Avoid hyphenated or slash-joined terms. Count "
+                                "each beat separately; do not shorten the narration. For every beat, copy its "
+                                "story_environment value verbatim into visual_prompt as 'Environment tag: "
+                                "<story_environment>.' The visual_prompt must depict the narrated action using "
+                                "only supported simple animal characters, poses, and reusable props. Never use "
+                                "human actors, abstract signal graphics, or unsupported interactions. Preserve "
+                                "causal continuity, originality, the required JSON schema, and all safety rules.\n"
+                            )
                             continue
                         raise
                     print("ASTRA_OMNIROUTE_PROVIDER=openrouter")
