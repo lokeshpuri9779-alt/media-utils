@@ -946,7 +946,7 @@ STORY_ENVIRONMENTS = {
     "owl-observatory-clock": "observatory",
     "mouse-market-bell": "village",
     "fox-rabbit-copper-fin-rescue": "forest",
-    "ember-pip-fernwood-bell": "forest",
+    "fernwood-stream-chest": "forest",
 }
 
 
