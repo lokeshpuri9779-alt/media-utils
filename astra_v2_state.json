@@ -15819,11 +15819,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-08T08:49:27.551916+00:00",
+  "last_preflight_at": "2026-12-08T08:52:30.044115+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-08T08:50:23.718428+00:00",
+    "at": "2026-12-08T08:53:43.047388+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -32029,7 +32029,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-08T08:50:23.718386+00:00",
+    "at": "2026-12-08T08:53:43.047343+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "semantic_video_review_trusted_reviewer_public_key_unavailable",
     "character_memory": "not_reported",
@@ -32040,13 +32040,13 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-08T08:50:23.718420+00:00",
+    "at": "2026-12-08T08:53:43.047380+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-08T08:50:11.089200+00:00",
+    "at": "2026-12-08T08:53:27.810733+00:00",
     "outcome": "quality_skip",
     "reason": "semantic_video_review_trusted_reviewer_public_key_unavailable",
     "content_id": "rayvan-forge-65f3e0f937688127",
@@ -32054,7 +32054,7 @@
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-08T08:50:23.717784+00:00",
+    "at": "2026-12-08T08:53:43.046697+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -32066,7 +32066,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-08T08:50:23.718330+00:00",
+    "at": "2026-12-08T08:53:43.047264+00:00",
     "collection_status": "not_applicable_preloaded_candidate",
     "publish_step": "success",
     "selection_source": "preload_artifact",
