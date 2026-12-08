@@ -202,7 +202,9 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(request.call_count, 2)
         self.assertEqual(request.call_args_list[0].kwargs["retry_guidance"], "")
         correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("exactly 42 whitespace-separated words", correction)
+        self.assertIn("42 words counted by the pattern [A-Za-z0-9']+", correction)
+        self.assertIn("42 whitespace-separated tokens", correction)
+        self.assertIn("Avoid hyphenated or slash-joined terms", correction)
         self.assertIn("Count each beat separately", correction)
 
     def test_openrouter_environment_tag_failure_gets_one_bounded_correction_attempt(self):
