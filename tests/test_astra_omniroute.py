@@ -179,9 +179,9 @@ class OmniRouteTests(unittest.TestCase):
             with patch("astra_v2.omniroute.urllib.request.urlopen", side_effect=fake_urlopen):
                 data = omniroute._openai_compatible(
                     "OpenRouter", "https://example.invalid/chat/completions",
-                    "nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY", set())
+                    "baidu/ernie-5.5-flash-preview:free", "OPENROUTER_API_KEY", set())
         self.assertEqual(data["title"], "A Quiet Forest")
-        self.assertEqual(captured["body"]["model"], "nvidia/nemotron-3-ultra-550b-a55b:free")
+        self.assertEqual(captured["body"]["model"], "baidu/ernie-5.5-flash-preview:free")
         self.assertNotIn("response_format", captured["body"])
         self.assertEqual(captured["body"]["reasoning"], {"enabled": False})
         self.assertEqual(captured["body"]["max_tokens"], 2400)
@@ -191,7 +191,7 @@ class OmniRouteTests(unittest.TestCase):
         with patch.dict(os.environ, {
             "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
             "ASTRA_OMNIROUTE_ORDER": "openrouter",
-            "ASTRA_OPENROUTER_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+            "ASTRA_OPENROUTER_MODEL": "baidu/ernie-5.5-flash-preview:free",
         }, clear=True):
             with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
                 with patch("astra_v2.omniroute._validate",
@@ -212,7 +212,7 @@ class OmniRouteTests(unittest.TestCase):
         with patch.dict(os.environ, {
             "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
             "ASTRA_OMNIROUTE_ORDER": "openrouter",
-            "ASTRA_OPENROUTER_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+            "ASTRA_OPENROUTER_MODEL": "baidu/ernie-5.5-flash-preview:free",
         }, clear=True):
             with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
                 with patch("astra_v2.omniroute._validate",
@@ -230,7 +230,7 @@ class OmniRouteTests(unittest.TestCase):
         with patch.dict(os.environ, {
             "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
             "ASTRA_OMNIROUTE_ORDER": "openrouter",
-            "ASTRA_OPENROUTER_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+            "ASTRA_OPENROUTER_MODEL": "baidu/ernie-5.5-flash-preview:free",
         }, clear=True):
             with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
                 with patch("astra_v2.omniroute._validate",
@@ -256,7 +256,7 @@ class OmniRouteTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "finish_reason=length"):
                     omniroute._openai_compatible(
                         "OpenRouter", "https://example.invalid/chat/completions",
-                        "nvidia/nemotron-3-ultra-550b-a55b:free", "OPENROUTER_API_KEY", set())
+                        "baidu/ernie-5.5-flash-preview:free", "OPENROUTER_API_KEY", set())
 
     def test_openrouter_paid_model_rejected(self):
         with patch.dict(os.environ, {
