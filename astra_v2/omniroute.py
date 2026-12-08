@@ -133,7 +133,7 @@ def _openai_compatible(provider, base_url, model, secret, excluded_titles, retry
         "reasoning": {"enabled": False},
         "temperature": 0.55, "max_tokens": 4096
     }
-    if model == "openrouter/free":
+    if model == "openrouter/free" or provider == "Groq":
         request_body["response_format"] = {"type": "json_object"}
     body = json.dumps(request_body).encode()
     req = urllib.request.Request(base_url, data=body, method="POST", headers={
@@ -256,11 +256,32 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
             elif premise is not None:
                 continue
             elif provider == "groq" and _enabled("ASTRA_GROQ_ENABLED", "GROQ_API_KEY"):
-                data = _openai_compatible("Groq", "https://api.groq.com/openai/v1/chat/completions",
-                    os.getenv("ASTRA_GROQ_MODEL", "llama-3.3-70b-versatile"), "GROQ_API_KEY", excluded_titles)
-                story = _validate(data, "Groq", excluded_ids, excluded_titles, prior_stories)
-                print("ASTRA_OMNIROUTE_PROVIDER=groq")
-                return story
+                retry_guidance = ""
+                for attempt in range(3):
+                    data = _openai_compatible("Groq", "https://api.groq.com/openai/v1/chat/completions",
+                        os.getenv("ASTRA_GROQ_MODEL", "llama-3.3-70b-versatile"),
+                        "GROQ_API_KEY", excluded_titles, retry_guidance=retry_guidance)
+                    try:
+                        story = _validate(data, "Groq", excluded_ids, excluded_titles, prior_stories)
+                    except ValueError as exc:
+                        reason = str(exc)
+                        narration_length_error = "narration word count invalid" in reason
+                        environment_error = "story_environment must appear in visual_prompt" in reason
+                        if attempt < 2 and (narration_length_error or environment_error):
+                            retry_guidance = (
+                                "\\nCORRECTION REQUIRED: Rewrite the entire story. Each speech field "
+                                "must contain exactly 42 words counted by [A-Za-z0-9']+ and exactly 42 "
+                                "whitespace-separated tokens. Avoid hyphenated or slash-joined terms. "
+                                "Copy each story_environment value verbatim into its visual_prompt as "
+                                "'Environment tag: <story_environment>.' Use only supported animal "
+                                "characters, simple visible actions and reusable props. Preserve the "
+                                "required JSON schema, causal continuity and originality.\\n"
+                            )
+                            print("ASTRA_GROQ_VALIDATION_RETRY=" + str(attempt + 1))
+                            continue
+                        raise
+                    print("ASTRA_OMNIROUTE_PROVIDER=groq")
+                    return story
             elif provider == "nvidia" and _enabled("ASTRA_NVIDIA_ENABLED", "NVIDIA_API_KEY"):
                 if os.getenv("ASTRA_NVIDIA_FREE_CONFIRMED") != "1":
                     raise ValueError("NVIDIA free-tier confirmation required")
