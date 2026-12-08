@@ -916,6 +916,12 @@ NEW_AUTHORED_PLOTS.extend([
         ("THE ROPE WAS TANGLED", "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.", "bell", "FOUND THE BELL"),
         ("THE STALLS OPENED", "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.", "bell", "MARKET OPEN"),
     ]),
+    ("squirrel-pond-stone", "The Squirrel and the Silent Pond", "animal mystery", [
+        ("THE POND WAS SHRINKING", "A squirrel ran down the forest path to the old pond and found its waterline lower than yesterday. The stream still murmured nearby, yet the channel feeding the pond had gone silent beneath the mossy bank near the old willow at dusk.", "forest", "WHERE DID THE WATER GO"),
+        ("THE STONE IN THE CHANNEL", "The squirrel walked along the channel and looked at a flat stone wedged between two roots. Water trickled around it, but the narrow gap could not carry enough to refill the pond before sunset while the sun slipped lower behind the ridge.", "tree", "FOLLOW THE WATER"),
+        ("THE SMALLER SUPPORT", "The squirrel pushed at the stone, but its broad face only pressed deeper into the muddy gap. The squirrel noticed a smaller pebble supporting its lower edge; removing that support would let the larger stone roll free without damaging any nearby roots again.", "tree", "THE HIDDEN CAUSE"),
+        ("THE WATER RETURNED", "The squirrel pulled the small pebble away, and the flat stone rolled into the shallow grass. Water rushed through the channel and spread across the pond, restoring its silver reflections after the dry afternoon as cool evening light settled across the trees.", "forest", "THE POND SHINES"),
+    ]),
 ])
 
 AUTHORED_KEYS = {row[0] for row in PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + AUTHORED_REPLENISHMENT_OCT2026 + AUTHORED_BATCH_341 + AUTHORED_BATCH_364 + AUTHORED_BATCH_407 + AUTHORED_BATCH_420 + AUTHORED_BATCH_421 + AUTHORED_BATCH_422 + AUTHORED_BATCH_423 + AUTHORED_BATCH_424 + AUTHORED_BATCH_473 + AUTHORED_BATCH_526}
@@ -928,6 +934,7 @@ STORY_ENVIRONMENTS = {
     "otter-library-key": "library",
     "owl-observatory-clock": "observatory",
     "mouse-market-bell": "village",
+    "squirrel-pond-stone": "forest",
 }
 
 
