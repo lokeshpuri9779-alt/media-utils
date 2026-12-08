@@ -2,18 +2,6 @@
   "schema_version": 1,
   "events": [
     {
-      "at": "2026-10-27T00:50:52.595337+00:00",
-      "stage": "render",
-      "element": "studio_render",
-      "outcome": "pass",
-      "evidence": {
-        "duration": 15.7,
-        "renderer": "studio-7.3.1"
-      },
-      "proposed_action": "",
-      "candidate_id": "rayvan-anthology-2d0e491203919c7a"
-    },
-    {
       "at": "2026-10-27T01:26:48.603974+00:00",
       "stage": "quality",
       "element": "creative_director",
@@ -7481,6 +7469,17 @@
       },
       "proposed_action": "Diagnose story supply and creative gate failures",
       "candidate_id": ""
+    },
+    {
+      "at": "2026-12-08T06:35:51.771050+00:00",
+      "stage": "quality",
+      "element": "candidate_selection",
+      "outcome": "fail",
+      "evidence": {
+        "reason": "no_approved_original_story_available"
+      },
+      "proposed_action": "Diagnose story supply and creative gate failures",
+      "candidate_id": ""
     }
   ],
   "stage_counts": {
@@ -7581,7 +7580,7 @@
       "regressed": 0
     },
     "render": {
-      "pass": 81,
+      "pass": 80,
       "fail": 0,
       "skip": 0,
       "unknown": 0,
@@ -7590,7 +7589,7 @@
     },
     "quality": {
       "pass": 80,
-      "fail": 439,
+      "fail": 440,
       "skip": 0,
       "unknown": 0,
       "improved": 0,
