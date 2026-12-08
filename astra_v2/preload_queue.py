@@ -382,6 +382,36 @@ def _artifact_fresh(entry, max_age_hours, now=None):
     return 0 <= current - created <= max_age_hours * 3600
 
 
+def _review_preloaded_candidate(candidate, video_bytes, workspace):
+    """When strict review is active, select only a preload with a valid signed review.
+
+    This is a queue filter, not a publication approval. run.py repeats the
+    cryptographic check immediately before reservation/upload.
+    """
+    if os.getenv("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW", "0") != "1":
+        return True
+    if candidate.get("format") != "short" or candidate.get("genre") != "fiction":
+        print("ASTRA_PRELOAD_REVIEW_TYPE_SKIP=" + str(candidate.get("content_id", "")))
+        return False
+    public_key = os.getenv("ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY", "").strip()
+    if not public_key:
+        print("ASTRA_PRELOAD_REVIEW_KEY_SKIP=" + str(candidate.get("content_id", "")))
+        return False
+    source = Path(workspace) / "review-source.mp4"
+    source.write_bytes(video_bytes)
+    from astra_v2.semantic_review_handoff import restore_review
+    result = restore_review(
+        candidate, source, Path(workspace) / "signed-review-evidence", public_key)
+    if result.get("verified") is not True:
+        print("ASTRA_PRELOAD_SIGNED_REVIEW_SKIP=" + json.dumps({
+            "content_id": candidate.get("content_id", ""),
+            "reason": result.get("reason", "not_verified"),
+        }, sort_keys=True))
+        return False
+    print("ASTRA_PRELOAD_SIGNED_REVIEW_MATCHED=" + str(candidate.get("content_id", "")))
+    return True
+
+
 def take(excluded_ids, excluded_titles, output, allow_long=True):
     """Get the newest eligible queued render. Return None for an empty queue.
 
@@ -546,6 +576,8 @@ def take(excluded_ids, excluded_titles, output, allow_long=True):
             except (ValueError, KeyError, zipfile.BadZipFile, json.JSONDecodeError):
                 continue
             if hashlib.sha256(video).hexdigest() != candidate.get("sha256"):
+                continue
+            if not _review_preloaded_candidate(candidate, video, Path(tmp)):
                 continue
             out = Path(output)
             out.write_bytes(video)
