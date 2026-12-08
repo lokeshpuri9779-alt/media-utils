@@ -916,11 +916,11 @@ NEW_AUTHORED_PLOTS.extend([
         ("THE ROPE WAS TANGLED", "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.", "bell", "FOUND THE BELL"),
         ("THE STALLS OPENED", "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.", "bell", "MARKET OPEN"),
     ]),
-    ("fox-rabbit-folded-map", "The Fox and Rabbit and the Folded Map", "animal adventure", [
-        ("THE WRONG FORK", "The fox and rabbit walked along the forest trail and found a small book beside a fallen marker. They had taken the wrong fork as mist thickened around the trail. The book might show the way home before dusk reached the valley.", "book", "A MAP IN THE MIST"),
-        ("THE BOOK OPENS", "The rabbit opened the book while the fox held it steady. Inside, a hand-drawn trail crossed three hills and ended at a river bend. Their footprints matched the first turn, but the next marker was missing as the daylight slowly faded.", "book", "FOLLOW THE DRAWN TRAIL"),
-        ("THE HIDDEN MARKER", "The rabbit pointed to a tiny star drawn beside the river bend while the fox held the book open to find the correct path together before nightfall. A fallen wooden sign lay nearby, hiding the trail's second marker beneath its broken post.", "book", "THE CLUE MATCHES"),
-        ("THE WAY HOME", "The fox carried the book while the rabbit walked toward the river bend. They found the marker under the fallen sign and followed its arrow back to the village gate as stars appeared above the rooftops before the cold winter night settled.", "book", "HOME BEFORE NIGHT"),
+    ("fox-rabbit-runaway-rocket", "The Fox and Rabbit and the Runaway Rocket", "animal adventure", [
+        ("THE ROCKET IN THE MUD", "The fox and rabbit walked along the forest trail and found a small red rocket leaning against a stump. Its nose was buried in mud, and one fin hung loose. They needed to rescue it before storms rolled down from the ridge.", "rocket", "A STRANGE FIND"),
+        ("THE LOOSE BOLT", "The fox held the rocket steady while the rabbit opened its side hatch. Inside, a copper bolt had slipped from its bracket, leaving the steering fin loose. The rocket could not fly safely until they fixed it before another strong gust arrived.", "rocket", "THE HIDDEN FAULT"),
+        ("THE FIN IS FIXED", "The fox pushed the bolt back into its bracket while the rabbit held the rocket upright. The loose fin settled into place, and the pair turned its nose away from the stump toward the clear sky before another strong gust reached them.", "rocket", "A STEADY NOSE"),
+        ("READY FOR THE SKY", "The fox walked beside the rabbit while the rabbit carried the rocket to the clearing. Together they set it upright on level ground, and its beacon blinked steadily above the forest before the night arrived, ready to guide lost travelers home safely.", "rocket", "THE BEACON GLOWS"),
     ]),
 ])
 
@@ -934,7 +934,7 @@ STORY_ENVIRONMENTS = {
     "otter-library-key": "library",
     "owl-observatory-clock": "observatory",
     "mouse-market-bell": "village",
-    "fox-rabbit-folded-map": "forest",
+    "fox-rabbit-runaway-rocket": "forest",
 }
 
 

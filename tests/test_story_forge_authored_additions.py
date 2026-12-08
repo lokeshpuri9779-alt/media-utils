@@ -3,7 +3,7 @@ import unittest
 from astra_v2.story_forge import catalog
 from astra_v2.publication_quality import publication_rejection
 
-LONGFORM_EXPECTED = {"The Fox and Rabbit and the Folded Map"}
+LONGFORM_EXPECTED = {"The Fox and Rabbit and the Runaway Rocket"}
 
 EXPECTED = {
     "The Raccoon and the Midnight Bakery",
@@ -17,7 +17,7 @@ EXPECTED = {
     "The Otter and the Library Key",
     "The Owl and the Observatory Clock",
     "The Mouse and the Market Bell",
-    "The Fox and Rabbit and the Folded Map",
+    "The Fox and Rabbit and the Runaway Rocket",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
                              ["reveal", "build", "twist", "payoff"])
             self.assertIsNone(publication_rejection(story))
             self.assertTrue(all(len(b["speech"].split()) >= 9 for b in story["story_beats"]))
-            if story["title"] == "The Fox and Rabbit and the Folded Map":
+            if story["title"] == "The Fox and Rabbit and the Runaway Rocket":
                 self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
                                     for b in story["story_beats"]))
                 self.assertEqual(
@@ -40,8 +40,8 @@ class AuthoredAdditionsTests(unittest.TestCase):
                     [
                         {"fox": "walk", "rabbit": "walk"},
                         {"rabbit": "open", "fox": "carry"},
-                        {"rabbit": "point", "fox": "carry"},
-                        {"fox": "carry", "rabbit": "walk"},
+                        {"fox": "push", "rabbit": "carry"},
+                        {"rabbit": "carry", "fox": "walk"},
                     ],
                 )
             # The renderer and review packet must receive the scene action,
@@ -59,7 +59,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
             "The Otter and the Library Key": "library",
             "The Owl and the Observatory Clock": "observatory",
             "The Mouse and the Market Bell": "village",
-            "The Fox and Rabbit and the Folded Map": "forest",
+            "The Fox and Rabbit and the Runaway Rocket": "forest",
         }
         stories = {s["title"]: s for s in catalog(limit=10000)}
         for title, scene in expected.items():
@@ -69,6 +69,20 @@ class AuthoredAdditionsTests(unittest.TestCase):
                 self.assertEqual(infer_consistent_story_scene(story), scene)
                 self.assertIsNone(publication_rejection(story))
                 self.assertEqual(len(story["story_beats"]), 4)
+
+    def test_longform_story_passes_production_and_renderer_gates(self):
+        from astra_v2.production_story_gate import approved_authored_candidates
+        from astra_v2.pillow_duo_scene import scene_pair, infer_story_prop
+
+        stories = catalog(limit=2048)
+        story = next(s for s in stories
+                     if s["title"] == "The Fox and Rabbit and the Runaway Rocket")
+        approved = approved_authored_candidates(stories)
+        self.assertIn(story["content_id"], {s["content_id"] for s in approved})
+        self.assertEqual(infer_story_prop(story), "rocket")
+        for beat in story["story_beats"]:
+            shot = {"speech": beat["speech"], "visual_prompt": beat["visual_prompt"]}
+            self.assertEqual(scene_pair(shot), ("fox", "rabbit"))
 
     def test_used_story_is_not_selected_again(self):
         stories = [s for s in catalog() if s["title"] in EXPECTED]
