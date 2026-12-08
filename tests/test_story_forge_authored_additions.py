@@ -41,7 +41,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
                         {"fox": "walk", "rabbit": "walk"},
                         {"rabbit": "open", "fox": "carry"},
                         {"fox": "push", "rabbit": "carry"},
-                        {"fox": "carry", "rabbit": "walk"},
+                        {"rabbit": "carry", "fox": "walk"},
                     ],
                 )
             # The renderer and review packet must receive the scene action,
