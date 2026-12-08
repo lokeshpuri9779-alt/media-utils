@@ -920,7 +920,7 @@ NEW_AUTHORED_PLOTS.extend([
         ("THE ROCKET IN THE MUD", "The fox and rabbit walked along the forest trail and found a small red rocket leaning against a stump. Its nose was buried in mud, and one fin hung loose. They needed to rescue it before storms rolled down from the ridge.", "rocket", "A STRANGE FIND"),
         ("THE LOOSE BOLT", "The fox held the rocket steady while the rabbit opened its side hatch. Inside, a copper bolt had slipped from its bracket, leaving the steering fin loose. The rocket could not fly safely until they fixed it before another strong gust arrived.", "rocket", "THE HIDDEN FAULT"),
         ("THE FIN IS FIXED", "The fox pushed the bolt back into its bracket while the rabbit held the rocket upright. The loose fin settled into place, and the pair turned its nose away from the stump toward the clear sky before another strong gust reached them.", "rocket", "A STEADY NOSE"),
-        ("READY FOR THE SKY", "The fox walked beside the rabbit while she carried the rocket to the clearing. Together they set it upright on level ground, and its small beacon blinked steadily above the forest before the night arrived, ready to guide lost travelers home safely.", "rocket", "THE BEACON GLOWS"),
+        ("READY FOR THE SKY", "The fox walked beside the rabbit while the rabbit carried the rocket to the clearing. Together they set it upright on level ground, and its beacon blinked steadily above the forest before the night arrived, ready to guide lost travelers home safely.", "rocket", "THE BEACON GLOWS"),
     ]),
 ])
 
