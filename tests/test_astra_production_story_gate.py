@@ -17,6 +17,24 @@ class ProductionStoryGateTests(unittest.TestCase):
                             s["production_ready"] is True for s in approved))
         self.assertTrue(all(not candidate_issues(s) for s in approved))
 
+    def test_rocket_mechanical_repair_is_blocked_without_verified_scene_art(self):
+        story = {
+            "kind": "authored_causal_story",
+            "production_ready": True,
+            "plot_fingerprint": "rocket-repair-regression",
+            "title": "The Copper Fin Rescue",
+            "content_id": "copper-fin-regression",
+            "story_beats": [{
+                "speech": "The rabbit opened the rocket side hatch. A copper bolt had slipped from its bracket, leaving the steering fin loose.",
+                "visual": "rocket",
+                "visual_prompt": "rocket: The rabbit opened the rocket side hatch and repaired the copper bolt.",
+            }],
+        }
+        issues = candidate_issues(story)
+        self.assertTrue(any("unsupported_mechanical_rig_action_requires_scene_art" in issue
+                            for issue in issues), issues)
+        self.assertEqual(approved_authored_candidates([story]), [])
+
     def test_novelty_excludes_published_fingerprint(self):
         approved = approved_authored_candidates(catalog(limit=256))
         if not approved:
