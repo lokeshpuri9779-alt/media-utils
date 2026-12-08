@@ -916,7 +916,7 @@ NEW_AUTHORED_PLOTS.extend([
         ("THE ROPE WAS TANGLED", "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.", "bell", "FOUND THE BELL"),
         ("THE STALLS OPENED", "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.", "bell", "MARKET OPEN"),
     ]),
-    ("fox-rabbit-runaway-rocket", "The Fox and Rabbit and the Runaway Rocket", "animal adventure", [
+    ("fox-rabbit-copper-fin-rescue", "The Copper Fin Rescue", "animal adventure", [
         ("THE ROCKET IN THE MUD", "The fox and rabbit walked along the forest trail and found a small red rocket leaning against a stump. Its nose was buried in mud, and one fin hung loose. They needed to rescue it before storms rolled down from the ridge.", "rocket", "A STRANGE FIND"),
         ("THE LOOSE BOLT", "The fox held the rocket steady while the rabbit opened its side hatch. Inside, a copper bolt had slipped from its bracket, leaving the steering fin loose. The rocket could not fly safely until they fixed it before another strong gust arrived.", "rocket", "THE HIDDEN FAULT"),
         ("THE FIN IS FIXED", "The fox pushed the bolt back into its bracket while the rabbit held the rocket upright. The loose fin settled into place, and the pair turned its nose away from the stump toward the clear sky before another strong gust reached them.", "rocket", "A STEADY NOSE"),
@@ -934,7 +934,7 @@ STORY_ENVIRONMENTS = {
     "otter-library-key": "library",
     "owl-observatory-clock": "observatory",
     "mouse-market-bell": "village",
-    "fox-rabbit-runaway-rocket": "forest",
+    "fox-rabbit-copper-fin-rescue": "forest",
 }
 
 

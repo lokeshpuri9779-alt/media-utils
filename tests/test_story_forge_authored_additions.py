@@ -3,7 +3,7 @@ import unittest
 from astra_v2.story_forge import catalog
 from astra_v2.publication_quality import publication_rejection
 
-LONGFORM_EXPECTED = {"The Fox and Rabbit and the Runaway Rocket"}
+LONGFORM_EXPECTED = {"The Copper Fin Rescue"}
 
 EXPECTED = {
     "The Raccoon and the Midnight Bakery",
@@ -17,7 +17,7 @@ EXPECTED = {
     "The Otter and the Library Key",
     "The Owl and the Observatory Clock",
     "The Mouse and the Market Bell",
-    "The Fox and Rabbit and the Runaway Rocket",
+    "The Copper Fin Rescue",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
                              ["reveal", "build", "twist", "payoff"])
             self.assertIsNone(publication_rejection(story))
             self.assertTrue(all(len(b["speech"].split()) >= 9 for b in story["story_beats"]))
-            if story["title"] == "The Fox and Rabbit and the Runaway Rocket":
+            if story["title"] == "The Copper Fin Rescue":
                 self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
                                     for b in story["story_beats"]))
                 self.assertEqual(
@@ -59,7 +59,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
             "The Otter and the Library Key": "library",
             "The Owl and the Observatory Clock": "observatory",
             "The Mouse and the Market Bell": "village",
-            "The Fox and Rabbit and the Runaway Rocket": "forest",
+            "The Copper Fin Rescue": "forest",
         }
         stories = {s["title"]: s for s in catalog(limit=10000)}
         for title, scene in expected.items():
@@ -76,7 +76,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
 
         stories = catalog(limit=2048)
         story = next(s for s in stories
-                     if s["title"] == "The Fox and Rabbit and the Runaway Rocket")
+                     if s["title"] == "The Copper Fin Rescue")
         approved = approved_authored_candidates(stories)
         self.assertIn(story["content_id"], {s["content_id"] for s in approved})
         self.assertEqual(infer_story_prop(story), "rocket")
