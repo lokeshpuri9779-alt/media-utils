@@ -186,6 +186,25 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(captured["body"]["reasoning"], {"enabled": False})
         self.assertEqual(captured["body"]["max_tokens"], 2400)
 
+    def test_openrouter_word_count_failure_gets_one_bounded_correction_attempt(self):
+        data = {"title": "A Quiet Forest", "beats": []}
+        with patch.dict(os.environ, {
+            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
+            "ASTRA_OMNIROUTE_ORDER": "openrouter",
+            "ASTRA_OPENROUTER_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        }, clear=True):
+            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
+                with patch("astra_v2.omniroute._validate",
+                           side_effect=[ValueError("OpenRouter narration word count invalid (41-43 words per beat)"),
+                                        {"title": "validated"}]):
+                    result = omniroute.generate(set(), set())
+        self.assertEqual(result, {"title": "validated"})
+        self.assertEqual(request.call_count, 2)
+        self.assertEqual(request.call_args_list[0].kwargs["retry_guidance"], "")
+        correction = request.call_args_list[1].kwargs["retry_guidance"]
+        self.assertIn("exactly 42 whitespace-separated words", correction)
+        self.assertIn("Count each beat separately", correction)
+
     def test_openrouter_empty_response_logs_shape_without_content(self):
         import json
         class Response:
