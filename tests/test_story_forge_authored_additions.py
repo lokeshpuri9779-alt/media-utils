@@ -18,6 +18,7 @@ EXPECTED = {
     "The Owl and the Observatory Clock",
     "The Mouse and the Market Bell",
     "The Copper Fin Rescue",
+    "Ember and Pip's Fernwood Bell",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -44,6 +45,23 @@ class AuthoredAdditionsTests(unittest.TestCase):
                         {"rabbit": "carry", "fox": "walk"},
                     ],
                 )
+            if story["title"] == "Ember and Pip's Fernwood Bell":
+                self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
+                                    for b in story["story_beats"]))
+                self.assertEqual(
+                    [b["story_actor_actions"] for b in story["story_beats"]],
+                    [
+                        {"fox": "walk", "rabbit": "look"},
+                        {"rabbit": "push", "fox": "open"},
+                        {"fox": "carry", "rabbit": "carry"},
+                        {"fox": "pull", "rabbit": "pull"},
+                    ],
+                )
+                from astra_v2.pillow_duo_scene import scene_pair
+                for beat in story["story_beats"]:
+                    self.assertEqual(scene_pair({
+                        "speech": beat["speech"], "visual_prompt": beat["visual_prompt"],
+                    }), ("fox", "rabbit"))
             # The renderer and review packet must receive the scene action,
             # not only a one-word prop label such as "clock" or "door".
             for beat in story["story_beats"]:
@@ -60,6 +78,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
             "The Owl and the Observatory Clock": "observatory",
             "The Mouse and the Market Bell": "village",
             "The Copper Fin Rescue": "forest",
+            "Ember and Pip's Fernwood Bell": "forest",
         }
         stories = {s["title"]: s for s in catalog(limit=10000)}
         for title, scene in expected.items():
