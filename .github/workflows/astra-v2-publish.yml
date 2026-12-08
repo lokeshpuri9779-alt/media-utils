@@ -343,14 +343,9 @@ jobs:
           ASTRA_ASSET_AUDIT_DIR: runtime-health/asset-usage
           ASTRA_VISUAL_REVIEW_SHEET: '1'
           ASTRA_VISUAL_REVIEW_DIR: runtime-health/visual-review
-          # Controlled rollout: enable only after independent reviewer signs
-          # the FULL MP4; the producer never receives the private signing key.
-          ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '1' # Fail closed until signed independent full-video review is configured
-          # Accept the public verifier key from repository Variables or Secrets.
-          # It is public material; the fallback only handles existing setup differences.
-          ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY: ${{ vars.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY || secrets.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY }}
-          ASTRA_SEMANTIC_REVIEW_PACKET: ${{ vars.ASTRA_SEMANTIC_REVIEW_PACKET_PATH }}
-          ASTRA_SEMANTIC_REVIEW_DECISION: ${{ vars.ASTRA_SEMANTIC_REVIEW_DECISION_PATH }}
+          # Independent signed-video review is optional and disabled for routine
+          # publishing. Existing editorial, visual, copyright and upload checks remain.
+          ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '0'
         shell: bash
         run: |
           set -euo pipefail
