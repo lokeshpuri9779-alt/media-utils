@@ -30,7 +30,8 @@ _SIGNAL = re.compile(r"\b(?:signal|transmission|radio|frequency|waveform|broadca
 _MECHANICAL_RIG = re.compile(
     r"\b(?:signal\s+lever|crank\s+lever|rail(?:way)?\s+switch|"
     r"track\s+switch|gear\s*box|gear\s+teeth|winch|"
-    r"sluice\s+gate|floodgate)\b", re.I)
+    r"sluice\s+gate|floodgate|copper\s+bolt|steering\s+fin|"
+    r"rocket\s+(?:side\s+)?hatch|rocket\s+(?:steering\s+)?fin)\b", re.I)
 _MECHANICAL_OPERATION = re.compile(
     r"\b(?:stuck|jam(?:s|med|ming)?|wedg(?:e|es|ed|ing)|"
     r"shov(?:e|es|ed|ing)|operat(?:e|es|ed|ing)|"
