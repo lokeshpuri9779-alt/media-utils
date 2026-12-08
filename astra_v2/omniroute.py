@@ -145,9 +145,29 @@ def _openai_compatible(provider, base_url, model, secret, excluded_titles):
     except (urllib.error.URLError, TimeoutError) as exc:
         raise RuntimeError(provider + " transport failed: " + type(exc).__name__) from exc
     choices = result.get("choices") or []
-    if not choices or not isinstance(choices[0].get("message", {}).get("content"), str):
-        raise ValueError(provider + " returned no message")
-    return json.loads(choices[0]["message"]["content"])
+    message = choices[0].get("message") if choices and isinstance(choices[0], dict) else None
+    content = message.get("content") if isinstance(message, dict) else None
+    if isinstance(content, list):
+        # Some OpenAI-compatible providers return text as typed content parts.
+        content = "".join(
+            part.get("text", "") for part in content
+            if isinstance(part, dict) and isinstance(part.get("text"), str)
+        )
+    if not isinstance(content, str) or not content.strip():
+        # Diagnostic only: never log prompts, generated text, or credentials.
+        keys = ",".join(sorted(str(key) for key in result.keys())[:12])
+        message_keys = ",".join(sorted(str(key) for key in message.keys())[:12]) if isinstance(message, dict) else "none"
+        finish = choices[0].get("finish_reason") if choices and isinstance(choices[0], dict) else None
+        error = result.get("error") if isinstance(result.get("error"), dict) else {}
+        error_code = error.get("code", "none")
+        raise ValueError(
+            provider + " returned no text message"
+            + " (response_keys=" + keys
+            + ",message_keys=" + message_keys
+            + ",finish_reason=" + str(finish)
+            + ",error_code=" + str(error_code)[:60] + ")"
+        )
+    return json.loads(content.strip())
 
 
 def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
@@ -239,7 +259,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                 print("ASTRA_OMNIROUTE_PROVIDER=nvidia")
                 return story
             elif provider == "openrouter" and _enabled("ASTRA_OPENROUTER_ENABLED", "OPENROUTER_API_KEY"):
-                model = os.getenv("ASTRA_OPENROUTER_MODEL", "openrouter/free")
+                model = os.getenv("ASTRA_OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
                 if model != "openrouter/free" and not model.endswith(":free"):
                     raise ValueError("OpenRouter model must be openrouter/free or use :free to enforce zero-spend policy")
                 data = _openai_compatible("OpenRouter", "https://openrouter.ai/api/v1/chat/completions",
