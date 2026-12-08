@@ -346,7 +346,9 @@ jobs:
           # Controlled rollout: enable only after independent reviewer signs
           # the FULL MP4; the producer never receives the private signing key.
           ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '1' # Fail closed until signed independent full-video review is configured
-          ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY: ${{ vars.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY }}
+          # Accept the public verifier key from repository Variables or Secrets.
+          # It is public material; the fallback only handles existing setup differences.
+          ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY: ${{ vars.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY || secrets.ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY }}
           ASTRA_SEMANTIC_REVIEW_PACKET: ${{ vars.ASTRA_SEMANTIC_REVIEW_PACKET_PATH }}
           ASTRA_SEMANTIC_REVIEW_DECISION: ${{ vars.ASTRA_SEMANTIC_REVIEW_DECISION_PATH }}
         shell: bash
@@ -358,6 +360,11 @@ jobs:
             export PATH="$RUNNER_TEMP/astra-static-probe:$PATH"
           fi
           command -v ffprobe
+          if [ -n "${ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY:-}" ]; then
+            echo "ASTRA_REVIEW_PUBLIC_KEY_CONFIG=present"
+          else
+            echo "ASTRA_REVIEW_PUBLIC_KEY_CONFIG=missing"
+          fi
           python - <<'PY'
           import shutil
           import subprocess
