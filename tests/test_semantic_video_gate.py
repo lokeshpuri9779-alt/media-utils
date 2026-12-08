@@ -48,6 +48,13 @@ def packet_for(candidate, video_hash):
 
 
 class SemanticVideoGateTests(unittest.TestCase):
+    def test_strict_review_publisher_selects_only_supported_short_candidates(self):
+        source = (Path(__file__).resolve().parents[1] / "astra_v2/run.py").read_text()
+        review_gate = source.index('review_required = os.getenv("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW"')
+        queue_take = source.index("candidate = take(previous_ids | live_ids")
+        self.assertLess(review_gate, queue_take)
+        self.assertIn("allow_long=(long_due and not review_required)", source)
+
     def test_production_publisher_requires_independent_video_review(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/astra-v2-publish.yml").read_text()
         self.assertIn("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '1'", workflow)
