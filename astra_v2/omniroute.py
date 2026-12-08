@@ -50,7 +50,7 @@ PROMPT = (
     "specific sound cues only when caused by visible action (a bell rings, "
     "ice cracks, paws scrape); never add a detached sound-effects list. "
     "Every beat must change the situation, reveal character or add evidence; "
-    "no filler, repeated exposition or generic moral. Write 41-43 spoken words per beat (164-172 total) so natural narration can meet the real 50-59 second Shorts gate without padding. "
+    "no filler, repeated exposition or generic moral. Write 41-43 spoken words per beat (164-172 total) so natural narration can meet the real 50-59 second Shorts gate without padding. Count words as matches of [A-Za-z0-9']+ and keep 41-43 whitespace-separated tokens per beat too; avoid hyphenated or slash-joined terms so both counts agree. "
     "Return only JSON keys title, question, answer, beats. Each beat needs "
     "headline, speech, visual, visual_prompt, story_environment, label, story_beat. "
     "visual must be one of: " + ", ".join(sorted(VISUALS)) + ". It names the "
@@ -277,6 +277,23 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "narration word count invalid" in reason
                             or "narration must be 41-43 words per beat" in reason
                         )
+                        if narration_length_error and isinstance(data, dict):
+                            diagnostic_beats = data.get("beats")
+                            if isinstance(diagnostic_beats, list):
+                                whitespace_counts = [
+                                    len(str(beat.get("speech") or "").split())
+                                    if isinstance(beat, dict) else 0
+                                    for beat in diagnostic_beats
+                                ]
+                                validator_counts = [
+                                    len(re.findall(r"[a-z0-9']+", str(beat.get("speech") or "").casefold()))
+                                    if isinstance(beat, dict) else 0
+                                    for beat in diagnostic_beats
+                                ]
+                                print("ASTRA_OPENROUTER_NARRATION_COUNTS=" + json.dumps({
+                                    "whitespace": whitespace_counts,
+                                    "validator": validator_counts,
+                                }, sort_keys=True))
                         if attempt == 0 and (
                             narration_length_error
                             or "story_environment must appear in visual_prompt" in reason
@@ -285,7 +302,8 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                                 print("ASTRA_OPENROUTER_WORD_COUNT_RETRY=1")
                                 retry_guidance = (
                                     "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four beats "
-                                    "must contain exactly 42 whitespace-separated words in its speech field. "
+                                    "must contain exactly 42 words counted by the pattern [A-Za-z0-9']+ and exactly 42 "
+                                    "whitespace-separated tokens in its speech field. Avoid hyphenated or slash-joined terms. "
                                     "Count each beat separately before returning JSON. Do not shorten any beat. "
                                     "Keep all other story, species, scene, originality and safety requirements.\n"
                                 )
