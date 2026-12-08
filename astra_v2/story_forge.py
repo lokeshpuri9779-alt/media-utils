@@ -931,7 +931,7 @@ NEW_AUTHORED_PLOTS.append((
         ("THE CHEST IN THE ROOTS", "At Fernwood's edge, Ember the fox walked beside a dry stream after the previous night's heavy rain. Pip the rabbit watched as he found a small wooden chest wedged among willow roots; water tapped softly against its lid beneath the stones.", "forest", "A SOUND BELOW"),
         ("THE CHANNEL IS BLOCKED", "Ember the fox opened the stream's wooden channel beneath the leaves while Pip the rabbit pushed aside fallen branches. They cleared the opening together, but no water returned; the chest stayed wedged as the friends searched the bank for another clue before sunset.", "tree", "THE CHEST WON'T MOVE"),
         ("THE SPRING UNDER STONE", "Ember the fox and Pip the rabbit lifted loose stones beside the chest and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.", "forest", "THE HIDDEN SOURCE"),
-        ("THE MEADOW RETURNS", "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, animals gathered, The meadow filled with fresh water, and forest animals gathered beneath the willow beside the wooden chest, cheering as birds sang overhead.", "forest", "THE STREAM RUNS FREE"),
+        ("THE MEADOW RETURNS", "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. The meadow filled with fresh water, and forest animals gathered beneath the willow beside the wooden chest, cheering as birds sang overhead.", "forest", "THE STREAM RUNS FREE"),
     ],
 ))
 
