@@ -90,7 +90,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
                 self.assertEqual(len(story["story_beats"]), 4)
 
     def test_longform_story_respects_current_renderer_gate(self):
-        import os
+        from unittest.mock import patch
         from astra_v2.production_story_gate import approved_authored_candidates
         from astra_v2.publication_quality import publication_rejection
         from astra_v2.pillow_duo_scene import scene_pair, infer_story_prop
@@ -98,17 +98,14 @@ class AuthoredAdditionsTests(unittest.TestCase):
         stories = catalog(limit=2048)
         story = next(s for s in stories
                      if s["title"] == "The Copper Fin Rescue")
-        approved = approved_authored_candidates(stories)
-        approved_ids = {s["content_id"] for s in approved}
-        if os.environ.get("ASTRA_UNIFIED_STORY_ENGINE") == "1":
-            # The unified renderer intentionally fails closed on the
-            # unsupported mechanical rocket-repair shot until verified art exists.
+        # Exercise the same fail-closed renderer setting used in publisher CI.
+        with patch.dict("os.environ", {"ASTRA_UNIFIED_STORY_ENGINE": "1"}):
+            approved = approved_authored_candidates(stories)
+            approved_ids = {s["content_id"] for s in approved}
             self.assertNotIn(story["content_id"], approved_ids)
             self.assertTrue((publication_rejection(story) or "").startswith(
                 "renderer_incompatible:"
             ))
-        else:
-            self.assertIn(story["content_id"], approved_ids)
         self.assertEqual(infer_story_prop(story), "rocket")
         for beat in story["story_beats"]:
             shot = {"speech": beat["speech"], "visual_prompt": beat["visual_prompt"]}
