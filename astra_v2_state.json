@@ -15819,11 +15819,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-08T05:46:46.052018+00:00",
+  "last_preflight_at": "2026-12-08T05:49:32.836976+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-08T05:47:30.594910+00:00",
+    "at": "2026-12-08T05:50:16.957477+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -32029,7 +32029,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-08T05:47:30.594859+00:00",
+    "at": "2026-12-08T05:50:16.957434+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "semantic_video_review_candidate_type_not_supported",
     "character_memory": "not_reported",
@@ -32040,13 +32040,13 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-08T05:47:30.594902+00:00",
+    "at": "2026-12-08T05:50:16.957469+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-08T05:47:17.740393+00:00",
+    "at": "2026-12-08T05:50:04.858449+00:00",
     "outcome": "quality_skip",
     "reason": "semantic_video_review_candidate_type_not_supported",
     "content_id": "trend-brief-2026-12-08-am",
@@ -32054,7 +32054,7 @@
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-08T05:47:30.594109+00:00",
+    "at": "2026-12-08T05:50:16.956858+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -32066,7 +32066,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-08T05:47:30.594793+00:00",
+    "at": "2026-12-08T05:50:16.957382+00:00",
     "collection_status": "not_applicable_preloaded_candidate",
     "publish_step": "success",
     "selection_source": "preload_artifact",
