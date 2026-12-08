@@ -131,7 +131,10 @@ def _openai_compatible(provider, base_url, model, secret, excluded_titles):
                      {"role": "user", "content": prompt}],
         # OpenRouter's free router may select models without JSON-mode support.
         # The system and user prompts still require valid JSON.
-        "temperature": 0.8, "max_tokens": 1800
+        # Nemotron may spend the entire completion budget on hidden reasoning and return no message.content.
+        # This task needs a concise, schema-validated story, not exposed reasoning tokens.
+        "reasoning": {"enabled": False},
+        "temperature": 0.8, "max_tokens": 2400
     }).encode()
     req = urllib.request.Request(base_url, data=body, method="POST", headers={
         "Authorization": "Bearer " + os.environ[secret],
