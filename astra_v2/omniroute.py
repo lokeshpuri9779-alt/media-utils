@@ -123,8 +123,8 @@ def enabled():
                 _enabled("ASTRA_NVIDIA_ENABLED", "NVIDIA_API_KEY") and os.getenv("ASTRA_NVIDIA_FREE_CONFIRMED") == "1"))
 
 
-def _openai_compatible(provider, base_url, model, secret, excluded_titles):
-    prompt = PROMPT + json.dumps(sorted(excluded_titles)[:100])
+def _openai_compatible(provider, base_url, model, secret, excluded_titles, retry_guidance=""):
+    prompt = PROMPT + retry_guidance + json.dumps(sorted(excluded_titles)[:100])
     body = json.dumps({
         "model": model,
         "messages": [{"role": "system", "content": "Return valid JSON only. Follow schema exactly."},
@@ -265,11 +265,41 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                 model = os.getenv("ASTRA_OPENROUTER_MODEL", "nvidia/nemotron-3-ultra-550b-a55b:free")
                 if model != "openrouter/free" and not model.endswith(":free"):
                     raise ValueError("OpenRouter model must be openrouter/free or use :free to enforce zero-spend policy")
-                data = _openai_compatible("OpenRouter", "https://openrouter.ai/api/v1/chat/completions",
-                    model, "OPENROUTER_API_KEY", excluded_titles)
-                story = _validate(data, "OpenRouter", excluded_ids, excluded_titles, prior_stories)
-                print("ASTRA_OMNIROUTE_PROVIDER=openrouter")
-                return story
+                retry_guidance = ""
+                for attempt in range(2):
+                    data = _openai_compatible("OpenRouter", "https://openrouter.ai/api/v1/chat/completions",
+                        model, "OPENROUTER_API_KEY", excluded_titles, retry_guidance=retry_guidance)
+                    try:
+                        story = _validate(data, "OpenRouter", excluded_ids, excluded_titles, prior_stories)
+                    except ValueError as exc:
+                        reason = str(exc)
+                        if attempt == 0 and (
+                            "narration word count invalid" in reason
+                            or "story_environment must appear in visual_prompt" in reason
+                        ):
+                            if "narration word count invalid" in reason:
+                                print("ASTRA_OPENROUTER_WORD_COUNT_RETRY=1")
+                                retry_guidance = (
+                                    "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four beats "
+                                    "must contain exactly 42 whitespace-separated words in its speech field. "
+                                    "Count each beat separately before returning JSON. Do not shorten any beat. "
+                                    "Keep all other story, species, scene, originality and safety requirements.\n"
+                                )
+                            else:
+                                print("ASTRA_OPENROUTER_ENVIRONMENT_TAG_RETRY=1")
+                                retry_guidance = (
+                                    "\nCORRECTION REQUIRED: Rewrite the entire story and repair every visual_prompt. "
+                                    "For each beat, copy its story_environment value verbatim into visual_prompt "
+                                    "as 'Environment tag: <story_environment>.' Keep the scene's natural visual "
+                                    "description and ensure it depicts the narrated action using only supported "
+                                    "simple animal characters, poses, and reusable props. Do not use human actors, "
+                                    "abstract signal graphics, or unsupported interactions. Preserve all narration "
+                                    "word counts, causal continuity, originality, and safety requirements.\n"
+                                )
+                            continue
+                        raise
+                    print("ASTRA_OMNIROUTE_PROVIDER=openrouter")
+                    return story
         except (RuntimeError, ValueError, KeyError, json.JSONDecodeError) as exc:
             safe = str(exc)[:120]
             errors.append(provider + ":" + safe)
