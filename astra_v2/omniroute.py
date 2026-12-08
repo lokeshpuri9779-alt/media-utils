@@ -118,7 +118,7 @@ def _enabled(name, secret):
 
 def enabled():
     return any((_enabled("ASTRA_GEMINI_ENABLED", "GEMINI_API_KEY"),
-                _enabled("ASTRA_GROQ_ENABLED", "GROQ_API_KEY"),
+                _enabled("ASTRA_GROQ_ENABLED", "GROQ_API_KEY") and os.getenv("ASTRA_GROQ_FREE_CONFIRMED") == "1",
                 _enabled("ASTRA_OPENROUTER_ENABLED", "OPENROUTER_API_KEY"),
                 _enabled("ASTRA_NVIDIA_ENABLED", "NVIDIA_API_KEY") and os.getenv("ASTRA_NVIDIA_FREE_CONFIRMED") == "1"))
 
@@ -255,11 +255,12 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                     return story
             elif premise is not None:
                 continue
-            elif provider == "groq" and _enabled("ASTRA_GROQ_ENABLED", "GROQ_API_KEY"):
+            elif (provider == "groq" and _enabled("ASTRA_GROQ_ENABLED", "GROQ_API_KEY")
+                  and os.getenv("ASTRA_GROQ_FREE_CONFIRMED") == "1"):
                 retry_guidance = ""
                 for attempt in range(3):
                     data = _openai_compatible("Groq", "https://api.groq.com/openai/v1/chat/completions",
-                        os.getenv("ASTRA_GROQ_MODEL", "llama-3.3-70b-versatile"),
+                        os.getenv("ASTRA_GROQ_MODEL", "openai/gpt-oss-120b"),
                         "GROQ_API_KEY", excluded_titles, retry_guidance=retry_guidance)
                     try:
                         story = _validate(data, "Groq", excluded_ids, excluded_titles, prior_stories)
