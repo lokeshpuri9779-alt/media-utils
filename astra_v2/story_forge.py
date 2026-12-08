@@ -926,9 +926,9 @@ NEW_AUTHORED_PLOTS.extend([
 
 # A duration-ready, fully authored fox-and-rabbit Short for zero-provider operation.
 NEW_AUTHORED_PLOTS.append((
-    "fox-rabbit-bell-beneath-willow", "The Bell Beneath the Willow", "animal adventure", [
-        ("THE BELL IN THE ROOTS", "At the edge of Fernwood Forest, Ember the young fox walked beside a dry stream after heavy overnight rain. He heard a brass bell tangled among willow roots, and each gust made its handle tremble with a faint note from beneath the stones.", "forest", "A SOUND BELOW"),
-        ("THE CHANNEL IS BLOCKED", "Pip the rabbit pushed aside fallen branches and uncovered the stream's wooden channel, buried under leaves. Ember helped clear the opening, but no water returned; the bell stayed silent while the friends searched the muddy bank for another clue before sunset arrived.", "tree", "NO WATER YET"),
+    "ember-pip-fernwood-bell", "Ember and Pip's Fernwood Bell", "animal adventure", [
+        ("THE BELL IN THE ROOTS", "At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a brass bell tangled among willow roots; each gust made its handle tremble with a faint note beneath the stones.", "forest", "A SOUND BELOW"),
+        ("THE CHANNEL IS BLOCKED", "Pip the rabbit pushed aside fallen branches while Ember the fox opened the stream's wooden channel beneath the leaves. They cleared the opening together, but no water returned; the bell stayed silent as the friends searched the bank for another clue before sunset.", "tree", "NO WATER YET"),
         ("THE SPRING UNDER STONE", "Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.", "forest", "THE HIDDEN SOURCE"),
         ("THE MEADOW RETURNS", "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, thirsty forest animals gathered, and the brass bell rang in the breeze above their new meeting place beneath the willow.", "forest", "THE BELL RINGS AGAIN"),
     ],
