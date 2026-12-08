@@ -41,9 +41,9 @@ jobs:
       ASTRA_OMNIROUTE_ORDER: ${{ vars.ASTRA_OMNIROUTE_ORDER || 'gemini,groq,openrouter,nvidia' }}
       ASTRA_GEMINI_ENABLED: '1'
       ASTRA_AUTONOMOUS_EDITORIAL: '1' # Independent reviewer + hash-bound production intake; fail closed
-      ASTRA_GROQ_ENABLED: ${{ vars.ASTRA_GROQ_ENABLED || '0' }}
+      ASTRA_GROQ_ENABLED: ${{ vars.ASTRA_GROQ_ENABLED || '1' }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-      ASTRA_GROQ_MODEL: 'llama-3.3-70b-versatile'
+      ASTRA_GROQ_MODEL: 'openai/gpt-oss-120b'
       ASTRA_OPENROUTER_ENABLED: '1' # Use only if OPENROUTER_API_KEY exists; model is pinned to openrouter/free
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
