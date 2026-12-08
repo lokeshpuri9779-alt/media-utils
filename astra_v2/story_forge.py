@@ -916,11 +916,11 @@ NEW_AUTHORED_PLOTS.extend([
         ("THE ROPE WAS TANGLED", "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.", "bell", "FOUND THE BELL"),
         ("THE STALLS OPENED", "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.", "bell", "MARKET OPEN"),
     ]),
-    ("squirrel-pond-stone", "The Squirrel and the Silent Pond", "animal mystery", [
-        ("THE POND WAS SHRINKING", "A squirrel ran down the forest path to the old pond and found its waterline lower than yesterday. The stream still murmured nearby, yet the channel feeding the pond had gone silent beneath the mossy bank near the old willow at dusk.", "forest", "WHERE DID THE WATER GO"),
-        ("THE STONE IN THE CHANNEL", "The squirrel walked along the channel and looked at a flat stone wedged between two roots. Water trickled around it, but the narrow gap could not carry enough to refill the pond before sunset while the sun slipped lower behind the ridge.", "tree", "FOLLOW THE WATER"),
-        ("THE SMALLER SUPPORT", "The squirrel pushed at the stone, but its broad face only pressed deeper into the muddy gap. The squirrel noticed a smaller pebble supporting its lower edge; removing that support would let the larger stone roll free without damaging any nearby roots again.", "tree", "THE HIDDEN CAUSE"),
-        ("THE WATER RETURNED", "The squirrel pulled the small pebble away, and the flat stone rolled into the shallow grass. Water rushed through the channel and spread across the pond, restoring its silver reflections after the dry afternoon as cool evening light settled across the trees.", "forest", "THE POND SHINES"),
+    ("fox-rabbit-folded-map", "The Fox and Rabbit and the Folded Map", "animal adventure", [
+        ("THE WRONG FORK", "The fox and rabbit walked along the forest trail and found a small book beside a fallen marker. They had taken the wrong fork as mist thickened around the trail. The book might show the way home before dusk reached the valley.", "book", "A MAP IN THE MIST"),
+        ("THE BOOK OPENS", "The rabbit opened the book while the fox held it steady. Inside, a hand-drawn trail crossed three hills and ended at a river bend. Their footprints matched the first turn, but the next marker was missing as the daylight slowly faded.", "book", "FOLLOW THE DRAWN TRAIL"),
+        ("THE HIDDEN MARKER", "The rabbit pointed to a tiny star drawn beside the river bend while the fox held the book open to find the correct path together before nightfall. A fallen wooden sign lay nearby, hiding the trail's second marker beneath its broken post.", "book", "THE CLUE MATCHES"),
+        ("THE WAY HOME", "The fox carried the book while the rabbit walked toward the river bend. They found the marker under the fallen sign and followed its arrow back to the village gate as stars appeared above the rooftops before the cold winter night settled.", "book", "HOME BEFORE NIGHT"),
     ]),
 ])
 
@@ -934,7 +934,7 @@ STORY_ENVIRONMENTS = {
     "otter-library-key": "library",
     "owl-observatory-clock": "observatory",
     "mouse-market-bell": "village",
-    "squirrel-pond-stone": "forest",
+    "fox-rabbit-folded-map": "forest",
 }
 
 
