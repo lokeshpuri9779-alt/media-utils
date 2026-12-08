@@ -735,7 +735,7 @@ NEW_AUTHORED_PLOTS = [
     ("raccoon-midnight-bakery", "The Raccoon and the Midnight Bakery", "animal comedy", [
         ("A BELL IN THE NIGHT", "At midnight, a raccoon baker heard his shop bell ring although the door was locked and the street was empty.", "door", "WHO RANG"),
         ("FLOUR ON THE FLOOR", "He followed a trail of flour toward the oven, but the tiny footprints stopped beneath a tall stack of trays.", "door", "MYSTERY STEPS"),
-        ("A HIDDEN CUSTOMER", "Behind the trays, he found a hungry hedgehog sheltering from the rain beside the chest's loose pull cord.", "forest", "FOUND YOU"),
+        ("A HIDDEN CUSTOMER", "Behind the trays, he found a hungry hedgehog sheltering from the rain beside the bell's loose pull cord.", "forest", "FOUND YOU"),
         ("BREAKFAST BEFORE DAWN", "The raccoon baked a warm bun for his guest, fixed the bell cord, and opened the bakery to a line of smiling neighbors.", "door", "BAKERY OPEN"),
     ]),
     ("penguin-stage-fright", "The Penguin and the Silent Trumpet", "animal comedy", [
@@ -927,11 +927,11 @@ NEW_AUTHORED_PLOTS.extend([
 
 # A duration-ready, fully authored fox-and-rabbit Short for zero-provider operation.
 NEW_AUTHORED_PLOTS.append((
-    "ember-pip-fernwood-bell", "The Chest Blocking Fernwood Stream", "animal adventure", [
+    "fernwood-stream-chest", "The Chest Blocking Fernwood Stream", "animal adventure", [
         ("THE CHEST IN THE ROOTS", "At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a small wooden chest wedged among willow roots; water tapped softly against its lid beneath the stones.", "forest", "A SOUND BELOW"),
         ("THE CHANNEL IS BLOCKED", "Ember the fox opened the stream's wooden channel beneath the leaves while Pip the rabbit pushed aside fallen branches. They cleared the opening together, but no water returned; the chest stayed wedged as the friends searched the bank for another clue before sunset.", "tree", "THE CHEST WON'T MOVE"),
-        ("THE SPRING UNDER STONE", "Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.", "forest", "THE HIDDEN SOURCE"),
-        ("THE MEADOW RETURNS", "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. Water filled the meadow again, animals gathered, and the wooden chest rested beside the flowing stream as thirsty forest animals gathered beneath the willow.", "forest", "THE STREAM RUNS FREE"),
+        ("THE SPRING UNDER STONE", "Ember the fox and Pip the rabbit lifted loose stones beside the chest and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.", "forest", "THE HIDDEN SOURCE"),
+        ("THE MEADOW RETURNS", "Ember the fox and Pip the rabbit pulled the heavy root free, then guided the spring through the wooden channel. The meadow filled with fresh water, and forest animals gathered beneath the willow beside the wooden chest.", "forest", "THE STREAM RUNS FREE"),
     ],
 ))
 
