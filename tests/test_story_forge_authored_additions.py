@@ -3,6 +3,8 @@ import unittest
 from astra_v2.story_forge import catalog
 from astra_v2.publication_quality import publication_rejection
 
+LONGFORM_EXPECTED = {"The Squirrel and the Silent Pond"}
+
 EXPECTED = {
     "The Raccoon and the Midnight Bakery",
     "The Penguin and the Silent Trumpet",
