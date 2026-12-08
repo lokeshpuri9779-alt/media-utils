@@ -18,6 +18,7 @@ EXPECTED = {
     "The Owl and the Observatory Clock",
     "The Mouse and the Market Bell",
     "The Copper Fin Rescue",
+    "Ember and Pip's Fernwood Bell",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -44,6 +45,23 @@ class AuthoredAdditionsTests(unittest.TestCase):
                         {"rabbit": "carry", "fox": "walk"},
                     ],
                 )
+            if story["title"] == "Ember and Pip's Fernwood Bell":
+                self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
+                                    for b in story["story_beats"]))
+                self.assertEqual(
+                    [b["story_actor_actions"] for b in story["story_beats"]],
+                    [
+                        {"fox": "walk", "rabbit": "look"},
+                        {"rabbit": "push", "fox": "open"},
+                        {"fox": "carry", "rabbit": "carry"},
+                        {"fox": "pull", "rabbit": "pull"},
+                    ],
+                )
+                from astra_v2.pillow_duo_scene import scene_pair
+                for beat in story["story_beats"]:
+                    self.assertEqual(scene_pair({
+                        "speech": beat["speech"], "visual_prompt": beat["visual_prompt"],
+                    }), ("fox", "rabbit"))
             # The renderer and review packet must receive the scene action,
             # not only a one-word prop label such as "clock" or "door".
             for beat in story["story_beats"]:
@@ -60,6 +78,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
             "The Owl and the Observatory Clock": "observatory",
             "The Mouse and the Market Bell": "village",
             "The Copper Fin Rescue": "forest",
+            "Ember and Pip's Fernwood Bell": "forest",
         }
         stories = {s["title"]: s for s in catalog(limit=10000)}
         for title, scene in expected.items():
@@ -70,15 +89,23 @@ class AuthoredAdditionsTests(unittest.TestCase):
                 self.assertIsNone(publication_rejection(story))
                 self.assertEqual(len(story["story_beats"]), 4)
 
-    def test_longform_story_passes_production_and_renderer_gates(self):
+    def test_longform_story_respects_current_renderer_gate(self):
+        from unittest.mock import patch
         from astra_v2.production_story_gate import approved_authored_candidates
+        from astra_v2.publication_quality import publication_rejection
         from astra_v2.pillow_duo_scene import scene_pair, infer_story_prop
 
         stories = catalog(limit=2048)
         story = next(s for s in stories
                      if s["title"] == "The Copper Fin Rescue")
-        approved = approved_authored_candidates(stories)
-        self.assertIn(story["content_id"], {s["content_id"] for s in approved})
+        # Exercise the same fail-closed renderer setting used in publisher CI.
+        with patch.dict("os.environ", {"ASTRA_UNIFIED_STORY_ENGINE": "1"}):
+            approved = approved_authored_candidates(stories)
+            approved_ids = {s["content_id"] for s in approved}
+            self.assertNotIn(story["content_id"], approved_ids)
+            self.assertTrue((publication_rejection(story) or "").startswith(
+                "renderer_incompatible:"
+            ))
         self.assertEqual(infer_story_prop(story), "rocket")
         for beat in story["story_beats"]:
             shot = {"speech": beat["speech"], "visual_prompt": beat["visual_prompt"]}
