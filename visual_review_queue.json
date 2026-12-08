@@ -3,7 +3,7 @@
   "max_rows": 500,
   "publication_approval": false,
   "read_only": true,
-  "renderer_art_request_count": 65,
+  "renderer_art_request_count": 66,
   "status": "review_required",
   "stories": [
     {
@@ -1195,6 +1195,28 @@
       "title": "The Otter and the Library Key"
     },
     {
+      "content_id": "rayvan-forge-3c4eaa5a2bce2c34",
+      "issues": [
+        "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: unsupported_mechanical_rig_action_requires_scene_art"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: unsupported_mechanical_rig_action_requires_scene_art",
+        "scene_id": "scene-2",
+        "shot": 2,
+        "speech": "The fox held the rocket steady while the rabbit opened its side hatch. Inside, a copper bolt had slipped from its bracket, leaving the steering fin loose. The rocket could not fly safely until they fixed it before another strong gust arrived.",
+        "subject": "",
+        "visual": "rocket",
+        "visual_prompt": "rocket: The fox held the rocket steady while the rabbit opened its side hatch. Inside, a copper bolt had slipped from its bracket, leaving the steering fin loose. The rocket could not fly safely until they fixed it before another strong gust arrived."
+      },
+      "title": "The Copper Fin Rescue"
+    },
+    {
       "content_id": "rayvan-forge-d3777066e28e54cf",
       "issues": [
         "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
@@ -1438,6 +1460,6 @@
     }
   ],
   "truncated": false,
-  "visual_review_count": 65,
+  "visual_review_count": 66,
   "visual_variety_review_count": 0
 }
