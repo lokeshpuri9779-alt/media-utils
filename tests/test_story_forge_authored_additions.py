@@ -40,7 +40,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
                     [
                         {"fox": "walk", "rabbit": "walk"},
                         {"rabbit": "open", "fox": "carry"},
-                        {"rabbit": "point", "fox": "carry"},
+                        {"fox": "push", "rabbit": "carry"},
                         {"fox": "carry", "rabbit": "walk"},
                     ],
                 )
@@ -69,6 +69,20 @@ class AuthoredAdditionsTests(unittest.TestCase):
                 self.assertEqual(infer_consistent_story_scene(story), scene)
                 self.assertIsNone(publication_rejection(story))
                 self.assertEqual(len(story["story_beats"]), 4)
+
+    def test_longform_story_passes_production_and_renderer_gates(self):
+        from astra_v2.production_story_gate import approved_authored_candidates
+        from astra_v2.pillow_duo_scene import scene_pair, infer_story_prop
+
+        stories = catalog(limit=2048)
+        story = next(s for s in stories
+                     if s["title"] == "The Fox and Rabbit and the Runaway Rocket")
+        approved = approved_authored_candidates(stories)
+        self.assertIn(story["content_id"], {s["content_id"] for s in approved})
+        self.assertEqual(infer_story_prop(story), "rocket")
+        for beat in story["story_beats"]:
+            shot = {"speech": beat["speech"], "visual_prompt": beat["visual_prompt"]}
+            self.assertEqual(scene_pair(shot), ("fox", "rabbit"))
 
     def test_used_story_is_not_selected_again(self):
         stories = [s for s in catalog() if s["title"] in EXPECTED]
