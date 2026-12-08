@@ -202,7 +202,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(request.call_count, 2)
         self.assertEqual(request.call_args_list[0].kwargs["retry_guidance"], "")
         correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("42 words counted by the pattern [A-Za-z0-9']+", correction)
+        self.assertIn("42 words counted by [A-Za-z0-9']+", correction)
         self.assertIn("42 whitespace-separated tokens", correction)
         self.assertIn("Avoid hyphenated or slash-joined terms", correction)
         self.assertIn("Count each beat separately", correction)
@@ -264,7 +264,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(request.call_count, 2)
         correction = request.call_args_list[1].kwargs["retry_guidance"]
         self.assertIn("Environment tag: <story_environment>", correction)
-        self.assertIn("Do not use human actors", correction)
+        self.assertIn("Never use human actors", correction)
         self.assertIn("unsupported interactions", correction)
 
     def test_openrouter_empty_response_logs_shape_without_content(self):
