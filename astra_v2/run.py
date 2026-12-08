@@ -151,6 +151,7 @@ def run():
                 report.update(outcome="skipped", reason=reason)
                 return report
             long_due = longform_candidate_due(state, utcnow(), performance=read_json("performance.json"))
+            review_required = os.getenv("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW", "0") == "1"
             report["longform_due"] = bool(long_due)
             print("ASTRA_LONGFORM_DUE=" + str(bool(long_due)).lower())
             live_ids, live_titles = youtube.recent(youtube_channel)
@@ -193,7 +194,7 @@ def run():
                     if candidate is None and os.getenv("ASTRA_WAREHOUSE_PUBLISH", "0") != "1" and os.getenv("ASTRA_PRELOAD_ENABLED", "1") == "1":
                         try:
                             from astra_v2.preload_queue import take
-                            candidate = take(previous_ids | live_ids, live_titles, video, allow_long=long_due)
+                            candidate = take(previous_ids | live_ids, live_titles, video, allow_long=(long_due and not review_required))
                         except Exception as queue_error:
                             report["queue_error_type"] = type(queue_error).__name__
                             print("ASTRA_PRELOAD_FALLBACK=" + type(queue_error).__name__)
@@ -272,7 +273,6 @@ def run():
                 # can be required before reserving a video ID or uploading.
                 # Existing schedules are unchanged until the controlled
                 # reviewer/key/evidence handoff is deliberately configured.
-                review_required = os.getenv("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW", "0") == "1"
                 supported_review_candidate = (
                     candidate.get("format") == "short"
                     and candidate.get("genre") == "fiction"
