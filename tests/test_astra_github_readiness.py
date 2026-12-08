@@ -160,7 +160,7 @@ class GithubReadinessTests(unittest.TestCase):
         preload = read(PRELOAD)
         publisher = read(PUBLISH)
         self.assertIn("ASTRA_OMNIROUTE_ORDER: 'gemini,openrouter'", preload)
-        self.assertIn("ASTRA_OPENROUTER_MODEL: 'dots-studio/dots-3-note-preview:free'", preload)
+        self.assertIn("ASTRA_OPENROUTER_MODEL: 'openrouter/free'", preload)
         self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", preload)
         self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", publisher)
         self.assertIn("secrets.OPENROUTER_API_KEY", preload)
