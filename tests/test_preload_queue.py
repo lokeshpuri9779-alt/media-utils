@@ -113,5 +113,59 @@ class PreloadQueueTests(unittest.TestCase):
             self.assertEqual((folder / "video.mp4").read_bytes(), b"safe-media-test")
 
 
+    def test_strict_review_requires_matching_signed_preload(self):
+        candidate = {"content_id": "story-1", "format": "short", "genre": "fiction"}
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {
+                "ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW": "1",
+                "ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY": "test-public-key",
+            }):
+                with patch("astra_v2.semantic_review_handoff.restore_review",
+                           return_value={"verified": False,
+                                         "reason": "matching_signed_review_missing_or_invalid"}) as restore:
+                    self.assertFalse(queue._review_preloaded_candidate(
+                        candidate, b"video-bytes", Path(tmp)))
+                    restore.assert_called_once()
+                    self.assertEqual(
+                        (Path(tmp) / "review-source.mp4").read_bytes(),
+                        b"video-bytes")
+
+    def test_strict_review_missing_public_key_skips_without_fetch(self):
+        candidate = {"content_id": "story-2", "format": "short", "genre": "fiction"}
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {
+                "ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW": "1",
+                "ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY": "",
+            }):
+                with patch("astra_v2.semantic_review_handoff.restore_review",
+                           side_effect=AssertionError("must not fetch without trusted key")):
+                    self.assertFalse(queue._review_preloaded_candidate(
+                        candidate, b"video-bytes", Path(tmp)))
+
+    def test_strict_review_accepts_only_verified_matching_preload(self):
+        candidate = {"content_id": "story-3", "format": "short", "genre": "fiction"}
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {
+                "ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW": "1",
+                "ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY": "test-public-key",
+            }):
+                with patch("astra_v2.semantic_review_handoff.restore_review",
+                           return_value={"verified": True}):
+                    self.assertTrue(queue._review_preloaded_candidate(
+                        candidate, b"video-bytes", Path(tmp)))
+
+    def test_strict_review_skips_unsupported_candidate_types(self):
+        candidate = {"content_id": "story-4", "format": "short", "genre": "news"}
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.dict(os.environ, {
+                "ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW": "1",
+                "ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY": "test-public-key",
+            }):
+                with patch("astra_v2.semantic_review_handoff.restore_review",
+                           side_effect=AssertionError("unsupported type must be skipped")):
+                    self.assertFalse(queue._review_preloaded_candidate(
+                        candidate, b"video-bytes", Path(tmp)))
+
+
 if __name__ == "__main__":
     unittest.main()

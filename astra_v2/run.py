@@ -208,6 +208,16 @@ def run():
                         if os.getenv("ASTRA_PRELOAD_ONLY", "0") == "1":
                             report.update(outcome="skipped", reason=("preload_queue_error" if report.get("queue_error_type") else "preload_queue_empty"))
                             return report
+                        if review_required:
+                            # A newly rendered candidate cannot have a genuine
+                            # independent full-video review in this same run.
+                            # Wait for a reviewer-signed preload rather than
+                            # generating an inevitably unreviewed upload attempt.
+                            report.update(
+                                outcome="quality_skip",
+                                reason="no_matching_signed_preload_review",
+                            )
+                            return report
                         candidate = make_candidate(video, previous_ids | live_ids, live_titles)
                     else:
                         candidate_from_preload = bool(candidate.get("queue_artifact_id") or candidate.get("warehouse_claim"))
