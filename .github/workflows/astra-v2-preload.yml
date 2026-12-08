@@ -39,7 +39,7 @@ jobs:
       # Other lanes consume independent approved inventory without racing the model quota.
       ASTRA_OMNIROUTE_ORDER: 'gemini,openrouter'
       # Zero-spend fallback only; OpenRouter is used only when its explicit
-      # repository variable and secret are configured, with the explicitly free NVIDIA Nemotron model.
+      # repository variable and secret are configured, with the explicitly free ERNIE model.
       ASTRA_OPENROUTER_ENABLED: '1' # Use only if OPENROUTER_API_KEY exists; model is pinned to an explicit :free model
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       ASTRA_OPENROUTER_MODEL: 'baidu/ernie-5.5-flash-preview:free'
