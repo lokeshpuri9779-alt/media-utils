@@ -1,6 +1,6 @@
 {
-  "approved_production_candidates_before_history": 178,
-  "authored_candidates": 257,
+  "approved_production_candidates_before_history": 179,
+  "authored_candidates": 258,
   "block_reasons": {
     "insufficient_narrative_detail": 22,
     "narrative_duplicate": 112,
@@ -17,11 +17,11 @@
     "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction": 1
   },
   "blocked": 165,
-  "eligible": 92,
+  "eligible": 93,
   "history_records": 1951,
   "latest_production_outcome": "quality_skip",
-  "latest_production_reason": "no_approved_original_story_available",
+  "latest_production_reason": "semantic_video_review_trusted_reviewer_public_key_unavailable",
   "read_only": true,
   "status": "approved_candidates_present",
-  "structurally_eligible_not_necessarily_approved": 92
+  "structurally_eligible_not_necessarily_approved": 93
 }
