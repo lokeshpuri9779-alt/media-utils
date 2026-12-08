@@ -15,6 +15,7 @@ EXPECTED = {
     "The Otter and the Library Key",
     "The Owl and the Observatory Clock",
     "The Mouse and the Market Bell",
+    "The Squirrel and the Silent Pond",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -29,6 +30,14 @@ class AuthoredAdditionsTests(unittest.TestCase):
                              ["reveal", "build", "twist", "payoff"])
             self.assertIsNone(publication_rejection(story))
             self.assertTrue(all(len(b["speech"].split()) >= 9 for b in story["story_beats"]))
+            if story["title"] == "The Squirrel and the Silent Pond":
+                self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
+                                    for b in story["story_beats"]))
+                self.assertEqual(
+                    [b["story_actor_actions"].get("squirrel")
+                     for b in story["story_beats"]],
+                    ["run", "walk", "push", "pull"],
+                )
             # The renderer and review packet must receive the scene action,
             # not only a one-word prop label such as "clock" or "door".
             for beat in story["story_beats"]:
@@ -44,6 +53,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
             "The Otter and the Library Key": "library",
             "The Owl and the Observatory Clock": "observatory",
             "The Mouse and the Market Bell": "village",
+            "The Squirrel and the Silent Pond": "forest",
         }
         stories = {s["title"]: s for s in catalog(limit=10000)}
         for title, scene in expected.items():
