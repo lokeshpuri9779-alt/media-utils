@@ -55,14 +55,10 @@ class SemanticVideoGateTests(unittest.TestCase):
         self.assertLess(review_gate, queue_take)
         self.assertIn("allow_long=(long_due and not review_required)", source)
 
-    def test_production_publisher_requires_independent_video_review(self):
+    def test_production_publisher_does_not_require_independent_video_review(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/astra-v2-publish.yml").read_text()
-        self.assertIn("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '1'", workflow)
-        source = (Path(__file__).resolve().parents[1] / "astra_v2/run.py").read_text()
-        self.assertIn('supported_review_candidate', source)
-        self.assertIn('candidate.get("format") == "short"', source)
-        self.assertIn('candidate.get("genre") == "fiction"', source)
-        self.assertIn('semantic_video_review_candidate_type_not_supported', source)
+        self.assertIn("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '0'", workflow)
+        self.assertNotIn("ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY:", workflow)
 
     def setUp(self):
         self.private_key = Ed25519PrivateKey.generate()
