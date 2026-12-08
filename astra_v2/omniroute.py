@@ -276,6 +276,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         narration_length_error = (
                             "narration word count invalid" in reason
                             or "narration must be 41-43 words per beat" in reason
+                            or "narration needs at least 12 words per beat" in reason
                         )
                         if narration_length_error and isinstance(data, dict):
                             diagnostic_beats = data.get("beats")
