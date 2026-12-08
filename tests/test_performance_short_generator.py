@@ -24,7 +24,7 @@ def valid_payload():
     scenes = []
     for i, role in enumerate(SCENE_ROLES):
         scenes.append({
-            "role": role, "duration_seconds": 4.5,
+            "role": role, "duration_seconds": 7.5,
             "narration": f"Scene {i+1} changes the rescue in a visible way.",
             "speech": f"Scene {i+1} changes the rescue in a visible way.",
             "headline": f"RESCUE BEAT {i+1}", "visual": "fox",
