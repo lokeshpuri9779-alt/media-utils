@@ -293,6 +293,19 @@ class OmniRouteTests(unittest.TestCase):
         with patch.dict(os.environ, {"ASTRA_GROQ_ENABLED": "1"}, clear=True):
             self.assertFalse(omniroute.enabled())
 
+    def test_groq_not_called_without_explicit_free_plan_confirmation(self):
+        with patch.dict(os.environ, {
+            "ASTRA_GROQ_ENABLED": "1", "GROQ_API_KEY": "test",
+        }, clear=True):
+            self.assertFalse(omniroute.enabled())
+
+    def test_groq_enabled_only_after_free_plan_confirmation(self):
+        with patch.dict(os.environ, {
+            "ASTRA_GROQ_ENABLED": "1", "GROQ_API_KEY": "test",
+            "ASTRA_GROQ_FREE_CONFIRMED": "1",
+        }, clear=True):
+            self.assertTrue(omniroute.enabled())
+
 
 if __name__ == "__main__":
     unittest.main()
