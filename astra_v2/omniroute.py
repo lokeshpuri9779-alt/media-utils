@@ -273,11 +273,15 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         story = _validate(data, "OpenRouter", excluded_ids, excluded_titles, prior_stories)
                     except ValueError as exc:
                         reason = str(exc)
-                        if attempt == 0 and (
+                        narration_length_error = (
                             "narration word count invalid" in reason
+                            or "narration must be 41-43 words per beat" in reason
+                        )
+                        if attempt == 0 and (
+                            narration_length_error
                             or "story_environment must appear in visual_prompt" in reason
                         ):
-                            if "narration word count invalid" in reason:
+                            if narration_length_error:
                                 print("ASTRA_OPENROUTER_WORD_COUNT_RETRY=1")
                                 retry_guidance = (
                                     "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four beats "

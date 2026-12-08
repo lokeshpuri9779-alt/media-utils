@@ -195,7 +195,7 @@ class OmniRouteTests(unittest.TestCase):
         }, clear=True):
             with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
                 with patch("astra_v2.omniroute._validate",
-                           side_effect=[ValueError("OpenRouter narration word count invalid (41-43 words per beat)"),
+                           side_effect=[ValueError("OpenRouter narration must be 41-43 words per beat"),
                                         {"title": "validated"}]):
                     result = omniroute.generate(set(), set())
         self.assertEqual(result, {"title": "validated"})
