@@ -160,6 +160,8 @@ class GithubReadinessTests(unittest.TestCase):
         preload = read(PRELOAD)
         publisher = read(PUBLISH)
         self.assertIn("ASTRA_OMNIROUTE_ORDER: 'gemini,groq,openrouter'", preload)
+        self.assertIn("vars.ASTRA_GROQ_FREE_CONFIRMED", preload)
+        self.assertIn("ASTRA_GROQ_MODEL: 'openai/gpt-oss-120b'", preload)
         self.assertIn("ASTRA_OPENROUTER_MODEL: 'openrouter/free'", preload)
         self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", preload)
         self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", publisher)

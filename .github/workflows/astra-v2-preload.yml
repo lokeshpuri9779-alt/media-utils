@@ -40,7 +40,8 @@ jobs:
       ASTRA_OMNIROUTE_ORDER: 'gemini,groq,openrouter'
       # Zero-spend fallback only; OpenRouter is used only when its explicit
       # repository variable and secret are configured, with the explicitly free ERNIE model.
-      ASTRA_GROQ_ENABLED: ${{ matrix.lane == 0 && '1' || '0' }} # One story-generation lane; only configured Groq API key is used
+      ASTRA_GROQ_ENABLED: ${{ matrix.lane == 0 && vars.ASTRA_GROQ_FREE_CONFIRMED == '1' && '1' || '0' }} # Free plan only; requires explicit repository variable
+      ASTRA_GROQ_FREE_CONFIRMED: ${{ vars.ASTRA_GROQ_FREE_CONFIRMED || '0' }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       ASTRA_GROQ_MODEL: 'openai/gpt-oss-120b'
       ASTRA_OPENROUTER_ENABLED: '1' # Use only if OPENROUTER_API_KEY exists; OpenRouter free router selects only $0 models
