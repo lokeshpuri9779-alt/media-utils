@@ -133,7 +133,7 @@ def _openai_compatible(provider, base_url, model, secret, excluded_titles, retry
         "reasoning": {"enabled": False},
         "temperature": 0.55, "max_tokens": 4096
     }
-    if model == "dots-studio/dots-3-note-preview:free":
+    if model == "openrouter/free":
         request_body["response_format"] = {"type": "json_object"}
     body = json.dumps(request_body).encode()
     req = urllib.request.Request(base_url, data=body, method="POST", headers={
@@ -273,7 +273,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                 print("ASTRA_OMNIROUTE_PROVIDER=nvidia")
                 return story
             elif provider == "openrouter" and _enabled("ASTRA_OPENROUTER_ENABLED", "OPENROUTER_API_KEY"):
-                model = os.getenv("ASTRA_OPENROUTER_MODEL", "dots-studio/dots-3-note-preview:free")
+                model = os.getenv("ASTRA_OPENROUTER_MODEL", "openrouter/free")
                 if model != "openrouter/free" and not model.endswith(":free"):
                     raise ValueError("OpenRouter model must be openrouter/free or use :free to enforce zero-spend policy")
                 retry_guidance = ""
