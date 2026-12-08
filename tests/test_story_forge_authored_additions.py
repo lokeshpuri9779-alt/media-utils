@@ -3,7 +3,7 @@ import unittest
 from astra_v2.story_forge import catalog
 from astra_v2.publication_quality import publication_rejection
 
-LONGFORM_EXPECTED = {"The Fox and Rabbit and the Folded Map"}
+LONGFORM_EXPECTED = {"The Fox and Rabbit and the Runaway Rocket"}
 
 EXPECTED = {
     "The Raccoon and the Midnight Bakery",
@@ -17,7 +17,7 @@ EXPECTED = {
     "The Otter and the Library Key",
     "The Owl and the Observatory Clock",
     "The Mouse and the Market Bell",
-    "The Fox and Rabbit and the Folded Map",
+    "The Fox and Rabbit and the Runaway Rocket",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -32,7 +32,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
                              ["reveal", "build", "twist", "payoff"])
             self.assertIsNone(publication_rejection(story))
             self.assertTrue(all(len(b["speech"].split()) >= 9 for b in story["story_beats"]))
-            if story["title"] == "The Fox and Rabbit and the Folded Map":
+            if story["title"] == "The Fox and Rabbit and the Runaway Rocket":
                 self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
                                     for b in story["story_beats"]))
                 self.assertEqual(
@@ -59,7 +59,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
             "The Otter and the Library Key": "library",
             "The Owl and the Observatory Clock": "observatory",
             "The Mouse and the Market Bell": "village",
-            "The Fox and Rabbit and the Folded Map": "forest",
+            "The Fox and Rabbit and the Runaway Rocket": "forest",
         }
         stories = {s["title"]: s for s in catalog(limit=10000)}
         for title, scene in expected.items():
