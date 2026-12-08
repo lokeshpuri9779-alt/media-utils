@@ -49,14 +49,14 @@ jobs:
           if found == 0:
               raise SystemExit('No production controller or publication policy tests discovered')
           PY
-      - name: Check story duration preflight for all recovery stories
+      - name: Check long-form authored recovery story duration preflight
         run: |
           python - <<'PY'
           from astra_v2.story_forge import catalog
           from astra_v2.creative import script_duration_preflight
-          from tests.test_story_forge_authored_additions import EXPECTED
-          stories = [story for story in catalog() if story["title"] in EXPECTED]
-          assert len(stories) == len(EXPECTED), "Recovery catalog incomplete"
+          from tests.test_story_forge_authored_additions import LONGFORM_EXPECTED
+          stories = [story for story in catalog() if story["title"] in LONGFORM_EXPECTED]
+          assert len(stories) == len(LONGFORM_EXPECTED), "Long-form recovery catalog incomplete"
           failures = [story["title"] for story in stories if not script_duration_preflight(story)]
           print(f"Duration preflight: {len(stories) - len(failures)}/{len(stories)} accepted")
           if failures:
@@ -67,7 +67,7 @@ jobs:
           python - <<'PY'
           from astra_v2.story_forge import catalog
           from studio_renderer import make_plan, creative_quality_gate, _repair_plan
-          story = next(s for s in catalog() if s["title"] == "The Mouse and the Market Bell")
+          story = next(s for s in catalog() if s["title"] == "The Fox and Rabbit and the Folded Map")
           plan = make_plan(story)
           try:
               creative_quality_gate(story, plan)
@@ -89,6 +89,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Install FFmpeg for exact rendered-media checks
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Install renderer dependencies
         run: python -m pip install --disable-pip-version-check -r requirements.txt
       - name: Render one complete authored animal Short and enforce audiovisual QA
@@ -97,17 +101,41 @@ jobs:
           mkdir -p recovery-render
           python - <<'PY'
           import json
+          import subprocess
           from pathlib import Path
           from astra_v2.story_forge import catalog
+          from astra_v2.creative import script_duration_preflight
           from studio_renderer import render_short
           from quality_lab import evaluate_studio_render
-          story = next(s for s in catalog() if s["title"] == "The Mouse and the Market Bell")
+          story = next(s for s in catalog() if s["title"] == "The Fox and Rabbit and the Folded Map")
+          if not script_duration_preflight(story):
+              raise SystemExit("Authored recovery story failed 50-59 second script preflight")
           output = Path("recovery-render/recovery-short.mp4")
           report = render_short(story, output)
           decision = evaluate_studio_render(story, report, video_path=output)
-          Path("recovery-render/qa.json").write_text(json.dumps(decision, indent=2, default=str))
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_entries",
+               "format=duration:stream=codec_type,width,height",
+               "-of", "json", str(output)],
+              check=True, capture_output=True, text=True)
+          media = json.loads(probe.stdout)
+          duration = float(media["format"]["duration"])
+          streams = media.get("streams", [])
+          video = next((s for s in streams if s.get("codec_type") == "video"), {})
+          audio_ok = any(s.get("codec_type") == "audio" for s in streams)
+          print("RENDER_DURATION_SECONDS", duration)
           print("RENDER_OUTPUT_BYTES", output.stat().st_size)
+          print("RENDER_RESOLUTION", video.get("width"), video.get("height"))
+          print("RENDER_AUDIO_PRESENT", audio_ok)
           print("RENDER_QA_PASS", decision.get("pass"))
+          Path("recovery-render/qa.json").write_text(
+              json.dumps({"studio_qa": decision, "duration_seconds": duration,
+                          "audio_present": audio_ok, "video_width": video.get("width"),
+                          "video_height": video.get("height")}, indent=2, default=str))
+          if not 50.0 < duration < 60.0:
+              raise SystemExit("Rendered video is outside strict 50-59 second Shorts range")
+          if video.get("width") != 1080 or video.get("height") != 1920 or not audio_ok:
+              raise SystemExit("Rendered video failed vertical 1080x1920 video/audio checks")
           if not decision.get("pass"):
               raise SystemExit("Rendered video failed audiovisual/director QA")
           PY

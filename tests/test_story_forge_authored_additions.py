@@ -3,6 +3,8 @@ import unittest
 from astra_v2.story_forge import catalog
 from astra_v2.publication_quality import publication_rejection
 
+LONGFORM_EXPECTED = {"The Fox and Rabbit and the Folded Map"}
+
 EXPECTED = {
     "The Raccoon and the Midnight Bakery",
     "The Penguin and the Silent Trumpet",
@@ -15,6 +17,7 @@ EXPECTED = {
     "The Otter and the Library Key",
     "The Owl and the Observatory Clock",
     "The Mouse and the Market Bell",
+    "The Fox and Rabbit and the Folded Map",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -29,6 +32,18 @@ class AuthoredAdditionsTests(unittest.TestCase):
                              ["reveal", "build", "twist", "payoff"])
             self.assertIsNone(publication_rejection(story))
             self.assertTrue(all(len(b["speech"].split()) >= 9 for b in story["story_beats"]))
+            if story["title"] == "The Fox and Rabbit and the Folded Map":
+                self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
+                                    for b in story["story_beats"]))
+                self.assertEqual(
+                    [b["story_actor_actions"] for b in story["story_beats"]],
+                    [
+                        {"fox": "walk", "rabbit": "walk"},
+                        {"rabbit": "open", "fox": "carry"},
+                        {"rabbit": "point", "fox": "carry"},
+                        {"fox": "carry", "rabbit": "walk"},
+                    ],
+                )
             # The renderer and review packet must receive the scene action,
             # not only a one-word prop label such as "clock" or "door".
             for beat in story["story_beats"]:
@@ -44,6 +59,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
             "The Otter and the Library Key": "library",
             "The Owl and the Observatory Clock": "observatory",
             "The Mouse and the Market Bell": "village",
+            "The Fox and Rabbit and the Folded Map": "forest",
         }
         stories = {s["title"]: s for s in catalog(limit=10000)}
         for title, scene in expected.items():

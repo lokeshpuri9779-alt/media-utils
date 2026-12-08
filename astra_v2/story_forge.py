@@ -916,6 +916,12 @@ NEW_AUTHORED_PLOTS.extend([
         ("THE ROPE WAS TANGLED", "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.", "bell", "FOUND THE BELL"),
         ("THE STALLS OPENED", "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.", "bell", "MARKET OPEN"),
     ]),
+    ("fox-rabbit-folded-map", "The Fox and Rabbit and the Folded Map", "animal adventure", [
+        ("THE WRONG FORK", "The fox and rabbit walked along the forest trail and found a small book beside a fallen marker. They had taken the wrong fork as mist thickened around the trail. The book might show the way home before dusk reached the valley.", "book", "A MAP IN THE MIST"),
+        ("THE BOOK OPENS", "The rabbit opened the book while the fox held it steady. Inside, a hand-drawn trail crossed three hills and ended at a river bend. Their footprints matched the first turn, but the next marker was missing as the daylight slowly faded.", "book", "FOLLOW THE DRAWN TRAIL"),
+        ("THE HIDDEN MARKER", "The rabbit pointed to a tiny star drawn beside the river bend while the fox held the book open to find the correct path together before nightfall. A fallen wooden sign lay nearby, hiding the trail's second marker beneath its broken post.", "book", "THE CLUE MATCHES"),
+        ("THE WAY HOME", "The fox carried the book while the rabbit walked toward the river bend. They found the marker under the fallen sign and followed its arrow back to the village gate as stars appeared above the rooftops before the cold winter night settled.", "book", "HOME BEFORE NIGHT"),
+    ]),
 ])
 
 AUTHORED_KEYS = {row[0] for row in PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + AUTHORED_REPLENISHMENT_OCT2026 + AUTHORED_BATCH_341 + AUTHORED_BATCH_364 + AUTHORED_BATCH_407 + AUTHORED_BATCH_420 + AUTHORED_BATCH_421 + AUTHORED_BATCH_422 + AUTHORED_BATCH_423 + AUTHORED_BATCH_424 + AUTHORED_BATCH_473 + AUTHORED_BATCH_526}
@@ -928,6 +934,7 @@ STORY_ENVIRONMENTS = {
     "otter-library-key": "library",
     "owl-observatory-clock": "observatory",
     "mouse-market-bell": "village",
+    "fox-rabbit-folded-map": "forest",
 }
 
 
