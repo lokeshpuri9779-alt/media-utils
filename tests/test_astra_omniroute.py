@@ -183,6 +183,8 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(data["title"], "A Quiet Forest")
         self.assertEqual(captured["body"]["model"], "nvidia/nemotron-3-ultra-550b-a55b:free")
         self.assertNotIn("response_format", captured["body"])
+        self.assertEqual(captured["body"]["reasoning"], {"enabled": False})
+        self.assertEqual(captured["body"]["max_tokens"], 2400)
 
     def test_openrouter_empty_response_logs_shape_without_content(self):
         import json
