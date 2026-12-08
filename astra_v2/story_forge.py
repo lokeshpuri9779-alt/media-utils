@@ -924,6 +924,16 @@ NEW_AUTHORED_PLOTS.extend([
     ]),
 ])
 
+# A duration-ready, fully authored fox-and-rabbit Short for zero-provider operation.
+NEW_AUTHORED_PLOTS.append((
+    "ember-pip-fernwood-bell", "Ember and Pip's Fernwood Bell", "animal adventure", [
+        ("THE BELL IN THE ROOTS", "At Fernwood's edge, Ember the fox walked beside a dry stream after heavy rain. Pip the rabbit watched as he found a brass bell tangled among willow roots; each gust made its handle tremble with a faint note beneath the stones.", "forest", "A SOUND BELOW"),
+        ("THE CHANNEL IS BLOCKED", "Pip the rabbit pushed aside fallen branches while Ember the fox opened the stream's wooden channel beneath the leaves. They cleared the opening together, but no water returned; the bell stayed silent as the friends searched the bank for another clue before sunset.", "tree", "NO WATER YET"),
+        ("THE SPRING UNDER STONE", "Ember the fox and Pip the rabbit lifted loose stones beside the bell and found fresh droplets seeping through the soil. A thick root blocked the spring below, so they carefully loosened the earth around it without breaking the old channel.", "forest", "THE HIDDEN SOURCE"),
+        ("THE MEADOW RETURNS", "Ember the fox and Pip the rabbit pulled the heavy root free, then guided spring water through the wooden channel. The stream filled the meadow again, thirsty animals gathered, and the brass bell rang above their new meeting place beneath the willow.", "forest", "THE BELL RINGS AGAIN"),
+    ],
+))
+
 AUTHORED_KEYS = {row[0] for row in PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + AUTHORED_REPLENISHMENT_OCT2026 + AUTHORED_BATCH_341 + AUTHORED_BATCH_364 + AUTHORED_BATCH_407 + AUTHORED_BATCH_420 + AUTHORED_BATCH_421 + AUTHORED_BATCH_422 + AUTHORED_BATCH_423 + AUTHORED_BATCH_424 + AUTHORED_BATCH_473 + AUTHORED_BATCH_526}
 
 # Explicit settings authored with these plots. They are scene metadata, not
@@ -935,6 +945,7 @@ STORY_ENVIRONMENTS = {
     "owl-observatory-clock": "observatory",
     "mouse-market-bell": "village",
     "fox-rabbit-copper-fin-rescue": "forest",
+    "ember-pip-fernwood-bell": "forest",
 }
 
 
