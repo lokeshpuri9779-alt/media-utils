@@ -207,6 +207,23 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Avoid hyphenated or slash-joined terms", correction)
         self.assertIn("Count each beat separately", correction)
 
+    def test_openrouter_short_narration_beat_gets_one_bounded_correction_attempt(self):
+        data = {"title": "A Quiet Forest", "beats": []}
+        with patch.dict(os.environ, {
+            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
+            "ASTRA_OMNIROUTE_ORDER": "openrouter",
+            "ASTRA_OPENROUTER_MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+        }, clear=True):
+            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
+                with patch("astra_v2.omniroute._validate",
+                           side_effect=[ValueError("OpenRouter narration needs at least 12 words per beat"),
+                                        {"title": "validated"}]):
+                    result = omniroute.generate(set(), set())
+        self.assertEqual(result, {"title": "validated"})
+        self.assertEqual(request.call_count, 2)
+        self.assertIn("42 words counted by the pattern [A-Za-z0-9']+",
+                      request.call_args_list[1].kwargs["retry_guidance"])
+
     def test_openrouter_environment_tag_failure_gets_one_bounded_correction_attempt(self):
         data = {"title": "A Quiet Forest", "beats": []}
         with patch.dict(os.environ, {
