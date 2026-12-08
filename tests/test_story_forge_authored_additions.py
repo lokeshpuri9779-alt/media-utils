@@ -18,7 +18,7 @@ EXPECTED = {
     "The Owl and the Observatory Clock",
     "The Mouse and the Market Bell",
     "The Fox and Rabbit and the Runaway Rocket",
-    "The Bell Beneath the Willow",
+    "Ember and Pip's Fernwood Bell",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
@@ -45,14 +45,14 @@ class AuthoredAdditionsTests(unittest.TestCase):
                         {"rabbit": "carry", "fox": "walk"},
                     ],
                 )
-            if story["title"] == "The Bell Beneath the Willow":
+            if story["title"] == "Ember and Pip's Fernwood Bell":
                 self.assertTrue(all(41 <= len(b["speech"].split()) <= 43
                                     for b in story["story_beats"]))
                 self.assertEqual(
                     [b["story_actor_actions"] for b in story["story_beats"]],
                     [
-                        {"fox": "walk"},
-                        {"rabbit": "push"},
+                        {"fox": "walk", "rabbit": "look"},
+                        {"rabbit": "push", "fox": "open"},
                         {"fox": "carry", "rabbit": "carry"},
                         {"fox": "pull", "rabbit": "pull"},
                     ],
@@ -73,7 +73,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
             "The Owl and the Observatory Clock": "observatory",
             "The Mouse and the Market Bell": "village",
             "The Fox and Rabbit and the Runaway Rocket": "forest",
-            "The Bell Beneath the Willow": "forest",
+            "Ember and Pip's Fernwood Bell": "forest",
         }
         stories = {s["title"]: s for s in catalog(limit=10000)}
         for title, scene in expected.items():
@@ -84,7 +84,7 @@ class AuthoredAdditionsTests(unittest.TestCase):
                 self.assertIsNone(publication_rejection(story))
                 self.assertEqual(len(story["story_beats"]), 4)
         from astra_v2.pillow_duo_scene import scene_pair
-        story = stories["The Bell Beneath the Willow"]
+        story = stories["Ember and Pip's Fernwood Bell"]
         for beat in story["story_beats"]:
             self.assertEqual(scene_pair({
                 "speech": beat["speech"], "visual_prompt": beat["visual_prompt"],
