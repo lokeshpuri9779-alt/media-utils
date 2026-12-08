@@ -2,6 +2,7 @@ name: ASTRA V2 - Preload Approved Videos
 
 on:
   # Every production change on main re-enters the autonomous pipeline.
+  # A push or manual dispatch also re-enters publisher reconciliation for uploads still processing on YouTube.
   # No path filter: code, workflow, editorial, and recovery changes all trigger it.
   push:
     branches: [main]
