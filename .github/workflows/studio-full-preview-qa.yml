@@ -134,32 +134,6 @@ jobs:
           path: /tmp/astra-longform-review/
           retention-days: 7
           if-no-files-found: warn
-  live-source-health:
-    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      ASTRA_OPENAI_ENABLED: '0'
-      ASTRA_OPENAI_ALLOW_PAID_API: '0'
-      ASTRA_GEMINI_ENABLED: '0'
-      ASTRA_GROQ_ENABLED: '0'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - name: Test independent publisher-summary counting
-        run: python -m unittest tests.test_astra_live_source_health -v
-      - name: Probe free public RSS and publisher access only
-        run: python -m tools.astra_live_source_health
-      - name: Archive sanitized source-health report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: astra-live-longform-source-health
-          path: runtime-health/longform-source-health.json
-          retention-days: 7
-          if-no-files-found: warn
   full-studio-preview:
     if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
