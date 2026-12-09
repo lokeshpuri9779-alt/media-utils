@@ -271,7 +271,11 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         story = _validate(data, "Groq", excluded_ids, excluded_titles, prior_stories)
                     except ValueError as exc:
                         reason = str(exc)
-                        narration_length_error = "narration word count invalid" in reason
+                        narration_length_error = (
+                            "narration word count invalid" in reason
+                            or "narration must be 20-42 words per beat" in reason
+                            or "narration must total 130-152 words" in reason
+                        )
                         environment_error = "story_environment must appear in visual_prompt" in reason
                         visual_contract_error = any(marker in reason for marker in (
                             "requires a concrete visual_prompt",
