@@ -1,0 +1,129 @@
+name: ASTRA Studio Hierarchical Frame Parallelism A/B
+
+# Offline, review-only benchmark. It never touches the publisher or YouTube.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'studio_renderer.py'
+      - 'astra_v2/parallel_frame_renderer.py'
+      - 'astra_v2/asset_usage_audit.py'
+      - 'tests/test_parallel_frame_renderer.py'
+      - '.github/workflows/astra-studio-frame-parallel-benchmark.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astra-studio-frame-parallel-review
+  cancel-in-progress: true
+
+jobs:
+  frame-parallel-ab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ORT_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install pinned Studio runtime
+        run: python -m pip install --disable-pip-version-check -r requirements.txt
+      - name: Test ordered worker pool and context-local receipts
+        run: |
+          python -m unittest tests.test_parallel_frame_renderer -v
+          python -m unittest tests.test_studio_runtime_optimization -v
+          python -m unittest tests.test_studio_audio_gate -v
+      - name: Warm local open-source narration model
+        run: |
+          python - <<'PY'
+          from studio_renderer import ensure_voice_assets
+          print("ASTRA_STUDIO_VOICE_CACHE=" + str(ensure_voice_assets()))
+          PY
+      - name: Render identical review-only sample serially and with two frame workers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for workers in 1 2; do
+            folder="runtime-artifacts/frame-parallel/\${workers}-workers"
+            mkdir -p "$folder"
+            /usr/bin/time -f '{"wall_seconds":%e,"max_rss_kb":%M}' \
+              -o "$folder/time.json" \
+              env ASTRA_STUDIO_FRAME_WORKERS="$workers" \
+              python studio_renderer.py --preview "$folder/studio.mp4" \
+              > "$folder/render.log" 2>&1
+            test -s "$folder/studio.mp4"
+            test -s "$folder/studio.json"
+          done
+      - name: Compare decoded frames, audio, duration and measured throughput
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+          import av
+
+          root = Path("runtime-artifacts/frame-parallel")
+          reports = {}
+          for workers in (1, 2):
+              folder = root / f"{workers}-workers"
+              video = folder / "studio.mp4"
+              report = json.loads((folder / "studio.json").read_text())
+              digest = hashlib.sha256()
+              frame_count = 0
+              with av.open(str(video)) as media:
+                  video_stream = next(iter(media.streams.video), None)
+                  audio_stream = next(iter(media.streams.audio), None)
+                  assert video_stream is not None and audio_stream is not None
+                  assert (video_stream.width, video_stream.height) == (1080, 1920)
+                  assert video_stream.average_rate == 30
+                  for frame in media.decode(video=0):
+                      digest.update(frame.to_ndarray(format="rgb24").tobytes())
+                      frame_count += 1
+                  media.seek(0)
+                  assert next(media.decode(audio=0), None) is not None
+                  duration = float(media.duration / av.time_base)
+              timing = json.loads((folder / "time.json").read_text())
+              performance = report["render_performance"]
+              assert performance["frame_worker_count"] == workers
+              assert frame_count == report["frames"]
+              assert abs(duration - report["duration"]) <= 1 / 30 + 0.002
+              reports[workers] = {
+                  "frame_digest": digest.hexdigest(),
+                  "frames": frame_count,
+                  "duration_seconds": duration,
+                  "wall_seconds": timing["wall_seconds"],
+                  "max_rss_kb": timing["max_rss_kb"],
+                  "frame_render_wall_seconds": performance["frame_render_wall_seconds"],
+                  "frame_composition_seconds": performance["frame_composition_seconds"],
+              }
+          assert reports[1]["frame_digest"] == reports[2]["frame_digest"], \
+              "Parallel frame output differs from serial reference"
+          assert reports[1]["frames"] == reports[2]["frames"]
+          assert abs(reports[1]["duration_seconds"] - reports[2]["duration_seconds"]) <= 1 / 30
+          serial = reports[1]["frame_render_wall_seconds"]
+          parallel = reports[2]["frame_render_wall_seconds"]
+          result = {
+              "serial": reports[1],
+              "two_workers": reports[2],
+              "frame_render_speedup": round(serial / max(parallel, 0.001), 3),
+              "total_wall_speedup": round(
+                  reports[1]["wall_seconds"] / max(reports[2]["wall_seconds"], 0.001), 3),
+              "same_decoded_frames": True,
+              "production_ready": False,
+              "publishing_authorized": False,
+          }
+          (root / "comparison.json").write_text(json.dumps(result, indent=2))
+          print("ASTRA_STUDIO_FRAME_PARALLEL_AB=" + json.dumps(result, sort_keys=True))
+          PY
+      - name: Archive benchmark evidence only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-studio-frame-parallel-ab
+          path: runtime-artifacts/frame-parallel/
+          if-no-files-found: warn
+          retention-days: 7
