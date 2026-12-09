@@ -14504,6 +14504,63 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-ce1860979b8563f7",
+      "video_id": "CUQwd0jfneM",
+      "confirmed_at": "2026-12-09T21:28:02.937579+00:00",
+      "title": "The Rabbit and the Winter Seed Vault",
+      "plot_fingerprint": "6189477f6b558e7fe9e19cbeeeb5f7142420b9de1d94a25b2e262f1e172edddf",
+      "story_beats": [
+        {
+          "headline": "THE EMPTY SHELF",
+          "speech": "A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.",
+          "visual_intent": "A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.",
+          "label": "EMPTY SHELF",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRAIL ENDS",
+          "speech": "Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.",
+          "visual_intent": "Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.",
+          "label": "A HIDDEN SOUND",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MOUSE'S DISCOVERY",
+          "speech": "Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.",
+          "visual_intent": "Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.",
+          "label": "SEEDS FOUND",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SPRING PROMISE",
+          "speech": "Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.",
+          "visual_intent": "Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.",
+          "label": "READY FOR SPRING",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
