@@ -31,8 +31,8 @@ def verify(video):
             raise ValueError("Invalid Studio render report")
         performance = data.get("performance_short_preview")
         if performance is not None:
-            if performance.get("scene_count") != 7 or not 28 <= float(data["duration"]) <= 40:
-                raise ValueError("Performance Short preview must contain seven scenes and run 28–40 seconds")
+            if performance.get("scene_count") != 7 or not 50 <= float(data["duration"]) <= 59:
+                raise ValueError("Performance Short preview must contain seven scenes and run 50–59 seconds")
             if (performance.get("approved") is not False
                     or performance.get("production_ready") is not False
                     or performance.get("published") is not False):
