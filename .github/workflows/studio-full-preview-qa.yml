@@ -135,7 +135,7 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
   full-studio-preview:
-    if: github.event_name == 'workflow_dispatch' || github.event_name == 'push'
+    if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
