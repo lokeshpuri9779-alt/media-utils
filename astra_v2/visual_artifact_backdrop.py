@@ -147,6 +147,14 @@ def _cached_pack_background(root_path, scene, identity, video_format, size, shot
     candidates = select_assets(root, kind="background", tags=(scene,),
                                style=selected_style,
                                video_format=video_format, limit=50)
+    # A preferred derivative style must not make an otherwise approved
+    # environment disappear. Retry against the same scene and format without
+    # the optional style filter; select_assets still enforces approval,
+    # integrity, license, and format constraints.
+    if not candidates and selected_style is not None:
+        candidates = select_assets(root, kind="background", tags=(scene,),
+                                   style=None, video_format=video_format,
+                                   limit=50)
     if not candidates:
         return None
     seed = int.from_bytes(hashlib.sha256(str(identity).encode()).digest()[:4], "big")
