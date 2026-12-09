@@ -55,6 +55,37 @@ jobs:
       - run: python -m unittest tests.test_studio_audio_gate tests.test_visual_artifact_backdrop -v
       - run: python -m unittest tests.test_astra_studio_preview_asset_gate -v
       - run: python -m unittest tests.test_studio_visual_reuse -v
+      - name: Probe one live public trend for long-form source depth (diagnostic only)
+        continue-on-error: true
+        timeout-minutes: 5
+        run: |
+          timeout 240s python - <<'PY'
+          import json
+          from astra_v2.trend_source_collector import TRENDS_URL, _parse_feed, enrich_trends
+          from longform_trends import story_candidate
+
+          trends = _parse_feed(TRENDS_URL, 1)
+          if not trends:
+              print("ASTRA_LIVE_LONGFORM_SOURCE_GATE=" + json.dumps({
+                  "status": "no_live_trend_items", "two_summary_publishers": False
+              }, sort_keys=True), flush=True)
+          else:
+              enriched = enrich_trends(trends, max_topics=1)
+              candidate = story_candidate(enriched)
+              news = enriched[0].get("news") or []
+              summary_publishers = {
+                  str(item.get("publisher_domain") or item.get("source") or "").lower()
+                  for item in news
+                  if isinstance(item, dict) and len(str(item.get("summary") or "").strip()) >= 55
+              }
+              print("ASTRA_LIVE_LONGFORM_SOURCE_GATE=" + json.dumps({
+                  "status": "candidate_found" if candidate else "evidence_gate_not_met",
+                  "topic": str(enriched[0].get("title") or "")[:100],
+                  "feed_items": len(news),
+                  "summary_publisher_labels": len(summary_publishers),
+                  "two_summary_publishers": bool(candidate),
+              }, sort_keys=True), flush=True)
+          PY
   longform-trend-preview:
     if: github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
     runs-on: ubuntu-24.04
