@@ -2,6 +2,8 @@ import contextvars
 import threading
 import time
 import unittest
+
+from PIL import Image, ImageDraw
 from unittest.mock import patch
 
 from astra_v2 import asset_usage_audit
@@ -65,6 +67,20 @@ class ParallelFrameRendererTests(unittest.TestCase):
             load_font, range(2), max_workers=2, max_pending=2))
         self.assertEqual(len(set(worker_ids)), 2)
 
+
+    def test_thread_local_font_renders_identically_to_serial_reference(self):
+        font.cache_clear()
+        def render_glyph(_):
+            image = Image.new("RGB", (420, 90), (12, 18, 28))
+            ImageDraw.Draw(image).text(
+                (8, 8), "RAYVAN Studio parallel render 243",
+                font=font(38), fill=(245, 245, 255))
+            return image.tobytes()
+
+        serial = render_glyph(None)
+        parallel = list(ordered_parallel_map(
+            render_glyph, range(2), max_workers=2, max_pending=2))
+        self.assertEqual(parallel, [serial, serial])
 
     def test_propagates_worker_exceptions(self):
         def work(value):
