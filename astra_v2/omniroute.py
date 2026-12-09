@@ -273,15 +273,28 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         reason = str(exc)
                         narration_length_error = "narration word count invalid" in reason
                         environment_error = "story_environment must appear in visual_prompt" in reason
-                        if attempt < 2 and (narration_length_error or environment_error):
+                        visual_contract_error = any(marker in reason for marker in (
+                            "requires a concrete visual_prompt",
+                            "visual tag does not match the depicted animal",
+                            "visual must name a supported animal subject",
+                            "requires a supported story_environment",
+                            "contains an untagged or third animal species",
+                            "must use at most two animal protagonist species",
+                        ))
+                        if attempt < 2 and (narration_length_error or environment_error or visual_contract_error):
                             retry_guidance = (
-                                "\nCORRECTION REQUIRED: Rewrite the entire story. Each speech field "
+                                "\\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
                                 "must contain exactly 42 words counted by [A-Za-z0-9']+ and exactly 42 "
                                 "whitespace-separated tokens. Avoid hyphenated or slash-joined terms. "
-                                "Copy each story_environment value verbatim into its visual_prompt as "
-                                "'Environment tag: <story_environment>.' Use only supported animal "
-                                "characters, simple visible actions and reusable props. Preserve the "
-                                "required JSON schema, causal continuity and originality.\\n"
+                                "Every beat MUST include headline, speech, visual, visual_prompt, "
+                                "story_environment, label, and story_beat. The visual field must name a "
+                                "supported animal species and match the animal explicitly described in "
+                                "visual_prompt. Each visual_prompt must describe one concrete, simple visible "
+                                "action by that same animal in its supported story_environment. Copy the exact "
+                                "environment token into the prompt as 'Environment tag: <story_environment>.' "
+                                "Use only supported animals, poses and reusable props; never omit visual_prompt, "
+                                "add an untagged third animal, or describe unsupported interactions. Preserve "
+                                "the required JSON schema, causal continuity and originality.\\n"
                             )
                             print("ASTRA_GROQ_VALIDATION_RETRY=" + str(attempt + 1))
                             continue
