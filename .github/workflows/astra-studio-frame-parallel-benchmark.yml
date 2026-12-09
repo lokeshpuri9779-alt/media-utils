@@ -15,7 +15,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: astra-studio-frame-parallel-review
+  group: astra-studio-frame-parallel-review-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
@@ -127,8 +127,16 @@ jobs:
               "production_ready": False,
               "publishing_authorized": False,
           }
+          memory_delta = reports[2]["max_rss_kb"] - reports[1]["max_rss_kb"]
+          memory_budget_kb = max(256 * 1024, int(reports[1]["max_rss_kb"] * 0.25))
+          result["memory_delta_kb"] = memory_delta
+          result["memory_budget_kb"] = memory_budget_kb
           (root / "comparison.json").write_text(json.dumps(result, indent=2))
           print("ASTRA_STUDIO_FRAME_PARALLEL_AB=" + json.dumps(result, sort_keys=True))
+          assert result["frame_render_speedup"] >= 1.05, (
+              "Two frame workers did not deliver the minimum 5% frame-pipeline speedup")
+          assert memory_delta <= memory_budget_kb, (
+              "Parallel frame rendering exceeded the bounded memory-growth budget")
           PY
       - name: Archive benchmark evidence only
         if: always()
