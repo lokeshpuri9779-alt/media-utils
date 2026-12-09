@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Monitor GitHub scheduled preload executions without dispatching or publishing."""
+"""Detect missed ASTRA preloads and dispatch one bounded recovery run."""
 import datetime as dt
 import json
 import os
@@ -12,60 +12,153 @@ API = "https://api.github.com"
 OWNER_REPO = os.environ["GITHUB_REPOSITORY"]
 WORKFLOW = os.environ.get("ASTRA_PUBLISHER_WORKFLOW", "astra-v2-preload.yml")
 MAX_GAP_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_MAX_GAP_MINUTES", "390"))
+FAILURE_RETRY_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES", "45"))
+RECOVERY_COOLDOWN_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES", "90"))
 NOW = dt.datetime.now(dt.timezone.utc)
+ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
+RECOVERABLE_EVENTS = {"schedule", "workflow_dispatch", "push"}
+FAILED_CONCLUSIONS = {"failure", "timed_out", "cancelled"}
 
-def get_json(url):
-    req = urllib.request.Request(url, headers={
+
+def _headers():
+    return {
         "Accept": "application/vnd.github+json",
         "Authorization": "Bearer " + os.environ["GH_TOKEN"],
         "X-GitHub-Api-Version": "2022-11-28",
         "User-Agent": "astra-schedule-watchdog",
-    })
+    }
+
+
+def get_json(url):
+    req = urllib.request.Request(url, headers=_headers())
     with urllib.request.urlopen(req, timeout=25) as response:
         return json.load(response)
+
+
+def dispatch_workflow():
+    """Start exactly one main-branch preload after stale/failed-run checks."""
+    url = f"{API}/repos/{OWNER_REPO}/actions/workflows/{urllib.parse.quote(WORKFLOW)}/dispatches"
+    body = json.dumps({"ref": "main"}).encode("utf-8")
+    req = urllib.request.Request(
+        url, data=body, method="POST",
+        headers={**_headers(), "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(req, timeout=25) as response:
+        return response.status in (201, 204)
+
 
 def parse_time(value):
     return dt.datetime.fromisoformat(value.replace("Z", "+00:00"))
 
+
 def main():
-    if MAX_GAP_MINUTES < 10:
-        raise ValueError("Watchdog threshold must be at least 10 minutes")
-    params = urllib.parse.urlencode({"event": "schedule", "per_page": 100})
+    if MAX_GAP_MINUTES < 10 or FAILURE_RETRY_MINUTES < 10 or RECOVERY_COOLDOWN_MINUTES < 10:
+        raise ValueError("Watchdog thresholds must each be at least 10 minutes")
+
+    params = urllib.parse.urlencode({"per_page": 100})
     url = f"{API}/repos/{OWNER_REPO}/actions/workflows/{urllib.parse.quote(WORKFLOW)}/runs?{params}"
     runs = get_json(url).get("workflow_runs", [])
-    scheduled = sorted((r for r in runs if r.get("event") == "schedule"), key=lambda r: r.get("created_at", ""), reverse=True)
-    latest = scheduled[0] if scheduled else None
-    age = round((NOW - parse_time(latest["created_at"])).total_seconds() / 60, 1) if latest else None
-    # Runs API uses created_at (run record creation), not exact cron delivery time.
-    alert = age is None or age > MAX_GAP_MINUTES
+    main_runs = [
+        run for run in runs
+        if run.get("head_branch") == "main"
+        and run.get("event") in RECOVERABLE_EVENTS
+        and run.get("created_at")
+    ]
+    scheduled = sorted(
+        (run for run in main_runs if run.get("event") == "schedule"),
+        key=lambda run: run["created_at"], reverse=True,
+    )
+    latest_schedule = scheduled[0] if scheduled else None
+    latest_activity = max(main_runs, key=lambda run: run["created_at"], default=None)
+    age = (
+        round((NOW - parse_time(latest_activity["created_at"])).total_seconds() / 60, 1)
+        if latest_activity else None
+    )
+    active = [run for run in main_runs if run.get("status") in ACTIVE_STATUSES]
+    recent_recoveries = [
+        run for run in main_runs
+        if run.get("event") == "workflow_dispatch"
+        and (NOW - parse_time(run["created_at"])).total_seconds() / 60
+        <= RECOVERY_COOLDOWN_MINUTES
+    ]
+
+    gap_due = age is None or age > MAX_GAP_MINUTES
+    failed_due = bool(
+        latest_activity
+        and latest_activity.get("conclusion") in FAILED_CONCLUSIONS
+        and age is not None
+        and age > FAILURE_RETRY_MINUTES
+    )
+    recovery_reason = (
+        "recent_preload_failure" if failed_due
+        else "preload_activity_gap" if gap_due
+        else None
+    )
+
+    event = os.getenv("GITHUB_EVENT_NAME", "")
+    ref = os.getenv("GITHUB_REF", "")
+    auto_enabled = os.getenv("ASTRA_WATCHDOG_AUTO_RECOVERY", "1") == "1"
+    trusted_trigger = event in {"schedule", "workflow_dispatch"} and ref == "refs/heads/main"
+    recovery_dispatched = False
+    skipped_reason = None
+
+    if recovery_reason:
+        if not auto_enabled:
+            skipped_reason = "auto_recovery_disabled"
+        elif not trusted_trigger:
+            skipped_reason = "untrusted_trigger_or_ref"
+        elif active:
+            skipped_reason = "preload_already_active"
+        elif recent_recoveries:
+            skipped_reason = "recovery_cooldown_active"
+        else:
+            recovery_dispatched = bool(dispatch_workflow())
+            if not recovery_dispatched:
+                skipped_reason = "dispatch_not_confirmed"
+
     result = {
         "checked_at": NOW.isoformat(),
         "workflow": WORKFLOW,
         "scheduled_runs_sampled": len(scheduled),
-        "latest_scheduled_run": latest.get("html_url") if latest else None,
-        "latest_scheduled_created_at": latest.get("created_at") if latest else None,
-        "latest_scheduled_conclusion": latest.get("conclusion") if latest else None,
-        "minutes_since_latest_scheduled_run": age,
+        "latest_scheduled_run": latest_schedule.get("html_url") if latest_schedule else None,
+        "latest_scheduled_created_at": latest_schedule.get("created_at") if latest_schedule else None,
+        "latest_scheduled_conclusion": latest_schedule.get("conclusion") if latest_schedule else None,
+        "latest_activity_run": latest_activity.get("html_url") if latest_activity else None,
+        "latest_activity_event": latest_activity.get("event") if latest_activity else None,
+        "latest_activity_conclusion": latest_activity.get("conclusion") if latest_activity else None,
+        "minutes_since_latest_activity": age,
         "threshold_minutes": MAX_GAP_MINUTES,
-        "alert": alert,
-        "monitor_only": True,
+        "failure_retry_minutes": FAILURE_RETRY_MINUTES,
+        "active_preload_runs": len(active),
+        "recovery_cooldown_minutes": RECOVERY_COOLDOWN_MINUTES,
+        "recovery_reason": recovery_reason,
+        "recovery_dispatched": recovery_dispatched,
+        "recovery_skipped_reason": skipped_reason,
+        "auto_recovery_enabled": auto_enabled,
+        "alert": recovery_reason is not None,
+        "monitor_only": not recovery_dispatched,
     }
     print(json.dumps(result, indent=2))
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a", encoding="utf-8") as out:
             out.write("## ASTRA publisher schedule watchdog\n\n")
-            out.write(f"- Status: {'ALERT' if alert else 'OK'}\n")
+            out.write(f"- Status: {'RECOVERY DISPATCHED' if recovery_dispatched else 'ALERT' if result['alert'] else 'OK'}\n")
             out.write(f"- Latest scheduled run: {result['latest_scheduled_run']}\n")
-            out.write(f"- Minutes since last scheduled run: {age}\n")
-            out.write("- Monitor only: no workflow dispatch, upload, or production state changes.\n")
-    if alert:
-        print("::warning::ASTRA scheduled preload execution is overdue or unavailable")
-    return 0  # Alert through logs/summary, not a failing workflow.
+            out.write(f"- Minutes since latest preload activity: {age}\n")
+            out.write(f"- Recovery reason: {recovery_reason or 'none'}\n")
+            out.write(f"- Recovery dispatch: {recovery_dispatched}\n")
+            if skipped_reason:
+                out.write(f"- Recovery skipped: {skipped_reason}\n")
+            out.write("- Dispatch target: main-branch preload only; publisher quality and approval gates remain unchanged.\n")
+    if result["alert"]:
+        print("::warning::ASTRA preload activity is overdue or its latest run failed")
+    return 0
+
 
 if __name__ == "__main__":
     try:
         sys.exit(main())
     except (urllib.error.URLError, ValueError, KeyError) as exc:
-        print(f"::warning::ASTRA watchdog could not assess scheduling: {exc}")
-        sys.exit(0)  # Fail open for monitoring; never block publisher.
+        print(f"::warning::ASTRA watchdog could not assess or recover scheduling: {type(exc).__name__}")
+        sys.exit(0)  # Monitoring/recovery must never block the publisher.
