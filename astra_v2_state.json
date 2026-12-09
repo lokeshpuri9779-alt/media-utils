@@ -16062,11 +16062,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-09T17:18:44.487073+00:00",
+  "last_preflight_at": "2026-12-09T17:36:54.353131+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-09T17:20:14.332209+00:00",
+    "at": "2026-12-09T17:38:17.095074+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -32505,7 +32505,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-09T17:20:14.332156+00:00",
+    "at": "2026-12-09T17:38:17.095021+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "no_approved_original_story_available",
     "character_memory": "not_reported",
@@ -32516,33 +32516,33 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-09T17:20:14.332201+00:00",
+    "at": "2026-12-09T17:38:17.095066+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-09T17:19:35.889065+00:00",
+    "at": "2026-12-09T17:37:36.747935+00:00",
     "outcome": "quality_skip",
     "reason": "no_approved_original_story_available",
     "content_id": "",
     "video_url": "",
     "story_selection": {
-      "considered": 125,
+      "considered": 126,
       "not_ready": 64,
       "policy_rejected": {
         "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 15,
         "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 5,
         "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 15,
-        "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 12,
-        "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 4,
         "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 1,
         "renderer_incompatible: shot 4: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 2,
+        "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 11,
         "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction": 1,
+        "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 3,
         "not_production_ready": 3
       },
-      "already_seen": 0,
-      "duration_rejected": 3,
+      "already_seen": 2,
+      "duration_rejected": 4,
       "render_qa_rejected": 0,
       "render_exception": {},
       "background_preflight_rejected": 0,
@@ -32750,113 +32750,6 @@
                   "visual": "signal",
                   "speech": "It pointed toward a locked door beneath the stairs.",
                   "story_action": "point"
-                },
-                "review_only": true
-              }
-            }
-          ],
-          "publication_approval": false,
-          "semantic_quality": "not_verified",
-          "repair_status": "manual_scene_and_art_review_required"
-        },
-        {
-          "content_id": "rayvan-anthology-535144f2435abf94",
-          "shot_count": 4,
-          "reason": "renderer_incompatible",
-          "story_context": {
-            "content_id": "rayvan-anthology-535144f2435abf94",
-            "title": "The Little Robot and the Kite",
-            "genre": "fiction",
-            "story_environment": "",
-            "visual_style": "",
-            "story_beats": [
-              {
-                "visual": "robot",
-                "speech": "A little robot watched its handmade kite escape over the workshop roof."
-              },
-              {
-                "visual": "door",
-                "speech": "It followed the kite across rooftops and under the town's old clocktower."
-              },
-              {
-                "visual": "signal",
-                "speech": "At the tower, the robot discovered the kite was guiding it toward a broken weather vane."
-              },
-              {
-                "visual": "planet",
-                "speech": "The robot repaired the vane and the townspeople filled the bright sky with colorful kites."
-              }
-            ]
-          },
-          "missing_shots": [
-            {
-              "shot": 3,
-              "scene_id": "rayvan-anthology-535144f2435abf94:shot:3",
-              "reason": "scene_unresolved",
-              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
-              "authored_context": {
-                "source": "unmodified_story_input",
-                "source_beat_found": true,
-                "authored_fields": {
-                  "story_environment": "workshop",
-                  "visual": "signal",
-                  "speech": "At the tower, the robot discovered the kite was guiding it toward a broken weather vane.",
-                  "story_action": "idle",
-                  "story_subject": "robot"
-                },
-                "review_only": true
-              }
-            }
-          ],
-          "publication_approval": false,
-          "semantic_quality": "not_verified",
-          "repair_status": "manual_scene_and_art_review_required"
-        },
-        {
-          "content_id": "rayvan-anthology-e0cf80928a197bb4",
-          "shot_count": 4,
-          "reason": "renderer_incompatible",
-          "story_context": {
-            "content_id": "rayvan-anthology-e0cf80928a197bb4",
-            "title": "The Turtle and the Speedy Clock",
-            "genre": "fiction",
-            "story_environment": "",
-            "visual_style": "",
-            "story_beats": [
-              {
-                "visual": "signal",
-                "speech": "A turtle noticed that the town clock was spinning faster than everyone could walk."
-              },
-              {
-                "visual": "door",
-                "speech": "The rabbit tried to stop the gears but kept slipping on the tower stairs."
-              },
-              {
-                "visual": "robot",
-                "speech": "The turtle found a loose stone beneath the clock and carefully fixed the wobbly gear."
-              },
-              {
-                "visual": "forest",
-                "speech": "The bells rang at the correct hour and the town finally enjoyed a peaceful afternoon."
-              }
-            ]
-          },
-          "missing_shots": [
-            {
-              "shot": 1,
-              "scene_id": "rayvan-anthology-e0cf80928a197bb4:shot:1",
-              "reason": "scene_unresolved",
-              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
-              "authored_context": {
-                "source": "unmodified_story_input",
-                "source_beat_found": true,
-                "authored_fields": {
-                  "story_environment": "forest",
-                  "visual": "signal",
-                  "speech": "A turtle noticed that the town clock was spinning faster than everyone could walk.",
-                  "story_action": "walk",
-                  "story_prop": "clock",
-                  "story_subject": "clock"
                 },
                 "review_only": true
               }
@@ -33871,17 +33764,131 @@
           "publication_approval": false,
           "semantic_quality": "not_verified",
           "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-glassforest-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-glassforest-v1",
+            "title": "The Forest That Held the Wind",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A ranger entered a forest where every tree stood perfectly still.",
+                "visual": "forest",
+                "speech": "A ranger entered a forest where every tree stood perfectly still."
+              },
+              {
+                "visual_intent": "She heard the sound of a storm trapped inside the clear trunks.",
+                "visual": "signal",
+                "speech": "She heard the sound of a storm trapped inside the clear trunks."
+              },
+              {
+                "visual_intent": "At the forest center she found a broken flute that once guided the wind.",
+                "visual": "door",
+                "speech": "At the forest center she found a broken flute that once guided the wind."
+              },
+              {
+                "visual_intent": "She repaired the flute and played one note, releasing a gentle breeze.",
+                "visual": "forest",
+                "speech": "She repaired the flute and played one note, releasing a gentle breeze."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 2,
+              "scene_id": "rayvan-original-glassforest-v1:shot:2",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "forest",
+                  "visual_intent": "She heard the sound of a storm trapped inside the clear trunks.",
+                  "visual": "signal",
+                  "speech": "She heard the sound of a storm trapped inside the clear trunks.",
+                  "story_action": "idle"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-echo-orchard-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-echo-orchard-v1",
+            "title": "The Orchard of Echoes",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A sound engineer heard her own greeting return from an empty orchard.",
+                "visual": "forest",
+                "speech": "A sound engineer heard her own greeting return from an empty orchard."
+              },
+              {
+                "visual_intent": "Each tree repeated a different fragment whenever the wind crossed its branches.",
+                "visual": "tree",
+                "speech": "Each tree repeated a different fragment whenever the wind crossed its branches."
+              },
+              {
+                "visual_intent": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge.",
+                "visual": "signal",
+                "speech": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge."
+              },
+              {
+                "visual_intent": "Rescuers followed the sound, found the hiker, and the orchard finally fell quiet.",
+                "visual": "forest",
+                "speech": "Rescuers followed the sound, found the hiker, and the orchard finally fell quiet."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 3,
+              "scene_id": "rayvan-original-echo-orchard-v1:shot:3",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "forest",
+                  "visual_intent": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge.",
+                  "visual": "signal",
+                  "speech": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge.",
+                  "story_action": "idle"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
         }
       ],
-      "renderer_repair_rejected": 55,
+      "renderer_repair_rejected": 53,
       "approved": 0,
       "exhausted": true,
-      "rejection_total": 125,
+      "rejection_total": 126,
       "next_action": "review_renderer_incompatible_story_scenes"
     }
   },
   "last_workflow_result": {
-    "at": "2026-12-09T17:20:14.331098+00:00",
+    "at": "2026-12-09T17:38:17.093967+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -33893,36 +33900,36 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-09T17:20:14.331660+00:00",
+    "at": "2026-12-09T17:38:17.094521+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 4,
+        "eligible": 5,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 89,
-        "total": 160
+        "total": 161
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 160,
+        "before": 161,
         "fingerprint": 0,
         "id": 34,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 125,
+        "remaining": 126,
         "title": 1,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 125,
-        "remaining": 3
+        "pool": 126,
+        "remaining": 4
       },
       "ASTRA_STORY_SELECTION": {
-        "already_seen": 0,
+        "already_seen": 2,
         "approved": 0,
         "background_preflight_rejected": 0,
         "background_review_gaps": [
@@ -34135,113 +34142,6 @@
               ],
               "story_environment": "",
               "title": "The Shadow That Was Late",
-              "visual_style": ""
-            }
-          },
-          {
-            "content_id": "rayvan-anthology-535144f2435abf94",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "At the tower, the robot discovered the kite was guiding it toward a broken weather vane.",
-                    "story_action": "idle",
-                    "story_environment": "workshop",
-                    "story_subject": "robot",
-                    "visual": "signal"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
-                "scene_id": "rayvan-anthology-535144f2435abf94:shot:3",
-                "shot": 3
-              }
-            ],
-            "publication_approval": false,
-            "reason": "renderer_incompatible",
-            "repair_status": "manual_scene_and_art_review_required",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-anthology-535144f2435abf94",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "A little robot watched its handmade kite escape over the workshop roof.",
-                  "visual": "robot"
-                },
-                {
-                  "speech": "It followed the kite across rooftops and under the town's old clocktower.",
-                  "visual": "door"
-                },
-                {
-                  "speech": "At the tower, the robot discovered the kite was guiding it toward a broken weather vane.",
-                  "visual": "signal"
-                },
-                {
-                  "speech": "The robot repaired the vane and the townspeople filled the bright sky with colorful kites.",
-                  "visual": "planet"
-                }
-              ],
-              "story_environment": "",
-              "title": "The Little Robot and the Kite",
-              "visual_style": ""
-            }
-          },
-          {
-            "content_id": "rayvan-anthology-e0cf80928a197bb4",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "A turtle noticed that the town clock was spinning faster than everyone could walk.",
-                    "story_action": "walk",
-                    "story_environment": "forest",
-                    "story_prop": "clock",
-                    "story_subject": "clock",
-                    "visual": "signal"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
-                "scene_id": "rayvan-anthology-e0cf80928a197bb4:shot:1",
-                "shot": 1
-              }
-            ],
-            "publication_approval": false,
-            "reason": "renderer_incompatible",
-            "repair_status": "manual_scene_and_art_review_required",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-anthology-e0cf80928a197bb4",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "A turtle noticed that the town clock was spinning faster than everyone could walk.",
-                  "visual": "signal"
-                },
-                {
-                  "speech": "The rabbit tried to stop the gears but kept slipping on the tower stairs.",
-                  "visual": "door"
-                },
-                {
-                  "speech": "The turtle found a loose stone beneath the clock and carefully fixed the wobbly gear.",
-                  "visual": "robot"
-                },
-                {
-                  "speech": "The bells rang at the correct hour and the town finally enjoyed a peaceful afternoon.",
-                  "visual": "forest"
-                }
-              ],
-              "story_environment": "",
-              "title": "The Turtle and the Speedy Clock",
               "visual_style": ""
             }
           },
@@ -35250,25 +35150,139 @@
               "title": "The Bakery at Moonrise",
               "visual_style": ""
             }
+          },
+          {
+            "content_id": "rayvan-original-glassforest-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "She heard the sound of a storm trapped inside the clear trunks.",
+                    "story_action": "idle",
+                    "story_environment": "forest",
+                    "visual": "signal",
+                    "visual_intent": "She heard the sound of a storm trapped inside the clear trunks."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-glassforest-v1:shot:2",
+                "shot": 2
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-glassforest-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A ranger entered a forest where every tree stood perfectly still.",
+                  "visual": "forest",
+                  "visual_intent": "A ranger entered a forest where every tree stood perfectly still."
+                },
+                {
+                  "speech": "She heard the sound of a storm trapped inside the clear trunks.",
+                  "visual": "signal",
+                  "visual_intent": "She heard the sound of a storm trapped inside the clear trunks."
+                },
+                {
+                  "speech": "At the forest center she found a broken flute that once guided the wind.",
+                  "visual": "door",
+                  "visual_intent": "At the forest center she found a broken flute that once guided the wind."
+                },
+                {
+                  "speech": "She repaired the flute and played one note, releasing a gentle breeze.",
+                  "visual": "forest",
+                  "visual_intent": "She repaired the flute and played one note, releasing a gentle breeze."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Forest That Held the Wind",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-echo-orchard-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge.",
+                    "story_action": "idle",
+                    "story_environment": "forest",
+                    "visual": "signal",
+                    "visual_intent": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-echo-orchard-v1:shot:3",
+                "shot": 3
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-echo-orchard-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A sound engineer heard her own greeting return from an empty orchard.",
+                  "visual": "forest",
+                  "visual_intent": "A sound engineer heard her own greeting return from an empty orchard."
+                },
+                {
+                  "speech": "Each tree repeated a different fragment whenever the wind crossed its branches.",
+                  "visual": "tree",
+                  "visual_intent": "Each tree repeated a different fragment whenever the wind crossed its branches."
+                },
+                {
+                  "speech": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge.",
+                  "visual": "signal",
+                  "visual_intent": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge."
+                },
+                {
+                  "speech": "Rescuers followed the sound, found the hiker, and the orchard finally fell quiet.",
+                  "visual": "forest",
+                  "visual_intent": "Rescuers followed the sound, found the hiker, and the orchard finally fell quiet."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Orchard of Echoes",
+              "visual_style": ""
+            }
           }
         ],
-        "considered": 125,
-        "duration_rejected": 3,
+        "considered": 126,
+        "duration_rejected": 4,
         "not_ready": 64,
         "policy_rejected": {
           "not_production_ready": 3,
           "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 15,
-          "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 4,
+          "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 3,
           "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 5,
           "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 15,
           "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction": 1,
           "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 1,
-          "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 12,
+          "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 11,
           "renderer_incompatible: shot 4: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 2
         },
         "render_exception": {},
         "render_qa_rejected": 0,
-        "renderer_repair_rejected": 55
+        "renderer_repair_rejected": 53
       }
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
