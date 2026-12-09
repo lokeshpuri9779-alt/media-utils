@@ -18,6 +18,7 @@ import subprocess
 import tempfile
 import wave
 from functools import lru_cache
+from threading import local
 
 import httpx
 import numpy as np
@@ -50,15 +51,43 @@ THEMES = {
 }
 
 
-@lru_cache(maxsize=128)
-@lru_cache(maxsize=80)
-def font(size, regular=False):
+_FONT_THREAD_LOCAL = local()
+
+
+def _load_font(size, regular=False):
     name = 'DejaVuSans.ttf' if regular else 'DejaVuSans-Bold.ttf'
     for root in ('/usr/share/fonts/truetype/dejavu', '/usr/share/fonts/dejavu'):
         path = Path(root) / name
         if path.exists():
             return ImageFont.truetype(str(path), int(size))
     raise RuntimeError('DejaVu fonts are required for Studio rendering.')
+
+
+def font(size, regular=False):
+    """Cache FreeType fonts per thread; FreeTypeFont instances are not shared."""
+    cache = getattr(_FONT_THREAD_LOCAL, "cache", None)
+    if cache is None:
+        cache = lru_cache(maxsize=80)(_load_font)
+        _FONT_THREAD_LOCAL.cache = cache
+    return cache(int(size), bool(regular))
+
+
+def _font_cache_clear():
+    cache = getattr(_FONT_THREAD_LOCAL, "cache", None)
+    if cache is not None:
+        cache.cache_clear()
+
+
+def _font_cache_info():
+    cache = getattr(_FONT_THREAD_LOCAL, "cache", None)
+    if cache is None:
+        return lru_cache(maxsize=80)(_load_font).cache_info()
+    return cache.cache_info()
+
+
+# Preserve the cache-inspection hooks used by Studio regression tests.
+font.cache_clear = _font_cache_clear
+font.cache_info = _font_cache_info
 
 
 def ease(v):
