@@ -49,6 +49,16 @@ def main():
         )
         if confirmed:
             report["outcome"] = "confirmed"
+            # A confirmed pending upload is the only event allowed to wake the
+            # next production preload. Persist this intent so a transient
+            # workflow-dispatch failure can be retried by the next poll.
+            previous_wake = state.get("pending_preload_wake")
+            previous_ids = (previous_wake.get("confirmed_ids", [])
+                            if isinstance(previous_wake, dict) else [])
+            state["pending_preload_wake"] = {
+                "confirmed_ids": sorted(set(str(x) for x in previous_ids + confirmed)),
+                "at": report["at"],
+            }
         elif review:
             report["outcome"] = "needs_review"
         else:
