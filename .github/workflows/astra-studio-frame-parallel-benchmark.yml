@@ -85,7 +85,14 @@ jobs:
                   "max_rss_kb": timing["max_rss_kb"],
                   "frame_render_wall_seconds": performance["frame_render_wall_seconds"],
                   "frame_composition_seconds": performance["frame_composition_seconds"],
+              "encode_and_composition_seconds": performance["encode_and_composition_seconds"],
+              "scene_plan": report["scenes"],
               }
+
+          assert reports[1]["scene_plan"] == reports[2]["scene_plan"], \
+              "Serial and parallel runs did not use the same frozen scene plan"
+          assert reports[1]["frame_source_sha256"] == reports[2]["frame_source_sha256"], \
+              "Parallel compositor frames differ from serial source frames"
 
           total_abs = 0
           total_values = 0
@@ -141,8 +148,9 @@ jobs:
               "serial": reports[1],
               "two_workers": reports[2],
               "frame_render_speedup": round(serial_time / max(parallel_time, 0.001), 3),
-              "total_wall_speedup": round(
-                  reports[1]["wall_seconds"] / max(reports[2]["wall_seconds"], 0.001), 3),
+              "encode_pipeline_speedup": round(
+                  reports[1]["encode_and_composition_seconds"] /
+                  max(reports[2]["encode_and_composition_seconds"], 0.001), 3),
               "same_raw_frame_sequence": raw_frame_hashes_equal,
               "raw_frame_hash_serial": reports[1]["frame_source_sha256"],
               "raw_frame_hash_parallel": reports[2]["frame_source_sha256"],
