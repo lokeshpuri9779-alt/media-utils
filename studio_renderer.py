@@ -1996,23 +1996,34 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
         from astra_v2.pillow_scene_motion import render_scene_frame
         count=math.ceil(duration*FPS);actual_duration=count/FPS
         frame_composition_seconds=0.0
+        frame_render_wall_seconds=0.0
         frame_pipe_write_seconds=0.0
         ffmpeg_wait_seconds=0.0
+        from astra_v2.parallel_frame_renderer import configured_frame_workers, ordered_parallel_map
+        frame_workers=configured_frame_workers()
+        # Frame composition uses at most two worker threads; FFmpeg is reduced
+        # to one encoder thread while those workers are active on a 2-vCPU runner.
         cmd=[get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y',
              '-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','pipe:0',
              '-i',str(audio),'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf','18',
-             '-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
+             '-threads',str(1 if frame_workers > 1 else 2),'-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
              '-af','loudnorm=I=-14:TP=-1.0:LRA=7','-movflags','+faststart','-shortest',str(out)]
+        def compose_frame(index):
+            frame_started=_time.perf_counter()
+            frame=render_scene_frame(render_frame,plan,index/FPS,genre,duration)
+            return frame, _time.perf_counter()-frame_started
         with (tmp/'ffmpeg.log').open('wb') as log:
             proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=log)
             try:
-                for i in range(count):
-                    frame_started=_time.perf_counter()
-                    frame=render_scene_frame(render_frame,plan,i/FPS,genre,duration)
-                    frame_composition_seconds+=_time.perf_counter()-frame_started
+                frame_wall_started=_time.perf_counter()
+                for frame, composition_seconds in ordered_parallel_map(
+                        compose_frame, range(count), max_workers=frame_workers,
+                        max_pending=frame_workers * 2):
+                    frame_composition_seconds+=composition_seconds
                     write_started=_time.perf_counter()
                     proc.stdin.write(frame.tobytes())
                     frame_pipe_write_seconds+=_time.perf_counter()-write_started
+                frame_render_wall_seconds=_time.perf_counter()-frame_wall_started
                 proc.stdin.close()
                 wait_started=_time.perf_counter()
                 return_code=proc.wait(timeout=120)
@@ -2059,6 +2070,8 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
                 'narration_synthesis_seconds':round(narration_seconds,3),
                 'audio_mix_seconds':round(audio_mix_seconds,3),
                 'frame_composition_seconds':round(frame_composition_seconds,3),
+                'frame_render_wall_seconds':round(frame_render_wall_seconds,3),
+                'frame_worker_count':frame_workers,
                 'frame_pipe_write_seconds':round(frame_pipe_write_seconds,3),
                 'ffmpeg_finalize_seconds':round(ffmpeg_wait_seconds,3),
                 'encode_and_composition_seconds':round(encode_seconds,3),
@@ -2110,6 +2123,8 @@ if __name__ == '__main__':
     elif args.preview:
         demo=dict(genre='space',content_id='venus-spin',hook='ONE SPIN',
                   question='Venus rotates slowly.',answer='243 Earth days per rotation.')
-        render_short(demo,args.preview)
+        report=render_short(demo,args.preview)
+        args.preview.with_suffix('.json').write_text(
+            json.dumps(report,indent=2,default=str),encoding='utf-8')
     else:
         parser.error('one of --preview or --premium-preview is required')
