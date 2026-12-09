@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from astra_v2.autonomous_story_proposals import proposal
+from astra_v2.genre_story_supply import SCENARIOS, NARRATIVE_STRUCTURES, genre_proposal
 from astra_v2.parallel_story_workers import WORKERS, STORIES_PER_RUN, worker_allocation
 from astra_v2.story_batch_checkpoint import checkpoint_record, write_checkpoint
 
@@ -22,11 +23,29 @@ def worker_indices(start_index, worker_index, *, workers=WORKERS, total=STORIES_
     return [start_index + worker_index + i * workers for i in range(count)]
 
 
+def candidate_for_worker(index):
+    """Use a genre-forward mix to correct the mystery-heavy legacy catalogue.
+
+    Three quarters of new worker proposals come from the eight-family genre
+    catalogue; one quarter retain the deterministic mystery engine. Scenario
+    and structure indices rotate deterministically across worker stripes.
+    """
+    if index % 4 == 0:
+        candidate = proposal(index)
+        candidate["genre"] = "mystery"
+        return candidate
+    return genre_proposal(
+        index,
+        scenario_index=index % len(SCENARIOS),
+        structure_index=index % len(NARRATIVE_STRUCTURES),
+    )
+
+
 def generate_worker(batch_id, worker_index, start_index, output_dir, *,
                     workers=WORKERS, total=STORIES_PER_RUN):
     if not isinstance(batch_id, str) or not batch_id.strip():
         raise ValueError("invalid_batch_id")
-    stories = [proposal(index) for index in worker_indices(
+    stories = [candidate_for_worker(index) for index in worker_indices(
         start_index, worker_index, workers=workers, total=total)]
     if any(story.get("production_ready") is not False for story in stories):
         raise ValueError("unexpected_production_ready")
