@@ -131,7 +131,7 @@ jobs:
               state.pop("pending_preload_wake", None)
               with open(state_path, "w", encoding="utf-8") as handle:
                   json.dump(state, handle, ensure_ascii=False, indent=2)
-                  handle.write("\\n")
+                  handle.write("\n")
           PY
 
       - name: Persist reconciliation journal
