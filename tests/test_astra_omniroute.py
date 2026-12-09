@@ -306,6 +306,28 @@ class OmniRouteTests(unittest.TestCase):
         }, clear=True):
             self.assertTrue(omniroute.enabled())
 
+    def test_gemini_not_called_without_explicit_free_plan_confirmation(self):
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_ENABLED": "1", "GEMINI_API_KEY": "test",
+        }, clear=True):
+            self.assertFalse(omniroute.enabled())
+            with patch("astra_v2.omniroute_gemini.generate") as gemini:
+                self.assertIsNone(omniroute.generate(set(), set()))
+                gemini.assert_not_called()
+
+    def test_gemini_enabled_only_after_explicit_free_plan_confirmation(self):
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_ENABLED": "1", "GEMINI_API_KEY": "test",
+            "ASTRA_GEMINI_FREE_CONFIRMED": "1",
+        }, clear=True):
+            self.assertTrue(omniroute.enabled())
+
+    def test_preload_workflow_defaults_gemini_to_free_confirmation_off(self):
+        from pathlib import Path
+        workflow = Path(".github/workflows/astra-v2-preload.yml").read_text()
+        self.assertIn("vars.ASTRA_GEMINI_FREE_CONFIRMED == '1'", workflow)
+        self.assertIn("ASTRA_GEMINI_FREE_CONFIRMED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED || '0' }}", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
