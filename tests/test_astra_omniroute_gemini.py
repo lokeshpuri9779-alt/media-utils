@@ -66,6 +66,30 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertIn("gemini-3.5-flash-lite", requested[-1])
         self.assertNotIn("gemini-2.5-flash-lite", requested[-1])
 
+    def test_max_tokens_response_uses_configured_free_fallback(self):
+        import io
+        import json
+        requested = []
+        responses = [
+            {"candidates": [{"finishReason": "MAX_TOKENS"}]},
+            {"candidates": [{"finishReason": "MAX_TOKENS"}]},
+        ]
+        def fake_urlopen(request, timeout):
+            requested.append(request.full_url)
+            return io.BytesIO(json.dumps(responses[len(requested) - 1]).encode())
+        with patch.dict(os.environ, {
+            "GEMINI_API_KEY": "test", "ASTRA_GEMINI_ENABLED": "1",
+            "ASTRA_GEMINI_MODEL": "gemini-3.8-flash",
+            "ASTRA_GEMINI_FALLBACK_MODEL": "gemini-3.5-flash-lite",
+        }, clear=True), patch.object(
+            omniroute_gemini.urllib.request, "urlopen", side_effect=fake_urlopen
+        ):
+            with self.assertRaisesRegex(ValueError, "finishReason=MAX_TOKENS"):
+                omniroute_gemini.generate(set(), set())
+        self.assertEqual(len(requested), 2)
+        self.assertIn("gemini-3.8-flash", requested[0])
+        self.assertIn("gemini-3.5-flash-lite", requested[1])
+
     def test_default_model_pair_has_independent_404_fallback(self):
         import io
         import json
@@ -154,6 +178,7 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertEqual(len(requests), 1)
         config = requests[0]["generationConfig"]
         self.assertEqual(config["responseMimeType"], "application/json")
+        self.assertEqual(config["maxOutputTokens"], 4800)
         self.assertNotIn("responseSchema", config)
         schema = config["responseJsonSchema"]
         self.assertEqual(schema["type"], "object")

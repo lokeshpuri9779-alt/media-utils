@@ -254,7 +254,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json",
                              "responseJsonSchema": response_schema,
-                             "temperature": 0.9, "maxOutputTokens": 2400}}).encode()
+                             "temperature": 0.9, "maxOutputTokens": 4800}}).encode()
     # A second explicitly configured free-tier model may recover from a removed
     # model (404) or transient failures. Never bypass auth, quota or policy errors.
     fallback = os.getenv("ASTRA_GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
@@ -296,16 +296,23 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                 raise RuntimeError("Gemini transport failed: " + type(exc).__name__) from exc
         else:
             continue
-        # A completed response ends failover; only exhausted transient errors continue.
+        # A token-truncated response is not a completed story. Try the
+        # explicitly configured secondary free model once before failing closed.
         if result is not None:
+            candidates = result.get("candidates") or []
+            if (candidates and candidates[0].get("finishReason") == "MAX_TOKENS"
+                    and model_index + 1 < len(models)):
+                result = None
+                continue
             break
     if result is None:
         raise RuntimeError("Gemini exhausted configured free-tier models without a response")
     candidates = result.get("candidates") or []
     if not candidates:
         raise ValueError("Gemini returned no candidates")
-    if candidates[0].get("finishReason") not in (None, "STOP"):
-        raise ValueError("Gemini response incomplete")
+    finish_reason = candidates[0].get("finishReason")
+    if finish_reason not in (None, "STOP"):
+        raise ValueError("Gemini response incomplete: finishReason=" + str(finish_reason))
     parts = (candidates[0].get("content") or {}).get("parts") or []
     data = json.loads("".join(part.get("text", "") for part in parts))
     title = data.get("title")
