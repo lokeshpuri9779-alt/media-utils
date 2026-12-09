@@ -37,7 +37,7 @@ class SemanticArtReviewTests(unittest.TestCase):
             response = {"candidates": [{"content": {"parts": [{"text": json.dumps({
                 "scenes": [{"scene_id": "001", "issues": [],
                             **{k: True for k in CRITERIA}}]})}]}}]}
-            with patch.dict(os.environ, {"GEMINI_API_KEY": "fake",
+            with patch.dict(os.environ, {"GEMINI_API_KEY": "fake", "ASTRA_GEMINI_FREE_CONFIRMED": "1",
                                           "ASTRA_GEMINI_ART_REVIEW_MODEL": "test-model"}):
                 report = review({"content_id": "story1", "title": "Test",
                                  "story_beats": [{"visual_prompt": "A fox near a river"}]},
@@ -45,6 +45,26 @@ class SemanticArtReviewTests(unittest.TestCase):
             self.assertTrue(report["semantic_pass"])
             self.assertFalse(report["independent_visual_approval"])
             self.assertFalse(report["publication_triggered"])
+
+    def test_semantic_review_requires_free_tier_confirmation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            image = root / "scene-1.png"
+            Image.new("RGB", (360, 640), (20, 30, 40)).save(image)
+            manifest = root / "staging-manifest.json"
+            manifest.write_text(json.dumps({"schema": "astra.art.staging.v1",
+                "publication_triggered": False, "assets": [{
+                "scene_id": "001", "story_content_id": "story1",
+                "status": "pending_review", "path": image.name,
+                "sha256": hashlib.sha256(image.read_bytes()).hexdigest()}]}))
+            with patch.dict(os.environ, {
+                "GEMINI_API_KEY": "fake",
+                "ASTRA_GEMINI_ART_REVIEW_MODEL": "test-model",
+            }, clear=True):
+                with self.assertRaisesRegex(ValueError, "gemini_free_tier_not_confirmed"):
+                    review({"content_id": "story1", "title": "Test",
+                            "story_beats": [{"visual_prompt": "A fox near a river"}]},
+                           manifest, opener=lambda *a, **k: self.fail("provider must not be called"))
 
     def test_bad_story_identity_fails_before_network(self):
         with tempfile.TemporaryDirectory() as tmp:
