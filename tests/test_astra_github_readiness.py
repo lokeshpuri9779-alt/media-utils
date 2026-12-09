@@ -203,7 +203,7 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("python -m astra_v2.reconcile_only", workflow)
         self.assertIn("pending_preload_wake", controller)
         self.assertIn("confirmed_ids", workflow)
-        self.assertIn("gh workflow run", workflow)
+        self.assertIn('["gh", "workflow", "run", "astra-v2-preload.yml"', workflow)
         self.assertIn("recent_success", workflow)
         self.assertIn("public and processed", workflow)
         self.assertIn("actions: write", workflow)
