@@ -170,7 +170,7 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertIn("Keep at least one protagonist visual tag consistent", requests[0]["contents"][0]["parts"][0]["text"])
         self.assertIn("at least three genuinely different shots", requests[0]["contents"][0]["parts"][0]["text"])
         self.assertIn("cold-opens on a specific disruption", requests[0]["contents"][0]["parts"][0]["text"])
-        self.assertIn("41-43 whitespace-separated words", requests[0]["contents"][0]["parts"][0]["text"])
+        self.assertIn("32-38 words per beat", requests[0]["contents"][0]["parts"][0]["text"])
         prompt = requests[0]["contents"][0]["parts"][0]["text"]
         self.assertIn("actual spoken words inside double quotation marks", prompt)
         self.assertIn("stable personality trait", prompt)
