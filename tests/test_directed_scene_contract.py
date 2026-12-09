@@ -58,6 +58,23 @@ class DirectedSceneContractTests(unittest.TestCase):
         }
         self.assertEqual(validate_story_shot(shot), "solo")
 
+    def test_explicit_supported_story_subject_replaces_legacy_signal_icon(self):
+        # draw_visual renders story_subject first, so a legacy signal tag must
+        # not reject a scene whose explicit, narrated book subject is drawn.
+        shot = {
+            "visual": "signal", "story_subject": "book",
+            "speech": "The pages described a stranger who would arrive before dawn.",
+            "visual_prompt": "book: pages describing a stranger before dawn",
+        }
+        self.assertEqual(validate_story_shot(shot), "directed")
+
+    def test_signal_tag_without_explicit_narrated_subject_stays_rejected(self):
+        with self.assertRaises(CreativeReject):
+            validate_story_shot({
+                "visual": "signal",
+                "speech": "A child watched a stranger arrive before dawn.",
+            })
+
     def test_beacon_is_valid_signal_but_ordinary_light_is_not(self):
         self.assertEqual(validate_story_shot({
             "visual": "signal",
