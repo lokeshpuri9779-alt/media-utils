@@ -44,6 +44,21 @@ def summarize_topics(enriched: list[dict]) -> list[dict]:
     return result
 
 
+def select_probe_topics(trends: list[dict]) -> list[str]:
+    """Pair one live trend with the previously failing production topic."""
+    titles = [str(row.get("title") or "").strip()
+              for row in trends if isinstance(row, dict) and row.get("title")]
+    primary = titles[0] if titles else "India economy"
+    if primary.casefold() == "mars mission":
+        secondary = next(
+            (title for title in titles[1:] if title.casefold() != primary.casefold()),
+            "India economy",
+        )
+    else:
+        secondary = "Mars mission"
+    return [primary, secondary]
+
+
 def run(output: str = "runtime-health/longform-source-health.json") -> dict:
     report = {
         "schema": "astra.longform.source-health.v1",
@@ -63,16 +78,10 @@ def run(output: str = "runtime-health/longform-source-health.json") -> dict:
         trends = []
         report["trend_feed_error"] = _source_error_label(exc)
 
-    # Use live trend topics when available. Stable fallback topics still let
-    # the probe test RSS access when Google Trends itself is unavailable.
-    titles = [str(row.get("title") or "").strip() for row in trends if row.get("title")]
-    fallback = ["India economy", "Mars mission"]
-    for title in fallback:
-        if len(titles) >= 2:
-            break
-        if title not in titles:
-            titles.append(title)
-    candidates = [{"title": title, "news": []} for title in titles[:2]]
+    # Always include Mars mission: production previously failed its source
+    # gate for this exact topic. Pair it with one current trend when possible.
+    candidates = [{"title": title, "news": []}
+                  for title in select_probe_topics(trends)]
     try:
         enriched = enrich_trends(candidates, max_topics=2)
         report["topics"] = summarize_topics(enriched)
