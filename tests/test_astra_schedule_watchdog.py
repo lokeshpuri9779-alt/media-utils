@@ -41,7 +41,8 @@ class WatchdogTests(TestCase):
             out = io.StringIO()
             with contextlib.redirect_stdout(out):
                 self.assertEqual(module.main(), 0)
-            return json.loads(out.getvalue()), dispatch
+            parsed, _ = json.JSONDecoder().raw_decode(out.getvalue())
+            return parsed, dispatch
 
     @staticmethod
     def run_record(created, *, event="schedule", status="completed",
