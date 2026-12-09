@@ -3,7 +3,7 @@
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 2,
-  "confirmed_today": 1,
+  "confirmed_today": 2,
   "last_attempt_at": "2026-12-09T20:49:35.846535+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16118,16 +16118,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "-QIHEyQSpnE": {
-      "content_id": "rayvan-forge-b2ab5bf84854ec7d",
+    },
+    "rayvan-forge-b2ab5bf84854ec7d": {
+      "video_id": "-QIHEyQSpnE",
+      "confirmed_at": "2026-12-09T20:51:37.368355+00:00",
       "title": "The Owl and the Glass Moon",
-      "day": "2026-12-10",
-      "uploaded_at": "2026-12-09T20:49:37.289292+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-09T20:49:37.289292+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "b7f733bf30b430f8724fab6dc5e4927dae4d0f8c76cc40c1cde9fb4dfbf71044",
       "story_beats": [
@@ -16180,31 +16178,31 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
-  "last_outcome": "processing",
-  "last_error": "",
-  "last_preflight_at": "2026-12-09T20:48:48.754056+00:00",
-  "last_preflight_reason": "ready",
-  "last_preflight_outcome": "ready",
+  "pending": {},
+  "last_outcome": "published",
+  "last_preflight_at": "2026-12-09T20:51:36.972546+00:00",
+  "last_preflight_reason": "min_interval",
+  "last_preflight_outcome": "published",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-09T20:49:37.844814+00:00",
+    "at": "2026-12-09T20:51:37.638906+00:00",
     "early_tests": "success",
     "preflight_step": "success",
-    "render_due": "true",
+    "render_due": "false",
     "job_status_before_persist": "success",
-    "dependencies_step": "success",
-    "publish_step": "success",
+    "dependencies_step": "skipped",
+    "publish_step": "skipped",
     "cover_tests": "",
-    "motion_tests": "success",
-    "animal_tests": "success",
-    "cover_package_tests": "success",
-    "quality_tests": "success",
-    "policy_tests": "success",
-    "queue_tests": "success",
-    "oauth_tests": "success",
-    "layer_tests": "success"
+    "motion_tests": "skipped",
+    "animal_tests": "skipped",
+    "cover_package_tests": "skipped",
+    "quality_tests": "skipped",
+    "policy_tests": "skipped",
+    "queue_tests": "skipped",
+    "oauth_tests": "skipped",
+    "layer_tests": "skipped"
   },
   "last_feedback_attempt_at": "2026-12-09T17:15:42.862269+00:00",
   "reserved": {
@@ -32746,10 +32744,10 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-09T20:49:37.844756+00:00",
-    "publication_outcome": "processing",
-    "publication_reason": "",
-    "character_memory": "not_approved_or_missing_identity",
+    "at": "2026-12-09T20:51:37.638862+00:00",
+    "publication_outcome": "published",
+    "publication_reason": "min_interval",
+    "character_memory": "not_reported",
     "character_memory_error": null,
     "first_candidate_manifest": false,
     "existing_character_proposal": false,
@@ -32757,9 +32755,9 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-09T20:49:37.844804+00:00",
+    "at": "2026-12-09T20:51:37.638899+00:00",
     "history_file_present": true,
-    "publication_outcome": "processing",
+    "publication_outcome": "published",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
@@ -32771,22 +32769,22 @@
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-09T20:49:37.843999+00:00",
-    "preflight_due": "true",
+    "at": "2026-12-09T20:51:37.638239+00:00",
+    "preflight_due": "false",
     "preflight_step": "success",
-    "publish_step": "success",
+    "publish_step": "skipped",
     "job_status_before_persist": "success",
-    "outcome": "processing",
-    "reason": "",
-    "fresh_upload_attempted": true,
+    "outcome": "published",
+    "reason": "min_interval",
+    "fresh_upload_attempted": false,
     "fresh_publication_confirmed": false,
-    "reconciled_previous_publication": false
+    "reconciled_previous_publication": true
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-09T20:49:37.844682+00:00",
-    "collection_status": "not_applicable_preloaded_candidate",
-    "publish_step": "success",
-    "selection_source": "preload_artifact",
+    "at": "2026-12-09T20:51:37.638825+00:00",
+    "collection_status": "not_applicable_publisher_skipped",
+    "publish_step": "skipped",
+    "selection_source": "no_render",
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },

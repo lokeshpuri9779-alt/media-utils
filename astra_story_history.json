@@ -14447,6 +14447,63 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-b2ab5bf84854ec7d",
+      "video_id": "-QIHEyQSpnE",
+      "confirmed_at": "2026-12-09T20:51:37.368355+00:00",
+      "title": "The Owl and the Glass Moon",
+      "plot_fingerprint": "b7f733bf30b430f8724fab6dc5e4927dae4d0f8c76cc40c1cde9fb4dfbf71044",
+      "story_beats": [
+        {
+          "headline": "A SECOND MOON",
+          "speech": "An owl named Mira noticed two bright moons above the quiet forest lake. One hung in the sky, while the other seemed to float beneath the water. Mira had watched this lake for years, but never before had the reflection looked so perfectly round.",
+          "visual": "owl",
+          "visual_prompt": "owl: An owl named Mira noticed two bright moons above the quiet forest lake. One hung in the sky, while the other seemed to float beneath the water. Mira had watched this lake for years, but never before had the reflection looked so perfectly round.",
+          "visual_intent": "An owl named Mira noticed two bright moons above the quiet forest lake. One hung in the sky, while the other seemed to float beneath the water. Mira had watched this lake for years, but never before had the reflection looked so perfectly round.",
+          "label": "TWO MOONS",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE RIPPLE TEST",
+          "speech": "Mira watched the lower moon and waited for the wind to stop. The reflection broke into silver pieces whenever a fish moved below the surface. She wondered why one patch of water stayed smooth while every other part of the lake shimmered.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira watched the lower moon and waited for the wind to stop. The reflection broke into silver pieces whenever a fish moved below the surface. She wondered why one patch of water stayed smooth while every other part of the lake shimmered.",
+          "visual_intent": "Mira watched the lower moon and waited for the wind to stop. The reflection broke into silver pieces whenever a fish moved below the surface. She wondered why one patch of water stayed smooth while every other part of the lake shimmered.",
+          "label": "SILVER RIPPLE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN GLASS",
+          "speech": "Mira explored the muddy shore and found a round glass lens half buried beneath the reeds. The lens reflected the real moon onto one still patch of water, creating the second circle. The mystery was a forgotten object, not another moon.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira explored the muddy shore and found a round glass lens half buried beneath the reeds. The lens reflected the real moon onto one still patch of water, creating the second circle. The mystery was a forgotten object, not another moon.",
+          "visual_intent": "Mira explored the muddy shore and found a round glass lens half buried beneath the reeds. The lens reflected the real moon onto one still patch of water, creating the second circle. The mystery was a forgotten object, not another moon.",
+          "label": "THE LENS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ONE MOON IS ENOUGH",
+          "speech": "Mira looked through the clean lens and saw the moon framed like a tiny window. She placed the lens safely beside an old tree, away from the water. The lake returned to one reflection, and Mira watched the real moon rise.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira looked through the clean lens and saw the moon framed like a tiny window. She placed the lens safely beside an old tree, away from the water. The lake returned to one reflection, and Mira watched the real moon rise.",
+          "visual_intent": "Mira looked through the clean lens and saw the moon framed like a tiny window. She placed the lens safely beside an old tree, away from the water. The lake returned to one reflection, and Mira watched the real moon rise.",
+          "label": "MYSTERY SOLVED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
