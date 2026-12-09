@@ -19,6 +19,7 @@ on:
       - 'astra_v2/preload_worker.py'
       - 'astra_v2/preload_saturation.py'
       - 'tests/test_astra_preload_saturation.py'
+      - 'tests/test_astra_publisher_artwork_gap_handoff.py'
       - 'requirements.txt'
 
 permissions:
@@ -35,6 +36,8 @@ jobs:
           python-version: '3.12'
       - name: Verify free GitHub production contract
         run: python -m unittest discover -s tests -p 'test_astra_github_readiness.py' -v
+      - name: Verify publisher artwork review-only handoff
+        run: python -m unittest discover -s tests -p 'test_astra_publisher_artwork_gap_handoff.py' -v
       - name: Install real publisher early-test dependencies
         run: |
           python -m pip install --disable-pip-version-check \
