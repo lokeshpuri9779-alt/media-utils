@@ -350,7 +350,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             if visual_contract_error:
                                 print("ASTRA_OPENROUTER_VISUAL_CONTRACT_RETRY=" + str(attempt + 1))
                             retry_guidance = (
-                                "\\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
+                                "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
                                 "must contain exactly 42 words counted by [A-Za-z0-9']+ and exactly 42 "
                                 "whitespace-separated tokens. Avoid hyphenated or slash-joined terms. Count "
                                 "each beat separately; do not shorten the narration. Every beat MUST include "
