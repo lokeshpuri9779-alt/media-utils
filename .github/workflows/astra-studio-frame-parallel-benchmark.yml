@@ -43,21 +43,13 @@ jobs:
           from studio_renderer import ensure_voice_assets
           print("ASTRA_STUDIO_VOICE_CACHE=" + str(ensure_voice_assets()))
           PY
-      - name: Render identical review-only sample serially and with two frame workers
-        shell: bash
+      - name: Render serial and parallel from one frozen voice plan
         run: |
-          set -euo pipefail
-          for workers in 1 2; do
-            folder="runtime-artifacts/frame-parallel/$workers-workers"
-            mkdir -p "$folder"
-            /usr/bin/time -f '{"wall_seconds":%e,"max_rss_kb":%M}' \
-              -o "$folder/time.json" \
-              env ASTRA_STUDIO_FRAME_WORKERS="$workers" \
-              python studio_renderer.py --preview "$folder/studio.mp4" \
-              > "$folder/render.log" 2>&1
-            test -s "$folder/studio.mp4"
-            test -s "$folder/studio.json"
-          done
+          python -m tools.astra_frame_parallel_ab --output-dir runtime-artifacts/frame-parallel
+          test -s runtime-artifacts/frame-parallel/1-workers/studio.mp4
+          test -s runtime-artifacts/frame-parallel/2-workers/studio.mp4
+          test -s runtime-artifacts/frame-parallel/1-workers/studio.json
+          test -s runtime-artifacts/frame-parallel/2-workers/studio.json
       - name: Compare decoded frames, audio, duration and measured throughput
         run: |
           python - <<'PY'
