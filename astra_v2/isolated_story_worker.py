@@ -23,14 +23,15 @@ def worker_indices(start_index, worker_index, *, workers=WORKERS, total=STORIES_
     return [start_index + worker_index + i * workers for i in range(count)]
 
 
-def candidate_for_worker(index):
-    """Use a genre-forward mix to correct the mystery-heavy legacy catalogue.
+def candidate_for_worker(index, *, workers=WORKERS):
+    """Keep a 75/25 genre/mystery mix inside every worker stripe.
 
-    Three quarters of new worker proposals come from the eight-family genre
-    catalogue; one quarter retain the deterministic mystery engine. Scenario
-    and structure indices rotate deterministically across worker stripes.
+    Worker indices advance by `workers`, so use the stripe's sequence number
+    rather than index % 4; the latter would pin whole workers to one genre.
     """
-    if index % 4 == 0:
+    if not isinstance(workers, int) or isinstance(workers, bool) or workers < 1:
+        raise ValueError("invalid_worker_count")
+    if (index // workers) % 4 == 0:
         candidate = proposal(index)
         candidate["genre"] = "mystery"
         return candidate
@@ -45,7 +46,7 @@ def generate_worker(batch_id, worker_index, start_index, output_dir, *,
                     workers=WORKERS, total=STORIES_PER_RUN):
     if not isinstance(batch_id, str) or not batch_id.strip():
         raise ValueError("invalid_batch_id")
-    stories = [candidate_for_worker(index) for index in worker_indices(
+    stories = [candidate_for_worker(index, workers=workers) for index in worker_indices(
         start_index, worker_index, workers=workers, total=total)]
     if any(story.get("production_ready") is not False for story in stories):
         raise ValueError("unexpected_production_ready")
