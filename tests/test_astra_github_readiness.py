@@ -168,6 +168,20 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("ASTRA_STORY_SELECTION", preload)
         self.assertIn("- name: Archive readable preload result", preload)
 
+    def test_failed_preload_reconciles_existing_uploads_without_publishing(self):
+        workflow = read(ROOT / ".github/workflows/astra-v2-reconcile-failed-preload.yml")
+        controller = read(ROOT / "astra_v2/reconcile_only.py")
+        self.assertIn("workflow_run:", workflow)
+        self.assertIn("github.event.workflow_run.conclusion != 'success'", workflow)
+        self.assertIn("python -m astra_v2.reconcile_only", workflow)
+        self.assertIn("ASTRA_CHANNEL: rayvan", workflow)
+        self.assertIn("if not state[\"pending\"]:", controller)
+        self.assertIn("reconcile_pending(youtube, state, channel_name)", controller)
+        self.assertNotIn("youtube.upload(", controller)
+        self.assertNotIn("make_candidate(", controller)
+        self.assertIn("group: astra-v2-publishing", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
+
     def test_longform_publishing_is_enabled_but_remains_quality_gated(self):
         publisher, longform = read(PUBLISH), read(LONGFORM)
         controller = read(ROOT / "astra_v2/run.py")
