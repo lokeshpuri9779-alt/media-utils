@@ -42,6 +42,15 @@ class IsolatedStoryWorkerTests(unittest.TestCase):
         })
         self.assertTrue(all(story["production_ready"] is False for story in stories))
 
+    def test_every_worker_gets_the_same_75_25_mix(self):
+        from collections import Counter
+        for worker_index in range(8):
+            indices = worker_indices(1000, worker_index)
+            genres = Counter(candidate_for_worker(index)["genre"] for index in indices)
+            self.assertEqual(genres["mystery"], 8)
+            self.assertEqual(sum(count for genre, count in genres.items()
+                                 if genre != "mystery"), 24)
+
     def test_reusing_output_fails_closed(self):
         with tempfile.TemporaryDirectory() as root:
             generate_worker("batch", 0, 1000, root)
