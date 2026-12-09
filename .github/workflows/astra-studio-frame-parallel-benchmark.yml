@@ -48,7 +48,7 @@ jobs:
         run: |
           set -euo pipefail
           for workers in 1 2; do
-            folder="runtime-artifacts/frame-parallel/\${workers}-workers"
+            folder="runtime-artifacts/frame-parallel/${workers}-workers"
             mkdir -p "$folder"
             /usr/bin/time -f '{"wall_seconds":%e,"max_rss_kb":%M}' \
               -o "$folder/time.json" \
