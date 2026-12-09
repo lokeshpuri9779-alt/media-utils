@@ -137,6 +137,31 @@ class AssetPackCompositorTests(unittest.TestCase):
                 self.assertIsNone(selector.call_args.kwargs["style"])
                 _cached_pack_background.cache_clear()
 
+    def test_observatory_falls_back_to_approved_scene_art_when_style_missing(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "art").mkdir()
+            image_path = root / "art" / "observatory.png"
+            Image.new("RGB", (100, 180), (35, 55, 75)).save(image_path)
+            candidates = [{"id": "approved-observatory", "path": "art/observatory.png"}]
+            with patch("astra_v2.quality_asset_selector.select_assets",
+                       side_effect=[[], candidates]) as selector, patch.dict(
+                os.environ, {"ASTRA_ASSET_PACK_ENABLED": "1",
+                             "ASTRA_ASSET_PACK_IMMUTABLE": "1"}
+            ):
+                _cached_pack_background.cache_clear()
+                result = _cached_pack_background(
+                    str(root), "observatory", "fallback-test", "shorts",
+                    (100, 180), 1
+                )
+                self.assertIsNotNone(result)
+                self.assertEqual(result[1]["id"], "approved-observatory")
+                self.assertEqual(selector.call_count, 2)
+                self.assertEqual(selector.call_args_list[0].kwargs["style"],
+                                 "graphic-novel-illustration")
+                self.assertIsNone(selector.call_args_list[1].kwargs["style"])
+                _cached_pack_background.cache_clear()
+
     def test_short_and_long_keep_output_dimensions(self):
         with tempfile.TemporaryDirectory() as temp:
             root=Path(temp)
