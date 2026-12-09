@@ -9,6 +9,10 @@ on:
       - 'tests/test_astra_schedule_watchdog.py'
   schedule:
     - cron: '17,47 * * * *'
+  workflow_run:
+    workflows:
+      - "ASTRA Ten-Minute Development Checks"
+    types: [completed]
 
 concurrency:
   group: astra-schedule-watchdog
@@ -35,7 +39,7 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_astra_schedule_watchdog.py' -v
 
   monitor-and-recover:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || (github.event_name == 'workflow_run' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event == 'schedule' && endsWith(format('{0}', github.event.workflow_run.run_number), '0')))
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
@@ -54,4 +58,6 @@ jobs:
           ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES: '45'
           ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES: '90'
           ASTRA_WATCHDOG_AUTO_RECOVERY: '1'
+          ASTRA_WATCHDOG_UPSTREAM_BRANCH: ${{ github.event.workflow_run.head_branch || '' }}
+          ASTRA_WATCHDOG_UPSTREAM_WORKFLOW: ${{ github.event.workflow_run.name || '' }}
         run: python scripts/astra_schedule_watchdog.py
