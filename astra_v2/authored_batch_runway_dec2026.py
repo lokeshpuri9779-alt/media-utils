@@ -34,7 +34,7 @@ PLOTS = [
         [
             [
                 "THE BLUE WATER",
-                "A seal named Sula found one tide pool glowing bright blue while every nearby pool looked clear. The color appeared only after the afternoon waves pulled away. Sula watched from the warm rocks and wondered what made this little corner of shore shine."
+                "A seal named Sula found one tide pool glowing blue while every nearby pool looked clear. The color appeared only after the afternoon waves pulled away. Sula watched from the warm rocks and wondered what made this little corner of shore shine."
             ],
             [
                 "THE COLOR DISAPPEARED",
