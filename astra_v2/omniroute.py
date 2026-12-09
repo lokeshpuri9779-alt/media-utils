@@ -275,7 +275,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         environment_error = "story_environment must appear in visual_prompt" in reason
                         if attempt < 2 and (narration_length_error or environment_error):
                             retry_guidance = (
-                                "\\nCORRECTION REQUIRED: Rewrite the entire story. Each speech field "
+                                "\nCORRECTION REQUIRED: Rewrite the entire story. Each speech field "
                                 "must contain exactly 42 words counted by [A-Za-z0-9']+ and exactly 42 "
                                 "whitespace-separated tokens. Avoid hyphenated or slash-joined terms. "
                                 "Copy each story_environment value verbatim into its visual_prompt as "
@@ -363,7 +363,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                                 "verbatim into visual_prompt as 'Environment tag: <story_environment>.' "
                                 "Never omit visual_prompt, use human actors, add an untagged third animal, "
                                 "use abstract signal graphics, or describe unsupported interactions. Preserve "
-                                "causal continuity, originality, the required JSON schema, and all safety rules.\\n"
+                                "causal continuity, originality, the required JSON schema, and all safety rules.\n"
                             )
                             continue
                         raise
