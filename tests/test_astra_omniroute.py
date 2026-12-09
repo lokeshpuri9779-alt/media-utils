@@ -223,7 +223,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(request.call_count, 2)
         correction = request.call_args_list[1].kwargs["retry_guidance"]
         self.assertIn("32-38 words", correction)
-        self.assertIn("42 whitespace-separated tokens", correction)
+        self.assertIn("between 20 and 42 whitespace-separated tokens", correction)
 
     def test_openrouter_retries_combined_word_count_and_environment_failures(self):
         data = {"title": "A Quiet Forest", "beats": []}
