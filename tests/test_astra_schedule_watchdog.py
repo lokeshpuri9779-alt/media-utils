@@ -22,11 +22,13 @@ class WatchdogTests(TestCase):
 
     def run_watchdog(self, runs, *, event="schedule", ref="refs/heads/main",
                      auto="1", max_gap=390, failure_retry=45, cooldown=90,
-                     dispatch_result=True):
+                     upstream_branch="", upstream_workflow="", dispatch_result=True):
         env = {
             "GITHUB_EVENT_NAME": event,
             "GITHUB_REF": ref,
             "ASTRA_WATCHDOG_AUTO_RECOVERY": auto,
+            "ASTRA_WATCHDOG_UPSTREAM_BRANCH": upstream_branch,
+            "ASTRA_WATCHDOG_UPSTREAM_WORKFLOW": upstream_workflow,
             "GITHUB_STEP_SUMMARY": "",
         }
         with (
@@ -117,6 +119,27 @@ class WatchdogTests(TestCase):
         result, dispatch = self.run_watchdog(
             [self.run_record("2026-10-22T05:00:00Z")],
             event="pull_request", ref="refs/pull/1153/merge",
+        )
+        self.assertEqual(result["recovery_skipped_reason"], "untrusted_trigger_or_ref")
+        self.assertFalse(result["recovery_dispatched"])
+        dispatch.assert_not_called()
+
+    def test_trusted_ten_minute_scheduled_check_can_trigger_recovery(self):
+        result, dispatch = self.run_watchdog(
+            [self.run_record("2026-10-22T05:00:00Z")],
+            event="workflow_run",
+            upstream_branch="main",
+            upstream_workflow="ASTRA Ten-Minute Development Checks",
+        )
+        self.assertTrue(result["recovery_dispatched"])
+        dispatch.assert_called_once_with()
+
+    def test_untrusted_workflow_run_cannot_dispatch(self):
+        result, dispatch = self.run_watchdog(
+            [self.run_record("2026-10-22T05:00:00Z")],
+            event="workflow_run",
+            upstream_branch="feature",
+            upstream_workflow="ASTRA Ten-Minute Development Checks",
         )
         self.assertEqual(result["recovery_skipped_reason"], "untrusted_trigger_or_ref")
         self.assertFalse(result["recovery_dispatched"])
