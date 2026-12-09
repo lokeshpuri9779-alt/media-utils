@@ -299,6 +299,30 @@ A second paragraph adds source context and explains what the mission team plans 
         with self.assertRaisesRegex(RuntimeError, 'no source summaries'):
             build_plan([item])
 
+    @patch("astra_v2.trend_source_collector._publisher_page_summary", return_value="")
+    @patch("astra_v2.trend_source_collector._parse_feed")
+    def test_bing_supplements_partial_google_summary_coverage(self, parse_feed, page_summary):
+        parse_feed.side_effect = [
+            [
+                {"title": "Mars mission reaches orbit", "url": "https://a.example/story",
+                 "publisher": "Publisher A", "publisher_domain": "a.example",
+                 "summary": "The mission team confirmed the spacecraft reached orbit and outlined the next observation phase."},
+                {"title": "Mars mission science update", "url": "https://b.example/story",
+                 "publisher": "Publisher B", "publisher_domain": "b.example", "summary": ""},
+            ],
+            [
+                {"title": "Mars mission researchers explain milestone", "url": "https://c.example/story",
+                 "publisher": "Publisher C", "publisher_domain": "c.example",
+                 "summary": "Researchers described the mission milestone and confirmed the measurements planned for its next phase."},
+            ],
+        ]
+        result = enrich_trends([{"title": "Mars mission", "news": []}])
+        candidate = story_candidate(result)
+        self.assertIsNotNone(candidate)
+        self.assertEqual({source["source"] for source in candidate["sources"]},
+                         {"Publisher A", "Publisher C"})
+        self.assertEqual(parse_feed.call_count, 2)
+
     @patch("astra_v2.trend_source_collector._parse_feed", side_effect=OSError("offline"))
     def test_feed_failure_keeps_original_trend(self, parse_feed):
         original = {"title": "Mars mission", "news": []}
