@@ -3,7 +3,7 @@
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 1,
-  "confirmed_today": 0,
+  "confirmed_today": 1,
   "last_attempt_at": "2026-12-09T20:02:22.284442+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16057,16 +16057,14 @@
       "plot_fingerprint": "",
       "story_beats": [],
       "genre": "current"
-    }
-  },
-  "pending": {
-    "JRF3K1cIEpY": {
-      "content_id": "rayvan-forge-ded8ae12c3da08da",
+    },
+    "rayvan-forge-ded8ae12c3da08da": {
+      "video_id": "JRF3K1cIEpY",
+      "confirmed_at": "2026-12-09T20:04:03.046958+00:00",
       "title": "The Fox and the Vanishing Stars",
-      "day": "2026-12-10",
-      "uploaded_at": "2026-12-09T20:02:23.773624+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-09T20:02:23.773624+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "15bcf1e939d5182ec07dd77838d87dccf48ec5fe95b8cefedf10d40974df5b2e",
       "story_beats": [
@@ -16119,9 +16117,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-09T20:01:35.137082+00:00",
@@ -32669,5 +32668,7 @@
     "selection_source": "preload_artifact",
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
-  }
+  },
+  "last_reconciliation_at": "2026-12-09T20:04:02.715035+00:00",
+  "last_reconciliation_outcome": "confirmed"
 }
