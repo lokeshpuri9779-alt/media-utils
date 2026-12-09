@@ -25,7 +25,7 @@ class OmniRouteTests(unittest.TestCase):
 
     def test_all_provider_prompts_require_fast_suspense_and_fuller_narration(self):
         self.assertIn("cold-open", omniroute.PROMPT)
-        self.assertIn("41-43 spoken words per beat", omniroute.PROMPT)
+        self.assertIn("32-38 spoken words per beat", omniroute.PROMPT)
         self.assertIn("fair but surprising", omniroute.PROMPT)
         self.assertIn("consequence of each beat must directly cause the next beat", omniroute.PROMPT)
         self.assertIn("seed the twist clue before revealing it", omniroute.PROMPT)
@@ -52,31 +52,31 @@ class OmniRouteTests(unittest.TestCase):
 
     def test_generated_story_length_is_bounded_and_not_thin(self):
         from astra_v2.story_pacing import validate_generated_story
-        beats = [{"speech": " ".join(["word"] * 41) + (" only then" if i < 2 else ".")}
+        beats = [{"speech": " ".join(["word"] * 33) + (" only then" if i < 2 else ".")}
                  for i in range(4)]
         beats[2]["speech"] = '"Stay close!" ' + beats[2]["speech"]
         result = validate_generated_story(beats)
-        self.assertEqual(result["word_count"], 170)
+        self.assertEqual(result["word_count"], 138)
         self.assertEqual(result["dialogue_beat_count"], 1)
         self.assertEqual(result["cliffhanger_beat_count"], 2)
         self.assertFalse(result["approval"])
         without_dialogue = [dict(beat) for beat in beats]
-        without_dialogue[2]["speech"] = " ".join(["word"] * 41) + "."
+        without_dialogue[2]["speech"] = " ".join(["word"] * 33) + "."
         with self.assertRaisesRegex(ValueError, "dialogue line"):
             validate_generated_story(without_dialogue)
         without_hooks = [dict(beat) for beat in beats]
-        without_hooks[0]["speech"] = " ".join(["word"] * 41) + "."
-        without_hooks[1]["speech"] = " ".join(["word"] * 41) + "."
+        without_hooks[0]["speech"] = " ".join(["word"] * 33) + "."
+        without_hooks[1]["speech"] = " ".join(["word"] * 33) + "."
         with self.assertRaisesRegex(ValueError, "scene-ending hooks"):
             validate_generated_story(without_hooks)
-        with self.assertRaisesRegex(ValueError, "41-43 words"):
+        with self.assertRaisesRegex(ValueError, "20-42 words"):
             validate_generated_story([{"speech": "too short"}] * 4)
 
     def test_duration_preflight_rejects_short_legacy_scripts_before_render(self):
         from astra_v2.creative import script_duration_preflight
-        good = {"story_beats": [{"speech": " ".join(["word"] * 41)} for _ in range(4)]}
+        good = {"story_beats": [{"speech": " ".join(["word"] * 35)} for _ in range(4)]}
         short = {"story_beats": [{"speech": " ".join(["word"] * 20)} for _ in range(4)]}
-        too_long = {"story_beats": [{"speech": " ".join(["word"] * 44)} for _ in range(4)]}
+        too_long = {"story_beats": [{"speech": " ".join(["word"] * 39)} for _ in range(4)]}
         self.assertTrue(script_duration_preflight(good))
         self.assertFalse(script_duration_preflight(short))
         self.assertFalse(script_duration_preflight(too_long))
@@ -195,15 +195,15 @@ class OmniRouteTests(unittest.TestCase):
         }, clear=True):
             with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
                 with patch("astra_v2.omniroute._validate",
-                           side_effect=[ValueError("OpenRouter narration must be 41-43 words per beat"),
+                           side_effect=[ValueError("OpenRouter narration must total 130-152 words"),
                                         {"title": "validated"}]):
                     result = omniroute.generate(set(), set())
         self.assertEqual(result, {"title": "validated"})
         self.assertEqual(request.call_count, 2)
         self.assertEqual(request.call_args_list[0].kwargs["retry_guidance"], "")
         correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("42 words counted by [A-Za-z0-9']+", correction)
-        self.assertIn("42 whitespace-separated tokens", correction)
+        self.assertIn("32-38 words counted by [A-Za-z0-9']+", correction)
+        self.assertIn("between 20 and 42 whitespace-separated tokens", correction)
         self.assertIn("Avoid hyphenated or slash-joined terms", correction)
         self.assertIn("Count each beat separately", correction)
 
@@ -222,7 +222,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(result, {"title": "validated"})
         self.assertEqual(request.call_count, 2)
         correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("exactly 42", correction)
+        self.assertIn("32-38 words", correction)
         self.assertIn("42 whitespace-separated tokens", correction)
 
     def test_openrouter_retries_combined_word_count_and_environment_failures(self):
@@ -244,7 +244,7 @@ class OmniRouteTests(unittest.TestCase):
         first_correction = request.call_args_list[1].kwargs["retry_guidance"]
         second_correction = request.call_args_list[2].kwargs["retry_guidance"]
         for correction in (first_correction, second_correction):
-            self.assertIn("exactly 42 words", correction)
+            self.assertIn("32-38 words", correction)
             self.assertIn("Environment tag: ", correction)
             self.assertIn("Never use human actors", correction)
 
