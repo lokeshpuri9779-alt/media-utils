@@ -117,7 +117,10 @@ def _enabled(name, secret):
 
 
 def enabled():
-    return any((_enabled("ASTRA_GEMINI_ENABLED", "GEMINI_API_KEY"),
+    # Gemini is not assumed free merely because an API key exists. Require an
+    # explicit repository-level confirmation before any text-generation call.
+    gemini_free = os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") == "1"
+    return any((_enabled("ASTRA_GEMINI_ENABLED", "GEMINI_API_KEY") and gemini_free,
                 _enabled("ASTRA_GROQ_ENABLED", "GROQ_API_KEY") and os.getenv("ASTRA_GROQ_FREE_CONFIRMED") == "1",
                 _enabled("ASTRA_OPENROUTER_ENABLED", "OPENROUTER_API_KEY"),
                 _enabled("ASTRA_NVIDIA_ENABLED", "NVIDIA_API_KEY") and os.getenv("ASTRA_NVIDIA_FREE_CONFIRMED") == "1"))
@@ -247,7 +250,9 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     errors = []
     for provider in order:
         try:
-            if provider == "gemini" and _enabled("ASTRA_GEMINI_ENABLED", "GEMINI_API_KEY"):
+            if (provider == "gemini"
+                    and _enabled("ASTRA_GEMINI_ENABLED", "GEMINI_API_KEY")
+                    and os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") == "1"):
                 from astra_v2.omniroute_gemini import generate as gemini_generate
                 story = gemini_generate(excluded_ids, excluded_titles, prior_stories, premise=premise)
                 if story:
