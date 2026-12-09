@@ -952,8 +952,8 @@ STORY_ENVIRONMENTS = {
     "fox-moonlit-pond": "forest",
     "rabbit-winter-seed-vault": "forest",
     "owl-glass-moon": "forest",
-    "deer-echoing-orchard": "forest",
-    "seal-blue-tidepool": "forest",
+    "fox-echoing-orchard": "forest",
+    "otter-blue-tidepool": "forest",
     "squirrel-winter-bell": "forest",
 }
 
