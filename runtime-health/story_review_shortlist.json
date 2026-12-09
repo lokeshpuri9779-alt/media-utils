@@ -1,143 +1,27 @@
 {
   "approved_for_production": 0,
   "candidate_count": 25,
-  "candidates_with_causal_continuity_flags": 2,
-  "candidates_with_primary_problem_resolution_flags": 16,
-  "candidates_with_resolution_continuity_flags": 2,
+  "candidates_with_causal_continuity_flags": 3,
+  "candidates_with_primary_problem_resolution_flags": 14,
+  "candidates_with_resolution_continuity_flags": 3,
   "candidates_with_reused_narration": 0,
   "candidates_with_reused_plot_arc": 0,
   "candidates_with_scene_integrity_flags": 0,
-  "candidates_with_title_story_flags": 5,
+  "candidates_with_title_story_flags": 3,
   "candidates_with_visual_alignment_flags": 0,
   "publication_enabled": false,
   "review_candidates": [
     {
       "causal_continuity_evidence": [],
       "causal_continuity_flags": [],
-      "content_id": "astra-proposal-e02375593721e43b8e2c",
+      "content_id": "astra-proposal-643513ec2b0e1803f8c1",
       "editorial_issues": [
         "human_or_model_editorial_review_required"
       ],
       "eligible_for_automatic_publishing": false,
       "genre": null,
       "primary_problem_resolution_evidence": {
-        "final_excerpt": "the team left proof behind: a river otter sent a clear signal that guided the missing travelers home. the team documented the rejected explanation so it would not mislead anyone again. the team separated eyewitness recollection from verifie",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "bell"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "At a flooded village, a river otter faced one urgent puzzle: the warning bell rang beneath the lake; before the town's water supply ran dry. A trusted tool produced a confident but misleading result.",
-          "story_beat": "reveal",
-          "visual": "bell"
-        },
-        {
-          "headline": null,
-          "speech": "Rather than guess, a river otter compared a bell-shaped sonar echo with a melody remembered by an elderly neighbor. A small object appeared in every account but never in the physical evidence. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The protagonist verified its output using a different method. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; a seemingly useless object proved essential.",
-          "story_beat": "build",
-          "visual": "otter"
-        },
-        {
-          "headline": null,
-          "speech": "The failed test was the missing link. Only the second explanation accounted for both observations. A search of the object's last known location showed it had been described from memory. the bell hung from a submerged warning cable, and a passing current made its hollow housing ring. The independent measurement uncovered the tool's hidden limitation.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "The team left proof behind: a river otter sent a clear signal that guided the missing travelers home. The team documented the rejected explanation so it would not mislead anyone again. The team separated eyewitness recollection from verified evidence in its report. The team required independent verification before future critical decisions. without blaming anyone before the evidence was clear.",
-          "story_beat": "payoff",
-          "visual": "otter"
-        }
-      ],
-      "story_sha256": "150a629c393ed29cbc0519732006a3ab3608cd57bd06cebee7760d75415f6be3",
-      "title": "The Bell Mystery of the Village",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-8449e6141136c97e6c1d",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "with the danger understood, a young astronomer restored the night lights and reopened the route before dawn. the team isolated the trigger and checked that the safe route stayed open. the team separated eyewitness recollection from verified",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "bridge"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "The astronomer could not ignore every bridge light blinked in a different rhythm in a flooded village; before the last ferry left the harbor. Two allies disagreed about which clue deserved attention.",
-          "story_beat": "reveal",
-          "visual": "bridge"
-        },
-        {
-          "headline": null,
-          "speech": "Two pieces mattered: a pattern hidden in the wiring and a message carried by migrating birds. A small object appeared in every account but never in the physical evidence. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. They split the investigation into independent tests. followed the sound to its physical source, but a sudden power cut interrupted the first test. The attempt failed; fear turned into curiosity when the clue finally made sense.",
-          "story_beat": "build",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "When the team replayed the evidence, The traced chain of events identified the hidden trigger. A search of the object's last known location showed it had been described from memory. a shared relay cycled through different delays, so each light followed its own wiring path. Their separate findings became consistent only when combined.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "With the danger understood, a young astronomer restored the night lights and reopened the route before dawn. The team isolated the trigger and checked that the safe route stayed open. The team separated eyewitness recollection from verified evidence in its report. Both allies received credit and agreed to share evidence earlier. while protecting the fragile original clue.",
-          "story_beat": "payoff",
-          "visual": "story"
-        }
-      ],
-      "story_sha256": "15940ebe1db43b1f864439aca44ae5358bedcf1f0c3b054ec4e58d4f33fb498b",
-      "title": "The Bridge Mystery of the Village",
-      "title_story_flags": [
-        "title_setting_not_in_narration"
-      ],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-36c70506955209b1482f",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "with the danger understood, a young astronomer redirected the danger toward an empty field and kept the village safe. the team added a repeatable check to catch the same failure early. the protagonist showed the neighbors how to check uncer",
+        "final_excerpt": "the team left proof behind: a young astronomer repaired the mechanism and taught the neighbors how to maintain it. the team preserved the original evidence for future investigators. the team installed stable markers so future observations c",
         "final_scene": 4,
         "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
         "title_problem_terms": [
@@ -156,222 +40,38 @@
       "story_beats": [
         {
           "headline": null,
-          "speech": "At an abandoned railway, a young astronomer faced one urgent puzzle: the lighthouse beam stopped before reaching the sea; before sunrise erased the only clue. A trusted tool produced a confident but misleading result.",
+          "speech": "Nobody in a silent observatory could explain the lighthouse beam stopped before reaching the sea, so a young astronomer began with the physical evidence; before the evacuation bell sent everyone away. The apparent solution worked briefly, then exposed a deeper consequence.",
           "story_beat": "reveal",
           "visual": "lighthouse"
         },
         {
           "headline": null,
-          "speech": "Rather than guess, a young astronomer compared a jammed brass lens mechanism with a sequence of lights from a passing train. The protagonist hesitated after an earlier mistake, while the deadline kept closing in. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. The protagonist verified its output using a different method. checked the clue against weather and tide records, but the useful part was hidden inside an ordinary object. The attempt failed; fear turned into curiosity when the clue finally made sense.",
+          "speech": "A young astronomer mapped a jammed brass lens mechanism against a sequence of lights from a passing train before choosing a test. An unusual pattern appeared to move, making the team suspect a second hidden source. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The team stopped the fix and measured the new harm. mapped which events happened before each failure, but a sudden power cut interrupted the first test. The attempt failed; a seemingly useless object proved essential.",
           "story_beat": "build",
           "visual": "train"
         },
         {
           "headline": null,
-          "speech": "The clue had not lied; the interpretation had. The repeated result exposed the missing cause. A reversible test made it possible to act without repeating the earlier mistake. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The independent measurement uncovered the tool's hidden limitation.",
+          "speech": "One detail overturned the first theory: The reversible test revealed the cause without destroying the clue. Fixed reference points showed that the observer's viewpoint was changing instead. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The second attempt addressed the underlying cause instead of the symptom.",
           "story_beat": "twist",
           "visual": "story"
         },
         {
           "headline": null,
-          "speech": "With the danger understood, a young astronomer redirected the danger toward an empty field and kept the village safe. The team added a repeatable check to catch the same failure early. The protagonist showed the neighbors how to check uncertain explanations safely. The team required independent verification before future critical decisions. before the weather changed again.",
+          "speech": "The team left proof behind: a young astronomer repaired the mechanism and taught the neighbors how to maintain it. The team preserved the original evidence for future investigators. The team installed stable markers so future observations could be compared fairly. The community adopted a safer long-term maintenance plan. before the weather changed again.",
           "story_beat": "payoff",
           "visual": "story"
         }
       ],
-      "story_sha256": "29488291155adc1d6c66c662efbeb4f4509ae61614d92514da594e332d95d60f",
-      "title": "The Lighthouse Mystery of the Railway",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [
-        {
-          "ending_excerpt": "The team left proof behind: a repair robot sent a clear signal that guided the missing travelers home. The team included the helper in designing a better early-warning procedure. The team separated eyewitness recollection from verified evid",
-          "ending_scene": 4,
-          "flag": "setup_resolution_subject_switch",
-          "opening_excerpt": "At an underground museum, a repair robot faced one urgent puzzle: fresh snow appeared inside a sealed room; before the town's water supply ran dry. A trusted tool produced a confident but misleading result.",
-          "opening_scene": 1,
-          "review_note": "Check whether the ending resolves the opening problem; related objects may be legitimate."
-        }
-      ],
-      "causal_continuity_flags": [
-        "setup_resolution_subject_switch"
-      ],
-      "content_id": "astra-proposal-0df816ec32f6c0f3015a",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "the team left proof behind: a repair robot sent a clear signal that guided the missing travelers home. the team included the helper in designing a better early-warning procedure. the team separated eyewitness recollection from verified evid",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "snow"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [
-        "setup_resolution_subject_switch"
-      ],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "At an underground museum, a repair robot faced one urgent puzzle: fresh snow appeared inside a sealed room; before the town's water supply ran dry. A trusted tool produced a confident but misleading result.",
-          "story_beat": "reveal",
-          "visual": "snow"
-        },
-        {
-          "headline": null,
-          "speech": "Rather than guess, a repair robot compared a cold draft from a forgotten tunnel with a melody remembered by an elderly neighbor. A small object appeared in every account but never in the physical evidence. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The protagonist verified its output using a different method. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; a seemingly useless object proved essential.",
-          "story_beat": "build",
-          "visual": "robot"
-        },
-        {
-          "headline": null,
-          "speech": "The failed test was the missing link. The warning predicted the failure more accurately than the first theory. A search of the object's last known location showed it had been described from memory. a pressure difference pulled cold air from the snow-filled forgotten tunnel through a floor vent. The independent measurement uncovered the tool's hidden limitation.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "The team left proof behind: a repair robot sent a clear signal that guided the missing travelers home. The team included the helper in designing a better early-warning procedure. The team separated eyewitness recollection from verified evidence in its report. The team required independent verification before future critical decisions. without blaming anyone before the evidence was clear.",
-          "story_beat": "payoff",
-          "visual": "signal"
-        }
-      ],
-      "story_sha256": "010ed6914bc8c8a17c757e1aa45f6917701ef9e1de2b1f495f4d3f6d99d3027e",
-      "title": "The Snow Mystery of the Museum",
+      "story_sha256": "dbb633b8e0ca5b20eee23d77c94a1e96320ea593db695184d5d1c14425206798",
+      "title": "The Lighthouse Mystery of the Observatory",
       "title_story_flags": [],
       "visual_alignment_flags": []
     },
     {
       "causal_continuity_evidence": [],
       "causal_continuity_flags": [],
-      "content_id": "astra-proposal-2d32dbc21361afd90f9f",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "instead of hiding the mistake, a repair robot repaired the mechanism and taught the neighbors how to maintain it. the team included the helper in designing a better early-warning procedure. the team marked a temporary exclusion zone and rep",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "snow"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "At a desert greenhouse, a repair robot faced one urgent puzzle: fresh snow appeared inside a sealed room; before the mountain pass closed for winter. A trusted tool produced a confident but misleading result.",
-          "story_beat": "reveal",
-          "visual": "snow"
-        },
-        {
-          "headline": null,
-          "speech": "Rather than guess, a repair robot compared a cold draft from a forgotten tunnel with an overlooked maintenance log. A safe-looking route became hazardous whenever the original mechanism activated. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The protagonist verified its output using a different method. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; the hero learned that asking for help was the missing step.",
-          "story_beat": "build",
-          "visual": "robot"
-        },
-        {
-          "headline": null,
-          "speech": "The failed test was the missing link. The warning predicted the failure more accurately than the first theory. A timed observation showed the hazard followed the mechanism's cycle. a pressure difference pulled cold air from the snow-filled forgotten tunnel through a floor vent. The independent measurement uncovered the tool's hidden limitation.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "Instead of hiding the mistake, a repair robot repaired the mechanism and taught the neighbors how to maintain it. The team included the helper in designing a better early-warning procedure. The team marked a temporary exclusion zone and repaired the trigger. The team required independent verification before future critical decisions. without blaming anyone before the evidence was clear.",
-          "story_beat": "payoff",
-          "visual": "robot"
-        }
-      ],
-      "story_sha256": "d5d32188679928b57f1489e0a349e9548e1cb47f27d3912cfac1211df64d8994",
-      "title": "The Snow Mystery of the Greenhouse",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-7f134a9df7a5acf36b53",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "instead of hiding the mistake, a repair robot repaired the mechanism and taught the neighbors how to maintain it. the team preserved the original evidence for future investigators. the team kept a manual backup method for future emergencies",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "signal"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "Before anyone blamed a neighbor, a repair robot had to explain the orchard echoed words nobody had spoken in a desert greenhouse; before the last ferry left the harbor. A strict deadline made careful investigation seem impossible.",
-          "story_beat": "reveal",
-          "visual": "robot"
-        },
-        {
-          "headline": null,
-          "speech": "The investigation began with a trail of warm stones beneath the snow, then checked it against a repeating distress call in the wind. A power failure interrupted the only test that could separate the two explanations. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The protagonist negotiated a temporary safe pause. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; the hero learned that asking for help was the missing step.",
-          "story_beat": "build",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "Then the evidence changed the case: The reversible test revealed the cause without destroying the clue. A hand-powered repeat produced the same result and ruled out the suspected electrical fault. wind through a cracked reed and hollow irrigation pipe repeated a pattern like a distress call. The pause allowed a small test that prevented a larger mistake.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "Instead of hiding the mistake, a repair robot repaired the mechanism and taught the neighbors how to maintain it. The team preserved the original evidence for future investigators. The team kept a manual backup method for future emergencies. The team created an emergency procedure that protects time for verification. without blaming anyone before the evidence was clear.",
-          "story_beat": "payoff",
-          "visual": "robot"
-        }
-      ],
-      "story_sha256": "fc1c5e72618ba04fa28c16355796888616a3820656af57e02db5c0dd96f79ca9",
-      "title": "The Signal Mystery of the Greenhouse",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-5cf1d255e4501f43db46",
+      "content_id": "astra-proposal-f73eb876c719229adeee",
       "editorial_issues": [
         "human_or_model_editorial_review_required"
       ],
@@ -388,786 +88,30 @@
       "story_beats": [
         {
           "headline": null,
-          "speech": "Nobody in a coastal library could explain the museum's smallest statue changed position nightly, so a repair robot began with the physical evidence; before the evacuation bell sent everyone away. A strict deadline made careful investigation seem impossible.",
-          "story_beat": "reveal",
-          "visual": "statue"
-        },
-        {
-          "headline": null,
-          "speech": "The investigation began with a trail of warm stones beneath the snow, then checked it against tiny wet footprints beside its case. The protagonist hesitated after an earlier mistake, while the deadline kept closing in. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The protagonist negotiated a temporary safe pause. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; the hero learned that asking for help was the missing step.",
-          "story_beat": "build",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "Then the evidence changed the case: The traced chain of events identified the hidden trigger. A reversible test made it possible to act without repeating the earlier mistake. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The pause allowed a small test that prevented a larger mistake.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "Instead of hiding the mistake, a repair robot repaired the mechanism and taught the neighbors how to maintain it. The team isolated the trigger and checked that the safe route stayed open. The protagonist showed the neighbors how to check uncertain explanations safely. The team created an emergency procedure that protects time for verification. without blaming anyone before the evidence was clear.",
-          "story_beat": "payoff",
-          "visual": "robot"
-        }
-      ],
-      "story_sha256": "cae5aae933b98bbcfed8844deec8dc25d23006877d546c865c6f5b235d833079",
-      "title": "The Statue Mystery of the Library",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-ea0e5a09182c56a5283a",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": null,
-      "primary_problem_resolution_flags": [],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "A routine check in a coastal library became urgent when the town's oldest map changed each morning; before the annual night market began. A trusted tool produced a confident but misleading result.",
-          "story_beat": "reveal",
-          "visual": "map"
-        },
-        {
-          "headline": null,
-          "speech": "A repair robot mapped new streets etched into a stone tile against a constellation reflected in a puddle before choosing a test. A warning arrived in a format nobody recognized, so the team nearly discarded it. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The protagonist verified its output using a different method. followed the sound to its physical source, but a sudden power cut interrupted the first test. The attempt failed; a lonely task became a shared effort.",
-          "story_beat": "build",
-          "visual": "robot"
-        },
-        {
-          "headline": null,
-          "speech": "When the team replayed the evidence, Only the second explanation accounted for both observations. Comparing its sequence with the original device revealed an older encoding standard. morning condensation revealed a second layer of shallow survey engravings on the stone tile. The independent measurement uncovered the tool's hidden limitation.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "The final test gave a repair robot a choice; a repair robot shared the discovery so the whole community could solve the problem together. The team documented the rejected explanation so it would not mislead anyone again. The team added the decoded format to the emergency reference guide. The team required independent verification before future critical decisions. and left a practical check for future caretakers.",
-          "story_beat": "payoff",
-          "visual": "robot"
-        }
-      ],
-      "story_sha256": "5b1e09178d81e1202b3f2338761a8a0381bfa41c6f18466a39dc5c42f7ee4d9b",
-      "title": "The Map Mystery of the Library",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-abbbd6efe443b1587167",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "the final test gave a repair robot a choice; a repair robot restored the night lights and reopened the route before dawn. the team preserved the original evidence for future investigators. the team installed stable markers so future observa",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "waterwheel"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "A repair robot found the same impossible sign again in a floating market: the waterwheel turned only at midnight; before the mountain pass closed for winter. A strict deadline made careful investigation seem impossible.",
-          "story_beat": "reveal",
-          "visual": "waterwheel"
-        },
-        {
-          "headline": null,
-          "speech": "Two pieces mattered: warm water flowing uphill and a set of tide marks on the oldest wall. An unusual pattern appeared to move, making the team suspect a second hidden source. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The protagonist negotiated a temporary safe pause. followed the sound to its physical source, but a sudden power cut interrupted the first test. The attempt failed; a lonely task became a shared effort.",
-          "story_beat": "build",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "When the team replayed the evidence, The reversible test revealed the cause without destroying the clue. Fixed reference points showed that the observer's viewpoint was changing instead. a pressure-fed pipe carried warmer reservoir water uphill through a timed release valve. The pause allowed a small test that prevented a larger mistake.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "The final test gave a repair robot a choice; a repair robot restored the night lights and reopened the route before dawn. The team preserved the original evidence for future investigators. The team installed stable markers so future observations could be compared fairly. The team created an emergency procedure that protects time for verification. while protecting the fragile original clue.",
-          "story_beat": "payoff",
-          "visual": "robot"
-        }
-      ],
-      "story_sha256": "8867062bbcf999b7e29680a09f46684dc1c701f83f8fd85a90a5ab44685ff622",
-      "title": "The Waterwheel Mystery of the Market",
-      "title_story_flags": [
-        "title_setting_not_in_narration"
-      ],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-0baa223f363bf3540124",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "with the danger understood, a repair robot redirected the danger toward an empty field and kept the village safe. the team published a shared timeline so future warnings could be interpreted correctly. the team kept a manual backup method f",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "lighthouse"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "At a coastal library, a repair robot faced one urgent puzzle: the lighthouse beam stopped before reaching the sea; before the evacuation bell sent everyone away. An earlier mistake left the protagonist reluctant to intervene.",
-          "story_beat": "reveal",
-          "visual": "lighthouse"
-        },
-        {
-          "headline": null,
-          "speech": "A repair robot treated a small mechanical part lodged beneath the floor as a lead, not proof, and tested it against a jammed brass lens mechanism. A power failure interrupted the only test that could separate the two explanations. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. A friend proposed a reversible action with a clear stopping rule. checked the clue against weather and tide records, but the useful part was hidden inside an ordinary object. The attempt failed; fear turned into curiosity when the clue finally made sense.",
-          "story_beat": "build",
-          "visual": "robot"
-        },
-        {
-          "headline": null,
-          "speech": "The clue had not lied; the interpretation had. The timeline showed how both witnesses had seen different stages of the same event. A hand-powered repeat produced the same result and ruled out the suspected electrical fault. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The cautious trial succeeded because the protagonist acknowledged the old mistake.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "With the danger understood, a repair robot redirected the danger toward an empty field and kept the village safe. The team published a shared timeline so future warnings could be interpreted correctly. The team kept a manual backup method for future emergencies. The protagonist taught others how to test uncertain ideas safely. while protecting the fragile original clue.",
-          "story_beat": "payoff",
-          "visual": "robot"
-        }
-      ],
-      "story_sha256": "6deafbcdb9c90ed89147ba27c90c82bb726d4fcb0ffd623df4b38f6ca82492e5",
-      "title": "The Lighthouse Mystery of the Library",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [
-        {
-          "ending_excerpt": "The team left proof behind: a curious fox sent a clear signal that guided the missing travelers home. The team documented the rejected explanation so it would not mislead anyone again. The team installed stable markers so future observation",
-          "ending_scene": 4,
-          "flag": "setup_resolution_subject_switch",
-          "opening_excerpt": "At an abandoned railway, a curious fox faced one urgent puzzle: every bridge light blinked in a different rhythm; before the town's water supply ran dry. Before acting, the team had to choose between two costly alternatives.",
-          "opening_scene": 1,
-          "review_note": "Check whether the ending resolves the opening problem; related objects may be legitimate."
-        }
-      ],
-      "causal_continuity_flags": [
-        "setup_resolution_subject_switch"
-      ],
-      "content_id": "astra-proposal-1463f69eb088eada1100",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "the team left proof behind: a curious fox sent a clear signal that guided the missing travelers home. the team documented the rejected explanation so it would not mislead anyone again. the team installed stable markers so future observation",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "bridge"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [
-        "setup_resolution_subject_switch"
-      ],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "At an abandoned railway, a curious fox faced one urgent puzzle: every bridge light blinked in a different rhythm; before the town's water supply ran dry. Before acting, the team had to choose between two costly alternatives.",
-          "story_beat": "reveal",
-          "visual": "bridge"
-        },
-        {
-          "headline": null,
-          "speech": "Rather than guess, a curious fox compared a pattern hidden in the wiring with a melody remembered by an elderly neighbor. An unusual pattern appeared to move, making the team suspect a second hidden source. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. A limited trial ruled out the tempting shortcut. reconstructed the mechanism from its worn parts, but the safest route was blocked by a fallen tree. The attempt failed; a seemingly useless object proved essential.",
-          "story_beat": "build",
-          "visual": "fox"
-        },
-        {
-          "headline": null,
-          "speech": "The failed test was the missing link. Only the second explanation accounted for both observations. Fixed reference points showed that the observer's viewpoint was changing instead. a shared relay cycled through different delays, so each light followed its own wiring path. The protagonist changed course after the evidence challenged the first plan.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "The team left proof behind: a curious fox sent a clear signal that guided the missing travelers home. The team documented the rejected explanation so it would not mislead anyone again. The team installed stable markers so future observations could be compared fairly. The final choice preserved the evidence and earned back the community's trust. and prevented the next scheduled outage.",
-          "story_beat": "payoff",
-          "visual": "fox"
-        }
-      ],
-      "story_sha256": "2379dcb9918cd4d7b38f14064891336825b2f9d6214f63f2059c5892c41cc275",
-      "title": "The Bridge Mystery of the Railway",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-edb690130c1c94eba994",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": null,
-      "primary_problem_resolution_flags": [],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "Nobody in an abandoned railway could explain the museum's smallest statue changed position nightly, so a curious fox began with the physical evidence; before the evacuation bell sent everyone away. A strict deadline made careful investigation seem impossible.",
-          "story_beat": "reveal",
-          "visual": "statue"
-        },
-        {
-          "headline": null,
-          "speech": "The investigation began with a trail of warm stones beneath the snow, then checked it against tiny wet footprints beside its case. The only useful tool gave a confident result that contradicted what everyone could see. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The protagonist negotiated a temporary safe pause. tested the pattern against a hand-drawn timeline, but two witnesses remembered the event differently. The attempt failed; the hero learned that asking for help was the missing step.",
-          "story_beat": "build",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "Then the evidence changed the case: The traced chain of events identified the hidden trigger. An independent measurement revealed the tool's hidden limitation. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The pause allowed a small test that prevented a larger mistake.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "Instead of hiding the mistake, a curious fox repaired the mechanism and taught the neighbors how to maintain it. The team isolated the trigger and checked that the safe route stayed open. The team required a second method before trusting future critical readings. The team created an emergency procedure that protects time for verification. without blaming anyone before the evidence was clear.",
-          "story_beat": "payoff",
-          "visual": "fox"
-        }
-      ],
-      "story_sha256": "46d031407153b0bf81e8a1ab55e53bdfffa32bee7e9bd844813c490a8ae0eb9e",
-      "title": "The Statue Mystery of the Railway",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-8c2de4a008cdd78fdc55",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": null,
-      "primary_problem_resolution_flags": [],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "A routine check in an underground museum became urgent when all the shadows pointed toward one locked door; before the annual night market began. A trusted tool produced a confident but misleading result.",
-          "story_beat": "reveal",
-          "visual": "door"
-        },
-        {
-          "headline": null,
-          "speech": "A curious fox mapped a clockwork shadow moving against the sun against a constellation reflected in a puddle before choosing a test. A sudden crowd made it impossible to repeat the test safely in its usual location. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The protagonist verified its output using a different method. mapped which events happened before each failure, but two witnesses remembered the event differently. The attempt failed; an old disagreement was resolved by a small act of kindness.",
-          "story_beat": "build",
-          "visual": "fox"
-        },
-        {
-          "headline": null,
-          "speech": "Only the second explanation accounted for both observations. The team built a small scale model that reproduced the same critical behavior. a concealed clockwork shutter redirected a fixed beam, moving its shadow against the sun. The independent measurement uncovered the tool's hidden limitation.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "A curious fox turned the discovery into action and shared the discovery so the whole community could solve the problem together. The team documented the rejected explanation so it would not mislead anyone again. The model became a safe training tool for future investigators. The team required independent verification before future critical decisions. and left a practical check for future caretakers.",
-          "story_beat": "payoff",
-          "visual": "fox"
-        }
-      ],
-      "story_sha256": "16ee49b3a20791bbb06913fdd04b751a2382d699931afc9b33b94fe86e9e5f6c",
-      "title": "The Door Mystery of the Museum",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-50a3a767baf08833d1d5",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "with the danger understood, a curious fox restored the night lights and reopened the route before dawn. the team published a shared timeline so future warnings could be interpreted correctly. the team published the evidence and its remainin",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "bell"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "The fox could not ignore the warning bell rang beneath the lake in a coastal library; before the last ferry left the harbor. Before acting, the team had to choose between two costly alternatives.",
-          "story_beat": "reveal",
-          "visual": "bell"
-        },
-        {
-          "headline": null,
-          "speech": "A curious fox treated a small mechanical part lodged beneath the floor as a lead, not proof, and tested it against a bell-shaped sonar echo. A rushed public announcement risked turning an uncertain theory into a dangerous rumor. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. A limited trial ruled out the tempting shortcut. checked the clue against weather and tide records, but the useful part was hidden inside an ordinary object. The attempt failed; fear turned into curiosity when the clue finally made sense.",
-          "story_beat": "build",
-          "visual": "fox"
-        },
-        {
-          "headline": null,
-          "speech": "The clue had not lied; the interpretation had. The timeline showed how both witnesses had seen different stages of the same event. A quick controlled check separated what was observed from what was merely assumed. the bell hung from a submerged warning cable, and a passing current made its hollow housing ring. The protagonist changed course after the evidence challenged the first plan.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "With the danger understood, a curious fox restored the night lights and reopened the route before dawn. The team published a shared timeline so future warnings could be interpreted correctly. The team published the evidence and its remaining uncertainty together. The final choice preserved the evidence and earned back the community's trust. while protecting the fragile original clue.",
-          "story_beat": "payoff",
-          "visual": "fox"
-        }
-      ],
-      "story_sha256": "de4f73bccfad3ead26700e531310afb8b3917f59aa488315633e5e0bbcf2ec39",
-      "title": "The Bell Mystery of the Library",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-b1666cb45094c5334af5",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "a curious fox redirected the danger toward an empty field and kept the village safe. the team added a repeatable check to catch the same failure early. the team shared the test results so the community could verify the decision. the final s",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "signal"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "Before anyone blamed a neighbor, a curious fox had to explain the orchard echoed words nobody had spoken in a mountain garden; before sunrise erased the only clue. The team could rescue one group immediately or protect everyone later.",
-          "story_beat": "reveal",
-          "visual": "fox"
-        },
-        {
-          "headline": null,
-          "speech": "Rather than guess, a curious fox compared a repeating distress call in the wind with a sequence of lights from a passing train. The neighbors disagreed about whether the evidence was safe to test in public. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. They created a temporary safeguard while testing the permanent solution. built a small safe model to test the theory, but the useful part was hidden inside an ordinary object. The attempt failed; pride gave way to doubt before trust returned.",
-          "story_beat": "build",
-          "visual": "fox"
-        },
-        {
-          "headline": null,
-          "speech": "One detail overturned the first theory: The repeated result exposed the missing cause. A contained test answered the question without putting the original clue at risk. wind through a cracked reed and hollow irrigation pipe repeated a pattern like a distress call. The safeguard bought time to resolve the cause without abandoning anyone.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "A curious fox redirected the danger toward an empty field and kept the village safe. The team added a repeatable check to catch the same failure early. The team shared the test results so the community could verify the decision. The final solution removed the tradeoff and kept the safeguard available. before the weather changed again.",
-          "story_beat": "payoff",
-          "visual": "fox"
-        }
-      ],
-      "story_sha256": "3e6e20e39eb9ae2ec5f78401a2703627cea607e113f0dbcdf8542eda3c945a1d",
-      "title": "The Signal Mystery of the Garden",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-cdf04938330aca6a27d7",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "a curious fox reunited the separated team and returned the lost object. the team documented the rejected explanation so it would not mislead anyone again. the team documented how the false lead was ruled out, not just the final answer. the ",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "signal"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "Before anyone blamed a neighbor, a curious fox had to explain the orchard echoed words nobody had spoken in a flooded village; before the annual night market began. The team could rescue one group immediately or protect everyone later.",
-          "story_beat": "reveal",
-          "visual": "fox"
-        },
-        {
-          "headline": null,
-          "speech": "Rather than guess, a curious fox compared a repeating distress call in the wind with a map drawn on the back of a family photograph. A convincing early clue pointed toward the wrong explanation and sent the team in the wrong direction. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. They created a temporary safeguard while testing the permanent solution. built a small safe model to test the theory, but the useful part was hidden inside an ordinary object. The attempt failed; pride gave way to doubt before trust returned.",
-          "story_beat": "build",
-          "visual": "fox"
-        },
-        {
-          "headline": null,
-          "speech": "One detail overturned the first theory: Only the second explanation accounted for both observations. The clue was genuine, but it had been interpreted without its surrounding evidence. wind through a cracked reed and hollow irrigation pipe repeated a pattern like a distress call. The safeguard bought time to resolve the cause without abandoning anyone.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "A curious fox reunited the separated team and returned the lost object. The team documented the rejected explanation so it would not mislead anyone again. The team documented how the false lead was ruled out, not just the final answer. The final solution removed the tradeoff and kept the safeguard available. before the weather changed again.",
-          "story_beat": "payoff",
-          "visual": "fox"
-        }
-      ],
-      "story_sha256": "8c19e4ccc49c57cbfd6b9c3cdfd1583c1f628d0f8db95fe9cb4bfc939b598c76",
-      "title": "The Signal Mystery of the Village",
-      "title_story_flags": [
-        "title_setting_not_in_narration"
-      ],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-35d81f37002d54fa802b",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": null,
-      "primary_problem_resolution_flags": [],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "Before anyone blamed a neighbor, a curious fox had to explain the museum's smallest statue changed position nightly in an underground museum; before the annual night market began. The first witness seemed unreliable but held the only missing detail.",
-          "story_beat": "reveal",
-          "visual": "statue"
-        },
-        {
-          "headline": null,
-          "speech": "The investigation began with a map drawn on the back of a family photograph, then checked it against tiny wet footprints beside its case. A second witness challenged the first account, so the team had to test both versions. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The protagonist asked the witness to reconstruct the event without interruption. built a small safe model to test the theory, but the team had to work without disturbing nesting animals. The attempt failed; pride gave way to doubt before trust returned.",
-          "story_beat": "build",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "One detail overturned the first theory: Only the second explanation accounted for both observations. The conflicting accounts described different moments, not different events. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The missing detail reconciled the conflicting accounts.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "A curious fox reunited the separated team and returned the lost object. The team documented the rejected explanation so it would not mislead anyone again. The team recorded the corrected timeline so the disagreement would not recur. The witness was invited to help document the corrected record. before the weather changed again.",
-          "story_beat": "payoff",
-          "visual": "fox"
-        }
-      ],
-      "story_sha256": "9465c6a2be1f40d08aab1b045484d72078fea79a0448571e425bea2746b0f188",
-      "title": "The Statue Mystery of the Museum",
-      "title_story_flags": [
-        "title_setting_not_in_narration"
-      ],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-bdc6abd7af1685a73215",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": null,
-      "primary_problem_resolution_flags": [],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "Nobody in a flooded village could explain a river flowed backward for exactly one minute, so a curious fox began with the physical evidence; before the town's water supply ran dry. A strict deadline made careful investigation seem impossible.",
+          "speech": "A young astronomer found the same impossible sign again in a floating market: a river flowed backward for exactly one minute; before the annual night market began. The team could rescue one group immediately or protect everyone later.",
           "story_beat": "reveal",
           "visual": "river"
         },
         {
           "headline": null,
-          "speech": "The investigation began with a melody remembered by an elderly neighbor, then checked it against a gate buried under the riverbed. A promised delivery of evidence was delayed, leaving the team with an incomplete picture. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The protagonist negotiated a temporary safe pause. built a small safe model to test the theory, but the team had to work without disturbing nesting animals. The attempt failed; pride gave way to doubt before trust returned.",
+          "speech": "Two pieces mattered: a gate buried under the riverbed and a map drawn on the back of a family photograph. A fragile clue could be examined only once before the weather destroyed it. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. They created a temporary safeguard while testing the permanent solution. followed the sound to its physical source, but the useful part was hidden inside an ordinary object. The attempt failed; the hero learned that asking for help was the missing step.",
           "story_beat": "build",
           "visual": "story"
         },
         {
           "headline": null,
-          "speech": "One detail overturned the first theory: The warning predicted the failure more accurately than the first theory. A local copy held the same timestamp and checksum as the missing original. a timed sluice gate briefly reversed the surface current in the narrow channel. The pause allowed a small test that prevented a larger mistake.",
+          "speech": "The failed test was the missing link. The timeline showed how both witnesses had seen different stages of the same event. The team captured measurements from several angles before making a reversible test. a timed sluice gate briefly reversed the surface current in the narrow channel. The safeguard bought time to resolve the cause without abandoning anyone.",
           "story_beat": "twist",
           "visual": "story"
         },
         {
           "headline": null,
-          "speech": "A curious fox reunited the separated team and returned the lost object. The team included the helper in designing a better early-warning procedure. The team established a verified backup process for critical records. The team created an emergency procedure that protects time for verification. before the weather changed again.",
-          "story_beat": "payoff",
-          "visual": "fox"
-        }
-      ],
-      "story_sha256": "6d377b4d1cc30b70d7b42028490e98b4308a9e021f4d6371dacb7346c5c3fe16",
-      "title": "The River Mystery of the Village",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-5748d8bf7406b105d248",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": {
-        "final_excerpt": "the team left proof behind: a lighthouse keeper sent a clear signal that guided the missing travelers home. the team added a repeatable check to catch the same failure early. the team changed its testing distance and repeated the observatio",
-        "final_scene": 4,
-        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
-        "title_problem_terms": [
-          "waterwheel"
-        ]
-      },
-      "primary_problem_resolution_flags": [
-        "title_problem_not_addressed_in_final_scene"
-      ],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "The keeper could not ignore the waterwheel turned only at midnight in a flooded village; before the annual night market began. The apparent solution worked briefly, then exposed a deeper consequence.",
-          "story_beat": "reveal",
-          "visual": "waterwheel"
-        },
-        {
-          "headline": null,
-          "speech": "A lighthouse keeper treated a map drawn on the back of a family photograph as a lead, not proof, and tested it against warm water flowing uphill. The anomaly stopped whenever investigators approached, suggesting someone was hiding it. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. The team stopped the fix and measured the new harm. reconstructed the mechanism from its worn parts, but the safest route was blocked by a fallen tree. The attempt failed; a seemingly useless object proved essential.",
-          "story_beat": "build",
-          "visual": "tree"
-        },
-        {
-          "headline": null,
-          "speech": "One detail overturned the first theory: The repeated result exposed the missing cause. A remote observation revealed that the investigators themselves triggered the shutdown. a pressure-fed pipe carried warmer reservoir water uphill through a timed release valve. The second attempt addressed the underlying cause instead of the symptom.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "The team left proof behind: a lighthouse keeper sent a clear signal that guided the missing travelers home. The team added a repeatable check to catch the same failure early. The team changed its testing distance and repeated the observation without interference. The community adopted a safer long-term maintenance plan. and prevented the next scheduled outage.",
+          "speech": "Instead of hiding the mistake, a young astronomer left a reliable warning system for the next generation. The team published a shared timeline so future warnings could be interpreted correctly. The preserved measurements let others independently verify the conclusion. The final solution removed the tradeoff and kept the safeguard available. before the weather changed again.",
           "story_beat": "payoff",
           "visual": "story"
         }
       ],
-      "story_sha256": "969c23d18a96dabc011fbe6ff202772facccf11d46020a65c67893e68b22c9f3",
-      "title": "The Waterwheel Mystery of the Village",
-      "title_story_flags": [
-        "title_setting_not_in_narration"
-      ],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-47cad57084aa5ae2d46e",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": null,
-      "primary_problem_resolution_flags": [],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "Nobody in a silent observatory could explain the museum's smallest statue changed position nightly, so a lighthouse keeper began with the physical evidence; before the evacuation bell sent everyone away. Two allies disagreed about which clue deserved attention.",
-          "story_beat": "reveal",
-          "visual": "statue"
-        },
-        {
-          "headline": null,
-          "speech": "A lighthouse keeper set tiny wet footprints beside its case beside a trail of warm stones beneath the snow. The neighbors disagreed about whether the evidence was safe to test in public. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. They split the investigation into independent tests. mapped which events happened before each failure, but two witnesses remembered the event differently. The attempt failed; an old disagreement was resolved by a small act of kindness.",
-          "story_beat": "build",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "Then the evidence changed the case: The timeline showed how both witnesses had seen different stages of the same event. A contained test answered the question without putting the original clue at risk. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. Their separate findings became consistent only when combined.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "A lighthouse keeper turned the discovery into action and left a reliable warning system for the next generation. The team published a shared timeline so future warnings could be interpreted correctly. The team shared the test results so the community could verify the decision. Both allies received credit and agreed to share evidence earlier. without blaming anyone before the evidence was clear.",
-          "story_beat": "payoff",
-          "visual": "story"
-        }
-      ],
-      "story_sha256": "1e90dd96562850ba42d03b9660bea170bf1d642cdae430469a3ecb77318e0df8",
-      "title": "The Statue Mystery of the Observatory",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-f0ac217750aabef7b125",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": null,
-      "primary_problem_resolution_flags": [],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "Nobody in a floating market could explain a river flowed backward for exactly one minute, so a lighthouse keeper began with the physical evidence; before the evacuation bell sent everyone away. The apparent solution worked briefly, then exposed a deeper consequence.",
-          "story_beat": "reveal",
-          "visual": "river"
-        },
-        {
-          "headline": null,
-          "speech": "A lighthouse keeper set a gate buried under the riverbed beside a child's drawing that matched the broken machine. A convincing early clue pointed toward the wrong explanation and sent the team in the wrong direction. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. The team stopped the fix and measured the new harm. mapped which events happened before each failure, but two witnesses remembered the event differently. The attempt failed; an old disagreement was resolved by a small act of kindness.",
-          "story_beat": "build",
-          "visual": "robot"
-        },
-        {
-          "headline": null,
-          "speech": "The timeline showed how both witnesses had seen different stages of the same event. The clue was genuine, but it had been interpreted without its surrounding evidence. a timed sluice gate briefly reversed the surface current in the narrow channel. The second attempt addressed the underlying cause instead of the symptom.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "A lighthouse keeper turned the discovery into action and left a reliable warning system for the next generation. The team published a shared timeline so future warnings could be interpreted correctly. The team documented how the false lead was ruled out, not just the final answer. The community adopted a safer long-term maintenance plan. and left a practical check for future caretakers.",
-          "story_beat": "payoff",
-          "visual": "story"
-        }
-      ],
-      "story_sha256": "630e72a7b24b052e7129834e45d23a819f7ba681e719291763ca2db981791f4c",
+      "story_sha256": "d392820a23aa3f82021e2f0173ee5868ce1ac69e8c03a340ca8e6428eb6ba09d",
       "title": "The River Mystery of the Market",
       "title_story_flags": [],
       "visual_alignment_flags": []
@@ -1175,14 +119,1109 @@
     {
       "causal_continuity_evidence": [],
       "causal_continuity_flags": [],
-      "content_id": "astra-proposal-cb768c57633b0232d3b6",
+      "content_id": "astra-proposal-9b26d57c1e34cb6c96c0",
       "editorial_issues": [
         "human_or_model_editorial_review_required"
       ],
       "eligible_for_automatic_publishing": false,
       "genre": null,
       "primary_problem_resolution_evidence": {
-        "final_excerpt": "a lighthouse keeper turned the discovery into action and left a reliable warning system for the next generation. the team published a shared timeline so future warnings could be interpreted correctly. the team recorded the corrected timelin",
+        "final_excerpt": "the final test gave a young astronomer a choice; a young astronomer restored the night lights and reopened the route before dawn. the team published a shared timeline so future warnings could be interpreted correctly. the final report prote",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "snow"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "Before anyone blamed a neighbor, a young astronomer had to explain fresh snow appeared inside a sealed room in a silent observatory; before the annual night market began. A strict deadline made careful investigation seem impossible.",
+          "story_beat": "reveal",
+          "visual": "snow"
+        },
+        {
+          "headline": null,
+          "speech": "The investigation began with a constellation reflected in a puddle, then checked it against a cold draft from a forgotten tunnel. A witness refused to speak because the investigation might expose a private promise. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. The protagonist negotiated a temporary safe pause. tracked the signal across three locations, but a ticking timer left only minutes to compare the evidence. The attempt failed; a lonely task became a shared effort.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "When the team replayed the evidence, The timeline showed how both witnesses had seen different stages of the same event. The team verified the relevant timing without demanding the private details. a pressure difference pulled cold air from the snow-filled forgotten tunnel through a floor vent. The pause allowed a small test that prevented a larger mistake.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The final test gave a young astronomer a choice; a young astronomer restored the night lights and reopened the route before dawn. The team published a shared timeline so future warnings could be interpreted correctly. The final report protected the witness while preserving the facts needed to prevent recurrence. The team created an emergency procedure that protects time for verification. without wasting the town limited supplies.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "4c3c45029f536e2c23f57e8b6b0bac3a709646ba190a1b308f758dcc5a06caf0",
+      "title": "The Snow Mystery of the Observatory",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-eb87607bc20e074bec13",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "Nobody in an underground museum could explain the museum's smallest statue changed position nightly, so a young astronomer began with the physical evidence; before the town's water supply ran dry. The apparent solution worked briefly, then exposed a deeper consequence.",
+          "story_beat": "reveal",
+          "visual": "statue"
+        },
+        {
+          "headline": null,
+          "speech": "A young astronomer set tiny wet footprints beside its case beside a set of tide marks on the oldest wall. A fragile clue could be examined only once before the weather destroyed it. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The team stopped the fix and measured the new harm. tracked the signal across three locations, but the first explanation failed a simple repeat test. The attempt failed; fear turned into curiosity when the clue finally made sense.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "When the team replayed the evidence, Only the second explanation accounted for both observations. The team captured measurements from several angles before making a reversible test. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The second attempt addressed the underlying cause instead of the symptom.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "With the danger understood, a young astronomer redirected the danger toward an empty field and kept the village safe. The team documented the rejected explanation so it would not mislead anyone again. The preserved measurements let others independently verify the conclusion. The community adopted a safer long-term maintenance plan. while keeping the evacuation route open.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "ea5497f211647ec54d84866d9f75120118b2d32f6f0012fb0b5f8db3a748e566",
+      "title": "The Statue Mystery of the Museum",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-50a9f06549b00230ea83",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A routine check in a mountain garden became urgent when a river flowed backward for exactly one minute; before the mountain pass closed for winter. Before acting, the team had to choose between two costly alternatives.",
+          "story_beat": "reveal",
+          "visual": "river"
+        },
+        {
+          "headline": null,
+          "speech": "A young astronomer mapped a gate buried under the riverbed against a message carried by migrating birds before choosing a test. A quiet observer noticed that the anomaly happened only when one person was absent. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. A limited trial ruled out the tempting shortcut. tracked the signal across three locations, but the first explanation failed a simple repeat test. The attempt failed; fear turned into curiosity when the clue finally made sense.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The clue had not lied; the interpretation had. Only the second explanation accounted for both observations. The timing matched a routine maintenance cycle rather than anyone's movements. a timed sluice gate briefly reversed the surface current in the narrow channel. The protagonist changed course after the evidence challenged the first plan.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "With the danger understood, a young astronomer reunited the separated team and returned the lost object. The team documented the rejected explanation so it would not mislead anyone again. The team changed the maintenance schedule and checked the result in public. The final choice preserved the evidence and earned back the community's trust. while keeping the evacuation route open.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "77dd246f9e44189f63af883ef6750cf5fca383a1d01721d2150c294e6b7116c9",
+      "title": "The River Mystery of the Garden",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [
+        {
+          "ending_excerpt": "A young astronomer opened the hidden channel and restored the town's water. The team isolated the trigger and checked that the safe route stayed open. The team recorded the corrected timeline so the disagreement would not recur. The witness",
+          "ending_scene": 4,
+          "flag": "setup_resolution_subject_switch",
+          "opening_excerpt": "A young astronomer found the same impossible sign again in an abandoned railway: the town's oldest map changed each morning; before the evacuation bell sent everyone away. The first witness seemed unreliable but held the only missing detail",
+          "opening_scene": 1,
+          "review_note": "Check whether the ending resolves the opening problem; related objects may be legitimate."
+        }
+      ],
+      "causal_continuity_flags": [
+        "setup_resolution_subject_switch"
+      ],
+      "content_id": "astra-proposal-b36a662cb06705eae552",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [
+        "setup_resolution_subject_switch"
+      ],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A young astronomer found the same impossible sign again in an abandoned railway: the town's oldest map changed each morning; before the evacuation bell sent everyone away. The first witness seemed unreliable but held the only missing detail.",
+          "story_beat": "reveal",
+          "visual": "map"
+        },
+        {
+          "headline": null,
+          "speech": "Two pieces mattered: new streets etched into a stone tile and a small mechanical part lodged beneath the floor. A second witness challenged the first account, so the team had to test both versions. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The protagonist asked the witness to reconstruct the event without interruption. compared witness accounts taken separately, but the safest route was blocked by a fallen tree. The attempt failed; pride gave way to doubt before trust returned.",
+          "story_beat": "build",
+          "visual": "tree"
+        },
+        {
+          "headline": null,
+          "speech": "One detail overturned the first theory: The traced chain of events identified the hidden trigger. The conflicting accounts described different moments, not different events. morning condensation revealed a second layer of shallow survey engravings on the stone tile. The missing detail reconciled the conflicting accounts.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "A young astronomer opened the hidden channel and restored the town's water. The team isolated the trigger and checked that the safe route stayed open. The team recorded the corrected timeline so the disagreement would not recur. The witness was invited to help document the corrected record. while keeping the evacuation route open.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "3a9af0e0c9405105b81708a4d594f7eee04889b187caa5c41f3e75e1c2d267ab",
+      "title": "The Map Mystery of the Railway",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-4d7dd6e9bbc4370a12e7",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "a repair robot turned the discovery into action and shared the discovery so the whole community could solve the problem together. the team included the helper in designing a better early-warning procedure. the team recorded the corrected ti",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "signal"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "The robot could not ignore the signal tower sent messages to an empty sky in a silent observatory; before the last ferry left the harbor. Before acting, the team had to choose between two costly alternatives.",
+          "story_beat": "reveal",
+          "visual": "signal"
+        },
+        {
+          "headline": null,
+          "speech": "Rather than guess, a repair robot compared a mirror reflecting a distant beacon with an overlooked maintenance log. A second witness challenged the first account, so the team had to test both versions. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. A limited trial ruled out the tempting shortcut. checked the clue against weather and tide records, but the team had to work without disturbing nesting animals. The attempt failed; an old disagreement was resolved by a small act of kindness.",
+          "story_beat": "build",
+          "visual": "robot"
+        },
+        {
+          "headline": null,
+          "speech": "Then the evidence changed the case: The warning predicted the failure more accurately than the first theory. The conflicting accounts described different moments, not different events. the tower's rotating mirror reflected a distant beacon beyond the visible horizon. The protagonist changed course after the evidence challenged the first plan.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "A repair robot turned the discovery into action and shared the discovery so the whole community could solve the problem together. The team included the helper in designing a better early-warning procedure. The team recorded the corrected timeline so the disagreement would not recur. The final choice preserved the evidence and earned back the community's trust. and made the result easy for children to verify.",
+          "story_beat": "payoff",
+          "visual": "robot"
+        }
+      ],
+      "story_sha256": "ef5c99a497940de152ec858367dcf9986cfd2af6f41513c4c436a8f7de835bb1",
+      "title": "The Signal Mystery of the Observatory",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-416910cf0095c679318d",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "a repair robot turned the discovery into action and restored the night lights and reopened the route before dawn. the team isolated the trigger and checked that the safe route stayed open. the team changed its testing distance and repeated ",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "bell"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "At an underground museum, a repair robot faced one urgent puzzle: the warning bell rang beneath the lake; before sunrise erased the only clue. A trusted tool produced a confident but misleading result.",
+          "story_beat": "reveal",
+          "visual": "bell"
+        },
+        {
+          "headline": null,
+          "speech": "The investigation began with a child's drawing that matched the broken machine, then checked it against a bell-shaped sonar echo. The anomaly stopped whenever investigators approached, suggesting someone was hiding it. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The protagonist verified its output using a different method. built a small safe model to test the theory, but a ticking timer left only minutes to compare the evidence. The attempt failed; an old disagreement was resolved by a small act of kindness.",
+          "story_beat": "build",
+          "visual": "robot"
+        },
+        {
+          "headline": null,
+          "speech": "The traced chain of events identified the hidden trigger. A remote observation revealed that the investigators themselves triggered the shutdown. the bell hung from a submerged warning cable, and a passing current made its hollow housing ring. The independent measurement uncovered the tool's hidden limitation.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "A repair robot turned the discovery into action and restored the night lights and reopened the route before dawn. The team isolated the trigger and checked that the safe route stayed open. The team changed its testing distance and repeated the observation without interference. The team required independent verification before future critical decisions. without wasting the town limited supplies.",
+          "story_beat": "payoff",
+          "visual": "robot"
+        }
+      ],
+      "story_sha256": "b9f9757123a5829b5d7fc48181e46bbf868876e19e1c80ee0d4304e3c53c974a",
+      "title": "The Bell Mystery of the Museum",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-f1a1613639f3bb7e88aa",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A routine check in a flooded village became urgent when a river flowed backward for exactly one minute; before the annual night market began. The team could rescue one group immediately or protect everyone later.",
+          "story_beat": "reveal",
+          "visual": "river"
+        },
+        {
+          "headline": null,
+          "speech": "Two pieces mattered: a gate buried under the riverbed and a map drawn on the back of a family photograph. The protagonist's closest ally wanted to conceal a mistake that had altered the evidence. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. They created a temporary safeguard while testing the permanent solution. followed the sound to its physical source, but the useful part was hidden inside an ordinary object. The attempt failed; a seemingly useless object proved essential.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The failed test was the missing link. The timeline showed how both witnesses had seen different stages of the same event. The ally's original notes revealed exactly when the clue had changed. a timed sluice gate briefly reversed the surface current in the narrow channel. The safeguard bought time to resolve the cause without abandoning anyone.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The team left proof behind: a curious fox repaired the mechanism and taught the neighbors how to maintain it. The team published a shared timeline so future warnings could be interpreted correctly. The team corrected the record and agreed to disclose mistakes immediately. The final solution removed the tradeoff and kept the safeguard available. before the weather changed again.",
+          "story_beat": "payoff",
+          "visual": "fox"
+        }
+      ],
+      "story_sha256": "f8368654655087838181086f6a9d54395bb40e86a7a57ec1cf1c0c1d33ce9761",
+      "title": "The River Mystery of the Village",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-df81b1f8eabddf359671",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A curious fox found the same impossible sign again in an underground museum: all the shadows pointed toward one locked door; before the mountain pass closed for winter. A strict deadline made careful investigation seem impossible.",
+          "story_beat": "reveal",
+          "visual": "door"
+        },
+        {
+          "headline": null,
+          "speech": "A curious fox treated a melody remembered by an elderly neighbor as a lead, not proof, and tested it against a clockwork shadow moving against the sun. The neighbors disagreed about whether the evidence was safe to test in public. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. The protagonist negotiated a temporary safe pause. checked the clue against weather and tide records, but the team had to work without disturbing nesting animals. The attempt failed; the hero learned that asking for help was the missing step.",
+          "story_beat": "build",
+          "visual": "fox"
+        },
+        {
+          "headline": null,
+          "speech": "Then the evidence changed the case: The repeated result exposed the missing cause. A contained test answered the question without putting the original clue at risk. a concealed clockwork shutter redirected a fixed beam, moving its shadow against the sun. The pause allowed a small test that prevented a larger mistake.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "Instead of hiding the mistake, a curious fox left a reliable warning system for the next generation. The team added a repeatable check to catch the same failure early. The team shared the test results so the community could verify the decision. The team created an emergency procedure that protects time for verification. and made the result easy for children to verify.",
+          "story_beat": "payoff",
+          "visual": "fox"
+        }
+      ],
+      "story_sha256": "862ead677ee22d0b2568be677686b92452063509ffc35a42ca12dea390987748",
+      "title": "The Door Mystery of the Museum",
+      "title_story_flags": [
+        "title_setting_not_in_narration"
+      ],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-741a0a5f78d743fcc0a6",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "a curious fox turned the discovery into action and restored the night lights and reopened the route before dawn. the team preserved the original evidence for future investigators. the maintenance log now records changes individually so caus",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "bridge"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "At a flooded village, a curious fox faced one urgent puzzle: every bridge light blinked in a different rhythm; before the evacuation bell sent everyone away. A trusted tool produced a confident but misleading result.",
+          "story_beat": "reveal",
+          "visual": "bridge"
+        },
+        {
+          "headline": null,
+          "speech": "Rather than guess, a curious fox compared a pattern hidden in the wiring with a child's drawing that matched the broken machine. Two harmless changes happened together, making their combined effect look like sabotage. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. The protagonist verified its output using a different method. built a small safe model to test the theory, but the team had to work without disturbing nesting animals. The attempt failed; an old disagreement was resolved by a small act of kindness.",
+          "story_beat": "build",
+          "visual": "fox"
+        },
+        {
+          "headline": null,
+          "speech": "The reversible test revealed the cause without destroying the clue. The team reversed each change separately and isolated which one affected the mechanism. a shared relay cycled through different delays, so each light followed its own wiring path. The independent measurement uncovered the tool's hidden limitation.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "A curious fox turned the discovery into action and restored the night lights and reopened the route before dawn. The team preserved the original evidence for future investigators. The maintenance log now records changes individually so causes remain traceable. The team required independent verification before future critical decisions. without wasting the town limited supplies.",
+          "story_beat": "payoff",
+          "visual": "fox"
+        }
+      ],
+      "story_sha256": "a14e041f9bab168750159ece5b9a6f07efeefe4b3fd706a0c2f99fdbe16eb79c",
+      "title": "The Bridge Mystery of the Village",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-2982ba6de9b56c139f6b",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "with the danger understood, a curious fox redirected the danger toward an empty field and kept the village safe. the team documented the rejected explanation so it would not mislead anyone again. the team published the evidence and its rema",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "signal"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "Nobody in a flooded village could explain the orchard echoed words nobody had spoken, so a curious fox began with the physical evidence; before the town's water supply ran dry. The apparent solution worked briefly, then exposed a deeper consequence.",
+          "story_beat": "reveal",
+          "visual": "fox"
+        },
+        {
+          "headline": null,
+          "speech": "A curious fox set a repeating distress call in the wind beside a set of tide marks on the oldest wall. A rushed public announcement risked turning an uncertain theory into a dangerous rumor. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The team stopped the fix and measured the new harm. tracked the signal across three locations, but a ticking timer left only minutes to compare the evidence. The attempt failed; fear turned into curiosity when the clue finally made sense.",
+          "story_beat": "build",
+          "visual": "fox"
+        },
+        {
+          "headline": null,
+          "speech": "When the team replayed the evidence, Only the second explanation accounted for both observations. A quick controlled check separated what was observed from what was merely assumed. wind through a cracked reed and hollow irrigation pipe repeated a pattern like a distress call. The second attempt addressed the underlying cause instead of the symptom.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "With the danger understood, a curious fox redirected the danger toward an empty field and kept the village safe. The team documented the rejected explanation so it would not mislead anyone again. The team published the evidence and its remaining uncertainty together. The community adopted a safer long-term maintenance plan. while keeping the evacuation route open.",
+          "story_beat": "payoff",
+          "visual": "fox"
+        }
+      ],
+      "story_sha256": "8dc1aaacf093fb33fa49980ac96b4f77a489e72fd120e4477fa7f0287fb145bf",
+      "title": "The Signal Mystery of the Village",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-60efd88d5be12c67d545",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A curious fox found the same impossible sign again in an underground museum: the town's oldest map changed each morning; before sunrise erased the only clue. A strict deadline made careful investigation seem impossible.",
+          "story_beat": "reveal",
+          "visual": "map"
+        },
+        {
+          "headline": null,
+          "speech": "Two pieces mattered: new streets etched into a stone tile and a sequence of lights from a passing train. The protagonist recognized a familiar pattern but feared that assumption would bias the test. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The protagonist negotiated a temporary safe pause. compared witness accounts taken separately, but the safest route was blocked by a fallen tree. The attempt failed; pride gave way to doubt before trust returned.",
+          "story_beat": "build",
+          "visual": "train"
+        },
+        {
+          "headline": null,
+          "speech": "One detail overturned the first theory: The traced chain of events identified the hidden trigger. A colleague designed a blind check that did not reveal the expected answer. morning condensation revealed a second layer of shallow survey engravings on the stone tile. The pause allowed a small test that prevented a larger mistake.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "A curious fox opened the hidden channel and restored the town's water. The team isolated the trigger and checked that the safe route stayed open. The team adopted blind checks whenever prior experience could distort judgment. The team created an emergency procedure that protects time for verification. and prevented the next scheduled outage.",
+          "story_beat": "payoff",
+          "visual": "fox"
+        }
+      ],
+      "story_sha256": "398bdab3498ad2212978798b9d3eca6c2be3219cb53a06b13315de442681b9e1",
+      "title": "The Map Mystery of the Museum",
+      "title_story_flags": [
+        "title_setting_not_in_narration"
+      ],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-4cc75eaf92f964bd8269",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "the team left proof behind: a lighthouse keeper repaired the mechanism and taught the neighbors how to maintain it. the team preserved the original evidence for future investigators. the team added an end-to-end safety test before declaring",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "signal"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A routine check in a desert greenhouse became urgent when the orchard echoed words nobody had spoken; before sunrise erased the only clue. Before acting, the team had to choose between two costly alternatives.",
+          "story_beat": "reveal",
+          "visual": "greenhouse"
+        },
+        {
+          "headline": null,
+          "speech": "A lighthouse keeper mapped a repeating distress call in the wind against a sequence of lights from a passing train before choosing a test. The first repair restored the signal but silently disabled an important warning. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. A limited trial ruled out the tempting shortcut. followed the sound to its physical source, but a sudden power cut interrupted the first test. The attempt failed; a seemingly useless object proved essential.",
+          "story_beat": "build",
+          "visual": "train"
+        },
+        {
+          "headline": null,
+          "speech": "One detail overturned the first theory: The reversible test revealed the cause without destroying the clue. A full-cycle test revealed the warning disappeared only during the repair's final stage. wind through a cracked reed and hollow irrigation pipe repeated a pattern like a distress call. The protagonist changed course after the evidence challenged the first plan.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The team left proof behind: a lighthouse keeper repaired the mechanism and taught the neighbors how to maintain it. The team preserved the original evidence for future investigators. The team added an end-to-end safety test before declaring repairs complete. The final choice preserved the evidence and earned back the community's trust. before the weather changed again.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "c0016d634522d5c1bb572f73c73f20d0fa912d1b62cb2ce61d6ed8ca7c8d280e",
+      "title": "The Signal Mystery of the Greenhouse",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-c521cda17825153e59d6",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A routine check in a coastal library became urgent when the museum's smallest statue changed position nightly; before sunrise erased the only clue. An earlier mistake left the protagonist reluctant to intervene.",
+          "story_beat": "reveal",
+          "visual": "statue"
+        },
+        {
+          "headline": null,
+          "speech": "A lighthouse keeper mapped tiny wet footprints beside its case against a sequence of lights from a passing train before choosing a test. A small object appeared in every account but never in the physical evidence. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. A friend proposed a reversible action with a clear stopping rule. followed the sound to its physical source, but the useful part was hidden inside an ordinary object. The attempt failed; a seemingly useless object proved essential.",
+          "story_beat": "build",
+          "visual": "train"
+        },
+        {
+          "headline": null,
+          "speech": "The failed test was the missing link. The traced chain of events identified the hidden trigger. A search of the object's last known location showed it had been described from memory. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The cautious trial succeeded because the protagonist acknowledged the old mistake.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The team left proof behind: a lighthouse keeper repaired the mechanism and taught the neighbors how to maintain it. The team isolated the trigger and checked that the safe route stayed open. The team separated eyewitness recollection from verified evidence in its report. The protagonist taught others how to test uncertain ideas safely. before the weather changed again.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "96b45aee41455c4fca77cee9d6477960470d02758bc87b0252fa385aa4c4e764",
+      "title": "The Statue Mystery of the Library",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-61dda59d7f22c53b1cbc",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A routine check in an abandoned railway became urgent when the museum's smallest statue changed position nightly; before the annual night market began. A trusted tool produced a confident but misleading result.",
+          "story_beat": "reveal",
+          "visual": "statue"
+        },
+        {
+          "headline": null,
+          "speech": "Two pieces mattered: tiny wet footprints beside its case and a map drawn on the back of a family photograph. A safe-looking route became hazardous whenever the original mechanism activated. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. The protagonist verified its output using a different method. followed the sound to its physical source, but the useful part was hidden inside an ordinary object. The attempt failed; a seemingly useless object proved essential.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The failed test was the missing link. The traced chain of events identified the hidden trigger. A timed observation showed the hazard followed the mechanism's cycle. a maintenance hatch let a caretaker shift the statue's wheeled plinth, leaving damp footprints. The independent measurement uncovered the tool's hidden limitation.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The team left proof behind: a lighthouse keeper repaired the mechanism and taught the neighbors how to maintain it. The team isolated the trigger and checked that the safe route stayed open. The team marked a temporary exclusion zone and repaired the trigger. The team required independent verification before future critical decisions. before the weather changed again.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "cee1b1152124931747fa6136121171b3aac21b85763ec22faf7d0c6e378b9d44",
+      "title": "The Statue Mystery of the Railway",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [
+        {
+          "ending_excerpt": "A lighthouse keeper turned the discovery into action and shared the discovery so the whole community could solve the problem together. The team documented the rejected explanation so it would not mislead anyone again. The team kept the safe",
+          "ending_scene": 4,
+          "flag": "setup_resolution_subject_switch",
+          "opening_excerpt": "The keeper could not ignore the signal tower sent messages to an empty sky in an abandoned railway; before the last ferry left the harbor. The apparent solution worked briefly, then exposed a deeper consequence.",
+          "opening_scene": 1,
+          "review_note": "Check whether the ending resolves the opening problem; related objects may be legitimate."
+        }
+      ],
+      "causal_continuity_flags": [
+        "setup_resolution_subject_switch"
+      ],
+      "content_id": "astra-proposal-eff64a675359557cb3e9",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "a lighthouse keeper turned the discovery into action and shared the discovery so the whole community could solve the problem together. the team documented the rejected explanation so it would not mislead anyone again. the team kept the safe",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "signal"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [
+        "setup_resolution_subject_switch"
+      ],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "The keeper could not ignore the signal tower sent messages to an empty sky in an abandoned railway; before the last ferry left the harbor. The apparent solution worked briefly, then exposed a deeper consequence.",
+          "story_beat": "reveal",
+          "visual": "signal"
+        },
+        {
+          "headline": null,
+          "speech": "A lighthouse keeper treated an overlooked maintenance log as a lead, not proof, and tested it against a mirror reflecting a distant beacon. A ticking deadline made the obvious shortcut tempting, but the shortcut risked the only clue. The first clue contradicted the town's explanation; tested a competing explanation against the original clue. The team stopped the fix and measured the new harm. checked the clue against weather and tide records, but the team had to work without disturbing nesting animals. The attempt failed; an old disagreement was resolved by a small act of kindness.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "Then the evidence changed the case: Only the second explanation accounted for both observations. A small reversible test exposed why the shortcut would have made the damage worse. the tower's rotating mirror reflected a distant beacon beyond the visible horizon. The second attempt addressed the underlying cause instead of the symptom.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "A lighthouse keeper turned the discovery into action and shared the discovery so the whole community could solve the problem together. The team documented the rejected explanation so it would not mislead anyone again. The team kept the safe test procedure for the next emergency. The community adopted a safer long-term maintenance plan. and made the result easy for children to verify.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "c2feeda620b246d0e8a5644f86e0107d3a239254251a93d2413eefc063617827",
+      "title": "The Signal Mystery of the Railway",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-1110c72db07fe6588886",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "a lighthouse keeper turned the discovery into action and shared the discovery so the whole community could solve the problem together. the team included the helper in designing a better early-warning procedure. the team adopted blind checks",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "waterwheel"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "At a floating market, a lighthouse keeper faced one urgent puzzle: the waterwheel turned only at midnight; before the last ferry left the harbor. Before acting, the team had to choose between two costly alternatives.",
+          "story_beat": "reveal",
+          "visual": "waterwheel"
+        },
+        {
+          "headline": null,
+          "speech": "Rather than guess, a lighthouse keeper compared warm water flowing uphill with a trail of warm stones beneath the snow. The protagonist recognized a familiar pattern but feared that assumption would bias the test. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. A limited trial ruled out the tempting shortcut. built a small safe model to test the theory, but the team had to work without disturbing nesting animals. The attempt failed; an old disagreement was resolved by a small act of kindness.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The warning predicted the failure more accurately than the first theory. A colleague designed a blind check that did not reveal the expected answer. a pressure-fed pipe carried warmer reservoir water uphill through a timed release valve. The protagonist changed course after the evidence challenged the first plan.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "A lighthouse keeper turned the discovery into action and shared the discovery so the whole community could solve the problem together. The team included the helper in designing a better early-warning procedure. The team adopted blind checks whenever prior experience could distort judgment. The final choice preserved the evidence and earned back the community's trust. and made the result easy for children to verify.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "4baf9be366113745e60e8fe0fb80460aba36fbc74c685ade4db12a9007d97806",
+      "title": "The Waterwheel Mystery of the Market",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-edfd23abf48a83a7ce2c",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "the final test gave a lighthouse keeper a choice; a lighthouse keeper restored the night lights and reopened the route before dawn. the team isolated the trigger and checked that the safe route stayed open. the team corrected the timeline b",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "bell"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "Before anyone blamed a neighbor, a lighthouse keeper had to explain the warning bell rang beneath the lake in a floating market; before sunrise erased the only clue. The team could rescue one group immediately or protect everyone later.",
+          "story_beat": "reveal",
+          "visual": "bell"
+        },
+        {
+          "headline": null,
+          "speech": "The investigation began with a child's drawing that matched the broken machine, then checked it against a bell-shaped sonar echo. The obvious culprit offered a confession that did not match the physical timeline. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. They created a temporary safeguard while testing the permanent solution. built a small safe model to test the theory, but a ticking timer left only minutes to compare the evidence. The attempt failed; a lonely task became a shared effort.",
+          "story_beat": "build",
+          "visual": "robot"
+        },
+        {
+          "headline": null,
+          "speech": "The traced chain of events identified the hidden trigger. A reconstruction showed the confession described an event that could not have happened then. the bell hung from a submerged warning cable, and a passing current made its hollow housing ring. The safeguard bought time to resolve the cause without abandoning anyone.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The final test gave a lighthouse keeper a choice; a lighthouse keeper restored the night lights and reopened the route before dawn. The team isolated the trigger and checked that the safe route stayed open. The team corrected the timeline before assigning responsibility. The final solution removed the tradeoff and kept the safeguard available. without wasting the town limited supplies.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "87860122aac51f15c3d38c269169e2443c214b9debbc9b7589b22f5a90cac80c",
+      "title": "The Bell Mystery of the Market",
+      "title_story_flags": [
+        "title_setting_not_in_narration"
+      ],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-ffa3c359c052bbc47223",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "the final test gave a lighthouse keeper a choice; a lighthouse keeper restored the night lights and reopened the route before dawn. the team published a shared timeline so future warnings could be interpreted correctly. the team installed s",
+        "final_scene": 4,
+        "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
+        "title_problem_terms": [
+          "snow"
+        ]
+      },
+      "primary_problem_resolution_flags": [
+        "title_problem_not_addressed_in_final_scene"
+      ],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "Before anyone blamed a neighbor, a lighthouse keeper had to explain fresh snow appeared inside a sealed room in a mountain garden; before the annual night market began. The first witness seemed unreliable but held the only missing detail.",
+          "story_beat": "reveal",
+          "visual": "snow"
+        },
+        {
+          "headline": null,
+          "speech": "The investigation began with a constellation reflected in a puddle, then checked it against a cold draft from a forgotten tunnel. An unusual pattern appeared to move, making the team suspect a second hidden source. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. The protagonist asked the witness to reconstruct the event without interruption. built a small safe model to test the theory, but a ticking timer left only minutes to compare the evidence. The attempt failed; a lonely task became a shared effort.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "When the team replayed the evidence, The timeline showed how both witnesses had seen different stages of the same event. Fixed reference points showed that the observer's viewpoint was changing instead. a pressure difference pulled cold air from the snow-filled forgotten tunnel through a floor vent. The missing detail reconciled the conflicting accounts.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The final test gave a lighthouse keeper a choice; a lighthouse keeper restored the night lights and reopened the route before dawn. The team published a shared timeline so future warnings could be interpreted correctly. The team installed stable markers so future observations could be compared fairly. The witness was invited to help document the corrected record. without wasting the town limited supplies.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "2cc24a47519a46052cc9e070c2b388011ae1ce5a306f7eb7e57965a0cff649aa",
+      "title": "The Snow Mystery of the Garden",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [
+        {
+          "ending_excerpt": "With the danger understood, a lighthouse keeper reunited the separated team and returned the lost object. The team included the helper in designing a better early-warning procedure. The team required a second method before trusting future c",
+          "ending_scene": 4,
+          "flag": "setup_resolution_subject_switch",
+          "opening_excerpt": "A routine check in an abandoned railway became urgent when a river flowed backward for exactly one minute; before the mountain pass closed for winter. An earlier mistake left the protagonist reluctant to intervene.",
+          "opening_scene": 1,
+          "review_note": "Check whether the ending resolves the opening problem; related objects may be legitimate."
+        }
+      ],
+      "causal_continuity_flags": [
+        "setup_resolution_subject_switch"
+      ],
+      "content_id": "astra-proposal-c0e4085e9900141338ed",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [
+        "setup_resolution_subject_switch"
+      ],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A routine check in an abandoned railway became urgent when a river flowed backward for exactly one minute; before the mountain pass closed for winter. An earlier mistake left the protagonist reluctant to intervene.",
+          "story_beat": "reveal",
+          "visual": "river"
+        },
+        {
+          "headline": null,
+          "speech": "A lighthouse keeper mapped a gate buried under the riverbed against a message carried by migrating birds before choosing a test. The only useful tool gave a confident result that contradicted what everyone could see. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. A friend proposed a reversible action with a clear stopping rule. compared witness accounts taken separately, but the first explanation failed a simple repeat test. The attempt failed; fear turned into curiosity when the clue finally made sense.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The clue had not lied; the interpretation had. The warning predicted the failure more accurately than the first theory. An independent measurement revealed the tool's hidden limitation. a timed sluice gate briefly reversed the surface current in the narrow channel. The cautious trial succeeded because the protagonist acknowledged the old mistake.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "With the danger understood, a lighthouse keeper reunited the separated team and returned the lost object. The team included the helper in designing a better early-warning procedure. The team required a second method before trusting future critical readings. The protagonist taught others how to test uncertain ideas safely. while keeping the evacuation route open.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "4a5e2570dafb99a65ed4a064fdbdc90c737420ca27b528799b4bca8f937f6919",
+      "title": "The River Mystery of the Railway",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-3c024dc09b0ac15bd20d",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": null,
+      "primary_problem_resolution_flags": [],
+      "production_ready": false,
+      "publication_rejection": "unreviewed_causal_draft",
+      "resolution_continuity_flags": [],
+      "reused_narration_beats": 0,
+      "reused_plot_arc": false,
+      "scene_integrity_flags": [],
+      "story_beats": [
+        {
+          "headline": null,
+          "speech": "A lighthouse keeper found the same impossible sign again in an abandoned railway: all the shadows pointed toward one locked door; before the evacuation bell sent everyone away. The team could rescue one group immediately or protect everyone later.",
+          "story_beat": "reveal",
+          "visual": "door"
+        },
+        {
+          "headline": null,
+          "speech": "Two pieces mattered: a clockwork shadow moving against the sun and a small mechanical part lodged beneath the floor. A ticking deadline made the obvious shortcut tempting, but the shortcut risked the only clue. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. They created a temporary safeguard while testing the permanent solution. compared witness accounts taken separately, but the first explanation failed a simple repeat test. The attempt failed; pride gave way to doubt before trust returned.",
+          "story_beat": "build",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "The clue had not lied; the interpretation had. The reversible test revealed the cause without destroying the clue. A small reversible test exposed why the shortcut would have made the damage worse. a concealed clockwork shutter redirected a fixed beam, moving its shadow against the sun. The safeguard bought time to resolve the cause without abandoning anyone.",
+          "story_beat": "twist",
+          "visual": "story"
+        },
+        {
+          "headline": null,
+          "speech": "A lighthouse keeper reunited the separated team and returned the lost object. The team preserved the original evidence for future investigators. The team kept the safe test procedure for the next emergency. The final solution removed the tradeoff and kept the safeguard available. while keeping the evacuation route open.",
+          "story_beat": "payoff",
+          "visual": "story"
+        }
+      ],
+      "story_sha256": "b4d0a98878daf15e45dcb020a4149bf7f31b5b62267f1cd8b991d2488c187e9b",
+      "title": "The Door Mystery of the Railway",
+      "title_story_flags": [],
+      "visual_alignment_flags": []
+    },
+    {
+      "causal_continuity_evidence": [],
+      "causal_continuity_flags": [],
+      "content_id": "astra-proposal-73220e79128ca3fc2bd9",
+      "editorial_issues": [
+        "human_or_model_editorial_review_required"
+      ],
+      "eligible_for_automatic_publishing": false,
+      "genre": null,
+      "primary_problem_resolution_evidence": {
+        "final_excerpt": "instead of hiding the mistake, a storm chaser left a reliable warning system for the next generation. the team published a shared timeline so future warnings could be interpreted correctly. the preserved measurements let others independentl",
         "final_scene": 4,
         "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
         "title_problem_terms": [
@@ -1201,30 +1240,30 @@
       "story_beats": [
         {
           "headline": null,
-          "speech": "Nobody in a desert greenhouse could explain the stars vanished above a single rooftop, so a lighthouse keeper began with the physical evidence; before sunrise erased the only clue. Before acting, the team had to choose between two costly alternatives.",
+          "speech": "A storm chaser found the same impossible sign again in a desert greenhouse: the stars vanished above a single rooftop; before the town's water supply ran dry. The team could rescue one group immediately or protect everyone later.",
           "story_beat": "reveal",
           "visual": "greenhouse"
         },
         {
           "headline": null,
-          "speech": "A lighthouse keeper set a lens hidden in a broken telescope beside a child's drawing that matched the broken machine. A second witness challenged the first account, so the team had to test both versions. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. A limited trial ruled out the tempting shortcut. mapped which events happened before each failure, but two witnesses remembered the event differently. The attempt failed; an old disagreement was resolved by a small act of kindness.",
+          "speech": "Two pieces mattered: a lens hidden in a broken telescope and a melody remembered by an elderly neighbor. A fragile clue could be examined only once before the weather destroyed it. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. They created a temporary safeguard while testing the permanent solution. followed the sound to its physical source, but the useful part was hidden inside an ordinary object. The attempt failed; the hero learned that asking for help was the missing step.",
           "story_beat": "build",
-          "visual": "robot"
+          "visual": "story"
         },
         {
           "headline": null,
-          "speech": "The timeline showed how both witnesses had seen different stages of the same event. The conflicting accounts described different moments, not different events. a misaligned rooftop lens scattered light across that patch of sky and washed out the faint stars. The protagonist changed course after the evidence challenged the first plan.",
+          "speech": "The failed test was the missing link. The timeline showed how both witnesses had seen different stages of the same event. The team captured measurements from several angles before making a reversible test. a misaligned rooftop lens scattered light across that patch of sky and washed out the faint stars. The safeguard bought time to resolve the cause without abandoning anyone.",
           "story_beat": "twist",
           "visual": "story"
         },
         {
           "headline": null,
-          "speech": "A lighthouse keeper turned the discovery into action and left a reliable warning system for the next generation. The team published a shared timeline so future warnings could be interpreted correctly. The team recorded the corrected timeline so the disagreement would not recur. The final choice preserved the evidence and earned back the community's trust. and left a practical check for future caretakers.",
+          "speech": "Instead of hiding the mistake, a storm chaser left a reliable warning system for the next generation. The team published a shared timeline so future warnings could be interpreted correctly. The preserved measurements let others independently verify the conclusion. The final solution removed the tradeoff and kept the safeguard available. before the weather changed again.",
           "story_beat": "payoff",
           "visual": "story"
         }
       ],
-      "story_sha256": "95bfa0bf1ff31af8ab2d550519bef01f8ef91e9eb862f906011adf2146f25195",
+      "story_sha256": "6cc15e3310074252019266eb296eb2ab8bbc1695734d26e505a433e24b8f4940",
       "title": "The Telescope Mystery of the Greenhouse",
       "title_story_flags": [],
       "visual_alignment_flags": []
@@ -1232,66 +1271,18 @@
     {
       "causal_continuity_evidence": [],
       "causal_continuity_flags": [],
-      "content_id": "astra-proposal-cd70a9f4287563266bba",
-      "editorial_issues": [
-        "human_or_model_editorial_review_required"
-      ],
-      "eligible_for_automatic_publishing": false,
-      "genre": null,
-      "primary_problem_resolution_evidence": null,
-      "primary_problem_resolution_flags": [],
-      "production_ready": false,
-      "publication_rejection": "unreviewed_causal_draft",
-      "resolution_continuity_flags": [],
-      "reused_narration_beats": 0,
-      "reused_plot_arc": false,
-      "scene_integrity_flags": [],
-      "story_beats": [
-        {
-          "headline": null,
-          "speech": "Before anyone blamed a neighbor, a lighthouse keeper had to explain a river flowed backward for exactly one minute in an abandoned railway; before the annual night market began. A strict deadline made careful investigation seem impossible.",
-          "story_beat": "reveal",
-          "visual": "river"
-        },
-        {
-          "headline": null,
-          "speech": "The investigation began with a map drawn on the back of a family photograph, then checked it against a gate buried under the riverbed. A harmless test result changed after the sample was moved, raising suspicion of tampering. A helper's earlier warning had been dismissed as unrelated; compared the warning with the new physical evidence. The protagonist negotiated a temporary safe pause. built a small safe model to test the theory, but the team had to work without disturbing nesting animals. The attempt failed; pride gave way to doubt before trust returned.",
-          "story_beat": "build",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "One detail overturned the first theory: The warning predicted the failure more accurately than the first theory. Repeating the test with sealed controls showed the container, not the sample, caused the change. a timed sluice gate briefly reversed the surface current in the narrow channel. The pause allowed a small test that prevented a larger mistake.",
-          "story_beat": "twist",
-          "visual": "story"
-        },
-        {
-          "headline": null,
-          "speech": "A lighthouse keeper reunited the separated team and returned the lost object. The team included the helper in designing a better early-warning procedure. The team standardized sealed controls for later comparisons. The team created an emergency procedure that protects time for verification. before the weather changed again.",
-          "story_beat": "payoff",
-          "visual": "story"
-        }
-      ],
-      "story_sha256": "b91e4b467ea8d727e168eb4649c38da6d2376830259e9a8c09533d465a7c0742",
-      "title": "The River Mystery of the Railway",
-      "title_story_flags": [],
-      "visual_alignment_flags": []
-    },
-    {
-      "causal_continuity_evidence": [],
-      "causal_continuity_flags": [],
-      "content_id": "astra-proposal-052f0210d1949b989c51",
+      "content_id": "astra-proposal-66b64d1d47ae2d4e2675",
       "editorial_issues": [
         "human_or_model_editorial_review_required"
       ],
       "eligible_for_automatic_publishing": false,
       "genre": null,
       "primary_problem_resolution_evidence": {
-        "final_excerpt": "the team left proof behind: a storm chaser sent a clear signal that guided the missing travelers home. the team added a repeatable check to catch the same failure early. the team documented the bypass limits and sourced the correct part. th",
+        "final_excerpt": "the final test gave a storm chaser a choice; a storm chaser restored the night lights and reopened the route before dawn. the team isolated the trigger and checked that the safe route stayed open. the team corrected the timeline before assi",
         "final_scene": 4,
         "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
         "title_problem_terms": [
-          "waterwheel"
+          "snow"
         ]
       },
       "primary_problem_resolution_flags": [
@@ -1306,45 +1297,45 @@
       "story_beats": [
         {
           "headline": null,
-          "speech": "The storm chaser could not ignore the waterwheel turned only at midnight in a desert greenhouse; before the annual night market began. The apparent solution worked briefly, then exposed a deeper consequence.",
+          "speech": "Before anyone blamed a neighbor, a storm chaser had to explain fresh snow appeared inside a sealed room in a desert greenhouse; before sunrise erased the only clue. The team could rescue one group immediately or protect everyone later.",
           "story_beat": "reveal",
-          "visual": "waterwheel"
+          "visual": "snow"
         },
         {
           "headline": null,
-          "speech": "A storm chaser treated a map drawn on the back of a family photograph as a lead, not proof, and tested it against warm water flowing uphill. A scarce replacement part forced the team to choose which system to restore first. A failed test revealed that an important assumption was wrong; repeated the test under controlled conditions. The team stopped the fix and measured the new harm. reconstructed the mechanism from its worn parts, but the safest route was blocked by a fallen tree. The attempt failed; a seemingly useless object proved essential.",
+          "speech": "The investigation began with a child's drawing that matched the broken machine, then checked it against a cold draft from a forgotten tunnel. The obvious culprit offered a confession that did not match the physical timeline. A harmless-looking side effect threatened the safest route; traced the side effect backward to the mechanism that triggered it. They created a temporary safeguard while testing the permanent solution. built a small safe model to test the theory, but a ticking timer left only minutes to compare the evidence. The attempt failed; a lonely task became a shared effort.",
           "story_beat": "build",
-          "visual": "tree"
+          "visual": "robot"
         },
         {
           "headline": null,
-          "speech": "One detail overturned the first theory: The repeated result exposed the missing cause. A temporary bypass protected both systems long enough to test the shared cause. a pressure-fed pipe carried warmer reservoir water uphill through a timed release valve. The second attempt addressed the underlying cause instead of the symptom.",
+          "speech": "The traced chain of events identified the hidden trigger. A reconstruction showed the confession described an event that could not have happened then. a pressure difference pulled cold air from the snow-filled forgotten tunnel through a floor vent. The safeguard bought time to resolve the cause without abandoning anyone.",
           "story_beat": "twist",
           "visual": "story"
         },
         {
           "headline": null,
-          "speech": "The team left proof behind: a storm chaser sent a clear signal that guided the missing travelers home. The team added a repeatable check to catch the same failure early. The team documented the bypass limits and sourced the correct part. The community adopted a safer long-term maintenance plan. and prevented the next scheduled outage.",
+          "speech": "The final test gave a storm chaser a choice; a storm chaser restored the night lights and reopened the route before dawn. The team isolated the trigger and checked that the safe route stayed open. The team corrected the timeline before assigning responsibility. The final solution removed the tradeoff and kept the safeguard available. without wasting the town limited supplies.",
           "story_beat": "payoff",
           "visual": "story"
         }
       ],
-      "story_sha256": "313c5ef8e77c63531d90585261d00b9fe6d4ae58ada6965ec5b61b724a5e5202",
-      "title": "The Waterwheel Mystery of the Greenhouse",
+      "story_sha256": "7167cc54ff19b776b641c985ddfe3c4b426f0d359ff7d3ef33cc1833582aa9ec",
+      "title": "The Snow Mystery of the Greenhouse",
       "title_story_flags": [],
       "visual_alignment_flags": []
     },
     {
       "causal_continuity_evidence": [],
       "causal_continuity_flags": [],
-      "content_id": "astra-proposal-eb0f360a2923c76c7ff4",
+      "content_id": "astra-proposal-5414e354dad3d4c99eac",
       "editorial_issues": [
         "human_or_model_editorial_review_required"
       ],
       "eligible_for_automatic_publishing": false,
       "genre": null,
       "primary_problem_resolution_evidence": {
-        "final_excerpt": "instead of hiding the mistake, a storm chaser repaired the mechanism and taught the neighbors how to maintain it. the team preserved the original evidence for future investigators. the team published the evidence and its remaining uncertain",
+        "final_excerpt": "the final test gave a storm chaser a choice; a storm chaser redirected the danger toward an empty field and kept the village safe. the team published a shared timeline so future warnings could be interpreted correctly. the team added an end",
         "final_scene": 4,
         "note": "Lexical warning only: a valid resolution may use synonyms or indirect references.",
         "title_problem_terms": [
@@ -1363,35 +1354,35 @@
       "story_beats": [
         {
           "headline": null,
-          "speech": "Before anyone blamed a neighbor, a storm chaser had to explain the lighthouse beam stopped before reaching the sea in a silent observatory; before the mountain pass closed for winter. The team could rescue one group immediately or protect everyone later.",
+          "speech": "Before anyone blamed a neighbor, a storm chaser had to explain the lighthouse beam stopped before reaching the sea in a coastal library; before the annual night market began. A strict deadline made careful investigation seem impossible.",
           "story_beat": "reveal",
           "visual": "lighthouse"
         },
         {
           "headline": null,
-          "speech": "The investigation began with an overlooked maintenance log, then checked it against a jammed brass lens mechanism. A rushed public announcement risked turning an uncertain theory into a dangerous rumor. The obvious solution would have damaged the only surviving clue; built a reversible test before touching the original evidence. They created a temporary safeguard while testing the permanent solution. tested the pattern against a hand-drawn timeline, but the clue was damaged by rain before it could be copied. The attempt failed; the hero learned that asking for help was the missing step.",
+          "speech": "The investigation began with a constellation reflected in a puddle, then checked it against a jammed brass lens mechanism. The first repair restored the signal but silently disabled an important warning. Two witnesses described incompatible versions of the event; reconstructed the timeline from independent records. The protagonist negotiated a temporary safe pause. tracked the signal across three locations, but a ticking timer left only minutes to compare the evidence. The attempt failed; a lonely task became a shared effort.",
           "story_beat": "build",
           "visual": "story"
         },
         {
           "headline": null,
-          "speech": "Then the evidence changed the case: The reversible test revealed the cause without destroying the clue. A quick controlled check separated what was observed from what was merely assumed. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The safeguard bought time to resolve the cause without abandoning anyone.",
+          "speech": "When the team replayed the evidence, The timeline showed how both witnesses had seen different stages of the same event. A full-cycle test revealed the warning disappeared only during the repair's final stage. a jammed brass lens carriage cut off the beam before it could clear the lighthouse housing. The pause allowed a small test that prevented a larger mistake.",
           "story_beat": "twist",
           "visual": "story"
         },
         {
           "headline": null,
-          "speech": "Instead of hiding the mistake, a storm chaser repaired the mechanism and taught the neighbors how to maintain it. The team preserved the original evidence for future investigators. The team published the evidence and its remaining uncertainty together. The final solution removed the tradeoff and kept the safeguard available. without blaming anyone before the evidence was clear.",
+          "speech": "The final test gave a storm chaser a choice; a storm chaser redirected the danger toward an empty field and kept the village safe. The team published a shared timeline so future warnings could be interpreted correctly. The team added an end-to-end safety test before declaring repairs complete. The team created an emergency procedure that protects time for verification. without wasting the town limited supplies.",
           "story_beat": "payoff",
           "visual": "story"
         }
       ],
-      "story_sha256": "809b9d38ec9ac847093c7d4f30cc27076bcc0542500b901cb40f4950615e8fb7",
-      "title": "The Lighthouse Mystery of the Observatory",
+      "story_sha256": "f8944e298cfd5488273de8d61d7f8acb06be2e11b08eb55b5c26d559031e518c",
+      "title": "The Lighthouse Mystery of the Library",
       "title_story_flags": [],
       "visual_alignment_flags": []
     }
   ],
   "schema_version": 1,
-  "source_proposal_count": 10232
+  "source_proposal_count": 10305
 }
