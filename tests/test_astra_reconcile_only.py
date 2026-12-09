@@ -24,6 +24,14 @@ class ReconcileOnlyTests(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_failure_reconciler_is_restricted_to_trusted_main_runs(self):
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/astra-v2-reconcile-failed-preload.yml").read_text(
+                        encoding="utf-8")
+        self.assertIn("github.event.workflow_run.head_branch == 'main'", workflow)
+        self.assertIn("github.event.workflow_run.event != 'pull_request'", workflow)
+        self.assertIn("github.event.workflow_run.head_repository.full_name == github.repository", workflow)
+
     def test_invalid_journal_fails_closed_before_youtube(self):
         with tempfile.TemporaryDirectory() as tmp:
             old = Path.cwd()
