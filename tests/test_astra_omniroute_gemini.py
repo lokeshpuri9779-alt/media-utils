@@ -216,7 +216,7 @@ class GeminiRouteTests(unittest.TestCase):
                 {"headline": "A careful pause", "speech": "Pip followed the bell toward the stream, but the sound moved behind him. \"Stay close!\" he called. Why? He noticed the echo changed whenever wind crossed the stream. Why did it move?",
                  "visual": "fox", "visual_prompt": "A fox waits beside a forest stream and listens to a small brass bell in the breeze.",
                  "story_environment": "forest", "label": "Listening twice", "story_beat": "build"},
-                {"headline": "The owl explains", "speech": "Oren revealed the bell marked a hidden safe turn, not a shortcut; its echo came from a second bell tied beyond the reeds on the far bank. Only then did the owl emerge. The second bell marked the safest crossing for every traveler.",
+                {"headline": "The owl explains", "speech": "Oren revealed the bell marked a hidden safe turn, not a shortcut; its echo came from a second bell tied beyond the reeds on the far bank. Only then did the owl emerge. The second bell marked a safe crossing for travelers.",
                  "visual": "owl", "visual_prompt": "An owl watches a fox beside a forest path as the small brass bell rings softly.",
                  "story_environment": "forest", "label": "A safer route", "story_beat": "mechanism"},
                 {"headline": "The marked trail", "speech": "Pip rang the second bell, and its clear note guided Oren across the marked trail; the warning had protected travelers from a washed-out path all along. Oren finally understood why the bells were paired. The route was safe again before the rain.",
