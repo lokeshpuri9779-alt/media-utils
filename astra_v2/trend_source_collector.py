@@ -9,8 +9,10 @@ import argparse
 import json
 import re
 from html.parser import HTMLParser
+import urllib.error
 import urllib.parse
 import urllib.request
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -49,9 +51,22 @@ TOPIC_QUERIES = {
 
 
 def _fetch(url: str) -> bytes:
+    """Fetch public RSS/article content with bounded transient-error retries."""
     request = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(request, timeout=20) as response:
-        return response.read(2_000_000)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                return response.read(2_000_000)
+        except urllib.error.HTTPError as exc:
+            # Retry only transient throttling/server failures. Authentication,
+            # policy and not-found responses are not made better by retrying.
+            if exc.code not in {408, 425, 429, 500, 502, 503, 504} or attempt == 2:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 2:
+                raise
+        time.sleep(min(0.5 * (attempt + 1), 1.0))
+    raise RuntimeError("Public source fetch exhausted its retry budget")
 
 
 def _tag(element, name: str) -> str:
