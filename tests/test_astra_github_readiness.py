@@ -122,7 +122,7 @@ class GithubReadinessTests(unittest.TestCase):
     def test_publisher_keeps_independent_signed_video_review_optional(self):
         publisher = read(PUBLISH)
         self.assertIn("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '0'", publisher)
-        self.assertNotRegex(publisher, r"(?m)^\\s+ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY:")
+        self.assertNotRegex(publisher, r"(?m)^\s+ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY:")
         # The optional verifier remains available for deliberate future use.
         self.assertIn("semantic_video_review", read(ROOT / "astra_v2/run.py"))
 
