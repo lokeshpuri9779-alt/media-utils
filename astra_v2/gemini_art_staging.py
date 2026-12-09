@@ -20,6 +20,8 @@ MAX_IMAGE_BYTES = 12 * 1024 * 1024
 def generate_staged_art(story, destination, *, opener=None):
     if os.getenv("ASTRA_GEMINI_ART_ENABLED") != "1":
         raise ValueError("gemini_art_not_enabled")
+    if os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") != "1":
+        raise ValueError("gemini_free_tier_not_confirmed")
     key = os.getenv("GEMINI_API_KEY", "")
     model = os.getenv("ASTRA_GEMINI_IMAGE_MODEL", "")
     if not key or not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", model):
