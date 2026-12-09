@@ -136,6 +136,32 @@ class WatchdogTests(TestCase):
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
+    def test_dispatch_helper_targets_main_preload_workflow(self):
+        captured = {}
+
+        class Response:
+            status = 204
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+
+        def fake_urlopen(request, timeout):
+            captured["url"] = request.full_url
+            captured["method"] = request.get_method()
+            captured["body"] = json.loads(request.data.decode("utf-8"))
+            captured["timeout"] = timeout
+            return Response()
+
+        with patch.dict(os.environ, {"GH_TOKEN": "test-token"}, clear=False):
+            with patch.object(module.urllib.request, "urlopen", side_effect=fake_urlopen):
+                self.assertTrue(module.dispatch_workflow())
+
+        self.assertTrue(captured["url"].endswith("/actions/workflows/astra-v2-preload.yml/dispatches"))
+        self.assertEqual(captured["method"], "POST")
+        self.assertEqual(captured["body"], {"ref": "main"})
+        self.assertEqual(captured["timeout"], 25)
+
     def test_non_main_branch_runs_do_not_count_as_production_activity(self):
         result, dispatch = self.run_watchdog([
             self.run_record("2026-10-22T11:59:00Z", event="workflow_dispatch", branch="feature")
