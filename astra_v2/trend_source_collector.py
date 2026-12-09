@@ -9,8 +9,10 @@ import argparse
 import json
 import re
 from html.parser import HTMLParser
+import urllib.error
 import urllib.parse
 import urllib.request
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
@@ -48,10 +50,33 @@ TOPIC_QUERIES = {
 }
 
 
+def _source_error_label(exc: Exception) -> str:
+    """Return a safe, compact public-source failure diagnostic."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return f"HTTPError(status={exc.code})"
+    if isinstance(exc, urllib.error.URLError):
+        reason = getattr(exc, "reason", None)
+        return f"URLError(reason={type(reason).__name__})"
+    return type(exc).__name__
+
+
 def _fetch(url: str) -> bytes:
+    """Fetch public RSS/article content with bounded transient-error retries."""
     request = urllib.request.Request(url, headers=HEADERS)
-    with urllib.request.urlopen(request, timeout=20) as response:
-        return response.read(2_000_000)
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=20) as response:
+                return response.read(2_000_000)
+        except urllib.error.HTTPError as exc:
+            # Retry only transient throttling/server failures. Authentication,
+            # policy and not-found responses are not made better by retrying.
+            if exc.code not in {408, 425, 429, 500, 502, 503, 504} or attempt == 2:
+                raise
+        except (urllib.error.URLError, TimeoutError):
+            if attempt == 2:
+                raise
+        time.sleep(min(0.5 * (attempt + 1), 1.0))
+    raise RuntimeError("Public source fetch exhausted its retry budget")
 
 
 def _tag(element, name: str) -> str:
@@ -195,7 +220,7 @@ def _publisher_page_summary(url: str) -> str:
                     if len(value) >= 55:
                         return value[:500]
     except Exception as exc:
-        print(f"Direct publisher context unavailable: {type(exc).__name__}")
+        print(f"Direct publisher context unavailable: {_source_error_label(exc)}")
     # Reader fallback sends only the already-public article URL, never secrets
     # or private user data. It is bounded and optional; failures remain empty.
     try:
@@ -208,7 +233,7 @@ def _publisher_page_summary(url: str) -> str:
         if extracted:
             return extracted
     except Exception as exc:
-        print(f"Reader publisher context unavailable: {type(exc).__name__}")
+        print(f"Reader publisher context unavailable: {_source_error_label(exc)}")
     return ""
 
 def enrich_trends(trends: list[dict], max_topics: int = 4) -> list[dict]:
@@ -236,20 +261,32 @@ def enrich_trends(trends: list[dict], max_topics: int = 4) -> list[dict]:
         try:
             fetched = _parse_feed("https://news.google.com/rss/search?" + query, 6)
         except Exception as exc:
-            print(f"Skipping Google News trend context: {type(exc).__name__}")
+            print(f"Skipping Google News trend context: {_source_error_label(exc)}")
         # Google News RSS frequently returns headlines without descriptions or
         # is unavailable to hosted runners. Bing's public RSS search includes
         # publisher snippets; treat those snippets as leads and retain source
         # identity/date/URL rather than inventing narration.
-        if not any(len(str(row.get("summary") or "").strip()) >= 55 for row in fetched):
+        # One Google News snippet is not enough for the long-form gate.
+        # Supplement partial coverage with Bing RSS until we have two distinct
+        # publisher summaries; page scraping remains a later, optional fallback.
+        summary_publishers = {
+            str(row.get("publisher_domain") or row.get("publisher") or "").lower()
+            for row in fetched
+            if len(str(row.get("summary") or "").strip()) >= 55
+        }
+        google_count = len(fetched)
+        google_summary_count = len(summary_publishers)
+        bing_count = 0
+        if len(summary_publishers) < 2:
             bing_query = urllib.parse.urlencode({
                 "q": topic, "format": "rss", "setmkt": "en-IN", "setlang": "en-IN"
             })
             try:
                 bing = _parse_feed(BING_NEWS_URL + "?" + bing_query, 8)
+                bing_count = len(bing)
                 fetched.extend(row for row in bing if len(str(row.get("summary") or "").strip()) >= 55)
             except Exception as exc:
-                print(f"Skipping Bing News trend context: {type(exc).__name__}")
+                print(f"Skipping Bing News trend context: {_source_error_label(exc)}")
         seen = {str(x.get("url") or "") for x in item["news"] if isinstance(x, dict)}
         for source in fetched:
             if source.get("url") in seen:
@@ -263,13 +300,44 @@ def enrich_trends(trends: list[dict], max_topics: int = 4) -> list[dict]:
                 "published": source.get("published", ""),
                 "summary": source.get("summary", ""),
             })
-        # RSS may expose independent headlines but omit descriptions. Recover
-        # actual publisher-authored context for at most two articles per topic.
-        for source in item["news"][:2]:
-            if isinstance(source, dict) and len(str(source.get("summary") or "").strip()) < 55:
+        # RSS may expose several independent headlines but omit descriptions.
+        # Probe up to four distinct publishers so one blocked publisher does not
+        # prevent the topic from obtaining two independent source summaries.
+        probed_publishers = set()
+        probed = 0
+        page_summary_successes = 0
+        for source in item["news"]:
+            if not isinstance(source, dict):
+                continue
+            publisher = str(source.get("publisher_domain") or source.get("source") or "").lower()
+            if not publisher or publisher in probed_publishers:
+                continue
+            probed_publishers.add(publisher)
+            if len(str(source.get("summary") or "").strip()) < 55:
                 extracted = _publisher_page_summary(str(source.get("url") or ""))
                 if extracted:
                     source["summary"] = extracted
+                    page_summary_successes += 1
+            probed += 1
+            if probed >= 4:
+                break
+        final_summary_publishers = {
+            str(row.get("publisher_domain") or row.get("source") or "").lower()
+            for row in item["news"]
+            if isinstance(row, dict)
+            and len(str(row.get("summary") or "").strip()) >= 55
+            and str(row.get("publisher_domain") or row.get("source") or "").strip()
+        }
+        print("ASTRA_LONGFORM_SOURCE_ENRICHMENT=" + json.dumps({
+            "topic": topic[:120],
+            "google_feed_items": google_count,
+            "google_summary_publishers": google_summary_count,
+            "bing_feed_items": bing_count,
+            "publisher_pages_probed": probed,
+            "publisher_page_summaries_recovered": page_summary_successes,
+            "final_distinct_summary_publishers": len(final_summary_publishers),
+            "two_publisher_summary_gate_met": len(final_summary_publishers) >= 2,
+        }, sort_keys=True))
     return enriched
 
 

@@ -26,6 +26,8 @@ def review(story, manifest_path, *, opener=None):
         raise ValueError("story_scene_count_mismatch")
     if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError("invalid_story_beat")
+    if os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") != "1":
+        raise ValueError("gemini_free_tier_not_confirmed")
     model = os.getenv("ASTRA_GEMINI_ART_REVIEW_MODEL", "")
     key = os.getenv("GEMINI_API_KEY", "")
     if not key or not re.fullmatch(r"[A-Za-z0-9._-]{1,80}", model):

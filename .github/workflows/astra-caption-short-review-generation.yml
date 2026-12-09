@@ -3,6 +3,11 @@ name: ASTRA Caption Short Review Generation
 on:
   workflow_dispatch:
     inputs:
+      confirm_api_usage:
+        description: Confirm you checked billing/quota and authorize this Gemini generation request on a free plan
+        required: true
+        default: false
+        type: boolean
       creative_brief:
         description: Optional topic or creative direction (avoid personal or sensitive data)
         required: false
@@ -18,6 +23,7 @@ concurrency:
 
 jobs:
   generate-review-candidate:
+    if: inputs.confirm_api_usage == true && vars.ASTRA_GEMINI_FREE_CONFIRMED == '1'
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -55,7 +61,8 @@ jobs:
 
       - name: Generate one unapproved candidate and review packet
         env:
-          ASTRA_GEMINI_ENABLED: "1"
+          ASTRA_GEMINI_ENABLED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED == '1' && '1' || '0' }}
+          ASTRA_GEMINI_FREE_CONFIRMED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED || '0' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           ASTRA_GEMINI_MODEL: ${{ vars.ASTRA_GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           CREATIVE_BRIEF: ${{ inputs.creative_brief }}

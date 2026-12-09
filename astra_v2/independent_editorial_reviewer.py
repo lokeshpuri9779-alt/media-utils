@@ -20,6 +20,10 @@ def assess(story, history=(), *, model=None, api_key=None, transport=None):
     if problems:
         return {"approved": False, "issues": sorted(set(problems)), "record": None}
     model = model or os.getenv("ASTRA_EDITORIAL_REVIEW_MODEL", "gemini-3.8-flash")
+    # Independent Gemini review is a provider call too; never infer zero-cost
+    # access from the presence of an API key.
+    if os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") != "1":
+        return {"approved": False, "issues": ["reviewer_unavailable"], "record": None}
     api_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY")
     if not api_key:
         return {"approved": False, "issues": ["reviewer_unavailable"], "record": None}

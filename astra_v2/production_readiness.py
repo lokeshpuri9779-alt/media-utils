@@ -1,4 +1,4 @@
-"""ASTRA Shorts eight-gate readiness audit; read-only and fail-closed.
+""""ASTRA Shorts eight-gate readiness audit; read-only and fail-closed.
 
 This is a diagnostic tool, not a replacement for runtime publication gates.
 """
@@ -14,14 +14,20 @@ GATES = (
 
 
 def assess(story=None, history=(), video_path=None, publication=None, metrics=None):
-    from astra_v2.openai_creative import enabled
+    # Match the production router: a configured free provider is the relevant
+    # generation capability. The OpenAI creative module represents an
+    # explicitly paid/opt-in path and must not be used for this gate.
+    from astra_v2.omniroute import enabled as free_provider_enabled
     from astra_v2.story_editorial import editorial_issues
     from astra_v2.publication_quality import publication_rejection
     from astra_v2.shorts_novelty import is_near_duplicate
     from astra_v2.story_planning import planning_issues
     result = {key: {"passed": False, "reason": "not_verified"} for key in GATES}
-    result["ai_generation"] = {"passed": False,
-                               "reason": "paid_model_opt_in" if enabled() else "no_model_enabled"}
+    provider_ready = free_provider_enabled()
+    result["ai_generation"] = {
+        "passed": provider_ready,
+        "reason": "free_provider_enabled" if provider_ready else "no_free_provider_enabled",
+    }
     if isinstance(story, dict):
         issues = editorial_issues(story, history)
         rejection = publication_rejection(story)

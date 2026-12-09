@@ -105,8 +105,8 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         response = {"candidates": [{"finishReason": "STOP", "content": {
             "parts": [{"text": json.dumps(payload)}]
         }}]}
-        with patch.dict(os.environ, {"ASTRA_GEMINI_ENABLED": "1", "GEMINI_API_KEY": "test-key",
-                                     "ASTRA_GEMINI_MODEL": "gemini-test"}, clear=False):
+        with patch.dict(os.environ, {"ASTRA_GEMINI_ENABLED": "1", "ASTRA_GEMINI_FREE_CONFIRMED": "1",
+                                     "GEMINI_API_KEY": "test-key", "ASTRA_GEMINI_MODEL": "gemini-test"}, clear=False):
             with patch("astra_v2.performance_short_generator.urllib.request.urlopen",
                        return_value=io.BytesIO(json.dumps(response).encode())) as mocked:
                 story = generate()
@@ -128,8 +128,8 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
             candidate_path = Path(directory) / "candidate.json"
             packet_path = Path(directory) / "packet.json"
             queue_path = Path(directory) / "review-queue.json"
-            with patch.dict(os.environ, {"ASTRA_GEMINI_ENABLED": "1", "GEMINI_API_KEY": "test-key",
-                                         "ASTRA_GEMINI_MODEL": "gemini-test"}, clear=False):
+            with patch.dict(os.environ, {"ASTRA_GEMINI_ENABLED": "1", "ASTRA_GEMINI_FREE_CONFIRMED": "1",
+                                         "GEMINI_API_KEY": "test-key", "ASTRA_GEMINI_MODEL": "gemini-test"}, clear=False):
                 with patch("astra_v2.performance_short_generator.urllib.request.urlopen",
                            return_value=io.BytesIO(json.dumps(response).encode())):
                     from astra_v2.performance_short_generator import main
@@ -169,6 +169,12 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
 
     def test_generator_stays_off_without_explicit_enablement(self):
         with patch.dict(os.environ, {"ASTRA_GEMINI_ENABLED": "0"}, clear=False):
+            self.assertIsNone(generate())
+
+    def test_generator_stays_off_without_free_tier_confirmation(self):
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_ENABLED": "1", "GEMINI_API_KEY": "test-key",
+        }, clear=True):
             self.assertIsNone(generate())
 
 

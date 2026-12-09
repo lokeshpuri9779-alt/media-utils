@@ -267,6 +267,28 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Never use human actors", correction)
         self.assertIn("unsupported interactions", correction)
 
+    def test_openrouter_missing_visual_prompt_gets_bounded_correction_attempt(self):
+        data = {"title": "A Quiet Forest", "beats": []}
+        with patch.dict(os.environ, {
+            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
+            "ASTRA_OMNIROUTE_ORDER": "openrouter",
+            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
+        }, clear=True):
+            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
+                with patch("astra_v2.omniroute._validate",
+                           side_effect=[ValueError("OpenRouter requires a concrete visual_prompt"),
+                                        {"title": "validated"}]):
+                    result = omniroute.generate(set(), set())
+        self.assertEqual(result, {"title": "validated"})
+        self.assertEqual(request.call_count, 2)
+        correction = request.call_args_list[1].kwargs["retry_guidance"]
+        self.assertIn("Every beat MUST include", correction)
+        self.assertIn("visual_prompt", correction)
+        self.assertIn("one simple visible action", correction)
+        self.assertIn("Environment tag: <story_environment>", correction)
+        self.assertIn("Never omit visual_prompt", correction)
+        self.assertIn("Never use human actors", correction)
+
     def test_openrouter_empty_response_logs_shape_without_content(self):
         import json
         class Response:
@@ -299,12 +321,59 @@ class OmniRouteTests(unittest.TestCase):
         }, clear=True):
             self.assertFalse(omniroute.enabled())
 
+    def test_groq_missing_visual_prompt_gets_bounded_correction_attempt(self):
+        data = {"title": "A Quiet Forest", "beats": []}
+        with patch.dict(os.environ, {
+            "ASTRA_GROQ_ENABLED": "1", "GROQ_API_KEY": "test",
+            "ASTRA_GROQ_FREE_CONFIRMED": "1",
+            "ASTRA_OMNIROUTE_ORDER": "groq",
+        }, clear=True):
+            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
+                with patch("astra_v2.omniroute._validate", side_effect=[
+                    ValueError("Groq requires a concrete visual_prompt"),
+                    {"title": "validated"},
+                ]):
+                    result = omniroute.generate(set(), set())
+        self.assertEqual(result, {"title": "validated"})
+        self.assertEqual(request.call_count, 2)
+        correction = request.call_args_list[1].kwargs["retry_guidance"]
+        self.assertIn("Every beat MUST include", correction)
+        self.assertIn("visual_prompt", correction)
+        self.assertIn("one concrete, simple visible action", correction)
+        self.assertIn("Environment tag: <story_environment>", correction)
+        self.assertIn("never omit visual_prompt", correction)
+
     def test_groq_enabled_only_after_free_plan_confirmation(self):
         with patch.dict(os.environ, {
             "ASTRA_GROQ_ENABLED": "1", "GROQ_API_KEY": "test",
             "ASTRA_GROQ_FREE_CONFIRMED": "1",
         }, clear=True):
             self.assertTrue(omniroute.enabled())
+
+    def test_gemini_not_called_without_explicit_free_plan_confirmation(self):
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_ENABLED": "1", "GEMINI_API_KEY": "test",
+        }, clear=True):
+            self.assertFalse(omniroute.enabled())
+            with patch("astra_v2.omniroute_gemini.generate") as gemini:
+                self.assertIsNone(omniroute.generate(set(), set()))
+                gemini.assert_not_called()
+
+    def test_gemini_enabled_only_after_explicit_free_plan_confirmation(self):
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_ENABLED": "1", "GEMINI_API_KEY": "test",
+            "ASTRA_GEMINI_FREE_CONFIRMED": "1",
+        }, clear=True):
+            self.assertTrue(omniroute.enabled())
+
+    def test_preload_workflow_defaults_gemini_to_free_confirmation_off(self):
+        from pathlib import Path
+        workflow = Path(".github/workflows/astra-v2-preload.yml").read_text()
+        self.assertIn("vars.ASTRA_GEMINI_FREE_CONFIRMED == '1'", workflow)
+        self.assertIn("ASTRA_GEMINI_FREE_CONFIRMED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED || '0' }}", workflow)
+        publisher = Path(".github/workflows/astra-v2-publish.yml").read_text()
+        self.assertIn("vars.ASTRA_GEMINI_FREE_CONFIRMED == '1'", publisher)
+        self.assertIn("ASTRA_GEMINI_FREE_CONFIRMED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED || '0' }}", publisher)
 
 
 if __name__ == "__main__":

@@ -19,7 +19,11 @@ from astra_v2.story_planning import planning_issues
 
 
 def enabled() -> bool:
-    return os.getenv("ASTRA_GEMINI_ENABLED") == "1" and bool(os.getenv("GEMINI_API_KEY"))
+    return (
+        os.getenv("ASTRA_GEMINI_ENABLED") == "1"
+        and os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") == "1"
+        and bool(os.getenv("GEMINI_API_KEY"))
+    )
 
 
 def _schema() -> dict:
@@ -275,7 +279,10 @@ def main(argv=None):
     parser.add_argument("--brief", default="", help="Optional creative direction")
     args = parser.parse_args(argv)
     if not enabled():
-        raise SystemExit("ASTRA_GEMINI_ENABLED=1 and GEMINI_API_KEY are required; no files written")
+        raise SystemExit(
+            "ASTRA_GEMINI_ENABLED=1, ASTRA_GEMINI_FREE_CONFIRMED=1 and "
+            "GEMINI_API_KEY are required; no files written"
+        )
     history = _read_history(args.history)
     fingerprints = _history_fingerprints(history)
     candidate = generate(history, fingerprints, args.brief)

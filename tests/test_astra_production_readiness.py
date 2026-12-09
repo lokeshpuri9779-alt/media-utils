@@ -1,4 +1,7 @@
+import os
 import unittest
+from unittest.mock import patch
+
 from astra_v2.production_readiness import assess, GATES
 from astra_v2.autonomous_story_proposals import proposal
 
@@ -20,6 +23,25 @@ class ProductionReadinessTests(unittest.TestCase):
         result = assess(metrics={"video_id": "test", "measured_at": "2026-01-01"})
         self.assertFalse(result["youtube_publication"]["passed"])
         self.assertFalse(result["end_to_end_verified"])
+
+    def test_configured_free_provider_passes_generation_capability_gate(self):
+        with patch.dict(os.environ, {
+            "ASTRA_OPENROUTER_ENABLED": "1",
+            "OPENROUTER_API_KEY": "test-key",
+        }, clear=True):
+            result = assess()
+        self.assertTrue(result["ai_generation"]["passed"])
+        self.assertEqual(result["ai_generation"]["reason"], "free_provider_enabled")
+
+    def test_paid_openai_opt_in_alone_does_not_pass_free_provider_gate(self):
+        with patch.dict(os.environ, {
+            "ASTRA_OPENAI_ENABLED": "1",
+            "ASTRA_OPENAI_ALLOW_PAID_API": "1",
+            "OPENAI_API_KEY": "test-key",
+        }, clear=True):
+            result = assess()
+        self.assertFalse(result["ai_generation"]["passed"])
+        self.assertEqual(result["ai_generation"]["reason"], "no_free_provider_enabled")
 
 
 if __name__ == "__main__":

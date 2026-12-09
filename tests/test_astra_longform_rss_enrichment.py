@@ -1,31 +1,56 @@
 """Offline regression tests for bounded long-form RSS enrichment."""
+import io
 import unittest
+import urllib.error
 from unittest.mock import patch
 
-from astra_v2.trend_source_collector import _ArticleText, _parse_feed, _reader_summary_from_text, enrich_trends
+from astra_v2.trend_source_collector import (_ArticleText, _fetch, _parse_feed,
+                                             _reader_summary_from_text, _source_error_label,
+                                             enrich_trends)
 from longform_trends import (build_plan, long_quality_gate, retention_contract,
                              sourced_topics, story_candidate, available,
                              _compact_source_card_summary)
 
 
 class LongformRssEnrichmentTests(unittest.TestCase):
+    def test_source_error_diagnostic_exposes_http_status_without_url(self):
+        error = urllib.error.HTTPError(
+            "https://publisher.example/private/path", 403, "blocked", {}, None
+        )
+        self.assertEqual(_source_error_label(error), "HTTPError(status=403)")
+        self.assertNotIn("publisher.example", _source_error_label(error))
+
+    @patch("astra_v2.trend_source_collector.time.sleep")
+    @patch("astra_v2.trend_source_collector.urllib.request.urlopen")
+    def test_public_feed_fetch_retries_transient_server_error(self, urlopen, sleep):
+        urlopen.side_effect = [
+            urllib.error.HTTPError("https://example.org/feed", 503, "busy", {}, None),
+            io.BytesIO(b"<rss/>"),
+        ]
+        self.assertEqual(_fetch("https://example.org/feed"), b"<rss/>")
+        self.assertEqual(urlopen.call_count, 2)
+        sleep.assert_called_once_with(0.5)
+
     @patch("astra_v2.trend_source_collector._parse_feed")
     def test_attaches_summary_publisher_domain_and_date(self, parse_feed):
-        parse_feed.return_value = [{
+        article = {
             "title": "Mars mission reaches new milestone",
             "url": "https://news.google.com/rss/articles/example",
             "publisher": "Example Science",
             "publisher_domain": "science.example",
             "published": "2026-11-25T10:00:00+00:00",
             "summary": "<p>Mission team reports a new milestone and explains the confirmed next phase of the spacecraft programme.</p>",
-        }]
+        }
+        # One publisher is not enough for the two-source gate, so Bing is
+        # queried as a supplement; this fixture deliberately returns no second source.
+        parse_feed.side_effect = [[article], []]
         result = enrich_trends([{"title": "Mars mission", "news": []}])
         article = result[0]["news"][0]
         self.assertEqual(article["source"], "Example Science")
         self.assertEqual(article["publisher_domain"], "science.example")
         self.assertIn("new milestone", article["summary"])
         self.assertTrue(article["published"])
-        parse_feed.assert_called_once()
+        self.assertEqual(parse_feed.call_count, 2)
 
     def test_article_parser_prefers_publisher_description_metadata(self):
         parser = _ArticleText()
@@ -94,8 +119,9 @@ A second paragraph adds source context and explains what the mission team plans 
         self.assertIn("confirmed development", result[0]["news"][0]["summary"])
         page_summary.assert_called_once_with("https://publisher.example/story")
 
+    @patch("astra_v2.trend_source_collector._publisher_page_summary", return_value="")
     @patch("astra_v2.trend_source_collector._parse_feed")
-    def test_preserves_existing_links_and_deduplicates_urls(self, parse_feed):
+    def test_preserves_existing_links_and_deduplicates_urls(self, parse_feed, page_summary):
         existing = {"title": "Mars mission update", "url": "https://example.org/a", "source": "Example"}
         parse_feed.return_value = [
             {"title": "Duplicate", "url": "https://example.org/a", "publisher": "Example"},
@@ -298,6 +324,30 @@ A second paragraph adds source context and explains what the mission team plans 
         }
         with self.assertRaisesRegex(RuntimeError, 'no source summaries'):
             build_plan([item])
+
+    @patch("astra_v2.trend_source_collector._publisher_page_summary", return_value="")
+    @patch("astra_v2.trend_source_collector._parse_feed")
+    def test_bing_supplements_partial_google_summary_coverage(self, parse_feed, page_summary):
+        parse_feed.side_effect = [
+            [
+                {"title": "Mars mission reaches orbit", "url": "https://a.example/story",
+                 "publisher": "Publisher A", "publisher_domain": "a.example",
+                 "summary": "The mission team confirmed the spacecraft reached orbit and outlined the next observation phase."},
+                {"title": "Mars mission science update", "url": "https://b.example/story",
+                 "publisher": "Publisher B", "publisher_domain": "b.example", "summary": ""},
+            ],
+            [
+                {"title": "Mars mission researchers explain milestone", "url": "https://c.example/story",
+                 "publisher": "Publisher C", "publisher_domain": "c.example",
+                 "summary": "Researchers described the mission milestone and confirmed the measurements planned for its next phase."},
+            ],
+        ]
+        result = enrich_trends([{"title": "Mars mission", "news": []}])
+        candidate = story_candidate(result)
+        self.assertIsNotNone(candidate)
+        self.assertEqual({source["source"] for source in candidate["sources"]},
+                         {"Publisher A", "Publisher C"})
+        self.assertEqual(parse_feed.call_count, 2)
 
     @patch("astra_v2.trend_source_collector._parse_feed", side_effect=OSError("offline"))
     def test_feed_failure_keeps_original_trend(self, parse_feed):

@@ -117,7 +117,10 @@ def _enabled(name, secret):
 
 
 def enabled():
-    return any((_enabled("ASTRA_GEMINI_ENABLED", "GEMINI_API_KEY"),
+    # Gemini is not assumed free merely because an API key exists. Require an
+    # explicit repository-level confirmation before any text-generation call.
+    gemini_free = os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") == "1"
+    return any((_enabled("ASTRA_GEMINI_ENABLED", "GEMINI_API_KEY") and gemini_free,
                 _enabled("ASTRA_GROQ_ENABLED", "GROQ_API_KEY") and os.getenv("ASTRA_GROQ_FREE_CONFIRMED") == "1",
                 _enabled("ASTRA_OPENROUTER_ENABLED", "OPENROUTER_API_KEY"),
                 _enabled("ASTRA_NVIDIA_ENABLED", "NVIDIA_API_KEY") and os.getenv("ASTRA_NVIDIA_FREE_CONFIRMED") == "1"))
@@ -247,7 +250,9 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     errors = []
     for provider in order:
         try:
-            if provider == "gemini" and _enabled("ASTRA_GEMINI_ENABLED", "GEMINI_API_KEY"):
+            if (provider == "gemini"
+                    and _enabled("ASTRA_GEMINI_ENABLED", "GEMINI_API_KEY")
+                    and os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") == "1"):
                 from astra_v2.omniroute_gemini import generate as gemini_generate
                 story = gemini_generate(excluded_ids, excluded_titles, prior_stories, premise=premise)
                 if story:
@@ -268,15 +273,28 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         reason = str(exc)
                         narration_length_error = "narration word count invalid" in reason
                         environment_error = "story_environment must appear in visual_prompt" in reason
-                        if attempt < 2 and (narration_length_error or environment_error):
+                        visual_contract_error = any(marker in reason for marker in (
+                            "requires a concrete visual_prompt",
+                            "visual tag does not match the depicted animal",
+                            "visual must name a supported animal subject",
+                            "requires a supported story_environment",
+                            "contains an untagged or third animal species",
+                            "must use at most two animal protagonist species",
+                        ))
+                        if attempt < 2 and (narration_length_error or environment_error or visual_contract_error):
                             retry_guidance = (
-                                "\\nCORRECTION REQUIRED: Rewrite the entire story. Each speech field "
+                                "\\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
                                 "must contain exactly 42 words counted by [A-Za-z0-9']+ and exactly 42 "
                                 "whitespace-separated tokens. Avoid hyphenated or slash-joined terms. "
-                                "Copy each story_environment value verbatim into its visual_prompt as "
-                                "'Environment tag: <story_environment>.' Use only supported animal "
-                                "characters, simple visible actions and reusable props. Preserve the "
-                                "required JSON schema, causal continuity and originality.\\n"
+                                "Every beat MUST include headline, speech, visual, visual_prompt, "
+                                "story_environment, label, and story_beat. The visual field must name a "
+                                "supported animal species and match the animal explicitly described in "
+                                "visual_prompt. Each visual_prompt must describe one concrete, simple visible "
+                                "action by that same animal in its supported story_environment. Copy the exact "
+                                "environment token into the prompt as 'Environment tag: <story_environment>.' "
+                                "Use only supported animals, poses and reusable props; never omit visual_prompt, "
+                                "add an untagged third animal, or describe unsupported interactions. Preserve "
+                                "the required JSON schema, causal continuity and originality.\\n"
                             )
                             print("ASTRA_GROQ_VALIDATION_RETRY=" + str(attempt + 1))
                             continue
@@ -329,20 +347,35 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                                     "validator": validator_counts,
                                 }, sort_keys=True))
                         environment_error = "story_environment must appear in visual_prompt" in reason
-                        if attempt < 2 and (narration_length_error or environment_error):
+                        visual_contract_error = any(marker in reason for marker in (
+                            "requires a concrete visual_prompt",
+                            "visual tag does not match the depicted animal",
+                            "visual must name a supported animal subject",
+                            "requires a supported story_environment",
+                            "contains an untagged or third animal species",
+                            "must use at most two animal protagonist species",
+                        ))
+                        if attempt < 2 and (narration_length_error or environment_error or visual_contract_error):
                             if narration_length_error:
                                 print("ASTRA_OPENROUTER_WORD_COUNT_RETRY=" + str(attempt + 1))
                             if environment_error:
                                 print("ASTRA_OPENROUTER_ENVIRONMENT_TAG_RETRY=" + str(attempt + 1))
+                            if visual_contract_error:
+                                print("ASTRA_OPENROUTER_VISUAL_CONTRACT_RETRY=" + str(attempt + 1))
                             retry_guidance = (
                                 "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
                                 "must contain exactly 42 words counted by [A-Za-z0-9']+ and exactly 42 "
                                 "whitespace-separated tokens. Avoid hyphenated or slash-joined terms. Count "
-                                "each beat separately; do not shorten the narration. For every beat, copy its "
-                                "story_environment value verbatim into visual_prompt as 'Environment tag: "
-                                "<story_environment>.' The visual_prompt must depict the narrated action using "
-                                "only supported simple animal characters, poses, and reusable props. Never use "
-                                "human actors, abstract signal graphics, or unsupported interactions. Preserve "
+                                "each beat separately; do not shorten the narration. Every beat MUST include "
+                                "headline, speech, visual, visual_prompt, story_environment, label, and story_beat. "
+                                "The visual field must be one supported animal species tag and must match the "
+                                "animal explicitly described in visual_prompt. The visual_prompt must be a "
+                                "non-empty concrete description of one simple visible action by that same "
+                                "animal in the beat's story_environment, using only supported poses and "
+                                "reusable props. Choose a supported story_environment and copy its exact value "
+                                "verbatim into visual_prompt as 'Environment tag: <story_environment>.' "
+                                "Never omit visual_prompt. Never use human actors. Never add an untagged third animal, "
+                                "use abstract signal graphics, or describe unsupported interactions. Preserve "
                                 "causal continuity, originality, the required JSON schema, and all safety rules.\n"
                             )
                             continue

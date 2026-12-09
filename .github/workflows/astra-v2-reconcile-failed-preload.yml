@@ -1,0 +1,92 @@
+name: ASTRA V2 - Reconcile Pending Uploads After Preload Failure
+
+# A failed creative/preload run must not strand an already-submitted YouTube ID.
+# This workflow only checks existing pending IDs; it never generates or uploads.
+on:
+  workflow_run:
+    workflows:
+      - "ASTRA V2 - Preload Approved Videos"
+      - "ASTRA V2 - Long-form Preload"
+      - "ASTRA V2 - Verified YouTube Publisher"
+    types: [completed]
+
+concurrency:
+  group: astra-v2-publishing
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  reconcile:
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      ASTRA_CHANNEL: rayvan
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_COMMUNITY_CLIENT_ID: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_ID }}
+      YOUTUBE_COMMUNITY_CLIENT_SECRET: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_SECRET }}
+      YOUTUBE_COMMUNITY_REFRESH_TOKEN: ${{ secrets.YOUTUBE_COMMUNITY_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore durable publisher journal
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin astra-state
+          git show origin/astra-state:astra_v2_state.json > astra_v2_state.json
+          test -s astra_v2_state.json
+          git checkout origin/astra-state -- performance.json 2>/dev/null || true
+          git checkout origin/astra-state -- SHORTS.md 2>/dev/null || true
+
+      - name: Install minimal YouTube status-check dependency
+        run: python -m pip install --disable-pip-version-check 'httpx==0.28.1'
+
+      - name: Reconcile only existing pending uploads
+        id: reconcile
+        run: python -m astra_v2.reconcile_only
+
+      - name: Persist reconciliation journal
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin astra-state
+          WORKTREE="$(mktemp -d)"
+          git worktree add --detach "$WORKTREE" origin/astra-state
+          for f in astra_v2_state.json performance.json SHORTS.md; do
+            if [ -f "$f" ]; then cp "$f" "$WORKTREE/$f"; fi
+          done
+          (
+            cd "$WORKTREE"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            for f in astra_v2_state.json performance.json SHORTS.md; do
+              if [ -f "$f" ]; then git add -- "$f"; fi
+            done
+            if ! git diff --cached --quiet; then
+              git commit -m 'Reconcile pending ASTRA YouTube uploads [skip ci]'
+              git push origin HEAD:refs/heads/astra-state
+            fi
+          )
+          git worktree remove --force "$WORKTREE"
+
+      - name: Archive reconciliation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-reconcile-only-report
+          path: runtime-health/astra-reconcile-report.json
+          retention-days: 7
+          if-no-files-found: ignore

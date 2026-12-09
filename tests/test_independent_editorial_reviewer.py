@@ -1,3 +1,4 @@
+import os
 import unittest
 from unittest.mock import patch
 
@@ -6,6 +7,9 @@ from astra_v2.independent_editorial_reviewer import assess
 
 class EditorialReviewerTests(unittest.TestCase):
     def setUp(self):
+        self.free_tier = patch.dict(os.environ, {"ASTRA_GEMINI_FREE_CONFIRMED": "1"})
+        self.free_tier.start()
+        self.addCleanup(self.free_tier.stop)
         self.story = {"content_id": "test-1", "kind": "authored_causal_story",
                       "production_ready": True, "title": "A Story",
                       "plot_fingerprint": "unique-plot",
@@ -15,6 +19,15 @@ class EditorialReviewerTests(unittest.TestCase):
         with patch("astra_v2.independent_editorial_reviewer.candidate_issues", return_value=[]):
             result = assess(self.story, api_key="")
         self.assertFalse(result["approved"])
+        self.assertIsNone(result["record"])
+
+    def test_gemini_review_fails_closed_without_free_tier_confirmation(self):
+        with patch.dict(os.environ, {}, clear=True):
+            with patch("astra_v2.independent_editorial_reviewer.candidate_issues", return_value=[]):
+                result = assess(self.story, api_key="test",
+                                transport=lambda request: self.fail("provider must not be called"))
+        self.assertFalse(result["approved"])
+        self.assertEqual(result["issues"], ["reviewer_unavailable"])
         self.assertIsNone(result["record"])
 
     def test_approval_uses_existing_manifest(self):
