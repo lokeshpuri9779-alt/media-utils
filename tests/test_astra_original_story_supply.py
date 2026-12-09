@@ -33,6 +33,13 @@ class OriginalStorySupplyTests(unittest.TestCase):
         self.assertIn("seed pouch", third_beat_speech.casefold())
         self.assertNotIn("mouse", third_beat_headline.casefold())
 
+    def test_rabbit_seed_story_heading_matches_its_discovery(self):
+        rabbit = next(plot for plot in DURATION_READY_PLOTS if plot[0] == "rabbit-winter-seed-vault")
+        heading, speech, *_ = rabbit[3][2]
+        self.assertEqual(heading, "THE SEED POUCH FOUND")
+        self.assertIn("seed pouch", speech.casefold())
+        self.assertNotIn("mouse", heading.casefold())
+
     def test_replenishment_has_four_distinct_story_ids(self):
         ids = {story["content_id"] for story in catalog()}
         self.assertTrue({
