@@ -110,23 +110,28 @@ jobs:
           recent_success = [run for run in recent
                             if run.get("status") == "completed"
                             and run.get("conclusion") == "success"]
+          clear_wake = False
           if active:
+              # Keep the marker until the active preload succeeds; if it fails,
+              # a later poll can dispatch a replacement.
               print("ASTRA_PENDING_WAKE=existing_preload_active")
           elif recent_success:
               print("ASTRA_PENDING_WAKE=preload_already_triggered")
+              clear_wake = True
           else:
               subprocess.run(
                   ["gh", "workflow", "run", "astra-v2-preload.yml", "--ref", "main"],
                   check=True, timeout=45,
               )
               print("ASTRA_PENDING_WAKE=preload_dispatched")
+              clear_wake = True
 
-          # Clear only after a dispatch or an already-active/recent preload is
-          # verified. If dispatch fails, set -e leaves the durable wake intent.
-          state.pop("pending_preload_wake", None)
-          with open(state_path, "w", encoding="utf-8") as handle:
-              json.dump(state, handle, ensure_ascii=False, indent=2)
-              handle.write("\n")
+          # A failed dispatch leaves the durable wake intent for the next poll.
+          if clear_wake:
+              state.pop("pending_preload_wake", None)
+              with open(state_path, "w", encoding="utf-8") as handle:
+                  json.dump(state, handle, ensure_ascii=False, indent=2)
+                  handle.write("\\n")
           PY
 
       - name: Persist reconciliation journal
