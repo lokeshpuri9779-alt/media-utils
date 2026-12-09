@@ -248,7 +248,8 @@ DRAFT_CAUSAL_ARCS = {
     ),
     "lost compass": (
         ("the path vanished into thick fog", "following the marked ridge instead of guessing directions"),
-        ("a stream erased the footprints ahead", "using the moss and fixed trail signs to confirm north"),        ("the group reached a fork with no signs", "checking the ridge contour against an old guidepost"),
+        ("a stream erased the footprints ahead", "using the moss and fixed trail signs to confirm north"),
+        ("the group reached a fork with no signs", "checking the ridge contour against an old guidepost"),
         ("two hikers disagreed about the correct direction", "comparing landmarks before choosing the route"),
         ("the map became soaked and unreadable", "tracing the established trail markers back to camp"),
     ),
@@ -497,7 +498,8 @@ REWRITTEN_PLOTS = [
     ("raccoon-orchestra-curtain", "The Raccoon and the Silent Orchestra", "animal comedy", [
         ("THE QUIET CONCERT", "A raccoon conductor raised his baton at the village concert, but the audience could barely hear a single instrument.", "door", "TOO QUIET"),
         ("LOUDER DIDN'T HELP", "He ordered the musicians to play harder, until a drumstick snapped and the exhausted players stopped altogether.", "forest", "PLAN FAILED"),
-        ("THE HIDDEN CURTAIN", "From the balcony he noticed a thick rehearsal curtain hanging between the stage and audience, swallowing every note.", "book", "CURTAIN FOUND"),        ("MUSIC AT LAST", "The stage crew lifted the curtain, and the orchestra played softly enough to hear every melody across the hall.", "door", "BRAVO"),
+        ("THE HIDDEN CURTAIN", "From the balcony he noticed a thick rehearsal curtain hanging between the stage and audience, swallowing every note.", "book", "CURTAIN FOUND"),
+        ("MUSIC AT LAST", "The stage crew lifted the curtain, and the orchestra played softly enough to hear every melody across the hall.", "door", "BRAVO"),
     ]),
     ("hedgehog-balloon", "The Hedgehog and the Runaway Balloon", "animal adventure", [
         ("THE PROBLEM", "The festival balloon broke loose while children waited for their first ride.", "forest", "THE PROBLEM"),
@@ -746,7 +748,8 @@ NEW_AUTHORED_PLOTS = [
     ("beaver-floating-garden", "The Beaver and the Floating Garden", "animal adventure", [
         ("THE GARDEN DRIFTED", "A beaver woke to find the village's floating vegetable garden drifting away after a night of heavy river rain.", "ship", "GARDEN ADRIFT"),
         ("THE ROPE SNAPPED", "She paddled after the garden and caught its loose rope, but the current snapped it against a submerged branch.", "ship", "HOLD ON"),
-        ("THE QUIET INLET", "She noticed a calm inlet beyond the reeds and used her paddle to steer the garden toward its sheltered water.", "forest", "SAFE WATER"),        ("HARVEST AT HOME", "The villagers helped secure new mooring lines, and everyone celebrated with vegetables picked from the rescued garden.", "forest", "HARVEST SAVED"),
+        ("THE QUIET INLET", "She noticed a calm inlet beyond the reeds and used her paddle to steer the garden toward its sheltered water.", "forest", "SAFE WATER"),
+        ("HARVEST AT HOME", "The villagers helped secure new mooring lines, and everyone celebrated with vegetables picked from the rescued garden.", "forest", "HARVEST SAVED"),
     ]),
 
     ("mole-lantern-path", "The Mole and the Lantern Path", "animal adventure", [
@@ -998,7 +1001,8 @@ def catalog(excluded_ids=None, excluded_titles=None, limit=512, excluded_plot_ha
             "source": "", "keywords": ["original fiction", genre],
             "story_beats": [
                 {"headline": h, "speech": speech, "visual": visual,
-                 # Keep the authored prop cue AND narrated action in the                 # explicit scene prompt consumed by art direction/review.
+                 # Keep the authored prop cue AND narrated action in the
+                 # explicit scene prompt consumed by art direction/review.
                  # The short legacy "visual" field remains for old callers.
                  "visual_prompt": f"{visual}: {speech}",
                  "visual_intent": speech,
