@@ -14,7 +14,7 @@ PLOTS = [
 ("rabbit-winter-seed-vault", "The Rabbit and the Winter Seed Vault", "animal adventure", [
     ("THE EMPTY SHELF", "A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.", "rabbit", "EMPTY SHELF"),
     ("THE TRAIL ENDS", "Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.", "rabbit", "A HIDDEN SOUND"),
-    ("THE MOUSE'S DISCOVERY", "Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.", "rabbit", "SEEDS FOUND"),
+    ("THE SEED POUCH FOUND", "Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.", "rabbit", "SEEDS FOUND"),
     ("A SPRING PROMISE", "Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.", "rabbit", "READY FOR SPRING"),
 ]),
 ("owl-glass-moon", "The Owl and the Glass Moon", "animal fantasy", [
