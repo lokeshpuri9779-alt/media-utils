@@ -55,6 +55,8 @@ def main():
             previous_wake = state.get("pending_preload_wake")
             previous_ids = (previous_wake.get("confirmed_ids", [])
                             if isinstance(previous_wake, dict) else [])
+            if not isinstance(previous_ids, list):
+                previous_ids = []
             state["pending_preload_wake"] = {
                 "confirmed_ids": sorted(set(str(x) for x in previous_ids + confirmed)),
                 "at": report["at"],
