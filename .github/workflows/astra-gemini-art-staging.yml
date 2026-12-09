@@ -3,6 +3,11 @@ name: ASTRA - Stage Gemini Artwork For Review
 on:
   workflow_dispatch:
     inputs:
+      confirm_api_usage:
+        description: Confirm you checked Gemini billing/quota and authorize one artwork-generation plus one review request
+        required: true
+        default: false
+        type: boolean
       content_id:
         description: 'Hash-approved content ID, or auto for next eligible story'
         required: false
@@ -14,6 +19,7 @@ permissions:
 
 jobs:
   stage:
+    if: inputs.confirm_api_usage == true
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
