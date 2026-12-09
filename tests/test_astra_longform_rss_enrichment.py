@@ -33,21 +33,24 @@ class LongformRssEnrichmentTests(unittest.TestCase):
 
     @patch("astra_v2.trend_source_collector._parse_feed")
     def test_attaches_summary_publisher_domain_and_date(self, parse_feed):
-        parse_feed.return_value = [{
+        article = {
             "title": "Mars mission reaches new milestone",
             "url": "https://news.google.com/rss/articles/example",
             "publisher": "Example Science",
             "publisher_domain": "science.example",
             "published": "2026-11-25T10:00:00+00:00",
             "summary": "<p>Mission team reports a new milestone and explains the confirmed next phase of the spacecraft programme.</p>",
-        }]
+        }
+        # One publisher is not enough for the two-source gate, so Bing is
+        # queried as a supplement; this fixture deliberately returns no second source.
+        parse_feed.side_effect = [[article], []]
         result = enrich_trends([{"title": "Mars mission", "news": []}])
         article = result[0]["news"][0]
         self.assertEqual(article["source"], "Example Science")
         self.assertEqual(article["publisher_domain"], "science.example")
         self.assertIn("new milestone", article["summary"])
         self.assertTrue(article["published"])
-        parse_feed.assert_called_once()
+        self.assertEqual(parse_feed.call_count, 2)
 
     def test_article_parser_prefers_publisher_description_metadata(self):
         parser = _ArticleText()
@@ -116,8 +119,9 @@ A second paragraph adds source context and explains what the mission team plans 
         self.assertIn("confirmed development", result[0]["news"][0]["summary"])
         page_summary.assert_called_once_with("https://publisher.example/story")
 
+    @patch("astra_v2.trend_source_collector._publisher_page_summary", return_value="")
     @patch("astra_v2.trend_source_collector._parse_feed")
-    def test_preserves_existing_links_and_deduplicates_urls(self, parse_feed):
+    def test_preserves_existing_links_and_deduplicates_urls(self, parse_feed, page_summary):
         existing = {"title": "Mars mission update", "url": "https://example.org/a", "source": "Example"}
         parse_feed.return_value = [
             {"title": "Duplicate", "url": "https://example.org/a", "publisher": "Example"},
