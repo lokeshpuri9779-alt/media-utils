@@ -1,0 +1,58 @@
+name: ASTRA Live Long-form Source Health
+
+on:
+  pull_request:
+    paths:
+      - 'astra_v2/trend_source_collector.py'
+      - 'tools/astra_live_source_health.py'
+      - 'tests/test_astra_live_source_health.py'
+      - '.github/workflows/astra-live-source-health.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '15 6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astra-live-source-health
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      ASTRA_GEMINI_ENABLED: '0'
+      ASTRA_GROQ_ENABLED: '0'
+      ASTRA_OPENROUTER_ENABLED: '0'
+      ASTRA_NVIDIA_ENABLED: '0'
+      ASTRA_OPENAI_ENABLED: '0'
+      ASTRA_OPENAI_ALLOW_PAID_API: '0'
+      ORT_DISABLE_TELEMETRY: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify source-health report contract
+        run: python -m unittest tests.test_astra_live_source_health -v
+      - name: Probe public RSS and bounded publisher pages
+        run: python -m tools.astra_live_source_health
+      - name: Add concise source status to workflow summary
+        if: always()
+        shell: bash
+        run: |
+          if test -s runtime-health/longform-source-health.json; then
+            python -c "import json; from pathlib import Path; r=json.loads(Path('runtime-health/longform-source-health.json').read_text()); print('## ASTRA live long-form source health'); print('- Status: **{}**'.format(r.get('status', 'unknown'))); print('- Trend feed items: {}'.format(r.get('trend_feed_items', 0))); print('- Two-publisher gate met: {}'.format(r.get('two_publisher_gate_met', False))); print('- Paid API calls: {}'.format(r.get('paid_api_calls', 'unknown'))); print('- Rendered/published: {}/{}'.format(r.get('rendered', False), r.get('published', False))); [print('- {}: {} distinct summary publishers'.format(t.get('topic', 'topic'), t.get('distinct_summary_publishers', 0))) for t in r.get('topics', [])]" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Source-health report was not produced." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Preserve bounded diagnostic report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-live-longform-source-health-${{ github.run_id }}
+          path: runtime-health/longform-source-health.json
+          if-no-files-found: warn
+          retention-days: 14
