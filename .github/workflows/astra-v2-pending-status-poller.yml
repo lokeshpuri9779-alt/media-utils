@@ -1,0 +1,161 @@
+name: ASTRA V2 - Pending Upload Status Poller
+
+# Check already-submitted YouTube IDs every five minutes. This workflow never
+# creates media or uploads; it may wake the normal preload only after a
+# pending video is confirmed public and processed.
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+  workflow_run:
+    workflows:
+      - "ASTRA V2 - Preload Approved Videos"
+      - "ASTRA V2 - Long-form Preload"
+      - "ASTRA V2 - Verified YouTube Publisher"
+    types: [completed]
+
+concurrency:
+  group: astra-v2-publishing
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: write
+
+jobs:
+  poll:
+    if: >-
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'workflow_run' &&
+       github.event.workflow_run.conclusion != 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.event != 'pull_request' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      ASTRA_CHANNEL: rayvan
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_COMMUNITY_CLIENT_ID: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_ID }}
+      YOUTUBE_COMMUNITY_CLIENT_SECRET: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_SECRET }}
+      YOUTUBE_COMMUNITY_REFRESH_TOKEN: ${{ secrets.YOUTUBE_COMMUNITY_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Restore durable publisher journal
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin astra-state
+          git show origin/astra-state:astra_v2_state.json > astra_v2_state.json
+          test -s astra_v2_state.json
+          git checkout origin/astra-state -- performance.json 2>/dev/null || true
+          git checkout origin/astra-state -- SHORTS.md 2>/dev/null || true
+
+      - name: Install minimal YouTube status-check dependency
+        run: python -m pip install --disable-pip-version-check 'httpx==0.28.1'
+
+      - name: Reconcile only existing pending uploads
+        run: python -m astra_v2.reconcile_only
+
+      - name: Wake the next preload only after public processing is confirmed
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from datetime import datetime
+
+          state_path = "astra_v2_state.json"
+          state = json.loads(open(state_path, encoding="utf-8").read())
+          wake = state.get("pending_preload_wake")
+          if not isinstance(wake, dict) or not wake.get("confirmed_ids"):
+              print("ASTRA_PENDING_WAKE=no_confirmed_upload")
+              raise SystemExit(0)
+
+          wake_at = datetime.fromisoformat(str(wake.get("at", "")).replace("Z", "+00:00"))
+          repo = os.environ["REPO"]
+          result = subprocess.run(
+              ["gh", "api", f"repos/{repo}/actions/workflows/astra-v2-preload.yml/runs?branch=main&per_page=10"],
+              capture_output=True, text=True, check=True, timeout=30,
+          )
+          runs = json.loads(result.stdout).get("workflow_runs", [])
+          active = [run for run in runs
+                    if run.get("head_branch") == "main"
+                    and run.get("status") in {"queued", "in_progress"}]
+          recent = []
+          for run in runs:
+              if run.get("head_branch") != "main":
+                  continue
+              try:
+                  created = datetime.fromisoformat(str(run.get("created_at", "")).replace("Z", "+00:00"))
+              except ValueError:
+                  continue
+              if created >= wake_at:
+                  recent.append(run)
+
+          if active:
+              print("ASTRA_PENDING_WAKE=existing_preload_active")
+          elif recent:
+              print("ASTRA_PENDING_WAKE=preload_already_triggered")
+          else:
+              subprocess.run(
+                  ["gh", "workflow", "run", "astra-v2-preload.yml", "--ref", "main"],
+                  check=True, timeout=45,
+              )
+              print("ASTRA_PENDING_WAKE=preload_dispatched")
+
+          # Clear only after a dispatch or an already-active/recent preload is
+          # verified. If dispatch fails, set -e leaves the durable wake intent.
+          state.pop("pending_preload_wake", None)
+          with open(state_path, "w", encoding="utf-8") as handle:
+              json.dump(state, handle, ensure_ascii=False, indent=2)
+              handle.write("\n")
+          PY
+
+      - name: Persist reconciliation journal
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin astra-state
+          WORKTREE="$(mktemp -d)"
+          git worktree add --detach "$WORKTREE" origin/astra-state
+          for f in astra_v2_state.json performance.json SHORTS.md; do
+            if [ -f "$f" ]; then cp "$f" "$WORKTREE/$f"; fi
+          done
+          (
+            cd "$WORKTREE"
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            for f in astra_v2_state.json performance.json SHORTS.md; do
+              if [ -f "$f" ]; then git add -- "$f"; fi
+            done
+            if ! git diff --cached --quiet; then
+              git commit -m 'Poll pending ASTRA YouTube processing [skip ci]'
+              git push origin HEAD:refs/heads/astra-state
+            fi
+          )
+          git worktree remove --force "$WORKTREE"
+
+      - name: Archive reconciliation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-pending-status-report
+          path: runtime-health/astra-reconcile-report.json
+          retention-days: 7
+          if-no-files-found: ignore
