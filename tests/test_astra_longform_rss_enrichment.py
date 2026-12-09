@@ -4,13 +4,22 @@ import unittest
 import urllib.error
 from unittest.mock import patch
 
-from astra_v2.trend_source_collector import _ArticleText, _fetch, _parse_feed, _reader_summary_from_text, enrich_trends
+from astra_v2.trend_source_collector import (_ArticleText, _fetch, _parse_feed,
+                                             _reader_summary_from_text, _source_error_label,
+                                             enrich_trends)
 from longform_trends import (build_plan, long_quality_gate, retention_contract,
                              sourced_topics, story_candidate, available,
                              _compact_source_card_summary)
 
 
 class LongformRssEnrichmentTests(unittest.TestCase):
+    def test_source_error_diagnostic_exposes_http_status_without_url(self):
+        error = urllib.error.HTTPError(
+            "https://publisher.example/private/path", 403, "blocked", {}, None
+        )
+        self.assertEqual(_source_error_label(error), "HTTPError(status=403)")
+        self.assertNotIn("publisher.example", _source_error_label(error))
+
     @patch("astra_v2.trend_source_collector.time.sleep")
     @patch("astra_v2.trend_source_collector.urllib.request.urlopen")
     def test_public_feed_fetch_retries_transient_server_error(self, urlopen, sleep):
