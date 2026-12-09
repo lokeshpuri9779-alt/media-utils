@@ -107,9 +107,12 @@ jobs:
               if created >= wake_at:
                   recent.append(run)
 
+          recent_success = [run for run in recent
+                            if run.get("status") == "completed"
+                            and run.get("conclusion") == "success"]
           if active:
               print("ASTRA_PENDING_WAKE=existing_preload_active")
-          elif recent:
+          elif recent_success:
               print("ASTRA_PENDING_WAKE=preload_already_triggered")
           else:
               subprocess.run(
