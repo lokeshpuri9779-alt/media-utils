@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 2,
+  "attempts": 3,
   "confirmed_today": 2,
-  "last_attempt_at": "2026-12-09T20:49:35.846535+00:00",
+  "last_attempt_at": "2026-12-09T21:25:53.832972+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -16181,28 +16181,91 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
-  "last_outcome": "published",
-  "last_preflight_at": "2026-12-09T20:51:36.972546+00:00",
-  "last_preflight_reason": "min_interval",
-  "last_preflight_outcome": "published",
+  "pending": {
+    "CUQwd0jfneM": {
+      "content_id": "rayvan-forge-ce1860979b8563f7",
+      "title": "The Rabbit and the Winter Seed Vault",
+      "day": "2026-12-10",
+      "uploaded_at": "2026-12-09T21:25:55.100053+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "6189477f6b558e7fe9e19cbeeeb5f7142420b9de1d94a25b2e262f1e172edddf",
+      "story_beats": [
+        {
+          "headline": "THE EMPTY SHELF",
+          "speech": "A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.",
+          "visual_intent": "A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.",
+          "label": "EMPTY SHELF",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRAIL ENDS",
+          "speech": "Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.",
+          "visual_intent": "Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.",
+          "label": "A HIDDEN SOUND",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MOUSE'S DISCOVERY",
+          "speech": "Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.",
+          "visual_intent": "Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.",
+          "label": "SEEDS FOUND",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SPRING PROMISE",
+          "speech": "Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.",
+          "visual_intent": "Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.",
+          "label": "READY FOR SPRING",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
+  "last_outcome": "processing",
+  "last_error": "",
+  "last_preflight_at": "2026-12-09T21:24:43.772081+00:00",
+  "last_preflight_reason": "ready",
+  "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-09T20:51:37.638906+00:00",
+    "at": "2026-12-09T21:25:55.539223+00:00",
     "early_tests": "success",
     "preflight_step": "success",
-    "render_due": "false",
+    "render_due": "true",
     "job_status_before_persist": "success",
-    "dependencies_step": "skipped",
-    "publish_step": "skipped",
+    "dependencies_step": "success",
+    "publish_step": "success",
     "cover_tests": "",
-    "motion_tests": "skipped",
-    "animal_tests": "skipped",
-    "cover_package_tests": "skipped",
-    "quality_tests": "skipped",
-    "policy_tests": "skipped",
-    "queue_tests": "skipped",
-    "oauth_tests": "skipped",
-    "layer_tests": "skipped"
+    "motion_tests": "success",
+    "animal_tests": "success",
+    "cover_package_tests": "success",
+    "quality_tests": "success",
+    "policy_tests": "success",
+    "queue_tests": "success",
+    "oauth_tests": "success",
+    "layer_tests": "success"
   },
   "last_feedback_attempt_at": "2026-12-09T17:15:42.862269+00:00",
   "reserved": {
@@ -32741,13 +32804,72 @@
       ],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-forge-ce1860979b8563f7": {
+      "at": "2026-12-09T21:25:53.832950+00:00",
+      "title": "The Rabbit and the Winter Seed Vault",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "6189477f6b558e7fe9e19cbeeeb5f7142420b9de1d94a25b2e262f1e172edddf",
+      "story_beats": [
+        {
+          "headline": "THE EMPTY SHELF",
+          "speech": "A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.",
+          "visual_intent": "A rabbit named Rowan visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had been stored there all autumn. Without them, the small woodland garden would have no fresh beginning when winter ended.",
+          "label": "EMPTY SHELF",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRAIL ENDS",
+          "speech": "Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.",
+          "visual_intent": "Rowan followed a thin line of seed husks toward the old oak, hoping to find the missing pouch. The trail stopped beside a hollow root, but the opening was too narrow to see inside. Rowan listened carefully and heard a soft rustle.",
+          "label": "A HIDDEN SOUND",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MOUSE'S DISCOVERY",
+          "speech": "Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.",
+          "visual_intent": "Rowan examined the hollow root and spotted the seed pouch resting in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The pouch was safe, and the kernels inside had stayed dry through the rain.",
+          "label": "SEEDS FOUND",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SPRING PROMISE",
+          "speech": "Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.",
+          "visual_intent": "Rowan opened the seed pouch and checked that the kernels were dry. The rabbit placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted the saved seeds together and the garden grew again.",
+          "label": "READY FOR SPRING",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-09T20:51:37.638862+00:00",
-    "publication_outcome": "published",
-    "publication_reason": "min_interval",
-    "character_memory": "not_reported",
+    "at": "2026-12-09T21:25:55.539182+00:00",
+    "publication_outcome": "processing",
+    "publication_reason": "",
+    "character_memory": "not_approved_or_missing_identity",
     "character_memory_error": null,
     "first_candidate_manifest": false,
     "existing_character_proposal": false,
@@ -32755,36 +32877,36 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-09T20:51:37.638899+00:00",
+    "at": "2026-12-09T21:25:55.539217+00:00",
     "history_file_present": true,
-    "publication_outcome": "published",
+    "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-09T20:49:21.545605+00:00",
+    "at": "2026-12-09T21:25:37.969111+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-b2ab5bf84854ec7d",
-    "video_url": "https://www.youtube.com/watch?v=-QIHEyQSpnE",
+    "content_id": "rayvan-forge-ce1860979b8563f7",
+    "video_url": "https://www.youtube.com/watch?v=CUQwd0jfneM",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-09T20:51:37.638239+00:00",
-    "preflight_due": "false",
+    "at": "2026-12-09T21:25:55.538596+00:00",
+    "preflight_due": "true",
     "preflight_step": "success",
-    "publish_step": "skipped",
+    "publish_step": "success",
     "job_status_before_persist": "success",
-    "outcome": "published",
-    "reason": "min_interval",
-    "fresh_upload_attempted": false,
+    "outcome": "processing",
+    "reason": "",
+    "fresh_upload_attempted": true,
     "fresh_publication_confirmed": false,
-    "reconciled_previous_publication": true
+    "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-09T20:51:37.638825+00:00",
-    "collection_status": "not_applicable_publisher_skipped",
-    "publish_step": "skipped",
-    "selection_source": "no_render",
+    "at": "2026-12-09T21:25:55.539128+00:00",
+    "collection_status": "not_applicable_preloaded_candidate",
+    "publish_step": "success",
+    "selection_source": "preload_artifact",
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
