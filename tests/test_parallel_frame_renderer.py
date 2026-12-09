@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from astra_v2 import asset_usage_audit
+from studio_renderer import font
 
 from astra_v2.parallel_frame_renderer import (
     MAX_FRAME_WORKERS, configured_frame_workers, ordered_parallel_map,
@@ -47,6 +48,23 @@ class ParallelFrameRendererTests(unittest.TestCase):
         finally:
             _MARKER.reset(token)
         self.assertEqual(values, ["render-audit-context"] * 5)
+
+    def test_cached_pillow_fonts_are_isolated_between_worker_threads(self):
+        font.cache_clear()
+        main_font = font(38)
+        self.assertIs(main_font, font(38))
+        self.assertGreater(font.cache_info().hits, 0)
+        barrier = threading.Barrier(2)
+
+        def load_font(_):
+            instance = font(38)
+            barrier.wait(timeout=5)
+            return id(instance)
+
+        worker_ids = list(ordered_parallel_map(
+            load_font, range(2), max_workers=2, max_pending=2))
+        self.assertEqual(len(set(worker_ids)), 2)
+
 
     def test_propagates_worker_exceptions(self):
         def work(value):
