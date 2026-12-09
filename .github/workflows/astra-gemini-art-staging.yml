@@ -19,11 +19,12 @@ permissions:
 
 jobs:
   stage:
-    if: inputs.confirm_api_usage == true
+    if: inputs.confirm_api_usage == true && vars.ASTRA_GEMINI_FREE_CONFIRMED == '1'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
       ASTRA_GEMINI_ART_ENABLED: '1'
+      ASTRA_GEMINI_FREE_CONFIRMED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED || '0' }}
       ASTRA_GEMINI_IMAGE_MODEL: ${{ vars.ASTRA_GEMINI_IMAGE_MODEL }}
       GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       ASTRA_EDITORIAL_STORIES_FILE: editorial/reviewed_stories.json
