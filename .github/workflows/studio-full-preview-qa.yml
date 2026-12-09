@@ -36,7 +36,7 @@ on:
       - 'tests/verify_studio_preview.py'
       - '.github/workflows/studio-full-preview-qa.yml'
 concurrency:
-  group: astra-full-studio-preview-qa
+  group: astra-full-studio-preview-qa-v2
   cancel-in-progress: true
 
 permissions:
