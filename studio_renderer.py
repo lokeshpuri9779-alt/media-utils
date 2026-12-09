@@ -2031,12 +2031,13 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
         ffmpeg_wait_seconds=0.0
         from astra_v2.parallel_frame_renderer import configured_frame_workers, ordered_parallel_map
         frame_workers=configured_frame_workers()
-        # Frame composition uses at most two worker threads; FFmpeg is reduced
-        # to one encoder thread while those workers are active on a 2-vCPU runner.
+        # Keep the single ordered encoder at one thread in both serial and
+        # parallel modes; this avoids CPU oversubscription and makes A/B output
+        # comparison independent of encoder thread scheduling.
         cmd=[get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y',
              '-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','pipe:0',
              '-i',str(audio),'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf','18',
-             '-threads',str(1 if frame_workers > 1 else 2),'-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
+             '-threads','1','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
              '-af','loudnorm=I=-14:TP=-1.0:LRA=7','-movflags','+faststart','-shortest',str(out)]
         def compose_frame(index):
             frame_started=_time.perf_counter()
