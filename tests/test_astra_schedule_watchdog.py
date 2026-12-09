@@ -1,4 +1,4 @@
-"""Unit tests for monitor-only ASTRA schedule watchdog."""
+"""Unit tests for bounded ASTRA missed-preload recovery."""
 import contextlib
 import datetime as dt
 import importlib.util
@@ -15,38 +15,134 @@ module = importlib.util.module_from_spec(spec)
 with patch.dict(os.environ, {"GITHUB_REPOSITORY": "example/repo"}):
     spec.loader.exec_module(module)
 
+
 class WatchdogTests(TestCase):
+    def setUp(self):
+        self.now = dt.datetime(2026, 10, 22, 12, tzinfo=dt.timezone.utc)
+
+    def run_watchdog(self, runs, *, event="schedule", ref="refs/heads/main",
+                     auto="1", max_gap=390, failure_retry=45, cooldown=90,
+                     dispatch_result=True):
+        env = {
+            "GITHUB_EVENT_NAME": event,
+            "GITHUB_REF": ref,
+            "ASTRA_WATCHDOG_AUTO_RECOVERY": auto,
+            "GITHUB_STEP_SUMMARY": "",
+        }
+        with (
+            patch.object(module, "NOW", self.now),
+            patch.object(module, "MAX_GAP_MINUTES", max_gap),
+            patch.object(module, "FAILURE_RETRY_MINUTES", failure_retry),
+            patch.object(module, "RECOVERY_COOLDOWN_MINUTES", cooldown),
+            patch.object(module, "get_json", return_value={"workflow_runs": runs}),
+            patch.object(module, "dispatch_workflow", return_value=dispatch_result) as dispatch,
+            patch.dict(os.environ, env, clear=False),
+        ):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(module.main(), 0)
+            return json.loads(out.getvalue()), dispatch
+
+    @staticmethod
+    def run_record(created, *, event="schedule", status="completed",
+                   conclusion="success", branch="main"):
+        return {
+            "event": event,
+            "created_at": created,
+            "head_branch": branch,
+            "status": status,
+            "conclusion": conclusion,
+            "html_url": "https://github.com/example/repo/actions/runs/1",
+        }
+
     def test_recent_schedule_is_ok(self):
-        now = dt.datetime(2026, 10, 22, 12, tzinfo=dt.timezone.utc)
-        runs = [{"event": "schedule", "created_at": "2026-10-22T11:55:00Z", "html_url": "https://github.com/example/run/1", "conclusion": "success"}]
-        with patch.object(module, "NOW", now), patch.object(module, "get_json", return_value={"workflow_runs": runs}), patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}):
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                self.assertEqual(module.main(), 0)
-            self.assertFalse(json.loads(out.getvalue())["alert"])
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T11:55:00Z")
+        ])
+        self.assertFalse(result["alert"])
+        self.assertFalse(result["recovery_dispatched"])
+        dispatch.assert_not_called()
 
-    def test_old_schedule_warns_but_does_not_fail(self):
-        now = dt.datetime(2026, 10, 22, 12, tzinfo=dt.timezone.utc)
-        runs = [{"event": "schedule", "created_at": "2026-10-22T05:00:00Z", "conclusion": "success"}]
-        with patch.object(module, "NOW", now), patch.object(module, "get_json", return_value={"workflow_runs": runs}), patch.dict(os.environ, {"ASTRA_WATCHDOG_MAX_GAP_MINUTES": "390", "GITHUB_STEP_SUMMARY": ""}):
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                self.assertEqual(module.main(), 0)
-            self.assertIn('"alert": true', out.getvalue())
+    def test_stale_schedule_dispatches_one_main_branch_recovery(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T05:00:00Z")
+        ])
+        self.assertTrue(result["alert"])
+        self.assertEqual(result["recovery_reason"], "preload_activity_gap")
+        self.assertTrue(result["recovery_dispatched"])
+        dispatch.assert_called_once_with()
 
-    def test_non_scheduled_runs_are_ignored(self):
-        now = dt.datetime(2026, 10, 22, 12, tzinfo=dt.timezone.utc)
-        runs = [{"event": "workflow_dispatch", "created_at": "2026-10-22T11:59:00Z"}]
-        with patch.object(module, "NOW", now), patch.object(module, "get_json", return_value={"workflow_runs": runs}), patch.dict(os.environ, {"ASTRA_WATCHDOG_MAX_GAP_MINUTES": "45", "GITHUB_STEP_SUMMARY": ""}):
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                self.assertEqual(module.main(), 0)
-            self.assertIn('"alert": true', out.getvalue())
+    def test_active_preload_blocks_duplicate_recovery(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T05:00:00Z", status="in_progress", conclusion=None)
+        ])
+        self.assertTrue(result["alert"])
+        self.assertEqual(result["active_preload_runs"], 1)
+        self.assertEqual(result["recovery_skipped_reason"], "preload_already_active")
+        dispatch.assert_not_called()
 
-    def test_empty_schedule_history_warns(self):
-        now = dt.datetime(2026, 10, 22, 12, tzinfo=dt.timezone.utc)
-        with patch.object(module, "NOW", now), patch.object(module, "get_json", return_value={"workflow_runs": []}), patch.dict(os.environ, {"GITHUB_STEP_SUMMARY": ""}):
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                self.assertEqual(module.main(), 0)
-            self.assertIn('"alert": true', out.getvalue())
+    def test_recent_manual_dispatch_counts_as_preload_activity(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T11:30:00Z", event="workflow_dispatch")
+        ])
+        self.assertFalse(result["alert"])
+        dispatch.assert_not_called()
+
+    def test_failed_run_retries_after_bounded_failure_delay(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T10:00:00Z", conclusion="failure")
+        ])
+        self.assertEqual(result["recovery_reason"], "recent_preload_failure")
+        self.assertTrue(result["recovery_dispatched"])
+        dispatch.assert_called_once_with()
+
+    def test_recent_failure_waits_for_retry_delay(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T11:40:00Z", conclusion="failure")
+        ])
+        self.assertFalse(result["alert"])
+        dispatch.assert_not_called()
+
+    def test_recent_recovery_cooldown_blocks_duplicate_dispatch(self):
+        result, dispatch = self.run_watchdog(
+            [self.run_record("2026-10-22T10:30:00Z", event="workflow_dispatch")],
+            max_gap=60, cooldown=120,
+        )
+        self.assertTrue(result["alert"])
+        self.assertEqual(result["recovery_skipped_reason"], "recovery_cooldown_active")
+        dispatch.assert_not_called()
+
+    def test_pull_request_never_dispatches_production_preload(self):
+        result, dispatch = self.run_watchdog(
+            [self.run_record("2026-10-22T05:00:00Z")],
+            event="pull_request", ref="refs/pull/1153/merge",
+        )
+        self.assertEqual(result["recovery_skipped_reason"], "untrusted_trigger_or_ref")
+        self.assertFalse(result["recovery_dispatched"])
+        dispatch.assert_not_called()
+
+    def test_disabled_auto_recovery_stays_monitor_only(self):
+        result, dispatch = self.run_watchdog(
+            [self.run_record("2026-10-22T05:00:00Z")], auto="0",
+        )
+        self.assertEqual(result["recovery_skipped_reason"], "auto_recovery_disabled")
+        self.assertFalse(result["recovery_dispatched"])
+        dispatch.assert_not_called()
+
+    def test_empty_main_history_dispatches_recovery(self):
+        result, dispatch = self.run_watchdog([])
+        self.assertEqual(result["recovery_reason"], "preload_activity_gap")
+        self.assertTrue(result["recovery_dispatched"])
+        dispatch.assert_called_once_with()
+
+    def test_non_main_branch_runs_do_not_count_as_production_activity(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T11:59:00Z", event="workflow_dispatch", branch="feature")
+        ])
+        self.assertTrue(result["recovery_dispatched"])
+        dispatch.assert_called_once_with()
+
+
+if __name__ == "__main__":
+    import unittest
+    unittest.main()
