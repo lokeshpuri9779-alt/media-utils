@@ -327,6 +327,9 @@ class OmniRouteTests(unittest.TestCase):
         workflow = Path(".github/workflows/astra-v2-preload.yml").read_text()
         self.assertIn("vars.ASTRA_GEMINI_FREE_CONFIRMED == '1'", workflow)
         self.assertIn("ASTRA_GEMINI_FREE_CONFIRMED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED || '0' }}", workflow)
+        publisher = Path(".github/workflows/astra-v2-publish.yml").read_text()
+        self.assertIn("vars.ASTRA_GEMINI_FREE_CONFIRMED == '1'", publisher)
+        self.assertIn("ASTRA_GEMINI_FREE_CONFIRMED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED || '0' }}", publisher)
 
 
 if __name__ == "__main__":
