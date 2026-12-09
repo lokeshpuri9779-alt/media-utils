@@ -12,6 +12,10 @@ class GeminiArtWorkflowContract(unittest.TestCase):
         self.assertIn('test -s astra_story_history.json', text)
         self.assertIn("astra-pending-art-", text)
         self.assertNotIn("schedule:", text)
+        self.assertIn("confirm_api_usage:", text)
+        self.assertIn("default: false", text)
+        self.assertIn("type: boolean", text)
+        self.assertIn("if: inputs.confirm_api_usage == true", text)
 
 
 if __name__ == "__main__":
