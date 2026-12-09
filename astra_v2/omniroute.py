@@ -374,7 +374,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                                 "animal in the beat's story_environment, using only supported poses and "
                                 "reusable props. Choose a supported story_environment and copy its exact value "
                                 "verbatim into visual_prompt as 'Environment tag: <story_environment>.' "
-                                "Never omit visual_prompt, use human actors, add an untagged third animal, "
+                                "Never omit visual_prompt. Never use human actors. Never add an untagged third animal, "
                                 "use abstract signal graphics, or describe unsupported interactions. Preserve "
                                 "causal continuity, originality, the required JSON schema, and all safety rules.\n"
                             )
