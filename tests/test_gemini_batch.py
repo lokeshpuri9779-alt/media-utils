@@ -1,8 +1,17 @@
+import os
+import sys
 import unittest
-from astra_v2.gemini_batch import generate_batch
+from unittest.mock import patch
+from astra_v2.gemini_batch import generate_batch, main
 
 
 class BatchTests(unittest.TestCase):
+    def test_batch_main_requires_explicit_free_tier_confirmation(self):
+        with patch.dict(os.environ, {"ASTRA_GEMINI_BATCH_CONFIRM": "1"}, clear=True):
+            with patch.object(sys, "argv", ["gemini_batch", "--count", "1"]):
+                with self.assertRaisesRegex(SystemExit, "ASTRA_GEMINI_FREE_CONFIRMED=1"):
+                    main()
+
     def test_unique_inventory(self):
         def fake(ids, titles, history):
             n = len(history)
