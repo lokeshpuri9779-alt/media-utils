@@ -138,8 +138,12 @@ def _cached_pack_background(root_path, scene, identity, video_format, size, shot
     from astra_v2.quality_asset_selector import select_assets
     from PIL import ImageOps
     root = Path(root_path)
-    selected_style = (os.getenv("ASTRA_ASSET_PACK_STYLE") or
-                      ("graphic-novel-illustration" if scene == "observatory" else None))
+    # The configured graphic-novel derivative style is specific to the
+    # observatory art set. Applying it globally silently filters out otherwise
+    # approved city, forest, underwater, and other scene backgrounds.
+    selected_style = (
+        os.getenv("ASTRA_ASSET_PACK_STYLE") if scene == "observatory" else None
+    ) or ("graphic-novel-illustration" if scene == "observatory" else None)
     candidates = select_assets(root, kind="background", tags=(scene,),
                                style=selected_style,
                                video_format=video_format, limit=50)
