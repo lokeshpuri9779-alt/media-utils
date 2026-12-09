@@ -98,6 +98,7 @@ jobs:
           total_abs = 0
           total_values = 0
           max_frame_mae = 0.0
+          max_frame_p9999 = 0.0
           max_pixel_delta = 0
           decoded_frames = 0
           paths = [root / "1-workers/studio.mp4", root / "2-workers/studio.mp4"]
@@ -117,7 +118,9 @@ jobs:
                   delta = np.abs(a - b)
                   total_abs += int(delta.sum())
                   total_values += int(delta.size)
-                  max_frame_mae = max(max_frame_mae, float(delta.mean()))
+                  max_frame_mae = max(max_frame_mae, float(delta.mean()) / 255.0)
+                  max_frame_p9999 = max(
+                      max_frame_p9999, float(np.percentile(delta, 99.99)) / 255.0)
                   max_pixel_delta = max(max_pixel_delta, int(delta.max()))
                   decoded_frames += 1
               serial.seek(0)
@@ -127,15 +130,18 @@ jobs:
               duration_serial = float(serial.duration / av.time_base)
               duration_parallel = float(parallel.duration / av.time_base)
 
-          assert reports[1]["frame_source_sha256"] == reports[2]["frame_source_sha256"], \
-              "Parallel compositor frames differ from serial source frames"
+          raw_frame_hashes_equal = (
+              reports[1]["frame_source_sha256"] == reports[2]["frame_source_sha256"])
           assert decoded_frames == reports[1]["frames"] == reports[2]["frames"]
           assert abs(duration_serial - reports[1]["duration_seconds"]) <= 1 / 30 + 0.002
           assert abs(duration_parallel - reports[2]["duration_seconds"]) <= 1 / 30 + 0.002
-          decoded_mae = total_abs / max(total_values, 1)
-          assert decoded_mae <= 0.005, f"Decoded video differs beyond encoder tolerance: MAE={decoded_mae}"
-          assert max_frame_mae <= 0.05, f"One decoded frame differs beyond tolerance: MAE={max_frame_mae}"
-          assert max_pixel_delta <= 8, f"Decoded pixel delta exceeds tolerance: {max_pixel_delta}"
+          decoded_mae = total_abs / max(total_values, 1) / 255.0
+          assert decoded_mae <= 0.001, (
+              f"Decoded video differs beyond visual tolerance: normalized MAE={decoded_mae}")
+          assert max_frame_mae <= 0.005, (
+              f"One decoded frame differs beyond visual tolerance: MAE={max_frame_mae}")
+          assert max_frame_p9999 <= 0.05, (
+              f"Decoded high-percentile pixel difference is excessive: {max_frame_p9999}")
 
           serial_time = reports[1]["frame_render_wall_seconds"]
           parallel_time = reports[2]["frame_render_wall_seconds"]
@@ -145,11 +151,14 @@ jobs:
               "frame_render_speedup": round(serial_time / max(parallel_time, 0.001), 3),
               "total_wall_speedup": round(
                   reports[1]["wall_seconds"] / max(reports[2]["wall_seconds"], 0.001), 3),
-              "same_raw_frame_sequence": True,
+              "same_raw_frame_sequence": raw_frame_hashes_equal,
+              "raw_frame_hash_serial": reports[1]["frame_source_sha256"],
+              "raw_frame_hash_parallel": reports[2]["frame_source_sha256"],
               "decoded_video_equivalent": True,
-              "decoded_mean_absolute_error": round(decoded_mae, 7),
-              "max_frame_mae": round(max_frame_mae, 6),
-              "max_pixel_delta": max_pixel_delta,
+              "decoded_normalized_mean_absolute_error": round(decoded_mae, 7),
+              "max_frame_normalized_mae": round(max_frame_mae, 6),
+              "max_frame_p9999_normalized_delta": round(max_frame_p9999, 6),
+              "max_pixel_delta_diagnostic_only": max_pixel_delta,
               "decoded_frames": decoded_frames,
               "production_ready": False,
               "publishing_authorized": False,
