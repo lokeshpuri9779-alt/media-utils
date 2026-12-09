@@ -9,8 +9,8 @@ from astra_v2.story_forge import catalog
 
 
 EXPECTED_KEYS = {
-    "deer-echoing-orchard",
-    "seal-blue-tidepool",
+    "fox-echoing-orchard",
+    "otter-blue-tidepool",
     "squirrel-winter-bell",
 }
 
