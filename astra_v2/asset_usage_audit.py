@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import threading
 
 
 _ACTIVE = ContextVar("astra_asset_pack_audit", default=None)
@@ -38,21 +39,33 @@ def begin(story, shot_count, *, plan=None):
         "title": str(story.get("title") or ""),
         "shot_count": int(shot_count),
         "shots": {},
+        # Frame workers share this lock through copied ContextVar contexts.
+        "shots_lock": threading.Lock(),
     })
     return True
 
 
 def observing(shot_number):
     state = _ACTIVE.get()
-    return state is not None and shot_number is not None and int(shot_number) not in state["shots"]
+    if state is None or shot_number is None:
+        return False
+    number = int(shot_number)
+    with state["shots_lock"]:
+        return number not in state["shots"]
 
 
 def observe(shot_number, analysis, status, identity, *, asset=None, before=None, after=None):
     """Record first actual compositor invocation of a shot, not a planned pick."""
-    if not observing(shot_number):
-        return
     state = _ACTIVE.get()
+    if state is None or shot_number is None:
+        return
     number = int(shot_number)
+    # Claim the first frame for this shot atomically. Parallel frames in the
+    # same scene must not race to replace the receipt with duplicate evidence.
+    with state["shots_lock"]:
+        if number in state["shots"]:
+            return
+        state["shots"][number] = {"shot": number, "status": "recording"}
     decision = {
         "shot": number,
         "scene": analysis.get("scene"),
@@ -76,7 +89,8 @@ def observe(shot_number, analysis, status, identity, *, asset=None, before=None,
         changed = ImageChops.difference(before.convert("RGB"), after.convert("RGB")).getbbox() is not None
         decision["pixel_changed"] = changed
         decision["status"] = "composited" if changed else "selected_no_pixel_change"
-    state["shots"][number] = decision
+    with state["shots_lock"]:
+        state["shots"][number] = decision
     print("ASTRA_ASSET_SHOT_EVIDENCE=" + json.dumps(decision, sort_keys=True), flush=True)
 
 

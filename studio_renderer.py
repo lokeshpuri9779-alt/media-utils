@@ -18,6 +18,7 @@ import subprocess
 import tempfile
 import wave
 from functools import lru_cache
+from threading import local
 
 import httpx
 import numpy as np
@@ -50,15 +51,43 @@ THEMES = {
 }
 
 
-@lru_cache(maxsize=128)
-@lru_cache(maxsize=80)
-def font(size, regular=False):
+_FONT_THREAD_LOCAL = local()
+
+
+def _load_font(size, regular=False):
     name = 'DejaVuSans.ttf' if regular else 'DejaVuSans-Bold.ttf'
     for root in ('/usr/share/fonts/truetype/dejavu', '/usr/share/fonts/dejavu'):
         path = Path(root) / name
         if path.exists():
             return ImageFont.truetype(str(path), int(size))
     raise RuntimeError('DejaVu fonts are required for Studio rendering.')
+
+
+def font(size, regular=False):
+    """Cache FreeType fonts per thread; FreeTypeFont instances are not shared."""
+    cache = getattr(_FONT_THREAD_LOCAL, "cache", None)
+    if cache is None:
+        cache = lru_cache(maxsize=80)(_load_font)
+        _FONT_THREAD_LOCAL.cache = cache
+    return cache(int(size), bool(regular))
+
+
+def _font_cache_clear():
+    cache = getattr(_FONT_THREAD_LOCAL, "cache", None)
+    if cache is not None:
+        cache.cache_clear()
+
+
+def _font_cache_info():
+    cache = getattr(_FONT_THREAD_LOCAL, "cache", None)
+    if cache is None:
+        return lru_cache(maxsize=80)(_load_font).cache_info()
+    return cache.cache_info()
+
+
+# Preserve the cache-inspection hooks used by Studio regression tests.
+font.cache_clear = _font_cache_clear
+font.cache_info = _font_cache_info
 
 
 def ease(v):
@@ -1996,23 +2025,38 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
         from astra_v2.pillow_scene_motion import render_scene_frame
         count=math.ceil(duration*FPS);actual_duration=count/FPS
         frame_composition_seconds=0.0
+        frame_render_wall_seconds=0.0
+        frame_source_digest=hashlib.sha256()
         frame_pipe_write_seconds=0.0
         ffmpeg_wait_seconds=0.0
+        from astra_v2.parallel_frame_renderer import configured_frame_workers, ordered_parallel_map
+        frame_workers=configured_frame_workers()
+        # Keep the single ordered encoder at one thread in both serial and
+        # parallel modes; this avoids CPU oversubscription and makes A/B output
+        # comparison independent of encoder thread scheduling.
         cmd=[get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y',
              '-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','pipe:0',
              '-i',str(audio),'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf','18',
-             '-threads','2','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
+             '-threads','1','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
              '-af','loudnorm=I=-14:TP=-1.0:LRA=7','-movflags','+faststart','-shortest',str(out)]
+        def compose_frame(index):
+            frame_started=_time.perf_counter()
+            frame=render_scene_frame(render_frame,plan,index/FPS,genre,duration)
+            return frame, _time.perf_counter()-frame_started
         with (tmp/'ffmpeg.log').open('wb') as log:
             proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=log)
             try:
-                for i in range(count):
-                    frame_started=_time.perf_counter()
-                    frame=render_scene_frame(render_frame,plan,i/FPS,genre,duration)
-                    frame_composition_seconds+=_time.perf_counter()-frame_started
+                frame_wall_started=_time.perf_counter()
+                for frame, composition_seconds in ordered_parallel_map(
+                        compose_frame, range(count), max_workers=frame_workers,
+                        max_pending=frame_workers * 2):
+                    frame_composition_seconds+=composition_seconds
+                    frame_bytes=frame.tobytes()
+                    frame_source_digest.update(frame_bytes)
                     write_started=_time.perf_counter()
-                    proc.stdin.write(frame.tobytes())
+                    proc.stdin.write(frame_bytes)
                     frame_pipe_write_seconds+=_time.perf_counter()-write_started
+                frame_render_wall_seconds=_time.perf_counter()-frame_wall_started
                 proc.stdin.close()
                 wait_started=_time.perf_counter()
                 return_code=proc.wait(timeout=120)
@@ -2059,6 +2103,9 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
                 'narration_synthesis_seconds':round(narration_seconds,3),
                 'audio_mix_seconds':round(audio_mix_seconds,3),
                 'frame_composition_seconds':round(frame_composition_seconds,3),
+                'frame_render_wall_seconds':round(frame_render_wall_seconds,3),
+                'frame_worker_count':frame_workers,
+                'frame_source_sha256':frame_source_digest.hexdigest(),
                 'frame_pipe_write_seconds':round(frame_pipe_write_seconds,3),
                 'ffmpeg_finalize_seconds':round(ffmpeg_wait_seconds,3),
                 'encode_and_composition_seconds':round(encode_seconds,3),
@@ -2110,6 +2157,8 @@ if __name__ == '__main__':
     elif args.preview:
         demo=dict(genre='space',content_id='venus-spin',hook='ONE SPIN',
                   question='Venus rotates slowly.',answer='243 Earth days per rotation.')
-        render_short(demo,args.preview)
+        report=render_short(demo,args.preview)
+        args.preview.with_suffix('.json').write_text(
+            json.dumps(report,indent=2,default=str),encoding='utf-8')
     else:
         parser.error('one of --preview or --premium-preview is required')
