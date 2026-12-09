@@ -103,9 +103,11 @@ def sourced_topics(items, limit=5):
             continue
         seen.add(key)
         first=news[0]
-        # Keep two independent sources when available so non-sensitive
-        # topics can qualify for evidence-backed deep dives too.
-        chosen=news[:2]
+        # Prefer two distinct publishers with substantive source-authored
+        # summaries. If fewer exist, retain the original pair so downstream
+        # eligibility checks fail closed rather than hiding the evidence gap.
+        summarized=[x for x in news if _clean_summary(x.get('summary'))]
+        chosen=summarized[:2] if len(summarized) >= 2 else news[:2]
         ranked.append({
             'topic':topic[:120],
             'region':str(item.get('region') or 'global')[:24],
@@ -160,11 +162,13 @@ def story_candidate(items, offset=0):
     deep=[]
     for t in topics:
         sources=t.get('sources') or []
-        # Two independent headlines are necessary, but headlines alone are
-        # not enough for substantive narration. Skip an un-summarized topic
-        # and continue to the next ranked topic instead of aborting the lane.
-        has_context=any(_clean_summary(source.get('summary')) for source in sources)
-        if len(sources) >= 2 and has_context:
+        # Both independent publishers must supply usable source-authored
+        # context. Headlines alone, or one summary plus one headline, are not
+        # enough for a source-comparison narrative.
+        has_two_summaries=(len(sources) >= 2 and
+                           sum(bool(_clean_summary(source.get('summary')))
+                               for source in sources) >= 2)
+        if has_two_summaries:
             conflict = _claim_conflict(t.get('topic'), sources)
             if conflict:
                 continue
@@ -174,8 +178,8 @@ def story_candidate(items, offset=0):
 def available(items, minimum=1):
     return len([t for t in sourced_topics(items, limit=8)
                 if len(t.get('sources') or []) >= 2
-                and any(_clean_summary(source.get('summary'))
-                        for source in (t.get('sources') or []))]) >= minimum
+                and sum(bool(_clean_summary(source.get('summary')))
+                        for source in (t.get('sources') or [])) >= 2]) >= minimum
 
 def _clean_summary(value, limit=420):
     """Normalize source-provided RSS context without treating it as verified fact."""

@@ -263,13 +263,25 @@ def enrich_trends(trends: list[dict], max_topics: int = 4) -> list[dict]:
                 "published": source.get("published", ""),
                 "summary": source.get("summary", ""),
             })
-        # RSS may expose independent headlines but omit descriptions. Recover
-        # actual publisher-authored context for at most two articles per topic.
-        for source in item["news"][:2]:
-            if isinstance(source, dict) and len(str(source.get("summary") or "").strip()) < 55:
+        # RSS may expose several independent headlines but omit descriptions.
+        # Probe up to four distinct publishers so one blocked publisher does not
+        # prevent the topic from obtaining two independent source summaries.
+        probed_publishers = set()
+        probed = 0
+        for source in item["news"]:
+            if not isinstance(source, dict):
+                continue
+            publisher = str(source.get("publisher_domain") or source.get("source") or "").lower()
+            if not publisher or publisher in probed_publishers:
+                continue
+            probed_publishers.add(publisher)
+            if len(str(source.get("summary") or "").strip()) < 55:
                 extracted = _publisher_page_summary(str(source.get("url") or ""))
                 if extracted:
                     source["summary"] = extracted
+            probed += 1
+            if probed >= 4:
+                break
     return enriched
 
 
