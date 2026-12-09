@@ -71,7 +71,18 @@ jobs:
           for workers in (1, 2):
               folder = root / f"{workers}-workers"
               video = folder / "studio.mp4"
-              report = json.loads((folder / "studio.json").read_text())
+              report_path = folder / "studio.json"
+              if report_path.is_file():
+                  report = json.loads(report_path.read_text())
+              else:
+                  # The renderer emits the exact machine-readable report even
+                  # if a runner filesystem or path alias omits the sidecar.
+                  lines = (folder / "render.log").read_text(errors="replace").splitlines()
+                  records = [line.split("Studio render:", 1)[1].strip()
+                             for line in lines if "Studio render:" in line]
+                  if not records:
+                      raise RuntimeError(f"Missing Studio render report for {workers} workers")
+                  report = json.loads(records[-1])
               digest = hashlib.sha256()
               frame_count = 0
               with av.open(str(video)) as media:
