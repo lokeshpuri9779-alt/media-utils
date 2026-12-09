@@ -267,6 +267,28 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Never use human actors", correction)
         self.assertIn("unsupported interactions", correction)
 
+    def test_openrouter_missing_visual_prompt_gets_bounded_correction_attempt(self):
+        data = {"title": "A Quiet Forest", "beats": []}
+        with patch.dict(os.environ, {
+            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
+            "ASTRA_OMNIROUTE_ORDER": "openrouter",
+            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
+        }, clear=True):
+            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
+                with patch("astra_v2.omniroute._validate",
+                           side_effect=[ValueError("OpenRouter requires a concrete visual_prompt"),
+                                        {"title": "validated"}]):
+                    result = omniroute.generate(set(), set())
+        self.assertEqual(result, {"title": "validated"})
+        self.assertEqual(request.call_count, 2)
+        correction = request.call_args_list[1].kwargs["retry_guidance"]
+        self.assertIn("Every beat MUST include", correction)
+        self.assertIn("visual_prompt", correction)
+        self.assertIn("one simple visible action", correction)
+        self.assertIn("Environment tag: <story_environment>", correction)
+        self.assertIn("Never omit visual_prompt", correction)
+        self.assertIn("Never use human actors", correction)
+
     def test_openrouter_empty_response_logs_shape_without_content(self):
         import json
         class Response:
