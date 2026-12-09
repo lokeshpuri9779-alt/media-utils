@@ -172,6 +172,7 @@ class GithubReadinessTests(unittest.TestCase):
         workflow = read(ROOT / ".github/workflows/astra-v2-reconcile-failed-preload.yml")
         controller = read(ROOT / "astra_v2/reconcile_only.py")
         self.assertIn("workflow_run:", workflow)
+        self.assertIn('"ASTRA V2 - Verified YouTube Publisher"', workflow)
         self.assertIn("github.event.workflow_run.conclusion != 'success'", workflow)
         self.assertIn("python -m astra_v2.reconcile_only", workflow)
         self.assertIn("ASTRA_CHANNEL: rayvan", workflow)
