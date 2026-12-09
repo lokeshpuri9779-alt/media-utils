@@ -2,6 +2,9 @@ import contextvars
 import threading
 import time
 import unittest
+from unittest.mock import patch
+
+from astra_v2 import asset_usage_audit
 
 from astra_v2.parallel_frame_renderer import (
     MAX_FRAME_WORKERS, configured_frame_workers, ordered_parallel_map,
@@ -52,6 +55,30 @@ class ParallelFrameRendererTests(unittest.TestCase):
             return value
         with self.assertRaisesRegex(RuntimeError, "frame failed"):
             list(ordered_parallel_map(work, range(5), max_workers=2, max_pending=2))
+
+    def test_context_local_asset_receipts_are_safe_across_frames(self):
+        with patch.dict("os.environ", {
+            "ASTRA_ASSET_PACK_ENABLED": "1",
+            "ASTRA_ASSET_PACK_AUDIT": "1",
+            "ASTRA_VISUAL_REVIEW_SHEET": "0",
+        }):
+            self.assertTrue(asset_usage_audit.begin(
+                {"content_id": "parallel-audit-test", "title": "Parallel audit"}, 2))
+            def record(index):
+                shot = index % 2 + 1
+                asset_usage_audit.observe(
+                    shot, {"scene": "test", "source_field": "test",
+                           "matched_term": "test"},
+                    "selected", "identity-" + str(shot))
+                return shot
+            list(ordered_parallel_map(record, range(40), max_workers=2, max_pending=4))
+            state = asset_usage_audit._ACTIVE.get()
+            self.assertEqual(set(state["shots"]), {1, 2})
+            self.assertEqual(
+                {item["status"] for item in state["shots"].values()}, {"selected"})
+            self.assertFalse(asset_usage_audit.observing(1))
+            self.assertFalse(asset_usage_audit.observing(2))
+            asset_usage_audit._ACTIVE.set(None)
 
     def test_worker_count_is_bounded_to_two(self):
         self.assertEqual(configured_frame_workers("1"), 1)
