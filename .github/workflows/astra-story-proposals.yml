@@ -9,6 +9,8 @@ on:
       - main
     paths:
       - '.github/workflows/astra-story-proposals.yml'
+      - 'astra_v2/catalogue_replenishment.py'
+      - 'tests/test_astra_catalogue_replenishment.py'
       - 'astra_v2/autonomous_story_proposals.py'
       - 'astra_v2/genre_story_supply.py'
       - 'astra_v2/proposal_history.py'
@@ -76,10 +78,16 @@ jobs:
                 fi
               done
           fi
-      - name: Restore bounded cohort history
+      - name: Restore bounded cohort history and catalogue low-water status
         run: |
           if git cat-file -e origin/astra-state:runtime-health/story_cohort_history.json 2>/dev/null; then
             git show origin/astra-state:runtime-health/story_cohort_history.json > runtime-health/story_cohort_history.json
+          fi
+          if git cat-file -e origin/astra-state:runtime-health/story_supply_status.json 2>/dev/null; then
+            git show origin/astra-state:runtime-health/story_supply_status.json > runtime-health/story_supply_status.json
+            echo "ASTRA_CATALOGUE_STATUS_RESTORED=astra-state"
+          else
+            echo "ASTRA_CATALOGUE_STATUS_RESTORED=missing_bootstrap"
           fi
       - name: Restore mechanism review history from state branch
         run: |
@@ -121,7 +129,17 @@ jobs:
           Path("/tmp/astra-existing-proposal-ids.json").write_text(
               json.dumps([x["content_id"] for x in ledger["proposals"]]), encoding="utf-8")
           PY
+      - name: Decide whether the review catalogue is below its low-water mark
+        id: catalogue
+        run: |
+          python -m unittest discover -s tests -p 'test_astra_catalogue_replenishment.py' -v
+          python -m astra_v2.catalogue_replenishment \
+            --status runtime-health/story_supply_status.json \
+            --output runtime-health/catalogue_replenishment_decision.json \
+            --low-water 5000 --target 8000 \
+            --github-output "$GITHUB_OUTPUT"
       - name: Generate unreviewed proposals with eight isolated workers
+        if: steps.catalogue.outputs.replenish == 'true'
         run: /usr/bin/time -f "ASTRA_STAGE_GENERATION_SECONDS=%e ASTRA_STAGE_GENERATION_PEAK_KB=%M" python -m astra_v2.parallel_story_inventory
       - name: Snapshot inventory before plot-first replenishment
         run: |
@@ -133,6 +151,7 @@ jobs:
               [x.get("content_id") for x in ledger["proposals"]]), encoding="utf-8")
           PY
       - name: Replenish unreviewed inventory with history-filtered plot-first drafts
+        if: steps.catalogue.outputs.replenish == 'true'
         env:
           ASTRA_PLOT_FIRST_BATCH: "10"
         run: python -m astra_v2.plot_first_inventory
@@ -361,8 +380,8 @@ jobs:
               json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
           print("ASTRA_SUPPLY_STATUS=" + json.dumps(summary, sort_keys=True))
           PY
-          git add runtime-health/story_proposals.json runtime-health/story_editorial_report.json runtime-health/story_supply_review.json runtime-health/story_review_shortlist.json runtime-health/story_cohort_quality.json runtime-health/story_cohort_history.json runtime-health/story_supply_status.json
-          git add runtime-health/story_review_packet.json runtime-health/story_review_stories.json runtime-health/story_review_decisions.json runtime-health/story_review_worksheet.md runtime-health/story_review_evidence.json
+          git add runtime-health/story_proposals.json runtime-health/story_editorial_report.json runtime-health/story_supply_review.json runtime-health/story_review_shortlist.json runtime-health/story_cohort_quality.json runtime-health/story_cohort_history.json runtime-health/story_supply_status.json runtime-health/catalogue_replenishment_decision.json
+          git add runtime-health/story_review_packet.json runtime-health/story_review_stories.json runtime-health/story_review_decisions.json runtime-health/catalogue_replenishment_decision.json runtime-health/story_review_worksheet.md runtime-health/story_review_evidence.json
           if [ -f runtime-health/visual_review_queue.json ]; then git add runtime-health/visual_review_queue.json; fi
           if [ -f runtime-health/story_mechanisms.json ]; then git add runtime-health/story_mechanisms.json; fi
           if git diff --cached --quiet; then
