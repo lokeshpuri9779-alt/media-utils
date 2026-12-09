@@ -8,7 +8,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -43,11 +42,11 @@ def decide(status_path: str | Path, *, low_water: int = 5000,
     count = status.get("structurally_sound_unreviewed_count")
     if not isinstance(count, int) or isinstance(count, bool) or count < 0:
         raise ValueError("invalid_structurally_sound_unreviewed_count")
-    replenish = count < low_water
+    replenish = count < target
     return {
         "schema_version": 1,
         "decision": "replenish" if replenish else "hold",
-        "reason": "below_low_water_mark" if replenish else "catalogue_at_or_above_low_water_mark",
+        "reason": ("below_low_water_mark" if count < low_water else "below_target_top_up") if replenish else "catalogue_target_reached",
         "eligible_unreviewed": count,
         "low_water": low_water,
         "target": target,
