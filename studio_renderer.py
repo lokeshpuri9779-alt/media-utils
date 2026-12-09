@@ -1997,6 +1997,7 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
         count=math.ceil(duration*FPS);actual_duration=count/FPS
         frame_composition_seconds=0.0
         frame_render_wall_seconds=0.0
+        frame_source_digest=hashlib.sha256()
         frame_pipe_write_seconds=0.0
         ffmpeg_wait_seconds=0.0
         from astra_v2.parallel_frame_renderer import configured_frame_workers, ordered_parallel_map
@@ -2020,8 +2021,10 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
                         compose_frame, range(count), max_workers=frame_workers,
                         max_pending=frame_workers * 2):
                     frame_composition_seconds+=composition_seconds
+                    frame_bytes=frame.tobytes()
+                    frame_source_digest.update(frame_bytes)
                     write_started=_time.perf_counter()
-                    proc.stdin.write(frame.tobytes())
+                    proc.stdin.write(frame_bytes)
                     frame_pipe_write_seconds+=_time.perf_counter()-write_started
                 frame_render_wall_seconds=_time.perf_counter()-frame_wall_started
                 proc.stdin.close()
@@ -2072,6 +2075,7 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
                 'frame_composition_seconds':round(frame_composition_seconds,3),
                 'frame_render_wall_seconds':round(frame_render_wall_seconds,3),
                 'frame_worker_count':frame_workers,
+                'frame_source_sha256':frame_source_digest.hexdigest(),
                 'frame_pipe_write_seconds':round(frame_pipe_write_seconds,3),
                 'ffmpeg_finalize_seconds':round(ffmpeg_wait_seconds,3),
                 'encode_and_composition_seconds':round(encode_seconds,3),
