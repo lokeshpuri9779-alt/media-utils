@@ -141,6 +141,10 @@ def _bounded_float(name, default, high):
 
 
 def main():
+    if os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") != "1":
+        raise SystemExit(
+            "Gemini batch is disabled unless ASTRA_GEMINI_FREE_CONFIRMED=1 confirms zero-spend access"
+        )
     if os.getenv("ASTRA_GEMINI_BATCH_CONFIRM") != "1":
         raise SystemExit(
             "Gemini batch is disabled unless ASTRA_GEMINI_BATCH_CONFIRM=1 is explicitly set"
