@@ -2,18 +2,6 @@
   "schema_version": 1,
   "events": [
     {
-      "at": "2026-10-27T05:40:34.785704+00:00",
-      "stage": "render",
-      "element": "studio_render",
-      "outcome": "pass",
-      "evidence": {
-        "duration": 15.267,
-        "renderer": "studio-7.3.1"
-      },
-      "proposed_action": "",
-      "candidate_id": "rayvan-original-clockseed-v1"
-    },
-    {
       "at": "2026-10-27T06:09:31.586543+00:00",
       "stage": "quality",
       "element": "creative_director",
@@ -7382,6 +7370,17 @@
       },
       "proposed_action": "Diagnose story supply and creative gate failures",
       "candidate_id": ""
+    },
+    {
+      "at": "2026-12-09T17:43:57.181434+00:00",
+      "stage": "quality",
+      "element": "candidate_selection",
+      "outcome": "fail",
+      "evidence": {
+        "reason": "no_approved_original_story_available"
+      },
+      "proposed_action": "Diagnose story supply and creative gate failures",
+      "candidate_id": ""
     }
   ],
   "stage_counts": {
@@ -7482,7 +7481,7 @@
       "regressed": 0
     },
     "render": {
-      "pass": 72,
+      "pass": 71,
       "fail": 0,
       "skip": 0,
       "unknown": 0,
@@ -7491,7 +7490,7 @@
     },
     "quality": {
       "pass": 71,
-      "fail": 457,
+      "fail": 458,
       "skip": 0,
       "unknown": 0,
       "improved": 0,
