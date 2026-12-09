@@ -97,8 +97,17 @@ def main():
 
     event = os.getenv("GITHUB_EVENT_NAME", "")
     ref = os.getenv("GITHUB_REF", "")
+    upstream_branch = os.getenv("ASTRA_WATCHDOG_UPSTREAM_BRANCH", "")
+    upstream_workflow = os.getenv("ASTRA_WATCHDOG_UPSTREAM_WORKFLOW", "")
     auto_enabled = os.getenv("ASTRA_WATCHDOG_AUTO_RECOVERY", "1") == "1"
-    trusted_trigger = event in {"schedule", "workflow_dispatch"} and ref == "refs/heads/main"
+    trusted_direct_trigger = event in {"schedule", "workflow_dispatch"} and ref == "refs/heads/main"
+    trusted_scheduled_probe = (
+        event == "workflow_run"
+        and ref == "refs/heads/main"
+        and upstream_branch == "main"
+        and upstream_workflow == "ASTRA Ten-Minute Development Checks"
+    )
+    trusted_trigger = trusted_direct_trigger or trusted_scheduled_probe
     recovery_dispatched = False
     skipped_reason = None
 
