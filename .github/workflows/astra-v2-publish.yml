@@ -340,6 +340,7 @@ jobs:
           ASTRA_ASSET_PACK_ENABLED: '1'
           ASTRA_ASSET_PACK_ROOT: runtime-artifacts/verified-pack
           ASTRA_ASSET_PACK_AUDIT: '1'
+          ASTRA_ARTWORK_GAP_REPORT: '1' # Persist rejected-scene diagnostics for human review only
           ASTRA_ASSET_AUDIT_DIR: runtime-health/asset-usage
           ASTRA_VISUAL_REVIEW_SHEET: '1'
           ASTRA_VISUAL_REVIEW_DIR: runtime-health/visual-review
@@ -370,6 +371,31 @@ jobs:
           print("ASTRA_FFPROBE_PUBLISHER_SUBPROCESS=ready", flush=True)
           PY
           python -m astra_v2.run 2>&1 | tee astra-story-selection.log
+
+      - name: Build human-reviewable artwork repair packet
+        if: always()
+        continue-on-error: true
+        run: |
+          mkdir -p runtime-health/artwork-gap-review-packets
+          report="runtime-health/artwork-gap-reports/lane-0.json"
+          if test -s "$report"; then
+            python -m astra_v2.artwork_gap_review_packet \
+              --report "$report" \
+              --output "runtime-health/artwork-gap-review-packets/publisher.json"
+          else
+            echo "ASTRA_ARTWORK_REVIEW_PACKET=not_applicable"
+          fi
+
+      - name: Archive unapproved publisher artwork gaps
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-publisher-artwork-review-${{ github.run_id }}
+          path: |
+            runtime-health/artwork-gap-reports/
+            runtime-health/artwork-gap-review-packets/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Persist verified character episode if approved manifests exist
         if: steps.publish_video.outcome == 'success'
