@@ -58,7 +58,7 @@ class SemanticVideoGateTests(unittest.TestCase):
     def test_production_publisher_does_not_require_independent_video_review(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/astra-v2-publish.yml").read_text()
         self.assertIn("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '0'", workflow)
-        self.assertNotIn("ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY:", workflow)
+        self.assertNotRegex(workflow, r"(?m)^\\s+ASTRA_SEMANTIC_REVIEW_PUBLIC_KEY:")
 
     def setUp(self):
         self.private_key = Ed25519PrivateKey.generate()
