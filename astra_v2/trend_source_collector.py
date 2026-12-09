@@ -241,7 +241,15 @@ def enrich_trends(trends: list[dict], max_topics: int = 4) -> list[dict]:
         # is unavailable to hosted runners. Bing's public RSS search includes
         # publisher snippets; treat those snippets as leads and retain source
         # identity/date/URL rather than inventing narration.
-        if not any(len(str(row.get("summary") or "").strip()) >= 55 for row in fetched):
+        # One Google News snippet is not enough for the long-form gate.
+        # Supplement partial coverage with Bing RSS until we have two distinct
+        # publisher summaries; page scraping remains a later, optional fallback.
+        summary_publishers = {
+            str(row.get("publisher_domain") or row.get("publisher") or "").lower()
+            for row in fetched
+            if len(str(row.get("summary") or "").strip()) >= 55
+        }
+        if len(summary_publishers) < 2:
             bing_query = urllib.parse.urlencode({
                 "q": topic, "format": "rss", "setmkt": "en-IN", "setlang": "en-IN"
             })
