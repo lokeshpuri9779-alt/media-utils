@@ -1,0 +1,42 @@
+"""Safety tests for failed-preload pending-upload reconciliation."""
+import os
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from astra_v2 import reconcile_only
+
+
+class ReconcileOnlyTests(unittest.TestCase):
+    def test_empty_pending_queue_makes_no_youtube_connection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path.cwd()
+            try:
+                os.chdir(tmp)
+                Path("astra_v2_state.json").write_text(
+                    '{"version":2,"pending":{},"published":{}}', encoding="utf-8")
+                with patch.object(reconcile_only, "Youtube") as youtube:
+                    report = reconcile_only.main()
+                youtube.assert_not_called()
+                self.assertEqual(report["outcome"], "no_pending")
+                self.assertEqual(report["mode"], "reconcile_only")
+            finally:
+                os.chdir(old)
+
+    def test_invalid_journal_fails_closed_before_youtube(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            old = Path.cwd()
+            try:
+                os.chdir(tmp)
+                Path("astra_v2_state.json").write_text("{}", encoding="utf-8")
+                with patch.object(reconcile_only, "Youtube") as youtube:
+                    with self.assertRaisesRegex(RuntimeError, "invalid V2 journal"):
+                        reconcile_only.main()
+                youtube.assert_not_called()
+            finally:
+                os.chdir(old)
+
+
+if __name__ == "__main__":
+    unittest.main()
