@@ -79,6 +79,10 @@ jobs:
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-v1-beb0d184
+      - name: Run long-form source evidence and enrichment regressions
+        run: |
+          python -m unittest tests.test_astra_longform_rss_enrichment -v
+          python -m unittest tests.test_astra_longform_summary_pair_gate -v
       - name: Render actual long-form trend renderer with synthetic fixture
         run: |
           mkdir -p /tmp/astra-longform-review
