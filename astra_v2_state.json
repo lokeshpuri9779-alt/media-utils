@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 1,
+  "attempts": 2,
   "confirmed_today": 1,
-  "last_attempt_at": "2026-12-09T20:02:22.284442+00:00",
+  "last_attempt_at": "2026-12-09T20:49:35.846535+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -16120,14 +16120,76 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "-QIHEyQSpnE": {
+      "content_id": "rayvan-forge-b2ab5bf84854ec7d",
+      "title": "The Owl and the Glass Moon",
+      "day": "2026-12-10",
+      "uploaded_at": "2026-12-09T20:49:37.289292+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "b7f733bf30b430f8724fab6dc5e4927dae4d0f8c76cc40c1cde9fb4dfbf71044",
+      "story_beats": [
+        {
+          "headline": "A SECOND MOON",
+          "speech": "An owl named Mira noticed two bright moons above the quiet forest lake. One hung in the sky, while the other seemed to float beneath the water. Mira had watched this lake for years, but never before had the reflection looked so perfectly round.",
+          "visual": "owl",
+          "visual_prompt": "owl: An owl named Mira noticed two bright moons above the quiet forest lake. One hung in the sky, while the other seemed to float beneath the water. Mira had watched this lake for years, but never before had the reflection looked so perfectly round.",
+          "visual_intent": "An owl named Mira noticed two bright moons above the quiet forest lake. One hung in the sky, while the other seemed to float beneath the water. Mira had watched this lake for years, but never before had the reflection looked so perfectly round.",
+          "label": "TWO MOONS",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE RIPPLE TEST",
+          "speech": "Mira watched the lower moon and waited for the wind to stop. The reflection broke into silver pieces whenever a fish moved below the surface. She wondered why one patch of water stayed smooth while every other part of the lake shimmered.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira watched the lower moon and waited for the wind to stop. The reflection broke into silver pieces whenever a fish moved below the surface. She wondered why one patch of water stayed smooth while every other part of the lake shimmered.",
+          "visual_intent": "Mira watched the lower moon and waited for the wind to stop. The reflection broke into silver pieces whenever a fish moved below the surface. She wondered why one patch of water stayed smooth while every other part of the lake shimmered.",
+          "label": "SILVER RIPPLE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN GLASS",
+          "speech": "Mira explored the muddy shore and found a round glass lens half buried beneath the reeds. The lens reflected the real moon onto one still patch of water, creating the second circle. The mystery was a forgotten object, not another moon.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira explored the muddy shore and found a round glass lens half buried beneath the reeds. The lens reflected the real moon onto one still patch of water, creating the second circle. The mystery was a forgotten object, not another moon.",
+          "visual_intent": "Mira explored the muddy shore and found a round glass lens half buried beneath the reeds. The lens reflected the real moon onto one still patch of water, creating the second circle. The mystery was a forgotten object, not another moon.",
+          "label": "THE LENS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ONE MOON IS ENOUGH",
+          "speech": "Mira looked through the clean lens and saw the moon framed like a tiny window. She placed the lens safely beside an old tree, away from the water. The lake returned to one reflection, and Mira watched the real moon rise.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira looked through the clean lens and saw the moon framed like a tiny window. She placed the lens safely beside an old tree, away from the water. The lake returned to one reflection, and Mira watched the real moon rise.",
+          "visual_intent": "Mira looked through the clean lens and saw the moon framed like a tiny window. She placed the lens safely beside an old tree, away from the water. The lake returned to one reflection, and Mira watched the real moon rise.",
+          "label": "MYSTERY SOLVED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2026-12-09T20:01:35.137082+00:00",
+  "last_preflight_at": "2026-12-09T20:48:48.754056+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-09T20:02:24.263618+00:00",
+    "at": "2026-12-09T20:49:37.844814+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -32622,10 +32684,69 @@
       ],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-forge-b2ab5bf84854ec7d": {
+      "at": "2026-12-09T20:49:35.846509+00:00",
+      "title": "The Owl and the Glass Moon",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "b7f733bf30b430f8724fab6dc5e4927dae4d0f8c76cc40c1cde9fb4dfbf71044",
+      "story_beats": [
+        {
+          "headline": "A SECOND MOON",
+          "speech": "An owl named Mira noticed two bright moons above the quiet forest lake. One hung in the sky, while the other seemed to float beneath the water. Mira had watched this lake for years, but never before had the reflection looked so perfectly round.",
+          "visual": "owl",
+          "visual_prompt": "owl: An owl named Mira noticed two bright moons above the quiet forest lake. One hung in the sky, while the other seemed to float beneath the water. Mira had watched this lake for years, but never before had the reflection looked so perfectly round.",
+          "visual_intent": "An owl named Mira noticed two bright moons above the quiet forest lake. One hung in the sky, while the other seemed to float beneath the water. Mira had watched this lake for years, but never before had the reflection looked so perfectly round.",
+          "label": "TWO MOONS",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE RIPPLE TEST",
+          "speech": "Mira watched the lower moon and waited for the wind to stop. The reflection broke into silver pieces whenever a fish moved below the surface. She wondered why one patch of water stayed smooth while every other part of the lake shimmered.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira watched the lower moon and waited for the wind to stop. The reflection broke into silver pieces whenever a fish moved below the surface. She wondered why one patch of water stayed smooth while every other part of the lake shimmered.",
+          "visual_intent": "Mira watched the lower moon and waited for the wind to stop. The reflection broke into silver pieces whenever a fish moved below the surface. She wondered why one patch of water stayed smooth while every other part of the lake shimmered.",
+          "label": "SILVER RIPPLE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN GLASS",
+          "speech": "Mira explored the muddy shore and found a round glass lens half buried beneath the reeds. The lens reflected the real moon onto one still patch of water, creating the second circle. The mystery was a forgotten object, not another moon.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira explored the muddy shore and found a round glass lens half buried beneath the reeds. The lens reflected the real moon onto one still patch of water, creating the second circle. The mystery was a forgotten object, not another moon.",
+          "visual_intent": "Mira explored the muddy shore and found a round glass lens half buried beneath the reeds. The lens reflected the real moon onto one still patch of water, creating the second circle. The mystery was a forgotten object, not another moon.",
+          "label": "THE LENS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ONE MOON IS ENOUGH",
+          "speech": "Mira looked through the clean lens and saw the moon framed like a tiny window. She placed the lens safely beside an old tree, away from the water. The lake returned to one reflection, and Mira watched the real moon rise.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira looked through the clean lens and saw the moon framed like a tiny window. She placed the lens safely beside an old tree, away from the water. The lake returned to one reflection, and Mira watched the real moon rise.",
+          "visual_intent": "Mira looked through the clean lens and saw the moon framed like a tiny window. She placed the lens safely beside an old tree, away from the water. The lake returned to one reflection, and Mira watched the real moon rise.",
+          "label": "MYSTERY SOLVED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-09T20:02:24.263547+00:00",
+    "at": "2026-12-09T20:49:37.844756+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -32636,21 +32757,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-09T20:02:24.263608+00:00",
+    "at": "2026-12-09T20:49:37.844804+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-09T20:02:11.003281+00:00",
+    "at": "2026-12-09T20:49:21.545605+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-ded8ae12c3da08da",
-    "video_url": "https://www.youtube.com/watch?v=JRF3K1cIEpY",
+    "content_id": "rayvan-forge-b2ab5bf84854ec7d",
+    "video_url": "https://www.youtube.com/watch?v=-QIHEyQSpnE",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-09T20:02:24.262958+00:00",
+    "at": "2026-12-09T20:49:37.843999+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -32662,7 +32783,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-09T20:02:24.263476+00:00",
+    "at": "2026-12-09T20:49:37.844682+00:00",
     "collection_status": "not_applicable_preloaded_candidate",
     "publish_step": "success",
     "selection_source": "preload_artifact",

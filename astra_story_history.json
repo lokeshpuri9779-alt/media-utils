@@ -14390,6 +14390,63 @@
       "video_id": "hV6hxduGlhk",
       "confirmed_at": "2026-12-09T17:14:35.640905+00:00",
       "title": "A closer look at sanofi | RAYVAN"
+    },
+    {
+      "content_id": "rayvan-forge-ded8ae12c3da08da",
+      "video_id": "JRF3K1cIEpY",
+      "confirmed_at": "2026-12-09T20:04:03.046958+00:00",
+      "title": "The Fox and the Vanishing Stars",
+      "plot_fingerprint": "15bcf1e939d5182ec07dd77838d87dccf48ec5fe95b8cefedf10d40974df5b2e",
+      "story_beats": [
+        {
+          "headline": "THE DARK POND",
+          "speech": "At dusk, a fox named Fern visited the pond where tiny stars usually shimmered between the reeds. Tonight the water looked completely dark, although the sky above was clear. Fern wondered whether the familiar reflection had vanished or whether something below the surface was hiding it.",
+          "visual": "fox",
+          "visual_prompt": "fox: At dusk, a fox named Fern visited the pond where tiny stars usually shimmered between the reeds. Tonight the water looked completely dark, although the sky above was clear. Fern wondered whether the familiar reflection had vanished or whether something below the surface was hiding it.",
+          "visual_intent": "At dusk, a fox named Fern visited the pond where tiny stars usually shimmered between the reeds. Tonight the water looked completely dark, although the sky above was clear. Fern wondered whether the familiar reflection had vanished or whether something below the surface was hiding it.",
+          "label": "DARK WATER",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE WRONG EXPLANATION",
+          "speech": "Fern watched the pond for a long while and blamed the passing clouds, but the sky stayed bright. She walked around the bank and noticed that the darkness moved whenever the breeze crossed the water. The mystery seemed to follow every ripple.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern watched the pond for a long while and blamed the passing clouds, but the sky stayed bright. She walked around the bank and noticed that the darkness moved whenever the breeze crossed the water. The mystery seemed to follow every ripple.",
+          "visual_intent": "Fern watched the pond for a long while and blamed the passing clouds, but the sky stayed bright. She walked around the bank and noticed that the darkness moved whenever the breeze crossed the water. The mystery seemed to follow every ripple.",
+          "label": "THE SHADOW MOVES",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SIMPLE CLUE",
+          "speech": "Fern looked toward the quiet inlet and noticed a thick carpet of fallen leaves covering the narrow stream that fed the pond. The trapped water had become still, allowing dark mud to cloud the reflection. The clue was hidden beside the reeds.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern looked toward the quiet inlet and noticed a thick carpet of fallen leaves covering the narrow stream that fed the pond. The trapped water had become still, allowing dark mud to cloud the reflection. The clue was hidden beside the reeds.",
+          "visual_intent": "Fern looked toward the quiet inlet and noticed a thick carpet of fallen leaves covering the narrow stream that fed the pond. The trapped water had become still, allowing dark mud to cloud the reflection. The clue was hidden beside the reeds.",
+          "label": "THE BLOCKED INLET",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "STARS RETURN",
+          "speech": "Fern called the other animals, and together they cleared the leaves from the inlet without disturbing the pond bank. Fresh water flowed gently through the reeds. By nightfall the mud settled, and the stars appeared again across the shining surface.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern called the other animals, and together they cleared the leaves from the inlet without disturbing the pond bank. Fresh water flowed gently through the reeds. By nightfall the mud settled, and the stars appeared again across the shining surface.",
+          "visual_intent": "Fern called the other animals, and together they cleared the leaves from the inlet without disturbing the pond bank. Fresh water flowed gently through the reeds. By nightfall the mud settled, and the stars appeared again across the shining surface.",
+          "label": "STARS AGAIN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
