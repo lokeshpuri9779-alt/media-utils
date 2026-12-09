@@ -236,7 +236,8 @@ jobs:
                   entries.append({
                       'id': asset_id, 'path': relative_path, 'kind': 'background',
                       'license': 'original', 'source': 'isolated-qa-fixture',
-                      'artist': 'ASTRA QA fixture generator', 'style': 'qa-fixture',
+                      'artist': 'ASTRA QA fixture generator',
+                      'style': ('graphic-novel-illustration' if scene == 'observatory' else 'qa-fixture'),
                       'format': video_format, 'scene': scene, 'tags': [scene],
                       'status': 'approved', 'sha256': digest,
                   })
