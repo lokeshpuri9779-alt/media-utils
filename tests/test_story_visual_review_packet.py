@@ -158,10 +158,14 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                 receipt["shots"] *= 2
                 self.assertEqual(build_packet(source, receipt, manifest)["sample_alignment"],
                                  "not_established")
-                with self.assertRaisesRegex(ValueError, "storybeat_frame_timestamps_mismatch"):
-                    build_packet(source, receipt, {
-                        **manifest,
-                        "sample_strategy": "planned_beat_midpoints"})
+                # A declared strategy cannot manufacture timing when the
+                # authored plan is absent, duplicated, or non-finite.
+                unaligned = build_packet(source, receipt, {
+                    **manifest,
+                    "sample_strategy": "planned_beat_midpoints"})
+                self.assertEqual(unaligned["sample_alignment"], "not_established")
+                self.assertTrue(all(row["contact_sheet_frame_index"] is None
+                                    for row in unaligned["beats"]))
 
     def test_hash_and_identity_mismatches_fail_closed(self):
         source = snapshot(original_story())
@@ -293,28 +297,32 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             video.write_bytes(b"synthetic SHA256 receipt fixture")
             digest = hashlib.sha256(video.read_bytes()).hexdigest()
             review_dir = folder / "review"
-            def sampled(_, output, **kwargs):
-                captured.append(kwargs.get("sample_times_seconds"))
+            def sampled(_, output, midpoint_times):
+                captured.append(midpoint_times)
                 img = Path(output)
                 img.parent.mkdir(parents=True, exist_ok=True)
                 img.write_bytes(b"fake decoded sheet; unit integration only")
                 sample_manifest = {
                     "source_mp4_sha256": digest,
                     "contact_sheet_sha256": hashlib.sha256(img.read_bytes()).hexdigest(),
-                    "sample_count": 4,
-                    "sample_times_seconds": expected,
-                    "sample_strategy": "planned_beat_midpoints",
+                    "scene_count": 4,
+                    "scenes": [
+                        {"scene_id": f"{i:03d}", "sample_time_seconds": t,
+                         "frame_decoded": True}
+                        for i, t in enumerate(midpoint_times, 1)
+                    ],
+                    "coverage": "one decoded frame at each supplied scene midpoint",
                 }
                 manifest = img.with_suffix(".json")
                 manifest.write_text(json.dumps(sample_manifest))
                 return {"path": str(img), "manifest": str(manifest),
-                        "source_mp4_sha256": digest, "sample_count": 4}
+                        "source_mp4_sha256": digest, "scene_count": 4}
             with patch.dict(os.environ, {
                 "ASTRA_ASSET_PACK_ENABLED": "1", "ASTRA_ASSET_PACK_AUDIT": "1",
                 "ASTRA_ASSET_AUDIT_DIR": str(folder / "receipts"),
                 "ASTRA_VISUAL_REVIEW_SHEET": "1",
                 "ASTRA_VISUAL_REVIEW_DIR": str(review_dir),
-            }), patch("astra_v2.render_contact_sheet.create_contact_sheet",
+            }), patch("astra_v2.scene_by_scene_frame_review.create_scene_review_sheet",
                       side_effect=sampled):
                 self.assertTrue(begin(story, 4, plan=plan))
                 for i in range(1, 5):

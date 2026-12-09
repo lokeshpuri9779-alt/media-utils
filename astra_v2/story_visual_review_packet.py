@@ -86,12 +86,12 @@ def snapshot(story, plan=None):
             "planned_environment": _text(shot.get("story_environment")),
             "planned_midpoint_seconds": _midpoint(shot),
         })
-    # The four-frame review sheet can be aligned only when the encoded
-    # four-beat narration plan supplies actual, strictly increasing timings.
-    # Never guess shot times from equal quarters or narrative order.
+    # Preserve exact authored timing for every beat. Never guess timestamps
+    # from equal quarters or narrative order.
     midpoints = [beat["planned_midpoint_seconds"] for beat in expected]
     aligned_times = (
-        midpoints if len(expected) == 4 and len(plan) == 4
+        midpoints if 1 <= len(expected) <= MAX_BEATS
+        and len(plan) == len(expected)
         and all(t is not None for t in midpoints)
         and all(a < b for a, b in zip(midpoints, midpoints[1:]))
         else None
@@ -129,28 +129,45 @@ def build_packet(source, asset_receipt, contact_manifest):
     if (type(shot_count) is not int or not 1 <= shot_count <= MAX_SHOTS
             or not isinstance(shots, list) or len(shots) != shot_count):
         raise ValueError("invalid_asset_shot_receipt")
-    count = contact_manifest.get("sample_count")
-    times = contact_manifest.get("sample_times_seconds")
-    if (type(count) is not int or count != 4 or not isinstance(times, list)
-            or len(times) != count or any(
-                type(t) not in (float, int) or not math.isfinite(t) or t < 0
-                for t in times) or list(times) != sorted(times)
-            or len(set(times)) != count):
+    # Support both the legacy four-sample sheet and the newer full-scene
+    # sheet. Scene IDs/timestamps are explicit evidence, never inferred.
+    scene_rows = contact_manifest.get("scenes")
+    if contact_manifest.get("coverage") == "one decoded frame at each supplied scene midpoint":
+        count = contact_manifest.get("scene_count")
+        if (type(count) is not int or not 1 <= count <= MAX_BEATS
+                or not isinstance(scene_rows, list) or len(scene_rows) != count
+                or any(not isinstance(row, dict)
+                       or row.get("scene_id") != f"{i:03d}"
+                       or row.get("frame_decoded") is not True
+                       for i, row in enumerate(scene_rows, 1))):
+            raise ValueError("invalid_scene_frame_evidence")
+        times = [row.get("sample_time_seconds") for row in scene_rows]
+        strategy = "scene_by_scene_midpoints"
+    else:
+        count = contact_manifest.get("sample_count")
+        times = contact_manifest.get("sample_times_seconds")
+        strategy = contact_manifest.get("sample_strategy")
+        if type(count) is not int or count != 4:
+            raise ValueError("invalid_decoded_frame_samples")
+    if (not isinstance(times, list) or len(times) != count
+            or any(type(t) not in (float, int) or not math.isfinite(t) or t < 0
+                   for t in times)
+            or any(a >= b for a, b in zip(times, times[1:]))):
         raise ValueError("invalid_decoded_frame_samples")
 
-    # Only explicitly sampled narration midpoints may claim timestamp
-    # alignment. This is NOT proof that the pixels depict the authored action.
+    # Only exact narration-shot midpoint matches may claim alignment. This
+    # still does NOT prove that the pixels depict the authored action.
     planned_times = source.get("beat_midpoint_times_seconds")
-    strategy = contact_manifest.get("sample_strategy")
     aligned = (
-        strategy == "planned_beat_midpoints"
+        strategy in ("planned_beat_midpoints", "scene_by_scene_midpoints")
         and isinstance(planned_times, list)
         and len(planned_times) == count
         and shot_count == len(source["beats"]) == count
         and all(type(t) in (int, float) and math.isfinite(t) for t in planned_times)
         and all(abs(a - b) <= 0.001 for a, b in zip(times, planned_times))
     )
-    if strategy == "planned_beat_midpoints" and not aligned:
+    if (strategy in ("planned_beat_midpoints", "scene_by_scene_midpoints")
+            and isinstance(planned_times, list) and not aligned):
         raise ValueError("storybeat_frame_timestamps_mismatch")
     # A four-frame uniform sample is NOT guaranteed to align with four story
     # shots, even when both happen to have the same count.
@@ -164,6 +181,7 @@ def build_packet(source, asset_receipt, contact_manifest):
                 _text(shot.get("status")) if isinstance(shot, dict) else "not_aligned"
             ),
             "contact_sheet_frame_index": i if aligned else None,
+            "decoded_frame_time_seconds": times[i - 1] if aligned else None,
             "character_visible": "not_verified",
             "narrated_action_visible": "not_verified",
             "visual_prompt_matches_video": "not_verified",
@@ -188,7 +206,8 @@ def build_packet(source, asset_receipt, contact_manifest):
         "publication_triggered": False,
         "scope": (
             "Human-readable comparison of authored beats, Studio shot metadata, "
-            "background compositor evidence, and four decoded MP4 samples. "
+            "background compositor evidence, and decoded MP4 samples. "
+            "When explicitly aligned, one frame is linked to each beat midpoint. "
             "No automatic confirmation of characters, motion, or story fidelity."
         ),
         "beats": rows,
