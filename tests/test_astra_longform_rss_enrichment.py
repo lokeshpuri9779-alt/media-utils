@@ -1,14 +1,27 @@
 """Offline regression tests for bounded long-form RSS enrichment."""
+import io
 import unittest
+import urllib.error
 from unittest.mock import patch
 
-from astra_v2.trend_source_collector import _ArticleText, _parse_feed, _reader_summary_from_text, enrich_trends
+from astra_v2.trend_source_collector import _ArticleText, _fetch, _parse_feed, _reader_summary_from_text, enrich_trends
 from longform_trends import (build_plan, long_quality_gate, retention_contract,
                              sourced_topics, story_candidate, available,
                              _compact_source_card_summary)
 
 
 class LongformRssEnrichmentTests(unittest.TestCase):
+    @patch("astra_v2.trend_source_collector.time.sleep")
+    @patch("astra_v2.trend_source_collector.urllib.request.urlopen")
+    def test_public_feed_fetch_retries_transient_server_error(self, urlopen, sleep):
+        urlopen.side_effect = [
+            urllib.error.HTTPError("https://example.org/feed", 503, "busy", {}, None),
+            io.BytesIO(b"<rss/>"),
+        ]
+        self.assertEqual(_fetch("https://example.org/feed"), b"<rss/>")
+        self.assertEqual(urlopen.call_count, 2)
+        sleep.assert_called_once_with(0.5)
+
     @patch("astra_v2.trend_source_collector._parse_feed")
     def test_attaches_summary_publisher_domain_and_date(self, parse_feed):
         parse_feed.return_value = [{
