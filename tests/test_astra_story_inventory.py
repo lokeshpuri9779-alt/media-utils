@@ -82,7 +82,6 @@ class StoryInventoryTests(unittest.TestCase):
     def test_duration_ready_batch_is_registered_and_preflighted(self):
         from astra_v2.creative import script_duration_preflight
         from astra_v2.production_story_gate import candidate_issues
-        from astra_v2.story_forge import catalog
         self.assertEqual(len(AUTHORED_BATCH_DURATION_READY), 3)
         self.assertEqual(len({row[0] for row in AUTHORED_BATCH_DURATION_READY}), 3)
         self.assertEqual(len({row[1].casefold() for row in AUTHORED_BATCH_DURATION_READY}), 3)
@@ -100,7 +99,6 @@ class StoryInventoryTests(unittest.TestCase):
                 self.assertTrue(story["production_ready"])
                 self.assertFalse(publication_rejection(story))
                 with patch.dict("os.environ", {"ASTRA_UNIFIED_STORY_ENGINE": "1"}):
-                    from astra_v2.production_story_gate import candidate_issues
                     self.assertEqual(candidate_issues(story), [])
 
     def test_authored_inventory_has_distinct_ids(self):
