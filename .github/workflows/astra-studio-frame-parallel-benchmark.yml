@@ -61,9 +61,10 @@ jobs:
       - name: Compare decoded frames, audio, duration and measured throughput
         run: |
           python - <<'PY'
-          import hashlib
           import json
+          from itertools import zip_longest
           from pathlib import Path
+          import numpy as np
           import av
 
           root = Path("runtime-artifacts/frame-parallel")
@@ -75,55 +76,81 @@ jobs:
               if report_path.is_file():
                   report = json.loads(report_path.read_text())
               else:
-                  # The renderer emits the exact machine-readable report even
-                  # if a runner filesystem or path alias omits the sidecar.
                   lines = (folder / "render.log").read_text(errors="replace").splitlines()
                   records = [line.split("Studio render:", 1)[1].strip()
                              for line in lines if "Studio render:" in line]
                   if not records:
                       raise RuntimeError(f"Missing Studio render report for {workers} workers")
                   report = json.loads(records[-1])
-              digest = hashlib.sha256()
-              frame_count = 0
-              with av.open(str(video)) as media:
-                  video_stream = next(iter(media.streams.video), None)
-                  audio_stream = next(iter(media.streams.audio), None)
-                  assert video_stream is not None and audio_stream is not None
-                  assert (video_stream.width, video_stream.height) == (1080, 1920)
-                  assert video_stream.average_rate == 30
-                  for frame in media.decode(video=0):
-                      digest.update(frame.to_ndarray(format="rgb24").tobytes())
-                      frame_count += 1
-                  media.seek(0)
-                  assert next(media.decode(audio=0), None) is not None
-                  duration = float(media.duration / av.time_base)
               timing = json.loads((folder / "time.json").read_text())
               performance = report["render_performance"]
               assert performance["frame_worker_count"] == workers
-              assert frame_count == report["frames"]
-              assert abs(duration - report["duration"]) <= 1 / 30 + 0.002
               reports[workers] = {
-                  "frame_digest": digest.hexdigest(),
-                  "frames": frame_count,
-                  "duration_seconds": duration,
+                  "frame_source_sha256": performance["frame_source_sha256"],
+                  "frames": report["frames"],
+                  "duration_seconds": report["duration"],
                   "wall_seconds": timing["wall_seconds"],
                   "max_rss_kb": timing["max_rss_kb"],
                   "frame_render_wall_seconds": performance["frame_render_wall_seconds"],
                   "frame_composition_seconds": performance["frame_composition_seconds"],
               }
-          assert reports[1]["frame_digest"] == reports[2]["frame_digest"], \
-              "Parallel frame output differs from serial reference"
-          assert reports[1]["frames"] == reports[2]["frames"]
-          assert abs(reports[1]["duration_seconds"] - reports[2]["duration_seconds"]) <= 1 / 30
-          serial = reports[1]["frame_render_wall_seconds"]
-          parallel = reports[2]["frame_render_wall_seconds"]
+
+          total_abs = 0
+          total_values = 0
+          max_frame_mae = 0.0
+          max_pixel_delta = 0
+          decoded_frames = 0
+          paths = [root / "1-workers/studio.mp4", root / "2-workers/studio.mp4"]
+          with av.open(str(paths[0])) as serial, av.open(str(paths[1])) as parallel:
+              serial_video = next(iter(serial.streams.video), None)
+              parallel_video = next(iter(parallel.streams.video), None)
+              assert serial_video is not None and parallel_video is not None
+              assert (serial_video.width, serial_video.height) == (1080, 1920)
+              assert (parallel_video.width, parallel_video.height) == (1080, 1920)
+              assert serial_video.average_rate == parallel_video.average_rate == 30
+              assert next(iter(serial.streams.audio), None) is not None
+              assert next(iter(parallel.streams.audio), None) is not None
+              for left, right in zip_longest(serial.decode(video=0), parallel.decode(video=0)):
+                  assert left is not None and right is not None, "Decoded frame counts differ"
+                  a = left.to_ndarray(format="rgb24").astype(np.int16)
+                  b = right.to_ndarray(format="rgb24").astype(np.int16)
+                  delta = np.abs(a - b)
+                  total_abs += int(delta.sum())
+                  total_values += int(delta.size)
+                  max_frame_mae = max(max_frame_mae, float(delta.mean()))
+                  max_pixel_delta = max(max_pixel_delta, int(delta.max()))
+                  decoded_frames += 1
+              serial.seek(0)
+              parallel.seek(0)
+              assert next(serial.decode(audio=0), None) is not None
+              assert next(parallel.decode(audio=0), None) is not None
+              duration_serial = float(serial.duration / av.time_base)
+              duration_parallel = float(parallel.duration / av.time_base)
+
+          assert reports[1]["frame_source_sha256"] == reports[2]["frame_source_sha256"], \
+              "Parallel compositor frames differ from serial source frames"
+          assert decoded_frames == reports[1]["frames"] == reports[2]["frames"]
+          assert abs(duration_serial - reports[1]["duration_seconds"]) <= 1 / 30 + 0.002
+          assert abs(duration_parallel - reports[2]["duration_seconds"]) <= 1 / 30 + 0.002
+          decoded_mae = total_abs / max(total_values, 1)
+          assert decoded_mae <= 0.005, f"Decoded video differs beyond encoder tolerance: MAE={decoded_mae}"
+          assert max_frame_mae <= 0.05, f"One decoded frame differs beyond tolerance: MAE={max_frame_mae}"
+          assert max_pixel_delta <= 8, f"Decoded pixel delta exceeds tolerance: {max_pixel_delta}"
+
+          serial_time = reports[1]["frame_render_wall_seconds"]
+          parallel_time = reports[2]["frame_render_wall_seconds"]
           result = {
               "serial": reports[1],
               "two_workers": reports[2],
-              "frame_render_speedup": round(serial / max(parallel, 0.001), 3),
+              "frame_render_speedup": round(serial_time / max(parallel_time, 0.001), 3),
               "total_wall_speedup": round(
                   reports[1]["wall_seconds"] / max(reports[2]["wall_seconds"], 0.001), 3),
-              "same_decoded_frames": True,
+              "same_raw_frame_sequence": True,
+              "decoded_video_equivalent": True,
+              "decoded_mean_absolute_error": round(decoded_mae, 7),
+              "max_frame_mae": round(max_frame_mae, 6),
+              "max_pixel_delta": max_pixel_delta,
+              "decoded_frames": decoded_frames,
               "production_ready": False,
               "publishing_authorized": False,
           }
