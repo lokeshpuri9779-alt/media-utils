@@ -16062,11 +16062,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-09T17:14:35.330342+00:00",
+  "last_preflight_at": "2026-12-09T17:18:44.487073+00:00",
   "last_preflight_reason": "ready",
-  "last_preflight_outcome": "published",
+  "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-09T17:16:42.582375+00:00",
+    "at": "2026-12-09T17:20:14.332209+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -32505,7 +32505,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-09T17:16:42.582321+00:00",
+    "at": "2026-12-09T17:20:14.332156+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "no_approved_original_story_available",
     "character_memory": "not_reported",
@@ -32516,13 +32516,13 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-09T17:16:42.582367+00:00",
+    "at": "2026-12-09T17:20:14.332201+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-09T17:15:42.604997+00:00",
+    "at": "2026-12-09T17:19:35.889065+00:00",
     "outcome": "quality_skip",
     "reason": "no_approved_original_story_available",
     "content_id": "",
@@ -33881,7 +33881,7 @@
     }
   },
   "last_workflow_result": {
-    "at": "2026-12-09T17:16:42.581315+00:00",
+    "at": "2026-12-09T17:20:14.331098+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -33893,7 +33893,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-09T17:16:42.581862+00:00",
+    "at": "2026-12-09T17:20:14.331660+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
