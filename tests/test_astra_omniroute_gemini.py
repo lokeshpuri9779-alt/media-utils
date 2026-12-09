@@ -210,10 +210,10 @@ class GeminiRouteTests(unittest.TestCase):
                 "objects": {"Bell": "A small brass bell with a simple loop."},
             },
             "beats": [
-                {"headline": "A bell in the clearing", "speech": "Why was the brass bell ringing beside an empty clearing? Pip stopped before the narrow trail, certain the sound was warning someone about danger ahead. Then the bell rang behind him—who was there? The visitors waited below. Who was ringing now?",
+                {"headline": "A bell in the clearing", "speech": "Why was the brass bell ringing beside an empty clearing? Pip stopped at the narrow trail, sure the sound warned of danger. Then it rang behind him. Who was there?",
                  "visual": "fox", "visual_prompt": "A fox trots through a forest clearing and spots a small brass bell under a fern.",
                  "story_environment": "forest", "label": "The first sound", "story_beat": "reveal"},
-                {"headline": "A careful pause", "speech": "Pip followed the bell toward the stream, but the sound moved behind him each time he stepped forward. \"Stay close!\" he called. Why was it moving? Pip noticed the echo changed whenever the wind crossed the narrow stream. Why did it move?",
+                {"headline": "A careful pause", "speech": "Pip followed the bell toward the stream, but the sound moved behind him. \"Stay close!\" he called. Why? He noticed the echo changed whenever wind crossed the stream. Why did it move?",
                  "visual": "fox", "visual_prompt": "A fox waits beside a forest stream and listens to a small brass bell in the breeze.",
                  "story_environment": "forest", "label": "Listening twice", "story_beat": "build"},
                 {"headline": "The owl explains", "speech": "Oren revealed the bell marked a hidden safe turn, not a shortcut; its echo came from a second bell tied beyond the reeds on the far bank. Only then did the owl emerge. The second bell marked the safest crossing for every traveler.",
