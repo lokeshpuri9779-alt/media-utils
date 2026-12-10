@@ -13,6 +13,24 @@ class PlotEngineNoveltyBenchmarkTests(unittest.TestCase):
             self.assertEqual(stats["publication_approved"], 0)
             self.assertFalse(stats["history_mutated"])
 
+    def test_plot_engine_metrics_exclude_other_generator_metadata(self):
+        result = compare(240)["paths"]
+        mystery = result["mystery"]
+        plot_engine = result["plot_engine"]
+        mixed = result["mixed"]
+        self.assertEqual(mystery["unique_plot_engine_mechanisms"], 0)
+        self.assertEqual(mystery["unique_plot_engine_premises"], 0)
+        self.assertEqual(mystery["unique_plot_engine_outcomes"], 0)
+        self.assertEqual(plot_engine["unique_plot_engine_mechanisms"], 16)
+        self.assertEqual(
+            plot_engine["unique_candidate_premises"],
+            plot_engine["unique_plot_engine_premises"],
+        )
+        self.assertGreaterEqual(
+            mixed["unique_candidate_premises"],
+            mixed["unique_plot_engine_premises"],
+        )
+
     def test_invalid_sample_size_rejected(self):
         for count in (0, 1001, True, 1.5):
             with self.assertRaises(ValueError):
