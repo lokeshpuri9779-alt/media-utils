@@ -11,7 +11,7 @@ def publication_renderer_rejection(story):
     import os
     if os.environ.get("ASTRA_UNIFIED_STORY_ENGINE") != "1":
         return None
-    if story.get("genre") != "fiction":
+    if story.get("genre") not in ("fiction", "mystery"):
         return None
     eligible, reason, _ = check_renderer_eligibility(story)
     return None if eligible else "renderer_incompatible: " + str(reason)
@@ -28,7 +28,7 @@ def check_renderer_eligibility(story):
             raise CreativeReject("Empty directed plan")
         modes = []
         for idx, shot in enumerate(plan, start=1):
-            if story.get("genre") != "fiction" or not scene_layers(shot)["draw_visual"]:
+            if story.get("genre") not in ("fiction", "mystery") or not scene_layers(shot)["draw_visual"]:
                 continue
             try:
                 modes.append(validate_story_shot(shot))
