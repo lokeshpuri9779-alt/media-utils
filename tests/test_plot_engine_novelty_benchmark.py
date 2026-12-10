@@ -21,7 +21,7 @@ class PlotEngineNoveltyBenchmarkTests(unittest.TestCase):
         self.assertEqual(mystery["unique_plot_engine_mechanisms"], 0)
         self.assertEqual(mystery["unique_plot_engine_premises"], 0)
         self.assertEqual(mystery["unique_plot_engine_outcomes"], 0)
-        self.assertEqual(plot_engine["unique_plot_engine_mechanisms"], 16)
+        self.assertEqual(plot_engine["unique_plot_engine_mechanisms"], 32)
         self.assertEqual(
             plot_engine["unique_candidate_premises"],
             plot_engine["unique_plot_engine_premises"],
