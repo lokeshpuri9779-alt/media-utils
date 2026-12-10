@@ -1,0 +1,115 @@
+name: ASTRA V2 - Five-minute Publish Queue Check
+
+# Lightweight scheduler only: it never generates, renders, or uploads videos.
+# The verified publisher remains the only workflow allowed to publish.
+on:
+  # Branch-only push trigger validates the queue checker in CI without waking
+  # the production publisher. The five-minute schedule becomes active on main.
+  push:
+    branches:
+      - astra/five-minute-publish-queue
+  schedule:
+    - cron: '*/5 * * * *'
+
+concurrency:
+  group: astra-v2-publish-queue-check
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Read durable publisher state
+        id: due
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin astra-state
+          if ! git cat-file -e origin/astra-state:astra_v2_state.json 2>/dev/null; then
+            echo 'dispatch=false' >> "$GITHUB_OUTPUT"
+            echo 'reason=missing_durable_state' >> "$GITHUB_OUTPUT"
+            echo 'ASTRA_QUEUE_CHECK=skip_missing_durable_state'
+            exit 0
+          fi
+          git show origin/astra-state:astra_v2_state.json > "$RUNNER_TEMP/astra_v2_state.json"
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from astra_v2.control import due, read_json, state_for_day, utcnow
+
+          raw = read_json(Path(os.environ["RUNNER_TEMP"]) / "astra_v2_state.json")
+          # Missing or malformed history must never be treated as a fresh account.
+          valid = (
+              raw.get("version") == 2
+              and isinstance(raw.get("attempts"), int)
+              and isinstance(raw.get("pending"), dict)
+              and isinstance(raw.get("published"), dict)
+          )
+          if not valid:
+              allowed, reason = False, "invalid_durable_state"
+          else:
+              state = state_for_day(raw)
+              last_run = raw.get("last_workflow_result") or {}
+              if state.get("pending"):
+                  allowed, reason = False, "pending_upload_processing"
+              elif (
+                  isinstance(last_run, dict)
+                  and last_run.get("outcome") == "quality_skip"
+                  and not last_run.get("fresh_upload_attempted")
+              ):
+                  # A quality skip means the publisher already inspected the
+                  # current inventory. Wait for the next successful preload,
+                  # which independently wakes the publisher, instead of burning
+                  # runner minutes retrying the same empty/blocked queue.
+                  allowed, reason = False, "awaiting_new_preload_after_quality_skip"
+              else:
+                  limit = min(100, max(1, int(os.getenv("ASTRA_MAX_DAILY_UPLOADS", "100"))))
+                  interval = max(5, int(os.getenv("ASTRA_MIN_UPLOAD_INTERVAL_MINUTES", "5")))
+                  allowed, reason = due(state, utcnow(), limit=limit, spacing_minutes=interval)
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write("dispatch=" + str(bool(allowed)).lower() + "\n")
+              out.write("reason=" + reason + "\n")
+          print("ASTRA_QUEUE_CHECK=" + ("dispatch" if allowed else "skip") + ":" + reason)
+          PY
+
+      - name: Avoid waking an already queued or running publisher
+        id: active
+        if: steps.due.outputs.dispatch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          active=0
+          for status in queued in_progress; do
+            count="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/astra-v2-publish.yml/runs?branch=main&status=${status}&per_page=10" --jq '.workflow_runs | length')"
+            active=$((active + count))
+          done
+          if [ "$active" -gt 0 ]; then
+            echo 'dispatch=false' >> "$GITHUB_OUTPUT"
+            echo "ASTRA_QUEUE_CHECK=skip_publisher_already_active count=$active"
+          else
+            echo 'dispatch=true' >> "$GITHUB_OUTPUT"
+            echo 'ASTRA_QUEUE_CHECK=publisher_idle'
+          fi
+
+      - name: Wake the verified publisher
+        if: github.ref == 'refs/heads/main' && steps.active.outputs.dispatch == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/dispatches" \
+            -f event_type=astra-publish-due \
+            -F 'client_payload[source]=five-minute-queue-check'
+          echo 'ASTRA_QUEUE_CHECK=publisher_wake_sent'
