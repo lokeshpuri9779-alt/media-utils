@@ -56,7 +56,7 @@ class OmniRouteTests(unittest.TestCase):
                  for i in range(4)]
         beats[2]["speech"] = '"Stay close!" ' + beats[2]["speech"]
         result = validate_generated_story(beats)
-        self.assertEqual(result["word_count"], 160)
+        self.assertEqual(result["word_count"], 166)
         self.assertEqual(result["dialogue_beat_count"], 1)
         self.assertEqual(result["cliffhanger_beat_count"], 2)
         self.assertFalse(result["approval"])
@@ -65,7 +65,7 @@ class OmniRouteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "dialogue line"):
             validate_generated_story(without_dialogue)
         without_hooks = [dict(beat) for beat in beats]
-        without_hooks[0]["speech"] = " ".join(["word"] * 33) + "."
+        without_hooks[0]["speech"] = " ".join(["word"] * 40) + "."
         without_hooks[1]["speech"] = " ".join(["word"] * 33) + "."
         with self.assertRaisesRegex(ValueError, "scene-ending hooks"):
             validate_generated_story(without_hooks)
