@@ -14681,6 +14681,63 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-83865bcf5d94e34d",
+      "video_id": "CX5d7fki_L8",
+      "confirmed_at": "2026-12-10T07:12:08.253764+00:00",
+      "title": "The Otter and the Blue Tide Pool",
+      "plot_fingerprint": "dfe2c0be5556df040936a5fbc90407246f8519167a8d0ead10d729fa716828a8",
+      "story_beats": [
+        {
+          "headline": "THE BLUE WATER",
+          "speech": "An otter named Ollie found one tide pool glowing blue while every nearby pool looked clear. The color appeared only after the afternoon waves pulled away. Ollie watched from the warm rocks and wondered what made this little corner of shore shine.",
+          "visual": "otter",
+          "visual_prompt": "otter: An otter named Ollie found one tide pool glowing blue while every nearby pool looked clear. The color appeared only after the afternoon waves pulled away. Ollie watched from the warm rocks and wondered what made this little corner of shore shine.",
+          "visual_intent": "An otter named Ollie found one tide pool glowing blue while every nearby pool looked clear. The color appeared only after the afternoon waves pulled away. Ollie watched from the warm rocks and wondered what made this little corner of shore shine.",
+          "label": "BLUE WATER",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE COLOR DISAPPEARED",
+          "speech": "Ollie waited for the next wave and watched the blue pool turn clear beneath the moving water. When the sea retreated, the blue returned around the smooth stones. Ollie looked closely but found no paint, shells, or bright fish beneath the shallow surface.",
+          "visual": "otter",
+          "visual_prompt": "otter: Ollie waited for the next wave and watched the blue pool turn clear beneath the moving water. When the sea retreated, the blue returned around the smooth stones. Ollie looked closely but found no paint, shells, or bright fish beneath the shallow surface.",
+          "visual_intent": "Ollie waited for the next wave and watched the blue pool turn clear beneath the moving water. When the sea retreated, the blue returned around the smooth stones. Ollie looked closely but found no paint, shells, or bright fish beneath the shallow surface.",
+          "label": "COLOR RETURNS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TINY LIGHTS",
+          "speech": "At dusk, Ollie noticed tiny points of light gathering where the water touched the sand. The gentle movement stirred glowing plankton inside the pool. Each small wave made the living lights shimmer, creating a blue glow that faded whenever the water became still.",
+          "visual": "otter",
+          "visual_prompt": "otter: At dusk, Ollie noticed tiny points of light gathering where the water touched the sand. The gentle movement stirred glowing plankton inside the pool. Each small wave made the living lights shimmer, creating a blue glow that faded whenever the water became still.",
+          "visual_intent": "At dusk, Ollie noticed tiny points of light gathering where the water touched the sand. The gentle movement stirred glowing plankton inside the pool. Each small wave made the living lights shimmer, creating a blue glow that faded whenever the water became still.",
+          "label": "TINY LIGHTS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A QUIET SHORE",
+          "speech": "Ollie left the tide pool undisturbed and watched the glow brighten beneath the evening sky. The next wave carried the tiny lights back toward the sea. Ollie rested on the warm rock, glad the strange color came from living things, not a hidden treasure.",
+          "visual": "otter",
+          "visual_prompt": "otter: Ollie left the tide pool undisturbed and watched the glow brighten beneath the evening sky. The next wave carried the tiny lights back toward the sea. Ollie rested on the warm rock, glad the strange color came from living things, not a hidden treasure.",
+          "visual_intent": "Ollie left the tide pool undisturbed and watched the glow brighten beneath the evening sky. The next wave carried the tiny lights back toward the sea. Ollie rested on the warm rock, glad the strange color came from living things, not a hidden treasure.",
+          "label": "A LIVING GLOW",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
