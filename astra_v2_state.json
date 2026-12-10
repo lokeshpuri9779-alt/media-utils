@@ -3,7 +3,7 @@
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 7,
-  "confirmed_today": 6,
+  "confirmed_today": 7,
   "last_attempt_at": "2026-12-10T07:10:22.962140+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16374,16 +16374,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "CX5d7fki_L8": {
-      "content_id": "rayvan-forge-83865bcf5d94e34d",
+    },
+    "rayvan-forge-83865bcf5d94e34d": {
+      "video_id": "CX5d7fki_L8",
+      "confirmed_at": "2026-12-10T07:12:08.253764+00:00",
       "title": "The Otter and the Blue Tide Pool",
-      "day": "2026-12-10",
-      "uploaded_at": "2026-12-10T07:10:24.537963+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-10T07:10:24.537963+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "dfe2c0be5556df040936a5fbc90407246f8519167a8d0ead10d729fa716828a8",
       "story_beats": [
@@ -16436,9 +16434,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-10T07:09:44.628218+00:00",
@@ -33292,13 +33291,14 @@
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-10T07:04:40.203235+00:00",
+  "last_reconciliation_at": "2026-12-10T07:12:07.752858+00:00",
   "last_reconciliation_outcome": "confirmed",
   "pending_preload_wake": {
     "confirmed_ids": [
       "AABII-Bh1Fc",
+      "CX5d7fki_L8",
       "aoMwdQDf8_g"
     ],
-    "at": "2026-12-10T07:04:40.203235+00:00"
+    "at": "2026-12-10T07:12:07.752858+00:00"
   }
 }
