@@ -66,7 +66,7 @@ class OmniRouteTests(unittest.TestCase):
             validate_generated_story(without_dialogue)
         without_hooks = [dict(beat) for beat in beats]
         without_hooks[0]["speech"] = " ".join(["word"] * 40) + "."
-        without_hooks[1]["speech"] = " ".join(["word"] * 33) + "."
+        without_hooks[1]["speech"] = " ".join(["word"] * 40) + "."
         with self.assertRaisesRegex(ValueError, "scene-ending hooks"):
             validate_generated_story(without_hooks)
         with self.assertRaisesRegex(ValueError, "36-42 words"):
@@ -195,15 +195,15 @@ class OmniRouteTests(unittest.TestCase):
         }, clear=True):
             with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
                 with patch("astra_v2.omniroute._validate",
-                           side_effect=[ValueError("OpenRouter narration must total 130-152 words"),
+                           side_effect=[ValueError("OpenRouter narration must total 154-168 words"),
                                         {"title": "validated"}]):
                     result = omniroute.generate(set(), set())
         self.assertEqual(result, {"title": "validated"})
         self.assertEqual(request.call_count, 2)
         self.assertEqual(request.call_args_list[0].kwargs["retry_guidance"], "")
         correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("32-38 words counted by [A-Za-z0-9']+", correction)
-        self.assertIn("between 20 and 42 whitespace-separated tokens", correction)
+        self.assertIn("38-42 words counted by [A-Za-z0-9']+", correction)
+        self.assertIn("between 36 and 42 whitespace-separated tokens", correction)
         self.assertIn("Avoid hyphenated or slash-joined terms", correction)
         self.assertIn("Count each beat separately", correction)
 
@@ -222,8 +222,8 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(result, {"title": "validated"})
         self.assertEqual(request.call_count, 2)
         correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("32-38 words", correction)
-        self.assertIn("between 20 and 42 whitespace-separated tokens", correction)
+        self.assertIn("38-42 words", correction)
+        self.assertIn("between 36 and 42 whitespace-separated tokens", correction)
 
     def test_openrouter_retries_combined_word_count_and_environment_failures(self):
         data = {"title": "A Quiet Forest", "beats": []}
@@ -244,7 +244,7 @@ class OmniRouteTests(unittest.TestCase):
         first_correction = request.call_args_list[1].kwargs["retry_guidance"]
         second_correction = request.call_args_list[2].kwargs["retry_guidance"]
         for correction in (first_correction, second_correction):
-            self.assertIn("32-38 words", correction)
+            self.assertIn("38-42 words", correction)
             self.assertIn("Environment tag: ", correction)
             self.assertIn("Never use human actors", correction)
 
