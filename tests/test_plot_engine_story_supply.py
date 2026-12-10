@@ -24,6 +24,16 @@ class PlotEngineStorySupplyTests(unittest.TestCase):
                     words = len(beat["speech"].split())
                     self.assertGreaterEqual(words, 36)
                     self.assertLessEqual(words, 42)
+                # The full authored causal mechanism must survive word-count
+                # normalization; no beat may be clipped to fit the limit.
+                from astra_v2.autonomous_story_proposals import PLOT_ENGINES
+                engine_index = int(item["plot_engine_id"].rsplit("-", 1)[1])
+                problem, intervention, revelation, outcome = PLOT_ENGINES[engine_index]
+                speeches = [beat["speech"].casefold() for beat in item["story_beats"]]
+                self.assertIn(problem.casefold(), speeches[0])
+                self.assertIn(intervention.casefold(), speeches[1])
+                self.assertIn(revelation.casefold(), speeches[2])
+                self.assertIn(outcome.casefold(), speeches[3])
                 self.assertFalse(item["production_ready"])
                 self.assertEqual(item["kind"], "unreviewed_causal_draft")
                 self.assertEqual(publication_rejection(item), "unreviewed_causal_draft")
