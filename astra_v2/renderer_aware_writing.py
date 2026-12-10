@@ -12,9 +12,11 @@ SUPPORTED_ANIMALS = (
     "fox", "rabbit", "cat", "dog", "owl", "mouse", "otter", "squirrel",
 )
 
+# Restrict story-driving objects to dedicated illustrations. Other entries in
+# the renderer's prop table use generic fallback icons and are not reliable
+# evidence that the narrated object/condition is depicted faithfully.
 SUPPORTED_PROPS = (
-    "box", "book", "ball", "flower", "lantern", "key", "bell",
-    "compass", "shield", "heart", "clock",
+    "box", "book", "ball", "flower", "lantern",
 )
 
 # Genre diversity without requesting the unsupported human/robot protagonists
@@ -23,15 +25,15 @@ RENDERER_AWARE_DOMAINS = (
     "village honesty dilemma with a cat returning a wrongly exchanged box",
     "forest clue mystery with a fox and rabbit comparing a book and a flower",
     "village friendship misunderstanding with a dog and mouse sharing one ball",
-    "night observatory mistaken inference with an owl comparing a clock and a lantern",
+    "night observatory mistaken inference with an owl comparing two lantern clues",
     "garden conservation choice with a rabbit noticing a change in two flowers",
-    "railway fairness decision with a squirrel and a mouse exchanging a key",
+    "railway fairness decision with a squirrel and a mouse sharing a lantern",
     "library disagreement with a mouse and rabbit interpreting a book together",
-    "forest trust reversal with a fox and owl comparing a found compass",
+    "forest trust reversal with a fox and owl comparing a found book",
     "island social dilemma with an otter and a cat deciding how to share a lantern",
     "garden misunderstanding with a squirrel and a rabbit showing conflicting clues",
     "snowfield ethical choice with a mouse and a fox sharing a scarce book",
-    "lighthouse cooperation with a rabbit and an owl exchanging a clear signal",
+    "lighthouse cooperation with a rabbit and an owl sharing a lantern",
 )
 
 # 13 independent narrative mechanisms, intentionally offset from the twelve
