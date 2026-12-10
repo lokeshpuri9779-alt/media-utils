@@ -241,6 +241,36 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
     return story
 
 
+
+def _narration_retry_guidance(data):
+    """Build count-aware corrections using the same tokenization as validation."""
+    beats = data.get("beats") if isinstance(data, dict) else None
+    counts = []
+    if isinstance(beats, list):
+        for index, beat in enumerate(beats[:4], 1):
+            speech = beat.get("speech", "") if isinstance(beat, dict) else ""
+            counts.append(len(re.findall(r"[a-z0-9']+", str(speech).casefold())))
+    instructions = []
+    for index, count in enumerate(counts, 1):
+        if count < 36:
+            instructions.append(f"Beat {index} currently has {count} words: add at least {36-count}; target 40.")
+        elif count > 42:
+            instructions.append(f"Beat {index} currently has {count} words: remove at least {count-42}; target 40.")
+        else:
+            instructions.append(f"Beat {index} currently has {count} words: keep it within 36-42; target 40.")
+    if len(counts) != 4:
+        instructions.append("Return exactly four beats, each with 36-42 words.")
+    return (
+        "\\nCORRECTION REQUIRED: Rewrite the narration using these measured deficits: "
+        + " ".join(instructions)
+        + " Count words with [a-z0-9']+ after case-folding. Aim for 40 words per beat "
+        "and 160 total; each beat must be 36-42 and total must be 154-168. "
+        "Do not pad with repetition. Preserve causal continuity, dialogue, scene hooks, "
+        "originality and JSON schema. Keep concrete supported-animal visual_prompt and "
+        "story_environment fields. Never use human actors, abstract signal graphics, "
+        "unsupported interactions or a third animal.\\n"
+    )
+
 def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     """Try enabled providers in configured order; never relax publication gates."""
     order = [x.strip().lower() for x in os.getenv(
@@ -286,21 +316,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "must use at most two animal protagonist species",
                         ))
                         if attempt < 2 and (narration_length_error or environment_error or visual_contract_error):
-                            retry_guidance = (
-                                "\\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
-                                "aim for 38-42 words counted by [A-Za-z0-9']+ and keep each beat between 36 and 42 "
-                                "whitespace-separated tokens; keep the complete story between 154 and 168 spoken words. Avoid hyphenated or slash-joined terms. "
-                                "Every beat MUST include headline, speech, visual, visual_prompt, "
-                                "story_environment, label, and story_beat. The visual field must name a "
-                                "supported animal species and match the animal explicitly described in "
-                                "visual_prompt. Each visual_prompt must describe one concrete, simple visible "
-                                "action by that same animal in its supported story_environment. Copy the exact "
-                                "environment token into the prompt as 'Environment tag: <story_environment>.' "
-                                "Use only supported animals, poses and reusable props; never omit visual_prompt, "
-                                "add an untagged third animal, or describe unsupported interactions. Preserve "
-                                "the required JSON schema, causal continuity and originality.\\n"
-                            )
-                            print("ASTRA_GROQ_VALIDATION_RETRY=" + str(attempt + 1))
+                            retry_guidance = _narration_retry_guidance(data)
                             continue
                         raise
                     print("ASTRA_OMNIROUTE_PROVIDER=groq")
