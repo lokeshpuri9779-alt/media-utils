@@ -266,9 +266,12 @@ def _narration_retry_guidance(data):
         + " Count words with [a-z0-9']+ after case-folding. Aim for 40 words per beat "
         "and 160 total; each beat must be 36-42 and total must be 154-168. "
         "Do not pad with repetition. Preserve causal continuity, dialogue, scene hooks, "
-        "originality and JSON schema. Keep concrete supported-animal visual_prompt and "
-        "story_environment fields. Never use human actors, abstract signal graphics, "
-        "unsupported interactions or a third animal.\\n"
+        "originality and JSON schema. Every beat MUST include headline, speech, visual, "
+        "visual_prompt, story_environment, label, and story_beat. Each visual_prompt must "
+        "describe one concrete, simple visible action by the same supported animal in its "
+        "supported story_environment; include the exact token as 'Environment tag: "
+        "<story_environment>'. Never omit visual_prompt, use human actors, abstract signal "
+        "graphics, unsupported interactions or a third animal.\\n"
     )
 
 def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
