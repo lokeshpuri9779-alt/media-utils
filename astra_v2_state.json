@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 8,
+  "attempts": 9,
   "confirmed_today": 8,
-  "last_attempt_at": "2026-12-10T07:43:07.656710+00:00",
+  "last_attempt_at": "2026-12-10T07:55:10.511528+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -16486,28 +16486,79 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
-  "last_outcome": "published",
-  "last_preflight_at": "2026-12-10T07:45:31.527878+00:00",
-  "last_preflight_reason": "min_interval",
-  "last_preflight_outcome": "published",
+  "pending": {
+    "7Nzrze1NcQs": {
+      "content_id": "rayvan-free-original-fae652c79ccda075",
+      "title": "The Rabbit and the Green Patch",
+      "day": "2026-12-10",
+      "uploaded_at": "2026-12-10T07:55:12.018091+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "",
+      "story_beats": [
+        {
+          "headline": "GREEN UNDER THE SNOW",
+          "speech": "A small rabbit found a patch of green beneath an old tree while the rest of the meadow remained buried in snow. The rabbit returned daily, wondering why that single patch never froze. The rabbit kept its paws safely above the ice.",
+          "visual": "rabbit",
+          "label": "A WINTER MYSTERY",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WARM AIR BELOW",
+          "speech": "The rabbit noticed warm air rising through a crack between the roots. Rather than widening it, the rabbit cleared fallen leaves and watched the soil gently breathe beneath the frost each morning. The warmth returned even after the wind grew colder.",
+          "visual": "rabbit",
+          "label": "FOLLOW THE WARMTH",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN SPRING",
+          "speech": "One morning the rabbit saw tiny shoots emerging around the warm opening. The rabbit followed the roots and discovered a spring protected from the cold by stones and deep earth below the meadow. The roots protected the spring from freezing.",
+          "visual": "rabbit",
+          "label": "THE SOURCE",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE FIRST GREEN CORNER",
+          "speech": "The rabbit led other meadow animals to the sheltered spring, where fresh water gathered without melting the whole snowfield. By spring, the patch had become the first green corner of the meadow for everyone. Every visitor could drink without disturbing the meadow.",
+          "visual": "rabbit",
+          "label": "A PLACE TO GATHER",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
+  "last_outcome": "processing",
+  "last_error": "",
+  "last_preflight_at": "2026-12-10T07:54:22.086702+00:00",
+  "last_preflight_reason": "ready",
+  "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-10T07:45:32.166641+00:00",
+    "at": "2026-12-10T07:55:12.509498+00:00",
     "early_tests": "success",
     "preflight_step": "success",
-    "render_due": "false",
+    "render_due": "true",
     "job_status_before_persist": "success",
-    "dependencies_step": "skipped",
-    "publish_step": "skipped",
+    "dependencies_step": "success",
+    "publish_step": "success",
     "cover_tests": "",
-    "motion_tests": "skipped",
-    "animal_tests": "skipped",
-    "cover_package_tests": "skipped",
-    "quality_tests": "skipped",
-    "policy_tests": "skipped",
-    "queue_tests": "skipped",
-    "oauth_tests": "skipped",
-    "layer_tests": "skipped"
+    "motion_tests": "success",
+    "animal_tests": "success",
+    "cover_package_tests": "success",
+    "quality_tests": "success",
+    "policy_tests": "success",
+    "queue_tests": "success",
+    "oauth_tests": "success",
+    "layer_tests": "success"
   },
   "last_feedback_attempt_at": "2026-12-10T06:32:00.160385+00:00",
   "reserved": {
@@ -33339,13 +33390,60 @@
       ],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-free-original-fae652c79ccda075": {
+      "at": "2026-12-10T07:55:10.511511+00:00",
+      "title": "The Rabbit and the Green Patch",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "",
+      "story_beats": [
+        {
+          "headline": "GREEN UNDER THE SNOW",
+          "speech": "A small rabbit found a patch of green beneath an old tree while the rest of the meadow remained buried in snow. The rabbit returned daily, wondering why that single patch never froze. The rabbit kept its paws safely above the ice.",
+          "visual": "rabbit",
+          "label": "A WINTER MYSTERY",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WARM AIR BELOW",
+          "speech": "The rabbit noticed warm air rising through a crack between the roots. Rather than widening it, the rabbit cleared fallen leaves and watched the soil gently breathe beneath the frost each morning. The warmth returned even after the wind grew colder.",
+          "visual": "rabbit",
+          "label": "FOLLOW THE WARMTH",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN SPRING",
+          "speech": "One morning the rabbit saw tiny shoots emerging around the warm opening. The rabbit followed the roots and discovered a spring protected from the cold by stones and deep earth below the meadow. The roots protected the spring from freezing.",
+          "visual": "rabbit",
+          "label": "THE SOURCE",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE FIRST GREEN CORNER",
+          "speech": "The rabbit led other meadow animals to the sheltered spring, where fresh water gathered without melting the whole snowfield. By spring, the patch had become the first green corner of the meadow for everyone. Every visitor could drink without disturbing the meadow.",
+          "visual": "rabbit",
+          "label": "A PLACE TO GATHER",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-10T07:45:32.166593+00:00",
-    "publication_outcome": "published",
-    "publication_reason": "min_interval",
-    "character_memory": "not_reported",
+    "at": "2026-12-10T07:55:12.509459+00:00",
+    "publication_outcome": "processing",
+    "publication_reason": "",
+    "character_memory": "not_approved_or_missing_identity",
     "character_memory_error": null,
     "first_candidate_manifest": false,
     "existing_character_proposal": false,
@@ -33353,36 +33451,36 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-10T07:45:32.166633+00:00",
+    "at": "2026-12-10T07:55:12.509492+00:00",
     "history_file_present": true,
-    "publication_outcome": "published",
+    "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-10T07:42:56.796661+00:00",
+    "at": "2026-12-10T07:54:59.708685+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-free-original-7782de37b7f25ea6",
-    "video_url": "https://www.youtube.com/watch?v=GSG37101ws4",
+    "content_id": "rayvan-free-original-fae652c79ccda075",
+    "video_url": "https://www.youtube.com/watch?v=7Nzrze1NcQs",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-10T07:45:32.165773+00:00",
-    "preflight_due": "false",
+    "at": "2026-12-10T07:55:12.508840+00:00",
+    "preflight_due": "true",
     "preflight_step": "success",
-    "publish_step": "skipped",
+    "publish_step": "success",
     "job_status_before_persist": "success",
-    "outcome": "published",
-    "reason": "min_interval",
-    "fresh_upload_attempted": false,
+    "outcome": "processing",
+    "reason": "",
+    "fresh_upload_attempted": true,
     "fresh_publication_confirmed": false,
-    "reconciled_previous_publication": true
+    "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-10T07:45:32.166544+00:00",
-    "collection_status": "not_applicable_publisher_skipped",
-    "publish_step": "skipped",
-    "selection_source": "no_render",
+    "at": "2026-12-10T07:55:12.509405+00:00",
+    "collection_status": "not_applicable_preloaded_candidate",
+    "publish_step": "success",
+    "selection_source": "preload_artifact",
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
