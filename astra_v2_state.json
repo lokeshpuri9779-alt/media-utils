@@ -3,7 +3,7 @@
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 10,
-  "confirmed_today": 9,
+  "confirmed_today": 10,
   "last_attempt_at": "2026-12-10T08:21:53.179808+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16533,16 +16533,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "g_V7q_ClGlU": {
-      "content_id": "rayvan-free-original-3a41ba0853e7ec84",
+    },
+    "rayvan-free-original-3a41ba0853e7ec84": {
+      "video_id": "g_V7q_ClGlU",
+      "confirmed_at": "2026-12-10T08:23:44.159003+00:00",
       "title": "The Fox and the Winter Bell",
-      "day": "2026-12-10",
-      "uploaded_at": "2026-12-10T08:21:54.226497+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-10T08:21:54.226497+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "",
       "story_beats": [
@@ -16583,9 +16581,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-10T08:20:56.984492+00:00",
@@ -33580,6 +33579,6 @@
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-10T07:56:49.291757+00:00",
+  "last_reconciliation_at": "2026-12-10T08:23:43.863916+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
