@@ -59,9 +59,23 @@ jobs:
               allowed, reason = False, "invalid_durable_state"
           else:
               state = state_for_day(raw)
-              limit = min(100, max(1, int(os.getenv("ASTRA_MAX_DAILY_UPLOADS", "100"))))
-              interval = max(5, int(os.getenv("ASTRA_MIN_UPLOAD_INTERVAL_MINUTES", "5")))
-              allowed, reason = due(state, utcnow(), limit=limit, spacing_minutes=interval)
+              last_run = raw.get("last_workflow_result") or {}
+              if state.get("pending"):
+                  allowed, reason = False, "pending_upload_processing"
+              elif (
+                  isinstance(last_run, dict)
+                  and last_run.get("outcome") == "quality_skip"
+                  and not last_run.get("fresh_upload_attempted")
+              ):
+                  # A quality skip means the publisher already inspected the
+                  # current inventory. Wait for the next successful preload,
+                  # which independently wakes the publisher, instead of burning
+                  # runner minutes retrying the same empty/blocked queue.
+                  allowed, reason = False, "awaiting_new_preload_after_quality_skip"
+              else:
+                  limit = min(100, max(1, int(os.getenv("ASTRA_MAX_DAILY_UPLOADS", "100"))))
+                  interval = max(5, int(os.getenv("ASTRA_MIN_UPLOAD_INTERVAL_MINUTES", "5")))
+                  allowed, reason = due(state, utcnow(), limit=limit, spacing_minutes=interval)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write("dispatch=" + str(bool(allowed)).lower() + "\n")
               out.write("reason=" + reason + "\n")
