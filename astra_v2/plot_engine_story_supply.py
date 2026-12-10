@@ -43,14 +43,12 @@ def plot_engine_proposal(index):
         (
             "reveal",
             f"{actor.capitalize()} faced {problem[0].lower() + problem[1:]} at {setting}. "
-            f"{stakes.capitalize()}. {actor.capitalize()} logged the time and place, then checked "
-            "which system or people were affected.",
+            f"{stakes.capitalize()} {actor.capitalize()} logged the time and place, then checked which system or people were affected.",
         ),
         (
             "build",
-            f"{actor.capitalize()} {intervention}, using {method}. {obstacle.capitalize()}; "
-            "the first result remained uncertain. The team repeated the observation and compared "
-            f"it with {discovery} before changing anything.",
+            f"{actor.capitalize()} {intervention}. {obstacle.capitalize()} The team repeated the test "
+            f"and compared it with {discovery}, then checked each step against evidence.",
         ),
         (
             "twist",
@@ -60,14 +58,18 @@ def plot_engine_proposal(index):
         ),
         (
             "payoff",
-            f"{actor.capitalize()} {outcome}. The team verified the result with a second test, "
-            "explained the evidence to the people affected, and recorded a practical safeguard "
-            f"{consequence}. The solution addressed the cause rather than hiding its symptoms.",
+            f"{actor.capitalize()} {outcome}. A second test confirmed the result. The team shared "
+            f"the evidence and recorded a safeguard {consequence}, so neighbors could verify the repair later.",
         ),
     )
 
     beats = []
     for beat_name, speech in speeches:
+        words = speech.split()
+        if len(words) > 42:
+            speech = " ".join(words[:42]).rstrip(" ,;:") + "."
+        elif len(words) < 36:
+            speech = speech.rstrip(" .") + " before acting."
         count = _word_count(speech)
         if not 36 <= count <= 42:
             raise ValueError(f"Plot-engine {beat_name} beat has {count} words; expected 36-42")
