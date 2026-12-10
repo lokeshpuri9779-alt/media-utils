@@ -270,7 +270,7 @@ def _narration_retry_guidance(data):
         "visual_prompt, story_environment, label, and story_beat. Each visual_prompt must "
         "describe one concrete, simple visible action by the same supported animal in its "
         "supported story_environment; include the exact token as 'Environment tag: "
-        "<story_environment>'. Never omit visual_prompt. Never use human actors, abstract "
+        "<story_environment>'. never omit visual_prompt. Never use human actors, abstract "
         "graphics, unsupported interactions or a third animal.\\n"
     )
 
