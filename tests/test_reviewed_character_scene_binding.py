@@ -60,6 +60,23 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
                 bind_reviewed_character_scenes(shots, "other-story", manifest)
             self.assertEqual(shots, [{"speech": "First."}, {"speech": "Second."}])
 
+    def test_rejects_fully_transparent_character_canvas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = self._manifest(root, categories=("character",))
+            data = json.loads(manifest.read_text())
+            path = root / data["assets"][0]["path"]
+            Image.new("RGBA", (512, 512), (0, 0, 0, 0)).save(path, format="PNG")
+            data["assets"][0]["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+            manifest.write_text(json.dumps(data))
+            bound = bind_reviewed_character_scenes(
+                [{"speech": "The fox waits."}], "fox-story", manifest
+            )
+            frame = Image.new("RGB", (1080, 1920), (10, 20, 30))
+            with self.assertRaisesRegex(ValueError, "unavailable or invalid"):
+                draw_reviewed_character_overlay(frame, bound[0])
+            self.assertEqual(frame.getpixel((540, 960)), (10, 20, 30))
+
     def test_rejects_ambiguous_character_assets_for_a_scene(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
