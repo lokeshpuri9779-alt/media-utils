@@ -196,5 +196,22 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("ASTRA_GEMINI_RENDERER_AWARE_WRITING: '1'", preload)
 
 
+    def test_pending_status_poller_only_wakes_preload_after_confirmed_public_upload(self):
+        workflow = read(ROOT / ".github/workflows/astra-v2-pending-status-poller.yml")
+        controller = read(ROOT / "astra_v2/reconcile_only.py")
+        self.assertIn("- cron: '*/5 * * * *'", workflow)
+        self.assertIn("python -m astra_v2.reconcile_only", workflow)
+        self.assertIn("pending_preload_wake", controller)
+        self.assertIn("confirmed_ids", workflow)
+        self.assertIn('["gh", "workflow", "run", "astra-v2-preload.yml"', workflow)
+        self.assertIn("recent_success", workflow)
+        self.assertIn("public and processed", workflow)
+        self.assertIn("actions: write", workflow)
+        self.assertIn("group: astra-v2-publishing", workflow)
+        self.assertIn("cancel-in-progress: false", workflow)
+        self.assertNotIn("youtube.upload(", controller)
+        self.assertNotIn("make_candidate(", controller)
+
+
 if __name__ == "__main__":
     unittest.main()
