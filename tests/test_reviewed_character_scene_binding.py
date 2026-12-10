@@ -100,6 +100,10 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
                 bind_reviewed_character_scenes(
                     bind_reviewed_scenes([{"speech": "Fox."}], "fox-story", bg_manifest),
                     "fox-story", char_manifest)
+            # Even a previously bound shot must fail if the plate changes before compositing.
+            frame = Image.new("RGB", (1080, 1920), (10, 20, 30))
+            with self.assertRaisesRegex(ValueError, "background_digest_mismatch"):
+                draw_reviewed_character_overlay(frame, bound[0])
 
     def test_rejects_duplicate_background_binding(self):
         with tempfile.TemporaryDirectory() as tmp:
