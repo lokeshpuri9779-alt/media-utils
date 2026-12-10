@@ -1,6 +1,8 @@
 """Exact background-pair binding for reviewed transparent character sprites."""
 import hashlib
+import hmac
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -10,6 +12,7 @@ from astra_v2.story_art_direction import (
     bind_reviewed_scenes, bind_reviewed_character_scenes,
 )
 from astra_v2.reviewed_character_compositor import draw_reviewed_character_overlay
+from astra.asset_library import load_assets
 
 
 class ReviewedCharacterSceneBindingTests(unittest.TestCase):
@@ -109,6 +112,45 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
             frame = Image.new("RGB", (1080, 1920), (10, 20, 30))
             with self.assertRaisesRegex(ValueError, "background_digest_mismatch"):
                 draw_reviewed_character_overlay(frame, bound[0])
+
+    def test_character_background_pair_is_covered_by_hmac_receipt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            bg_manifest, char_manifest, bg_row, char_row = self._manifests(root)
+            key = "test-review-signing-key-at-least-32-chars"
+            decision = {
+                "approved": True,
+                "sha256": char_row["sha256"],
+                "semantic_match": True,
+                "character_continuity": True,
+            }
+            row = json.loads(char_manifest.read_text())["assets"][0]
+            row.update({
+                "source": "omniroute",
+                "review_status": "approved",
+                "review_decision": decision,
+            })
+            signed = {
+                "asset_id": row["id"],
+                "sha256": row["sha256"],
+                "story_content_id": row["story_content_id"],
+                "scene_id": row["scene_id"],
+                "decision": decision,
+                "background_artwork_asset_id": row["background_artwork_asset_id"],
+                "background_sha256": row["background_sha256"],
+            }
+            row["review_receipt_sha256"] = hmac.new(
+                key.encode(),
+                json.dumps(signed, sort_keys=True, separators=(",", ":")).encode(),
+                hashlib.sha256,
+            ).hexdigest()
+            char_manifest.write_text(json.dumps({"assets": [row]}))
+            with unittest.mock.patch.dict(os.environ, {"ASTRA_ART_REVIEW_HMAC_KEY": key}):
+                self.assertEqual(len(load_assets(char_manifest)), 1)
+                tampered = json.loads(char_manifest.read_text())
+                tampered["assets"][0]["background_artwork_asset_id"] = "swapped-plate"
+                char_manifest.write_text(json.dumps(tampered))
+                self.assertEqual(load_assets(char_manifest), [])
 
     def test_rejects_duplicate_background_binding(self):
         with tempfile.TemporaryDirectory() as tmp:
