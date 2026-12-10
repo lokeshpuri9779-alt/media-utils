@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from pathlib import Path
-from astra_v2.autonomous_story_proposals import (replenish, proposal, MYSTERIES, MYSTERY_CAUSES, CAUSAL_PATHS, RESOLUTIONS)
+from astra_v2.autonomous_story_proposals import (replenish, proposal, MYSTERIES, MYSTERY_CAUSES, MYSTERY_RESOLUTIONS, CAUSAL_PATHS)
 from astra_v2.publication_quality import publication_rejection
 
 
@@ -104,9 +104,33 @@ class AutonomousStoryProposalTests(unittest.TestCase):
         self.assertTrue(any(mystery in beats[0]["speech"] for mystery, _, _ in MYSTERIES))
         self.assertTrue(any(test in beats[1]["speech"] for _, test, _, _ in CAUSAL_PATHS))
         self.assertTrue(any(reveal in beats[2]["speech"] for _, _, reveal, _ in CAUSAL_PATHS))
-        self.assertTrue(any(resolution in beats[3]["speech"] for resolution in RESOLUTIONS))
+        self.assertTrue(any(resolution in beats[3]["speech"]
+                                for outcomes in MYSTERY_RESOLUTIONS for resolution in outcomes))
+        mystery_index = next(i for i, (mystery, _, _) in enumerate(MYSTERIES)
+                             if mystery in beats[0]["speech"])
+        self.assertEqual(item["genre"], "mystery")
+        self.assertTrue(item["plot_structure"].startswith("architecture-"))
+        self.assertEqual(item["premise_id"], f"mystery-{mystery_index}")
+        self.assertTrue(item["outcome_id"].startswith(f"mystery-{mystery_index}-outcome-"))
+        self.assertEqual(item["causal_mechanism_id"], f"mystery-{mystery_index}-mechanism")
         self.assertTrue(all(item["production_ready"] is False for item in [item]))
         self.assertNotIn("..", beats[3]["speech"])
+
+
+    def test_each_mystery_has_multiple_mechanism_specific_outcomes(self):
+        candidates = [proposal(index) for index in range(1600)]
+        seen = {i: set() for i in range(len(MYSTERIES))}
+        for item in candidates:
+            beats = {beat["story_beat"]: beat["speech"] for beat in item["story_beats"]}
+            mystery_index = next(i for i, (mystery, _, _) in enumerate(MYSTERIES)
+                                 if mystery in beats["reveal"])
+            outcome_index = int(item["outcome_id"].rsplit("-", 1)[1])
+            self.assertIn(MYSTERY_RESOLUTIONS[mystery_index][outcome_index], beats["payoff"])
+            self.assertIn(MYSTERY_CAUSES[mystery_index], beats["twist"])
+            self.assertFalse(item["production_ready"])
+            self.assertEqual(publication_rejection(item), "unreviewed_causal_draft")
+            seen[mystery_index].add(outcome_index)
+        self.assertTrue(all(indices == {0, 1, 2} for indices in seen.values()))
 
     def test_legacy_generic_titles_are_backfilled_from_story_content(self):
         from astra_v2.autonomous_story_proposals import _backfill_legacy_titles
