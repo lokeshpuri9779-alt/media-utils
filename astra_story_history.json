@@ -14624,6 +14624,63 @@
       "video_id": "aoMwdQDf8_g",
       "confirmed_at": "2026-12-10T06:46:15.045653+00:00",
       "title": "A closer look at fitness | RAYVAN"
+    },
+    {
+      "content_id": "rayvan-forge-02932e5120e05261",
+      "video_id": "AABII-Bh1Fc",
+      "confirmed_at": "2026-12-10T07:04:40.599893+00:00",
+      "title": "The Squirrel and the Winter Bell",
+      "plot_fingerprint": "d7d10d09f8998cd74105c262f7450ec0ffe78f0081afae1b9056e1e4f404fc20",
+      "story_beats": [
+        {
+          "headline": "THE BELL WENT QUIET",
+          "speech": "A squirrel named Nori noticed that the little bell beside the forest clearing no longer rang in the morning breeze. The animals used its gentle sound to find the shared winter store. Nori sat beneath the branch and listened for the familiar note.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: A squirrel named Nori noticed that the little bell beside the forest clearing no longer rang in the morning breeze. The animals used its gentle sound to find the shared winter store. Nori sat beneath the branch and listened for the familiar note.",
+          "visual_intent": "A squirrel named Nori noticed that the little bell beside the forest clearing no longer rang in the morning breeze. The animals used its gentle sound to find the shared winter store. Nori sat beneath the branch and listened for the familiar note.",
+          "label": "THE QUIET BELL",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SOUND BELOW",
+          "speech": "Nori checked the branch and found the bell still hanging safely above the snow. A faint sound came from the ground whenever the wind crossed the clearing. Nori brushed away loose snow and noticed a small patch of ice beneath the bell.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Nori checked the branch and found the bell still hanging safely above the snow. A faint sound came from the ground whenever the wind crossed the clearing. Nori brushed away loose snow and noticed a small patch of ice beneath the bell.",
+          "visual_intent": "Nori checked the branch and found the bell still hanging safely above the snow. A faint sound came from the ground whenever the wind crossed the clearing. Nori brushed away loose snow and noticed a small patch of ice beneath the bell.",
+          "label": "A PATCH OF ICE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE FROZEN NOTE",
+          "speech": "A thin sheet of ice had formed around the bell's clapper after water dripped from the branch overnight. The wind moved the bell, but the frozen piece could not swing freely. Nori waited for sunlight instead of pulling at the little bell.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: A thin sheet of ice had formed around the bell's clapper after water dripped from the branch overnight. The wind moved the bell, but the frozen piece could not swing freely. Nori waited for sunlight instead of pulling at the little bell.",
+          "visual_intent": "A thin sheet of ice had formed around the bell's clapper after water dripped from the branch overnight. The wind moved the bell, but the frozen piece could not swing freely. Nori waited for sunlight instead of pulling at the little bell.",
+          "label": "THE FROZEN CLAPPER",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "MORNING RETURNS",
+          "speech": "When sunlight warmed the branch, the ice softened and slipped harmlessly onto the snow. The bell rang once in the breeze, clear and gentle again. Nori gathered the other animals, and they found the winter store together before the next snowfall.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: When sunlight warmed the branch, the ice softened and slipped harmlessly onto the snow. The bell rang once in the breeze, clear and gentle again. Nori gathered the other animals, and they found the winter store together before the next snowfall.",
+          "visual_intent": "When sunlight warmed the branch, the ice softened and slipped harmlessly onto the snow. The bell rang once in the breeze, clear and gentle again. Nori gathered the other animals, and they found the winter store together before the next snowfall.",
+          "label": "MORNING RETURNS",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
