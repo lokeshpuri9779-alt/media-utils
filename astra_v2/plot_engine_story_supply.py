@@ -96,6 +96,7 @@ def plot_engine_proposal(index):
             complete_beat(
                 f"{actor.capitalize()} {outcome}. A second test confirmed the repair",
                 (
+                    "They logged the result for later review.",
                     f"The team recorded {consequence} so neighbors could verify the result later.",
                     "They shared the evidence and kept the final measurements.",
                     "A follow-up check confirmed the safeguard remained in place.",
