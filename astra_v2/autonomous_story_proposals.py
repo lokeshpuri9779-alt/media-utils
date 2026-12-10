@@ -68,6 +68,72 @@ MYSTERY_CAUSES = (
     "a pressure difference pulled cold air from the snow-filled forgotten tunnel through a floor vent",
 )
 
+# Every payoff repairs the mechanism that caused its own opening anomaly.
+# Multiple valid interventions per mystery create outcome-level variety without
+# allowing a generic resolution to drift away from the premise.
+MYSTERY_RESOLUTIONS = (
+    (
+        "raised the submerged warning bell, replaced its worn cable, and tested it against the current",
+        "anchored the bell housing above the silty current and added a monthly cable inspection",
+        "rerouted the warning cable to a protected buoy and verified the signal from shore",
+    ),
+    (
+        "replaced the faulty relay and synchronized every bridge-light circuit",
+        "isolated the delayed branch, then balanced the relay timing across the bridge",
+        "installed a visible circuit-status panel and tested all light rhythms together",
+    ),
+    (
+        "cleaned the pressure line and reset the timed release valve that fed the waterwheel",
+        "repaired the uphill pipe and added a pressure gauge before the wheel",
+        "recalibrated the release cycle so the wheel turned only when the reservoir pressure was safe",
+    ),
+    (
+        "realigned the tower mirror and confirmed that its beam reached the distant beacon",
+        "repaired the mirror drive and established a clear signal-check from the shoreline",
+        "marked the beacon's true bearing and locked the mirror to that verified path",
+    ),
+    (
+        "cleaned the stone tile and recorded both engraved map layers before the condensation faded",
+        "protected the shallow survey marks and made a dated tracing of the newly revealed streets",
+        "changed the archive routine so each morning's condensation map was checked against the stone",
+    ),
+    (
+        "repaired the clockwork shutter so the redirected beam no longer moved against the sun",
+        "fixed the shutter's timing gear and checked its shadow through a full daylight cycle",
+        "secured the shutter at the verified angle and documented the mechanism's safe adjustment",
+    ),
+    (
+        "realigned the rooftop lens and confirmed that the missing stars were visible again",
+        "removed the lens obstruction and compared the sky through an independent telescope",
+        "replaced the warped lens and added a reference-star check to the observatory routine",
+    ),
+    (
+        "cleared and reset the buried sluice gate, then measured the channel through a full cycle",
+        "repaired the gate timer and marked the brief reverse-current zone for passing boats",
+        "secured the sluice controls and added a public current check before each release",
+    ),
+    (
+        "secured the statue's wheeled plinth and sealed the maintenance hatch after checking its track",
+        "repaired the case latch and fitted a movement indicator to the statue's base",
+        "documented the caretaker access route and added a tamper-evident plinth marker",
+    ),
+    (
+        "sealed the cracked reed and irrigation pipe so wind could no longer imitate a distress call",
+        "repaired the hollow pipe joint and tested the orchard for false echoes in changing wind",
+        "separated the real warning channel from the irrigation line and verified both signals",
+    ),
+    (
+        "freed the jammed brass lens carriage and tested the lighthouse beam across the full sweep",
+        "replaced the damaged carriage guide and added a clear end-of-travel indicator",
+        "reset the lens stop and confirmed the beam cleared the housing at every rotation",
+    ),
+    (
+        "sealed the floor vent from the forgotten tunnel and insulated the room against the cold draft",
+        "repaired the pressure seal and checked the room temperature through a full night",
+        "closed the unused tunnel branch and added a draft check to the room's maintenance log",
+    ),
+)
+
 STAKES = (
     "before the evacuation bell sent everyone away",
     "before the last ferry left the harbor",
@@ -503,9 +569,10 @@ def proposal(index):
     setting, setting_visual = SETTINGS[setting_index]
     mystery, clue, visual = MYSTERIES[mystery_index]
     mystery_cause = MYSTERY_CAUSES[mystery_index]
+    outcome_index = (index // 37) % len(MYSTERY_RESOLUTIONS[mystery_index])
+    mystery_resolution = MYSTERY_RESOLUTIONS[mystery_index][outcome_index]
     stakes = _pick(index, STAKES, 19)
     discovery = _pick(index, DISCOVERIES, 23)
-    resolution = _pick(index, RESOLUTIONS, 37)
     emotional = _pick(index, EMOTIONAL_TURNS, 43)
     method = _pick(index, INVESTIGATION_METHODS, 47)
     obstacle = _pick(index, OBSTACLES, 53)
@@ -515,7 +582,8 @@ def proposal(index):
     # inject a second, unrelated plot engine into the four-beat sequence.
     pressure = _pick(index, PRESSURE_ARCS, 5)
     arc_complication, arc_reversal, arc_payoff = pressure
-    architecture = _pick(index, NARRATIVE_ARCHITECTURES, 11)
+    architecture_index = (index // 11) % len(NARRATIVE_ARCHITECTURES)
+    architecture = NARRATIVE_ARCHITECTURES[architecture_index]
     architecture_opening, architecture_build, architecture_turn, architecture_payoff = architecture
     # The dimensions rotate at different strides; this produces a large
     # deterministic combination space without claiming every draft is unique.
@@ -527,12 +595,13 @@ def proposal(index):
     story_vars = {
         "setting": setting, "actor": actor, "Actor": actor.capitalize(), "role": role,
         "mystery": mystery, "mystery_cause": mystery_cause,
+        "mystery_resolution": mystery_resolution, "resolution": mystery_resolution,
         "stakes": stakes, "clue": clue, "discovery": discovery,
         "emotional": emotional,
         "arc_complication": arc_complication, "causal_opening": causal_opening,
         "causal_test": causal_test, "method": method, "obstacle": obstacle,
         "causal_reveal": causal_reveal, "arc_reversal": arc_reversal,
-        "resolution": resolution, "causal_aftermath": causal_aftermath.rstrip(".!?"),
+        "causal_aftermath": causal_aftermath.rstrip(".!?"),
         "arc_payoff": arc_payoff.rstrip(".!?"), "consequence": consequence.rstrip(".!?"),
     }
     opening = _pick(index, STORY_OPENINGS, 29).format(**story_vars)
@@ -557,6 +626,11 @@ def proposal(index):
     return {
         "content_id": "astra-proposal-" + hashlib.sha256(f"proposal-{index}".encode()).hexdigest()[:20],
         "title": title,
+        "genre": "mystery",
+        "plot_structure": f"architecture-{architecture_index}",
+        "premise_id": f"mystery-{mystery_index}",
+        "outcome_id": f"mystery-{mystery_index}-outcome-{outcome_index}",
+        "causal_mechanism_id": f"mystery-{mystery_index}-mechanism",
         "kind": "unreviewed_causal_draft",
         "production_ready": False,
         "proposal_index": index,
