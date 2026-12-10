@@ -42,6 +42,55 @@ ARCS = [
             ("ONE MORE STORY", "Ava played it for her grandmother, and the quiet house filled with laughter again.", "signal", "HOME", "payoff"),
         ],
     },
+
+    {
+        "key": "fox-bell-spring",
+        "title": "The Fox and the Winter Bell",
+        "question": "What clue helped the fox find the hidden spring?",
+        "answer": "The bell rang whenever the creek ice shifted, revealing a spring beneath the stones.",
+        "beats": [
+            ("A BELL UNDER THE SNOW", "A young fox heard a faint bell beneath the snow, but every trail ended at the frozen creek. The fox returned each evening, listening carefully while the cold winter wind covered the sound.", "fox", "A HIDDEN SOUND", "reveal"),
+            ("THE ICE WAS MOVING", "The fox noticed that the bell rang only when the creek ice shifted. Instead of digging blindly, the fox watched the moving water, waited for the safest moment, and followed the sound upstream.", "fox", "FOLLOW THE SOUND", "build"),
+            ("A SPRING BELOW", "At the bend, the fox found a small spring keeping one patch of ice thin. Beneath the clear water lay the bell, caught between two stones and still ringing with every passing current.", "fox", "THE DISCOVERY", "twist"),
+            ("WATER FOR WINTER", "The fox nudged the loose stones apart and freed the bell without stepping onto the ice. By morning, the forest animals followed its sound to the spring and found fresh water throughout winter.", "fox", "A SAFE SPRING", "payoff"),
+        ],
+    },
+    {
+        "key": "owl-vanishing-stars",
+        "title": "The Owl Who Counted the Stars",
+        "question": "What was hiding the stars above the valley?",
+        "answer": "A harmless ribbon of ash from a warm rock was drifting across the night sky.",
+        "beats": [
+            ("STARS DISAPPEARED", "An old owl noticed that the stars above the valley seemed to disappear one by one. The owl first blamed drifting clouds, then realized the strange pattern returned whenever the mountain wind changed.", "owl", "A STRANGE PATTERN", "reveal"),
+            ("WATCHING THE WIND", "The owl watched the night sky from three different trees and compared the gaps between stars. Each time the wind turned east, a dark ribbon crossed the same narrow part of the valley.", "owl", "THREE VIEWPOINTS", "build"),
+            ("THE DARK RIBBON", "Following the ribbon, the owl discovered a harmless cloud of ash rising from a distant warm rock. The ash spread thinly across the sky, hiding the smallest stars without changing their positions.", "owl", "THE EXPLANATION", "twist"),
+            ("THE CLEAR RIDGE", "The owl guided the valley animals to a sheltered ridge where the sky stayed clear. Together they watched the stars return, and the owl learned that careful observation can calm needless fear.", "owl", "FEAR BECOMES WONDER", "payoff"),
+        ],
+    },
+    {
+        "key": "otter-stone-crossing",
+        "title": "The Otter's Quiet Crossing",
+        "question": "Why did the otter place stones beside the river?",
+        "answer": "The stones marked a safer route through the current, not a bridge across it.",
+        "beats": [
+            ("THE STONE LINE", "A river otter found a line of smooth stones arranged across the shallow stream near home. Each morning the otter added one more, yet the line always ended just before reaching the opposite bank.", "otter", "AN UNFINISHED PATH", "reveal"),
+            ("LEAVES SHOW THE WAY", "The otter tested the current and noticed that floating leaves gathered beside a fallen branch. The stones were not a bridge at all; they marked the quietest route through the water safely.", "otter", "READ THE CURRENT", "build"),
+            ("THE RIVER ROSE", "After a night of heavy rain, the branch shifted and the current grew stronger. The otter waited until the river slowed, then moved the loose stones toward a sheltered bend nearby, away from danger.", "otter", "WAIT FOR SAFETY", "twist"),
+            ("A ROUTE FOR ALL", "By sunrise, the otter had marked a safe crossing that stayed above the deepest channel. Other river animals used the route, and the otter left the stones in place as a quiet guide.", "otter", "A SHARED CROSSING", "payoff"),
+        ],
+    },
+    {
+        "key": "rabbit-warm-spring",
+        "title": "The Rabbit and the Green Patch",
+        "question": "Why did one corner of the meadow stay green?",
+        "answer": "A sheltered spring warmed the soil beneath the old tree.",
+        "beats": [
+            ("GREEN UNDER THE SNOW", "A small rabbit found a patch of green beneath an old tree while the rest of the meadow remained buried in snow. The rabbit returned daily, wondering why that single patch never froze.", "rabbit", "A WINTER MYSTERY", "reveal"),
+            ("WARM AIR BELOW", "The rabbit noticed warm air rising through a crack between the roots. Rather than widening it, the rabbit cleared fallen leaves and watched the soil gently breathe beneath the frost each morning.", "rabbit", "FOLLOW THE WARMTH", "build"),
+            ("THE HIDDEN SPRING", "One morning the rabbit saw tiny shoots emerging around the warm opening. The rabbit followed the roots and discovered a spring protected from the cold by stones and deep earth below the meadow.", "rabbit", "THE SOURCE", "twist"),
+            ("THE FIRST GREEN CORNER", "The rabbit led other meadow animals to the sheltered spring, where fresh water gathered without melting the whole snowfield. By spring, the patch had become the first green corner of the meadow for everyone.", "rabbit", "A PLACE TO GATHER", "payoff"),
+        ],
+    },
 ]
 
 
