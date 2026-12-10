@@ -3,6 +3,11 @@ name: ASTRA V2 - Five-minute Publish Queue Check
 # Lightweight scheduler only: it never generates, renders, or uploads videos.
 # The verified publisher remains the only workflow allowed to publish.
 on:
+  # Branch-only push trigger validates the queue checker in CI without waking
+  # the production publisher. The five-minute schedule becomes active on main.
+  push:
+    branches:
+      - astra/five-minute-publish-queue
   schedule:
     - cron: '*/5 * * * *'
 
@@ -85,7 +90,7 @@ jobs:
           fi
 
       - name: Wake the verified publisher
-        if: steps.active.outputs.dispatch == 'true'
+        if: github.ref == 'refs/heads/main' && steps.active.outputs.dispatch == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
