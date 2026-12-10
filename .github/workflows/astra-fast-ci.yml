@@ -108,9 +108,17 @@ jobs:
           python -m unittest discover -s tests -p 'test_semantic_video_gate.py' -v
       - name: Run story and novelty safeguards
         run: |
+          set -euo pipefail
           python -m unittest discover -s tests -p 'test_plot_engine_story_supply.py' -v
           python -m unittest discover -s tests -p 'test_plot_engine_novelty_benchmark.py' -v
-          python -m astra_v2.plot_engine_novelty_benchmark
+          python -m astra_v2.plot_engine_novelty_benchmark | tee plot_engine_novelty_benchmark.txt
+      - name: Preserve plot-engine benchmark evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-plot-engine-novelty-benchmark
+          path: plot_engine_novelty_benchmark.txt
+          if-no-files-found: error
+          retention-days: 7
           python -m unittest discover -s tests -p 'test_free_story_engine.py' -v
           python -m unittest discover -s tests -p 'test_astra_story_*.py' -v
           python -m unittest discover -s tests -p 'test_astra_editorial_candidate_report.py' -v
