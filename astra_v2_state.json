@@ -3,7 +3,7 @@
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 9,
-  "confirmed_today": 8,
+  "confirmed_today": 9,
   "last_attempt_at": "2026-12-10T07:55:10.511528+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16484,16 +16484,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "7Nzrze1NcQs": {
-      "content_id": "rayvan-free-original-fae652c79ccda075",
+    },
+    "rayvan-free-original-fae652c79ccda075": {
+      "video_id": "7Nzrze1NcQs",
+      "confirmed_at": "2026-12-10T07:56:49.609490+00:00",
       "title": "The Rabbit and the Green Patch",
-      "day": "2026-12-10",
-      "uploaded_at": "2026-12-10T07:55:12.018091+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-10T07:55:12.018091+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "",
       "story_beats": [
@@ -16534,9 +16532,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-10T07:54:22.086702+00:00",
@@ -33484,6 +33483,6 @@
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-10T07:12:07.752858+00:00",
+  "last_reconciliation_at": "2026-12-10T07:56:49.291757+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
