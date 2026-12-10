@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from astra_v2.artwork_gap_queue import build_repair_queue, save_repair_queue
+from astra_v2.creative import authored_scene_repair_context, _bounded_story_art_context
 
 
 class ArtworkGapQueueTests(unittest.TestCase):
@@ -81,6 +82,38 @@ class ArtworkGapQueueTests(unittest.TestCase):
         }]}
         row = build_repair_queue(selection, lane=0)["items"][0]["missing_shots"][0]
         self.assertEqual(row["scene_id"], "002")
+        self.assertEqual(row["scene_id_source"], "verified_story_beat_ordinal")
+
+    def test_long_authored_speech_keeps_exact_scene_identity(self):
+        # Production background-gap reports retain up to 500 characters of
+        # source narration. The matching authored excerpt must retain the same
+        # bounded text; a 160-character excerpt cannot prove the exact beat.
+        speech = (
+            "The river otter studied the stones beside the shallow stream. "
+            "Each morning it added one more stone, but the line always ended "
+            "before the opposite bank. After watching the current, the otter "
+            "noticed leaves gathering beside a fallen branch and understood "
+            "that the stones marked the safest route rather than a bridge."
+        )
+        story = {
+            "content_id": "long-story",
+            "title": "The Otter and the Quiet Route",
+            "genre": "fiction",
+            "story_beats": [{"speech": speech, "visual_prompt": "An otter studies stones."}],
+        }
+        story_context = _bounded_story_art_context(story)
+        authored = authored_scene_repair_context(story, 1)
+        self.assertGreater(len(authored["authored_fields"]["speech"]), 160)
+        result = build_repair_queue({"background_review_gaps": [{
+            "content_id": "long-story",
+            "story_context": story_context,
+            "missing_shots": [{
+                "shot": 1, "reason": "scene_unresolved",
+                "authored_context": authored,
+            }],
+        }]}, lane=0)
+        row = result["items"][0]["missing_shots"][0]
+        self.assertEqual(row["scene_id"], "001")
         self.assertEqual(row["scene_id_source"], "verified_story_beat_ordinal")
 
     def test_scene_id_resolution_fails_closed_on_mismatch_or_untrusted_source(self):

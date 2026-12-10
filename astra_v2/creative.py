@@ -190,7 +190,7 @@ def authored_scene_repair_context(story, shot_number):
     for key in fields:
         value = beat.get(key)
         if isinstance(value, str) and value.strip():
-            excerpts[key] = " ".join(value.split())[:160]
+            excerpts[key] = " ".join(value.split())[:500 if key == "speech" else 160]
     top = story.get("story_environment")
     if isinstance(top, str) and top.strip():
         excerpts["story_level_environment"] = " ".join(top.split())[:160]
