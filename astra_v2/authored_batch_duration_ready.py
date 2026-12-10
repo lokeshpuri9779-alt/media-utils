@@ -1,6 +1,6 @@
 """Three duration-ready, single-animal stories for review and production gating.
 
-Scripts are authored to the current 130–152 spoken-word Short preflight.
+Scripts are authored to the current 154–168 spoken-word Short preflight.
 They remain subject to the complete novelty, editorial, renderer, audiovisual,
 and publication checks; inclusion here is not a publication authorization.
 """
@@ -14,7 +14,7 @@ PLOTS = [
 ("rabbit-winter-seed-vault", "The Rabbit and the Winter Seed Vault", "animal adventure", [
     ("THE EMPTY SHELF", "Rowan the rabbit visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had vanished. The animals had saved those seeds for the first warm days of spring. Nothing moved without a reason.", "rabbit", "EMPTY SHELF"),
     ("THE TRAIL ENDS", "Rowan followed seed husks toward an old oak. The trail ended beside a hollow root, too narrow to see inside. Rowan listened carefully and heard a faint rustle beneath the tree. The oak roots held the pouch.", "rabbit", "A HIDDEN SOUND"),
-    ("THE SEED POUCH FOUND", "Rowan examined the hollow root and spotted the missing pouch in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The kernels stayed dry. A careful search had saved them.", "rabbit", "SEEDS FOUND"),
+    ("THE SEED POUCH FOUND", "Rowan examined the hollow root and spotted the missing pouch in a dry pocket beneath the oak. It had slipped through a crack when the shelf tilted. The kernels stayed dry. A careful search had saved them for spring.", "rabbit", "SEEDS FOUND"),
     ("A SPRING PROMISE", "Rowan checked the seeds and placed them in a clean jar on the highest shelf, away from damp ground. When spring arrived, the animals planted them together, and the garden grew again. Spring planting could begin.", "rabbit", "READY FOR SPRING"),
 ]),
 ("owl-glass-moon", "The Owl and the Glass Moon", "animal fantasy", [
