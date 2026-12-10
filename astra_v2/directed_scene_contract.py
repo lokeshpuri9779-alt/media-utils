@@ -148,7 +148,7 @@ def directed_scene_issue(shot):
         explicit_subject = str(shot.get("story_subject") or "").strip().lower()
         supported_subjects = {name for name, _pattern in SUBJECTS}
         subject_is_narrated = bool(explicit_subject and explicit_subject in supported_subjects
-            and re.search(r"(?<!\\w)" + re.escape(explicit_subject) + r"(?!\\w)", text, re.I))
+            and re.search(r"(?<!\w)" + re.escape(explicit_subject) + r"(?!\w)", text, re.I))
         if not subject_is_narrated:
             return "signal_graphic_does_not_depict_narrated_event"
     subject = str(shot.get("story_subject") or shot.get("visual") or "").lower()
