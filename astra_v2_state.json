@@ -16587,11 +16587,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-10T16:33:23.649525+00:00",
+  "last_preflight_at": "2026-12-10T17:33:35.371226+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-10T16:34:31.506576+00:00",
+    "at": "2026-12-10T17:34:42.100076+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -33535,7 +33535,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-10T16:34:31.506531+00:00",
+    "at": "2026-12-10T17:34:42.100022+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "no_approved_original_story_available",
     "character_memory": "not_reported",
@@ -33546,13 +33546,13 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-10T16:34:31.506569+00:00",
+    "at": "2026-12-10T17:34:42.100068+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-10T16:34:01.538223+00:00",
+    "at": "2026-12-10T17:34:11.218459+00:00",
     "outcome": "quality_skip",
     "reason": "no_approved_original_story_available",
     "content_id": "",
@@ -34052,7 +34052,7 @@
                   "visual_prompt": "A river otter on a riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
                   "visual_intent": "A river otter on a riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
                   "visual": "otter",
-                  "speech": "A river otter found a line of smooth stones arranged across the shallow stream near home. Each morning the otter added one more, yet the line always ended just "
+                  "speech": "A river otter found a line of smooth stones arranged across the shallow stream near home. Each morning the otter added one more, yet the line always ended just before reaching the opposite bank. The otter studied the water before stepping closer."
                 },
                 "source": "unmodified_story_input",
                 "review_only": true
@@ -34067,7 +34067,7 @@
                   "visual_prompt": "The same otter watches floating leaves gather beside a fallen branch, studying the quieter water route through the stream.",
                   "visual_intent": "The same otter watches floating leaves gather beside a fallen branch, studying the quieter water route through the stream.",
                   "visual": "otter",
-                  "speech": "The otter tested the current and noticed that floating leaves gathered beside a fallen branch. The stones were not a bridge at all; they marked the quietest rou"
+                  "speech": "The otter tested the current and noticed that floating leaves gathered beside a fallen branch. The stones were not a bridge at all; they marked the quietest route through the water safely. It never needed to cross the strongest current."
                 },
                 "source": "unmodified_story_input",
                 "review_only": true
@@ -34082,7 +34082,7 @@
                   "visual_prompt": "The otter waits beside a swollen river after rain, moving loose stones toward a sheltered bend away from the strongest current.",
                   "visual_intent": "The otter waits beside a swollen river after rain, moving loose stones toward a sheltered bend away from the strongest current.",
                   "visual": "otter",
-                  "speech": "After a night of heavy rain, the branch shifted and the current grew stronger. The otter waited until the river slowed, then moved the loose stones toward a she"
+                  "speech": "After a night of heavy rain, the branch shifted and the current grew stronger. The otter waited until the river slowed, then moved the loose stones toward a sheltered bend nearby, away from danger. The stones stayed visible beside the safer route."
                 },
                 "source": "unmodified_story_input",
                 "review_only": true
@@ -34097,7 +34097,7 @@
                   "visual_prompt": "The otter stands beside a marked shallow crossing as small river animals use the calm route above the deeper channel.",
                   "visual_intent": "The otter stands beside a marked shallow crossing as small river animals use the calm route above the deeper channel.",
                   "visual": "otter",
-                  "speech": "By sunrise, the otter had marked a safe crossing that stayed above the deepest channel. Other river animals used the route, and the otter left the stones in pla"
+                  "speech": "By sunrise, the otter had marked a safe crossing that stayed above the deepest channel. Other river animals used the route, and the otter left the stones in place as a quiet guide. The river carried the lesson downstream."
                 },
                 "source": "unmodified_story_input",
                 "review_only": true
@@ -34972,7 +34972,7 @@
     }
   },
   "last_workflow_result": {
-    "at": "2026-12-10T16:34:31.505463+00:00",
+    "at": "2026-12-10T17:34:42.098944+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -34984,7 +34984,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-10T16:34:31.506058+00:00",
+    "at": "2026-12-10T17:34:42.099477+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
@@ -35452,7 +35452,7 @@
               {
                 "authored_context": {
                   "authored_fields": {
-                    "speech": "A river otter found a line of smooth stones arranged across the shallow stream near home. Each morning the otter added one more, yet the line always ended just ",
+                    "speech": "A river otter found a line of smooth stones arranged across the shallow stream near home. Each morning the otter added one more, yet the line always ended just before reaching the opposite bank. The otter studied the water before stepping closer.",
                     "visual": "otter",
                     "visual_intent": "A river otter on a riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
                     "visual_prompt": "A river otter on a riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank."
@@ -35467,7 +35467,7 @@
               {
                 "authored_context": {
                   "authored_fields": {
-                    "speech": "The otter tested the current and noticed that floating leaves gathered beside a fallen branch. The stones were not a bridge at all; they marked the quietest rou",
+                    "speech": "The otter tested the current and noticed that floating leaves gathered beside a fallen branch. The stones were not a bridge at all; they marked the quietest route through the water safely. It never needed to cross the strongest current.",
                     "visual": "otter",
                     "visual_intent": "The same otter watches floating leaves gather beside a fallen branch, studying the quieter water route through the stream.",
                     "visual_prompt": "The same otter watches floating leaves gather beside a fallen branch, studying the quieter water route through the stream."
@@ -35482,7 +35482,7 @@
               {
                 "authored_context": {
                   "authored_fields": {
-                    "speech": "After a night of heavy rain, the branch shifted and the current grew stronger. The otter waited until the river slowed, then moved the loose stones toward a she",
+                    "speech": "After a night of heavy rain, the branch shifted and the current grew stronger. The otter waited until the river slowed, then moved the loose stones toward a sheltered bend nearby, away from danger. The stones stayed visible beside the safer route.",
                     "visual": "otter",
                     "visual_intent": "The otter waits beside a swollen river after rain, moving loose stones toward a sheltered bend away from the strongest current.",
                     "visual_prompt": "The otter waits beside a swollen river after rain, moving loose stones toward a sheltered bend away from the strongest current."
@@ -35497,7 +35497,7 @@
               {
                 "authored_context": {
                   "authored_fields": {
-                    "speech": "By sunrise, the otter had marked a safe crossing that stayed above the deepest channel. Other river animals used the route, and the otter left the stones in pla",
+                    "speech": "By sunrise, the otter had marked a safe crossing that stayed above the deepest channel. Other river animals used the route, and the otter left the stones in place as a quiet guide. The river carried the lesson downstream.",
                     "visual": "otter",
                     "visual_intent": "The otter stands beside a marked shallow crossing as small river animals use the calm route above the deeper channel.",
                     "visual_prompt": "The otter stands beside a marked shallow crossing as small river animals use the calm route above the deeper channel."
