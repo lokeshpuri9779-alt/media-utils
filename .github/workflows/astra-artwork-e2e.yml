@@ -61,6 +61,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_reviewed_manifest_metadata.py' -v
       - name: Verify production preload opt-in reviewed artwork binding
         run: python -m unittest discover -s tests -p 'test_preload_reviewed_art.py' -v
+      - name: Verify exact reviewed character and background pair binding
+        run: python -m unittest discover -s tests -p 'test_reviewed_character_scene_binding.py' -v
       - name: Verify approved artwork bundle handoff
         run: python -m unittest discover -s tests -p 'test_reviewed_art_bundle.py' -v
       - name: Verify remote approved artwork receipt transport
