@@ -286,6 +286,102 @@ PLOT_ENGINES = (
         "A replacement gear had the wrong number of teeth",
         "installed the correct gear and preserved the old part as evidence",
     ),
+    (
+        "A mountain weather station sent clear skies while a storm closed the only pass",
+        "compared its readings with independent instruments along the ridge",
+        "A cracked sensor housing was warming the temperature probe in direct sunlight",
+        "replaced the shield and created a cross-check before travel warnings were issued",
+    ),
+    (
+        "A ferry arrived on time but repeatedly missed the people waiting at the old pier",
+        "matched passenger reports against tide tables and the vessel's route log",
+        "A new sandbar had shifted the safe approach away from the marked landing",
+        "charted the new channel and moved the public timetable to the correct pier",
+    ),
+    (
+        "A greenhouse produced healthy leaves but almost no fruit during pollination season",
+        "observed flower visits at different hours and checked the ventilation cycle",
+        "The night vents were opening during the pollinators' brief active window",
+        "reset the vents and protected the next flowering cycle with a simple schedule",
+    ),
+    (
+        "A village solar network stored plenty of energy but still lost power each evening",
+        "measured demand at each feeder while tracing the battery discharge pattern",
+        "One shared controller was reserving capacity for a circuit that no longer existed",
+        "reassigned the reserve and added a monthly circuit map verification",
+    ),
+    (
+        "A railway signal showed a clear route while a maintenance trolley remained on the line",
+        "compared the signal relay state with the track circuit's physical feedback",
+        "A loose return connection was reporting an occupied section as clear",
+        "repaired the connection and required an independent occupancy check before clearance",
+    ),
+    (
+        "A coastal warning siren sounded after the tide had already begun to recede",
+        "aligned the siren log with pressure readings from separate shoreline gauges",
+        "The gauge clock had drifted, delaying every warning calculated from its measurements",
+        "synchronized the instruments and added a timestamp check to each alert",
+    ),
+    (
+        "A library's climate system protected rare books but damaged the public reading room",
+        "mapped temperature and humidity at several heights in both spaces",
+        "A blocked return vent was trapping conditioned air around the archive shelves",
+        "balanced the airflow and installed separate monitoring for the two rooms",
+    ),
+    (
+        "A mountain cable car stopped whenever the valley became unusually quiet",
+        "compared its safety sensor readings with vibration and wind measurements",
+        "A loose panel was confusing the acoustic sensor with a cable fault",
+        "secured the panel and tested the alarm against a recorded set of safe conditions",
+    ),
+    (
+        "A harbor's floating marker drifted even when the water appeared calm",
+        "tracked its position against fixed shore points through a full tide cycle",
+        "A damaged mooring swivel was storing tension and releasing it in small bursts",
+        "replaced the swivel and added a visual position check to the harbor log",
+    ),
+    (
+        "A community radio broadcast reached the hills but disappeared in the town center",
+        "mapped reception while testing the transmitter with a temporary antenna",
+        "A nearby metal structure was reflecting the signal into a narrow dead zone",
+        "relocated the antenna and published a coverage map for emergency listeners",
+    ),
+    (
+        "A school garden's irrigation used less water but left the newest beds dry",
+        "measured flow at each branch while testing the valves in sequence",
+        "A pressure regulator was sending most of the reduced flow to the oldest beds",
+        "balanced the branches and added a weekly end-line flow test",
+    ),
+    (
+        "A cave mapping team found two passages that appeared to occupy the same space",
+        "repeated the survey from stable control points with separate instruments",
+        "One instrument had applied an outdated magnetic correction to its compass readings",
+        "reprocessed the survey and marked the corrected route before exploration resumed",
+    ),
+    (
+        "A cold-storage depot recorded safe temperatures while one delivery spoiled",
+        "compared the vehicle logger with independent probes placed beside each crate",
+        "The logger was mounted near the cooling outlet rather than the warmest cargo zone",
+        "moved the probe and required a load-position check before dispatch",
+    ),
+    (
+        "A floodplain sensor warned of rising water after nearby fields were already submerged",
+        "compared its readings with ground markers and upstream flow measurements",
+        "Silt had buried the sensor inlet and slowed its response to changing water levels",
+        "raised the inlet and added a field inspection after every major flood",
+    ),
+    (
+        "A lighthouse beam appeared weaker at sea despite passing every maintenance check",
+        "measured the beam from several bearings and inspected the lens alignment",
+        "A replacement lens had been fitted backward, scattering light inside the housing",
+        "reoriented the lens and added a beam-direction test to the maintenance record",
+    ),
+    (
+        "A market's shared weighing station gave different totals for identical baskets",
+        "tested the scale with sealed reference weights before and after each market session",
+        "A loose platform foot shifted under uneven loads and changed the reading",
+        "leveled the platform and introduced a public reference-weight check",
+    ),
 )
 
 # Narrative architectures change the order and agency of the investigation.
@@ -620,7 +716,10 @@ def replenish(path, count=24, history=()):
     for _ in range(count * 200):
         if len(added) >= count:
             break
-        if next_index % 2:
+        if next_index % 4 == 0:
+            from astra_v2.plot_engine_story_supply import plot_engine_proposal
+            candidate = plot_engine_proposal(next_index)
+        elif next_index % 2:
             from astra_v2.genre_story_supply import genre_proposal, balanced_genre_index, balanced_structure_index
             candidate = genre_proposal(
                 next_index,
