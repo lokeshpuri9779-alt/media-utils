@@ -25,7 +25,7 @@ class OmniRouteTests(unittest.TestCase):
 
     def test_all_provider_prompts_require_fast_suspense_and_fuller_narration(self):
         self.assertIn("cold-open", omniroute.PROMPT)
-        self.assertIn("32-38 spoken words per beat", omniroute.PROMPT)
+        self.assertIn("38-42 spoken words per beat", omniroute.PROMPT)
         self.assertIn("fair but surprising", omniroute.PROMPT)
         self.assertIn("consequence of each beat must directly cause the next beat", omniroute.PROMPT)
         self.assertIn("seed the twist clue before revealing it", omniroute.PROMPT)
@@ -52,16 +52,16 @@ class OmniRouteTests(unittest.TestCase):
 
     def test_generated_story_length_is_bounded_and_not_thin(self):
         from astra_v2.story_pacing import validate_generated_story
-        beats = [{"speech": " ".join(["word"] * 33) + (" only then" if i < 2 else ".")}
+        beats = [{"speech": " ".join(["word"] * 40) + (" only then" if i < 2 else ".")}
                  for i in range(4)]
         beats[2]["speech"] = '"Stay close!" ' + beats[2]["speech"]
         result = validate_generated_story(beats)
-        self.assertEqual(result["word_count"], 138)
+        self.assertEqual(result["word_count"], 160)
         self.assertEqual(result["dialogue_beat_count"], 1)
         self.assertEqual(result["cliffhanger_beat_count"], 2)
         self.assertFalse(result["approval"])
         without_dialogue = [dict(beat) for beat in beats]
-        without_dialogue[2]["speech"] = " ".join(["word"] * 33) + "."
+        without_dialogue[2]["speech"] = " ".join(["word"] * 40) + "."
         with self.assertRaisesRegex(ValueError, "dialogue line"):
             validate_generated_story(without_dialogue)
         without_hooks = [dict(beat) for beat in beats]
@@ -69,14 +69,14 @@ class OmniRouteTests(unittest.TestCase):
         without_hooks[1]["speech"] = " ".join(["word"] * 33) + "."
         with self.assertRaisesRegex(ValueError, "scene-ending hooks"):
             validate_generated_story(without_hooks)
-        with self.assertRaisesRegex(ValueError, "20-42 words"):
+        with self.assertRaisesRegex(ValueError, "36-42 words"):
             validate_generated_story([{"speech": "too short"}] * 4)
 
     def test_duration_preflight_rejects_short_legacy_scripts_before_render(self):
         from astra_v2.creative import script_duration_preflight
-        good = {"story_beats": [{"speech": " ".join(["word"] * 35)} for _ in range(4)]}
+        good = {"story_beats": [{"speech": " ".join(["word"] * 40)} for _ in range(4)]}
         short = {"story_beats": [{"speech": " ".join(["word"] * 20)} for _ in range(4)]}
-        too_long = {"story_beats": [{"speech": " ".join(["word"] * 39)} for _ in range(4)]}
+        too_long = {"story_beats": [{"speech": " ".join(["word"] * 43)} for _ in range(4)]}
         self.assertTrue(script_duration_preflight(good))
         self.assertFalse(script_duration_preflight(short))
         self.assertFalse(script_duration_preflight(too_long))
