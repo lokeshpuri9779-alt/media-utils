@@ -285,8 +285,7 @@ PLOT_ENGINES = (
         "observed its mechanism through one full cycle without adjusting it",
         "A replacement gear had the wrong number of teeth",
         "installed the correct gear and preserved the old part as evidence",
-    ),,
-
+    ),
     (
         "A mountain weather station sent clear skies while a storm closed the only pass",
         "compared its readings with independent instruments along the ridge",
