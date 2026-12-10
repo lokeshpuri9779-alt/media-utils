@@ -4,12 +4,12 @@ name: ASTRA V2 - Five-minute Publish Queue Check
 # The verified publisher remains the only workflow allowed to publish.
 on:
   # Branch-only push trigger validates the queue checker in CI without waking
-  # the production publisher. The five-minute schedule becomes active on main.
+  # the production publisher. The five-minute schedule becomes active on main; offset minutes avoid the top-of-hour spike.
   push:
     branches:
       - astra/five-minute-publish-queue
   schedule:
-    - cron: '*/5 * * * *'
+    - cron: '2-59/5 * * * *'
 
 concurrency:
   group: astra-v2-publish-queue-check
