@@ -18,7 +18,8 @@ PALETTE = {
 
 def _species(story):
     raw = " ".join(str(story.get(k) or "") for k in ("story_subject","story_cast","title","visual_bible"))
-    found = [s for s in SPECIES if re.search(r"\\b"+s+r"\\b", raw.lower())]
+    tokens = set(re.findall(r"[a-z]+", raw.lower()))
+    found = [s for s in SPECIES if s in tokens]
     return found[0] if len(found) == 1 else None
 
 def _sprite(species):
@@ -75,5 +76,5 @@ def generate_review_only_sprites(stories, output_root, limit=32):
                      "status":"review_only","continuity_status":"not_verified","production_eligible":False,
                      "review_required":["semantic_match","character_continuity","scene_fit"]})
     queue = folder/"review_queue.json"
-    queue.write_text(json.dumps({"assets":rows},indent=2)+"\\n",encoding="utf-8")
+    queue.write_text(json.dumps({"assets":rows},indent=2)+"\n",encoding="utf-8")
     return {"generated":len(rows),"review_queue":str(queue),"production_approved":0}
