@@ -92,8 +92,8 @@ class StoryInventoryTests(unittest.TestCase):
             with self.subTest(title=story["title"]):
                 self.assertEqual(len(story["story_beats"]), 4)
                 words = sum(len(beat["speech"].split()) for beat in story["story_beats"])
-                self.assertGreaterEqual(words, 130)
-                self.assertLessEqual(words, 152)
+                self.assertGreaterEqual(words, 154)
+                self.assertLessEqual(words, 168)
                 self.assertTrue(script_duration_preflight(story))
                 self.assertEqual(story["kind"], "authored_causal_story")
                 self.assertTrue(story["production_ready"])

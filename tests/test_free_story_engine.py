@@ -28,10 +28,12 @@ class FreeStoryTests(unittest.TestCase):
             story = by_id[content_id]
             beats = story["story_beats"]
             words = sum(len(beat["speech"].split()) for beat in beats)
-            self.assertGreaterEqual(words, 130)
-            self.assertLessEqual(words, 152)
+            self.assertGreaterEqual(words, 154)
+            self.assertLessEqual(words, 168)
             actor = key.split("-")[0]
             for beat in beats:
+                self.assertGreaterEqual(len(beat["speech"].split()), 36)
+                self.assertLessEqual(len(beat["speech"].split()), 42)
                 self.assertEqual(beat["visual"], actor)
                 self.assertIn(actor, beat["speech"].lower())
 

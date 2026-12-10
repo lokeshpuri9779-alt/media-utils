@@ -11,7 +11,7 @@ PLOTS = [
         [
             [
                 "A SOUND BETWEEN THE TREES",
-                "At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+                "At the edge of the orchard, a fox named Fern heard three knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
                 "fox",
                 "THREE SOFT KNOCKS"
             ],
@@ -29,7 +29,7 @@ PLOTS = [
             ],
             [
                 "A SONG FOR EVENING",
-                "Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+                "Fern moved the fallen branch away from the trunk and placed it beside a stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
                 "fox",
                 "THE ORCHARD'S SONG"
             ]
@@ -42,25 +42,25 @@ PLOTS = [
         [
             [
                 "THE BLUE WATER",
-                "An otter named Ollie found one tide pool glowing blue while every nearby pool looked clear. The color appeared only after the afternoon waves pulled away. Ollie watched from the warm rocks and wondered what made this little corner of shore shine.",
+                "An otter named Ollie found one tide pool glowing blue while every pool looked clear. The color appeared only after the afternoon waves pulled away. Ollie watched from the warm rocks and wondered what made this little corner of shore shine.",
                 "otter",
                 "BLUE WATER"
             ],
             [
                 "THE COLOR DISAPPEARED",
-                "Ollie waited for the next wave and watched the blue pool turn clear beneath the moving water. When the sea retreated, the blue returned around the smooth stones. Ollie looked closely but found no paint, shells, or bright fish beneath the shallow surface.",
+                "Ollie waited for the next wave and watched the blue pool turn clear beneath the moving water. When the sea retreated, the blue returned around the smooth stones. Ollie looked closely but found no paint, shells, or fish beneath the shallow surface.",
                 "otter",
                 "COLOR RETURNS"
             ],
             [
                 "THE TINY LIGHTS",
-                "At dusk, Ollie noticed tiny points of light gathering where the water touched the sand. The gentle movement stirred glowing plankton inside the pool. Each small wave made the living lights shimmer, creating a blue glow that faded whenever the water became still.",
+                "At dusk, Ollie noticed tiny points of light gathering where the water touched the sand. The movement stirred glowing plankton inside the pool. Each small wave made the living lights shimmer, creating a blue glow that faded whenever the water became still.",
                 "otter",
                 "TINY LIGHTS"
             ],
             [
                 "A QUIET SHORE",
-                "Ollie left the tide pool undisturbed and watched the glow brighten beneath the evening sky. The next wave carried the tiny lights back toward the sea. Ollie rested on the warm rock, glad the strange color came from living things, not a hidden treasure.",
+                "Ollie left the tide pool undisturbed and watched the glow brighten beneath the evening sky. The next wave carried the tiny lights back toward the sea. Ollie rested on the warm rock, glad the color came from living things, not treasure.",
                 "otter",
                 "A LIVING GLOW"
             ]
@@ -73,7 +73,7 @@ PLOTS = [
         [
             [
                 "THE BELL WENT QUIET",
-                "A squirrel named Nori noticed that the little bell beside the forest clearing no longer rang in the morning breeze. The animals used its gentle sound to find the shared winter store. Nori sat beneath the branch and listened for the familiar note.",
+                "A squirrel named Nori noticed that the bell beside the forest clearing no longer rang in the morning breeze. The animals used its gentle sound to find the shared winter store. Nori sat beneath the branch and listened for the familiar note.",
                 "squirrel",
                 "THE QUIET BELL"
             ],

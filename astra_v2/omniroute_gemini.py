@@ -178,7 +178,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "different shots through action, composition, location or a supported "
         "prop; do not create variety by changing animal tags. "
         "Each beat must also have headline, speech, visual, label, story_beat. "
-        "Aim for 32-38 words per beat (130-152 total); each beat must contain 20-42 whitespace-separated words to meet the natural 50-59 second Shorts duration without slowing, padding or truncating narration. Count every beat before returning JSON and rewrite any beat outside this range; headline and label words do not count. "
+        "Aim for 38-42 words per beat (154-168 total); each beat must contain 36-42 whitespace-separated words to meet the natural 50-59 second Shorts duration without slowing, padding or truncating narration. Count every beat before returning JSON and rewrite any beat outside this range; headline and label words do not count. "
         "visual must be one of the supported animal subjects and must match the "
         "animal explicitly named in visual_prompt. Keep at least one protagonist "
         "visual tag consistent across two or more beats; never change tags merely "

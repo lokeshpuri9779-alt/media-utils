@@ -12,7 +12,7 @@ class ScriptDurationContractTests(unittest.TestCase):
         self.assertFalse(script_duration_preflight(self.story(50)))
 
     def test_reasonable_script_accepted(self):
-        self.assertTrue(script_duration_preflight(self.story(130)))
+        self.assertTrue(script_duration_preflight(self.story(160)))
 
     def test_excessive_script_rejected(self):
         self.assertFalse(script_duration_preflight(self.story(210)))
