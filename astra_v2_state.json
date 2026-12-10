@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 3,
+  "attempts": 4,
   "confirmed_today": 3,
-  "last_attempt_at": "2026-12-09T21:25:53.832972+00:00",
+  "last_attempt_at": "2026-12-10T06:34:03.656695+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -16242,30 +16242,93 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
-  "last_outcome": "published",
-  "last_preflight_at": "2026-12-09T21:28:02.612127+00:00",
-  "last_preflight_reason": "min_interval",
-  "last_preflight_outcome": "published",
+  "pending": {
+    "cG6NYibDY7g": {
+      "content_id": "rayvan-forge-0461a322de63708f",
+      "title": "The Fox and the Echoing Orchard",
+      "day": "2026-12-10",
+      "uploaded_at": "2026-12-10T06:34:05.435539+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "3db380a4ae21f575caa3eb6dc19fbcbd385b6d3e5ca9df9b67bfe953cbe1527a",
+      "story_beats": [
+        {
+          "headline": "A SOUND BETWEEN THE TREES",
+          "speech": "At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+          "visual": "fox",
+          "visual_prompt": "fox: At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+          "visual_intent": "At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+          "label": "THREE SOFT KNOCKS",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SOUND MOVED",
+          "speech": "Fern stood beside the oldest apple tree and listened again. Three knocks came from the far fence, then three more answered near the pond. She walked between the rows, noticing that the sound always followed the same breeze across the hollow orchard.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern stood beside the oldest apple tree and listened again. Three knocks came from the far fence, then three more answered near the pond. She walked between the rows, noticing that the sound always followed the same breeze across the hollow orchard.",
+          "visual_intent": "Fern stood beside the oldest apple tree and listened again. Three knocks came from the far fence, then three more answered near the pond. She walked between the rows, noticing that the sound always followed the same breeze across the hollow orchard.",
+          "label": "THE SOUND MOVED",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HOLLOW TRUNK",
+          "speech": "Near the pond, Fern found a fallen branch resting against a hollow tree. Each gust made the branch tap the trunk three times. The orchard had not been calling to her; the breeze was playing a wooden instrument hidden among the leaves.",
+          "visual": "fox",
+          "visual_prompt": "fox: Near the pond, Fern found a fallen branch resting against a hollow tree. Each gust made the branch tap the trunk three times. The orchard had not been calling to her; the breeze was playing a wooden instrument hidden among the leaves.",
+          "visual_intent": "Near the pond, Fern found a fallen branch resting against a hollow tree. Each gust made the branch tap the trunk three times. The orchard had not been calling to her; the breeze was playing a wooden instrument hidden among the leaves.",
+          "label": "THE HOLLOW TREE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SONG FOR EVENING",
+          "speech": "Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+          "visual_intent": "Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+          "label": "THE ORCHARD'S SONG",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
+  "last_outcome": "processing",
+  "last_error": "",
+  "last_preflight_at": "2026-12-10T06:31:22.879501+00:00",
+  "last_preflight_reason": "ready",
+  "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-09T21:28:03.370536+00:00",
+    "at": "2026-12-10T06:34:06.072948+00:00",
     "early_tests": "success",
     "preflight_step": "success",
-    "render_due": "false",
+    "render_due": "true",
     "job_status_before_persist": "success",
-    "dependencies_step": "skipped",
-    "publish_step": "skipped",
+    "dependencies_step": "success",
+    "publish_step": "success",
     "cover_tests": "",
-    "motion_tests": "skipped",
-    "animal_tests": "skipped",
-    "cover_package_tests": "skipped",
-    "quality_tests": "skipped",
-    "policy_tests": "skipped",
-    "queue_tests": "skipped",
-    "oauth_tests": "skipped",
-    "layer_tests": "skipped"
+    "motion_tests": "success",
+    "animal_tests": "success",
+    "cover_package_tests": "success",
+    "quality_tests": "success",
+    "policy_tests": "success",
+    "queue_tests": "success",
+    "oauth_tests": "success",
+    "layer_tests": "success"
   },
-  "last_feedback_attempt_at": "2026-12-09T17:15:42.862269+00:00",
+  "last_feedback_attempt_at": "2026-12-10T06:32:00.160385+00:00",
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -32861,13 +32924,72 @@
       ],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-forge-0461a322de63708f": {
+      "at": "2026-12-10T06:34:03.656665+00:00",
+      "title": "The Fox and the Echoing Orchard",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "3db380a4ae21f575caa3eb6dc19fbcbd385b6d3e5ca9df9b67bfe953cbe1527a",
+      "story_beats": [
+        {
+          "headline": "A SOUND BETWEEN THE TREES",
+          "speech": "At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+          "visual": "fox",
+          "visual_prompt": "fox: At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+          "visual_intent": "At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+          "label": "THREE SOFT KNOCKS",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SOUND MOVED",
+          "speech": "Fern stood beside the oldest apple tree and listened again. Three knocks came from the far fence, then three more answered near the pond. She walked between the rows, noticing that the sound always followed the same breeze across the hollow orchard.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern stood beside the oldest apple tree and listened again. Three knocks came from the far fence, then three more answered near the pond. She walked between the rows, noticing that the sound always followed the same breeze across the hollow orchard.",
+          "visual_intent": "Fern stood beside the oldest apple tree and listened again. Three knocks came from the far fence, then three more answered near the pond. She walked between the rows, noticing that the sound always followed the same breeze across the hollow orchard.",
+          "label": "THE SOUND MOVED",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HOLLOW TRUNK",
+          "speech": "Near the pond, Fern found a fallen branch resting against a hollow tree. Each gust made the branch tap the trunk three times. The orchard had not been calling to her; the breeze was playing a wooden instrument hidden among the leaves.",
+          "visual": "fox",
+          "visual_prompt": "fox: Near the pond, Fern found a fallen branch resting against a hollow tree. Each gust made the branch tap the trunk three times. The orchard had not been calling to her; the breeze was playing a wooden instrument hidden among the leaves.",
+          "visual_intent": "Near the pond, Fern found a fallen branch resting against a hollow tree. Each gust made the branch tap the trunk three times. The orchard had not been calling to her; the breeze was playing a wooden instrument hidden among the leaves.",
+          "label": "THE HOLLOW TREE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SONG FOR EVENING",
+          "speech": "Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+          "visual_intent": "Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+          "label": "THE ORCHARD'S SONG",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-09T21:28:03.370471+00:00",
-    "publication_outcome": "published",
-    "publication_reason": "min_interval",
-    "character_memory": "not_reported",
+    "at": "2026-12-10T06:34:06.072902+00:00",
+    "publication_outcome": "processing",
+    "publication_reason": "",
+    "character_memory": "not_approved_or_missing_identity",
     "character_memory_error": null,
     "first_candidate_manifest": false,
     "existing_character_proposal": false,
@@ -32875,37 +32997,74 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-09T21:28:03.370524+00:00",
+    "at": "2026-12-10T06:34:06.072941+00:00",
     "history_file_present": true,
-    "publication_outcome": "published",
+    "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-09T21:25:37.969111+00:00",
+    "at": "2026-12-10T06:31:59.964484+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-ce1860979b8563f7",
-    "video_url": "https://www.youtube.com/watch?v=CUQwd0jfneM",
+    "content_id": "rayvan-forge-0461a322de63708f",
+    "video_url": "https://www.youtube.com/watch?v=cG6NYibDY7g",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-09T21:28:03.369650+00:00",
-    "preflight_due": "false",
+    "at": "2026-12-10T06:34:06.072177+00:00",
+    "preflight_due": "true",
     "preflight_step": "success",
-    "publish_step": "skipped",
+    "publish_step": "success",
     "job_status_before_persist": "success",
-    "outcome": "published",
-    "reason": "min_interval",
-    "fresh_upload_attempted": false,
+    "outcome": "processing",
+    "reason": "",
+    "fresh_upload_attempted": true,
     "fresh_publication_confirmed": false,
-    "reconciled_previous_publication": true
+    "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-09T21:28:03.370430+00:00",
-    "collection_status": "not_applicable_publisher_skipped",
-    "publish_step": "skipped",
-    "selection_source": "no_render",
-    "counters": {},
+    "at": "2026-12-10T06:34:06.072784+00:00",
+    "collection_status": "collected",
+    "publish_step": "success",
+    "selection_source": "fresh_candidate_evaluation",
+    "counters": {
+      "ASTRA_STORY_SUPPLY": {
+        "eligible": 8,
+        "not_ready": 64,
+        "publication_rejected": {
+          "not_production_ready": 3
+        },
+        "seen": 89,
+        "total": 164
+      },
+      "ASTRA_STORY_HISTORY_FILTER": {
+        "before": 164,
+        "fingerprint": 0,
+        "id": 34,
+        "near_duplicate": 0,
+        "plot_key": 0,
+        "remaining": 129,
+        "title": 1,
+        "unplanned_original": 0
+      },
+      "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
+        "pool": 129,
+        "remaining": 7
+      },
+      "ASTRA_STORY_SELECTION": {
+        "already_seen": 0,
+        "approved": 1,
+        "background_preflight_rejected": 0,
+        "background_review_gaps": [],
+        "considered": 2,
+        "duration_rejected": 1,
+        "not_ready": 0,
+        "policy_rejected": {},
+        "render_exception": {},
+        "render_qa_rejected": 0,
+        "renderer_repair_rejected": 0
+      }
+    },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
   "last_reconciliation_at": "2026-12-09T20:04:02.715035+00:00",
