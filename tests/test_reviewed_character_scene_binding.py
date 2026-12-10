@@ -139,6 +139,7 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
                 "decision": decision,
                 "background_artwork_asset_id": row["background_artwork_asset_id"],
                 "background_sha256": row["background_sha256"],
+                "background_plate_character_free": True,
             }
             row["review_receipt_sha256"] = hmac.new(
                 key.encode(),
@@ -150,6 +151,10 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
                 self.assertEqual(len(load_assets(char_manifest)), 1)
                 tampered = json.loads(char_manifest.read_text())
                 tampered["assets"][0]["background_artwork_asset_id"] = "swapped-plate"
+                char_manifest.write_text(json.dumps(tampered))
+                self.assertEqual(load_assets(char_manifest), [])
+                tampered["assets"][0]["background_artwork_asset_id"] = bg_row["id"]
+                tampered["assets"][0]["background_plate_character_free"] = False
                 char_manifest.write_text(json.dumps(tampered))
                 self.assertEqual(load_assets(char_manifest), [])
 
