@@ -38,6 +38,20 @@ class FreeStoryTests(unittest.TestCase):
                 self.assertIn(actor, beat["speech"].lower())
 
 
+    def test_signal_seed_has_authored_scene_specific_visual_directions(self):
+        import hashlib
+        stories = {story["content_id"]: story for story in catalog()}
+        key = "signal-seed"
+        content_id = "rayvan-free-original-" + hashlib.sha256(key.encode()).hexdigest()[:16]
+        beats = stories[content_id]["story_beats"]
+        prompts = [beat.get("visual_prompt", "") for beat in beats]
+        self.assertEqual(len(prompts), 4)
+        self.assertEqual(len(set(prompts)), 4)
+        for beat, prompt in zip(beats, prompts):
+            self.assertGreaterEqual(len(prompt), 45)
+            self.assertEqual(beat.get("visual_intent"), prompt)
+            self.assertTrue(any(token in prompt.lower() for token in ("seed", "radio", "leaves", "map")))
+
     def test_animal_candidates_have_authored_scene_specific_visual_directions(self):
         import hashlib
         stories = {story["content_id"]: story for story in catalog()}

@@ -98,6 +98,12 @@ ARCS = [
 # short species tag. They let the offline asset matcher choose scene-specific
 # settings and props instead of falling back to a generic animal label.
 SCENE_INTENTS = {
+    "signal-seed": [
+        "Mira holds a small seed beside an old radio in a dark abandoned station, watching its tiny leaves pulse with a faint signal; close view of the seed and radio.",
+        "Mira kneels in the cracked soil beneath the abandoned station and carefully plants the seed, with the silent radio resting beside her; empty overgrown platform in the background.",
+        "Fresh green leaves unfold from the planted seed at dawn, their veins forming a clear map of the approaching storm; the abandoned station remains visible behind the plant.",
+        "Mira shares the leaf-shaped storm map with neighbors in the city square as people gather around the map and prepare together; hopeful morning light.",
+    ],
     "fox-bell-spring": [
         "A young orange fox in a snowy forest beside a frozen creek, ears raised as it listens for a faint bell beneath clear blue ice; winter dusk.",
         "The same orange fox watches ripples and shifting ice along a narrow snowy creek, following the sound upstream; quiet winter forest.",
