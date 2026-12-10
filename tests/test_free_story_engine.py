@@ -18,5 +18,23 @@ class FreeStoryTests(unittest.TestCase):
                 self.assertTrue(beat["visual"])
 
 
+    def test_new_candidates_fit_short_duration_and_single_actor_grammar(self):
+        stories = catalog()
+        by_id = {story["content_id"]: story for story in stories}
+        for key in ("fox-bell-spring", "owl-vanishing-stars",
+                    "otter-stone-crossing", "rabbit-warm-spring"):
+            import hashlib
+            content_id = "rayvan-free-original-" + hashlib.sha256(key.encode()).hexdigest()[:16]
+            story = by_id[content_id]
+            beats = story["story_beats"]
+            words = sum(len(beat["speech"].split()) for beat in beats)
+            self.assertGreaterEqual(words, 130)
+            self.assertLessEqual(words, 152)
+            actor = key.split("-")[0]
+            for beat in beats:
+                self.assertEqual(beat["visual"], actor)
+                self.assertIn(actor, beat["speech"].lower())
+
+
 if __name__ == "__main__":
     unittest.main()
