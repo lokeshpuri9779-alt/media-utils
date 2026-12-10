@@ -3,7 +3,7 @@
   "day": "2026-12-10",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 6,
-  "confirmed_today": 5,
+  "confirmed_today": 6,
   "last_attempt_at": "2026-12-10T07:02:34.616627+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16313,16 +16313,14 @@
       "plot_fingerprint": "",
       "story_beats": [],
       "genre": "current"
-    }
-  },
-  "pending": {
-    "AABII-Bh1Fc": {
-      "content_id": "rayvan-forge-02932e5120e05261",
+    },
+    "rayvan-forge-02932e5120e05261": {
+      "video_id": "AABII-Bh1Fc",
+      "confirmed_at": "2026-12-10T07:04:40.599893+00:00",
       "title": "The Squirrel and the Winter Bell",
-      "day": "2026-12-10",
-      "uploaded_at": "2026-12-10T07:02:36.102613+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-10T07:02:36.102613+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "d7d10d09f8998cd74105c262f7450ec0ffe78f0081afae1b9056e1e4f404fc20",
       "story_beats": [
@@ -16375,9 +16373,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-10T07:01:53.836311+00:00",
@@ -33172,12 +33171,13 @@
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-10T06:46:14.606561+00:00",
+  "last_reconciliation_at": "2026-12-10T07:04:40.203235+00:00",
   "last_reconciliation_outcome": "confirmed",
   "pending_preload_wake": {
     "confirmed_ids": [
+      "AABII-Bh1Fc",
       "aoMwdQDf8_g"
     ],
-    "at": "2026-12-10T06:46:14.606561+00:00"
+    "at": "2026-12-10T07:04:40.203235+00:00"
   }
 }
