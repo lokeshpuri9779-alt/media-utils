@@ -161,8 +161,11 @@ def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
                         or any(char not in "0123456789abcdef"
                                for char in background_sha256)):
                     continue
+                if row.get("background_plate_character_free") is not True:
+                    continue
                 signed["background_artwork_asset_id"] = background_id
                 signed["background_sha256"] = background_sha256
+                signed["background_plate_character_free"] = True
             expected = hmac.new(key.encode(), json.dumps(
                 signed, sort_keys=True, separators=(",", ":")).encode(),
                 hashlib.sha256).hexdigest()
