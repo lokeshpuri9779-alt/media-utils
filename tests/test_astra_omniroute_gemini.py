@@ -210,10 +210,10 @@ class GeminiRouteTests(unittest.TestCase):
                 "objects": {"Bell": "A small brass bell with a simple loop."},
             },
             "beats": [
-                {"headline": "A bell in the clearing", "speech": "Why was the brass bell ringing beside an empty clearing? Pip stopped at the narrow trail, sure the sound warned of danger. Then it rang behind him. He searched carefully, but saw only leaves moving in the evening breeze.",
+                {"headline": "A bell in the clearing", "speech": "Why was the brass bell ringing beside an empty clearing? Pip stopped at the narrow trail, sure the sound warned of danger. Then it rang behind him. He searched carefully, but saw only leaves moving in the evening breeze?",
                  "visual": "fox", "visual_prompt": "A fox trots through a forest clearing and spots a small brass bell under a fern.",
                  "story_environment": "forest", "label": "The first sound", "story_beat": "reveal"},
-                {"headline": "A careful pause", "speech": "Pip followed the bell toward the stream, but the sound moved behind him. \"Stay close!\" he called. He paused beside the reeds and listened again. The echo changed whenever wind crossed the stream, yet the bell itself never moved.",
+                {"headline": "A careful pause", "speech": "Pip followed the bell toward the stream, but the sound moved behind him. \"Stay close!\" he called. He paused beside the reeds and listened again. The echo changed whenever wind crossed the stream, yet the bell itself never moved?",
                  "visual": "fox", "visual_prompt": "A fox waits beside a forest stream and listens to a small brass bell in the breeze.",
                  "story_environment": "forest", "label": "Listening twice", "story_beat": "build"},
                 {"headline": "The owl explains", "speech": "Oren revealed the bell marked a safe turn, not a shortcut; its echo came from a second bell tied beyond the reeds. Only then did the owl emerge. The second bell marked a safe crossing for travelers after heavy rain.",
