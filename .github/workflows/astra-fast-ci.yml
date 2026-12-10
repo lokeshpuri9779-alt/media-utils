@@ -2,6 +2,9 @@ name: ASTRA Fast CI
 
 on:
   pull_request:
+  push:
+    branches:
+      - astra/coherent-plot-engine-supply
   workflow_dispatch:
   merge_group:
 
