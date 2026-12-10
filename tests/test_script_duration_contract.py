@@ -3,8 +3,10 @@ from astra_v2.creative import narration_word_count, script_duration_preflight
 
 class ScriptDurationContractTests(unittest.TestCase):
     def story(self, count):
+        base, remainder = divmod(count, 4)
         return {"content_id": "duration-test", "story_beats": [
-            {"speech": "word " * count, "headline": "NOT SPOKEN"}]}
+            {"speech": " ".join(["word"] * (base + (1 if index < remainder else 0))),
+             "headline": "NOT SPOKEN"} for index in range(4)]}
 
     def test_short_script_rejected_before_render(self):
         self.assertFalse(script_duration_preflight(self.story(50)))
