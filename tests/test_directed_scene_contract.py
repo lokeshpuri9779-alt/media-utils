@@ -68,6 +68,13 @@ class DirectedSceneContractTests(unittest.TestCase):
         }
         self.assertEqual(validate_story_shot(shot), "directed")
 
+    def test_signal_tag_accepts_explicit_subject_named_in_narration(self):
+        self.assertEqual(validate_story_shot({
+            "visual": "signal",
+            "story_subject": "book",
+            "speech": "The book described a stranger who arrived before dawn.",
+        }), "directed")
+
     def test_signal_tag_without_explicit_narrated_subject_stays_rejected(self):
         with self.assertRaises(CreativeReject):
             validate_story_shot({
