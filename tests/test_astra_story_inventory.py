@@ -79,7 +79,7 @@ class StoryInventoryTests(unittest.TestCase):
                     self.assertEqual(issues, [])
 
 
-    def test_duration_ready_batch_is_registered_and_preflighted(self):
+    def test_legacy_164_word_batch_is_rejected_by_current_duration_preflight(self):
         from astra_v2.creative import script_duration_preflight
         from astra_v2.production_story_gate import candidate_issues
         self.assertEqual(len(AUTHORED_BATCH_DURATION_READY), 3)
@@ -94,7 +94,10 @@ class StoryInventoryTests(unittest.TestCase):
                 words = sum(len(beat["speech"].split()) for beat in story["story_beats"])
                 self.assertGreaterEqual(words, 164)
                 self.assertLessEqual(words, 172)
-                self.assertTrue(script_duration_preflight(story))
+                # This batch predates the current 130–152 word narration contract.
+                # Keep its authored text intact, but prove it cannot pass the current
+                # preflight until it is deliberately rewritten to the newer target.
+                self.assertFalse(script_duration_preflight(story))
                 self.assertEqual(story["kind"], "authored_causal_story")
                 self.assertTrue(story["production_ready"])
                 self.assertFalse(publication_rejection(story))
