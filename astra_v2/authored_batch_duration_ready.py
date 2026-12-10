@@ -6,10 +6,10 @@ and publication checks; inclusion here is not a publication authorization.
 """
 PLOTS = [
 ("fox-moonlit-pond", "The Fox and the Vanishing Stars", "animal mystery", [
-    ("THE DARK POND", "At dusk, Fern the fox visited the pond where tiny stars usually shimmered between the reeds. Tonight the water looked dark, although the sky above was clear. She wondered what had hidden the familiar reflection.", "fox", "DARK WATER"),
-    ("THE WRONG EXPLANATION", "Fern watched for clouds, but the sky stayed bright. She walked around the bank and noticed the darkness shifting whenever a breeze crossed the water. The mystery seemed to follow every ripple.", "fox", "THE SHADOW MOVES"),
-    ("A SIMPLE CLUE", "Beside the quiet inlet, Fern found fallen leaves covering the narrow stream that fed the pond. Trapped water had grown still, letting dark mud cloud its reflection. The clue lay beside the reeds.", "fox", "THE BLOCKED INLET"),
-    ("STARS RETURN", "Fern called the other animals, and together they cleared the leaves without disturbing the bank. Fresh water flowed through the reeds. By nightfall the mud settled, and stars returned to the shining pond.", "fox", "STARS AGAIN"),
+    ("THE DARK POND", "At dusk, Fern the fox visited the pond where tiny stars usually shimmered between the reeds. Tonight the water looked dark, although the sky above was clear. She wondered what had hidden the familiar reflection. She searched the bank.", "fox", "DARK WATER"),
+    ("THE WRONG EXPLANATION", "Fern watched for clouds, but the sky stayed bright. She walked around the bank and noticed the darkness shifting whenever a breeze crossed the water. The mystery seemed to follow every ripple. No footprints marked the mud.", "fox", "THE SHADOW MOVES"),
+    ("A SIMPLE CLUE", "Beside the quiet inlet, Fern found fallen leaves covering the narrow stream that fed the pond. Trapped water had grown still, letting dark mud cloud its reflection. The clue lay beside the reeds. The current had stopped.", "fox", "THE BLOCKED INLET"),
+    ("STARS RETURN", "Fern called the other animals, and together they cleared the leaves without disturbing the bank. Fresh water flowed through the reeds. By nightfall the mud settled, and stars returned to the shining pond. Everyone watched in silence.", "fox", "STARS AGAIN"),
 ]),
 ("rabbit-winter-seed-vault", "The Rabbit and the Winter Seed Vault", "animal adventure", [
     ("THE EMPTY SHELF", "Rowan the rabbit visited the forest seed room before the first snow and found its lowest shelf empty. The spring planting seeds had vanished. The animals had saved those seeds for the first warm days of spring.", "rabbit", "EMPTY SHELF"),
