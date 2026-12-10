@@ -89,6 +89,11 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
             char_manifest.write_text(json.dumps(data))
             with self.assertRaises(ValueError):
                 bind_reviewed_character_scenes(plan, "fox-story", char_manifest)
+            data["assets"][0]["story_content_id"] = "fox-story"
+            data["assets"][0]["scene_id"] = "002"
+            char_manifest.write_text(json.dumps(data))
+            with self.assertRaises(ValueError):
+                bind_reviewed_character_scenes(plan, "fox-story", char_manifest)
 
     def test_rejects_changed_background_bytes_at_binding_and_composite(self):
         with tempfile.TemporaryDirectory() as tmp:
