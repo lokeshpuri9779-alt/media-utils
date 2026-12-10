@@ -34,9 +34,7 @@ def illustration_requests(story):
     requests = []
     for index, beat in enumerate(beats):
         scene_id = f"{index + 1:03d}"
-        # Cloudflare FLUX accepts at most 2048 prompt characters. The previous
-        # full-story-first layout silently dropped the selected scene, causing
-        # different shots to depict the same action. Put scene action first.
+        # Keep the selected scene action first so it is not truncated by the provider limit.
         prompt = (
             "Create one original portrait story illustration. Show ONLY the selected "
             "scene action and characters, not other story events. No text, logos, "
@@ -84,30 +82,53 @@ def bind_reviewed_scenes(plan, content_id, manifest_path):
 
 
 def bind_reviewed_character_scenes(plan, content_id, manifest_path):
-    """Bind one approved character sprite per scene with a character-free plate attestation.
+    """Bind a sprite only to the exact reviewed background ID and digest it covers.
 
-    A foreground sprite must not be layered over a background that already
-    contains baked-in actors: that creates duplicate characters. The reviewer
-    must explicitly attest that each matching scene background is character-free.
-    This remains separate from full-frame illustration binding.
+    The incoming plan must already be bound to reviewed full-frame backgrounds.
+    A standalone character-free boolean is deliberately insufficient.
     """
     from astra.asset_library import load_assets
     if not isinstance(content_id, str) or not content_id.strip() or not plan:
         raise ValueError("Story identity and nonempty directed plan required")
-    assets = load_assets(manifest_path)
+    characters = load_assets(manifest_path)
     bound = []
     for index, shot in enumerate(plan):
         scene_id = f"{index + 1:03d}"
-        matches = [asset for asset in assets
+        background_id = shot.get("artwork_asset_id")
+        background_manifest = shot.get("artwork_manifest_path")
+        if not background_id or not background_manifest:
+            raise ValueError(
+                f"Reviewed background binding required before character scene {scene_id}")
+        backgrounds = load_assets(background_manifest)
+        bg_matches = [asset for asset in backgrounds
+                      if asset.get("id") == background_id
+                      and asset.get("story_content_id") == content_id
+                      and asset.get("scene_id") == scene_id
+                      and asset.get("category") == "background"
+                      and asset.get("sha256")]
+        if len(bg_matches) != 1:
+            raise ValueError(
+                f"Missing, changed, or ambiguous reviewed background for scene {scene_id}")
+        background = bg_matches[0]
+        matches = [asset for asset in characters
                    if asset.get("story_content_id") == content_id
                    and asset.get("scene_id") == scene_id
                    and asset.get("category") == "character"
                    and asset.get("sha256")
-                   and asset.get("background_plate_character_free") is True]
+                   and asset.get("background_plate_character_free") is True
+                   and asset.get("background_artwork_asset_id") == background_id
+                   and asset.get("background_sha256") == background["sha256"]]
         if len(matches) != 1:
             raise ValueError(
-                f"Missing or ambiguous approved character sprite for scene {scene_id}")
-        bound.append({**shot, "character_artwork_asset_id": matches[0]["id"],
-                      "story_content_id": content_id, "scene_id": scene_id,
-                      "character_artwork_manifest_path": str(manifest_path)})
+                f"Missing or ambiguous character/background approval pair for scene {scene_id}")
+        bound.append({
+            **shot,
+            "character_artwork_asset_id": matches[0]["id"],
+            "story_content_id": content_id,
+            "scene_id": scene_id,
+            "character_artwork_manifest_path": str(manifest_path),
+            "character_background_artwork_asset_id": background_id,
+            "character_background_sha256": background["sha256"],
+            "character_background_manifest_path": str(background_manifest),
+        })
     return bound

@@ -2,6 +2,7 @@
 import hashlib
 import json
 import math
+import os
 import subprocess
 import tempfile
 import unittest
@@ -48,7 +49,11 @@ class ReviewedArtworkMp4Smoke(unittest.TestCase):
                     v = int(3000 * math.sin(2 * math.pi * 440 * i / rate))
                     samples.extend(v.to_bytes(2, "little", signed=True))
                 wav.writeframes(samples)
-            output = root / "reviewed.mp4"
+            # CI may retain this deliberately synthetic fixture for visual inspection.
+            # The fixture is not a production episode or editorial approval.
+            artifact_dir = Path(os.environ.get("ASTRA_REVIEWED_ARTIFACT_DIR", root))
+            artifact_dir.mkdir(parents=True, exist_ok=True)
+            output = artifact_dir / "reviewed-artwork-smoke.mp4"
             cmd = [get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y",
                    "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "540x960",
                    "-r", "8", "-i", "pipe:0", "-i", str(audio),
@@ -61,6 +66,7 @@ class ReviewedArtworkMp4Smoke(unittest.TestCase):
                     frame = Image.new("RGB", (540, 960))
                     draw_visual(frame, scene, i / 8, 0, (240, 180, 120))
                     self.assertEqual(frame.getpixel((270, 480)), colors[i // 8])
+                    frame.save(artifact_dir / f"frame-{i:02d}.png")
                     proc.stdin.write(frame.tobytes())
                 proc.stdin.close()
                 error = proc.stderr.read()

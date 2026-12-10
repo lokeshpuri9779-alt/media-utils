@@ -24,17 +24,19 @@ def attach_reviewed_art(story, *, environ=None):
     if not isinstance(beats, list) or not beats:
         raise ValueError("reviewed_art_story_beats_required")
     result = dict(story)
-    # Both manifests are independently opt-in and fully validated before
-    # voice synthesis or video rendering. Character sprites are a foreground
-    # layer; they never replace the full-frame scene background.
+    if character_path and not path:
+        raise ValueError(
+            "reviewed_character_requires_exact_background_manifest")
     if path:
         manifest = Path(path).resolve(strict=True)
-        bind_reviewed_scenes(beats, story["content_id"], manifest)
+        bound_backgrounds = bind_reviewed_scenes(
+            beats, story["content_id"], manifest)
         result["reviewed_art_manifest"] = str(manifest)
     if character_path:
         character_manifest = Path(character_path).resolve(strict=True)
+        # Validate the character/background ID+SHA pair before voice or render.
         bind_reviewed_character_scenes(
-            beats, story["content_id"], character_manifest
+            bound_backgrounds, story["content_id"], character_manifest
         )
         result["reviewed_character_art_manifest"] = str(character_manifest)
     return result

@@ -149,6 +149,23 @@ def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
             signed = {"asset_id": row.get("id"), "sha256": digest,
                       "story_content_id": row.get("story_content_id"),
                       "scene_id": row.get("scene_id"), "decision": decision}
+            # Character approval must cryptographically cover the exact plate
+            # inspected by the reviewer; otherwise these manifest fields could
+            # be changed while the original image receipt remains valid.
+            if str(row.get("category") or "").lower() == "character":
+                background_id = row.get("background_artwork_asset_id")
+                background_sha256 = row.get("background_sha256")
+                if (not isinstance(background_id, str) or not background_id.strip()
+                        or not isinstance(background_sha256, str)
+                        or len(background_sha256) != 64
+                        or any(char not in "0123456789abcdef"
+                               for char in background_sha256)):
+                    continue
+                if row.get("background_plate_character_free") is not True:
+                    continue
+                signed["background_artwork_asset_id"] = background_id
+                signed["background_sha256"] = background_sha256
+                signed["background_plate_character_free"] = True
             expected = hmac.new(key.encode(), json.dumps(
                 signed, sort_keys=True, separators=(",", ":")).encode(),
                 hashlib.sha256).hexdigest()

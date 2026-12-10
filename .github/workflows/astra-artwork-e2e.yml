@@ -54,13 +54,25 @@ jobs:
       - name: Prove Studio draws exact reviewed scene and fails on tampering
         run: python -m unittest discover -s tests -p 'test_reviewed_studio_render.py' -v
       - name: Encode and decode two-scene reviewed artwork MP4 with audio
+        env:
+          ASTRA_REVIEWED_ARTIFACT_DIR: artifacts/reviewed-artwork-smoke
         run: python -m unittest discover -s tests -p 'test_reviewed_art_mp4_smoke.py' -v
+      - name: Upload synthetic reviewed-art smoke frames and MP4
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-reviewed-art-smoke-visual-proof
+          path: artifacts/reviewed-artwork-smoke/
+          if-no-files-found: warn
+          retention-days: 7
       - name: Verify reviewed-art CLI preserves manifest and rejects unsafe paths
         run: python -m unittest discover -s tests -p 'test_reviewed_art_bridge_cli.py' -v
       - name: Verify reviewed artwork manifest metadata preservation
         run: python -m unittest discover -s tests -p 'test_reviewed_manifest_metadata.py' -v
       - name: Verify production preload opt-in reviewed artwork binding
         run: python -m unittest discover -s tests -p 'test_preload_reviewed_art.py' -v
+      - name: Verify exact reviewed character and background pair binding
+        run: python -m unittest discover -s tests -p 'test_reviewed_character_scene_binding.py' -v
       - name: Verify approved artwork bundle handoff
         run: python -m unittest discover -s tests -p 'test_reviewed_art_bundle.py' -v
       - name: Verify remote approved artwork receipt transport
