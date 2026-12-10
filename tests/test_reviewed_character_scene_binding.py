@@ -27,6 +27,7 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
                 "scene_id": f"{index:03d}",
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 "path": f"art/assets/reviewed/{index:03d}.png", "tags": ["fox"],
+                "background_plate_character_free": True,
             })
         manifest = root / "art" / "manifest.json"
         manifest.write_text(json.dumps({"assets": rows}), encoding="utf-8")
@@ -76,6 +77,19 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "unavailable or invalid"):
                 draw_reviewed_character_overlay(frame, bound[0])
             self.assertEqual(frame.getpixel((540, 960)), (10, 20, 30))
+
+
+    def test_rejects_character_overlay_without_character_free_plate_attestation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = self._manifest(root, categories=("character",))
+            data = json.loads(manifest.read_text())
+            data["assets"][0].pop("background_plate_character_free")
+            manifest.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Missing or ambiguous approved character sprite"):
+                bind_reviewed_character_scenes(
+                    [{"speech": "The fox waits."}], "fox-story", manifest
+                )
 
     def test_rejects_ambiguous_character_assets_for_a_scene(self):
         with tempfile.TemporaryDirectory() as tmp:

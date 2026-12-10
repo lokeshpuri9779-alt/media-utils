@@ -51,7 +51,8 @@ class PreloadReviewedArtTests(unittest.TestCase):
                 "id": "approved-character-001", "status": "approved",
                 "category": "character", "story_content_id": "test",
                 "scene_id": "001", "sha256": hashlib.sha256(png.read_bytes()).hexdigest(),
-                "path": "art/assets/reviewed/character.png", "tags": ["fox"]
+                "path": "art/assets/reviewed/character.png", "tags": ["fox"],
+                "background_plate_character_free": True
             }]}))
             story = {"content_id": "test", "story_beats": [{"speech": "Fox."}]}
             result = attach_reviewed_art(story, environ={

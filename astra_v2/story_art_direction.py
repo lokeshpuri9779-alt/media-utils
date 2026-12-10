@@ -84,11 +84,12 @@ def bind_reviewed_scenes(plan, content_id, manifest_path):
 
 
 def bind_reviewed_character_scenes(plan, content_id, manifest_path):
-    """Bind one independently approved transparent character sprite per exact scene.
+    """Bind one approved character sprite per scene with a character-free plate attestation.
 
-    This is deliberately separate from full-frame illustration binding. The
-    existing Studio asset compositor handles the character category and still
-    verifies the approved PNG hash at render time.
+    A foreground sprite must not be layered over a background that already
+    contains baked-in actors: that creates duplicate characters. The reviewer
+    must explicitly attest that each matching scene background is character-free.
+    This remains separate from full-frame illustration binding.
     """
     from astra.asset_library import load_assets
     if not isinstance(content_id, str) or not content_id.strip() or not plan:
@@ -101,7 +102,8 @@ def bind_reviewed_character_scenes(plan, content_id, manifest_path):
                    if asset.get("story_content_id") == content_id
                    and asset.get("scene_id") == scene_id
                    and asset.get("category") == "character"
-                   and asset.get("sha256")]
+                   and asset.get("sha256")
+                   and asset.get("background_plate_character_free") is True]
         if len(matches) != 1:
             raise ValueError(
                 f"Missing or ambiguous approved character sprite for scene {scene_id}")
