@@ -620,7 +620,10 @@ def replenish(path, count=24, history=()):
     for _ in range(count * 200):
         if len(added) >= count:
             break
-        if next_index % 2:
+        if next_index % 4 == 0:
+            from astra_v2.plot_engine_story_supply import plot_engine_proposal
+            candidate = plot_engine_proposal(next_index)
+        elif next_index % 2:
             from astra_v2.genre_story_supply import genre_proposal, balanced_genre_index, balanced_structure_index
             candidate = genre_proposal(
                 next_index,
