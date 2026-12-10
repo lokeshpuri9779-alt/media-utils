@@ -6,8 +6,8 @@ import unittest
 from pathlib import Path
 
 from PIL import Image, ImageDraw
-from astra.asset_library import draw_asset_for_scene, select_asset
 from astra_v2.story_art_direction import bind_reviewed_character_scenes
+from astra_v2.reviewed_character_compositor import draw_reviewed_character_overlay
 
 
 class ReviewedCharacterSceneBindingTests(unittest.TestCase):
@@ -39,16 +39,15 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
             original = [{"speech": "The fox looks left."},
                         {"speech": "The fox rings the bell."}]
             bound = bind_reviewed_character_scenes(original, "fox-story", manifest)
-            self.assertEqual([row["artwork_asset_id"] for row in bound],
+            self.assertEqual([row["character_artwork_asset_id"] for row in bound],
                              ["character-001", "character-002"])
             self.assertEqual([row["scene_id"] for row in bound], ["001", "002"])
             self.assertEqual(original[0], {"speech": "The fox looks left."})
             for row in bound:
-                self.assertIsNotNone(select_asset(row, manifest))
                 frame = Image.new("RGB", (1080, 1920), (10, 20, 30))
-                self.assertTrue(draw_asset_for_scene(
-                    frame, row, manifest_path=manifest))
+                self.assertIs(draw_reviewed_character_overlay(frame, row), frame)
                 self.assertNotEqual(frame.getpixel((540, 960)), (10, 20, 30))
+                self.assertEqual(frame.getpixel((20, 20)), (10, 20, 30))
 
     def test_rejects_wrong_story_missing_or_wrong_category_without_partial_binding(self):
         with tempfile.TemporaryDirectory() as tmp:
