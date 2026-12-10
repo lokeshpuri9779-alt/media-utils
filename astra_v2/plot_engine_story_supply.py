@@ -39,37 +39,74 @@ def plot_engine_proposal(index):
     obstacle = _pick(index, OBSTACLES, 23)
     consequence = _pick(index, CONSEQUENCES, 29)
 
+    def complete_beat(core, context, beat_name):
+        """Add relevant context without ever cutting authored causal language."""
+        speech = core.strip()
+        for sentence in context:
+            candidate = f"{speech} {sentence}".strip()
+            if _word_count(candidate) <= 42:
+                speech = candidate
+            if 36 <= _word_count(speech) <= 42:
+                return speech
+        count = _word_count(speech)
+        raise ValueError(
+            f"Plot-engine {beat_name} beat cannot reach 36-42 words "
+            f"without clipping causal content (has {count})"
+        )
+
     speeches = (
         (
             "reveal",
-            f"{actor.capitalize()} faced {problem[0].lower() + problem[1:]} at {setting}. "
-            f"{stakes.capitalize()}. {actor.capitalize()} logged the time and place, then checked which system or people were affected.",
+            complete_beat(
+                f"{actor.capitalize()} faced {problem[0].lower() + problem[1:]} at {setting}. {stakes.capitalize()}",
+                (
+                    f"{actor.capitalize()} recorded the first warning and checked nearby reports.",
+                    "The team saved the original readings for an independent comparison.",
+                    "They marked the location before anyone changed the equipment.",
+                ),
+                "reveal",
+            ),
         ),
         (
             "build",
-            f"{actor.capitalize()} {intervention}. {obstacle.capitalize()}. The team repeated the test "
-            f"and compared it with {discovery}, then checked each step against evidence.",
+            complete_beat(
+                f"{actor.capitalize()} {intervention}. {obstacle.capitalize()}",
+                (
+                    f"The team repeated the test and compared its readings with {discovery}.",
+                    f"They used {method} and recorded each result before changing anything.",
+                    "The team checked the readings against the original warning.",
+                ),
+                "build",
+            ),
         ),
         (
             "twist",
-            f"{revelation}. {actor.capitalize()} checked it against the timeline and original clue. "
-            "That linked the opening problem to the investigation, ruled out the first assumption, "
-            "and identified what had changed.",
+            complete_beat(
+                f"{revelation}. {actor.capitalize()} verified the timeline and original clue",
+                (
+                    f"The team compared the result with {discovery} and ruled out coincidence.",
+                    f"They used {method} to check the evidence before changing the plan.",
+                    "The original record confirmed what had changed.",
+                ),
+                "twist",
+            ),
         ),
         (
             "payoff",
-            f"{actor.capitalize()} {outcome}. A second test confirmed the result. The team shared "
-            f"the evidence and recorded a safeguard {consequence}, so neighbors could verify the repair later.",
+            complete_beat(
+                f"{actor.capitalize()} {outcome}. A second test confirmed the repair",
+                (
+                    f"The team recorded {consequence} so neighbors could verify the result later.",
+                    "They shared the evidence and kept the final measurements.",
+                    "A follow-up check confirmed the safeguard remained in place.",
+                ),
+                "payoff",
+            ),
         ),
     )
 
     beats = []
     for beat_name, speech in speeches:
-        words = speech.split()
-        if len(words) > 42:
-            speech = " ".join(words[:42]).rstrip(" ,;:") + "."
-        elif len(words) < 36:
-            speech = speech.rstrip(" .") + " before acting."
         count = _word_count(speech)
         if not 36 <= count <= 42:
             raise ValueError(f"Plot-engine {beat_name} beat has {count} words; expected 36-42")
