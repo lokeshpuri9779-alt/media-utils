@@ -71,8 +71,8 @@ class DirectedSceneContractTests(unittest.TestCase):
     def test_signal_tag_accepts_explicit_subject_named_in_narration(self):
         self.assertEqual(validate_story_shot({
             "visual": "signal",
-            "story_subject": "tree",
-            "speech": "The tree bent toward the storm and sheltered the fox.",
+            "story_subject": "book",
+            "speech": "The book described a stranger who arrived before dawn.",
         }), "directed")
 
     def test_signal_tag_without_explicit_narrated_subject_stays_rejected(self):
