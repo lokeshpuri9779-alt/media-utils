@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -145,7 +146,7 @@ class ReviewedCharacterSceneBindingTests(unittest.TestCase):
                 hashlib.sha256,
             ).hexdigest()
             char_manifest.write_text(json.dumps({"assets": [row]}))
-            with unittest.mock.patch.dict(os.environ, {"ASTRA_ART_REVIEW_HMAC_KEY": key}):
+            with patch.dict(os.environ, {"ASTRA_ART_REVIEW_HMAC_KEY": key}):
                 self.assertEqual(len(load_assets(char_manifest)), 1)
                 tampered = json.loads(char_manifest.read_text())
                 tampered["assets"][0]["background_artwork_asset_id"] = "swapped-plate"
