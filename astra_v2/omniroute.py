@@ -206,7 +206,7 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
         if beat.get("story_beat") not in ROLES:
             raise ValueError(provider + " invalid narrative role")
         words = len(beat["speech"].split())
-        if not 20 <= words <= 42:
+        if not 36 <= words <= 42:
             raise ValueError(provider + " narration word count invalid (36-42 words per beat)")
         if i == 0 and beat["story_beat"] != "reveal":
             raise ValueError(provider + " first beat must reveal")
@@ -289,7 +289,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             retry_guidance = (
                                 "\\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
                                 "aim for 38-42 words counted by [A-Za-z0-9']+ and keep each beat between 36 and 42 "
-                                "whitespace-separated tokens; keep the complete story between 130 and 152 spoken words. Avoid hyphenated or slash-joined terms. "
+                                "whitespace-separated tokens; keep the complete story between 154 and 168 spoken words. Avoid hyphenated or slash-joined terms. "
                                 "Every beat MUST include headline, speech, visual, visual_prompt, "
                                 "story_environment, label, and story_beat. The visual field must name a "
                                 "supported animal species and match the animal explicitly described in "
@@ -370,8 +370,8 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             retry_guidance = (
                                 "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
                                 "aim for 38-42 words counted by [A-Za-z0-9']+ and keep each beat between 36 and 42 "
-                                "whitespace-separated tokens; keep the complete story between 130 and 152 spoken words. Avoid hyphenated or slash-joined terms. Count "
-                                "each beat separately and keep the total between 130 and 152 words; do not shorten the narration. Every beat MUST include "
+                                "whitespace-separated tokens; keep the complete story between 154 and 168 spoken words. Avoid hyphenated or slash-joined terms. Count "
+                                "each beat separately and keep the total between 154 and 168 words; do not shorten the narration. Every beat MUST include "
                                 "headline, speech, visual, visual_prompt, story_environment, label, and story_beat. "
                                 "The visual field must be one supported animal species tag and must match the "
                                 "animal explicitly described in visual_prompt. The visual_prompt must be a "
