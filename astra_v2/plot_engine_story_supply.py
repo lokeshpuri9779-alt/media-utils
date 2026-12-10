@@ -60,6 +60,9 @@ def plot_engine_proposal(index):
             complete_beat(
                 f"{actor.capitalize()} faced {problem[0].lower() + problem[1:]} at {setting}. {stakes.capitalize()}",
                 (
+                    "They logged observations.",
+                    "Records stayed available.",
+                    "Checks remained independent.",
                     f"{actor.capitalize()} recorded the first warning and checked nearby reports.",
                     "The team saved the original readings for an independent comparison.",
                     "They marked the location before anyone changed the equipment.",
@@ -72,6 +75,9 @@ def plot_engine_proposal(index):
             complete_beat(
                 f"{actor.capitalize()} {intervention}. {obstacle.capitalize()}",
                 (
+                    "They logged readings.",
+                    "The team checked again.",
+                    "Evidence stayed available.",
                     f"The team repeated the test and compared its readings with {discovery}.",
                     f"They used {method} and recorded each result before changing anything.",
                     "The team checked the readings against the original warning.",
@@ -84,6 +90,9 @@ def plot_engine_proposal(index):
             complete_beat(
                 f"{revelation}. {actor.capitalize()} verified the timeline and original clue",
                 (
+                    "They compared records.",
+                    "The clue remained unchanged.",
+                    "Checks ruled out coincidence.",
                     f"The team compared the result with {discovery} and ruled out coincidence.",
                     f"They used {method} to check the evidence before changing the plan.",
                     "The original record confirmed what had changed.",
@@ -96,6 +105,9 @@ def plot_engine_proposal(index):
             complete_beat(
                 f"{actor.capitalize()} {outcome}. A second test confirmed the repair",
                 (
+                    "They logged results.",
+                    "Neighbors checked records.",
+                    "The safeguard remained active.",
                     "They logged the result for later review.",
                     f"The team recorded {consequence} so neighbors could verify the result later.",
                     "They shared the evidence and kept the final measurements.",
