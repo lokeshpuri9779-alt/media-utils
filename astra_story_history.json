@@ -14561,6 +14561,63 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-0461a322de63708f",
+      "video_id": "cG6NYibDY7g",
+      "confirmed_at": "2026-12-10T06:36:11.009979+00:00",
+      "title": "The Fox and the Echoing Orchard",
+      "plot_fingerprint": "3db380a4ae21f575caa3eb6dc19fbcbd385b6d3e5ca9df9b67bfe953cbe1527a",
+      "story_beats": [
+        {
+          "headline": "A SOUND BETWEEN THE TREES",
+          "speech": "At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+          "visual": "fox",
+          "visual_prompt": "fox: At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+          "visual_intent": "At the edge of the orchard, a fox named Fern heard three soft knocks each evening. The sound seemed to come from different rows of trees, although no branches moved. Fern returned at sunset to discover why the orchard answered the quiet wind.",
+          "label": "THREE SOFT KNOCKS",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SOUND MOVED",
+          "speech": "Fern stood beside the oldest apple tree and listened again. Three knocks came from the far fence, then three more answered near the pond. She walked between the rows, noticing that the sound always followed the same breeze across the hollow orchard.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern stood beside the oldest apple tree and listened again. Three knocks came from the far fence, then three more answered near the pond. She walked between the rows, noticing that the sound always followed the same breeze across the hollow orchard.",
+          "visual_intent": "Fern stood beside the oldest apple tree and listened again. Three knocks came from the far fence, then three more answered near the pond. She walked between the rows, noticing that the sound always followed the same breeze across the hollow orchard.",
+          "label": "THE SOUND MOVED",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HOLLOW TRUNK",
+          "speech": "Near the pond, Fern found a fallen branch resting against a hollow tree. Each gust made the branch tap the trunk three times. The orchard had not been calling to her; the breeze was playing a wooden instrument hidden among the leaves.",
+          "visual": "fox",
+          "visual_prompt": "fox: Near the pond, Fern found a fallen branch resting against a hollow tree. Each gust made the branch tap the trunk three times. The orchard had not been calling to her; the breeze was playing a wooden instrument hidden among the leaves.",
+          "visual_intent": "Near the pond, Fern found a fallen branch resting against a hollow tree. Each gust made the branch tap the trunk three times. The orchard had not been calling to her; the breeze was playing a wooden instrument hidden among the leaves.",
+          "label": "THE HOLLOW TREE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SONG FOR EVENING",
+          "speech": "Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+          "visual_intent": "Fern moved the fallen branch away from the trunk and placed it beside a smooth stone. When the breeze returned, the knocking stopped and the leaves made a softer rustle. Fern listened beneath the apple trees, happy to understand the orchard's evening song.",
+          "label": "THE ORCHARD'S SONG",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
