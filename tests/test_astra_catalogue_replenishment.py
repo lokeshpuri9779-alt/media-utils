@@ -18,12 +18,16 @@ class CatalogueReplenishmentTests(unittest.TestCase):
         self.assertFalse(result["publication_enabled"])
         self.assertEqual(result["production_approved"], 0)
 
-    def test_at_low_water_holds_generation(self):
+    def test_at_low_water_tops_up_to_catalogue_target(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "status.json"
             path.write_text(json.dumps({"structurally_sound_unreviewed_count": 5000}))
             result = decide(path)
-        self.assertEqual(result["decision"], "hold")
+        self.assertEqual(result["decision"], "replenish")
+        self.assertEqual(result["reason"], "below_target_top_up")
+        self.assertEqual(result["estimated_shortfall_to_target"], 3000)
+        self.assertFalse(result["publication_enabled"])
+        self.assertEqual(result["production_approved"], 0)
 
     def test_above_low_water_still_tops_up_to_target(self):
         with tempfile.TemporaryDirectory() as tmp:
