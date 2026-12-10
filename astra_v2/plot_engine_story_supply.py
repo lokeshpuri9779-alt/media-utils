@@ -42,21 +42,21 @@ def plot_engine_proposal(index):
     speeches = (
         (
             "reveal",
-            f"{actor.capitalize()} discovered that {problem[0].lower() + problem[1:]} at {setting}. "
-            f"{stakes.capitalize()}. Rather than accuse anyone, {actor} recorded what changed, "
-            "when it began, and who or what was affected before choosing an explanation.",
+            f"{actor.capitalize()} faced {problem[0].lower() + problem[1:]} at {setting}. "
+            f"{stakes.capitalize()}. {actor.capitalize()} logged the time and place, then checked "
+            "which system or people were affected.",
         ),
         (
             "build",
             f"{actor.capitalize()} {intervention}, using {method}. {obstacle.capitalize()}; "
-            "the first result did not settle the question. The team repeated the observation, "
-            f"compared it with {discovery}, and kept the original evidence untouched while checking each assumption.",
+            "the first result remained uncertain. The team repeated the observation and compared "
+            f"it with {discovery} before changing anything.",
         ),
         (
             "twist",
-            f"{revelation}. {actor.capitalize()} checked that explanation against the recorded timeline "
-            "and the original clue. The result connected the opening problem to the investigation, "
-            "ruled out the first assumption, and showed what had actually changed.",
+            f"{revelation}. {actor.capitalize()} checked it against the timeline and original clue. "
+            "That linked the opening problem to the investigation, ruled out the first assumption, "
+            "and identified what had changed.",
         ),
         (
             "payoff",
