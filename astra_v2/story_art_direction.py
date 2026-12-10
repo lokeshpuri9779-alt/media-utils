@@ -77,9 +77,9 @@ def bind_reviewed_scenes(plan, content_id, manifest_path):
                    and asset.get("sha256")]
         if len(matches) != 1:
             raise ValueError(f"Missing or ambiguous approved illustration for scene {scene_id}")
-        bound.append({**shot, "character_artwork_asset_id": matches[0]["id"],
+        bound.append({**shot, "artwork_asset_id": matches[0]["id"],
                       "story_content_id": content_id, "scene_id": scene_id,
-                      "character_artwork_manifest_path": str(manifest_path)})
+                      "artwork_manifest_path": str(manifest_path)})
     return bound
 
 
@@ -105,7 +105,7 @@ def bind_reviewed_character_scenes(plan, content_id, manifest_path):
         if len(matches) != 1:
             raise ValueError(
                 f"Missing or ambiguous approved character sprite for scene {scene_id}")
-        bound.append({**shot, "artwork_asset_id": matches[0]["id"],
+        bound.append({**shot, "character_artwork_asset_id": matches[0]["id"],
                       "story_content_id": content_id, "scene_id": scene_id,
-                      "artwork_manifest_path": str(manifest_path)})
+                      "character_artwork_manifest_path": str(manifest_path)})
     return bound
