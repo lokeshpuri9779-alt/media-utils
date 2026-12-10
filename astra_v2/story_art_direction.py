@@ -34,6 +34,7 @@ def illustration_requests(story):
     requests = []
     for index, beat in enumerate(beats):
         scene_id = f"{index + 1:03d}"
+        # Keep the selected scene action first so it is not truncated by the provider limit.
         prompt = (
             "Create one original portrait story illustration. Show ONLY the selected "
             "scene action and characters, not other story events. No text, logos, "
@@ -56,7 +57,10 @@ def illustration_requests(story):
 
 
 def bind_reviewed_scenes(plan, content_id, manifest_path):
-    """Bind every directed beat to its independently approved exact-scene art."""
+    """Bind every directed beat to its independently approved exact-scene art.
+
+    Return a new plan; never accept partial coverage or a scene from another story.
+    """
     from astra.asset_library import load_assets
     if not isinstance(content_id, str) or not content_id.strip() or not plan:
         raise ValueError("Story identity and nonempty directed plan required")
