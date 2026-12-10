@@ -59,7 +59,7 @@ jobs:
               allowed, reason = due(state, utcnow(), limit=limit, spacing_minutes=interval)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write("dispatch=" + str(bool(allowed)).lower() + "\n")
-              out.write("reason=" + reason + "\\n")
+              out.write("reason=" + reason + "\n")
           print("ASTRA_QUEUE_CHECK=" + ("dispatch" if allowed else "skip") + ":" + reason)
           PY
 
