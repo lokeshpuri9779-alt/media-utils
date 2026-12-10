@@ -7,8 +7,8 @@ from astra_v2.publication_quality import publication_rejection
 
 class PlotEngineStorySupplyTests(unittest.TestCase):
     def test_each_engine_produces_a_complete_causal_four_beat_draft(self):
-        samples = [plot_engine_proposal(index * 4) for index in range(16)]
-        self.assertEqual(len({item["plot_engine_id"] for item in samples}), 16)
+        samples = [plot_engine_proposal(index * 4) for index in range(32)]
+        self.assertEqual(len({item["plot_engine_id"] for item in samples}), 32)
         for item in samples:
             with self.subTest(engine=item["plot_engine_id"]):
                 self.assertEqual(len(item["story_beats"]), 4)
