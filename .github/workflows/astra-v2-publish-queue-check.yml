@@ -58,7 +58,7 @@ jobs:
               interval = max(5, int(os.getenv("ASTRA_MIN_UPLOAD_INTERVAL_MINUTES", "5")))
               allowed, reason = due(state, utcnow(), limit=limit, spacing_minutes=interval)
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
-              out.write("dispatch=" + str(bool(allowed)).lower() + "\\n")
+              out.write("dispatch=" + str(bool(allowed)).lower() + "\n")
               out.write("reason=" + reason + "\\n")
           print("ASTRA_QUEUE_CHECK=" + ("dispatch" if allowed else "skip") + ":" + reason)
           PY
@@ -83,7 +83,6 @@ jobs:
             echo 'dispatch=true' >> "$GITHUB_OUTPUT"
             echo 'ASTRA_QUEUE_CHECK=publisher_idle'
           fi
-        id: active
 
       - name: Wake the verified publisher
         if: steps.active.outputs.dispatch == 'true'
