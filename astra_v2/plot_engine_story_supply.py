@@ -43,11 +43,11 @@ def plot_engine_proposal(index):
         (
             "reveal",
             f"{actor.capitalize()} faced {problem[0].lower() + problem[1:]} at {setting}. "
-            f"{stakes.capitalize()} {actor.capitalize()} logged the time and place, then checked which system or people were affected.",
+            f"{stakes.capitalize()}. {actor.capitalize()} logged the time and place, then checked which system or people were affected.",
         ),
         (
             "build",
-            f"{actor.capitalize()} {intervention}. {obstacle.capitalize()} The team repeated the test "
+            f"{actor.capitalize()} {intervention}. {obstacle.capitalize()}. The team repeated the test "
             f"and compared it with {discovery}, then checked each step against evidence.",
         ),
         (
