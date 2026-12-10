@@ -94,6 +94,37 @@ ARCS = [
 ]
 
 
+# Authored scene directions are deliberately separate from narration and the
+# short species tag. They let the offline asset matcher choose scene-specific
+# settings and props instead of falling back to a generic animal label.
+SCENE_INTENTS = {
+    "fox-bell-spring": [
+        "A young orange fox in a snowy forest beside a frozen creek, ears raised as it listens for a faint bell beneath clear blue ice; winter dusk.",
+        "The same orange fox watches ripples and shifting ice along a narrow snowy creek, following the sound upstream; quiet winter forest.",
+        "The same fox at a creek bend looks down at a small brass bell visible underwater between two stones beside a thin patch of ice; clear spring water.",
+        "The same fox nudges two loose creek stones aside with its nose while keeping all paws on the snowy bank; nearby forest animals approach the newly revealed spring.",
+    ],
+    "owl-vanishing-stars": [
+        "An old brown owl perched on a pine branch above a moonlit mountain valley, looking up at a patch of stars fading behind a narrow dark ribbon in the sky.",
+        "The same owl perched on a second mountain tree, watching a dark ribbon of drifting ash cross a small section of stars in the east wind.",
+        "The owl near a distant warm rock as a harmless thin ash plume rises and drifts across the night sky, obscuring a few stars.",
+        "The owl and small valley animals on a sheltered ridge beneath a clear starry sky, looking upward as the stars become visible again.",
+    ],
+    "otter-stone-crossing": [
+        "A river otter on a riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
+        "The same otter watches floating leaves gather beside a fallen branch, studying the quieter water route through the stream.",
+        "The otter waits beside a swollen river after rain, moving loose stones toward a sheltered bend away from the strongest current.",
+        "The otter stands beside a marked shallow crossing as small river animals use the calm route above the deeper channel.",
+    ],
+    "rabbit-warm-spring": [
+        "A small rabbit in a snow-covered meadow beside an old tree, noticing one small green patch beneath the roots.",
+        "The same rabbit beside the tree roots clears fallen leaves from a narrow crack as a faint wisp of warm air rises through the frost.",
+        "The rabbit examines tiny green shoots and a sheltered spring between stones beneath the old tree roots.",
+        "The rabbit leads meadow animals to the small sheltered spring beside the first green patch while snow remains across the meadow.",
+    ],
+}
+
+
 def catalog():
     stories = []
     for arc in ARCS:
@@ -106,9 +137,12 @@ def catalog():
             "source": "", "keywords": ["original microfiction", "science fiction"],
             "story_beats": [
                 {"headline": title, "speech": speech, "visual": visual,
+                 **({"visual_prompt": SCENE_INTENTS[arc["key"]][index],
+                     "visual_intent": SCENE_INTENTS[arc["key"]][index]}
+                    if arc["key"] in SCENE_INTENTS else {}),
                  "label": label, "story_beat": role, "sub": "AN ORIGINAL RAYVAN STORY",
                  "duration": 2.1}
-                for title, speech, visual, label, role in arc["beats"]
+                for index, (title, speech, visual, label, role) in enumerate(arc["beats"])
             ],
         })
     return stories
