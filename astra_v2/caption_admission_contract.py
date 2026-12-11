@@ -67,6 +67,8 @@ def build_caption_admission_receipt(
             or packet.get("video_sha256") != review["video_sha256"]
             or packet.get("captions_sha256") != review["captions_sha256"]):
         raise ValueError("editorial_packet_review_bundle_mismatch")
+    if packet.get("caption_duration_profile") != review["caption_duration_profile"]:
+        raise ValueError("editorial_packet_duration_profile_mismatch")
     if packet.get("production_approval") is not False or packet.get("production_ready") is not False:
         raise ValueError("editorial_packet_must_remain_unapproved")
     packet_digest = hashlib.sha256(_canonical(packet)).hexdigest()
@@ -126,6 +128,7 @@ def build_caption_admission_receipt(
         "candidate_sha256": review["candidate_sha256"],
         "video_sha256": review["video_sha256"],
         "captions_sha256": review["captions_sha256"],
+        "caption_duration_profile": review["caption_duration_profile"],
         "editorial_packet_sha256": packet_digest,
         "independent_video_reviewer": review["reviewer_id"],
         "editorial_reviewer": editorial["editorial_reviewer_id"],
