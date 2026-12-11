@@ -148,3 +148,50 @@ does not write queue state, and keeps all production/publisher/publication flags
 false. It explicitly records that separate production approval and publisher
 integration are still required. Do not copy the preview into a Studio preload
 artifact or production queue.
+
+
+## Fourth-person production approval (still not a publisher release)
+
+After the signed video review, signed editorial decision, independent audiovisual QA,
+admission receipt and adapter preview exist, a fourth person can sign a production
+approval-for-integration-review receipt. This person must be distinct from all three
+previous reviewers. The production reviewer must independently recheck the exact
+candidate, video and captions, facts/sources/rights, audience/policy fit, duplicate
+history, and current upload limits/schedule.
+
+Create a checklist JSON with all six fields set to `true`:
+
+```json
+{
+  "candidate_and_metadata_rechecked": true,
+  "video_and_caption_render_rechecked": true,
+  "facts_sources_and_rights_rechecked": true,
+  "audience_policy_and_brand_suitability_rechecked": true,
+  "duplicate_and_publication_history_reviewed": true,
+  "upload_limits_and_schedule_reviewed": true
+}
+```
+
+Keep the fourth person's Ed25519 private key offline and its trusted public key
+provisioned separately. Then run:
+
+```bash
+python -m astra_v2.caption_production_approval \
+  --bundle ./extracted-review-bundle \
+  --independent-public-key ./trusted-video-reviewer-public.b64 \
+  --editorial-public-key ./trusted-editorial-reviewer-public.b64 \
+  --qa-registry ./trusted-av-qa-registry.json \
+  --production-private-key ./production-reviewer-private.pem \
+  --production-public-key ./trusted-production-reviewer-public.b64 \
+  --production-reviewer-id production-01 \
+  --checklist ./production-checklist.json
+```
+
+The signer rechecks all three prior review stages and the exact QA evidence, then signs
+the hashes of the candidate, MP4, captions, editorial packet, editorial decision,
+admission receipt and adapter preview. It rejects reviewer-role collisions and
+writes `production-approval.json` once. Its meaning is only production approval
+for a future integration review. It deliberately keeps `production_approved`,
+`production_ready`, `publisher_eligible`, `queue_written` and `published` false.
+A separate signature-verification and publisher integration stage is still required;
+this tool does not enqueue or upload anything.
