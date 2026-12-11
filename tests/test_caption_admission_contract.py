@@ -152,7 +152,7 @@ class CaptionAdmissionContractTests(unittest.TestCase):
     def test_rejects_editorial_packet_tampering(self, qa_verify):
         changed = dict(self.packet, title="Changed after editorial review")
         self._write("production-review-packet.json", changed)
-        with self.assertRaisesRegex(ValueError, "evidence_package_mismatch"):
+        with self.assertRaisesRegex(ValueError, "editorial_evidence_hash_mismatch"):
             self._build()
         qa_verify.assert_not_called()
 
