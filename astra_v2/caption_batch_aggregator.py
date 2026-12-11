@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 from pathlib import Path
 
 from astra_v2.github_local_story_generator import (
@@ -82,6 +83,22 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     caption_rows = captions.get("captions")
     if captions.get("fps") != 30 or not isinstance(caption_rows, list) or not caption_rows:
         raise ValueError("caption sidecar is missing valid 30fps caption timings")
+    caption_qa = captions.get("caption_qa")
+    caption_word_count = sum(
+        len(re.findall(r"\\S+", str(row.get("caption") or "")))
+        for row in caption_rows if isinstance(row, dict)
+    )
+    if (not isinstance(caption_qa, dict)
+            or caption_qa.get("status") != "pass"
+            or caption_qa.get("burned_in") is not True
+            or caption_qa.get("scene_count") != len(caption_rows)
+            or caption_qa.get("covered_scenes") != len(caption_rows)
+            or caption_qa.get("caption_phrases") != len(caption_rows)
+            or caption_qa.get("covered_words") != caption_word_count
+            or caption_word_count < 1
+            or caption_qa.get("failures") != []
+            or render.get("caption_qa") != caption_qa):
+        raise ValueError("burned_in_caption_qa_missing_or_incomplete")
     if (isinstance(duration, bool) or not isinstance(duration, (int, float))
             or not math.isfinite(float(duration)) or not 50 < duration < 60):
         raise ValueError("caption sidecar duration must be strictly between 50 and 60 seconds")
