@@ -148,3 +148,84 @@ does not write queue state, and keeps all production/publisher/publication flags
 false. It explicitly records that separate production approval and publisher
 integration are still required. Do not copy the preview into a Studio preload
 artifact or production queue.
+
+
+## Fourth-person production approval (still not a publisher release)
+
+After the signed video review, signed editorial decision, independent audiovisual QA,
+admission receipt and adapter preview exist, a fourth person can sign a production
+approval-for-integration-review receipt. This person must be distinct from all three
+previous reviewers. The production reviewer must independently recheck the exact
+candidate, video and captions, facts/sources/rights, audience/policy fit, duplicate
+history, and current upload limits/schedule.
+
+Create a checklist JSON with all six fields set to `true`:
+
+```json
+{
+  "candidate_and_metadata_rechecked": true,
+  "video_and_caption_render_rechecked": true,
+  "facts_sources_and_rights_rechecked": true,
+  "audience_policy_and_brand_suitability_rechecked": true,
+  "duplicate_and_publication_history_reviewed": true,
+  "upload_limits_and_schedule_reviewed": true
+}
+```
+
+Keep the fourth person's Ed25519 private key offline and its trusted public key
+provisioned separately. Then run:
+
+```bash
+python -m astra_v2.caption_production_approval \
+  --bundle ./extracted-review-bundle \
+  --independent-public-key ./trusted-video-reviewer-public.b64 \
+  --editorial-public-key ./trusted-editorial-reviewer-public.b64 \
+  --qa-registry ./trusted-av-qa-registry.signed.json \
+  --qa-public-key ./trusted-av-qa-reviewer-public.b64 \
+  --production-private-key ./production-reviewer-private.pem \
+  --production-public-key ./trusted-production-reviewer-public.b64 \
+  --production-reviewer-id production-01 \
+  --checklist ./production-checklist.json
+```
+
+The signer rechecks all three prior review stages and the exact QA evidence, then signs
+the hashes of the candidate, MP4, captions, editorial packet, editorial decision,
+admission receipt and adapter preview. It rejects reviewer-role collisions and
+writes `production-approval.json` once. Its meaning is only production approval
+for a future integration review. It deliberately keeps `production_approved`,
+`production_ready`, `publisher_eligible`, `queue_written` and `published` false.
+A separate signature-verification and publisher integration stage is still required;
+this tool does not enqueue or upload anything.
+
+
+### Signing the audiovisual QA registry
+
+The QA reviewer/custodian must sign the exact registry record offline after the
+independent audiovisual review is complete. The producer must not create or alter
+the verdict. The signed envelope has schema `astra.qa.registry.signed.v1` and
+contains the complete `astra.qa.registry.v1` record plus an Ed25519 signature.
+Provision the QA reviewer's raw Ed25519 public key (base64) out-of-band.
+
+Example for the authorized QA custodian, after creating the registry record:
+
+```python
+from pathlib import Path
+import json
+from astra_v2.warehouse_qa_evidence import sign_qa_registry
+
+record = json.loads(Path("qa-registry-record.json").read_text())
+signed = sign_qa_registry(
+    record,
+    "qa-reviewer-private.pem",
+    Path("trusted-qa-reviewer-public.b64").read_text().strip(),
+)
+Path("trusted-av-qa-registry.signed.json").write_text(
+    json.dumps(signed, sort_keys=True, indent=2) + "\\n"
+)
+```
+
+The signer checks that the private key is Ed25519, has restrictive file permissions,
+and matches the separately provisioned trusted public key. The production approval
+stage verifies this signature before accepting the QA verdict. Unsigned registries
+remain usable only by legacy generic QA code; they are rejected by this caption
+production approval stage.
