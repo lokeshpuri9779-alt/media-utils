@@ -86,7 +86,7 @@ def build_caption_admission_receipt(
     if set(editorial) != _EDITORIAL_KEYS:
         raise ValueError("caption_editorial_review_schema_invalid")
     if (editorial.get("decision") != "approve"
-            or not isinstance(editorial.get("reviewer"), str)
+            or not isinstance(editorial.get("editorial_reviewer_id"), str)
             or not editorial["reviewer"].strip()
             or not isinstance(editorial.get("review_notes"), str)
             or not editorial["review_notes"].strip()
@@ -112,7 +112,7 @@ def build_caption_admission_receipt(
     qa_identity = qa_reviewer.strip().casefold()
     prior_reviewers = {
         review["reviewer_id"].strip().casefold(),
-        editorial["reviewer"].strip().casefold(),
+        editorial["editorial_reviewer_id"].strip().casefold(),
     }
     if qa_identity in prior_reviewers:
         raise ValueError("caption_av_qa_reviewer_must_be_independent")
@@ -144,7 +144,7 @@ def build_caption_admission_receipt(
         "captions_sha256": review["captions_sha256"],
         "editorial_packet_sha256": packet_digest,
         "independent_video_reviewer": review["reviewer_id"],
-        "editorial_reviewer": editorial["reviewer"],
+        "editorial_reviewer": editorial["editorial_reviewer_id"],
         "editorial_approval_digest": approval_digest,
         "av_qa_digest": qa_digest,
         "admission_status": "eligible_for_production_adapter_review",
