@@ -16599,11 +16599,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-11T08:31:32.190392+00:00",
+  "last_preflight_at": "2026-12-11T08:45:30.314158+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-11T08:32:53.375722+00:00",
+    "at": "2026-12-11T08:47:03.091196+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -33557,7 +33557,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-11T08:32:53.375683+00:00",
+    "at": "2026-12-11T08:47:03.091147+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "no_approved_original_story_available",
     "character_memory": "not_reported",
@@ -33568,13 +33568,13 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-11T08:32:53.375715+00:00",
+    "at": "2026-12-11T08:47:03.091188+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-11T08:31:59.669862+00:00",
+    "at": "2026-12-11T08:46:17.369047+00:00",
     "outcome": "quality_skip",
     "reason": "no_approved_original_story_available",
     "content_id": "",
@@ -34994,7 +34994,7 @@
     }
   },
   "last_workflow_result": {
-    "at": "2026-12-11T08:32:53.374748+00:00",
+    "at": "2026-12-11T08:47:03.090056+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -35006,7 +35006,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-11T08:32:53.375262+00:00",
+    "at": "2026-12-11T08:47:03.090658+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
