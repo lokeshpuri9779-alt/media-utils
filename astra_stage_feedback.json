@@ -2,18 +2,6 @@
   "schema_version": 1,
   "events": [
     {
-      "at": "2026-10-27T07:56:08.100134+00:00",
-      "stage": "render",
-      "element": "studio_render",
-      "outcome": "pass",
-      "evidence": {
-        "duration": 22.967,
-        "renderer": "studio-7.3.1"
-      },
-      "proposed_action": "",
-      "candidate_id": "rayvan-gemini-a73b30f45d38cc1b41f0"
-    },
-    {
       "at": "2026-10-27T08:21:35.837977+00:00",
       "stage": "quality",
       "element": "creative_director",
@@ -7349,6 +7337,17 @@
       },
       "proposed_action": "Diagnose story supply and creative gate failures",
       "candidate_id": ""
+    },
+    {
+      "at": "2026-12-11T09:14:11.431571+00:00",
+      "stage": "quality",
+      "element": "candidate_selection",
+      "outcome": "fail",
+      "evidence": {
+        "reason": "no_approved_original_story_available"
+      },
+      "proposed_action": "Diagnose story supply and creative gate failures",
+      "candidate_id": ""
     }
   ],
   "stage_counts": {
@@ -7449,7 +7448,7 @@
       "regressed": 0
     },
     "render": {
-      "pass": 69,
+      "pass": 68,
       "fail": 0,
       "skip": 0,
       "unknown": 0,
@@ -7458,7 +7457,7 @@
     },
     "quality": {
       "pass": 68,
-      "fail": 463,
+      "fail": 464,
       "skip": 0,
       "unknown": 0,
       "improved": 0,
