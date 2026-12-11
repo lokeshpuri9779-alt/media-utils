@@ -446,7 +446,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         f"WORD-BUDGET RULE: all scene speech plus the final question must total {total_min}–{total_max} words. "
         f"Aim for {target_min}–{target_max} words, not the minimum. Each scene must contain {scene_min}–{scene_max} words, and the final question must contain {question_min}–{question_max} words. "
         f"For four-scene formats, aim for {scene_aim_min}–{scene_aim_max} words in EACH scene and a {question_aim_min}–{question_aim_max} word final question; then recount the complete total. "
-        underlength_warning
+        + underlength_warning +
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
         f"The final question must invite a real, content-specific answer, contain {question_min}–{question_max} words, and end with a question mark. "
