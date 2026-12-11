@@ -1,0 +1,245 @@
+"""Offline fourth-person production approval for caption-only Shorts.
+
+The signed approval binds the exact reviewed candidate, MP4, captions, editorial
+packet, admission receipt, adapter preview and independent QA record. It is a
+production decision receipt only: it does not promote, enqueue, or publish.
+"""
+from __future__ import annotations
+
+import argparse
+import base64
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import stat
+
+from astra_v2.caption_handoff_contract import _canonical, _json, _sha256, verify_review_bundle
+from astra_v2.caption_editorial_signoff import verify_caption_editorial_approval
+from astra_v2.warehouse_qa_evidence import qa_evidence_digest, verify_qa_claim
+
+
+def _load_private_key(private_key_path, trusted_public_key_path):
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    secret = Path(private_key_path)
+    if not secret.is_file() or not 0 < secret.stat().st_size <= 16384:
+        raise ValueError("production_private_key_unavailable")
+    if os.name == "posix" and stat.S_IMODE(secret.stat().st_mode) & 0o077:
+        raise ValueError("production_private_key_permissions_not_private")
+    loaded = serialization.load_pem_private_key(secret.read_bytes(), password=None)
+    if not isinstance(loaded, Ed25519PrivateKey):
+        raise ValueError("production_key_must_be_ed25519")
+    public_b64 = Path(trusted_public_key_path).read_text(encoding="ascii").strip()
+    raw = base64.b64decode(public_b64, validate=True)
+    derived = loaded.public_key().public_bytes(
+        serialization.Encoding.Raw, serialization.PublicFormat.Raw)
+    if len(raw) != 32 or raw != derived:
+        raise ValueError("production_key_not_trusted")
+    return loaded, public_b64
+
+
+def _external_registry(path, bundle_root):
+    registry = Path(path)
+    if (not registry.is_file() or registry.is_symlink()
+            or registry.stat().st_size > 4 * 1024 * 1024):
+        raise ValueError("trusted_qa_registry_missing_or_invalid")
+    try:
+        registry.resolve().relative_to(bundle_root.resolve())
+    except ValueError:
+        pass
+    else:
+        raise ValueError("trusted_qa_registry_must_be_outside_bundle")
+    return registry
+
+
+def sign_caption_production_approval(
+    *, bundle_dir, independent_public_key, editorial_public_key,
+    qa_registry_path, production_private_key, production_public_key,
+    production_reviewer_id, checklist, output_path=None,
+):
+    root = Path(bundle_dir)
+    if not isinstance(production_reviewer_id, str) or not re.fullmatch(
+            r"[A-Za-z0-9_.-]{3,100}", production_reviewer_id):
+        raise ValueError("invalid_production_reviewer_identity")
+    review = verify_review_bundle(root, independent_public_key)
+    editorial_result = verify_caption_editorial_approval(
+        root, independent_public_key, editorial_public_key)
+    if editorial_result.get("verified") is not True:
+        raise ValueError("signed_editorial_approval_not_verified")
+
+    candidate = _json(root / "candidate.json")
+    packet = _json(root / "production-review-packet.json")
+    editorial_doc = _json(root / "editorial-decision.json")
+    editorial = editorial_doc["record"]
+    receipt_path = root / "caption-admission-receipt.json"
+    receipt = _json(receipt_path)
+    preview_path = root / "caption-adapter-preview.json"
+    preview = _json(preview_path)
+    video_path = root / "rayvan-short.mp4"
+    captions_path = root / "rayvan-short.captions.json"
+
+    if (candidate.get("content_id") != review["candidate_id"]
+            or candidate.get("approved") is not False
+            or candidate.get("production_ready") is not False
+            or candidate.get("published") is not False):
+        raise ValueError("candidate_identity_or_flags_invalid")
+    if (packet.get("packet_type") != "caption_short_production_review"
+            or packet.get("production_approval") is not False
+            or packet.get("production_ready") is not False
+            or packet.get("publisher_eligible") is not False):
+        raise ValueError("production_review_packet_invalid")
+    if (receipt.get("schema") != "astra.caption.admission.v1"
+            or receipt.get("admission_status") != "eligible_for_production_adapter_review"):
+        raise ValueError("caption_admission_receipt_invalid")
+    if any(receipt.get(k) is not False for k in (
+            "production_approved", "production_ready", "publisher_eligible",
+            "published", "queue_written")):
+        raise ValueError("admission_receipt_must_remain_non_publishable")
+    if (preview.get("schema") != "astra.caption.adapter_preview.v1"
+            or preview.get("candidate_id") != review["candidate_id"]
+            or preview.get("candidate_sha256") != review["candidate_sha256"]
+            or preview.get("video_sha256") != review["video_sha256"]
+            or preview.get("captions_sha256") != review["captions_sha256"]):
+        raise ValueError("caption_adapter_preview_evidence_mismatch")
+    if any(preview.get(k) is not False for k in (
+            "production_approved", "production_ready", "publisher_eligible",
+            "queue_written", "published")):
+        raise ValueError("adapter_preview_must_remain_non_publishable")
+
+    expected_receipt = {
+        "candidate_id": review["candidate_id"],
+        "candidate_sha256": review["candidate_sha256"],
+        "video_sha256": review["video_sha256"],
+        "captions_sha256": review["captions_sha256"],
+        "editorial_packet_sha256": hashlib.sha256(_canonical(packet)).hexdigest(),
+        "editorial_approval_digest": hashlib.sha256(_canonical(editorial)).hexdigest(),
+        "editorial_decision_sha256": hashlib.sha256(_canonical(editorial_doc)).hexdigest(),
+        "independent_video_reviewer": review["reviewer_id"],
+        "editorial_reviewer": editorial["editorial_reviewer_id"],
+    }
+    if any(receipt.get(k) != v for k, v in expected_receipt.items()):
+        raise ValueError("caption_admission_receipt_evidence_mismatch")
+
+    qa_registry = _external_registry(qa_registry_path, root)
+    qa_data = _json(qa_registry)
+    if qa_data.get("schema") != "astra.qa.registry.v1" or not isinstance(qa_data.get("reviews"), list):
+        raise ValueError("caption_qa_registry_invalid")
+    matching = [x for x in qa_data["reviews"]
+                if isinstance(x, dict) and x.get("content_id") == review["candidate_id"]]
+    if len(matching) != 1:
+        raise ValueError("caption_av_qa_review_missing_or_ambiguous")
+    qa_record = matching[0]
+    qa_reviewer = qa_record.get("reviewer")
+    if not isinstance(qa_reviewer, str) or not qa_reviewer.strip():
+        raise ValueError("caption_av_qa_reviewer_identity_missing")
+    identities = [
+        review["reviewer_id"].strip().casefold(),
+        editorial["editorial_reviewer_id"].strip().casefold(),
+        qa_reviewer.strip().casefold(),
+    ]
+    if len(set(identities)) != 3:
+        raise ValueError("reviewer_roles_must_be_independent")
+    if production_reviewer_id.strip().casefold() in set(identities):
+        raise ValueError("production_reviewer_must_be_independent")
+    qa_digest = qa_evidence_digest(qa_record)
+    if receipt.get("av_qa_digest") != qa_digest or preview.get("qa_digest") != qa_digest:
+        raise ValueError("caption_qa_digest_mismatch")
+    verify_qa_claim(
+        {"content_id": review["candidate_id"],
+         "approval_digest": hashlib.sha256(_canonical(editorial)).hexdigest(),
+         "qa_digest": qa_digest},
+        {"content_id": review["candidate_id"], "format": "short",
+         "sha256": review["video_sha256"]},
+        video_path, qa_registry,
+    )
+
+    required_checks = {
+        "candidate_and_metadata_rechecked",
+        "video_and_caption_render_rechecked",
+        "facts_sources_and_rights_rechecked",
+        "audience_policy_and_brand_suitability_rechecked",
+        "duplicate_and_publication_history_reviewed",
+        "upload_limits_and_schedule_reviewed",
+    }
+    if not isinstance(checklist, dict) or set(checklist) != required_checks:
+        raise ValueError("production_checklist_schema_invalid")
+    if any(checklist.get(k) is not True for k in required_checks):
+        raise ValueError("production_checklist_incomplete")
+
+    private, public_b64 = _load_private_key(
+        production_private_key, production_public_key)
+    record = {
+        "schema_version": 1,
+        "decision": "approve_for_production_integration",
+        "candidate_id": review["candidate_id"],
+        "candidate_sha256": review["candidate_sha256"],
+        "video_sha256": review["video_sha256"],
+        "captions_sha256": review["captions_sha256"],
+        "production_review_packet_sha256": _sha256(root / "production-review-packet.json"),
+        "editorial_decision_sha256": _sha256(root / "editorial-decision.json"),
+        "admission_receipt_sha256": _sha256(receipt_path),
+        "adapter_preview_sha256": _sha256(preview_path),
+        "qa_digest": qa_digest,
+        "video_reviewer_id": review["reviewer_id"],
+        "editorial_reviewer_id": editorial["editorial_reviewer_id"],
+        "av_qa_reviewer_id": qa_reviewer.strip(),
+        "production_reviewer_id": production_reviewer_id,
+        "approved_at": datetime.now(timezone.utc).isoformat(),
+        "complete_production_review": True,
+        "checklist": checklist,
+    }
+    signed = {"record": record, "signature_ed25519": base64.b64encode(
+        private.sign(_canonical(record))).decode("ascii")}
+    output = Path(output_path) if output_path else root / "production-approval.json"
+    if output.resolve() != (root / "production-approval.json").resolve():
+        raise ValueError("production_approval_must_stay_inside_bundle")
+    descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            stream.write(json.dumps(signed, sort_keys=True, indent=2) + "\n")
+    except BaseException:
+        output.unlink(missing_ok=True)
+        raise
+    return {
+        "status": "production_approval_signed_for_integration_review",
+        "candidate_id": review["candidate_id"],
+        "production_reviewer_id": production_reviewer_id,
+        "signature_created": True,
+        "production_approved": False,
+        "production_ready": False,
+        "publisher_eligible": False,
+        "queue_written": False,
+        "published": False,
+        "next_action": "separate_publisher_integration_and_authorized_release_required",
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundle", required=True)
+    parser.add_argument("--independent-public-key", required=True)
+    parser.add_argument("--editorial-public-key", required=True)
+    parser.add_argument("--qa-registry", required=True)
+    parser.add_argument("--production-private-key", required=True)
+    parser.add_argument("--production-public-key", required=True)
+    parser.add_argument("--production-reviewer-id", required=True)
+    parser.add_argument("--checklist", required=True)
+    args = parser.parse_args(argv)
+    result = sign_caption_production_approval(
+        bundle_dir=args.bundle,
+        independent_public_key=Path(args.independent_public_key).read_text().strip(),
+        editorial_public_key=Path(args.editorial_public_key).read_text().strip(),
+        qa_registry_path=args.qa_registry,
+        production_private_key=args.production_private_key,
+        production_public_key=args.production_public_key,
+        production_reviewer_id=args.production_reviewer_id,
+        checklist=_json(Path(args.checklist)),
+    )
+    print("ASTRA_CAPTION_PRODUCTION_APPROVAL=" + json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
