@@ -71,6 +71,16 @@ class CaptionAdmissionPreflightTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     evaluate_caption_admission(candidate=CANDIDATE, durable_state=snapshot, now=NOW)
 
+    def test_stale_day_fails_closed_instead_of_resetting_quota(self):
+        with self.assertRaisesRegex(ValueError, "day_stale_or_future"):
+            evaluate_caption_admission(candidate=CANDIDATE,
+                durable_state=state(day="2026-12-11", attempts=0), now=NOW)
+
+    def test_negative_attempt_count_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "attempt_count_invalid"):
+            evaluate_caption_admission(candidate=CANDIDATE,
+                durable_state=state(attempts=-1), now=NOW)
+
     def test_malformed_timestamp_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "time_invalid"):
             evaluate_caption_admission(candidate=CANDIDATE,
