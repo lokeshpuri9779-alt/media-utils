@@ -409,10 +409,14 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         scene_min, scene_max = (22, 26) if compact_structure else (12, 15)
         total_min, total_max, target_min, target_max = 100, 120, 106, 114
         question_min, question_max = 12, 16
+        scene_aim_min, scene_aim_max = (22, 24) if compact_structure else (13, 14)
+        question_aim_min, question_aim_max = 12, 16
     else:
         scene_min, scene_max = (10, 18) if compact_structure else (6, 14)
         total_min, total_max, target_min, target_max = 65, 85, 72, 78
         question_min, question_max = 8, 20
+        scene_aim_min, scene_aim_max = (14, 16) if compact_structure else (6, 14)
+        question_aim_min, question_aim_max = 10, 14
     structure_name = STRUCTURE_NAMES.get(lane, "seven_beat_story")
     direction = creative_direction(lane, seed)
     retry_block = (
@@ -434,11 +438,13 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Make the viewer actively predict, decide, test memory, solve, compare, or investigate "
         "where appropriate; do not force a question into every sentence. "
         f"Interpret each beat according to its role. Each speech line must contain {scene_min}–{scene_max} words. "
+        f"For compact four-beat formats, aim for {scene_aim_min}–{scene_aim_max} words per line; {scene_min} is the hard minimum. "
         "Count the spoken words in each line before returning JSON; expand short lines with a concrete clue or explanation, never filler. "
         "For puzzles, keep the answer out of the challenge and thinking-pause beats. "
         f"WORD-BUDGET RULE: all scene speech plus the final question must total {total_min}–{total_max} words. "
-        f"Aim for {target_min}–{target_max} words. Each scene must contain {scene_min}–{scene_max} words, and the final question must contain {question_min}–{question_max} words. "
-        "Recount the complete spoken script before returning JSON. "
+        f"Aim for {target_min}–{target_max} words, not the minimum. Each scene must contain {scene_min}–{scene_max} words, and the final question must contain {question_min}–{question_max} words. "
+        f"For four-scene formats, aim for {scene_aim_min}–{scene_aim_max} words in EACH scene and a {question_aim_min}–{question_aim_max} word final question; then recount the complete total. "
+        f"Never submit a script below {total_min} words; add a useful clue, context, or explanation before returning JSON. "
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
         f"The final question must invite a real, content-specific answer, contain {question_min}–{question_max} words, and end with a question mark. "
