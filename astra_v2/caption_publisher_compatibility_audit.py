@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 
 from astra_v2.caption_production_approval import verify_caption_production_approval
+from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES
 
 
 def _read(path: Path):
@@ -53,11 +54,13 @@ def build_caption_publisher_compatibility_audit(
     candidate_id = str(candidate.get("content_id") or "")
     if candidate_id != verified.get("candidate_id") or candidate_id != approval.get("candidate_id"):
         raise ValueError("caption_compatibility_candidate_identity_mismatch")
+    duration_profile = verified.get("caption_duration_profile")
+    if duration_profile not in PROFILES or approval.get("caption_duration_profile") != duration_profile:
+        raise ValueError("caption_compatibility_duration_profile_mismatch")
 
-    # The existing publisher's actual short gate requires an MP4 duration
-    # strictly between 50 and 60 seconds, plus burned-in caption QA coverage.
-    # The caption-only handoff contract currently validates 28–40 seconds and
-    # a sidecar; it does not certify those publisher-specific conditions.
+    # Publisher release always requires >50 and <60 seconds. The selected
+    # profile controls the renderer, aggregator and signed review handoff.
+    profile_min, profile_max, profile_min_inclusive, profile_max_inclusive = PROFILES[duration_profile]
     publisher_required = {
         "content_id": bool(candidate_id),
         "title": bool(isinstance(candidate.get("title"), str) and candidate["title"].strip()),
@@ -84,31 +87,43 @@ def build_caption_publisher_compatibility_audit(
         and float(observed_duration) > 0
     )
     observed_duration = float(observed_duration) if duration_valid else None
+    lower_ok = (lambda x: x >= profile_min) if profile_min_inclusive else (lambda x: x > profile_min)
+    upper_ok = (lambda x: x <= profile_max) if profile_max_inclusive else (lambda x: x < profile_max)
+    profile_duration_pass = bool(duration_valid and lower_ok(observed_duration) and upper_ok(observed_duration))
+    publisher_duration_pass = bool(duration_valid and 50.0 < observed_duration < 60.0)
     duration_compatibility = {
+        "profile": duration_profile,
         "observed_render_seconds": observed_duration,
-        "renderer_contract_pass": bool(duration_valid and 50.0 < observed_duration < 60.0),
-        "review_handoff_contract_pass": bool(duration_valid and 28.0 <= observed_duration <= 40.0),
-        "publisher_contract_pass": bool(duration_valid and 50.0 < observed_duration < 60.0),
+        "renderer_contract_pass": profile_duration_pass,
+        "review_handoff_contract_pass": profile_duration_pass,
+        "publisher_contract_pass": publisher_duration_pass,
     }
     duration_contracts = {
-        "candidate_generator_words": {"minimum": 65, "maximum": 85},
-        "caption_renderer_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
-        "batch_aggregator_seconds": {"minimum_inclusive": 28.0, "maximum_inclusive": 40.0},
-        "signed_review_handoff_seconds": {"minimum_inclusive": 28.0, "maximum_inclusive": 40.0},
+        "candidate_generator_words": {"minimum": 65, "maximum": 85} if duration_profile == LEGACY_REVIEW else {"minimum": 100, "maximum": 120},
+        "caption_renderer_seconds": {"minimum": profile_min, "maximum": profile_max,
+                                     "minimum_inclusive": profile_min_inclusive,
+                                     "maximum_inclusive": profile_max_inclusive},
+        "batch_aggregator_seconds": {"minimum": profile_min, "maximum": profile_max,
+                                     "minimum_inclusive": profile_min_inclusive,
+                                     "maximum_inclusive": profile_max_inclusive},
+        "signed_review_handoff_seconds": {"minimum": profile_min, "maximum": profile_max,
+                                           "minimum_inclusive": profile_min_inclusive,
+                                           "maximum_inclusive": profile_max_inclusive},
         "publisher_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
     }
     blockers = [
         "signed_decision_is_for_production_integration_not_release_authorization",
         "candidate_production_ready_is_not_true",
         "publisher_requires_short_duration_strictly_between_50_and_60_seconds",
-        "caption_renderer_and_review_package_duration_contracts_conflict",
-        "caption_lane_handoff_validates_28_to_40_seconds_not_publisher_duration",
-        "generator_word_count_and_actual_render_duration_need_measured_compatibility_preflight",
         "publisher_requires_burned_in_caption_qa_and_complete_scene_and_word_coverage",
         "caption_sidecar_presence_does_not_prove_burned_in_caption_qa",
         "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
         "daily_quota_and_minimum_upload_spacing_must_be_rechecked_at_release_time",
     ]
+    if duration_profile != PUBLISHER_SHORT:
+        blockers.append("selected_legacy_duration_profile_is_not_publisher_duration")
+    if not profile_duration_pass:
+        blockers.append("actual_render_duration_fails_selected_duration_profile")
     if not publisher_required["description"]:
         blockers.append("publisher_description_missing")
     if not publisher_required["genre"]:
@@ -119,14 +134,13 @@ def build_caption_publisher_compatibility_audit(
         blockers.append("caption_sidecar_empty_or_invalid")
     if not duration_valid:
         blockers.append("actual_render_duration_missing_or_invalid")
-    elif not duration_compatibility["renderer_contract_pass"]:
-        blockers.append("actual_render_duration_fails_renderer_50_to_60_contract")
-    elif not duration_compatibility["review_handoff_contract_pass"]:
-        blockers.append("actual_render_duration_rejected_by_28_to_40_review_handoff")
+    elif not duration_compatibility["publisher_contract_pass"]:
+        blockers.append("actual_render_duration_fails_publisher_50_to_60_contract")
 
     report = {
         "schema": "astra.caption.publisher_compatibility_audit.v1",
         "candidate_id": candidate_id,
+        "caption_duration_profile": duration_profile,
         "verified_production_integration_receipt": True,
         "production_decision": approval.get("decision"),
         "publisher_required_fields_present": publisher_required,
