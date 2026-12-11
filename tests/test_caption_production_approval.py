@@ -7,7 +7,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 from astra_v2.caption_handoff_contract import _canonical
-from astra_v2.caption_production_approval import (\n    sign_caption_production_approval, verify_caption_production_approval,\n)
+from astra_v2.caption_production_approval import (
+    sign_caption_production_approval, verify_caption_production_approval,
+)
 
 
 class FakePrivateKey:
