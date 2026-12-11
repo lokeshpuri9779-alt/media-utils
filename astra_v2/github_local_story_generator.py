@@ -12,6 +12,8 @@ import re
 from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
+
+from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES
 from urllib.parse import urlsplit
 
 ROLES = ["hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"]
@@ -201,7 +203,8 @@ def _fallback_title(title: str, premise: str) -> str:
     return fallback[:80]
 
 
-def validate_candidate(data: dict, history: list[dict] | None = None, lane: str = "surprise") -> dict:
+def validate_candidate(data: dict, history: list[dict] | None = None, lane: str = "surprise",
+                       duration_profile: str = LEGACY_REVIEW) -> dict:
     """Validate the text-only seven-beat Short before it enters the render path."""
     if not isinstance(data, dict):
         raise ValueError("Model output must be a JSON object")
@@ -209,9 +212,14 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     title = " ".join(str(data.get("title") or "").split())
     question = " ".join(str(data.get("question") or "").split())
     scenes = data.get("performance_scenes")
+    if duration_profile not in PROFILES:
+        raise ValueError("Unsupported caption duration profile")
     expected_roles = STRUCTURES.get(lane, ROLES)
     compact_structure = len(expected_roles) <= 4
-    min_scene_words, max_scene_words = (10, 18) if compact_structure else (6, 14)
+    if duration_profile == PUBLISHER_SHORT:
+        min_scene_words, max_scene_words = (22, 26) if compact_structure else (12, 15)
+    else:
+        min_scene_words, max_scene_words = (10, 18) if compact_structure else (6, 14)
     title = _fallback_title(title, premise)
     if not 8 <= len(title) <= 80:
         raise ValueError("Title must be 8–80 characters")
@@ -236,15 +244,17 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         if not 35 <= len(_words(premise)) <= 90:
             raise ValueError("Premise must be recoverable as 35–90 words")
 
-    if not 8 <= len(_words(question)) <= 20 or not question.endswith("?"):
-        raise ValueError("Audience engagement question must be 8–20 words and end with ?")
+    question_min, question_max = (12, 16) if duration_profile == PUBLISHER_SHORT else (8, 20)
+    if not question_min <= len(_words(question)) <= question_max or not question.endswith("?"):
+        raise ValueError(f"Audience engagement question must be {question_min}–{question_max} words and end with ?")
     if re.search(r"\b(like and subscribe|smash that like|follow for more|comment below)\b", question, re.I):
         raise ValueError("Engagement question must be content-specific, not a generic CTA")
 
     all_speech = " ".join(speech_lines + [question])
     total_words = len(_words(all_speech))
-    if not 65 <= total_words <= 85:
-        raise ValueError(f"Complete spoken script must be 65–85 words; got {total_words}")
+    total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+    if not total_min <= total_words <= total_max:
+        raise ValueError(f"Complete spoken script must be {total_min}–{total_max} words; got {total_words}")
     normalized_lines = [re.sub(r"[^a-z0-9 ]", "", line.lower()) for line in speech_lines]
     if len(set(normalized_lines)) != len(normalized_lines):
         raise ValueError("Repeated narration lines detected")
@@ -360,7 +370,8 @@ def _load_history(path: Path) -> list[dict]:
 
 def _build_prompt(lane: str, history: list[dict], seed: int,
                   sources: list[dict] | None = None,
-                  retry_feedback: str | None = None) -> str:
+                  retry_feedback: str | None = None,
+                  duration_profile: str = LEGACY_REVIEW) -> str:
     recent = [
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
         for row in history[-5:]
@@ -390,9 +401,18 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Never use an ambiguous trick answer. "
         if lane in {"brain_puzzle", "logic_puzzle", "riddle", "quick_quiz", "spot_the_lie", "two_truths_one_lie", "guess_the_number"} else ""
     )
+    if duration_profile not in PROFILES:
+        raise ValueError("Unsupported caption duration profile")
     roles = STRUCTURES.get(lane, ROLES)
     compact_structure = len(roles) <= 4
-    scene_min, scene_max = (10, 18) if compact_structure else (6, 14)
+    if duration_profile == PUBLISHER_SHORT:
+        scene_min, scene_max = (22, 26) if compact_structure else (12, 15)
+        total_min, total_max, target_min, target_max = 100, 120, 106, 114
+        question_min, question_max = 12, 16
+    else:
+        scene_min, scene_max = (10, 18) if compact_structure else (6, 14)
+        total_min, total_max, target_min, target_max = 65, 85, 72, 78
+        question_min, question_max = 8, 20
     structure_name = STRUCTURE_NAMES.get(lane, "seven_beat_story")
     direction = creative_direction(lane, seed)
     retry_block = (
@@ -415,9 +435,9 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "where appropriate; do not force a question into every sentence. "
         f"Interpret each beat according to its role. Each speech line must contain {scene_min}–{scene_max} words. "" For compact four-beat formats, aim for 14–16 words per line; 10 is the hard minimum. "" Count the spoken words in each line before returning JSON; expand short lines with a concrete clue or explanation, never filler. "
         "For puzzles, keep the answer out of the challenge and thinking-pause beats. "
-        "WORD-BUDGET RULE: all scene speech plus the final question must total 65–85 words. "
-        "Aim for 72–78 words, not the minimum. For four-scene formats, write 14–16 words in EACH scene (56–64 scene words) and a 10–14 word final question; then recount the complete total. "
-        "Never submit a 55–64 word script: add a useful clue, context, or explanation before returning JSON. "
+        f"WORD-BUDGET RULE: all scene speech plus the final question must total {total_min}–{total_max} words. "
+        f"Aim for {target_min}–{target_max} words. Each scene must contain {scene_min}–{scene_max} words, and the final question must contain {question_min}–{question_max} words. "
+        "Recount the complete spoken script before returning JSON. "
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
         "The final question must invite a real, content-specific answer, contain 8–20 words, and end with a question mark. "
@@ -511,9 +531,12 @@ def validate_source_pack(sources: list[dict], lane: str) -> list[dict]:
 
 def generate(output_path: str, history_path: str, lane: str = "surprise",
              seed: int = 1, model_path: str | None = None,
-             sources_path: str | None = None) -> dict:
+             sources_path: str | None = None,
+             duration_profile: str = LEGACY_REVIEW) -> dict:
     if lane not in LANES:
         raise ValueError("Unsupported creative lane")
+    if duration_profile not in PROFILES:
+        raise ValueError("Unsupported caption duration profile")
     history_file = Path(history_path)
     history = _load_history(history_file)
     sources = []
@@ -540,7 +563,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     retry_feedback = None
     validated = None
     for attempt in range(3):
-        prompt = _build_prompt(lane, history, seed + attempt, sources, retry_feedback)
+        prompt = _build_prompt(lane, history, seed + attempt, sources, retry_feedback, duration_profile)
         messages = [
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
             {"role": "user", "content": prompt},
@@ -584,7 +607,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         try:
             raw = _strip_reasoning_preamble(raw)
             parsed = json.loads(raw)
-            validated = validate_candidate(parsed, history, lane)
+            validated = validate_candidate(parsed, history, lane, duration_profile)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             # Preserve a short, sanitized sample so CI tells us whether the
@@ -619,6 +642,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
 
     candidate = {
         "schema_version": 1,
+        "caption_duration_profile": duration_profile,
         "kind": "github_local_caption_content",
         "content_type": lane,
         "structure_type": STRUCTURE_NAMES.get(lane, "seven_beat_story"),
@@ -660,8 +684,9 @@ def main(argv=None):
     parser.add_argument("--seed", type=int, default=1)
     parser.add_argument("--model-path")
     parser.add_argument("--sources-file")
+    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
     args = parser.parse_args(argv)
-    candidate = generate(args.output, args.history, args.lane, args.seed, args.model_path, args.sources_file)
+    candidate = generate(args.output, args.history, args.lane, args.seed, args.model_path, args.sources_file, args.duration_profile)
     print(json.dumps({
         "content_id": candidate["content_id"],
         "title": candidate["title"],
