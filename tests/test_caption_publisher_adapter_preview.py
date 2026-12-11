@@ -93,6 +93,7 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
         self.assertFalse(result["published"])
         preview = json.loads((self.root / "caption-adapter-preview.json").read_text())
         self.assertEqual(preview["target_renderer"], "caption_only")
+        self.assertEqual(preview["av_qa_reviewer"], "qa-reviewer")
         self.assertEqual(preview["proposed_field_mapping"]["format"], "short")
         self.assertIn("separate_explicit_production_approval_required", preview["blockers"])
         qa_verify.assert_called_once()
