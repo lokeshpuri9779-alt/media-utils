@@ -153,6 +153,26 @@ class CaptionAdmissionContractTests(unittest.TestCase):
         self.assertFalse((self.root / "caption-admission-receipt.json").exists())
 
     @patch("astra_v2.caption_admission_contract.verify_qa_claim")
+    def test_rejects_qa_reviewer_same_as_video_reviewer(self, qa_verify):
+        changed = dict(self.qa, reviewer="video-reviewer")
+        self._write("qa-registry.json", {
+            "schema": "astra.qa.registry.v1", "reviews": [changed],
+        })
+        with self.assertRaisesRegex(ValueError, "must_be_independent"):
+            self._build()
+        qa_verify.assert_not_called()
+
+    @patch("astra_v2.caption_admission_contract.verify_qa_claim")
+    def test_rejects_qa_reviewer_same_as_editorial_reviewer(self, qa_verify):
+        changed = dict(self.qa, reviewer="editor-01")
+        self._write("qa-registry.json", {
+            "schema": "astra.qa.registry.v1", "reviews": [changed],
+        })
+        with self.assertRaisesRegex(ValueError, "must_be_independent"):
+            self._build()
+        qa_verify.assert_not_called()
+
+    @patch("astra_v2.caption_admission_contract.verify_qa_claim")
     def test_refuses_to_overwrite_receipt(self, qa_verify):
         target = self.root / "caption-admission-receipt.json"
         target.write_text("keep-me")
