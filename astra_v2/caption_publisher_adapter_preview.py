@@ -51,6 +51,8 @@ def build_caption_adapter_preview(
             or editorial_reviewer.strip().casefold() == review["reviewer_id"].strip().casefold()):
         raise ValueError("caption_editorial_reviewer_must_be_independent")
     candidate_id = review["candidate_id"]
+    if packet.get("caption_duration_profile") != review["caption_duration_profile"]:
+        raise ValueError("caption_adapter_packet_duration_profile_mismatch")
     if receipt.get("schema") != "astra.caption.admission.v1":
         raise ValueError("caption_admission_receipt_schema_invalid")
     if candidate.get("content_id") != candidate_id or not isinstance(candidate.get("title"), str) or not candidate["title"].strip():
