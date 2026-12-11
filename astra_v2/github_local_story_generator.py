@@ -211,7 +211,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     scenes = data.get("performance_scenes")
     expected_roles = STRUCTURES.get(lane, ROLES)
     compact_structure = len(expected_roles) <= 4
-    min_scene_words, max_scene_words = (10, 18) if compact_structure else (6, 14)
+    min_scene_words, max_scene_words = (20, 26) if compact_structure else (12, 17)
     title = _fallback_title(title, premise)
     if not 8 <= len(title) <= 80:
         raise ValueError("Title must be 8–80 characters")
@@ -236,15 +236,15 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         if not 35 <= len(_words(premise)) <= 90:
             raise ValueError("Premise must be recoverable as 35–90 words")
 
-    if not 8 <= len(_words(question)) <= 20 or not question.endswith("?"):
-        raise ValueError("Audience engagement question must be 8–20 words and end with ?")
+    if not 12 <= len(_words(question)) <= 16 or not question.endswith("?"):
+        raise ValueError("Audience engagement question must be 12–16 words and end with ?")
     if re.search(r"\b(like and subscribe|smash that like|follow for more|comment below)\b", question, re.I):
         raise ValueError("Engagement question must be content-specific, not a generic CTA")
 
     all_speech = " ".join(speech_lines + [question])
     total_words = len(_words(all_speech))
-    if not 65 <= total_words <= 85:
-        raise ValueError(f"Complete spoken script must be 65–85 words; got {total_words}")
+    if not 100 <= total_words <= 120:
+        raise ValueError(f"Complete spoken script must be 100–120 words; got {total_words}")
     normalized_lines = [re.sub(r"[^a-z0-9 ]", "", line.lower()) for line in speech_lines]
     if len(set(normalized_lines)) != len(normalized_lines):
         raise ValueError("Repeated narration lines detected")
@@ -392,7 +392,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     )
     roles = STRUCTURES.get(lane, ROLES)
     compact_structure = len(roles) <= 4
-    scene_min, scene_max = (10, 18) if compact_structure else (6, 14)
+    scene_min, scene_max = (20, 26) if compact_structure else (12, 17)
     structure_name = STRUCTURE_NAMES.get(lane, "seven_beat_story")
     direction = creative_direction(lane, seed)
     retry_block = (
@@ -413,14 +413,14 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Make this treatment clearly audible in the narration; do not merely label it. "
         "Make the viewer actively predict, decide, test memory, solve, compare, or investigate "
         "where appropriate; do not force a question into every sentence. "
-        f"Interpret each beat according to its role. Each speech line must contain {scene_min}–{scene_max} words. "" For compact four-beat formats, aim for 14–16 words per line; 10 is the hard minimum. "" Count the spoken words in each line before returning JSON; expand short lines with a concrete clue or explanation, never filler. "
+        f"Interpret each beat according to its role. Each speech line must contain {scene_min}–{scene_max} words. "" For compact four-beat formats, aim for 22–24 words per line; for seven-beat formats aim for 13–15 words per line. "" Count the spoken words in each line before returning JSON; expand short lines with a concrete clue or explanation, never filler. "
         "For puzzles, keep the answer out of the challenge and thinking-pause beats. "
-        "WORD-BUDGET RULE: all scene speech plus the final question must total 65–85 words. "
-        "Aim for 72–78 words, not the minimum. For four-scene formats, write 14–16 words in EACH scene (56–64 scene words) and a 10–14 word final question; then recount the complete total. "
-        "Never submit a 55–64 word script: add a useful clue, context, or explanation before returning JSON. "
+        "WORD-BUDGET RULE: all scene speech plus the final question must total 100–120 words. "
+        "Aim for 106–114 words. For four-scene formats, write 22–24 words in EACH scene and a 12–16 word final question; for seven-scene formats, aim for 13–15 words in EACH scene and a 12–16 word final question. Recount the complete total. "
+        "Never submit a script below 100 words; add useful clues, context, or explanation, never filler. "
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
-        "The final question must invite a real, content-specific answer, contain 8–20 words, and end with a question mark. "
+        "The final question must invite a real, content-specific answer, contain 12–16 words, and end with a question mark. "
         "The title must be 8–80 characters, specific to this Short, and not a generic label. "
         "The premise field must be 35–90 words and accurately describe the Short. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
@@ -594,7 +594,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             retry_feedback = f"{type(exc).__name__}: {exc}"
             # Give the model an arithmetic repair instruction when scene lines
             # are valid individually but the complete spoken script is under budget.
-            if isinstance(parsed, dict) and "Complete spoken script must be 65–85 words" in str(exc):
+            if isinstance(parsed, dict) and "Complete spoken script must be 100–120 words" in str(exc):
                 parsed_scenes = parsed.get("performance_scenes") or []
                 scene_total = sum(
                     len(_words(str(scene.get("speech") or "")))
@@ -602,12 +602,11 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 )
                 question_total = len(_words(str(parsed.get("question") or "")))
                 total = scene_total + question_total
-                deficit = max(0, 65 - total)
+                deficit = max(0, 100 - total)
                 retry_feedback = (
                     f"The previous complete script had {total} words: {scene_total} in scene lines "
-                    f"plus {question_total} in the final question. The minimum is 65, so add at least "
-                    f"{deficit} useful spoken words. Target 72–78 total; for this four-scene format "
-                    "target 14–16 words in each scene and 10–14 in the question. "
+                    f"plus {question_total} in the final question. The minimum is 100, so add at least "
+                    f"{deficit} useful spoken words. Target 106–114 total; use 22–24 words per scene for four-scene formats or 13–15 for seven-scene formats, plus a 12–16 word question. "
                     "Keep factual claims supported and add only useful context or explanation."
                 )
             last_error = ValueError(

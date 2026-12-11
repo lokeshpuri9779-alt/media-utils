@@ -34,7 +34,7 @@ class CaptionAdmissionContractTests(unittest.TestCase):
         self._write("candidate.json", self.candidate)
         video = b"v" * 4096
         (self.root / "rayvan-short.mp4").write_bytes(video)
-        captions = {"fps": 30, "duration_seconds": 30,
+        captions = {"fps": 30, "duration_seconds": 55,
                     "captions": [{"caption": "A readable phrase", "start": 0, "end": 4}]}
         self._write("rayvan-short.captions.json", captions)
         video_hash = hashlib.sha256(video).hexdigest()
@@ -47,7 +47,7 @@ class CaptionAdmissionContractTests(unittest.TestCase):
             "video_sha256": video_hash,
             "render": {"quality_check": "passed", "published": False,
                        "resolution": "1080x1920", "caption_count": 1,
-                       "duration_seconds": 30},
+                       "duration_seconds": 55},
         })
         signed = {
             "schema_version": 1, "candidate_id": self.candidate["content_id"],

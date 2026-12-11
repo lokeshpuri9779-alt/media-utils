@@ -10,13 +10,13 @@ from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, collect
 
 def sample():
     lines = [
-        "The lighthouse flashed twice, though its keeper was missing.",
-        "A rescue boat changed course toward the empty rocks.",
-        "Mara sent a third flash using her father's old mirror.",
-        "The boat ignored her and turned toward the open sea.",
-        "She noticed the lighthouse lens was rotating backward.",
-        "Mara reversed its gears and revealed a hidden signal.",
-        "The boat returned because the missing keeper had warned them.",
+        "The lighthouse flashed twice before dawn, though its keeper had vanished during the storm.",
+        "A rescue boat changed course toward empty rocks, following a warning nobody else could see.",
+        "Mara sent a third flash using her father's old mirror, hoping rescuers would recognize it.",
+        "The boat ignored her signal and turned toward open water, moving farther from the harbor.",
+        "She noticed the lighthouse lens rotating backward, reversing the familiar pattern used by rescuers.",
+        "Mara reversed its gears and revealed a hidden signal pointing toward the safest channel.",
+        "The boat returned because the missing keeper had warned them about rocks beneath the waves.",
     ]
     return {
         "title": "The Lighthouse That Signaled Back",
@@ -24,7 +24,7 @@ def sample():
                     "A young mechanic discovers the light is sending a warning through an old gear system. "
                     "Her attempt to call for help makes the rescue boat move farther away, forcing her "
                     "to understand the signal before the storm reaches the harbor."),
-        "question": "Would you have trusted the strange signal or turned the boat around?",
+        "question": "Would you trust the strange signal, or turn the boat around before the storm?",
         "performance_scenes": [
             {"role": role, "speech": speech}
             for role, speech in zip(ROLES, lines)
@@ -44,8 +44,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_accepts_valid_seven_beat_story(self):
         result = validate_candidate(sample())
         self.assertEqual(len(result["performance_scenes"]), 7)
-        self.assertGreaterEqual(result["word_count"], 65)
-        self.assertLessEqual(result["word_count"], 85)
+        self.assertGreaterEqual(result["word_count"], 100)
+        self.assertLessEqual(result["word_count"], 120)
 
     def test_recovers_short_premise_from_validated_narration(self):
         item = sample()
@@ -97,15 +97,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_compact_puzzle_candidate_validates_with_four_beats(self):
         lines = [
-            "A farmer starts with seventeen sheep, but all except nine escape overnight during a storm.",
-            "Pause now and decide exactly how many sheep remain safely inside the farmer's field.",
-            "The answer is nine, because all but nine means nine sheep stayed behind there.",
-            "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped.",
+            "A farmer counts seventeen sheep at sunset, but overnight a violent storm breaks the gate and every sheep escapes except nine.",
+            "Before answering, pause and picture the exact wording: all but nine escape, while the farmer checks the empty field at sunrise.",
+            "The answer is nine sheep, because the phrase all but nine describes the animals that stayed, not the animals that escaped.",
+            "The trick is reading the sentence literally instead of subtracting nine from seventeen or assuming the farmer lost every animal during the storm.",
         ]
         item = {
             "title": "How Many Sheep Actually Remain?",
             "premise": "A short language puzzle asks how many sheep remain after all but nine escape. The wording sounds like a subtraction problem, but its exact meaning gives a much simpler answer. Viewers get a pause to solve it before the reveal explains the phrase.",
-            "question": "Did you solve it immediately, or did the wording trick you?",
+            "question": "Did you spot what all but nine means, or did the wording fool you?",
             "performance_scenes": [
                 {"role": role, "speech": speech}
                 for role, speech in zip(STRUCTURES["brain_puzzle"], lines)
@@ -115,11 +115,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(len(result["performance_scenes"]), 4)
         self.assertEqual(result["performance_scenes"][0]["role"], "challenge")
 
-    def test_compact_puzzle_accepts_ten_word_scene_when_total_script_is_valid(self):
+    def test_compact_puzzle_rejects_underlength_scene(self):
         item = {
             "title": "A Sheep Count That Tricks You",
             "premise": "A short language puzzle asks how many sheep remain after all but nine escape. The wording sounds like a subtraction problem, but its exact meaning gives a much simpler answer. Viewers get a pause to solve it before the reveal explains the phrase.",
-            "question": "Did you solve it immediately, or did the wording trick you today?",
+            "question": "Did you spot what all but nine means, or did the wording fool you?",
             "performance_scenes": [
                 {"role": "challenge", "speech": "Seventeen sheep escape, but nine remain inside the farmer's field."},
                 {"role": "thinking_pause", "speech": "Pause now and decide exactly how many sheep remain safely inside the farmer's field."},
@@ -127,19 +127,19 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 {"role": "explanation", "speech": "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped."},
             ],
         }
-        result = validate_candidate(item, lane="brain_puzzle")
-        self.assertEqual(result["performance_scenes"][0]["speech"], item["performance_scenes"][0]["speech"])
+        with self.assertRaisesRegex(ValueError, "Scene 1 narration must contain 20–26 words"):
+            validate_candidate(item, lane="brain_puzzle")
 
     def test_compact_prompt_uses_flexible_but_explicit_word_budget(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
-        self.assertIn("10–18 words", prompt)
-        self.assertIn("aim for 14–16 words per line", prompt)
+        self.assertIn("20–26 words", prompt)
+        self.assertIn("aim for 22–24 words per line", prompt)
         self.assertIn("expand short lines with a concrete clue or explanation", prompt)
-        self.assertIn("contain 8–20 words, and end with a question mark", prompt)
-        self.assertIn("Aim for 72–78 words, not the minimum", prompt)
-        self.assertIn("14–16 words in EACH scene", prompt)
-        self.assertIn("10–14 word final question", prompt)
-        self.assertIn("Never submit a 55–64 word script", prompt)
+        self.assertIn("contain 12–16 words, and end with a question mark", prompt)
+        self.assertIn("Aim for 106–114 words", prompt)
+        self.assertIn("22–24 words in EACH scene", prompt)
+        self.assertIn("12–16 word final question", prompt)
+        self.assertIn("Never submit a script below 100 words", prompt)
 
     def test_creative_direction_is_deterministic_and_varied(self):
         first = creative_direction("brain_puzzle", 12345)
@@ -165,9 +165,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertIn(value, prompt)
 
     def test_retry_prompt_includes_specific_validation_feedback(self):
-        prompt = _build_prompt("brain_puzzle", [], 42, retry_feedback="Scene 3 narration must contain 12–18 words")
+        prompt = _build_prompt("brain_puzzle", [], 42, retry_feedback="Scene 3 narration must contain 20–26 words")
         self.assertIn("IMPORTANT CORRECTION FROM THE PREVIOUS ATTEMPT", prompt)
-        self.assertIn("Scene 3 narration must contain 12–18 words", prompt)
+        self.assertIn("Scene 3 narration must contain 20–26 words", prompt)
         self.assertIn("recount every scene", prompt)
 
     def test_prompt_selects_an_engagement_mechanic(self):
@@ -447,7 +447,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_rejects_short_spoken_script(self):
         item = sample()
         item["performance_scenes"][0]["speech"] = "It was dark."
-        with self.assertRaisesRegex(ValueError, "6–14 words"):
+        with self.assertRaisesRegex(ValueError, "12–17 words"):
             validate_candidate(item)
 
 

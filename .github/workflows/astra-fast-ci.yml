@@ -194,6 +194,9 @@ jobs:
           python -m unittest discover -s tests -p 'test_caption_admission_contract.py' -v
           python -m unittest discover -s tests -p 'test_caption_publisher_adapter_preview.py' -v
           python -m unittest discover -s tests -p 'test_caption_production_approval.py' -v
+          python -m unittest discover -s tests -p 'test_github_local_story_generator.py' -v
+          python -m unittest discover -s tests -p 'test_caption_only_renderer.py' -v
+          python -m unittest discover -s tests -p 'test_caption_batch_aggregator.py' -v
           python -m unittest discover -s tests -p 'test_warehouse_qa_evidence.py' -v
           python -m unittest discover -s tests -p 'test_caption_publisher_compatibility_audit.py' -v
           python -m unittest discover -s tests -p 'test_caption_editorial_signoff.py' -v
