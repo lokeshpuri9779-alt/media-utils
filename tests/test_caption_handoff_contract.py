@@ -112,6 +112,15 @@ class CaptionHandoffContractTests(unittest.TestCase):
         captions = json.loads((self.root / "rayvan-short.captions.json").read_text())
         captions["captions"][1]["start"] = 1
         self._json("rayvan-short.captions.json", captions)
+        # Re-sign the deliberately invalid sidecar so this test reaches the
+        # timing validator rather than the independent tamper detector.
+        decision = json.loads((self.root / "review-decision.json").read_text())
+        record = decision["record"]
+        record["captions_sha256"] = hashlib.sha256(
+            (self.root / "rayvan-short.captions.json").read_bytes()).hexdigest()
+        decision["signature_ed25519"] = base64.b64encode(
+            self.private.sign(_canonical(record))).decode()
+        self._json("review-decision.json", decision)
         with self.assertRaisesRegex(ValueError, "timing"):
             verify_review_bundle(self.root, self.public)
 
