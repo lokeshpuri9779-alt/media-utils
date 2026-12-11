@@ -73,6 +73,26 @@ class CaptionHandoffContractTests(unittest.TestCase):
         self.assertFalse(result["publisher_eligible"])
         self.assertFalse(result["published"])
 
+    def test_signed_review_rejects_exact_publisher_duration_boundaries(self):
+        for invalid_duration in (50.0, 60.0):
+            with self.subTest(duration=invalid_duration):
+                self._write_bundle()
+                captions = json.loads((self.root / "rayvan-short.captions.json").read_text())
+                captions["duration_seconds"] = invalid_duration
+                self._json("rayvan-short.captions.json", captions)
+                review = json.loads((self.root / "rayvan-short.review.json").read_text())
+                review["render"]["duration_seconds"] = invalid_duration
+                self._json("rayvan-short.review.json", review)
+                decision = json.loads((self.root / "review-decision.json").read_text())
+                record = decision["record"]
+                record["captions_sha256"] = hashlib.sha256(
+                    (self.root / "rayvan-short.captions.json").read_bytes()).hexdigest()
+                decision["signature_ed25519"] = base64.b64encode(
+                    self.private.sign(_canonical(record))).decode()
+                self._json("review-decision.json", decision)
+                with self.assertRaisesRegex(ValueError, "strictly between 50 and 60"):
+                    verify_review_bundle(self.root, self.public)
+
     def test_candidate_cannot_be_marked_production_ready(self):
         self.candidate["production_ready"] = True
         self._write_bundle()
