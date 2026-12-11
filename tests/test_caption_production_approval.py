@@ -55,9 +55,13 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         }
         self.qa_record = {"content_id": self.review["candidate_id"], "reviewer": "qa-01"}
         self.qa_path = Path(self.qa_tmp.name) / "qa.json"
-        self.qa_path.write_text(json.dumps({
-            "schema": "astra.qa.registry.v1", "reviews": [self.qa_record],
-        }))
+        self.qa_registry_record = {"schema": "astra.qa.registry.v1", "reviews": [self.qa_record]}
+        self.qa_path.write_text(json.dumps(self.qa_registry_record))
+        self.qa_signature_patcher = patch(
+            "astra_v2.caption_production_approval.verify_signed_qa_registry",
+            return_value=self.qa_registry_record,
+        )
+        self.qa_signature_patcher.start()
         self.receipt = {
             "schema": "astra.caption.admission.v1",
             "admission_status": "eligible_for_production_adapter_review",
@@ -95,6 +99,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         }
 
     def tearDown(self):
+        self.qa_signature_patcher.stop()
         self.tmp.cleanup()
         self.qa_tmp.cleanup()
 
@@ -102,6 +107,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         return sign_caption_production_approval(
             bundle_dir=self.root, independent_public_key="video-key",
             editorial_public_key="editor-key", qa_registry_path=qa_path or self.qa_path,
+            qa_public_key="trusted-qa-key",
             production_private_key="private.pem", production_public_key="public.b64",
             production_reviewer_id=reviewer,
             checklist=self.checklist if checklist is None else checklist,
@@ -135,6 +141,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         verified = verify_caption_production_approval(
             bundle_dir=self.root, independent_public_key="video-key",
             editorial_public_key="editor-key", qa_registry_path=self.qa_path,
+            qa_public_key="trusted-qa-key",
             production_public_key=__import__("base64").b64encode(b"p" * 32).decode("ascii"),
         )
         self.assertTrue(verified["verified"])
