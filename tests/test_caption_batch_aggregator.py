@@ -96,6 +96,16 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 1)
             self.assertTrue((batch / "batch-report.json").is_file())
 
+    def test_review_package_rejects_missing_burned_in_caption_qa(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions.pop("caption_qa")
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "burned_in_caption_qa_missing_or_incomplete"):
+                validate_rendered_package(candidate_path)
+
     def test_review_package_rejects_tampered_premise_fingerprint(self):
         with tempfile.TemporaryDirectory() as temp:
             candidate_path = write_package(Path(temp), "lane-one")
