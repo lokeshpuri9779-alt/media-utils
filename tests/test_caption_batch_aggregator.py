@@ -154,6 +154,21 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "counts do not match"):
                 validate_rendered_package(candidate_path)
 
+    def test_review_package_enforces_strict_publisher_duration_boundaries(self):
+        for invalid_duration in (50.0, 60.0, 49.9, 60.1):
+            with self.subTest(duration=invalid_duration), tempfile.TemporaryDirectory() as temp:
+                candidate_path = write_package(Path(temp), "lane-one")
+                review_path = candidate_path.with_name("rayvan-short.review.json")
+                review = json.loads(review_path.read_text(encoding="utf-8"))
+                review["render"]["duration_seconds"] = invalid_duration
+                review_path.write_text(json.dumps(review), encoding="utf-8")
+                captions_path = candidate_path.with_name("rayvan-short.captions.json")
+                captions = json.loads(captions_path.read_text(encoding="utf-8"))
+                captions["duration_seconds"] = invalid_duration
+                captions_path.write_text(json.dumps(captions), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "strictly between 50 and 60"):
+                    validate_rendered_package(candidate_path)
+
     def test_review_package_rejects_caption_duration_mismatch(self):
         with tempfile.TemporaryDirectory() as temp:
             candidate_path = write_package(Path(temp), "lane-one")
