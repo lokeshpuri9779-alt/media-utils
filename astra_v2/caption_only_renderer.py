@@ -40,11 +40,11 @@ def caption_chunks(text: str, max_words: int = 6) -> list[str]:
 
 
 def _fit_speed_to_duration(speed: float, duration_seconds: float,
-                              target_seconds: float = 34.0) -> float:
-    """Estimate a bounded Kokoro speed correction toward the 28–40s target."""
+                              target_seconds: float = 55.0) -> float:
+    """Estimate a bounded Kokoro speed correction toward the 50–60s target."""
     if duration_seconds <= 0 or target_seconds <= 0:
         raise ValueError("Audio duration and target must be positive")
-    if 28.0 <= duration_seconds <= 40.0:
+    if 50.0 < duration_seconds < 60.0:
         return float(speed)
     return max(0.75, min(1.25, float(speed) * duration_seconds / target_seconds))
 
