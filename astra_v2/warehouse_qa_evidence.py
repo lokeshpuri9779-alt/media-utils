@@ -24,16 +24,19 @@ def qa_evidence_digest(record):
     return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
 
-def verify_qa_claim(claim, candidate, video, registry_path):
+def verify_qa_claim(claim, candidate, video, registry_path, trusted_public_key_b64=None):
     """Bind a reviewed verdict to the claimed approval and exact MP4 bytes."""
     if not isinstance(claim, dict) or not isinstance(candidate, dict):
         raise ValueError("invalid_qa_claim")
     path = Path(registry_path)
     if not path.is_file() or path.is_symlink() or path.stat().st_size > 4 * 1024 * 1024:
         raise ValueError("trusted_qa_registry_missing_or_invalid")
-    registry = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(registry, dict) or registry.get("schema") != "astra.qa.registry.v1":
-        raise ValueError("invalid_qa_registry_schema")
+    if trusted_public_key_b64 is not None:
+        registry = verify_signed_qa_registry(path, trusted_public_key_b64)
+    else:
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(registry, dict) or registry.get("schema") != "astra.qa.registry.v1":
+            raise ValueError("invalid_qa_registry_schema")
     entries = registry.get("reviews")
     if not isinstance(entries, list) or len(entries) > 10000:
         raise ValueError("invalid_qa_reviews")
