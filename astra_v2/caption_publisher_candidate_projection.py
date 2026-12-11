@@ -119,7 +119,28 @@ def build_caption_publisher_candidate_projection(
         "live_duplicate_history_checked": False,
         "daily_quota_checked": False,
         "minimum_upload_spacing_checked": False,
-        "next_action": "independent_release_authorization_and_fresh_live_preflight_required",
+        "queue_compatibility": {
+            "trusted_preload_workflows": [
+                "ASTRA V2 - Preload Approved Videos",
+                "ASTRA V2 - Long-form Preload",
+            ],
+            "caption_workflow_trusted": False,
+            "short_preparation_requires_studio_story_context": True,
+            "caption_lane_has_studio_story_context": False,
+            "strict_independent_video_review_accepts_only_fiction_shorts": True,
+            "strict_studio_preload_settings_may_reject_caption_only_renderer": True,
+            "publisher_independent_review_gate_supports_only_fiction_shorts": True,
+            "publisher_queue_integration_ready": False,
+            "blockers": [
+                "caption_review_workflow_is_not_in_preload_trusted_source_allowlist",
+                "short_preload_prepare_path_requires_studio_approved_story_context",
+                "strict_independent_video_review_path_only_accepts_fiction_shorts",
+                "publisher_run_independent_review_gate_only_supports_fiction_shorts",
+                "caption_only_renderer_needs_explicit_non_studio_queue_path",
+                "explicit_release_authorization_and_fresh_live_preflight_required",
+            ],
+        },
+        "next_action": "design_separate_caption_queue_path_without_changing_studio_route",
     }
     output = Path(output_path) if output_path else root / "publisher-candidate-projection.json"
     if output.resolve() != (root / "publisher-candidate-projection.json").resolve():
