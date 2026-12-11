@@ -9,6 +9,7 @@ import argparse
 import json
 import math
 import os
+import re
 from pathlib import Path
 
 from astra_v2.caption_production_approval import verify_caption_production_approval
@@ -77,7 +78,7 @@ def build_caption_publisher_compatibility_audit(
     sidecar_nonempty = isinstance(caption_rows, list) and bool(caption_rows)
     caption_qa = sidecar.get("caption_qa")
     caption_word_count = sum(
-        len(re.findall(r"\\S+", str(row.get("caption") or "")))
+        len(re.findall(r"\S+", str(row.get("caption") or "")))
         for row in caption_rows if isinstance(row, dict)
     ) if isinstance(caption_rows, list) else 0
     caption_qa_pass = (
