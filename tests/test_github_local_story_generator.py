@@ -10,13 +10,13 @@ from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, collect
 
 def sample():
     lines = [
-        "The lighthouse flashed twice before dawn, even though its keeper had vanished during the storm.",
-        "A rescue boat changed course toward the empty rocks, following a warning nobody else could see.",
-        "Mara sent a third flash using her father's old mirror, hoping the crew would recognize it.",
-        "The boat ignored her signal and turned toward open water, moving farther from the dangerous harbor.",
-        "She noticed the lighthouse lens was rotating backward, reversing the familiar pattern used by rescuers.",
-        "Mara reversed its gears and revealed a hidden signal that pointed toward the safest channel.",
-        "The boat returned because the missing keeper had warned them about the rocks beneath the waves.",
+        "The lighthouse flashed twice before dawn, though its keeper had vanished during the storm.",
+        "A rescue boat changed course toward empty rocks, following a warning nobody else could see.",
+        "Mara sent a third flash using her father's old mirror, hoping rescuers would recognize it.",
+        "The boat ignored her signal and turned toward open water, moving farther from the harbor.",
+        "She noticed the lighthouse lens rotating backward, reversing the familiar pattern used by rescuers.",
+        "Mara reversed its gears and revealed a hidden signal pointing toward the safest channel.",
+        "The boat returned because the missing keeper had warned them about rocks beneath the waves.",
     ]
     return {
         "title": "The Lighthouse That Signaled Back",
@@ -24,7 +24,7 @@ def sample():
                     "A young mechanic discovers the light is sending a warning through an old gear system. "
                     "Her attempt to call for help makes the rescue boat move farther away, forcing her "
                     "to understand the signal before the storm reaches the harbor."),
-        "question": "Would you have trusted the strange signal, or turned the boat around before the storm reached shore?",
+        "question": "Would you trust the strange signal, or turn the boat around before the storm?",
         "performance_scenes": [
             {"role": role, "speech": speech}
             for role, speech in zip(ROLES, lines)
