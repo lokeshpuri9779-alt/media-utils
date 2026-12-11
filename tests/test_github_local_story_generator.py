@@ -447,7 +447,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_rejects_short_spoken_script(self):
         item = sample()
         item["performance_scenes"][0]["speech"] = "It was dark."
-        with self.assertRaisesRegex(ValueError, "6–14 words"):
+        with self.assertRaisesRegex(ValueError, "12–17 words"):
             validate_candidate(item)
 
 
