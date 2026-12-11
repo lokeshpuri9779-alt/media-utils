@@ -65,7 +65,15 @@ def write_package(root: Path, name: str, premise: str = (
         "duration_seconds": 55.0,
         "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
     }
+    caption_qa = {
+        "status": "pass", "burned_in": True, "scene_count": 1,
+        "covered_scenes": 1, "caption_phrases": 1,
+        "covered_words": 2, "failures": [],
+    }
+    captions["caption_qa"] = caption_qa
     (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
+    review["render"]["caption_qa"] = caption_qa
+    (folder / "rayvan-short.review.json").write_text(json.dumps(review), encoding="utf-8")
     return candidate_path
 
 
