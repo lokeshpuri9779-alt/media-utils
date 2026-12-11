@@ -106,6 +106,11 @@ def build_caption_admission_receipt(
     if len(qa_matches) != 1:
         raise ValueError("caption_av_qa_review_missing_or_ambiguous")
     qa_record = qa_matches[0]
+    qa_reviewer = qa_record.get("reviewer")
+    if not isinstance(qa_reviewer, str) or not qa_reviewer.strip():
+        raise ValueError("caption_av_qa_reviewer_identity_missing")
+    if qa_reviewer in {review["reviewer_id"], editorial["reviewer"]}:
+        raise ValueError("caption_av_qa_reviewer_must_be_independent")
     qa_digest = qa_evidence_digest(qa_record)
     qa_claim = {
         "content_id": candidate_id,
