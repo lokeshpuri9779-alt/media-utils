@@ -17,13 +17,13 @@ def write_package(root: Path, name: str, premise: str = (
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
     lines = [
-        "The observatory flashed once despite having no electricity, startling the villagers watching the dark hillside.",
-        "Its caretaker vanished decades earlier, leaving the telescope locked and the old warning system completely forgotten.",
-        "A student noticed the flashes matched stars missing from tonight's sky, not the familiar constellations above town.",
-        "She compared old charts and found one star had shifted toward the horizon much faster than expected.",
-        "The telescope was tracking an asteroid approaching the village, while its broken alarm left everyone unaware of danger.",
-        "Its warning system could alert residents hours before impact, but only if someone restored the signal in time.",
-        "She repaired the mechanism, sending a clear warning that gave the entire town time to prepare safely.",
+        "The observatory flashed despite having no electricity, startling villagers watching the dark hillside nearby.",
+        "Its caretaker vanished decades earlier, leaving the telescope locked and its warning system forgotten.",
+        "A student noticed the flashes matched stars missing from tonight's sky above town nearby.",
+        "She compared old charts and found one star had shifted toward the horizon unexpectedly.",
+        "The telescope tracked an asteroid approaching the village, while its broken alarm hid the danger.",
+        "Its warning system could alert residents hours before impact, if someone restored the signal.",
+        "She repaired the mechanism, sending a warning that gave the town time to prepare.",
     ]
     question = "Would you have recognized the asteroid warning before the final flash appeared above the village?"
     candidate = {
