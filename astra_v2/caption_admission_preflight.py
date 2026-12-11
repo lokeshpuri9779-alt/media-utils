@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 import re
 
-from astra_v2.control import due, parse_time
+from astra_v2.control import IST, due, parse_time
 
 SCHEMA = "astra.caption.admission_preflight.v1"
 MAX_DAILY_UPLOADS = 100
@@ -51,6 +51,10 @@ def evaluate_caption_admission(*, candidate, durable_state, now=None,
         raise ValueError("durable_publisher_attempt_count_invalid")
     if not isinstance(durable_state.get("day"), str) or not durable_state["day"]:
         raise ValueError("durable_publisher_day_missing")
+    if durable_state["day"] != now.astimezone(IST).date().isoformat():
+        raise ValueError("durable_publisher_day_stale_or_future")
+    if durable_state["attempts"] < 0:
+        raise ValueError("durable_publisher_attempt_count_invalid")
     if content_id in durable_state["published"] or content_id in durable_state["pending"]:
         raise ValueError("caption_candidate_duplicate_or_pending")
 
