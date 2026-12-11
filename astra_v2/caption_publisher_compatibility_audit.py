@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 
@@ -74,6 +75,21 @@ def build_caption_publisher_compatibility_audit(
     }
     caption_rows = sidecar.get("captions")
     sidecar_nonempty = isinstance(caption_rows, list) and bool(caption_rows)
+    render_info = review.get("render") if isinstance(review.get("render"), dict) else review
+    observed_duration = render_info.get("duration_seconds")
+    duration_valid = (
+        isinstance(observed_duration, (int, float))
+        and not isinstance(observed_duration, bool)
+        and math.isfinite(float(observed_duration))
+        and float(observed_duration) > 0
+    )
+    observed_duration = float(observed_duration) if duration_valid else None
+    duration_compatibility = {
+        "observed_render_seconds": observed_duration,
+        "renderer_contract_pass": bool(duration_valid and 50.0 < observed_duration < 60.0),
+        "review_handoff_contract_pass": bool(duration_valid and 28.0 <= observed_duration <= 40.0),
+        "publisher_contract_pass": bool(duration_valid and 50.0 < observed_duration < 60.0),
+    }
     duration_contracts = {
         "candidate_generator_words": {"minimum": 65, "maximum": 85},
         "caption_renderer_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
@@ -101,6 +117,12 @@ def build_caption_publisher_compatibility_audit(
         blockers.append("publisher_synthetic_disclosure_flag_missing")
     if not sidecar_nonempty:
         blockers.append("caption_sidecar_empty_or_invalid")
+    if not duration_valid:
+        blockers.append("actual_render_duration_missing_or_invalid")
+    elif not duration_compatibility["renderer_contract_pass"]:
+        blockers.append("actual_render_duration_fails_renderer_50_to_60_contract")
+    elif not duration_compatibility["review_handoff_contract_pass"]:
+        blockers.append("actual_render_duration_rejected_by_28_to_40_review_handoff")
 
     report = {
         "schema": "astra.caption.publisher_compatibility_audit.v1",
@@ -109,6 +131,7 @@ def build_caption_publisher_compatibility_audit(
         "production_decision": approval.get("decision"),
         "publisher_required_fields_present": publisher_required,
         "duration_contracts": duration_contracts,
+        "observed_duration_compatibility": duration_compatibility,
         "caption_sidecar_nonempty": sidecar_nonempty,
         "proposed_mapping_only": {
             "content_id": candidate_id,
