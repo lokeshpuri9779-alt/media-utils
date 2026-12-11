@@ -81,7 +81,7 @@ def build_production_review_packet(bundle_dir, public_key_b64, output_path=None)
     descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            stream.write(json.dumps(record, sort_keys=True, indent=2, ensure_ascii=False) + "\\n")
+            stream.write(json.dumps(record, sort_keys=True, indent=2, ensure_ascii=False) + "\n")
     except BaseException:
         output.unlink(missing_ok=True)
         raise
