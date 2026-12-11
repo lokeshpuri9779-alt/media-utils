@@ -97,10 +97,10 @@ After the independent video review and second-person editorial signature, a sepa
 Once the trusted QA registry contains that record, verify all three stages and create a non-publishable admission receipt:
 
 ```bash
-python -m astra_v2.caption_admission_contract \\
-  --bundle ./extracted-review-bundle \\
-  --independent-public-key ./trusted-video-reviewer-public.b64 \\
-  --editorial-public-key ./trusted-editorial-reviewer-public.b64 \\
+python -m astra_v2.caption_admission_contract \
+  --bundle ./extracted-review-bundle \
+  --independent-public-key ./trusted-video-reviewer-public.b64 \
+  --editorial-public-key ./trusted-editorial-reviewer-public.b64 \
   --qa-registry ./trusted-av-qa-registry.json
 ```
 
