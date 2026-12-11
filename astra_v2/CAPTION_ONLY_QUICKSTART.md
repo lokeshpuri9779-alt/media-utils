@@ -110,6 +110,33 @@ The verifier rechecks the full-video signature, verifies the second person's edi
 
 Facts and GK remain AI-generated drafts. Human verification is required before approval. Current news and trending topics use RSS headlines as leads; they are not independent fact-checking. The source links must be opened and claims verified before publishing. If feeds fail or return too few usable sources, the run stops rather than inventing a news script.
 
+## Duration profiles
+
+The default remains `legacy_review_28_40_v1` (inclusive 28–40 seconds). Existing
+candidate files without a duration-profile field continue to use that legacy
+contract. To opt into the publisher-length narration contract, explicitly select
+`publisher_short_50_60_v1` during generation:
+
+```bash
+python -m astra_v2.github_local_story_generator \
+  --output output/brain_puzzle/candidate.json \
+  --history data/story_history.jsonl \
+  --lane brain_puzzle \
+  --duration-profile publisher_short_50_60_v1
+```
+
+The candidate's profile is carried automatically into the renderer, caption
+sidecar, batch aggregator and authenticated review verifier. The publisher
+profile requires a measured duration strictly greater than 50 and strictly
+less than 60 seconds; 50 and 60 are rejected. Candidate, render report and
+caption sidecar must all identify the same profile. Missing profile means
+legacy only; an unsupported or conflicting explicit value fails closed.
+
+Both profiles remain review-only. Profile validation never grants editorial
+approval, production approval, publisher eligibility, queue access or upload
+authority. The normal independent review and later approval stages remain
+separate and mandatory.
+
 ## Review artifacts
 
 - `candidate.json` — generated story candidate
