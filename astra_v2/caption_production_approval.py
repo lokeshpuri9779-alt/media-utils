@@ -18,7 +18,9 @@ import stat
 
 from astra_v2.caption_handoff_contract import _canonical, _json, _sha256, verify_review_bundle
 from astra_v2.caption_editorial_signoff import verify_caption_editorial_approval
-from astra_v2.warehouse_qa_evidence import (\n    qa_evidence_digest, verify_qa_claim, verify_signed_qa_registry,\n)
+from astra_v2.warehouse_qa_evidence import (
+    qa_evidence_digest, verify_qa_claim, verify_signed_qa_registry,
+)
 
 
 def _load_private_key(private_key_path, trusted_public_key_path):
