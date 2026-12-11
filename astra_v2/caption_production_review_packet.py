@@ -13,7 +13,7 @@ import os
 from pathlib import Path
 
 from astra_v2.caption_handoff_contract import (
-    _canonical, _json, _sha256, verify_review_bundle,
+    _canonical, _json, verify_review_bundle,
 )
 
 
