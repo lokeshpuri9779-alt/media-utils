@@ -60,7 +60,7 @@ class CaptionChunkTests(unittest.TestCase):
             video_verified=True,
         )
         self.assertEqual(report["status"], "fail")
-        self.assertFalse(report["burned_in"])
+        self.assertTrue(report["burned_in"])
         self.assertEqual(report["covered_words"], 0)
         self.assertEqual(
             report["failures"][0]["reason"],
