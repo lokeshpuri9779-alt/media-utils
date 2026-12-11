@@ -2,7 +2,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from astra_v2.caption_only_renderer import (\n    caption_chunks, caption_qa_report, _fit_speed_to_duration, _verify_mp4_streams,\n)
+from astra_v2.caption_only_renderer import (
+    caption_chunks, caption_qa_report, _fit_speed_to_duration, _verify_mp4_streams,
+)
 
 
 class CaptionChunkTests(unittest.TestCase):
