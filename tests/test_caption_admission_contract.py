@@ -154,7 +154,7 @@ class CaptionAdmissionContractTests(unittest.TestCase):
 
     @patch("astra_v2.caption_admission_contract.verify_qa_claim")
     def test_rejects_qa_reviewer_same_as_video_reviewer(self, qa_verify):
-        changed = dict(self.qa, reviewer="video-reviewer")
+        changed = dict(self.qa, reviewer=" Video-Reviewer ")
         self._write("qa-registry.json", {
             "schema": "astra.qa.registry.v1", "reviews": [changed],
         })
@@ -164,7 +164,7 @@ class CaptionAdmissionContractTests(unittest.TestCase):
 
     @patch("astra_v2.caption_admission_contract.verify_qa_claim")
     def test_rejects_qa_reviewer_same_as_editorial_reviewer(self, qa_verify):
-        changed = dict(self.qa, reviewer="editor-01")
+        changed = dict(self.qa, reviewer="EDITOR-01")
         self._write("qa-registry.json", {
             "schema": "astra.qa.registry.v1", "reviews": [changed],
         })
