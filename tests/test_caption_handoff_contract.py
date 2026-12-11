@@ -40,7 +40,7 @@ class CaptionHandoffContractTests(unittest.TestCase):
         video_hash = hashlib.sha256(self.video).hexdigest()
         self._json("candidate.json", self.candidate)
         self._json("rayvan-short.captions.json", {
-            "fps": 30, "duration_seconds": 30,
+            "fps": 30, "duration_seconds": 55,
             "captions": [
                 {"caption": "First phrase", "start": 0, "end": 2.5},
                 {"caption": "Second phrase", "start": 2.5, "end": 5},
@@ -64,7 +64,7 @@ class CaptionHandoffContractTests(unittest.TestCase):
             "approved": False, "production_ready": False, "published": False,
             "video_sha256": video_hash,
             "render": {"quality_check": "passed", "published": False,
-                       "resolution": "1080x1920", "caption_count": 2, "duration_seconds": 30},
+                       "resolution": "1080x1920", "caption_count": 2, "duration_seconds": 55},
         })
     def test_valid_signed_bundle_remains_not_publishable(self):
         result = verify_review_bundle(self.root, self.public)
