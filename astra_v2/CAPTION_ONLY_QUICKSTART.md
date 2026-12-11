@@ -263,3 +263,16 @@ The projection deliberately keeps `production_ready`, `publisher_eligible`,
 report `not_production_ready`; duplicate history, live YouTube IDs, daily
 quota and five-minute spacing are not checked by this offline artifact. It
 does not create a publisher candidate or modify any queue.
+
+
+### Current queue boundary
+
+The read-only projection also records why this caption lane is not yet compatible
+with the live Studio preload queue. The current queue trusts only the two Studio
+preload workflow names, its short preparation path requires Studio approved-story
+context, and its strict independent-video-review branch currently supports only
+fiction Shorts. The publisher's strict review gate also only supports fiction
+Shorts. A caption-only nonfiction lane therefore needs its own explicitly trusted
+preload and review path. This work intentionally does not alter the Studio
+allow-list, publisher review gate, queue state, duplicate history, scheduler,
+daily cap or minimum spacing.
