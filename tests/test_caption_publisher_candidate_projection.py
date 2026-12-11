@@ -79,6 +79,13 @@ class CaptionPublisherCandidateProjectionTests(unittest.TestCase):
         self.assertEqual(candidate["caption_qa"], self.caption_qa)
         self.assertFalse(candidate["production_ready"])
         self.assertEqual(projection["publication_rejection"], "not_production_ready")
+        queue = projection["queue_compatibility"]
+        self.assertFalse(queue["caption_workflow_trusted"])
+        self.assertFalse(queue["publisher_queue_integration_ready"])
+        self.assertIn(
+            "short_preload_prepare_path_requires_studio_approved_story_context",
+            queue["blockers"],
+        )
         self.assertFalse(result["production_ready"])
         self.assertFalse(result["publisher_eligible"])
         self.assertFalse(result["queue_written"])
