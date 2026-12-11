@@ -34,6 +34,78 @@ After the generation workflow has run successfully, inspect its candidate and re
 
 The workflow downloads the artifact from that exact run, verifies the candidate identity and SHA-256 against both the review packet and one-item review queue, and checks that all approval/publication flags remain false. Only then does it render the caption-only MP4 and upload a review artifact. The dispatch actor, decision, attestation, source run and candidate hash are recorded in a decision receipt. This is permission to create a review render only; it does not approve production, commit to `queue/pending/`, schedule, upload to YouTube or publish. Production editorial approval and all existing publisher gates remain separate.
 
+## Offline full-video review signature
+
+The signer is an optional local reviewer tool, not a GitHub Actions step. Download the review-only artifact and extract it without changing its files. The independent reviewer must watch/listen to the complete MP4 and inspect caption synchronization/readability before signing.
+
+Keep the Ed25519 private key on the reviewer's own machine; never commit it, upload it as an Actions artifact, or place it in producer workflow secrets. The trusted public key is the Base64-encoded 32-byte raw Ed25519 public key, provisioned separately to the verifier.
+
+After reviewing the entire MP4, run:
+
+```bash
+python -m astra_v2.caption_review_signoff \
+  --bundle ./extracted-review-bundle \
+  --private-key ./reviewer-private.pem \
+  --trusted-public-key ./trusted-reviewer-public.b64 \
+  --reviewer-id reviewer-01 \
+  --confirm-full-video-reviewed
+```
+
+The signer writes `review-decision.json` once, refuses to overwrite an existing receipt, verifies the signature against the exact candidate, MP4 and caption-sidecar hashes, and fails closed on mismatched keys or approval flags. Its result is only `eligible_for_production_review`; it keeps `production_approved`, `publisher_eligible`, and `published` false. A signature does not trigger a workflow, queue insertion, upload, or publication.
+
+After the independent signature verifies, create a separate editorial handoff packet:
+
+```bash
+python -m astra_v2.caption_production_review_packet \
+  --bundle ./extracted-review-bundle \
+  --trusted-public-key ./trusted-reviewer-public.b64
+```
+
+This re-verifies the signed files and rechecks source freshness for factual/news lanes. It creates `production-review-packet.json` with a pending editorial checklist. It does not change candidate approval flags, write to the publisher queue, or authorize an upload. Editorial approval remains a separate human decision.
+
+A second person can record the editorial decision with a separate Ed25519 key. The editorial reviewer must not be the same person who signed the full-video review. Create a checklist JSON using the exact fields in the packet; each applicable item must be `true`, while an item marked `not_applicable` in the packet must remain `not_applicable`.
+
+```json
+{
+  "content_accuracy": true,
+  "claim_and_source_verification": "not_applicable",
+  "title_and_description": true,
+  "audience_and_policy_suitability": true,
+  "audio_and_caption_readability": true,
+  "rights_and_originality": true
+}
+```
+
+Then sign the editorial review with the second person's private key and matching trusted public key:
+
+```bash
+python -m astra_v2.caption_editorial_signoff \
+  --bundle ./extracted-review-bundle \
+  --independent-public-key ./trusted-video-reviewer-public.b64 \
+  --editorial-private-key ./editorial-reviewer-private.pem \
+  --editorial-public-key ./trusted-editorial-reviewer-public.b64 \
+  --reviewer-id editor-01 \
+  --checklist ./editorial-checklist.json
+```
+
+The signed editorial decision is still not publisher approval: all production and publication flags remain false. Source freshness is checked again when editorial approval is signed and verified.
+
+## Separate audiovisual QA and admission receipt
+
+After the independent video review and second-person editorial signature, a separate audiovisual QA reviewer must create an approval record in the trusted, access-controlled QA registry used by ASTRA's existing `warehouse_qa_evidence` verifier. The QA record must bind the exact candidate ID, video SHA-256, and the SHA-256 digest of the signed editorial record. It must include an independent reviewer identity, a meaningful review note, and an `approve` decision. Do not store this trusted registry inside the producer's downloadable bundle.
+
+Once the trusted QA registry contains that record, verify all three stages and create a non-publishable admission receipt:
+
+```bash
+python -m astra_v2.caption_admission_contract \
+  --bundle ./extracted-review-bundle \
+  --independent-public-key ./trusted-video-reviewer-public.b64 \
+  --editorial-public-key ./trusted-editorial-reviewer-public.b64 \
+  --qa-registry ./trusted-av-qa-registry.json
+```
+
+The verifier rechecks the full-video signature, verifies the second person's editorial signature, and delegates exact MP4 inspection and QA evidence binding to the existing audiovisual QA verifier. It writes `caption-admission-receipt.json` once. The receipt means only `eligible_for_production_adapter_review`; `production_approved`, `production_ready`, `publisher_eligible`, `published`, and `queue_written` remain false. A future, separately reviewed adapter must still map this evidence into the publisher's accepted candidate/package schema and pass every existing duplicate, history, quality, daily-cap, spacing, and final-upload gate.
+
 ## Factual and timely content
 
 Facts and GK remain AI-generated drafts. Human verification is required before approval. Current news and trending topics use RSS headlines as leads; they are not independent fact-checking. The source links must be opened and claims verified before publishing. If feeds fail or return too few usable sources, the run stops rather than inventing a news script.
