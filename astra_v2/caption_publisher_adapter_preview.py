@@ -44,7 +44,11 @@ def build_caption_adapter_preview(
     receipt = _json(receipt_path)
     candidate = _json(root / "candidate.json")
     caption_qa = review.get("caption_qa")
-    if not isinstance(caption_qa, dict) or caption_qa.get("status") != "pass":
+    if (not isinstance(caption_qa, dict)
+            or caption_qa.get("status") != "pass"
+            or caption_qa.get("burned_in") is not True
+            or caption_qa.get("scene_count") != caption_qa.get("covered_scenes")
+            or int(caption_qa.get("covered_words") or 0) < 1):
         raise ValueError("caption_render_qa_not_verified")
     packet = _json(root / "production-review-packet.json")
     editorial_document = _json(root / "editorial-decision.json")
