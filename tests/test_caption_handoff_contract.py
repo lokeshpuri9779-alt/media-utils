@@ -39,12 +39,18 @@ class CaptionHandoffContractTests(unittest.TestCase):
         candidate_hash = hashlib.sha256(_canonical(self.candidate)).hexdigest()
         video_hash = hashlib.sha256(self.video).hexdigest()
         self._json("candidate.json", self.candidate)
+        caption_qa = {
+            "status": "pass", "burned_in": True, "scene_count": 2,
+            "covered_scenes": 2, "caption_phrases": 2,
+            "covered_words": 4, "failures": [],
+        }
         self._json("rayvan-short.captions.json", {
             "fps": 30, "duration_seconds": 55,
             "captions": [
                 {"caption": "First phrase", "start": 0, "end": 2.5},
                 {"caption": "Second phrase", "start": 2.5, "end": 5},
             ],
+            "caption_qa": caption_qa,
         })
         captions_hash = hashlib.sha256((self.root / "rayvan-short.captions.json").read_bytes()).hexdigest()
         record = {
@@ -64,7 +70,8 @@ class CaptionHandoffContractTests(unittest.TestCase):
             "approved": False, "production_ready": False, "published": False,
             "video_sha256": video_hash,
             "render": {"quality_check": "passed", "published": False,
-                       "resolution": "1080x1920", "caption_count": 2, "duration_seconds": 55},
+                       "resolution": "1080x1920", "caption_count": 2, "duration_seconds": 55,
+                       "caption_qa": caption_qa},
         })
     def test_valid_signed_bundle_remains_not_publishable(self):
         result = verify_review_bundle(self.root, self.public)
@@ -92,6 +99,20 @@ class CaptionHandoffContractTests(unittest.TestCase):
                 self._json("review-decision.json", decision)
                 with self.assertRaisesRegex(ValueError, "strictly between 50 and 60"):
                     verify_review_bundle(self.root, self.public)
+
+    def test_signed_review_rejects_missing_burned_in_caption_qa(self):
+        captions = json.loads((self.root / "rayvan-short.captions.json").read_text())
+        captions.pop("caption_qa")
+        self._json("rayvan-short.captions.json", captions)
+        decision = json.loads((self.root / "review-decision.json").read_text())
+        record = decision["record"]
+        record["captions_sha256"] = hashlib.sha256(
+            (self.root / "rayvan-short.captions.json").read_bytes()).hexdigest()
+        decision["signature_ed25519"] = base64.b64encode(
+            self.private.sign(_canonical(record))).decode()
+        self._json("review-decision.json", decision)
+        with self.assertRaisesRegex(ValueError, "burned_in_caption_qa_missing_or_incomplete"):
+            verify_review_bundle(self.root, self.public)
 
     def test_candidate_cannot_be_marked_production_ready(self):
         self.candidate["production_ready"] = True
