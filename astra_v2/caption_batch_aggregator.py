@@ -10,7 +10,10 @@ import json
 import math
 from pathlib import Path
 
-from astra_v2.caption_duration_profiles import (\n    LEGACY_REVIEW, profile_for, validate_duration_profile,\n)\nfrom astra_v2.github_local_story_generator import (
+from astra_v2.caption_duration_profiles import (
+    LEGACY_REVIEW, profile_for, validate_duration_profile,
+)
+from astra_v2.github_local_story_generator import (
     LANES,
     SOURCED_FACTUAL_LANES,
     accepted_unique_candidates,
@@ -79,12 +82,15 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
 
     duration = captions.get("duration_seconds")
     render_duration = render.get("duration_seconds")
+    duration_profile = profile_for(candidate)
+    sidecar_profile = captions.get("caption_duration_profile", LEGACY_REVIEW)
+    render_profile = render.get("caption_duration_profile", LEGACY_REVIEW)
+    if sidecar_profile != duration_profile or render_profile != duration_profile:
+        raise ValueError("candidate, render and caption duration profiles do not match")
     caption_rows = captions.get("captions")
     if captions.get("fps") != 30 or not isinstance(caption_rows, list) or not caption_rows:
         raise ValueError("caption sidecar is missing valid 30fps caption timings")
-    if (isinstance(duration, bool) or not isinstance(duration, (int, float))
-            or not math.isfinite(float(duration)) or not 28 <= duration <= 40):
-        raise ValueError("caption sidecar duration must be between 28 and 40 seconds")
+    validate_duration_profile(candidate, duration)
     if (isinstance(render_duration, bool) or not isinstance(render_duration, (int, float))
             or not math.isfinite(float(render_duration))):
         raise ValueError("render review is missing a valid duration")
