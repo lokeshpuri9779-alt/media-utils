@@ -34,6 +34,25 @@ After the generation workflow has run successfully, inspect its candidate and re
 
 The workflow downloads the artifact from that exact run, verifies the candidate identity and SHA-256 against both the review packet and one-item review queue, and checks that all approval/publication flags remain false. Only then does it render the caption-only MP4 and upload a review artifact. The dispatch actor, decision, attestation, source run and candidate hash are recorded in a decision receipt. This is permission to create a review render only; it does not approve production, commit to `queue/pending/`, schedule, upload to YouTube or publish. Production editorial approval and all existing publisher gates remain separate.
 
+## Offline full-video review signature
+
+The signer is an optional local reviewer tool, not a GitHub Actions step. Download the review-only artifact and extract it without changing its files. The independent reviewer must watch/listen to the complete MP4 and inspect caption synchronization/readability before signing.
+
+Keep the Ed25519 private key on the reviewer's own machine; never commit it, upload it as an Actions artifact, or place it in producer workflow secrets. The trusted public key is the Base64-encoded 32-byte raw Ed25519 public key, provisioned separately to the verifier.
+
+After reviewing the entire MP4, run:
+
+```bash
+python -m astra_v2.caption_review_signoff \
+  --bundle ./extracted-review-bundle \
+  --private-key ./reviewer-private.pem \
+  --trusted-public-key ./trusted-reviewer-public.b64 \
+  --reviewer-id reviewer-01 \
+  --confirm-full-video-reviewed
+```
+
+The signer writes `review-decision.json` once, refuses to overwrite an existing receipt, verifies the signature against the exact candidate, MP4 and caption-sidecar hashes, and fails closed on mismatched keys or approval flags. Its result is only `eligible_for_production_review`; it keeps `production_approved`, `publisher_eligible`, and `published` false. A signature does not trigger a workflow, queue insertion, upload, or publication.
+
 ## Factual and timely content
 
 Facts and GK remain AI-generated drafts. Human verification is required before approval. Current news and trending topics use RSS headlines as leads; they are not independent fact-checking. The source links must be opened and claims verified before publishing. If feeds fail or return too few usable sources, the run stops rather than inventing a news script.
