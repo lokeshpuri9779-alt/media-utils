@@ -90,6 +90,22 @@ python -m astra_v2.caption_editorial_signoff \
 
 The signed editorial decision is still not publisher approval: all production and publication flags remain false. Source freshness is checked again when editorial approval is signed and verified.
 
+## Separate audiovisual QA and admission receipt
+
+After the independent video review and second-person editorial signature, a separate audiovisual QA reviewer must create an approval record in the trusted, access-controlled QA registry used by ASTRA's existing `warehouse_qa_evidence` verifier. The QA record must bind the exact candidate ID, video SHA-256, and the SHA-256 digest of the signed editorial record. It must include an independent reviewer identity, a meaningful review note, and an `approve` decision. Do not store this trusted registry inside the producer's downloadable bundle.
+
+Once the trusted QA registry contains that record, verify all three stages and create a non-publishable admission receipt:
+
+```bash
+python -m astra_v2.caption_admission_contract \\
+  --bundle ./extracted-review-bundle \\
+  --independent-public-key ./trusted-video-reviewer-public.b64 \\
+  --editorial-public-key ./trusted-editorial-reviewer-public.b64 \\
+  --qa-registry ./trusted-av-qa-registry.json
+```
+
+The verifier rechecks the full-video signature, verifies the second person's editorial signature, and delegates exact MP4 inspection and QA evidence binding to the existing audiovisual QA verifier. It writes `caption-admission-receipt.json` once. The receipt means only `eligible_for_production_adapter_review`; `production_approved`, `production_ready`, `publisher_eligible`, `published`, and `queue_written` remain false. A future, separately reviewed adapter must still map this evidence into the publisher's accepted candidate/package schema and pass every existing duplicate, history, quality, daily-cap, spacing, and final-upload gate.
+
 ## Factual and timely content
 
 Facts and GK remain AI-generated drafts. Human verification is required before approval. Current news and trending topics use RSS headlines as leads; they are not independent fact-checking. The source links must be opened and claims verified before publishing. If feeds fail or return too few usable sources, the run stops rather than inventing a news script.
