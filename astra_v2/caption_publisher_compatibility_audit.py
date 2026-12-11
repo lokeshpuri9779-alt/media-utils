@@ -114,12 +114,13 @@ def build_caption_publisher_compatibility_audit(
     blockers = [
         "signed_decision_is_for_production_integration_not_release_authorization",
         "candidate_production_ready_is_not_true",
-        "publisher_requires_short_duration_strictly_between_50_and_60_seconds",
-        "publisher_requires_burned_in_caption_qa_and_complete_scene_and_word_coverage",
+         "publisher_requires_burned_in_caption_qa_and_complete_scene_and_word_coverage",
         "caption_sidecar_presence_does_not_prove_burned_in_caption_qa",
         "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
         "daily_quota_and_minimum_upload_spacing_must_be_rechecked_at_release_time",
     ]
+    if not publisher_duration_pass:
+        blockers.append("publisher_requires_short_duration_strictly_between_50_and_60_seconds")
     if duration_profile != PUBLISHER_SHORT:
         blockers.append("selected_legacy_duration_profile_is_not_publisher_duration")
     if not profile_duration_pass:
