@@ -138,6 +138,7 @@ def build_caption_adapter_preview(
         "captions_sha256": review["captions_sha256"],
         "admission_receipt_sha256": _sha256(receipt_path),
         "qa_digest": qa_digest,
+        "av_qa_reviewer": qa_reviewer.strip(),
         "proposed_field_mapping": {
             "content_id": candidate_id,
             "title": candidate.get("title"),
