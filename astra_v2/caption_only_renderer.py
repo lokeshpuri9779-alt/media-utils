@@ -41,14 +41,14 @@ def caption_chunks(text: str, max_words: int = 6) -> list[str]:
 def caption_qa_report(narration: str, chunks: list[str],
                       rendered_segment_count: int, video_verified: bool) -> dict:
     """Attest complete phrase coverage and overlays in every decoded video segment."""
-    speech_words = re.findall(r"\\S+", str(narration).strip())
+    speech_words = re.findall(r"\S+", str(narration).strip())
     caption_words = [
-        word for phrase in chunks for word in re.findall(r"\\S+", str(phrase).strip())
+        word for phrase in chunks for word in re.findall(r"\S+", str(phrase).strip())
     ]
     failures = []
     if not speech_words or caption_words != speech_words:
         failures.append({"reason": "caption_words_do_not_exactly_cover_narration"})
-    if any(len(re.findall(r"\\S+", str(phrase).strip())) > 6 for phrase in chunks):
+    if any(len(re.findall(r"\S+", str(phrase).strip())) > 6 for phrase in chunks):
         failures.append({"reason": "caption_phrase_exceeds_six_word_limit"})
     if not chunks or rendered_segment_count != len(chunks):
         failures.append({"reason": "rendered_segment_count_does_not_match_caption_phrases"})
