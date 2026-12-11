@@ -74,6 +74,9 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
             "publisher_requires_short_duration_strictly_between_50_and_60_seconds",
             report["blockers"],
         )
+        self.assertEqual(report["duration_contracts"]["caption_renderer_seconds"]["minimum_exclusive"], 50.0)
+        self.assertEqual(report["duration_contracts"]["batch_aggregator_seconds"]["maximum_inclusive"], 40.0)
+        self.assertIn("caption_renderer_and_review_package_duration_contracts_conflict", report["blockers"])
         self.assertIn(
             "caption_sidecar_presence_does_not_prove_burned_in_caption_qa",
             report["blockers"],
