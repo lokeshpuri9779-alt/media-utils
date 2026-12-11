@@ -13,7 +13,6 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from astra_v2.caption_handoff_contract import _canonical
 from astra_v2.caption_production_review_packet import build_production_review_packet
-from astra_v2.caption_editorial_signoff import sign_caption_editorial_approval
 from astra_v2.caption_admission_contract import build_caption_admission_receipt
 from astra_v2.warehouse_qa_evidence import qa_evidence_digest
 
@@ -25,16 +24,6 @@ class CaptionAdmissionContractTests(unittest.TestCase):
         self.private = Ed25519PrivateKey.generate()
         self.public = base64.b64encode(self.private.public_key().public_bytes(
             serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
-        self.editor_private = Ed25519PrivateKey.generate()
-        self.editor_private_path = self.root / "editor.pem"
-        self.editor_private_path.write_bytes(self.editor_private.private_bytes(
-            serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
-            serialization.NoEncryption()))
-        self.editor_private_path.chmod(0o600)
-        self.editor_public = base64.b64encode(self.editor_private.public_key().public_bytes(
-            serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
-        self.editor_public_path = self.root / "editor.pub"
-        self.editor_public_path.write_text(self.editor_public, encoding="ascii")
         self.candidate = {
             "content_id": "rayvan-caption-admission-test",
             "title": "A small puzzle with a surprising answer",
@@ -72,6 +61,12 @@ class CaptionAdmissionContractTests(unittest.TestCase):
             "signature_ed25519": base64.b64encode(self.private.sign(_canonical(signed))).decode(),
         })
         build_production_review_packet(self.root, self.public)
+        self.packet = json.loads((self.root / "production-review-packet.json").read_text())
+        self.video_hash = video_hash
+        self.candidate_hash = candidate_hash
+        self.editorial_private = Ed25519PrivateKey.generate()
+        self.editorial_public = base64.b64encode(self.editorial_private.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
         checklist = {
             "content_accuracy": True,
             "claim_and_source_verification": "not_applicable",
@@ -80,24 +75,35 @@ class CaptionAdmissionContractTests(unittest.TestCase):
             "audio_and_caption_readability": True,
             "rights_and_originality": True,
         }
-        sign_caption_editorial_approval(
-            bundle_dir=self.root,
-            independent_public_key=self.public,
-            editorial_private_key=self.editor_private_path,
-            editorial_public_key=self.editor_public_path,
-            reviewer_id="editor-01",
-            checklist=checklist,
-        )
-        editorial_record = json.loads(
-            (self.root / "editorial-decision.json").read_text())["record"]
-        approval_digest = hashlib.sha256(_canonical(editorial_record)).hexdigest()
+        self.editorial = {
+            "schema_version": 1,
+            "candidate_id": self.candidate["content_id"],
+            "production_review_packet_sha256": hashlib.sha256(
+                (self.root / "production-review-packet.json").read_bytes()).hexdigest(),
+            "candidate_sha256": candidate_hash,
+            "video_sha256": video_hash,
+            "captions_sha256": hashlib.sha256(
+                (self.root / "rayvan-short.captions.json").read_bytes()).hexdigest(),
+            "editorial_reviewer_id": "editor-01",
+            "reviewed_at": datetime.now(timezone.utc).isoformat(),
+            "decision": "approve",
+            "complete_editorial_review": True,
+            "checklist": checklist,
+        }
+        self.editorial_document = {
+            "record": self.editorial,
+            "signature_ed25519": base64.b64encode(
+                self.editorial_private.sign(_canonical(self.editorial))).decode(),
+        }
+        self._write("editorial-decision.json", self.editorial_document)
+        self.approval_digest = hashlib.sha256(_canonical(self.editorial)).hexdigest()
         self.qa = {
             "schema": "astra.av.qa.v1",
             "content_id": self.candidate["content_id"],
             "decision": "approve", "reviewer": "qa-reviewer-02",
             "review_notes": "Full audiovisual quality checked.",
             "video_sha256": video_hash,
-            "approval_digest": approval_digest,
+            "approval_digest": self.approval_digest,
         }
         self._write("qa-registry.json", {
             "schema": "astra.qa.registry.v1", "reviews": [self.qa],
@@ -111,7 +117,7 @@ class CaptionAdmissionContractTests(unittest.TestCase):
 
     def _build(self):
         return build_caption_admission_receipt(
-            self.root, self.public, self.editor_public,
+            self.root, self.public, self.editorial_public,
             self.root / "qa-registry.json",
         )
 
@@ -132,6 +138,34 @@ class CaptionAdmissionContractTests(unittest.TestCase):
         self.assertFalse(receipt["publisher_eligible"])
 
     @patch("astra_v2.caption_admission_contract.verify_qa_claim")
+    def test_rejects_missing_editorial_approval(self, qa_verify):
+        changed = dict(self.editorial, decision="pending")
+        self._write("editorial-decision.json", {
+            "record": changed,
+            "signature_ed25519": self.editorial_document["signature_ed25519"],
+        })
+        with self.assertRaisesRegex(ValueError, "not_approved"):
+            self._build()
+        qa_verify.assert_not_called()
+
+    @patch("astra_v2.caption_admission_contract.verify_qa_claim")
+    def test_rejects_editorial_packet_tampering(self, qa_verify):
+        changed = dict(self.packet, title="Changed after editorial review")
+        self._write("production-review-packet.json", changed)
+        with self.assertRaisesRegex(ValueError, "editorial_evidence_hash_mismatch"):
+            self._build()
+        qa_verify.assert_not_called()
+
+    @patch("astra_v2.caption_admission_contract.verify_qa_claim")
+    def test_rejects_tampered_editorial_signature(self, qa_verify):
+        changed = dict(self.editorial_document)
+        changed["signature_ed25519"] = base64.b64encode(b"x" * 64).decode()
+        self._write("editorial-decision.json", changed)
+        with self.assertRaisesRegex(ValueError, "editorial_signature_invalid"):
+            self._build()
+        qa_verify.assert_not_called()
+
+    @patch("astra_v2.caption_admission_contract.verify_qa_claim")
     def test_rejects_missing_qa_review(self, qa_verify):
         self._write("qa-registry.json", {
             "schema": "astra.qa.registry.v1", "reviews": [],
@@ -146,6 +180,26 @@ class CaptionAdmissionContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "qa_attestation_digest_mismatch"):
             self._build()
         self.assertFalse((self.root / "caption-admission-receipt.json").exists())
+
+    @patch("astra_v2.caption_admission_contract.verify_qa_claim")
+    def test_rejects_qa_reviewer_same_as_video_reviewer(self, qa_verify):
+        changed = dict(self.qa, reviewer=" Video-Reviewer ")
+        self._write("qa-registry.json", {
+            "schema": "astra.qa.registry.v1", "reviews": [changed],
+        })
+        with self.assertRaisesRegex(ValueError, "must_be_independent"):
+            self._build()
+        qa_verify.assert_not_called()
+
+    @patch("astra_v2.caption_admission_contract.verify_qa_claim")
+    def test_rejects_qa_reviewer_same_as_editorial_reviewer(self, qa_verify):
+        changed = dict(self.qa, reviewer="EDITOR-01")
+        self._write("qa-registry.json", {
+            "schema": "astra.qa.registry.v1", "reviews": [changed],
+        })
+        with self.assertRaisesRegex(ValueError, "must_be_independent"):
+            self._build()
+        qa_verify.assert_not_called()
 
     @patch("astra_v2.caption_admission_contract.verify_qa_claim")
     def test_refuses_to_overwrite_receipt(self, qa_verify):
