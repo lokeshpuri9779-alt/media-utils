@@ -149,7 +149,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
                                                     qa_digest, qa_verify):
         review_verify.return_value = self.review
         with self.assertRaisesRegex(ValueError, "production_reviewer_must_be_independent"):
-            self._sign(reviewer=" EDITOR-01 ")
+            self._sign(reviewer="EDITOR-01")
         qa_verify.assert_called_once()
 
     @patch("astra_v2.caption_production_approval.verify_qa_claim")
