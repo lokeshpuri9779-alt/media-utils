@@ -125,8 +125,8 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
     if captions.get("fps") != 30 or not isinstance(rows, list) or not rows:
         raise ValueError("caption sidecar is incomplete")
     if (isinstance(duration, bool) or not isinstance(duration, (int, float))
-            or not math.isfinite(float(duration)) or not 28 <= duration <= 40):
-        raise ValueError("caption duration must be between 28 and 40 seconds")
+            or not math.isfinite(float(duration)) or not 50 < duration < 60):
+        raise ValueError("caption duration must be strictly between 50 and 60 seconds")
     if len(rows) != render.get("caption_count"):
         raise ValueError("caption count does not match render report")
     render_duration = render.get("duration_seconds")
