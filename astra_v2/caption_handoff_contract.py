@@ -127,7 +127,7 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
         raise ValueError("caption sidecar is incomplete")
     caption_qa = captions.get("caption_qa")
     caption_word_count = sum(
-        len(re.findall(r"\\S+", str(row.get("caption") or "")))
+        len(re.findall(r"\S+", str(row.get("caption") or "")))
         for row in rows if isinstance(row, dict)
     )
     if (not isinstance(caption_qa, dict)
