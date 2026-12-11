@@ -257,7 +257,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                         "duration_seconds": round(cursor, 3), "captions": manifest}, indent=2), encoding="utf-8")
     return {"output": str(target), "duration_seconds": round(cursor, 3),
             "caption_count": len(chunks), "resolution": "1080x1920",
-            "voice": voice, "speed": round(float(speed), 3), "caption_duration_profile": duration_profile,\n            "quality_check": "passed", "published": False}
+            "voice": voice, "speed": round(float(speed), 3), "caption_duration_profile": duration_profile,
+            "quality_check": "passed", "published": False}
 
 
 def main():
@@ -266,9 +267,11 @@ def main():
     parser.add_argument("--output", required=True, help="Destination .mp4")
     parser.add_argument("--voice", default="af_heart")
     parser.add_argument("--speed", type=float, default=1.04)
-    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)\n    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
+    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
+    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
     args = parser.parse_args()
-    print(json.dumps(render_caption_video(args.script, args.output, args.voice, args.speed,\n                                         duration_profile=args.duration_profile), indent=2))
+    print(json.dumps(render_caption_video(args.script, args.output, args.voice, args.speed,
+                                         duration_profile=args.duration_profile), indent=2))
 
 
 if __name__ == "__main__":
