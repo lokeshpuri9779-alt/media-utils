@@ -5,6 +5,7 @@ The projection never marks a candidate ready, writes a publisher queue, or uploa
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -54,6 +55,9 @@ def build_caption_publisher_candidate_projection(
         raise ValueError("caption_candidate_metadata_incomplete")
     if candidate.get("approved") is not False or candidate.get("production_ready") is not False or candidate.get("published") is not False:
         raise ValueError("caption_source_candidate_must_remain_unapproved")
+    media_path = root / "rayvan-short.mp4"
+    if not media_path.is_file() or media_path.stat().st_size < 1024:
+        raise ValueError("caption_projection_media_missing_or_too_small")
 
     description = candidate.get("description")
     description_source = "candidate_description"
@@ -130,7 +134,7 @@ def build_caption_publisher_candidate_projection(
     return {
         "status": "publisher_candidate_projection_created_not_publishable",
         "candidate_id": candidate_id,
-        "projection_sha256": __import__("hashlib").sha256(
+        "projection_sha256": hashlib.sha256(
             json.dumps(report, sort_keys=True, ensure_ascii=False,
                        separators=(",", ":")).encode("utf-8")
         ).hexdigest(),
