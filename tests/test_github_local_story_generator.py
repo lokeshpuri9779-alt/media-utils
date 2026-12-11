@@ -132,14 +132,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_compact_prompt_uses_flexible_but_explicit_word_budget(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
-        self.assertIn("10–18 words", prompt)
-        self.assertIn("aim for 14–16 words per line", prompt)
+        self.assertIn("20–26 words", prompt)
+        self.assertIn("aim for 22–24 words per line", prompt)
         self.assertIn("expand short lines with a concrete clue or explanation", prompt)
-        self.assertIn("contain 8–20 words, and end with a question mark", prompt)
-        self.assertIn("Aim for 72–78 words, not the minimum", prompt)
-        self.assertIn("14–16 words in EACH scene", prompt)
-        self.assertIn("10–14 word final question", prompt)
-        self.assertIn("Never submit a 55–64 word script", prompt)
+        self.assertIn("contain 12–16 words, and end with a question mark", prompt)
+        self.assertIn("Aim for 106–114 words", prompt)
+        self.assertIn("22–24 words in EACH scene", prompt)
+        self.assertIn("12–16 word final question", prompt)
+        self.assertIn("Never submit a script below 100 words", prompt)
 
     def test_creative_direction_is_deterministic_and_varied(self):
         first = creative_direction("brain_puzzle", 12345)
@@ -165,9 +165,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertIn(value, prompt)
 
     def test_retry_prompt_includes_specific_validation_feedback(self):
-        prompt = _build_prompt("brain_puzzle", [], 42, retry_feedback="Scene 3 narration must contain 12–18 words")
+        prompt = _build_prompt("brain_puzzle", [], 42, retry_feedback="Scene 3 narration must contain 20–26 words")
         self.assertIn("IMPORTANT CORRECTION FROM THE PREVIOUS ATTEMPT", prompt)
-        self.assertIn("Scene 3 narration must contain 12–18 words", prompt)
+        self.assertIn("Scene 3 narration must contain 20–26 words", prompt)
         self.assertIn("recount every scene", prompt)
 
     def test_prompt_selects_an_engagement_mechanic(self):
