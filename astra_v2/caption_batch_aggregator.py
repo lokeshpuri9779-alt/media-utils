@@ -10,7 +10,7 @@ import json
 import math
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import (
+from astra_v2.caption_duration_profiles import (\n    LEGACY_REVIEW, profile_for, validate_duration_profile,\n)\nfrom astra_v2.github_local_story_generator import (
     LANES,
     SOURCED_FACTUAL_LANES,
     accepted_unique_candidates,
