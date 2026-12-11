@@ -64,19 +64,38 @@ class CaptionAdmissionContractTests(unittest.TestCase):
         self.packet = json.loads((self.root / "production-review-packet.json").read_text())
         self.video_hash = video_hash
         self.candidate_hash = candidate_hash
+        self.editorial_private = Ed25519PrivateKey.generate()
+        self.editorial_public = base64.b64encode(self.editorial_private.public_key().public_bytes(
+            serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+        checklist = {
+            "content_accuracy": True,
+            "claim_and_source_verification": "not_applicable",
+            "title_and_description": True,
+            "audience_and_policy_suitability": True,
+            "audio_and_caption_readability": True,
+            "rights_and_originality": True,
+        }
         self.editorial = {
-            "schema": "astra.caption.editorial.registry.v1",
-            "content_id": self.candidate["content_id"],
+            "schema_version": 1,
+            "candidate_id": self.candidate["content_id"],
+            "production_review_packet_sha256": hashlib.sha256(
+                (self.root / "production-review-packet.json").read_bytes()).hexdigest(),
             "candidate_sha256": candidate_hash,
             "video_sha256": video_hash,
-            "packet_sha256": hashlib.sha256(_canonical(self.packet)).hexdigest(),
-            "editorial_reviewer_id": "editor-01", "review_notes": "Claims and suitability checked.",
-            "decision": "approve", "reviewed_at": datetime.now(timezone.utc).isoformat(),
+            "captions_sha256": hashlib.sha256(
+                (self.root / "rayvan-short.captions.json").read_bytes()).hexdigest(),
+            "editorial_reviewer_id": "editor-01",
+            "reviewed_at": datetime.now(timezone.utc).isoformat(),
+            "decision": "approve",
+            "complete_editorial_review": True,
+            "checklist": checklist,
         }
-        self._write("editorial-registry.json", {
-            "schema": "astra.caption.editorial.registry.v1",
-            "reviews": [self.editorial],
-        })
+        self.editorial_document = {
+            "record": self.editorial,
+            "signature_ed25519": base64.b64encode(
+                self.editorial_private.sign(_canonical(self.editorial))).decode(),
+        }
+        self._write("editorial-decision.json", self.editorial_document)
         self.approval_digest = hashlib.sha256(_canonical(self.editorial)).hexdigest()
         self.qa = {
             "schema": "astra.av.qa.v1",
@@ -98,7 +117,7 @@ class CaptionAdmissionContractTests(unittest.TestCase):
 
     def _build(self):
         return build_caption_admission_receipt(
-            self.root, self.public, self.root / "editorial-registry.json",
+            self.root, self.public, self.editorial_public,
             self.root / "qa-registry.json",
         )
 
@@ -121,8 +140,9 @@ class CaptionAdmissionContractTests(unittest.TestCase):
     @patch("astra_v2.caption_admission_contract.verify_qa_claim")
     def test_rejects_missing_editorial_approval(self, qa_verify):
         changed = dict(self.editorial, decision="pending")
-        self._write("editorial-registry.json", {
-            "schema": "astra.caption.editorial.registry.v1", "reviews": [changed],
+        self._write("editorial-decision.json", {
+            "record": changed,
+            "signature_ed25519": self.editorial_document["signature_ed25519"],
         })
         with self.assertRaisesRegex(ValueError, "not_approved"):
             self._build()
@@ -133,6 +153,15 @@ class CaptionAdmissionContractTests(unittest.TestCase):
         changed = dict(self.packet, title="Changed after editorial review")
         self._write("production-review-packet.json", changed)
         with self.assertRaisesRegex(ValueError, "evidence_package_mismatch"):
+            self._build()
+        qa_verify.assert_not_called()
+
+    @patch("astra_v2.caption_admission_contract.verify_qa_claim")
+    def test_rejects_tampered_editorial_signature(self, qa_verify):
+        changed = dict(self.editorial_document)
+        changed["signature_ed25519"] = base64.b64encode(b"x" * 64).decode()
+        self._write("editorial-decision.json", changed)
+        with self.assertRaisesRegex(ValueError, "editorial_signature_invalid"):
             self._build()
         qa_verify.assert_not_called()
 
