@@ -46,6 +46,10 @@ def build_caption_adapter_preview(
     packet = _json(root / "production-review-packet.json")
     editorial_document = _json(root / "editorial-decision.json")
     editorial = editorial_document["record"]
+    editorial_reviewer = editorial.get("editorial_reviewer_id")
+    if (not isinstance(editorial_reviewer, str) or not editorial_reviewer.strip()
+            or editorial_reviewer.strip().casefold() == review["reviewer_id"].strip().casefold()):
+        raise ValueError("caption_editorial_reviewer_must_be_independent")
     candidate_id = review["candidate_id"]
     expected = {
         "schema": "astra.caption.admission.v1",
