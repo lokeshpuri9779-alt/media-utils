@@ -13,6 +13,10 @@ import math
 from datetime import datetime
 from pathlib import Path
 
+from astra_v2.caption_duration_profiles import (
+    LEGACY_REVIEW, profile_for, validate_duration_profile,
+)
+
 _RECORD_KEYS = frozenset({
     "schema_version", "candidate_id", "candidate_sha256", "video_sha256",
     "reviewer_id", "reviewed_at", "decision", "complete_video_reviewed", "captions_sha256",
@@ -122,11 +126,14 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
         raise ValueError("render must confirm unpublished 1080x1920 portrait output")
     duration = captions.get("duration_seconds")
     rows = captions.get("captions")
+    duration_profile = profile_for(candidate)
+    if captions.get("caption_duration_profile", LEGACY_REVIEW) != duration_profile:
+        raise ValueError("candidate and caption duration profiles do not match")
+    if render.get("caption_duration_profile", LEGACY_REVIEW) != duration_profile:
+        raise ValueError("candidate and render duration profiles do not match")
     if captions.get("fps") != 30 or not isinstance(rows, list) or not rows:
         raise ValueError("caption sidecar is incomplete")
-    if (isinstance(duration, bool) or not isinstance(duration, (int, float))
-            or not math.isfinite(float(duration)) or not 28 <= duration <= 40):
-        raise ValueError("caption duration must be between 28 and 40 seconds")
+    validate_duration_profile(candidate, duration)
     if len(rows) != render.get("caption_count"):
         raise ValueError("caption count does not match render report")
     render_duration = render.get("duration_seconds")
@@ -154,6 +161,7 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
         "reviewer_id": reviewer,
         "caption_count": len(rows),
         "duration_seconds": round(float(duration), 3),
+        "caption_duration_profile": duration_profile,
         "eligible_for_production_review": True,
         "production_approved": False,
         "publisher_eligible": False,
