@@ -14,14 +14,13 @@ import tempfile
 import wave
 from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFont
-from imageio_ffmpeg import get_ffmpeg_exe
-from astra_v2.cinematic_caption_visuals import (
-    camera_motion_filter, create_floating_caption, create_scene_plate,
-)
-
 WIDTH, HEIGHT, FPS, RATE = 1080, 1920, 30, 24000
+
+
+def get_ffmpeg_exe():
+    """Load FFmpeg only when rendering or validating an actual media file."""
+    from imageio_ffmpeg import get_ffmpeg_exe as resolve_ffmpeg
+    return resolve_ffmpeg()
 
 
 def caption_chunks(text: str, max_words: int = 6) -> list[str]:
@@ -50,6 +49,7 @@ def _fit_speed_to_duration(speed: float, duration_seconds: float,
 
 
 def _font(size: int):
+    from PIL import ImageFont
     candidates = (
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
         "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
@@ -65,6 +65,7 @@ def _font(size: int):
 
 def _caption_frame(text: str, output: Path, index: int):
     """Create a restrained caption card; no illustrations or animated scenes."""
+    from PIL import Image, ImageDraw
     # Solid background and synchronized narration captions only: no branding,
     # decorative labels, CTA overlays, illustrations, or scene imagery.
     image = Image.new("RGB", (WIDTH, HEIGHT), (8, 12, 20))
@@ -123,6 +124,11 @@ def _verify_mp4_streams(target: Path) -> None:
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                          speed: float = 1.04, fps: int = FPS) -> dict:
     """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
+    import numpy as np
+    from astra_v2.cinematic_caption_visuals import (
+        camera_motion_filter, create_floating_caption, create_scene_plate,
+    )
+
     narration = " ".join(str(narration).split())
     if not narration:
         raise ValueError("Narration is required")
