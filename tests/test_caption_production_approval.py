@@ -152,7 +152,8 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         review_verify.return_value = self.review
         with self.assertRaisesRegex(ValueError, "production_reviewer_must_be_independent"):
             self._sign(reviewer="EDITOR-01")
-        qa_verify.assert_called_once()
+        # Reviewer-role collision is rejected before the expensive QA evidence verifier.
+        qa_verify.assert_not_called()
 
     @patch("astra_v2.caption_production_approval.verify_qa_claim")
     @patch("astra_v2.caption_production_approval.qa_evidence_digest", return_value="qa-digest")
