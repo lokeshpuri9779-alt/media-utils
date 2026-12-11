@@ -141,6 +141,31 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("10–14 word final question", prompt)
         self.assertIn("Never submit a 55–64 word script", prompt)
 
+    def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
+        from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
+        item = {
+            "title": "The Sheep That Never Left the Barn",
+            "premise": "A farmer believes several sheep escaped during a storm, but clues near the river suggest the missing animals may have been sheltered nearby. A neighbor offers an explanation that does not match the muddy tracks, forcing the farmer to investigate before deciding what happened.",
+            "question": "Would you trust the neighbor, or follow the footprints to find the missing sheep?",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "At sunset, a farmer counts seventeen sheep beside the old stone barn, then a sudden storm tears open the gate and scatters them."},
+                {"role": "thinking_pause", "speech": "By sunrise, nine sheep remain inside, while muddy hoofprints cross the fields toward a narrow bridge above the swollen river beyond the village."},
+                {"role": "answer", "speech": "An old neighbor insists the missing animals crossed safely, but the farmer notices fresh wool caught on broken fencing near the riverbank."},
+                {"role": "explanation", "speech": "Following the trail, the farmer discovers the bridge is closed, and the nine sheep were sheltered inside a lower shed all night."},
+            ],
+        }
+        result = validate_candidate(item, lane="brain_puzzle", duration_profile=PUBLISHER_SHORT)
+        self.assertGreaterEqual(result["word_count"], 100)
+        self.assertLessEqual(result["word_count"], 120)
+
+    def test_publisher_duration_prompt_uses_longer_budget_without_changing_legacy(self):
+        from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
+        legacy = _build_prompt("brain_puzzle", [], 42)
+        publisher = _build_prompt("brain_puzzle", [], 42, duration_profile=PUBLISHER_SHORT)
+        self.assertIn("65–85 words", legacy)
+        self.assertIn("100–120 words", publisher)
+        self.assertIn("22–26 words", publisher)
+
     def test_creative_direction_is_deterministic_and_varied(self):
         first = creative_direction("brain_puzzle", 12345)
         self.assertEqual(first, creative_direction("brain_puzzle", 12345))
