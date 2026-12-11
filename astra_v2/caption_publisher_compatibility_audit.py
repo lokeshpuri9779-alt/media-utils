@@ -68,13 +68,29 @@ def build_caption_publisher_compatibility_audit(
         "synthetic": type(candidate.get("synthetic")) is bool,
         "media": (root / "rayvan-short.mp4").is_file(),
         "production_ready": candidate.get("production_ready") is True,
-        "caption_qa.status_pass": False,
-        "caption_qa.burned_in_true": False,
-        "caption_qa.scene_coverage_complete": False,
-        "caption_qa.words_covered": False,
+        "caption_qa.status_pass": bool(caption_qa_pass),
+        "caption_qa.burned_in_true": bool(caption_qa_pass and caption_qa.get("burned_in") is True),
+        "caption_qa.scene_coverage_complete": bool(caption_qa_pass and caption_qa.get("covered_scenes") == caption_qa.get("scene_count")),
+        "caption_qa.words_covered": bool(caption_qa_pass and caption_qa.get("covered_words", 0) > 0),
     }
     caption_rows = sidecar.get("captions")
     sidecar_nonempty = isinstance(caption_rows, list) and bool(caption_rows)
+    caption_qa = sidecar.get("caption_qa")
+    caption_word_count = sum(
+        len(re.findall(r"\\S+", str(row.get("caption") or "")))
+        for row in caption_rows if isinstance(row, dict)
+    ) if isinstance(caption_rows, list) else 0
+    caption_qa_pass = (
+        isinstance(caption_qa, dict)
+        and caption_qa.get("status") == "pass"
+        and caption_qa.get("burned_in") is True
+        and caption_qa.get("scene_count") == len(caption_rows or [])
+        and caption_qa.get("covered_scenes") == caption_qa.get("scene_count")
+        and caption_qa.get("caption_phrases") == len(caption_rows or [])
+        and caption_qa.get("covered_words") == caption_word_count
+        and caption_word_count > 0
+        and caption_qa.get("failures") == []
+    )
     render_info = review.get("render") if isinstance(review.get("render"), dict) else review
     observed_duration = render_info.get("duration_seconds")
     duration_valid = (
@@ -102,9 +118,7 @@ def build_caption_publisher_compatibility_audit(
         "candidate_production_ready_is_not_true",
         "publisher_requires_short_duration_strictly_between_50_and_60_seconds",
         "generator_word_count_and_actual_render_duration_still_need_measured_compatibility_preflight",
-        "publisher_requires_burned_in_caption_qa_and_complete_scene_and_word_coverage",
-        "caption_sidecar_presence_does_not_prove_burned_in_caption_qa",
-        "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
+                "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
         "daily_quota_and_minimum_upload_spacing_must_be_rechecked_at_release_time",
     ]
     if not publisher_required["description"]:
@@ -115,6 +129,8 @@ def build_caption_publisher_compatibility_audit(
         blockers.append("publisher_synthetic_disclosure_flag_missing")
     if not sidecar_nonempty:
         blockers.append("caption_sidecar_empty_or_invalid")
+    if not caption_qa_pass:
+        blockers.append("burned_in_caption_qa_missing_or_incomplete")
     if not duration_valid:
         blockers.append("actual_render_duration_missing_or_invalid")
     elif not duration_compatibility["renderer_contract_pass"]:
@@ -129,6 +145,7 @@ def build_caption_publisher_compatibility_audit(
         "duration_contracts": duration_contracts,
         "observed_duration_compatibility": duration_compatibility,
         "caption_sidecar_nonempty": sidecar_nonempty,
+        "caption_qa": caption_qa,
         "proposed_mapping_only": {
             "content_id": candidate_id,
             "title": candidate.get("title"),
@@ -138,7 +155,7 @@ def build_caption_publisher_compatibility_audit(
             "renderer": "caption_only",
             "synthetic": candidate.get("synthetic"),
             "media": "rayvan-short.mp4",
-            "caption_qa": None,
+            "caption_qa": caption_qa,
         },
         "blockers": blockers,
         "publisher_compatible": False,
