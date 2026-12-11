@@ -36,7 +36,13 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
             (self.root / name).write_text(json.dumps(value), encoding="utf-8")
         (self.root / "rayvan-short.mp4").write_bytes(b"video bytes")
         (self.root / "rayvan-short.captions.json").write_text('{"captions":[1]}')
+        self.caption_qa = {
+            "status": "pass", "burned_in": True, "scene_count": 1,
+            "covered_scenes": 1, "caption_phrases": 1,
+            "covered_words": 2, "failures": [],
+        }
         self.review = {
+            "caption_qa": self.caption_qa,
             "candidate_id": candidate["content_id"],
             "candidate_sha256": hashlib.sha256(_canonical(candidate)).hexdigest(),
             "video_sha256": "video-hash",
@@ -95,6 +101,7 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
         self.assertEqual(preview["target_renderer"], "caption_only")
         self.assertEqual(preview["av_qa_reviewer"], "qa-reviewer")
         self.assertEqual(preview["proposed_field_mapping"]["format"], "short")
+        self.assertEqual(preview["proposed_field_mapping"]["caption_qa"], self.caption_qa)
         self.assertIn("separate_explicit_production_approval_required", preview["blockers"])
         qa_verify.assert_called_once()
 
