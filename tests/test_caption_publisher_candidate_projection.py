@@ -96,6 +96,9 @@ class CaptionPublisherCandidateProjectionTests(unittest.TestCase):
     def test_uses_explicit_description_when_candidate_has_one(self, verify):
         verify.return_value = self.verified
         self.candidate["description"] = "Editorially supplied description."
+        self.candidate["research_sources"] = [
+            {"publisher": "Example Research Desk", "url": "https://example.com/source"}
+        ]
         (self.root / "candidate.json").write_text(json.dumps(self.candidate))
         self._build()
         projection = json.loads((self.root / "publisher-candidate-projection.json").read_text())
@@ -104,6 +107,11 @@ class CaptionPublisherCandidateProjectionTests(unittest.TestCase):
             "Editorially supplied description.",
         )
         self.assertEqual(projection["description_source"], "candidate_description")
+        self.assertEqual(projection["research_source_count"], 1)
+        self.assertEqual(
+            projection["publisher_candidate_projection"]["research_sources"],
+            self.candidate["research_sources"],
+        )
 
     @patch("astra_v2.caption_publisher_candidate_projection.verify_caption_production_approval")
     def test_rejects_any_upstream_publishable_flag(self, verify):
