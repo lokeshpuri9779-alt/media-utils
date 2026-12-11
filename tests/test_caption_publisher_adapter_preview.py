@@ -13,6 +13,7 @@ from astra_v2.caption_publisher_adapter_preview import build_caption_adapter_pre
 class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
+        self.qa_tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         candidate = {
             "content_id": "rayvan-caption-adapter-test",
@@ -43,7 +44,7 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
             "reviewer_id": "video-reviewer",
         }
         self.qa = {"content_id": candidate["content_id"], "reviewer": "qa-reviewer"}
-        self.qa_path = self.root / "qa-registry.json"
+        self.qa_path = Path(self.qa_tmp.name) / "qa-registry.json"
         self.qa_path.write_text(json.dumps({
             "schema": "astra.qa.registry.v1", "reviews": [self.qa],
         }), encoding="utf-8")
@@ -68,10 +69,11 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
 
     def tearDown(self):
         self.tmp.cleanup()
+        self.qa_tmp.cleanup()
 
-    def _build(self):
+    def _build(self, qa_path=None):
         return build_caption_adapter_preview(
-            self.root, "independent-key", "editorial-key", self.qa_path,
+            self.root, "independent-key", "editorial-key", qa_path or self.qa_path,
         )
 
     @patch("astra_v2.caption_publisher_adapter_preview.verify_qa_claim")
@@ -186,6 +188,22 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
         self.receipt_path.write_text(json.dumps(self.receipt))
         with self.assertRaisesRegex(ValueError, "receipt_schema_invalid"):
             self._build()
+        qa_verify.assert_not_called()
+
+    @patch("astra_v2.caption_publisher_adapter_preview.verify_qa_claim")
+    @patch("astra_v2.caption_publisher_adapter_preview.qa_evidence_digest", return_value="qa-hash")
+    @patch("astra_v2.caption_publisher_adapter_preview.verify_caption_editorial_approval",
+           return_value={"verified": True})
+    @patch("astra_v2.caption_publisher_adapter_preview.verify_review_bundle")
+    def test_rejects_qa_registry_inside_review_bundle(self, review_verify, editorial_verify,
+                                                       qa_digest, qa_verify):
+        review_verify.return_value = self.review
+        inside = self.root / "producer-controlled-qa-registry.json"
+        inside.write_text(json.dumps({
+            "schema": "astra.qa.registry.v1", "reviews": [self.qa],
+        }))
+        with self.assertRaisesRegex(ValueError, "must_be_outside_bundle"):
+            self._build(inside)
         qa_verify.assert_not_called()
 
 
