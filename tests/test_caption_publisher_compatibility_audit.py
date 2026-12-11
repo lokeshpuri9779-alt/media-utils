@@ -27,8 +27,14 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
             "status": "pass", "duration_seconds": 35.0,
             "caption_count": 4,
         }))
+        caption_qa = {
+            "status": "pass", "burned_in": True, "scene_count": 1,
+            "covered_scenes": 1, "caption_phrases": 1,
+            "covered_words": 2, "failures": [],
+        }
         (self.root / "rayvan-short.captions.json").write_text(json.dumps({
-            "captions": [{"start": 0, "end": 1, "text": "A fact"}],
+            "captions": [{"start": 0, "end": 1, "caption": "A fact"}],
+            "caption_qa": caption_qa,
         }))
         (self.root / "rayvan-short.mp4").write_bytes(b"mp4")
         (self.root / "production-approval.json").write_text(json.dumps({
@@ -78,10 +84,10 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
         self.assertEqual(report["duration_contracts"]["batch_aggregator_seconds"]["maximum_exclusive"], 60.0)
         self.assertEqual(report["duration_contracts"]["signed_review_handoff_seconds"]["minimum_exclusive"], 50.0)
         self.assertNotIn("caption_renderer_and_review_package_duration_contracts_conflict", report["blockers"])
-        self.assertIn(
-            "caption_sidecar_presence_does_not_prove_burned_in_caption_qa",
-            report["blockers"],
-        )
+        self.assertTrue(report["publisher_required_fields_present"]["caption_qa.status_pass"])
+        self.assertTrue(report["publisher_required_fields_present"]["caption_qa.burned_in_true"])
+        self.assertNotIn("burned_in_caption_qa_missing_or_incomplete", report["blockers"])
+        self.assertEqual(report["proposed_mapping_only"]["caption_qa"]["covered_words"], 2)
         self.assertTrue((self.root / "publisher-compatibility-audit.json").is_file())
         verify.assert_called_once()
 

@@ -10,6 +10,7 @@ import binascii
 import hashlib
 import json
 import math
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -124,6 +125,22 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
     rows = captions.get("captions")
     if captions.get("fps") != 30 or not isinstance(rows, list) or not rows:
         raise ValueError("caption sidecar is incomplete")
+    caption_qa = captions.get("caption_qa")
+    caption_word_count = sum(
+        len(re.findall(r"\S+", str(row.get("caption") or "")))
+        for row in rows if isinstance(row, dict)
+    )
+    if (not isinstance(caption_qa, dict)
+            or caption_qa.get("status") != "pass"
+            or caption_qa.get("burned_in") is not True
+            or caption_qa.get("scene_count") != len(rows)
+            or caption_qa.get("covered_scenes") != len(rows)
+            or caption_qa.get("caption_phrases") != len(rows)
+            or caption_qa.get("covered_words") != caption_word_count
+            or caption_word_count < 1
+            or caption_qa.get("failures") != []
+            or render.get("caption_qa") != caption_qa):
+        raise ValueError("burned_in_caption_qa_missing_or_incomplete")
     if (isinstance(duration, bool) or not isinstance(duration, (int, float))
             or not math.isfinite(float(duration)) or not 50 < duration < 60):
         raise ValueError("caption duration must be strictly between 50 and 60 seconds")
@@ -154,6 +171,7 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
         "reviewer_id": reviewer,
         "caption_count": len(rows),
         "duration_seconds": round(float(duration), 3),
+        "caption_qa": caption_qa,
         "eligible_for_production_review": True,
         "production_approved": False,
         "publisher_eligible": False,

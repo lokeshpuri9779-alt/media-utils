@@ -53,6 +53,8 @@ python -m astra_v2.caption_review_signoff \
 
 The signer writes `review-decision.json` once, refuses to overwrite an existing receipt, verifies the signature against the exact candidate, MP4 and caption-sidecar hashes, and fails closed on mismatched keys or approval flags. Its result is only `eligible_for_production_review`; it keeps `production_approved`, `publisher_eligible`, and `published` false. A signature does not trigger a workflow, queue insertion, upload, or publication.
 
+The renderer also writes a `caption_qa` record inside the caption sidecar, which is covered by the reviewer's signed sidecar hash. It requires exact ordered word-for-word coverage of the narration, readable phrases of at most six words, one rendered overlay segment per phrase, and successful decoding of both MP4 audio and video streams. The signed handoff rejects missing, mismatched, or incomplete QA metadata. This is renderer provenance plus full-video human review—not automated semantic fact-checking or permission to publish.
+
 After the independent signature verifies, create a separate editorial handoff packet:
 
 ```bash
@@ -114,7 +116,7 @@ Facts and GK remain AI-generated drafts. Human verification is required before a
 
 - `candidate.json` — generated story candidate
 - `rayvan-short.mp4` — narration with synchronized captions
-- `rayvan-short.captions.json` — phrase timing manifest
+- `rayvan-short.captions.json` — phrase timing manifest plus signed renderer caption-QA evidence
 - `rayvan-short.review.json` — review report
 - `sources.json` — source leads for news/trending lanes
 

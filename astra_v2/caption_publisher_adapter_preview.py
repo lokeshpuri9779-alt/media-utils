@@ -43,6 +43,13 @@ def build_caption_adapter_preview(
     receipt_path = root / "caption-admission-receipt.json"
     receipt = _json(receipt_path)
     candidate = _json(root / "candidate.json")
+    caption_qa = review.get("caption_qa")
+    if (not isinstance(caption_qa, dict)
+            or caption_qa.get("status") != "pass"
+            or caption_qa.get("burned_in") is not True
+            or caption_qa.get("scene_count") != caption_qa.get("covered_scenes")
+            or int(caption_qa.get("covered_words") or 0) < 1):
+        raise ValueError("caption_render_qa_not_verified")
     packet = _json(root / "production-review-packet.json")
     editorial_document = _json(root / "editorial-decision.json")
     editorial = editorial_document["record"]
@@ -138,6 +145,7 @@ def build_caption_adapter_preview(
         "captions_sha256": review["captions_sha256"],
         "admission_receipt_sha256": _sha256(receipt_path),
         "qa_digest": qa_digest,
+        "caption_qa": caption_qa,
         "av_qa_reviewer": qa_reviewer.strip(),
         "proposed_field_mapping": {
             "content_id": candidate_id,
@@ -146,6 +154,7 @@ def build_caption_adapter_preview(
             "renderer": "caption_only",
             "caption_sidecar": "rayvan-short.captions.json",
             "media": "rayvan-short.mp4",
+            "caption_qa": caption_qa,
         },
         "blockers": [
             "separate_explicit_production_approval_required",

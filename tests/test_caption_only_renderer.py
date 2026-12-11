@@ -2,7 +2,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from astra_v2.caption_only_renderer import caption_chunks, _fit_speed_to_duration, _verify_mp4_streams
+from astra_v2.caption_only_renderer import (
+    caption_chunks, caption_qa_report, _fit_speed_to_duration, _verify_mp4_streams,
+)
 
 
 class CaptionChunkTests(unittest.TestCase):
@@ -37,6 +39,44 @@ class CaptionChunkTests(unittest.TestCase):
     def test_speed_adjustment_stays_within_supported_bounds(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 5.0), 0.75)
         self.assertEqual(_fit_speed_to_duration(1.04, 100.0), 1.25)
+
+    def test_caption_qa_requires_exact_narration_coverage_and_rendered_overlay_per_phrase(self):
+        narration = "Every spoken word appears in these readable captions."
+        chunks = caption_chunks(narration)
+        report = caption_qa_report(
+            narration, chunks, rendered_segment_count=len(chunks), video_verified=True
+        )
+        self.assertEqual(report["status"], "pass")
+        self.assertTrue(report["burned_in"])
+        self.assertEqual(report["covered_scenes"], report["scene_count"])
+        self.assertEqual(report["covered_words"], len(narration.split()))
+        self.assertEqual(report["caption_phrases"], len(chunks))
+
+    def test_caption_qa_rejects_missing_or_reordered_words(self):
+        report = caption_qa_report(
+            "Every spoken word must remain present.",
+            ["Every spoken word remains present."],
+            rendered_segment_count=1,
+            video_verified=True,
+        )
+        self.assertEqual(report["status"], "fail")
+        self.assertTrue(report["burned_in"])
+        self.assertEqual(report["covered_words"], 0)
+        self.assertEqual(
+            report["failures"][0]["reason"],
+            "caption_words_do_not_exactly_cover_narration",
+        )
+
+    def test_caption_qa_rejects_missing_overlay_segment_or_unverified_video(self):
+        report = caption_qa_report(
+            "One phrase must have one rendered segment.",
+            ["One phrase must have one rendered segment."],
+            rendered_segment_count=0,
+            video_verified=False,
+        )
+        self.assertEqual(report["status"], "fail")
+        self.assertFalse(report["burned_in"])
+        self.assertEqual(report["covered_scenes"], 0)
 
     def test_mp4_verification_requires_both_video_and_audio_streams(self):
         with patch("astra_v2.caption_only_renderer.get_ffmpeg_exe", return_value="ffmpeg"), \

@@ -32,9 +32,15 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
             json.dumps(self.candidate), encoding="utf-8")
         video = b"v" * 4096
         (self.root / "rayvan-short.mp4").write_bytes(video)
+        caption_qa = {
+            "status": "pass", "burned_in": True, "scene_count": 1,
+            "covered_scenes": 1, "caption_phrases": 1,
+            "covered_words": 3, "failures": [],
+        }
         captions = {
             "fps": 30, "duration_seconds": 55,
             "captions": [{"caption": "A readable phrase", "start": 0, "end": 4}],
+            "caption_qa": caption_qa,
         }
         (self.root / "rayvan-short.captions.json").write_text(
             json.dumps(captions), encoding="utf-8")
@@ -48,7 +54,7 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
             "video_sha256": video_hash,
             "render": {"quality_check": "passed", "published": False,
                        "resolution": "1080x1920", "caption_count": 1,
-                       "duration_seconds": 55},
+                       "duration_seconds": 55, "caption_qa": caption_qa},
         })
         record = {
             "schema_version": 1,
