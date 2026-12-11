@@ -63,6 +63,33 @@ python -m astra_v2.caption_production_review_packet \
 
 This re-verifies the signed files and rechecks source freshness for factual/news lanes. It creates `production-review-packet.json` with a pending editorial checklist. It does not change candidate approval flags, write to the publisher queue, or authorize an upload. Editorial approval remains a separate human decision.
 
+A second person can record the editorial decision with a separate Ed25519 key. The editorial reviewer must not be the same person who signed the full-video review. Create a checklist JSON using the exact fields in the packet; each applicable item must be `true`, while an item marked `not_applicable` in the packet must remain `not_applicable`.
+
+```json
+{
+  "content_accuracy": true,
+  "claim_and_source_verification": "not_applicable",
+  "title_and_description": true,
+  "audience_and_policy_suitability": true,
+  "audio_and_caption_readability": true,
+  "rights_and_originality": true
+}
+```
+
+Then sign the editorial review with the second person's private key and matching trusted public key:
+
+```bash
+python -m astra_v2.caption_editorial_signoff \
+  --bundle ./extracted-review-bundle \
+  --independent-public-key ./trusted-video-reviewer-public.b64 \
+  --editorial-private-key ./editorial-reviewer-private.pem \
+  --editorial-public-key ./trusted-editorial-reviewer-public.b64 \
+  --reviewer-id editor-01 \
+  --checklist ./editorial-checklist.json
+```
+
+The signed editorial decision is still not publisher approval: all production and publication flags remain false. Source freshness is checked again when editorial approval is signed and verified.
+
 ## Factual and timely content
 
 Facts and GK remain AI-generated drafts. Human verification is required before approval. Current news and trending topics use RSS headlines as leads; they are not independent fact-checking. The source links must be opened and claims verified before publishing. If feeds fail or return too few usable sources, the run stops rather than inventing a news script.
