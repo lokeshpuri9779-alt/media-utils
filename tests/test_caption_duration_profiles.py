@@ -1,0 +1,40 @@
+import unittest
+
+from astra_v2.caption_duration_profiles import (
+    LEGACY_REVIEW, PUBLISHER_SHORT, profile_for, validate_duration_profile,
+)
+
+
+class CaptionDurationProfileTests(unittest.TestCase):
+    def test_missing_profile_is_legacy_and_inclusive(self):
+        self.assertEqual(profile_for({}), LEGACY_REVIEW)
+        for duration in (28, 34, 40):
+            self.assertTrue(validate_duration_profile({}, duration)["valid"])
+
+    def test_publisher_profile_is_explicit_and_strict(self):
+        candidate = {"caption_duration_profile": PUBLISHER_SHORT}
+        for duration in (50, 60):
+            with self.assertRaisesRegex(ValueError, "outside_profile"):
+                validate_duration_profile(candidate, duration)
+        for duration in (50.001, 55, 59.999):
+            self.assertTrue(validate_duration_profile(candidate, duration)["valid"])
+
+    def test_unknown_profile_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            validate_duration_profile({"caption_duration_profile": "unknown"}, 55)
+
+    def test_boolean_and_nonfinite_durations_rejected(self):
+        candidate = {}
+        for value in (True, float("nan"), float("inf"), "34"):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    validate_duration_profile(candidate, value)
+
+    def test_validation_never_approves_or_enables_publishing(self):
+        result = validate_duration_profile({}, 34)
+        self.assertFalse(result["production_approved"])
+        self.assertFalse(result["publisher_eligible"])
+
+
+if __name__ == "__main__":
+    unittest.main()
