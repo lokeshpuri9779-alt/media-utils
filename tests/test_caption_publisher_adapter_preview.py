@@ -27,6 +27,8 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
         }
         editorial = {"editorial_reviewer_id": "editor-01", "decision": "approve"}
         editorial_doc = {"record": editorial, "signature_ed25519": "signature"}
+        self.editorial = editorial
+        self.editorial_doc = editorial_doc
         for name, value in (("candidate.json", candidate),
                             ("production-review-packet.json", packet),
                             ("editorial-decision.json", editorial_doc)):
@@ -150,6 +152,27 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
         with self.assertRaises(FileExistsError):
             self._build()
         self.assertEqual(target.read_text(), "keep-me")
+
+    @patch("astra_v2.caption_publisher_adapter_preview.verify_qa_claim")
+    @patch("astra_v2.caption_publisher_adapter_preview.qa_evidence_digest", return_value="qa-hash")
+    @patch("astra_v2.caption_publisher_adapter_preview.verify_caption_editorial_approval",
+           return_value={"verified": True})
+    @patch("astra_v2.caption_publisher_adapter_preview.verify_review_bundle")
+    def test_rejects_case_insensitive_editorial_video_reviewer_collision(
+            self, review_verify, editorial_verify, qa_digest, qa_verify):
+        review_verify.return_value = self.review
+        changed = dict(self.editorial, editorial_reviewer_id=" VIDEO-REVIEWER ")
+        document = {"record": changed, "signature_ed25519": "signature"}
+        (self.root / "editorial-decision.json").write_text(json.dumps(document))
+        self.receipt["editorial_reviewer"] = changed["editorial_reviewer_id"]
+        self.receipt["editorial_approval_digest"] = hashlib.sha256(
+            _canonical(changed)).hexdigest()
+        self.receipt["editorial_decision_sha256"] = hashlib.sha256(
+            _canonical(document)).hexdigest()
+        self.receipt_path.write_text(json.dumps(self.receipt))
+        with self.assertRaisesRegex(ValueError, "editorial_reviewer_must_be_independent"):
+            self._build()
+        qa_verify.assert_not_called()
 
 
 if __name__ == "__main__":
