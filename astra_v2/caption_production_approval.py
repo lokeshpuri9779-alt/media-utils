@@ -18,7 +18,7 @@ import stat
 
 from astra_v2.caption_handoff_contract import _canonical, _json, _sha256, verify_review_bundle
 from astra_v2.caption_editorial_signoff import verify_caption_editorial_approval
-from astra_v2.warehouse_qa_evidence import qa_evidence_digest, verify_qa_claim
+from astra_v2.warehouse_qa_evidence import (\n    qa_evidence_digest, verify_qa_claim, verify_signed_qa_registry,\n)
 
 
 def _load_private_key(private_key_path, trusted_public_key_path):
@@ -57,7 +57,7 @@ def _external_registry(path, bundle_root):
 
 def sign_caption_production_approval(
     *, bundle_dir, independent_public_key, editorial_public_key,
-    qa_registry_path, production_private_key, production_public_key,
+    qa_registry_path, qa_public_key, production_private_key, production_public_key,
     production_reviewer_id, checklist, output_path=None,
 ):
     root = Path(bundle_dir)
@@ -124,9 +124,7 @@ def sign_caption_production_approval(
         raise ValueError("caption_admission_receipt_evidence_mismatch")
 
     qa_registry = _external_registry(qa_registry_path, root)
-    qa_data = _json(qa_registry)
-    if qa_data.get("schema") != "astra.qa.registry.v1" or not isinstance(qa_data.get("reviews"), list):
-        raise ValueError("caption_qa_registry_invalid")
+    qa_data = verify_signed_qa_registry(qa_registry, qa_public_key)
     matching = [x for x in qa_data["reviews"]
                 if isinstance(x, dict) and x.get("content_id") == review["candidate_id"]]
     if len(matching) != 1:
@@ -264,9 +262,7 @@ def verify_caption_production_approval(
         raise ValueError("caption_adapter_preview_invalid")
 
     qa_registry = _external_registry(qa_registry_path, root)
-    qa_data = _json(qa_registry)
-    if qa_data.get("schema") != "astra.qa.registry.v1" or not isinstance(qa_data.get("reviews"), list):
-        raise ValueError("caption_qa_registry_invalid")
+    qa_data = verify_signed_qa_registry(qa_registry, qa_public_key)
     matches = [x for x in qa_data["reviews"]
                if isinstance(x, dict) and x.get("content_id") == review["candidate_id"]]
     if len(matches) != 1:
@@ -372,6 +368,7 @@ def main(argv=None):
     parser.add_argument("--independent-public-key", required=True)
     parser.add_argument("--editorial-public-key", required=True)
     parser.add_argument("--qa-registry", required=True)
+    parser.add_argument("--qa-public-key", required=True, help="Out-of-band trusted audiovisual QA Ed25519 public key (base64)")
     parser.add_argument("--production-private-key", required=True)
     parser.add_argument("--production-public-key", required=True)
     parser.add_argument("--production-reviewer-id", required=True)
@@ -382,6 +379,7 @@ def main(argv=None):
         independent_public_key=Path(args.independent_public_key).read_text().strip(),
         editorial_public_key=Path(args.editorial_public_key).read_text().strip(),
         qa_registry_path=args.qa_registry,
+        qa_public_key=Path(args.qa_public_key).read_text(encoding="ascii").strip(),
         production_private_key=args.production_private_key,
         production_public_key=args.production_public_key,
         production_reviewer_id=args.production_reviewer_id,
