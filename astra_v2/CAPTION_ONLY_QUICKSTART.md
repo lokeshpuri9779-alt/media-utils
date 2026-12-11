@@ -247,3 +247,19 @@ and at least one covered word. The caption renderer, signed review handoff, batc
 the same strict 50–60-second duration contract. The audit still requires measured
 render evidence and does not treat a word-count target as proof of actual duration. It also leaves fresh duplicate-history, YouTube-ID, quota, and
 five-minute spacing checks for the final live release preflight.
+
+
+### Read-only publisher candidate projection
+
+After the signed production-integration review is verified, the optional
+`astra_v2.caption_publisher_candidate_projection` command builds a local
+projection of the caption bundle into the publisher's expected fields. It
+derives a draft description only from the reviewed premise and question,
+marks the lane as internal `nonfiction`, marks AI-generated narration/visuals
+as synthetic, and carries the signed `caption_qa` report forward.
+
+The projection deliberately keeps `production_ready`, `publisher_eligible`,
+`queue_written`, and `published` false. Its publisher-policy preflight must
+report `not_production_ready`; duplicate history, live YouTube IDs, daily
+quota and five-minute spacing are not checked by this offline artifact. It
+does not create a publisher candidate or modify any queue.
