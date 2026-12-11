@@ -10,6 +10,7 @@ import argparse
 import base64
 from datetime import datetime, timezone
 import json
+import hashlib
 import os
 from pathlib import Path
 import re
@@ -54,6 +55,9 @@ def sign_caption_review(*, bundle_dir, private_key_path, trusted_public_key_path
         raise ValueError("caption_sidecar_missing_or_empty")
 
     output = Path(output_path) if output_path else root / "review-decision.json"
+    expected_output = root / "review-decision.json"
+    if output.resolve() != expected_output.resolve():
+        raise ValueError("review_output_must_be_inside_bundle")
     if output.exists():
         raise ValueError("review_output_already_exists")
 
@@ -81,7 +85,7 @@ def sign_caption_review(*, bundle_dir, private_key_path, trusted_public_key_path
     record = {
         "schema_version": 1,
         "candidate_id": candidate_id,
-        "candidate_sha256": __import__("hashlib").sha256(
+        "candidate_sha256": hashlib.sha256(
             _canonical(candidate)).hexdigest(),
         "video_sha256": _sha256(video_path),
         "captions_sha256": _sha256(captions_path),
