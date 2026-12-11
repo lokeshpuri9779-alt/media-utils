@@ -180,7 +180,8 @@ python -m astra_v2.caption_production_approval \
   --bundle ./extracted-review-bundle \
   --independent-public-key ./trusted-video-reviewer-public.b64 \
   --editorial-public-key ./trusted-editorial-reviewer-public.b64 \
-  --qa-registry ./trusted-av-qa-registry.json \
+  --qa-registry ./trusted-av-qa-registry.signed.json \
+  --qa-public-key ./trusted-av-qa-reviewer-public.b64 \
   --production-private-key ./production-reviewer-private.pem \
   --production-public-key ./trusted-production-reviewer-public.b64 \
   --production-reviewer-id production-01 \
@@ -195,3 +196,36 @@ for a future integration review. It deliberately keeps `production_approved`,
 `production_ready`, `publisher_eligible`, `queue_written` and `published` false.
 A separate signature-verification and publisher integration stage is still required;
 this tool does not enqueue or upload anything.
+
+
+### Signing the audiovisual QA registry
+
+The QA reviewer/custodian must sign the exact registry record offline after the
+independent audiovisual review is complete. The producer must not create or alter
+the verdict. The signed envelope has schema `astra.qa.registry.signed.v1` and
+contains the complete `astra.qa.registry.v1` record plus an Ed25519 signature.
+Provision the QA reviewer's raw Ed25519 public key (base64) out-of-band.
+
+Example for the authorized QA custodian, after creating the registry record:
+
+```python
+from pathlib import Path
+import json
+from astra_v2.warehouse_qa_evidence import sign_qa_registry
+
+record = json.loads(Path("qa-registry-record.json").read_text())
+signed = sign_qa_registry(
+    record,
+    "qa-reviewer-private.pem",
+    Path("trusted-qa-reviewer-public.b64").read_text().strip(),
+)
+Path("trusted-av-qa-registry.signed.json").write_text(
+    json.dumps(signed, sort_keys=True, indent=2) + "\\n"
+)
+```
+
+The signer checks that the private key is Ed25519, has restrictive file permissions,
+and matches the separately provisioned trusted public key. The production approval
+stage verifies this signature before accepting the QA verdict. Unsigned registries
+remain usable only by legacy generic QA code; they are rejected by this caption
+production approval stage.
