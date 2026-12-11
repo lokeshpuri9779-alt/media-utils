@@ -131,3 +131,25 @@ def build_caption_admission_receipt(
         "published": False,
         "queue_written": False,
     }
+
+
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundle", required=True)
+    parser.add_argument("--independent-public-key", required=True)
+    parser.add_argument("--editorial-public-key", required=True)
+    parser.add_argument("--qa-registry", required=True,
+                        help="Trusted, access-controlled audiovisual QA registry")
+    args = parser.parse_args(argv)
+    result = build_caption_admission_receipt(
+        bundle_dir=args.bundle,
+        independent_public_key=Path(args.independent_public_key).read_text(encoding="ascii").strip(),
+        editorial_public_key=Path(args.editorial_public_key).read_text(encoding="ascii").strip(),
+        qa_registry_path=args.qa_registry,
+    )
+    print("ASTRA_CAPTION_ADMISSION=" + json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
