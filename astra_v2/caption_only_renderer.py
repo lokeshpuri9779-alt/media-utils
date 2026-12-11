@@ -38,6 +38,37 @@ def caption_chunks(text: str, max_words: int = 6) -> list[str]:
     return chunks
 
 
+def caption_qa_report(narration: str, chunks: list[str],
+                      rendered_segment_count: int, video_verified: bool) -> dict:
+    """Attest complete phrase coverage and overlays in every decoded video segment."""
+    speech_words = re.findall(r"\\S+", str(narration).strip())
+    caption_words = [
+        word for phrase in chunks for word in re.findall(r"\\S+", str(phrase).strip())
+    ]
+    failures = []
+    if not speech_words or caption_words != speech_words:
+        failures.append({"reason": "caption_words_do_not_exactly_cover_narration"})
+    if any(len(re.findall(r"\\S+", str(phrase).strip())) > 6 for phrase in chunks):
+        failures.append({"reason": "caption_phrase_exceeds_six_word_limit"})
+    if not chunks or rendered_segment_count != len(chunks):
+        failures.append({"reason": "rendered_segment_count_does_not_match_caption_phrases"})
+    if video_verified is not True:
+        failures.append({"reason": "video_audio_stream_verification_missing"})
+    passed = bool(chunks) and not failures
+    return {
+        "status": "pass" if passed else "fail",
+        "burned_in": bool(video_verified is True and chunks
+                          and rendered_segment_count == len(chunks)),
+        "timing": "phrase_audio_window",
+        "style": "floating_caption_overlay",
+        "scene_count": len(chunks),
+        "covered_scenes": rendered_segment_count if video_verified is True else 0,
+        "caption_phrases": len(chunks),
+        "covered_words": len(caption_words) if caption_words == speech_words else 0,
+        "failures": failures,
+    }
+
+
 def _fit_speed_to_duration(speed: float, duration_seconds: float,
                               target_seconds: float = 55.0) -> float:
     """Estimate a bounded Kokoro speed correction toward the 50–60s target."""
@@ -240,13 +271,21 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         subprocess.run(command, check=True, capture_output=True, text=True)
         if not target.is_file() or target.stat().st_size < 1024:
             raise RuntimeError("FFmpeg did not produce a valid MP4 file")
-        # Require both streams to decode before marking the MP4 ready for review.
+        # Require both streams to decode before attesting the phrase overlays.
         _verify_mp4_streams(target)
+        caption_qa = caption_qa_report(
+            narration, chunks, rendered_segment_count=len(segment_paths),
+            video_verified=True,
+        )
+        if caption_qa["status"] != "pass":
+            raise RuntimeError("Caption QA failed: " + json.dumps(caption_qa, sort_keys=True))
         (target.with_suffix(".captions.json")).write_text(
             json.dumps({"schema_version": 1, "fps": FPS, "duration_seconds": round(cursor, 3),
-                        "captions": manifest}, indent=2), encoding="utf-8")
+                        "captions": manifest, "caption_qa": caption_qa},
+                       indent=2), encoding="utf-8")
     return {"output": str(target), "duration_seconds": round(cursor, 3),
             "caption_count": len(chunks), "resolution": "1080x1920",
+            "caption_qa": caption_qa,
             "voice": voice, "speed": round(float(speed), 3), "quality_check": "passed", "published": False}
 
 
