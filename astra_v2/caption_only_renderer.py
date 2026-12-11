@@ -21,7 +21,7 @@ from astra_v2.cinematic_caption_visuals import (
     camera_motion_filter, create_floating_caption, create_scene_plate,
 )
 
-WIDTH, HEIGHT, FPS, RATE = 1080, 1920, 30, 24000
+from astra_v2.caption_duration_profiles import (\n    LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES, validate_duration_profile,\n)\n\nWIDTH, HEIGHT, FPS, RATE = 1080, 1920, 30, 24000
 
 
 def caption_chunks(text: str, max_words: int = 6) -> list[str]:
@@ -167,7 +167,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             audio_parts, durations = synthesize_at(adjusted_speed)
             speed = adjusted_speed
             actual_duration = sum(durations) + 0.12 * max(0, len(durations) - 1)
-    validate_rendered_duration(actual_duration)
+    validate_duration_profile({"caption_duration_profile": duration_profile}, actual_duration)
 
     with tempfile.TemporaryDirectory(prefix="astra-caption-") as temp:
         work = Path(temp)
@@ -241,7 +241,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                         "captions": manifest}, indent=2), encoding="utf-8")
     return {"output": str(target), "duration_seconds": round(cursor, 3),
             "caption_count": len(chunks), "resolution": "1080x1920",
-            "voice": voice, "speed": round(float(speed), 3), "quality_check": "passed", "published": False}
+            "voice": voice, "speed": round(float(speed), 3), "caption_duration_profile": duration_profile,\n            "quality_check": "passed", "published": False}
 
 
 def main():
@@ -249,9 +249,9 @@ def main():
     parser.add_argument("--script", required=True, help="Text narration")
     parser.add_argument("--output", required=True, help="Destination .mp4")
     parser.add_argument("--voice", default="af_heart")
-    parser.add_argument("--speed", type=float, default=1.04)
+    parser.add_argument("--speed", type=float, default=1.04)\n    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
     args = parser.parse_args()
-    print(json.dumps(render_caption_video(args.script, args.output, args.voice, args.speed), indent=2))
+    print(json.dumps(render_caption_video(args.script, args.output, args.voice, args.speed,\n                                         duration_profile=args.duration_profile), indent=2))
 
 
 if __name__ == "__main__":
