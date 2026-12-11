@@ -19,6 +19,8 @@ on:
       - "astra_v2/github_local_story_generator.py"
       - "astra_v2/trend_source_collector.py"
       - "astra_v2/caption_batch_aggregator.py"
+      - "astra_v2/caption_handoff_contract.py"
+      - "tests/test_caption_handoff_contract.py"
       - "tests/test_caption_batch_aggregator.py"
       - ".github/workflows/astra-parallel-caption-batch.yml"
       - ".github/workflows/astra-single-lane-diagnostic.yml"
@@ -51,3 +53,4 @@ jobs:
           python -m unittest tests.test_caption_only_renderer tests.test_caption_short_pipeline -v
           python -m unittest tests.test_github_local_story_generator -v
           python -m unittest tests.test_caption_batch_aggregator -v
+          python -m unittest tests.test_caption_handoff_contract -v
