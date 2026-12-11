@@ -135,6 +135,7 @@ class CaptionAdmissionContractTests(unittest.TestCase):
         qa_verify.assert_called_once()
         receipt = json.loads((self.root / "caption-admission-receipt.json").read_text())
         self.assertEqual(receipt["schema"], "astra.caption.admission.v1")
+        self.assertEqual(receipt["caption_duration_profile"], "legacy_review_28_40_v1")
         self.assertFalse(receipt["publisher_eligible"])
 
     @patch("astra_v2.caption_admission_contract.verify_qa_claim")
