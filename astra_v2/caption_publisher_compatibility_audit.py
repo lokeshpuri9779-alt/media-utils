@@ -74,11 +74,20 @@ def build_caption_publisher_compatibility_audit(
     }
     caption_rows = sidecar.get("captions")
     sidecar_nonempty = isinstance(caption_rows, list) and bool(caption_rows)
+    duration_contracts = {
+        "candidate_generator_words": {"minimum": 65, "maximum": 85},
+        "caption_renderer_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
+        "batch_aggregator_seconds": {"minimum_inclusive": 28.0, "maximum_inclusive": 40.0},
+        "signed_review_handoff_seconds": {"minimum_inclusive": 28.0, "maximum_inclusive": 40.0},
+        "publisher_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
+    }
     blockers = [
         "signed_decision_is_for_production_integration_not_release_authorization",
         "candidate_production_ready_is_not_true",
         "publisher_requires_short_duration_strictly_between_50_and_60_seconds",
+        "caption_renderer_and_review_package_duration_contracts_conflict",
         "caption_lane_handoff_validates_28_to_40_seconds_not_publisher_duration",
+        "generator_word_count_and_actual_render_duration_need_measured_compatibility_preflight",
         "publisher_requires_burned_in_caption_qa_and_complete_scene_and_word_coverage",
         "caption_sidecar_presence_does_not_prove_burned_in_caption_qa",
         "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
@@ -99,6 +108,7 @@ def build_caption_publisher_compatibility_audit(
         "verified_production_integration_receipt": True,
         "production_decision": approval.get("decision"),
         "publisher_required_fields_present": publisher_required,
+        "duration_contracts": duration_contracts,
         "caption_sidecar_nonempty": sidecar_nonempty,
         "proposed_mapping_only": {
             "content_id": candidate_id,
