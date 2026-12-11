@@ -252,12 +252,22 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             raise RuntimeError("FFmpeg did not produce a valid MP4 file")
         # Require both streams to decode before marking the MP4 ready for review.
         _verify_mp4_streams(target)
+        captioned_words = sum(len(row["caption"].split()) for row in manifest)
+        sidecar = {
+            "schema_version": 1, "fps": FPS,
+            "caption_duration_profile": duration_profile,
+            "duration_seconds": round(cursor, 3), "captions": manifest,
+            "burned_in": True,
+            "overlay_method": "ffmpeg_video_overlay",
+            "caption_coverage_complete": bool(manifest) and captioned_words == len(narration.split()),
+            "captioned_words": captioned_words,
+        }
         (target.with_suffix(".captions.json")).write_text(
-            json.dumps({"schema_version": 1, "fps": FPS, "caption_duration_profile": duration_profile,
-                        "duration_seconds": round(cursor, 3), "captions": manifest}, indent=2), encoding="utf-8")
+            json.dumps(sidecar, indent=2), encoding="utf-8")
     return {"output": str(target), "duration_seconds": round(cursor, 3),
             "caption_count": len(chunks), "resolution": "1080x1920",
             "voice": voice, "speed": round(float(speed), 3), "caption_duration_profile": duration_profile,
+            "burned_in_captions": True, "caption_coverage_complete": sidecar["caption_coverage_complete"],
             "quality_check": "passed", "published": False}
 
 

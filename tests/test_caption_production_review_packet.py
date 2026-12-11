@@ -34,6 +34,8 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
         (self.root / "rayvan-short.mp4").write_bytes(video)
         captions = {
             "fps": 30, "duration_seconds": 30,
+            "burned_in": True, "overlay_method": "ffmpeg_video_overlay",
+            "caption_coverage_complete": True, "captioned_words": 3,
             "captions": [{"caption": "A readable phrase", "start": 0, "end": 4}],
         }
         (self.root / "rayvan-short.captions.json").write_text(
@@ -48,7 +50,8 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
             "video_sha256": video_hash,
             "render": {"quality_check": "passed", "published": False,
                        "resolution": "1080x1920", "caption_count": 1,
-                       "duration_seconds": 30},
+                       "duration_seconds": 30, "burned_in_captions": True,
+                       "caption_coverage_complete": True},
         })
         record = {
             "schema_version": 1,

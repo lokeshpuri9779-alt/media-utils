@@ -42,6 +42,8 @@ class CaptionHandoffContractTests(unittest.TestCase):
         self._json("candidate.json", self.candidate)
         duration = 55 if self.candidate.get("caption_duration_profile") == PUBLISHER_SHORT else 30
         caption_metadata = {"fps": 30, "duration_seconds": duration,
+            "burned_in": True, "overlay_method": "ffmpeg_video_overlay",
+            "caption_coverage_complete": True, "captioned_words": 4,
             "captions": [
                 {"caption": "First phrase", "start": 0, "end": 2.5},
                 {"caption": "Second phrase", "start": 2.5, "end": 5},
@@ -68,6 +70,7 @@ class CaptionHandoffContractTests(unittest.TestCase):
             "video_sha256": video_hash,
             "render": {"quality_check": "passed", "published": False,
                        "resolution": "1080x1920", "caption_count": 2, "duration_seconds": duration,
+                       "burned_in_captions": True, "caption_coverage_complete": True,
                        **({"caption_duration_profile": self.candidate["caption_duration_profile"]}
                           if "caption_duration_profile" in self.candidate else {})},
         })
@@ -86,6 +89,20 @@ class CaptionHandoffContractTests(unittest.TestCase):
         self.assertFalse(result["production_approved"])
         self.assertFalse(result["publisher_eligible"])
         self.assertFalse(result["published"])
+
+    def test_sidecar_without_burned_in_caption_attestation_is_rejected(self):
+        captions = json.loads((self.root / "rayvan-short.captions.json").read_text())
+        captions["burned_in"] = False
+        self._json("rayvan-short.captions.json", captions)
+        decision = json.loads((self.root / "review-decision.json").read_text())
+        record = decision["record"]
+        record["captions_sha256"] = hashlib.sha256(
+            (self.root / "rayvan-short.captions.json").read_bytes()).hexdigest()
+        decision["signature_ed25519"] = base64.b64encode(
+            self.private.sign(_canonical(record))).decode()
+        self._json("review-decision.json", decision)
+        with self.assertRaisesRegex(ValueError, "burned-in caption evidence"):
+            verify_review_bundle(self.root, self.public)
 
     def test_candidate_cannot_be_marked_production_ready(self):
         self.candidate["production_ready"] = True
