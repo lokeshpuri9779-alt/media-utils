@@ -268,7 +268,6 @@ def main():
     parser.add_argument("--voice", default="af_heart")
     parser.add_argument("--speed", type=float, default=1.04)
     parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
-    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
     args = parser.parse_args()
     print(json.dumps(render_caption_video(args.script, args.output, args.voice, args.speed,
                                          duration_profile=args.duration_profile), indent=2))
