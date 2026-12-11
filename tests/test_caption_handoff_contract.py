@@ -39,9 +39,18 @@ class CaptionHandoffContractTests(unittest.TestCase):
         candidate_hash = hashlib.sha256(_canonical(self.candidate)).hexdigest()
         video_hash = hashlib.sha256(self.video).hexdigest()
         self._json("candidate.json", self.candidate)
+        self._json("rayvan-short.captions.json", {
+            "fps": 30, "duration_seconds": 30,
+            "captions": [
+                {"caption": "First phrase", "start": 0, "end": 2.5},
+                {"caption": "Second phrase", "start": 2.5, "end": 5},
+            ],
+        })
+        captions_hash = hashlib.sha256((self.root / "rayvan-short.captions.json").read_bytes()).hexdigest()
         record = {
             "schema_version": 1, "candidate_id": self.candidate["content_id"],
             "candidate_sha256": candidate_hash, "video_sha256": video_hash,
+            "captions_sha256": captions_hash,
             "reviewer_id": "independent-reviewer",
             "reviewed_at": datetime.now(timezone.utc).isoformat(),
             "decision": "approve", "complete_video_reviewed": True,
@@ -55,16 +64,8 @@ class CaptionHandoffContractTests(unittest.TestCase):
             "approved": False, "production_ready": False, "published": False,
             "video_sha256": video_hash,
             "render": {"quality_check": "passed", "published": False,
-                       "resolution": "1080x1920", "caption_count": 2},
+                       "resolution": "1080x1920", "caption_count": 2, "duration_seconds": 30},
         })
-        self._json("rayvan-short.captions.json", {
-            "fps": 30, "duration_seconds": 30,
-            "captions": [
-                {"caption": "First phrase", "start": 0, "end": 2.5},
-                {"caption": "Second phrase", "start": 2.5, "end": 5},
-            ],
-        })
-
     def test_valid_signed_bundle_remains_not_publishable(self):
         result = verify_review_bundle(self.root, self.public)
         self.assertEqual(result["status"], "authenticated_review_verified_not_production_approved")
@@ -87,6 +88,13 @@ class CaptionHandoffContractTests(unittest.TestCase):
     def test_tampered_mp4_is_rejected(self):
         (self.root / "rayvan-short.mp4").write_bytes(b"x" * 4096)
         with self.assertRaisesRegex(ValueError, "MP4 hash"):
+            verify_review_bundle(self.root, self.public)
+
+    def test_tampered_caption_sidecar_is_rejected(self):
+        captions = json.loads((self.root / "rayvan-short.captions.json").read_text())
+        captions["captions"][0]["caption"] = "Changed after review"
+        self._json("rayvan-short.captions.json", captions)
+        with self.assertRaisesRegex(ValueError, "caption sidecar hash"):
             verify_review_bundle(self.root, self.public)
 
     def test_wrong_reviewer_key_is_rejected(self):
