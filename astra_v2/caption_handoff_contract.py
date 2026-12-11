@@ -133,6 +133,20 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
         raise ValueError("candidate and render duration profiles do not match")
     if captions.get("fps") != 30 or not isinstance(rows, list) or not rows:
         raise ValueError("caption sidecar is incomplete")
+    if (captions.get("burned_in") is not True
+            or captions.get("overlay_method") != "ffmpeg_video_overlay"
+            or captions.get("caption_coverage_complete") is not True
+            or render.get("burned_in_captions") is not True
+            or render.get("caption_coverage_complete") is not True):
+        raise ValueError("burned-in caption evidence is incomplete")
+    captioned_words = sum(
+        len(str(row.get("caption") or "").split())
+        for row in rows if isinstance(row, dict)
+    )
+    if (type(captions.get("captioned_words")) is not int
+            or captions["captioned_words"] != captioned_words
+            or captioned_words <= 0):
+        raise ValueError("burned-in caption word coverage is invalid")
     validate_duration_profile(candidate, duration)
     if len(rows) != render.get("caption_count"):
         raise ValueError("caption count does not match render report")
@@ -162,6 +176,8 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
         "caption_count": len(rows),
         "duration_seconds": round(float(duration), 3),
         "caption_duration_profile": duration_profile,
+        "burned_in_caption_evidence": True,
+        "captioned_words": captioned_words,
         "eligible_for_production_review": True,
         "production_approved": False,
         "publisher_eligible": False,
