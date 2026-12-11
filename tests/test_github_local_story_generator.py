@@ -97,15 +97,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_compact_puzzle_candidate_validates_with_four_beats(self):
         lines = [
-            "A farmer starts with seventeen sheep, but all except nine escape overnight during a storm.",
-            "Pause now and decide exactly how many sheep remain safely inside the farmer's field.",
-            "The answer is nine, because all but nine means nine sheep stayed behind there.",
-            "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped.",
+            "A farmer counts seventeen sheep at sunset, but overnight a violent storm breaks the gate and every sheep escapes except nine.",
+            "Before answering, pause and picture the exact wording: all but nine escape, while the farmer checks the empty field at sunrise.",
+            "The answer is nine sheep, because the phrase all but nine describes the animals that stayed, not the animals that escaped.",
+            "The trick is reading the sentence literally instead of subtracting nine from seventeen or assuming the farmer lost every animal during the storm.",
         ]
         item = {
             "title": "How Many Sheep Actually Remain?",
             "premise": "A short language puzzle asks how many sheep remain after all but nine escape. The wording sounds like a subtraction problem, but its exact meaning gives a much simpler answer. Viewers get a pause to solve it before the reveal explains the phrase.",
-            "question": "Did you solve it immediately, or did the wording trick you?",
+            "question": "Did you spot what all but nine means, or did the wording fool you?",
             "performance_scenes": [
                 {"role": role, "speech": speech}
                 for role, speech in zip(STRUCTURES["brain_puzzle"], lines)
@@ -115,11 +115,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(len(result["performance_scenes"]), 4)
         self.assertEqual(result["performance_scenes"][0]["role"], "challenge")
 
-    def test_compact_puzzle_accepts_ten_word_scene_when_total_script_is_valid(self):
+    def test_compact_puzzle_rejects_underlength_scene(self):
         item = {
             "title": "A Sheep Count That Tricks You",
             "premise": "A short language puzzle asks how many sheep remain after all but nine escape. The wording sounds like a subtraction problem, but its exact meaning gives a much simpler answer. Viewers get a pause to solve it before the reveal explains the phrase.",
-            "question": "Did you solve it immediately, or did the wording trick you today?",
+            "question": "Did you spot what all but nine means, or did the wording fool you?",
             "performance_scenes": [
                 {"role": "challenge", "speech": "Seventeen sheep escape, but nine remain inside the farmer's field."},
                 {"role": "thinking_pause", "speech": "Pause now and decide exactly how many sheep remain safely inside the farmer's field."},
@@ -127,8 +127,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 {"role": "explanation", "speech": "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped."},
             ],
         }
-        result = validate_candidate(item, lane="brain_puzzle")
-        self.assertEqual(result["performance_scenes"][0]["speech"], item["performance_scenes"][0]["speech"])
+        with self.assertRaisesRegex(ValueError, "Scene 1 narration must contain 20–26 words"):
+            validate_candidate(item, lane="brain_puzzle")
 
     def test_compact_prompt_uses_flexible_but_explicit_word_budget(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
