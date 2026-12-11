@@ -70,7 +70,7 @@ class CaptionAdmissionContractTests(unittest.TestCase):
             "candidate_sha256": candidate_hash,
             "video_sha256": video_hash,
             "packet_sha256": hashlib.sha256(_canonical(self.packet)).hexdigest(),
-            "reviewer": "editor-01", "review_notes": "Claims and suitability checked.",
+            "editorial_reviewer_id": "editor-01", "review_notes": "Claims and suitability checked.",
             "decision": "approve", "reviewed_at": datetime.now(timezone.utc).isoformat(),
         }
         self._write("editorial-registry.json", {
