@@ -7,6 +7,8 @@ sets production_ready, publisher_eligible, queue state, or published.
 """
 from __future__ import annotations
 
+import argparse
+import base64
 import hashlib
 import json
 import os
@@ -56,7 +58,6 @@ def build_caption_admission_receipt(
     """
     root = Path(bundle_dir)
     review = verify_review_bundle(root, public_key_b64)
-    candidate = _json(root / "candidate.json")
     packet_path = root / "production-review-packet.json"
     packet = _json(packet_path)
     candidate_id = review["candidate_id"]
@@ -157,3 +158,23 @@ def build_caption_admission_receipt(
         "published": False,
         "queue_written": False,
     }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundle", required=True)
+    parser.add_argument("--independent-public-key", required=True)
+    parser.add_argument("--editorial-public-key", required=True)
+    parser.add_argument("--qa-registry", required=True)
+    parser.add_argument("--output")
+    args = parser.parse_args(argv)
+    independent_key = Path(args.independent_public_key).read_text(encoding="ascii").strip()
+    editorial_key = Path(args.editorial_public_key).read_text(encoding="ascii").strip()
+    result = build_caption_admission_receipt(
+        args.bundle, independent_key, editorial_key, args.qa_registry, args.output
+    )
+    print("ASTRA_CAPTION_ADMISSION=" + json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
