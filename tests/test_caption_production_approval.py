@@ -7,12 +7,18 @@ from pathlib import Path
 from unittest.mock import patch
 
 from astra_v2.caption_handoff_contract import _canonical
-from astra_v2.caption_production_approval import sign_caption_production_approval
+from astra_v2.caption_production_approval import (\n    sign_caption_production_approval, verify_caption_production_approval,\n)
 
 
 class FakePrivateKey:
     def sign(self, data):
         return b"x" * 64
+
+
+class FakePublicKey:
+    def verify(self, signature, data):
+        if signature != b"x" * 64:
+            raise ValueError("bad signature")
 
 
 class CaptionProductionApprovalTests(unittest.TestCase):
@@ -99,6 +105,8 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             checklist=self.checklist if checklist is None else checklist,
         )
 
+    @patch("cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes",
+           return_value=FakePublicKey())
     @patch("astra_v2.caption_production_approval.verify_qa_claim")
     @patch("astra_v2.caption_production_approval.qa_evidence_digest", return_value="qa-digest")
     @patch("astra_v2.caption_production_approval.verify_caption_editorial_approval",
@@ -107,7 +115,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
     @patch("astra_v2.caption_production_approval._load_private_key",
            return_value=(FakePrivateKey(), "trusted-public"))
     def test_creates_fourth_person_signed_receipt_without_promoting(
-            self, key_loader, review_verify, editorial_verify, qa_digest, qa_verify):
+            self, key_loader, review_verify, editorial_verify, qa_digest, qa_verify, public_key):
         review_verify.return_value = self.review
         result = self._sign()
         self.assertEqual(result["status"], "production_approval_signed_for_integration_review")
@@ -122,7 +130,15 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         self.assertEqual(record["video_reviewer_id"], "video-01")
         self.assertEqual(record["editorial_reviewer_id"], "editor-01")
         self.assertEqual(record["av_qa_reviewer_id"], "qa-01")
-        qa_verify.assert_called_once()
+        verified = verify_caption_production_approval(
+            bundle_dir=self.root, independent_public_key="video-key",
+            editorial_public_key="editor-key", qa_registry_path=self.qa_path,
+            production_public_key=__import__("base64").b64encode(b"p" * 32).decode("ascii"),
+        )
+        self.assertTrue(verified["verified"])
+        self.assertFalse(verified["production_ready"])
+        self.assertFalse(verified["publisher_eligible"])
+        qa_verify.assert_called()
 
     @patch("astra_v2.caption_production_approval.verify_qa_claim")
     @patch("astra_v2.caption_production_approval.qa_evidence_digest", return_value="qa-digest")
