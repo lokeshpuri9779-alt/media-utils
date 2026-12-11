@@ -56,6 +56,7 @@ def build_production_review_packet(bundle_dir, public_key_b64, output_path=None)
         "independent_review_status": verification["status"],
         "independent_reviewed_at": _json(root / "review-decision.json")["record"]["reviewed_at"],
         "duration_seconds": verification["duration_seconds"],
+        "caption_qa": verification["caption_qa"],
         "caption_count": verification["caption_count"],
         "research_source_count": len(sources),
         "research_sources": sources,
