@@ -10,13 +10,13 @@ from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, collect
 
 def sample():
     lines = [
-        "The lighthouse flashed twice, though its keeper was missing.",
-        "A rescue boat changed course toward the empty rocks.",
-        "Mara sent a third flash using her father's old mirror.",
-        "The boat ignored her and turned toward the open sea.",
-        "She noticed the lighthouse lens was rotating backward.",
-        "Mara reversed its gears and revealed a hidden signal.",
-        "The boat returned because the missing keeper had warned them.",
+        "The lighthouse flashed twice before dawn, even though its keeper had vanished during the storm.",
+        "A rescue boat changed course toward the empty rocks, following a warning nobody else could see.",
+        "Mara sent a third flash using her father's old mirror, hoping the crew would recognize it.",
+        "The boat ignored her signal and turned toward open water, moving farther from the dangerous harbor.",
+        "She noticed the lighthouse lens was rotating backward, reversing the familiar pattern used by rescuers.",
+        "Mara reversed its gears and revealed a hidden signal that pointed toward the safest channel.",
+        "The boat returned because the missing keeper had warned them about the rocks beneath the waves.",
     ]
     return {
         "title": "The Lighthouse That Signaled Back",
@@ -24,7 +24,7 @@ def sample():
                     "A young mechanic discovers the light is sending a warning through an old gear system. "
                     "Her attempt to call for help makes the rescue boat move farther away, forcing her "
                     "to understand the signal before the storm reaches the harbor."),
-        "question": "Would you have trusted the strange signal or turned the boat around?",
+        "question": "Would you have trusted the strange signal, or turned the boat around before the storm reached shore?",
         "performance_scenes": [
             {"role": role, "speech": speech}
             for role, speech in zip(ROLES, lines)
@@ -44,8 +44,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_accepts_valid_seven_beat_story(self):
         result = validate_candidate(sample())
         self.assertEqual(len(result["performance_scenes"]), 7)
-        self.assertGreaterEqual(result["word_count"], 65)
-        self.assertLessEqual(result["word_count"], 85)
+        self.assertGreaterEqual(result["word_count"], 100)
+        self.assertLessEqual(result["word_count"], 120)
 
     def test_recovers_short_premise_from_validated_narration(self):
         item = sample()
