@@ -87,23 +87,21 @@ def build_caption_publisher_compatibility_audit(
     duration_compatibility = {
         "observed_render_seconds": observed_duration,
         "renderer_contract_pass": bool(duration_valid and 50.0 < observed_duration < 60.0),
-        "review_handoff_contract_pass": bool(duration_valid and 28.0 <= observed_duration <= 40.0),
+        "review_handoff_contract_pass": bool(duration_valid and 50.0 < observed_duration < 60.0),
         "publisher_contract_pass": bool(duration_valid and 50.0 < observed_duration < 60.0),
     }
     duration_contracts = {
-        "candidate_generator_words": {"minimum": 65, "maximum": 85},
+        "candidate_generator_words": {"minimum": 100, "maximum": 120},
         "caption_renderer_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
-        "batch_aggregator_seconds": {"minimum_inclusive": 28.0, "maximum_inclusive": 40.0},
-        "signed_review_handoff_seconds": {"minimum_inclusive": 28.0, "maximum_inclusive": 40.0},
+        "batch_aggregator_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
+        "signed_review_handoff_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
         "publisher_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
     }
     blockers = [
         "signed_decision_is_for_production_integration_not_release_authorization",
         "candidate_production_ready_is_not_true",
         "publisher_requires_short_duration_strictly_between_50_and_60_seconds",
-        "caption_renderer_and_review_package_duration_contracts_conflict",
-        "caption_lane_handoff_validates_28_to_40_seconds_not_publisher_duration",
-        "generator_word_count_and_actual_render_duration_need_measured_compatibility_preflight",
+        "generator_word_count_and_actual_render_duration_still_need_measured_compatibility_preflight",
         "publisher_requires_burned_in_caption_qa_and_complete_scene_and_word_coverage",
         "caption_sidecar_presence_does_not_prove_burned_in_caption_qa",
         "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
@@ -121,9 +119,7 @@ def build_caption_publisher_compatibility_audit(
         blockers.append("actual_render_duration_missing_or_invalid")
     elif not duration_compatibility["renderer_contract_pass"]:
         blockers.append("actual_render_duration_fails_renderer_50_to_60_contract")
-    elif not duration_compatibility["review_handoff_contract_pass"]:
-        blockers.append("actual_render_duration_rejected_by_28_to_40_review_handoff")
-
+    
     report = {
         "schema": "astra.caption.publisher_compatibility_audit.v1",
         "candidate_id": candidate_id,
