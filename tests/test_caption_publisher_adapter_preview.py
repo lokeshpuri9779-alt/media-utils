@@ -25,6 +25,7 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
             "candidate_id": candidate["content_id"],
             "production_approval": False, "production_ready": False,
             "publisher_eligible": False,
+            "caption_duration_profile": "legacy_review_28_40_v1",
         }
         editorial = {"editorial_reviewer_id": "editor-01", "decision": "approve"}
         editorial_doc = {"record": editorial, "signature_ed25519": "signature"}
@@ -42,6 +43,7 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
             "video_sha256": "video-hash",
             "captions_sha256": "caption-hash",
             "reviewer_id": "video-reviewer",
+            "caption_duration_profile": "legacy_review_28_40_v1",
         }
         self.qa = {"content_id": candidate["content_id"], "reviewer": "qa-reviewer"}
         self.qa_path = Path(self.qa_tmp.name) / "qa-registry.json"
@@ -54,6 +56,7 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
             "candidate_sha256": self.review["candidate_sha256"],
             "video_sha256": self.review["video_sha256"],
             "captions_sha256": self.review["captions_sha256"],
+            "caption_duration_profile": "legacy_review_28_40_v1",
             "editorial_packet_sha256": hashlib.sha256(_canonical(packet)).hexdigest(),
             "editorial_approval_digest": hashlib.sha256(_canonical(editorial)).hexdigest(),
             "editorial_decision_sha256": hashlib.sha256(_canonical(editorial_doc)).hexdigest(),
@@ -93,6 +96,7 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
         self.assertFalse(result["published"])
         preview = json.loads((self.root / "caption-adapter-preview.json").read_text())
         self.assertEqual(preview["target_renderer"], "caption_only")
+        self.assertEqual(preview["caption_duration_profile"], "legacy_review_28_40_v1")
         self.assertEqual(preview["av_qa_reviewer"], "qa-reviewer")
         self.assertEqual(preview["proposed_field_mapping"]["format"], "short")
         self.assertIn("separate_explicit_production_approval_required", preview["blockers"])
