@@ -174,6 +174,20 @@ class CaptionPublisherAdapterPreviewTests(unittest.TestCase):
             self._build()
         qa_verify.assert_not_called()
 
+    @patch("astra_v2.caption_publisher_adapter_preview.verify_qa_claim")
+    @patch("astra_v2.caption_publisher_adapter_preview.qa_evidence_digest", return_value="qa-hash")
+    @patch("astra_v2.caption_publisher_adapter_preview.verify_caption_editorial_approval",
+           return_value={"verified": True})
+    @patch("astra_v2.caption_publisher_adapter_preview.verify_review_bundle")
+    def test_rejects_wrong_admission_receipt_schema(self, review_verify, editorial_verify,
+                                                    qa_digest, qa_verify):
+        review_verify.return_value = self.review
+        self.receipt["schema"] = "astra.caption.admission.unknown"
+        self.receipt_path.write_text(json.dumps(self.receipt))
+        with self.assertRaisesRegex(ValueError, "receipt_schema_invalid"):
+            self._build()
+        qa_verify.assert_not_called()
+
 
 if __name__ == "__main__":
     unittest.main()
