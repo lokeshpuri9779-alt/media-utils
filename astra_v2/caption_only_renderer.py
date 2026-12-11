@@ -21,7 +21,11 @@ from astra_v2.cinematic_caption_visuals import (
     camera_motion_filter, create_floating_caption, create_scene_plate,
 )
 
-from astra_v2.caption_duration_profiles import (\n    LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES, validate_duration_profile,\n)\n\nWIDTH, HEIGHT, FPS, RATE = 1080, 1920, 30, 24000
+from astra_v2.caption_duration_profiles import (
+    LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES, validate_duration_profile,
+)
+
+WIDTH, HEIGHT, FPS, RATE = 1080, 1920, 30, 24000
 
 
 def caption_chunks(text: str, max_words: int = 6) -> list[str]:
@@ -40,13 +44,22 @@ def caption_chunks(text: str, max_words: int = 6) -> list[str]:
 
 
 def _fit_speed_to_duration(speed: float, duration_seconds: float,
-                              target_seconds: float = 34.0) -> float:
-    """Estimate a bounded Kokoro speed correction toward the 28–40s target."""
-    if duration_seconds <= 0 or target_seconds <= 0:
-        raise ValueError("Audio duration and target must be positive")
-    if 28.0 <= duration_seconds <= 40.0:
+                              target_seconds: float | None = None,
+                              duration_profile: str = LEGACY_REVIEW) -> float:
+    """Estimate a bounded speed correction using the selected duration profile."""
+    if duration_profile not in PROFILES:
+        raise ValueError("Unsupported caption duration profile")
+    minimum, maximum, include_minimum, include_maximum = PROFILES[duration_profile]
+    if duration_seconds <= 0:
+        raise ValueError("Audio duration must be positive")
+    lower_ok = duration_seconds >= minimum if include_minimum else duration_seconds > minimum
+    upper_ok = duration_seconds <= maximum if include_maximum else duration_seconds < maximum
+    if lower_ok and upper_ok:
         return float(speed)
-    return max(0.75, min(1.25, float(speed) * duration_seconds / target_seconds))
+    target = target_seconds or (55.0 if duration_profile == PUBLISHER_SHORT else 34.0)
+    if target <= 0:
+        raise ValueError("Target duration must be positive")
+    return max(0.75, min(1.25, float(speed) * duration_seconds / target))
 
 
 def _font(size: int):
@@ -121,7 +134,8 @@ def _verify_mp4_streams(target: Path) -> None:
 
 
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
-                         speed: float = 1.04, fps: int = FPS) -> dict:
+                         speed: float = 1.04, fps: int = FPS,
+                         duration_profile: str = LEGACY_REVIEW) -> dict:
     """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
     narration = " ".join(str(narration).split())
     if not narration:
@@ -139,9 +153,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         raise ValueError("Output filename must end in .mp4")
     target.parent.mkdir(parents=True, exist_ok=True)
 
-    from astra_v2.performance_short_contract import (
-        MAX_SECONDS, MIN_SECONDS, validate_rendered_duration,
-    )
+    if duration_profile not in PROFILES:
+        raise ValueError("Unsupported caption duration profile")
 
     def synthesize_at(requested_speed: float):
         parts, phrase_durations = [], []
@@ -161,8 +174,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
 
     audio_parts, durations = synthesize_at(float(speed))
     actual_duration = sum(durations) + 0.12 * max(0, len(durations) - 1)
-    if not MIN_SECONDS <= actual_duration <= MAX_SECONDS:
-        adjusted_speed = _fit_speed_to_duration(float(speed), actual_duration)
+    try:
+        validate_duration_profile({"caption_duration_profile": duration_profile}, actual_duration)
+    except ValueError:
+        adjusted_speed = _fit_speed_to_duration(float(speed), actual_duration,
+                                                duration_profile=duration_profile)
         if abs(adjusted_speed - float(speed)) >= 0.01:
             audio_parts, durations = synthesize_at(adjusted_speed)
             speed = adjusted_speed
@@ -237,8 +253,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         # Require both streams to decode before marking the MP4 ready for review.
         _verify_mp4_streams(target)
         (target.with_suffix(".captions.json")).write_text(
-            json.dumps({"schema_version": 1, "fps": FPS, "duration_seconds": round(cursor, 3),
-                        "captions": manifest}, indent=2), encoding="utf-8")
+            json.dumps({"schema_version": 1, "fps": FPS, "caption_duration_profile": duration_profile,
+                        "duration_seconds": round(cursor, 3), "captions": manifest}, indent=2), encoding="utf-8")
     return {"output": str(target), "duration_seconds": round(cursor, 3),
             "caption_count": len(chunks), "resolution": "1080x1920",
             "voice": voice, "speed": round(float(speed), 3), "caption_duration_profile": duration_profile,\n            "quality_check": "passed", "published": False}
@@ -249,7 +265,8 @@ def main():
     parser.add_argument("--script", required=True, help="Text narration")
     parser.add_argument("--output", required=True, help="Destination .mp4")
     parser.add_argument("--voice", default="af_heart")
-    parser.add_argument("--speed", type=float, default=1.04)\n    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
+    parser.add_argument("--speed", type=float, default=1.04)
+    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)\n    parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
     args = parser.parse_args()
     print(json.dumps(render_caption_video(args.script, args.output, args.voice, args.speed,\n                                         duration_profile=args.duration_profile), indent=2))
 
