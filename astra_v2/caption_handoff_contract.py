@@ -15,7 +15,7 @@ from pathlib import Path
 
 _RECORD_KEYS = frozenset({
     "schema_version", "candidate_id", "candidate_sha256", "video_sha256",
-    "reviewer_id", "reviewed_at", "decision", "complete_video_reviewed",
+    "reviewer_id", "reviewed_at", "decision", "complete_video_reviewed", "captions_sha256",
 })
 
 
@@ -111,6 +111,10 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
     except ImportError as exc:
         raise ValueError("cryptography dependency is unavailable") from exc
 
+    captions_digest = _sha256(root / "rayvan-short.captions.json")
+    if record.get("captions_sha256") != captions_digest:
+        raise ValueError("caption sidecar hash does not match signed review")
+
     render = review.get("render")
     if not isinstance(render, dict) or render.get("quality_check") != "passed":
         raise ValueError("renderer quality check did not pass")
@@ -125,6 +129,11 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
         raise ValueError("caption duration must be between 28 and 40 seconds")
     if len(rows) != render.get("caption_count"):
         raise ValueError("caption count does not match render report")
+    render_duration = render.get("duration_seconds")
+    if (isinstance(render_duration, bool) or not isinstance(render_duration, (int, float))
+            or not math.isfinite(float(render_duration))
+            or abs(float(render_duration) - float(duration)) > 0.1):
+        raise ValueError("caption duration does not match render report")
     previous_end = 0.0
     for index, row in enumerate(rows, 1):
         if not isinstance(row, dict) or not str(row.get("caption") or "").strip():
@@ -141,6 +150,7 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
         "candidate_id": candidate_id,
         "candidate_sha256": candidate_digest,
         "video_sha256": video_digest,
+        "captions_sha256": captions_digest,
         "reviewer_id": reviewer,
         "caption_count": len(rows),
         "duration_seconds": round(float(duration), 3),
