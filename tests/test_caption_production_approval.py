@@ -36,6 +36,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "packet_type": "caption_short_production_review",
             "production_approval": False, "production_ready": False,
             "publisher_eligible": False,
+            "caption_duration_profile": "legacy_review_28_40_v1",
         }
         self.editorial = {"editorial_reviewer_id": "editor-01"}
         self.editorial_doc = {"record": self.editorial, "signature_ed25519": "sig"}
@@ -52,6 +53,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "candidate_sha256": hashlib.sha256(_canonical(self.candidate)).hexdigest(),
             "video_sha256": "video-digest", "captions_sha256": "captions-digest",
             "reviewer_id": "video-01",
+            "caption_duration_profile": "legacy_review_28_40_v1",
         }
         self.qa_record = {"content_id": self.review["candidate_id"], "reviewer": "qa-01"}
         self.qa_path = Path(self.qa_tmp.name) / "qa.json"
@@ -69,6 +71,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "candidate_sha256": self.review["candidate_sha256"],
             "video_sha256": self.review["video_sha256"],
             "captions_sha256": self.review["captions_sha256"],
+            "caption_duration_profile": "legacy_review_28_40_v1",
             "editorial_packet_sha256": hashlib.sha256(_canonical(self.packet)).hexdigest(),
             "editorial_approval_digest": hashlib.sha256(_canonical(self.editorial)).hexdigest(),
             "editorial_decision_sha256": hashlib.sha256(_canonical(self.editorial_doc)).hexdigest(),
@@ -84,6 +87,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "candidate_sha256": self.review["candidate_sha256"],
             "video_sha256": self.review["video_sha256"],
             "captions_sha256": self.review["captions_sha256"],
+            "caption_duration_profile": "legacy_review_28_40_v1",
             "qa_digest": "qa-digest",
             "production_approved": False, "production_ready": False,
             "publisher_eligible": False, "queue_written": False, "published": False,
@@ -135,6 +139,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         signed = json.loads((self.root / "production-approval.json").read_text())
         record = signed["record"]
         self.assertEqual(record["production_reviewer_id"], "production-01")
+        self.assertEqual(record["caption_duration_profile"], "legacy_review_28_40_v1")
         self.assertEqual(record["video_reviewer_id"], "video-01")
         self.assertEqual(record["editorial_reviewer_id"], "editor-01")
         self.assertEqual(record["av_qa_reviewer_id"], "qa-01")
@@ -145,6 +150,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             production_public_key=__import__("base64").b64encode(b"p" * 32).decode("ascii"),
         )
         self.assertTrue(verified["verified"])
+        self.assertEqual(verified["caption_duration_profile"], "legacy_review_28_40_v1")
         self.assertFalse(verified["production_ready"])
         self.assertFalse(verified["publisher_eligible"])
         qa_verify.assert_called()
