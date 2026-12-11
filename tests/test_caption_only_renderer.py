@@ -29,6 +29,11 @@ class CaptionChunkTests(unittest.TestCase):
     def test_speed_is_unchanged_inside_duration_contract(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 55.0), 1.04)
 
+    def test_strict_duration_boundaries_trigger_speed_correction(self):
+        self.assertLess(_fit_speed_to_duration(1.04, 50.0), 1.04)
+        self.assertGreater(_fit_speed_to_duration(1.04, 60.0), 1.04)
+
+
     def test_speed_adjustment_stays_within_supported_bounds(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 5.0), 0.75)
         self.assertEqual(_fit_speed_to_duration(1.04, 100.0), 1.25)
