@@ -11,6 +11,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from astra_v2.caption_handoff_contract import verify_review_bundle, _canonical
+from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
 
 
 class CaptionHandoffContractTests(unittest.TestCase):
@@ -39,13 +40,15 @@ class CaptionHandoffContractTests(unittest.TestCase):
         candidate_hash = hashlib.sha256(_canonical(self.candidate)).hexdigest()
         video_hash = hashlib.sha256(self.video).hexdigest()
         self._json("candidate.json", self.candidate)
-        self._json("rayvan-short.captions.json", {
-            "fps": 30, "duration_seconds": 30,
+        duration = 55 if self.candidate.get("caption_duration_profile") == PUBLISHER_SHORT else 30
+        caption_metadata = {"fps": 30, "duration_seconds": duration,
             "captions": [
                 {"caption": "First phrase", "start": 0, "end": 2.5},
                 {"caption": "Second phrase", "start": 2.5, "end": 5},
-            ],
-        })
+            ]}
+        if "caption_duration_profile" in self.candidate:
+            caption_metadata["caption_duration_profile"] = self.candidate["caption_duration_profile"]
+        self._json("rayvan-short.captions.json", caption_metadata)
         captions_hash = hashlib.sha256((self.root / "rayvan-short.captions.json").read_bytes()).hexdigest()
         record = {
             "schema_version": 1, "candidate_id": self.candidate["content_id"],
@@ -64,11 +67,22 @@ class CaptionHandoffContractTests(unittest.TestCase):
             "approved": False, "production_ready": False, "published": False,
             "video_sha256": video_hash,
             "render": {"quality_check": "passed", "published": False,
-                       "resolution": "1080x1920", "caption_count": 2, "duration_seconds": 30},
+                       "resolution": "1080x1920", "caption_count": 2, "duration_seconds": duration,
+                       **({"caption_duration_profile": self.candidate["caption_duration_profile"]}
+                          if "caption_duration_profile" in self.candidate else {})},
         })
     def test_valid_signed_bundle_remains_not_publishable(self):
         result = verify_review_bundle(self.root, self.public)
         self.assertEqual(result["status"], "authenticated_review_verified_not_production_approved")
+        self.assertFalse(result["production_approved"])
+        self.assertFalse(result["publisher_eligible"])
+        self.assertFalse(result["published"])
+
+    def test_publisher_profile_is_authenticated_and_remains_not_publishable(self):
+        self.candidate["caption_duration_profile"] = PUBLISHER_SHORT
+        self._write_bundle()
+        result = verify_review_bundle(self.root, self.public)
+        self.assertEqual(result["caption_duration_profile"], PUBLISHER_SHORT)
         self.assertFalse(result["production_approved"])
         self.assertFalse(result["publisher_eligible"])
         self.assertFalse(result["published"])
