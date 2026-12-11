@@ -27,9 +27,15 @@ class CaptionReviewSignoffTests(unittest.TestCase):
             "approved": False, "production_ready": False, "published": False,
         }
         self._write("candidate.json", self.candidate)
+        caption_qa = {
+            "status": "pass", "burned_in": True, "scene_count": 1,
+            "covered_scenes": 1, "caption_phrases": 1,
+            "covered_words": 3, "failures": [],
+        }
         self._write("rayvan-short.captions.json", {
             "schema_version": 1, "fps": 30, "duration_seconds": 55,
             "captions": [{"caption": "A readable phrase", "start": 0, "end": 4}],
+            "caption_qa": caption_qa,
         })
         (self.bundle / "rayvan-short.mp4").write_bytes(b"v" * 4096)
         self._write("rayvan-short.review.json", {
@@ -38,7 +44,7 @@ class CaptionReviewSignoffTests(unittest.TestCase):
             "video_sha256": __import__("hashlib").sha256(b"v" * 4096).hexdigest(),
             "render": {"quality_check": "passed", "published": False,
                        "resolution": "1080x1920", "caption_count": 1,
-                       "duration_seconds": 55},
+                       "duration_seconds": 55, "caption_qa": caption_qa},
         })
 
     def tearDown(self):
