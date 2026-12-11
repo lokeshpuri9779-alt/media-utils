@@ -87,7 +87,7 @@ def build_caption_admission_receipt(
         raise ValueError("caption_editorial_review_schema_invalid")
     if (editorial.get("decision") != "approve"
             or not isinstance(editorial.get("editorial_reviewer_id"), str)
-            or not editorial["reviewer"].strip()
+            or not editorial["editorial_reviewer_id"].strip()
             or not isinstance(editorial.get("review_notes"), str)
             or not editorial["review_notes"].strip()
             or not _aware_timestamp(editorial.get("reviewed_at"))):
