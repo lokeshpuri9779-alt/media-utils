@@ -151,7 +151,7 @@ def sign_caption_production_approval(
          "qa_digest": qa_digest},
         {"content_id": review["candidate_id"], "format": "short",
          "sha256": review["video_sha256"]},
-        video_path, qa_registry,
+        video_path, qa_registry, trusted_public_key_b64=qa_public_key,
     )
 
     required_checks = {
@@ -218,7 +218,7 @@ def sign_caption_production_approval(
 
 def verify_caption_production_approval(
     *, bundle_dir, independent_public_key, editorial_public_key,
-    qa_registry_path, production_public_key,
+    qa_registry_path, qa_public_key, production_public_key,
 ):
     """Verify the fourth-person receipt against current bundle bytes and trusted keys."""
     from datetime import datetime
@@ -280,7 +280,7 @@ def verify_caption_production_approval(
          "qa_digest": qa_digest},
         {"content_id": review["candidate_id"], "format": "short",
          "sha256": review["video_sha256"]},
-        root / "rayvan-short.mp4", qa_registry,
+        root / "rayvan-short.mp4", qa_registry, trusted_public_key_b64=qa_public_key,
     )
 
     document = _json(root / "production-approval.json")
