@@ -5,6 +5,7 @@ or uploads media. A signed integration-review receipt is not release approval.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -130,3 +131,28 @@ def build_caption_publisher_compatibility_audit(
         output.unlink(missing_ok=True)
         raise
     return report
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--bundle", required=True)
+    parser.add_argument("--independent-public-key", required=True)
+    parser.add_argument("--editorial-public-key", required=True)
+    parser.add_argument("--qa-registry", required=True)
+    parser.add_argument("--qa-public-key", required=True)
+    parser.add_argument("--production-public-key", required=True)
+    args = parser.parse_args(argv)
+    result = build_caption_publisher_compatibility_audit(
+        bundle_dir=args.bundle,
+        independent_public_key=Path(args.independent_public_key).read_text(encoding="ascii").strip(),
+        editorial_public_key=Path(args.editorial_public_key).read_text(encoding="ascii").strip(),
+        qa_registry_path=args.qa_registry,
+        qa_public_key=Path(args.qa_public_key).read_text(encoding="ascii").strip(),
+        production_public_key=Path(args.production_public_key).read_text(encoding="ascii").strip(),
+    )
+    print("ASTRA_CAPTION_PUBLISHER_COMPATIBILITY_AUDIT=" +
+          json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
