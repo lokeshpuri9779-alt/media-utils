@@ -100,6 +100,11 @@ def sign_caption_production_approval(
             "production_approved", "production_ready", "publisher_eligible",
             "published", "queue_written")):
         raise ValueError("admission_receipt_must_remain_non_publishable")
+    duration_profile = review["caption_duration_profile"]
+    if (packet.get("caption_duration_profile") != duration_profile
+            or receipt.get("caption_duration_profile") != duration_profile
+            or preview.get("caption_duration_profile") != duration_profile):
+        raise ValueError("caption_production_duration_profile_mismatch")
     if (preview.get("schema") != "astra.caption.adapter_preview.v1"
             or preview.get("candidate_id") != review["candidate_id"]
             or preview.get("candidate_sha256") != review["candidate_sha256"]
@@ -116,6 +121,7 @@ def sign_caption_production_approval(
         "candidate_sha256": review["candidate_sha256"],
         "video_sha256": review["video_sha256"],
         "captions_sha256": review["captions_sha256"],
+        "caption_duration_profile": duration_profile,
         "editorial_packet_sha256": hashlib.sha256(_canonical(packet)).hexdigest(),
         "editorial_approval_digest": hashlib.sha256(_canonical(editorial)).hexdigest(),
         "editorial_decision_sha256": hashlib.sha256(_canonical(editorial_doc)).hexdigest(),
@@ -178,6 +184,7 @@ def sign_caption_production_approval(
         "candidate_sha256": review["candidate_sha256"],
         "video_sha256": review["video_sha256"],
         "captions_sha256": review["captions_sha256"],
+        "caption_duration_profile": duration_profile,
         "production_review_packet_sha256": _sha256(root / "production-review-packet.json"),
         "editorial_decision_sha256": _sha256(root / "editorial-decision.json"),
         "admission_receipt_sha256": _sha256(receipt_path),
@@ -241,6 +248,11 @@ def verify_caption_production_approval(
     receipt = _json(receipt_path)
     preview_path = root / "caption-adapter-preview.json"
     preview = _json(preview_path)
+    duration_profile = review["caption_duration_profile"]
+    if (packet.get("caption_duration_profile") != duration_profile
+            or receipt.get("caption_duration_profile") != duration_profile
+            or preview.get("caption_duration_profile") != duration_profile):
+        raise ValueError("caption_production_duration_profile_mismatch")
     if (candidate.get("content_id") != review["candidate_id"]
             or candidate.get("production_ready") is not False
             or candidate.get("published") is not False
@@ -291,7 +303,7 @@ def verify_caption_production_approval(
     record = document["record"]
     required = {
         "schema_version", "decision", "candidate_id", "candidate_sha256",
-        "video_sha256", "captions_sha256", "production_review_packet_sha256",
+        "video_sha256", "captions_sha256", "caption_duration_profile", "production_review_packet_sha256",
         "editorial_decision_sha256", "admission_receipt_sha256",
         "adapter_preview_sha256", "qa_digest", "video_reviewer_id",
         "editorial_reviewer_id", "av_qa_reviewer_id", "production_reviewer_id",
@@ -314,6 +326,7 @@ def verify_caption_production_approval(
         "candidate_sha256": review["candidate_sha256"],
         "video_sha256": review["video_sha256"],
         "captions_sha256": review["captions_sha256"],
+        "caption_duration_profile": duration_profile,
         "production_review_packet_sha256": _sha256(root / "production-review-packet.json"),
         "editorial_decision_sha256": _sha256(root / "editorial-decision.json"),
         "admission_receipt_sha256": _sha256(receipt_path),
@@ -357,6 +370,7 @@ def verify_caption_production_approval(
         "status": "production_approval_signature_verified_for_integration_review",
         "verified": True,
         "candidate_id": review["candidate_id"],
+        "caption_duration_profile": duration_profile,
         "production_approved": False,
         "production_ready": False,
         "publisher_eligible": False,
