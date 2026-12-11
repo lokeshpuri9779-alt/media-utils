@@ -17,15 +17,15 @@ def write_package(root: Path, name: str, premise: str = (
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
     lines = [
-        "The observatory flashed once despite having no electricity.",
-        "Its caretaker vanished decades earlier, leaving the telescope locked.",
-        "A student noticed flashes matched stars missing from tonight's sky.",
-        "She compared old charts and found one star had shifted.",
-        "The telescope was tracking an asteroid approaching the village.",
-        "Its warning system could alert residents hours before an impact.",
-        "She restored the signal, giving the town time to prepare.",
+        "The observatory flashed once despite having no electricity, startling the villagers watching the dark hillside.",
+        "Its caretaker vanished decades earlier, leaving the telescope locked and the old warning system completely forgotten.",
+        "A student noticed the flashes matched stars missing from tonight's sky, not the familiar constellations above town.",
+        "She compared old charts and found one star had shifted toward the horizon much faster than expected.",
+        "The telescope was tracking an asteroid approaching the village, while its broken alarm left everyone unaware of danger.",
+        "Its warning system could alert residents hours before impact, but only if someone restored the signal in time.",
+        "She repaired the mechanism, sending a clear warning that gave the entire town time to prepare safely.",
     ]
-    question = "Would you have understood the signal before the final flash?"
+    question = "Would you have recognized the asteroid warning before the final flash appeared above the village?"
     candidate = {
         "content_id": "rayvan-" + fingerprint[:20],
         "content_type": "mystery",
@@ -51,7 +51,7 @@ def write_package(root: Path, name: str, premise: str = (
         "published": False,
         "render": {
             "output": f"output/{name}/rayvan-short.mp4",
-            "duration_seconds": 33.0,
+            "duration_seconds": 55.0,
             "quality_check": "passed",
             "resolution": "1080x1920",
             "caption_count": 1,
@@ -62,7 +62,7 @@ def write_package(root: Path, name: str, premise: str = (
     captions = {
         "schema_version": 1,
         "fps": 30,
-        "duration_seconds": 33.0,
+        "duration_seconds": 55.0,
         "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
     }
     (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
@@ -159,7 +159,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             candidate_path = write_package(Path(temp), "lane-one")
             captions_path = candidate_path.with_name("rayvan-short.captions.json")
             captions = json.loads(captions_path.read_text(encoding="utf-8"))
-            captions["duration_seconds"] = 36.0
+            captions["duration_seconds"] = 56.0
             captions_path.write_text(json.dumps(captions), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "durations do not match"):
                 validate_rendered_package(candidate_path)
