@@ -1,67 +1,51 @@
 """Fail-closed second-stage admission for reviewed caption-only Shorts.
 
-Requires an independently recorded editorial approval AND a separate audiovisual
-QA approval. Both bind to the exact candidate, video, and editorial packet.
-The resulting receipt is evidence for a future adapter review only: it never
-sets production_ready, publisher_eligible, queue state, or published.
+Requires the independent full-video signature, a distinct signed editorial
+approval, and a separate audiovisual QA approval. All bind to the exact
+candidate, video, and editorial packet. The receipt is evidence for a future
+adapter review only: it never grants publisher or upload permission.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
-from datetime import datetime
 from pathlib import Path
 
 from astra_v2.caption_handoff_contract import _canonical, _json, verify_review_bundle
+from astra_v2.caption_editorial_signoff import verify_caption_editorial_approval
 from astra_v2.warehouse_qa_evidence import qa_evidence_digest, verify_qa_claim
 
-_EDITORIAL_SCHEMA = "astra.caption.editorial.registry.v1"
-_EDITORIAL_KEYS = frozenset({
-    "schema", "content_id", "candidate_sha256", "video_sha256",
-    "packet_sha256", "reviewer", "review_notes", "decision", "reviewed_at",
-})
 
-
-def _read_registry(path: str | Path, schema: str) -> dict:
+def _read_qa_registry(path: str | Path) -> dict:
     target = Path(path)
     if (not target.is_file() or target.is_symlink()
             or target.stat().st_size > 4 * 1024 * 1024):
-        raise ValueError("trusted_review_registry_missing_or_invalid")
+        raise ValueError("trusted_qa_registry_missing_or_invalid")
     value = json.loads(target.read_text(encoding="utf-8"))
-    if not isinstance(value, dict) or value.get("schema") != schema:
-        raise ValueError("trusted_review_registry_schema_invalid")
+    if not isinstance(value, dict) or value.get("schema") != "astra.qa.registry.v1":
+        raise ValueError("trusted_qa_registry_schema_invalid")
     reviews = value.get("reviews")
     if not isinstance(reviews, list) or len(reviews) > 10000:
-        raise ValueError("trusted_review_registry_entries_invalid")
+        raise ValueError("trusted_qa_registry_entries_invalid")
     return value
-
-
-def _aware_timestamp(value: object) -> bool:
-    if not isinstance(value, str):
-        return False
-    try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-        return parsed.tzinfo is not None and parsed.utcoffset() is not None
-    except (ValueError, OverflowError):
-        return False
 
 
 def build_caption_admission_receipt(
     bundle_dir: str | Path,
-    public_key_b64: str,
-    editorial_registry_path: str | Path,
+    independent_public_key: str,
+    editorial_public_key: str,
     qa_registry_path: str | Path,
     output_path: str | Path | None = None,
 ) -> dict:
-    """Verify reviewer, editorial, and audiovisual QA evidence for one bundle.
+    """Verify independent video review, second-person editorial signoff, and AV QA.
 
-    Both registries must be trusted, access-controlled inputs supplied outside
-    the producer bundle. The QA verifier additionally inspects the real MP4.
+    The QA registry is a trusted, access-controlled input outside the producer
+    bundle. The existing QA verifier inspects the real MP4 and binds the QA
+    attestation to the exact editorial approval digest and video bytes.
     """
     root = Path(bundle_dir)
-    review = verify_review_bundle(root, public_key_b64)
-    candidate = _json(root / "candidate.json")
+    review = verify_review_bundle(root, independent_public_key)
     packet_path = root / "production-review-packet.json"
     packet = _json(packet_path)
     candidate_id = review["candidate_id"]
@@ -75,30 +59,16 @@ def build_caption_admission_receipt(
         raise ValueError("editorial_packet_must_remain_unapproved")
     packet_digest = hashlib.sha256(_canonical(packet)).hexdigest()
 
-    editorial_registry = _read_registry(editorial_registry_path, _EDITORIAL_SCHEMA)
-    editorial_matches = [
-        item for item in editorial_registry["reviews"]
-        if isinstance(item, dict) and item.get("content_id") == candidate_id
-    ]
-    if len(editorial_matches) != 1:
-        raise ValueError("caption_editorial_review_missing_or_ambiguous")
-    editorial = editorial_matches[0]
-    if set(editorial) != _EDITORIAL_KEYS:
-        raise ValueError("caption_editorial_review_schema_invalid")
-    if (editorial.get("decision") != "approve"
-            or not isinstance(editorial.get("reviewer"), str)
-            or not editorial["reviewer"].strip()
-            or not isinstance(editorial.get("review_notes"), str)
-            or not editorial["review_notes"].strip()
-            or not _aware_timestamp(editorial.get("reviewed_at"))):
-        raise ValueError("caption_editorial_review_not_approved")
-    if (editorial.get("candidate_sha256") != review["candidate_sha256"]
-            or editorial.get("video_sha256") != review["video_sha256"]
-            or editorial.get("packet_sha256") != packet_digest):
-        raise ValueError("caption_editorial_evidence_package_mismatch")
-    approval_digest = hashlib.sha256(_canonical(editorial)).hexdigest()
+    editorial = verify_caption_editorial_approval(
+        root, independent_public_key, editorial_public_key
+    )
+    if editorial.get("verified") is not True or editorial.get("candidate_id") != candidate_id:
+        raise ValueError("caption_editorial_approval_not_verified")
+    editorial_document = _json(root / "editorial-decision.json")
+    editorial_record = editorial_document["record"]
+    approval_digest = hashlib.sha256(_canonical(editorial_record)).hexdigest()
 
-    qa_registry = _read_registry(qa_registry_path, "astra.qa.registry.v1")
+    qa_registry = _read_qa_registry(qa_registry_path)
     qa_matches = [
         item for item in qa_registry["reviews"]
         if isinstance(item, dict) and item.get("content_id") == candidate_id
@@ -112,8 +82,6 @@ def build_caption_admission_receipt(
         "approval_digest": approval_digest,
         "qa_digest": qa_digest,
     }
-    # The existing trusted QA verifier checks reviewer decision, notes, exact
-    # MP4 hash, approval binding, QA digest, and real media integrity.
     qa_candidate = {
         "content_id": candidate_id,
         "format": "short",
@@ -134,7 +102,7 @@ def build_caption_admission_receipt(
         "captions_sha256": review["captions_sha256"],
         "editorial_packet_sha256": packet_digest,
         "independent_video_reviewer": review["reviewer_id"],
-        "editorial_reviewer": editorial["reviewer"],
+        "editorial_reviewer": editorial["editorial_reviewer_id"],
         "editorial_approval_digest": approval_digest,
         "av_qa_digest": qa_digest,
         "admission_status": "eligible_for_production_adapter_review",
