@@ -86,6 +86,14 @@ def build_caption_adapter_preview(
         raise ValueError("caption_source_bundle_must_remain_unapproved")
 
     qa_registry = Path(qa_registry_path)
+    if not qa_registry.is_file() or qa_registry.is_symlink() or qa_registry.stat().st_size > 4 * 1024 * 1024:
+        raise ValueError("trusted_qa_registry_missing_or_invalid")
+    try:
+        qa_registry.resolve().relative_to(root.resolve())
+    except ValueError:
+        pass
+    else:
+        raise ValueError("trusted_qa_registry_must_be_outside_bundle")
     qa_data = _json(qa_registry)
     if qa_data.get("schema") != "astra.qa.registry.v1" or not isinstance(qa_data.get("reviews"), list):
         raise ValueError("caption_qa_registry_invalid")
