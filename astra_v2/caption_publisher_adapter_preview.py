@@ -51,6 +51,8 @@ def build_caption_adapter_preview(
             or editorial_reviewer.strip().casefold() == review["reviewer_id"].strip().casefold()):
         raise ValueError("caption_editorial_reviewer_must_be_independent")
     candidate_id = review["candidate_id"]
+    if packet.get("caption_duration_profile") != review["caption_duration_profile"]:
+        raise ValueError("caption_adapter_packet_duration_profile_mismatch")
     if receipt.get("schema") != "astra.caption.admission.v1":
         raise ValueError("caption_admission_receipt_schema_invalid")
     if candidate.get("content_id") != candidate_id or not isinstance(candidate.get("title"), str) or not candidate["title"].strip():
@@ -63,6 +65,7 @@ def build_caption_adapter_preview(
         "candidate_sha256": review["candidate_sha256"],
         "video_sha256": review["video_sha256"],
         "captions_sha256": review["captions_sha256"],
+        "caption_duration_profile": review["caption_duration_profile"],
         "editorial_packet_sha256": hashlib.sha256(_canonical(packet)).hexdigest(),
         "editorial_approval_digest": hashlib.sha256(_canonical(editorial)).hexdigest(),
         "editorial_decision_sha256": hashlib.sha256(_canonical(editorial_document)).hexdigest(),
@@ -131,6 +134,7 @@ def build_caption_adapter_preview(
         "candidate_id": candidate_id,
         "title": candidate.get("title"),
         "content_lane": candidate.get("content_type"),
+        "caption_duration_profile": review["caption_duration_profile"],
         "target_format": "short",
         "target_renderer": "caption_only",
         "candidate_sha256": review["candidate_sha256"],
