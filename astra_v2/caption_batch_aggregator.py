@@ -44,7 +44,7 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     lane = str(candidate.get("content_type") or "")
     if lane not in LANES:
         raise ValueError("candidate content_type is missing or unsupported")
-    validated = validate_candidate(candidate, history=[], lane=lane)
+    validated = validate_candidate(candidate, history=[], lane=lane,\n                                      duration_profile=profile_for(candidate))
     if candidate.get("premise_fingerprint") != validated["premise_fingerprint"]:
         raise ValueError("candidate premise fingerprint does not match its premise")
     if candidate.get("word_count") != validated["word_count"]:
