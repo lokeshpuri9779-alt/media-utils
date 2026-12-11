@@ -110,7 +110,7 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
             "signature_ed25519": base64.b64encode(
                 self.private.sign(_canonical(record))).decode(),
         })
-        with self.assertRaisesRegex(ValueError, "source"):
+        with self.assertRaisesRegex(ValueError, "evidence items"):
             build_production_review_packet(self.root, self.public)
 
     def test_factual_lane_rechecks_distinct_fresh_sources(self):
