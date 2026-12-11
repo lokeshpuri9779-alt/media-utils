@@ -53,6 +53,16 @@ python -m astra_v2.caption_review_signoff \
 
 The signer writes `review-decision.json` once, refuses to overwrite an existing receipt, verifies the signature against the exact candidate, MP4 and caption-sidecar hashes, and fails closed on mismatched keys or approval flags. Its result is only `eligible_for_production_review`; it keeps `production_approved`, `publisher_eligible`, and `published` false. A signature does not trigger a workflow, queue insertion, upload, or publication.
 
+After the independent signature verifies, create a separate editorial handoff packet:
+
+```bash
+python -m astra_v2.caption_production_review_packet \
+  --bundle ./extracted-review-bundle \
+  --trusted-public-key ./trusted-reviewer-public.b64
+```
+
+This re-verifies the signed files and rechecks source freshness for factual/news lanes. It creates `production-review-packet.json` with a pending editorial checklist. It does not change candidate approval flags, write to the publisher queue, or authorize an upload. Editorial approval remains a separate human decision.
+
 ## Factual and timely content
 
 Facts and GK remain AI-generated drafts. Human verification is required before approval. Current news and trending topics use RSS headlines as leads; they are not independent fact-checking. The source links must be opened and claims verified before publishing. If feeds fail or return too few usable sources, the run stops rather than inventing a news script.
