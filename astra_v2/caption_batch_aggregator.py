@@ -85,7 +85,7 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("caption sidecar is missing valid 30fps caption timings")
     caption_qa = captions.get("caption_qa")
     caption_word_count = sum(
-        len(re.findall(r"\\S+", str(row.get("caption") or "")))
+        len(re.findall(r"\S+", str(row.get("caption") or "")))
         for row in caption_rows if isinstance(row, dict)
     )
     if (not isinstance(caption_qa, dict)
