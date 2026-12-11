@@ -84,6 +84,7 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
         packet = json.loads((self.root / "production-review-packet.json").read_text())
         self.assertEqual(packet["editorial_review"]["status"], "pending")
         self.assertTrue(packet["editorial_review"]["required"])
+        self.assertEqual(packet["caption_duration_profile"], "legacy_review_28_40_v1")
         self.assertFalse(packet["production_ready"])
 
     def test_refuses_to_overwrite_existing_packet(self):
