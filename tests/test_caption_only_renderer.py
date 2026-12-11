@@ -24,10 +24,10 @@ class CaptionChunkTests(unittest.TestCase):
         self.assertLess(_fit_speed_to_duration(1.04, 24.0), 1.04)
 
     def test_speed_is_increased_when_audio_is_too_long(self):
-        self.assertGreater(_fit_speed_to_duration(1.04, 44.0), 1.04)
+        self.assertGreater(_fit_speed_to_duration(1.04, 70.0), 1.04)
 
     def test_speed_is_unchanged_inside_duration_contract(self):
-        self.assertEqual(_fit_speed_to_duration(1.04, 34.0), 1.04)
+        self.assertEqual(_fit_speed_to_duration(1.04, 55.0), 1.04)
 
     def test_speed_adjustment_stays_within_supported_bounds(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 5.0), 0.75)
