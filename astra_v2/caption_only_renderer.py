@@ -161,7 +161,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
 
     audio_parts, durations = synthesize_at(float(speed))
     actual_duration = sum(durations) + 0.12 * max(0, len(durations) - 1)
-    if not MIN_SECONDS <= actual_duration <= MAX_SECONDS:
+    if not MIN_SECONDS < actual_duration < MAX_SECONDS:
         adjusted_speed = _fit_speed_to_duration(float(speed), actual_duration)
         if abs(adjusted_speed - float(speed)) >= 0.01:
             audio_parts, durations = synthesize_at(adjusted_speed)
