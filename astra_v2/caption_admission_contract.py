@@ -19,7 +19,7 @@ from astra_v2.warehouse_qa_evidence import qa_evidence_digest, verify_qa_claim
 _EDITORIAL_SCHEMA = "astra.caption.editorial.registry.v1"
 _EDITORIAL_KEYS = frozenset({
     "schema", "content_id", "candidate_sha256", "video_sha256",
-    "packet_sha256", "reviewer", "review_notes", "decision", "reviewed_at",
+    "packet_sha256", "editorial_reviewer_id", "review_notes", "decision", "reviewed_at",
 })
 
 
