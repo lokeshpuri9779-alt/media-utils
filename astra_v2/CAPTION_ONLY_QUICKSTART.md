@@ -127,3 +127,24 @@ The output is for human review only. No workflow in this caption-only path uploa
 - Audio duration is checked after synthesis; a script can pass text validation and still fail the render-duration gate.
 - GitHub runner capacity, cache quotas, artifact retention, and model download times can affect throughput.
 - Actual audience performance must be calibrated from retention and engagement data after reviewed videos are published by an authorized operator.
+
+
+### Caption publisher adapter preview (review-only)
+
+After the signed video review, signed editorial decision, and independent audiovisual QA
+have produced `caption-admission-receipt.json`, the adapter preview can verify the
+evidence again and record the proposed field mapping:
+
+```bash
+python -m astra_v2.caption_publisher_adapter_preview \
+  --bundle ./extracted-review-bundle \
+  --independent-public-key ./trusted-video-reviewer-public.b64 \
+  --editorial-public-key ./trusted-editorial-reviewer-public.b64 \
+  --qa-registry ./trusted-qa-registry.json
+```
+
+The output is `caption-adapter-preview.json`. It is not a publisher candidate,
+does not write queue state, and keeps all production/publisher/publication flags
+false. It explicitly records that separate production approval and publisher
+integration are still required. Do not copy the preview into a Studio preload
+artifact or production queue.
