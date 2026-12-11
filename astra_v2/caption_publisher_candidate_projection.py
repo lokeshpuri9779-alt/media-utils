@@ -59,6 +59,9 @@ def build_caption_publisher_candidate_projection(
     if not media_path.is_file() or media_path.stat().st_size < 1024:
         raise ValueError("caption_projection_media_missing_or_too_small")
 
+    research_sources = candidate.get("research_sources", [])
+    if not isinstance(research_sources, list):
+        raise ValueError("caption_candidate_research_sources_invalid")
     description = candidate.get("description")
     description_source = "candidate_description"
     if not isinstance(description, str) or not description.strip():
@@ -87,6 +90,8 @@ def build_caption_publisher_candidate_projection(
         "synthetic": True,
         "media": "rayvan-short.mp4",
         "caption_qa": caption_qa,
+        "content_lane": candidate.get("content_type"),
+        "research_sources": research_sources,
         "production_ready": False,
         "approved": False,
         "published": False,
@@ -103,6 +108,7 @@ def build_caption_publisher_candidate_projection(
         "captions_sha256": verified["captions_sha256"],
         "publisher_candidate_projection": publisher_candidate,
         "description_source": description_source,
+        "research_source_count": len(research_sources),
         "genre_mapping_basis": "nonfiction_caption_lane_not_youtube_category",
         "publisher_required_fields_present": {
             key: publisher_candidate.get(key) is not None
