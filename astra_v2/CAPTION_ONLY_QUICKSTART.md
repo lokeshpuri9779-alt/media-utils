@@ -24,7 +24,7 @@ The generator adapts structure to the content direction:
 - News uses news hook, what changed, context, and why it matters.
 - Original fiction uses a seven-beat story arc.
 
-The complete spoken script is constrained to 65–85 words, including a specific audience question. Compact four-beat scenes allow 10–18 words each, with the prompt aiming for 14–16 words. Validation rejects incorrect role order, weak length, generic CTAs, repeated lines, selected cliché endings, and topics too similar to recent ASTRA content. Validation does not prove factual accuracy, originality in the legal sense, or audience performance.
+The complete spoken script is constrained to 100–120 words, including a specific 12–16-word audience question. Compact four-beat scenes allow 20–26 words each, with the prompt aiming for 22–24; seven-beat scenes allow 12–17 words each, aiming for 13–15. This gives the local narrator enough material to target the publisher's strict 50–60-second Shorts window without padding or artificial silence. Validation rejects incorrect role order, weak length, generic CTAs, repeated lines, selected cliché endings, and topics too similar to recent ASTRA content. Validation does not prove factual accuracy, originality in the legal sense, or audience performance.
 
 Candidates are explicitly marked `approved: false`, `production_ready: false`, and `published: false`. The renderer refuses candidates without those explicit review-only flags and validates the expected scene-role sequence.
 
@@ -124,7 +124,7 @@ The output is for human review only. No workflow in this caption-only path uploa
 
 - The 4B model is a practical CPU-runner starting point, not a frontier writing model.
 - A green contract-test workflow proves software contracts, not that the model will produce a strong story on every attempt.
-- Audio duration is checked after synthesis; a script can pass text validation and still fail the render-duration gate.
+- Audio duration is checked after synthesis against the same strict 50–60-second window used by the publisher, signed review contract and batch aggregator. The bounded voice-speed correction is a small adjustment, not a substitute for adequate narration.
 - GitHub runner capacity, cache quotas, artifact retention, and model download times can affect throughput.
 - Actual audience performance must be calibrated from retention and engagement data after reviewed videos are published by an authorized operator.
 
@@ -241,8 +241,7 @@ contract gaps without creating a publisher candidate or touching queue/history.
 
 The existing publisher requires Shorts to be strictly longer than 50 and shorter
 than 60 seconds, and requires burned-in caption QA with complete scene coverage
-and at least one covered word. The caption-only review handoff currently checks
-a 28–40 second video plus a caption sidecar. Those are not equivalent contracts.
-The audit records this mismatch rather than stretching, padding, or promoting a
-caption video. It also leaves fresh duplicate-history, YouTube-ID, quota, and
+and at least one covered word. The caption renderer, signed review handoff, batch aggregator and publisher now share
+the same strict 50–60-second duration contract. The audit still requires measured
+render evidence and does not treat a word-count target as proof of actual duration. It also leaves fresh duplicate-history, YouTube-ID, quota, and
 five-minute spacing checks for the final live release preflight.
