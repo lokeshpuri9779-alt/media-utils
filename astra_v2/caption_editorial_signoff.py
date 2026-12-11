@@ -19,6 +19,16 @@ from astra_v2.caption_handoff_contract import (
     _canonical, _json, _sha256, verify_review_bundle,
 )
 
+def _validate_source_evidence(packet):
+    lane = packet.get("content_type")
+    sources = packet.get("research_sources")
+    if not isinstance(sources, list) or packet.get("research_source_count") != len(sources):
+        raise ValueError("editorial_source_manifest_mismatch")
+    from astra_v2.github_local_story_generator import SOURCED_FACTUAL_LANES, validate_source_pack
+    if lane in SOURCED_FACTUAL_LANES:
+        validate_source_pack(sources, lane)
+
+
 CHECKS = (
     "content_accuracy",
     "claim_and_source_verification",
@@ -57,6 +67,7 @@ def sign_caption_editorial_approval(*, bundle_dir, independent_public_key,
     candidate = _json(root / "candidate.json")
     packet_path = root / "production-review-packet.json"
     packet = _json(packet_path)
+    _validate_source_evidence(packet)
     if packet.get("packet_type") != "caption_short_production_review":
         raise ValueError("editorial_packet_type_invalid")
     for flag in ("production_approval", "production_ready", "publisher_eligible", "published"):
@@ -113,7 +124,7 @@ def sign_caption_editorial_approval(*, bundle_dir, independent_public_key,
     descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            stream.write(json.dumps(signed, sort_keys=True, indent=2) + "\\n")
+            stream.write(json.dumps(signed, sort_keys=True, indent=2) + "\n")
         result = verify_caption_editorial_approval(
             root, independent_public_key, public_key)
         if result.get("verified") is not True:
@@ -141,6 +152,7 @@ def verify_caption_editorial_approval(bundle_dir, independent_public_key,
     packet_path = root / "production-review-packet.json"
     decision_path = root / "editorial-decision.json"
     packet = _json(packet_path)
+    _validate_source_evidence(packet)
     document = _json(decision_path)
     if set(document) != {"record", "signature_ed25519"}:
         raise ValueError("editorial_decision_schema_invalid")
@@ -158,7 +170,9 @@ def verify_caption_editorial_approval(bundle_dir, independent_public_key,
             or record.get("complete_editorial_review") is not True):
         raise ValueError("editorial_review_not_approved")
     reviewer = record.get("editorial_reviewer_id")
-    if not isinstance(reviewer, str) or reviewer == verification["reviewer_id"]:
+    if (not isinstance(reviewer, str)
+            or not re.fullmatch(r"[A-Za-z0-9_.-]{3,100}", reviewer)
+            or reviewer == verification["reviewer_id"]):
         raise ValueError("editorial_reviewer_identity_invalid")
     timestamp = record.get("reviewed_at")
     try:
@@ -176,7 +190,8 @@ def verify_caption_editorial_approval(bundle_dir, independent_public_key,
     }
     if any(record.get(k) != v for k, v in expected.items()):
         raise ValueError("editorial_evidence_hash_mismatch")
-    if packet.get("independent_reviewer_id") != verification["reviewer_id"]:
+    if (packet.get("independent_reviewer_id") != verification["reviewer_id"]
+            or packet.get("editorial_review", {}).get("status") != "pending"):
         raise ValueError("editorial_packet_independent_review_mismatch")
     checklist = record.get("checklist")
     if not isinstance(checklist, dict) or set(checklist) != set(CHECKS):
