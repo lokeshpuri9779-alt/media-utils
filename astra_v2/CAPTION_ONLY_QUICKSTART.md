@@ -229,3 +229,20 @@ and matches the separately provisioned trusted public key. The production approv
 stage verifies this signature before accepting the QA verdict. Unsigned registries
 remain usable only by legacy generic QA code; they are rejected by this caption
 production approval stage.
+
+
+### Read-only publisher compatibility audit
+
+After the fourth-person integration-review receipt is signed, run
+`python -m astra_v2.caption_publisher_compatibility_audit` only through a
+reviewed local invocation with the same trusted keys used by the verifier.
+The audit is intentionally non-publishable: it reports the actual publisher
+contract gaps without creating a publisher candidate or touching queue/history.
+
+The existing publisher requires Shorts to be strictly longer than 50 and shorter
+than 60 seconds, and requires burned-in caption QA with complete scene coverage
+and at least one covered word. The caption-only review handoff currently checks
+a 28–40 second video plus a caption sidecar. Those are not equivalent contracts.
+The audit records this mismatch rather than stretching, padding, or promoting a
+caption video. It also leaves fresh duplicate-history, YouTube-ID, quota, and
+five-minute spacing checks for the final live release preflight.
