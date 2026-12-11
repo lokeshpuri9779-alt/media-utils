@@ -35,6 +35,7 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
             "record": {
                 "candidate_id": self.candidate["content_id"],
                 "decision": "approve_for_production_integration",
+                "caption_duration_profile": "legacy_review_28_40_v1",
             },
             "signature_ed25519": "opaque",
         }))
