@@ -55,25 +55,6 @@ def build_caption_publisher_compatibility_audit(
     if candidate_id != verified.get("candidate_id") or candidate_id != approval.get("candidate_id"):
         raise ValueError("caption_compatibility_candidate_identity_mismatch")
 
-    # The existing publisher's actual short gate requires an MP4 duration
-    # strictly between 50 and 60 seconds, plus burned-in caption QA coverage.
-    # The caption-only handoff contract currently validates 28–40 seconds and
-    # a sidecar; it does not certify those publisher-specific conditions.
-    publisher_required = {
-        "content_id": bool(candidate_id),
-        "title": bool(isinstance(candidate.get("title"), str) and candidate["title"].strip()),
-        "description": bool(isinstance(candidate.get("description"), str) and candidate["description"].strip()),
-        "genre": bool(isinstance(candidate.get("genre"), str) and candidate["genre"].strip()),
-        "format": True,
-        "renderer": True,
-        "synthetic": type(candidate.get("synthetic")) is bool,
-        "media": (root / "rayvan-short.mp4").is_file(),
-        "production_ready": candidate.get("production_ready") is True,
-        "caption_qa.status_pass": bool(caption_qa_pass),
-        "caption_qa.burned_in_true": bool(caption_qa_pass and caption_qa.get("burned_in") is True),
-        "caption_qa.scene_coverage_complete": bool(caption_qa_pass and caption_qa.get("covered_scenes") == caption_qa.get("scene_count")),
-        "caption_qa.words_covered": bool(caption_qa_pass and caption_qa.get("covered_words", 0) > 0),
-    }
     caption_rows = sidecar.get("captions")
     sidecar_nonempty = isinstance(caption_rows, list) and bool(caption_rows)
     caption_qa = sidecar.get("caption_qa")
@@ -92,6 +73,23 @@ def build_caption_publisher_compatibility_audit(
         and caption_word_count > 0
         and caption_qa.get("failures") == []
     )
+    # The existing publisher requires a measured 50–60 second MP4 and
+    # independently verified burned-in caption coverage.
+    publisher_required = {
+        "content_id": bool(candidate_id),
+        "title": bool(isinstance(candidate.get("title"), str) and candidate["title"].strip()),
+        "description": bool(isinstance(candidate.get("description"), str) and candidate["description"].strip()),
+        "genre": bool(isinstance(candidate.get("genre"), str) and candidate["genre"].strip()),
+        "format": True,
+        "renderer": True,
+        "synthetic": type(candidate.get("synthetic")) is bool,
+        "media": (root / "rayvan-short.mp4").is_file(),
+        "production_ready": candidate.get("production_ready") is True,
+        "caption_qa.status_pass": bool(caption_qa_pass),
+        "caption_qa.burned_in_true": bool(caption_qa_pass and caption_qa.get("burned_in") is True),
+        "caption_qa.scene_coverage_complete": bool(caption_qa_pass and caption_qa.get("covered_scenes") == caption_qa.get("scene_count")),
+        "caption_qa.words_covered": bool(caption_qa_pass and caption_qa.get("covered_words", 0) > 0),
+    }
     render_info = review.get("render") if isinstance(review.get("render"), dict) else review
     observed_duration = render_info.get("duration_seconds")
     duration_valid = (
