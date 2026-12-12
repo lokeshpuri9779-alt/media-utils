@@ -3,7 +3,7 @@
   "day": "2026-12-12",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 1,
-  "confirmed_today": 0,
+  "confirmed_today": 1,
   "last_attempt_at": "2026-12-12T05:52:01.970778+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16594,22 +16594,21 @@
       "plot_fingerprint": "",
       "story_beats": [],
       "genre": "current"
-    }
-  },
-  "pending": {
-    "boGZ5dqnvEk": {
-      "content_id": "trend-brief-2026-12-11-am",
+    },
+    "trend-brief-2026-12-11-am": {
+      "video_id": "boGZ5dqnvEk",
+      "confirmed_at": "2026-12-12T05:53:49.568078+00:00",
       "title": "A closer look at starbucks news for 2027 | RAYVAN",
-      "day": "2026-12-12",
-      "uploaded_at": "2026-12-12T05:52:03.969362+00:00",
-      "genre": "current",
       "format": "long",
+      "uploaded_at": "2026-12-12T05:52:03.969362+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "",
       "story_beats": [],
-      "renderer": "studio-7.3.1"
+      "genre": "current"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-12T05:51:21.555281+00:00",
@@ -33624,6 +33623,6 @@
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-10T23:30:17.078190+00:00",
+  "last_reconciliation_at": "2026-12-12T05:53:49.188028+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
