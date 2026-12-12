@@ -558,6 +558,10 @@ def proposal(index):
         "content_id": "astra-proposal-" + hashlib.sha256(f"proposal-{index}".encode()).hexdigest()[:20],
         "title": title,
         "kind": "unreviewed_causal_draft",
+        # This deterministic proposal engine generates mystery plots. Keep the
+        # family explicit so downstream supply analytics never infer it from a
+        # missing field or silently classify unrelated legacy records.
+        "genre": "mystery",
         "production_ready": False,
         "proposal_index": index,
         "plot_fingerprint": hashlib.sha256(fingerprint_text.encode()).hexdigest(),
