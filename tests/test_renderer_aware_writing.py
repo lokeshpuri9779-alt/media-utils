@@ -43,6 +43,8 @@ class RendererAwareWritingTests(unittest.TestCase):
         from astra_v2.pillow_duo_scene import ACTORS, PROPS
         self.assertLessEqual(set(SUPPORTED_ANIMALS), set(ACTORS))
         self.assertLessEqual(set(SUPPORTED_PROPS), set(PROPS))
+        from astra_v2.renderer_capabilities import STORY_FAITHFUL_PROPS
+        self.assertEqual(set(SUPPORTED_PROPS), set(STORY_FAITHFUL_PROPS))
         from astra_v2.visual_artifact_library import SCENES
         self.assertEqual(len(RENDERER_AWARE_DOMAINS), 12)
         self.assertTrue(all(any(scene in domain.split() for scene in SCENES)
@@ -235,6 +237,18 @@ class RendererAwareWritingTests(unittest.TestCase):
         self.assertEqual(recent_plot_exclusions(None), "")
         self.assertEqual(recent_plot_exclusions(["not a story", {}]), "")
         self.assertIn("Valid", recent_plot_exclusions([{"title": "Valid"}]))
+
+
+    def test_domain_bank_never_names_generic_fallback_props(self):
+        import re
+        from astra_v2.pillow_duo_scene import PROPS
+        unsupported = set(PROPS) - set(SUPPORTED_PROPS)
+        domain_tokens = set(re.findall(
+            r"[a-z]+", " ".join(RENDERER_AWARE_DOMAINS).casefold()
+        ))
+        self.assertFalse(domain_tokens & unsupported,
+                         "renderer domains name non-faithful props: "
+                         + repr(sorted(domain_tokens & unsupported)))
 
 
 if __name__ == "__main__":
