@@ -189,6 +189,7 @@ jobs:
             --output "output/${{ matrix.lane }}/candidate.json" \
             --history data/story_history.jsonl \
             --lane "${{ matrix.lane }}" \
+            --duration-profile publisher_short_50_60_v1 \
             --seed "${{ github.run_id }}${{ matrix.seed_suffix }}" \
             ${{ contains(fromJSON('["science_explained","india_gk","money_business","geography_gk","psychology","what_if","trending_topics"]'), matrix.lane) && format('--sources-file output/{0}/sources.json', matrix.lane) || '' }}
 
