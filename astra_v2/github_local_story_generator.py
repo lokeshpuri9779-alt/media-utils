@@ -573,6 +573,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     )
     last_error = None
     retry_feedback = None
+    retry_candidate = None
     validated = None
     for attempt in range(3):
         prompt = _build_prompt(lane, history, seed + attempt, sources, retry_feedback, duration_profile, retry_candidate)
