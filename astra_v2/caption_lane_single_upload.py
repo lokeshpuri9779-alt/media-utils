@@ -235,6 +235,7 @@ def publish_caption_lane_once(
             "attempt_id": attempt_id, "candidate_id": candidate_id,
             "channel_id": expected_channel_id, "video_id": video_id,
             "title": title,
+            "uploaded_at": datetime.now(timezone.utc).isoformat(),
             "url": "https://www.youtube.com/watch?v=" + video_id,
             "status": "public_upload_confirmed" if published else "upload_created_public_status_unconfirmed",
             "privacy_status": privacy,
