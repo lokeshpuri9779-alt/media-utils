@@ -28,6 +28,13 @@ from astra_v2.caption_duration_profiles import (
 WIDTH, HEIGHT, FPS, RATE = 1080, 1920, 30, 24000
 
 
+def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
+    """Write one FFmpeg concat-demuxer entry per video segment."""
+    with path.open("w", encoding="utf-8") as handle:
+        for segment in segment_paths:
+            handle.write(f"file '{segment.as_posix()}'\n")
+
+
 def caption_chunks(text: str, max_words: int = 6) -> list[str]:
     """Split narration into readable punctuation-aware caption phrases."""
     words = re.findall(r"\S+", str(text).strip())
@@ -238,7 +245,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
 
         with segment_list.open("w", encoding="utf-8") as handle:
             for segment in segment_paths:
-                handle.write(f"file '{segment.as_posix()}'\\n")
+        _write_concat_manifest(segment_list, segment_paths)
         command = [
             get_ffmpeg_exe(), "-y", "-f", "concat", "-safe", "0",
             "-i", str(segment_list), "-i", str(concat_path),
