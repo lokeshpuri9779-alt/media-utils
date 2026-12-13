@@ -164,7 +164,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         publisher = _build_prompt("brain_puzzle", [], 42, duration_profile=PUBLISHER_SHORT)
         self.assertIn("65–85 words", legacy)
         self.assertIn("100–120 words", publisher)
-        self.assertIn("22–26 words", publisher)
+        self.assertIn("18–30 words", publisher)
 
     def test_creative_direction_is_deterministic_and_varied(self):
         first = creative_direction("brain_puzzle", 12345)
