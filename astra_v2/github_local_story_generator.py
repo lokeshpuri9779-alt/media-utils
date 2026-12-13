@@ -485,7 +485,7 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
         return (
             f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
             f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
-            f"(add at least {minimum - count} useful words). Preserve the scene's role and meaning; "
+            f"(add at least {target - count} useful words). Preserve the scene's role and meaning; "
             "add a concrete clue, necessary condition, or clear explanation, never filler. "
             "Count the revised line word by word before returning the complete JSON. "
             "Do not shorten any other scene."
@@ -495,7 +495,7 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
         return (
             f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
             f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
-            f"(remove at least {count - maximum} words). Preserve the essential information. "
+            f"(remove at least {count - target} words). Preserve the essential information. "
             "Count the revised line word by word before returning the complete JSON. "
             "Do not alter any other scene."
         )
