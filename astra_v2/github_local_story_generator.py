@@ -533,7 +533,7 @@ def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str)
 def _question_retry_feedback(parsed: dict | None, error: Exception) -> str | None:
     """Give the model a precise repair target when the audience question fails validation."""
     match = re.search(
-        r"Audience engagement question must be (\\d+)–(\\d+) words and end with \\?",
+        r"Audience engagement question must be (\d+)–(\d+) words and end with \?",
         str(error),
     )
     if not match or not isinstance(parsed, dict):
