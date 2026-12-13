@@ -81,6 +81,8 @@ def publish_caption_lane_once(
         raise ValueError("automatic_retry_must_remain_disabled")
     if authorization.get("channel_id") != expected_channel_id:
         raise ValueError("single_upload_channel_mismatch")
+    if type(authorization.get("made_for_kids")) is not bool:
+        raise ValueError("caption_lane_publish_audience_classification_required")
 
     preview_path = root / "caption-lane-queue-write-preview.json"
     if preview_path.is_symlink() or not preview_path.is_file():
@@ -180,7 +182,8 @@ def publish_caption_lane_once(
         )
         if (final_authorization.get("attempt_id") != attempt_id
                 or final_authorization.get("one_public_upload_authorized") is not True
-                or final_authorization.get("channel_id") != expected_channel_id):
+                or final_authorization.get("channel_id") != expected_channel_id
+                or final_authorization.get("made_for_kids") is not authorization.get("made_for_kids")):
             raise ValueError("caption_lane_final_upload_authorization_changed")
         for field, path in (
             ("candidate_sha256", candidate_path),
@@ -202,7 +205,8 @@ def publish_caption_lane_once(
         })
         try:
             video_id = youtube.upload(
-                video_path, title, description, synthetic=True, made_for_kids=False)
+                video_path, title, description, synthetic=True,
+                made_for_kids=authorization["made_for_kids"])
         except Exception:
             failure = {
                 "schema": "astra.caption.lane_upload_result.v1",
