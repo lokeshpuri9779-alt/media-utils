@@ -5,21 +5,36 @@ No story approval, new renderer, or publisher bypass is performed here.
 import os
 from pathlib import Path
 
-from astra_v2.story_art_direction import bind_reviewed_scenes
+from astra_v2.story_art_direction import (
+    bind_reviewed_scenes, bind_reviewed_character_scenes,
+)
 
 
 def attach_reviewed_art(story, *, environ=None):
     env = os.environ if environ is None else environ
     path = env.get("ASTRA_PRELOAD_REVIEWED_ART_MANIFEST", "").strip()
-    if not path:
+    character_path = env.get(
+        "ASTRA_PRELOAD_REVIEWED_CHARACTER_MANIFEST", ""
+    ).strip()
+    if not path and not character_path:
         return story
     if not isinstance(story, dict) or not story.get("content_id"):
         raise ValueError("reviewed_art_story_identity_required")
-    manifest = Path(path).resolve(strict=True)
     beats = story.get("story_beats")
     if not isinstance(beats, list) or not beats:
         raise ValueError("reviewed_art_story_beats_required")
-    # Validate full-story scene coverage and SHA-checked approved asset bytes
-    # before spending time on voice synthesis or video rendering.
-    bind_reviewed_scenes(beats, story["content_id"], manifest)
-    return {**story, "reviewed_art_manifest": str(manifest)}
+    result = dict(story)
+    # Both manifests are independently opt-in and fully validated before
+    # voice synthesis or video rendering. Character sprites are a foreground
+    # layer; they never replace the full-frame scene background.
+    if path:
+        manifest = Path(path).resolve(strict=True)
+        bind_reviewed_scenes(beats, story["content_id"], manifest)
+        result["reviewed_art_manifest"] = str(manifest)
+    if character_path:
+        character_manifest = Path(character_path).resolve(strict=True)
+        bind_reviewed_character_scenes(
+            beats, story["content_id"], character_manifest
+        )
+        result["reviewed_character_art_manifest"] = str(character_manifest)
+    return result

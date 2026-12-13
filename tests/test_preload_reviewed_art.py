@@ -40,6 +40,26 @@ class PreloadReviewedArtTests(unittest.TestCase):
                 attach_reviewed_art(story, environ={
                     "ASTRA_PRELOAD_REVIEWED_ART_MANIFEST": str(manifest)})
 
+    def test_character_manifest_attaches_independently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            png = root / "art" / "assets" / "reviewed" / "character.png"
+            png.parent.mkdir(parents=True)
+            Image.new("RGBA", (512, 512), (0, 0, 0, 0)).save(png)
+            manifest = root / "art" / "character-manifest.json"
+            manifest.write_text(json.dumps({"assets": [{
+                "id": "approved-character-001", "status": "approved",
+                "category": "character", "story_content_id": "test",
+                "scene_id": "001", "sha256": hashlib.sha256(png.read_bytes()).hexdigest(),
+                "path": "art/assets/reviewed/character.png", "tags": ["fox"]
+            }]}))
+            story = {"content_id": "test", "story_beats": [{"speech": "Fox."}]}
+            result = attach_reviewed_art(story, environ={
+                "ASTRA_PRELOAD_REVIEWED_CHARACTER_MANIFEST": str(manifest)})
+            self.assertEqual(result["reviewed_character_art_manifest"], str(manifest))
+            self.assertNotIn("reviewed_art_manifest", result)
+            self.assertNotIn("reviewed_character_art_manifest", story)
+
     def test_missing_manifest_fails_closed(self):
         with self.assertRaises(FileNotFoundError):
             attach_reviewed_art({"content_id": "test", "story_beats": [{"speech": "Fox."}]},

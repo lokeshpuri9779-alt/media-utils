@@ -81,3 +81,31 @@ def bind_reviewed_scenes(plan, content_id, manifest_path):
                       "story_content_id": content_id, "scene_id": scene_id,
                       "artwork_manifest_path": str(manifest_path)})
     return bound
+
+
+def bind_reviewed_character_scenes(plan, content_id, manifest_path):
+    """Bind one independently approved transparent character sprite per exact scene.
+
+    This is deliberately separate from full-frame illustration binding. The
+    existing Studio asset compositor handles the character category and still
+    verifies the approved PNG hash at render time.
+    """
+    from astra.asset_library import load_assets
+    if not isinstance(content_id, str) or not content_id.strip() or not plan:
+        raise ValueError("Story identity and nonempty directed plan required")
+    assets = load_assets(manifest_path)
+    bound = []
+    for index, shot in enumerate(plan):
+        scene_id = f"{index + 1:03d}"
+        matches = [asset for asset in assets
+                   if asset.get("story_content_id") == content_id
+                   and asset.get("scene_id") == scene_id
+                   and asset.get("category") == "character"
+                   and asset.get("sha256")]
+        if len(matches) != 1:
+            raise ValueError(
+                f"Missing or ambiguous approved character sprite for scene {scene_id}")
+        bound.append({**shot, "character_artwork_asset_id": matches[0]["id"],
+                      "story_content_id": content_id, "scene_id": scene_id,
+                      "character_artwork_manifest_path": str(manifest_path)})
+    return bound

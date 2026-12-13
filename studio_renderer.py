@@ -1348,6 +1348,16 @@ def render_frame(plan,t,genre,total):
             draw_visual(im,s,t,u,accent)
     elif genre == 'fiction' and not layers['draw_cached_media'] and not layers['draw_director_asset']:
         raise CreativeReject('Unified Studio: fiction scene has no drawable visual or authorized media.')
+    # Independently approved character art is composited as a transparent
+    # foreground over the selected scene visual, never as a replacement.
+    if s.get('character_artwork_asset_id'):
+        from astra_v2.reviewed_character_compositor import draw_reviewed_character_overlay
+        try:
+            draw_reviewed_character_overlay(im, s, t)
+        except (OSError, ValueError) as exc:
+            raise CreativeReject(
+                'Required reviewed character foreground is unavailable or invalid'
+            ) from exc
     if str(s.get('creative_format') or '')=='documentary_montage' and .36 < (u/max(.2,s['duration'])) < .62:
         p=(u/max(.2,s['duration'])-.36)/.26
         pulse=1.0+0.018*math.sin(min(1,p)*math.pi)
@@ -1921,6 +1931,11 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
         from astra_v2.story_art_direction import bind_reviewed_scenes
         plan = bind_reviewed_scenes(plan, ch.get("content_id"),
                                    ch["reviewed_art_manifest"])
+    if ch.get("reviewed_character_art_manifest"):
+        from astra_v2.story_art_direction import bind_reviewed_character_scenes
+        plan = bind_reviewed_character_scenes(
+            plan, ch.get("content_id"), ch["reviewed_character_art_manifest"]
+        )
     if any(s.get("creative_format")=="ai_character_cinematic" for s in plan):
         ch["character_storyboard_plan"]=character_storyboard(ch,plan)
     # Fail before asset acquisition, narration and FFmpeg when strict Pillow
