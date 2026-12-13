@@ -56,7 +56,7 @@ class StoryVisualSubshotTests(unittest.TestCase):
         self.assertTrue(all(shot["visual_subshot_count"] == 6 for shot in shots))
         self.assertEqual(
             {shot["director_camera"] for shot in shots},
-            {"push", "track", "drift", "reveal"},
+            {"push", "track", "drift"},
         )
         self.assertGreater(sum(shot["min_duration"] for shot in shots), 50)
 
