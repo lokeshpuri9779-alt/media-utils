@@ -113,6 +113,12 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
         with p1, p2, self.assertRaisesRegex(ValueError, "expired_or_overlong"):
             self.call()
 
+    def test_rejects_missing_audience_classification(self):
+        self.write_auth(made_for_kids="unknown")
+        p1, p2 = self.patch_upstream()
+        with p1, p2, self.assertRaisesRegex(ValueError, "audience_classification_required"):
+            self.call()
+
     def test_rejects_media_hash_mismatch(self):
         self.write_auth(video_sha256="d"*64)
         p1, p2 = self.patch_upstream()
