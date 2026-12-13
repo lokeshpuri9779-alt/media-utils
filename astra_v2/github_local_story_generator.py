@@ -481,21 +481,23 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
     speech = str(scene.get("speech") or "")
     count = len(_words(speech))
     if count < minimum:
-        target = min(maximum, minimum + 1)
+        target = (minimum + maximum) // 2
         return (
             f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
-            f"Rewrite ONLY scene {scene_index} to contain exactly {target}–{maximum} words "
-            f"(add at least {target - count} useful words). Preserve the scene's role and meaning; "
+            f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
+            f"(add at least {minimum - count} useful words). Preserve the scene's role and meaning; "
             "add a concrete clue, necessary condition, or clear explanation, never filler. "
-            "Count this revised line before returning the complete JSON."
+            "Count the revised line word by word before returning the complete JSON. "
+            "Do not shorten any other scene."
         )
     if count > maximum:
-        target = max(minimum, maximum - 1)
+        target = (minimum + maximum) // 2
         return (
             f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
-            f"Rewrite ONLY scene {scene_index} to contain {minimum}–{target} words "
-            f"(remove at least {count - target} words). Preserve the essential information. "
-            "Count this revised line before returning the complete JSON."
+            f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
+            f"(remove at least {count - maximum} words). Preserve the essential information. "
+            "Count the revised line word by word before returning the complete JSON. "
+            "Do not alter any other scene."
         )
     return None
 
@@ -631,7 +633,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     last_error = None
     retry_feedback = None
     validated = None
-    for attempt in range(3):
+    for attempt in range(4):
         prompt = _build_prompt(lane, history, seed + attempt, sources, retry_feedback, duration_profile)
         messages = [
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
@@ -692,8 +694,8 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             if role_repair:
                 retry_feedback = role_repair
             # Give the model an arithmetic repair instruction when scene lines
-            # are valid individually but the complete spoken script is under budget.
-            if isinstance(parsed, dict) and "Complete spoken script must be 65–85 words" in str(exc):
+            # are valid individually but the complete spoken script misses this profile's budget.
+            if isinstance(parsed, dict) and "Complete spoken script must be" in str(exc):
                 parsed_scenes = parsed.get("performance_scenes") or []
                 scene_total = sum(
                     len(_words(str(scene.get("speech") or "")))
@@ -701,14 +703,31 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 )
                 question_total = len(_words(str(parsed.get("question") or "")))
                 total = scene_total + question_total
-                deficit = max(0, 65 - total)
-                retry_feedback = (
-                    f"The previous complete script had {total} words: {scene_total} in scene lines "
-                    f"plus {question_total} in the final question. The minimum is 65, so add at least "
-                    f"{deficit} useful spoken words. Target 72–78 total; for this four-scene format "
-                    "target 14–16 words in each scene and 10–14 in the question. "
-                    "Keep factual claims supported and add only useful context or explanation."
-                )
+                total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+                compact = len(STRUCTURES.get(lane, ROLES)) <= 4
+                if duration_profile == PUBLISHER_SHORT:
+                    scene_min, scene_max = (22, 26) if compact else (12, 15)
+                    question_min, question_max = 12, 16
+                else:
+                    scene_min, scene_max = (10, 18) if compact else (6, 14)
+                    question_min, question_max = 8, 20
+                target_total = (total_min + total_max) // 2
+                if total < total_min:
+                    deficit = target_total - total
+                    retry_feedback = (
+                        f"The previous complete script had {total} words: {scene_total} in scene lines "
+                        f"plus {question_total} in the final question. This profile requires {total_min}–{total_max}; "
+                        f"add at least {total_min - total} useful words and aim for {target_total} total. "
+                        f"Keep each scene within {scene_min}–{scene_max} words and the question within "
+                        f"{question_min}–{question_max}. Add only supported, useful context or explanation."
+                    )
+                else:
+                    retry_feedback = (
+                        f"The previous complete script had {total} words, above this profile's {total_min}–{total_max} limit. "
+                        f"Trim at least {total - total_max} words and aim for {target_total} total while keeping each "
+                        f"scene within {scene_min}–{scene_max} words and the question within {question_min}–{question_max}. "
+                        "Preserve the central explanation and all source-supported facts."
+                    )
             last_error = ValueError(
                 f"Candidate rejected ({type(exc).__name__}: {exc}; "
                 f"finish_reason={finish_reason}; response_preview={preview})"
