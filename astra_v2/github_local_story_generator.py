@@ -149,6 +149,11 @@ DEFAULT_ENGAGEMENT_FORMATS = [
     "predict_then_reveal", "mini_case_study", "counterintuitive_explanation",
 ]
 
+def _candidate_response_format(lane: str) -> dict:
+    """Use llama-cpp-python JSON mode with its supported schema-constrained grammar."""
+    return {"type": "json_object", "schema": _candidate_json_schema(lane)}
+
+
 def _candidate_json_schema(lane: str = "surprise") -> dict:
     """Constrain local decoding to the lane-specific scene structure."""
     roles = STRUCTURES.get(lane, ROLES)
@@ -734,7 +739,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         ]
         result = llm.create_chat_completion(
             messages=messages,
-            response_format={"type": "json_schema", "schema": _candidate_json_schema(lane)},
+            response_format=_candidate_response_format(lane),
             temperature=0.78 if attempt == 0 else max(0.25, 0.50 - (attempt - 1) * 0.08),
             top_p=0.85,
             presence_penalty=1.5,

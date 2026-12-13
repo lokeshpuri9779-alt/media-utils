@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, collect
 
 
@@ -76,6 +76,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         first = select_engagement_format("brain_puzzle", 1)
         self.assertEqual(first, select_engagement_format("brain_puzzle", 1))
         self.assertNotEqual(first, select_engagement_format("brain_puzzle", 2))
+
+    def test_llama_cpp_response_format_activates_schema_constrained_json_mode(self):
+        response_format = _candidate_response_format("mystery")
+        self.assertEqual(response_format["type"], "json_object")
+        self.assertEqual(response_format["schema"], _candidate_json_schema("mystery"))
 
     def test_generation_schema_requires_exactly_seven_scenes(self):
         schema = _candidate_json_schema()
