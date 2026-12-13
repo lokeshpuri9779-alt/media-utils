@@ -462,7 +462,7 @@ def expand_story_visual_subshots(plan, story):
     if len(plan) != len(beats) or not plan:
         raise ValueError("visual subshot expansion requires one renderer shot per authored beat")
 
-    cameras = ("push", "track", "drift", "reveal", "orbit", "scan")
+    cameras = ("push", "track", "drift", "reveal")
     motions = ("arc", "scan", "pulse", "parallax", "glide", "track")
     layouts = ("center", "focus-left", "focus-right", "split")
     content_id = str(story.get("content_id") or story.get("title") or "astra-story")
