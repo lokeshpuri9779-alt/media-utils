@@ -159,5 +159,6 @@ def catalog(story):
     for beat in otter["story_beats"]:
         beat["story_environment"] = "harbor"
         beat["visual_prompt"] = f"Neri the otter at the harbor: {beat['speech']}"
+        beat["sub"] = "THE HARBOR BELL"
     stories.append(otter)
     return stories
