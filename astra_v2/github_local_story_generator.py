@@ -371,7 +371,8 @@ def _load_history(path: Path) -> list[dict]:
 def _build_prompt(lane: str, history: list[dict], seed: int,
                   sources: list[dict] | None = None,
                   retry_feedback: str | None = None,
-                  duration_profile: str = LEGACY_REVIEW) -> str:
+                  duration_profile: str = LEGACY_REVIEW,
+                  retry_candidate: dict | None = None) -> str:
     recent = [
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
         for row in history[-5:]
@@ -423,7 +424,9 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     direction = creative_direction(lane, seed)
     retry_block = (
         "IMPORTANT CORRECTION FROM THE PREVIOUS ATTEMPT: " + retry_feedback +
-        " Correct only the failing scene or field, preserve valid content, and recount every scene aloud before returning JSON. "
+        " The previous candidate is included below. Repair that candidate instead of starting over: preserve its valid premise, factual claims, title, question, and passing scenes; change only fields needed to satisfy the stated validation error. Return the complete corrected JSON object. Previous candidate JSON: " +
+        json.dumps(retry_candidate, ensure_ascii=False) +
+        ". Recount every scene aloud before returning JSON. "
         if retry_feedback else ""
     )
     return (
@@ -570,9 +573,10 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     )
     last_error = None
     retry_feedback = None
+    retry_candidate = None
     validated = None
     for attempt in range(3):
-        prompt = _build_prompt(lane, history, seed + attempt, sources, retry_feedback, duration_profile)
+        prompt = _build_prompt(lane, history, seed + attempt, sources, retry_feedback, duration_profile, retry_candidate)
         messages = [
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
             {"role": "user", "content": prompt},
@@ -613,6 +617,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                     f"(finish_reason={finish_reason}; fallback={fallback_finish})"
                 )
                 continue
+        parsed = None
         try:
             raw = _strip_reasoning_preamble(raw)
             parsed = json.loads(raw)
@@ -624,6 +629,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             preview = repr(raw[:400]) if isinstance(raw, str) else repr(raw)
             finish_reason = choice.get("finish_reason", "unknown")
             retry_feedback = f"{type(exc).__name__}: {exc}"
+            retry_candidate = parsed if isinstance(parsed, dict) else None
             # Give the model an arithmetic repair instruction when scene lines
             # are valid individually but the complete spoken script is under budget.
             if isinstance(parsed, dict) and "Complete spoken script must be 65–85 words" in str(exc):
