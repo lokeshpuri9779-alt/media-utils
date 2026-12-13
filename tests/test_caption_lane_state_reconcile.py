@@ -58,6 +58,38 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
             upload_result_path=self.result_path, now=NOW)
         self.assertEqual(result["status"], "already_reconciled")
 
+    def test_repairs_partial_duplicate_ledger_write_without_double_counting(self):
+        duplicate = json.loads(self.duplicate_path.read_text())
+        duplicate["published"]["candidate-1"] = {
+            "video_id": "video_123456", "title": "A Science Short",
+            "format": "short", "uploaded_at": "2026-12-13T12:00:00+00:00",
+        }
+        self.duplicate_path.write_text(json.dumps(duplicate))
+        result = reconcile_confirmed_caption_upload(
+            state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+            upload_result_path=self.result_path, now=NOW)
+        state = json.loads(self.state_path.read_text())
+        self.assertEqual(result["status"], "caption_lane_publication_reconciled")
+        self.assertEqual(state["confirmed_today"], 1)
+        self.assertEqual(state["published"]["candidate-1"]["video_id"], "video_123456")
+
+    def test_repairs_partial_state_write_without_rewriting_duplicate_history(self):
+        state = json.loads(self.state_path.read_text())
+        state["published"]["candidate-1"] = {
+            "video_id": "video_123456", "title": "A Science Short",
+            "format": "short", "uploaded_at": "2026-12-13T12:00:00+00:00",
+        }
+        state["day"] = "2026-12-13"
+        state["attempts"] = 1
+        state["confirmed_today"] = 1
+        self.state_path.write_text(json.dumps(state))
+        result = reconcile_confirmed_caption_upload(
+            state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+            upload_result_path=self.result_path, now=NOW)
+        duplicate = json.loads(self.duplicate_path.read_text())
+        self.assertEqual(result["status"], "caption_lane_publication_reconciled")
+        self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "video_123456")
+
     def test_rejects_non_public_or_unconfirmed_upload(self):
         data = json.loads(self.result_path.read_text())
         data["privacy_status"] = "private"
