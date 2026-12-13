@@ -22,6 +22,7 @@ class OriginalSupplyReplenishmentTests(unittest.TestCase):
         item = next(s for s in catalog()
                     if s["content_id"] == "rayvan-original-harborbell-v1")
         self.assertEqual(item["visual_subshots_per_beat"], 6)
+        self.assertTrue(item["no_watermark"])
         self.assertEqual(item["story_environment"], "harbor")
         self.assertEqual(item["story_cast"], ("otter",))
         self.assertEqual(len(item["story_beats"]), 4)
