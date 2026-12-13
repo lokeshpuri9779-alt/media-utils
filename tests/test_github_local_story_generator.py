@@ -362,8 +362,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertGreaterEqual(diagnostic.count('"what_if"'), 2)
-        self.assertIn('--direction "${{ inputs.lane }}"', diagnostic)
-        self.assertIn("format('--sources-file output/{0}/sources.json', inputs.lane)", diagnostic)
+        self.assertIn("--direction \"${{ inputs.lane || 'mystery' }}\"", diagnostic)
+        self.assertIn("format('--sources-file output/{0}/sources.json', inputs.lane || 'mystery')", diagnostic)
         self.assertGreaterEqual(batch.count('"what_if"'), 2)
         self.assertIn("format('--sources-file output/{0}/sources.json', matrix.lane)", batch)
 

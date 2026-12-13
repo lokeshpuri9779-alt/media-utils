@@ -1,6 +1,11 @@
 name: ASTRA Single-Lane Diagnostic
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/astra-single-lane-diagnostic.yml
   workflow_dispatch:
     inputs:
       lane:
@@ -24,7 +29,7 @@ on:
         type: string
 
 concurrency:
-  group: astra-caption-production
+  group: astra-caption-diagnostic
   cancel-in-progress: false
 
 permissions:
@@ -76,11 +81,11 @@ jobs:
           key: astra-kokoro-onnx-v1-model-files-v1.1
 
       - name: Collect independent factual evidence
-        if: contains(fromJSON('["science_explained","india_gk","money_business","geography_gk","psychology","what_if","trending_topics"]'), inputs.lane)
+        if: contains(fromJSON('["science_explained","india_gk","money_business","geography_gk","psychology","what_if","trending_topics"]'), inputs.lane || 'mystery')
         run: |
           python -m astra_v2.trend_source_collector \
-            --direction "${{ inputs.lane }}" \
-            --output "output/${{ inputs.lane }}/sources.json"
+            --direction "${{ inputs.lane || 'mystery' }}" \
+            --output "output/${{ inputs.lane || 'mystery' }}/sources.json"
 
       - name: Warm pinned Qwen model cache
         env:
@@ -131,26 +136,27 @@ jobs:
         env:
           HF_HOME: /home/runner/.cache/huggingface
         run: |
-          timeout --foreground --signal=TERM --kill-after=30s 12m python -m astra_v2.github_local_story_generator \
-            --output "output/${{ inputs.lane }}/candidate.json" \
+          timeout --foreground --signal=TERM --kill-after=30s 30m python -m astra_v2.github_local_story_generator \
+            --output "output/${{ inputs.lane || 'mystery' }}/candidate.json" \
             --history data/story_history.jsonl \
-            --lane "${{ inputs.lane }}" \
-            --seed "${{ inputs.seed }}" \
-            ${{ contains(fromJSON('["science_explained","india_gk","money_business","geography_gk","psychology","what_if","trending_topics"]'), inputs.lane) && format('--sources-file output/{0}/sources.json', inputs.lane) || '' }}
+            --lane "${{ inputs.lane || 'mystery' }}" \
+            --duration-profile publisher_short_50_60_v1 \
+            --seed "${{ inputs.seed || '20261213' }}" \
+            ${{ contains(fromJSON('["science_explained","india_gk","money_business","geography_gk","psychology","what_if","trending_topics"]'), inputs.lane || 'mystery') && format('--sources-file output/{0}/sources.json', inputs.lane || 'mystery') || '' }}
 
       - name: Render narration and synchronized captions
         env:
           ASTRA_VOICE_CACHE: /home/runner/.cache/astra-voice
         run: |
           timeout --foreground --signal=TERM --kill-after=30s 8m python -m astra_v2.caption_short_pipeline \
-            --candidate "output/${{ inputs.lane }}/candidate.json" \
-            --output "output/${{ inputs.lane }}/rayvan-short.mp4"
+            --candidate "output/${{ inputs.lane || 'mystery' }}/candidate.json" \
+            --output "output/${{ inputs.lane || 'mystery' }}/rayvan-short.mp4"
 
       - name: Upload diagnostic review package
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: astra-diagnostic-${{ inputs.lane }}-${{ github.run_id }}
-          path: output/${{ inputs.lane }}/
+          name: astra-diagnostic-${{ inputs.lane || 'mystery' }}-${{ github.run_id }}
+          path: output/${{ inputs.lane || 'mystery' }}/
           if-no-files-found: ignore
           retention-days: 7
