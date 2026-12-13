@@ -1,0 +1,226 @@
+name: ASTRA Caption Lane - One Approved YouTube Upload
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful main-branch run containing the complete signed caption release bundle
+        required: true
+        type: string
+      bundle_artifact_name:
+        description: Exact artifact name containing the complete bundle
+        required: true
+        type: string
+      mode:
+        description: Dry-run validation or one public upload
+        required: true
+        type: choice
+        options:
+          - dry_run
+          - publish_one_public_short
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: astra-v2-publishing
+  cancel-in-progress: false
+
+jobs:
+  publish-caption-short:
+    name: Verify and optionally publish one caption-only Short
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: astra-caption-publication
+    env:
+      ASTRA_CAPTION_LANE_EXECUTE: ${{ vars.ASTRA_CAPTION_LANE_EXECUTE || '0' }}
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_COMMUNITY_CLIENT_ID: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_ID }}
+      YOUTUBE_COMMUNITY_CLIENT_SECRET: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_SECRET }}
+      YOUTUBE_COMMUNITY_REFRESH_TOKEN: ${{ secrets.YOUTUBE_COMMUNITY_REFRESH_TOKEN }}
+      ASTRA_OAUTH_PRIORITY: ${{ vars.ASTRA_OAUTH_PRIORITY || '' }}
+      ASTRA_CAPTION_PUBLISH_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PUBLISH_PUBLIC_KEY }}
+      ASTRA_CAPTION_RELEASE_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_RELEASE_PUBLIC_KEY }}
+      ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY }}
+      ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY }}
+      ASTRA_CAPTION_QA_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_QA_PUBLIC_KEY }}
+      ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY }}
+      ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
+    steps:
+      - name: Check out ASTRA
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate source run identity and publication mode
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          MODE: ${{ inputs.mode }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Invalid source run ID"; exit 1; }
+          if [ "$MODE" = "publish_one_public_short" ] && [ "$ASTRA_CAPTION_LANE_EXECUTE" != "1" ]; then
+            echo "::error::Live publishing is disabled. ASTRA_CAPTION_LANE_EXECUTE must be explicitly set to 1 in the protected environment."
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          run = json.loads(Path(os.environ["RUNNER_TEMP"] + "/source-run.json").read_text())
+          if run.get("status") != "completed" or run.get("conclusion") != "success":
+              raise SystemExit("Source run must be completed successfully")
+          if run.get("head_branch") != "main":
+              raise SystemExit("Source artifact must originate from main")
+          repo = (run.get("head_repository") or {}).get("full_name")
+          if repo != os.environ["GITHUB_REPOSITORY"]:
+              raise SystemExit("Source artifact must originate from this repository")
+          print("ASTRA_CAPTION_SOURCE_RUN=verified")
+          PY
+
+      - name: Download exact signed caption release bundle
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.bundle_artifact_name }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          path: caption-bundle
+
+      - name: Validate required bundle members and prepare trusted keys
+        shell: bash
+        env:
+          ASTRA_CAPTION_PUBLISH_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PUBLISH_PUBLIC_KEY }}
+          ASTRA_CAPTION_RELEASE_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_RELEASE_PUBLIC_KEY }}
+          ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY }}
+          ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY }}
+          ASTRA_CAPTION_QA_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_QA_PUBLIC_KEY }}
+          ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY }}
+          ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          root=caption-bundle
+          for name in ASTRA_CAPTION_PUBLISH_PUBLIC_KEY ASTRA_CAPTION_RELEASE_PUBLIC_KEY ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY ASTRA_CAPTION_QA_PUBLIC_KEY ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY ASTRA_CAPTION_PLATFORM_PUBLIC_KEY; do
+            test -n "${!name}" || { echo "::error::Missing trusted key secret: $name"; exit 1; }
+          done
+          for file in candidate.json rayvan-short.mp4 rayvan-short.captions.json             caption-lane-queue-preview.json caption-lane-fresh-preflight.json             caption-lane-queue-write-preview.json caption-lane-release-authorization.json             caption-lane-publish-authorization.json platform-preflight.json             production-approval.json trusted-qa-registry.json; do
+            test -s "$root/$file" || { echo "::error::Missing signed bundle member: $file"; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/astra-caption-keys" "$RUNNER_TEMP/astra-caption-trusted"
+          printf '%s\n' "$ASTRA_CAPTION_PUBLISH_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/publish.pub"
+          printf '%s\n' "$ASTRA_CAPTION_RELEASE_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/release.pub"
+          printf '%s\n' "$ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/independent.pub"
+          printf '%s\n' "$ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/editorial.pub"
+          printf '%s\n' "$ASTRA_CAPTION_QA_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/qa.pub"
+          printf '%s\n' "$ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/production.pub"
+          printf '%s\n' "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/platform.pub"
+          for file in "$RUNNER_TEMP"/astra-caption-keys/*.pub; do
+            test -s "$file" || { echo "::error::Missing trusted public key"; exit 1; }
+          done
+          # QA registry must remain outside the signed media bundle.
+          cp "$root/trusted-qa-registry.json" "$RUNNER_TEMP/astra-caption-trusted/qa-registry.json"
+          echo "ASTRA_CAPTION_BUNDLE=validated"
+
+      - name: Install minimal YouTube and signature dependencies
+        run: python -m pip install --disable-pip-version-check 'httpx==0.28.1' 'cryptography==46.0.1'
+
+      - name: Require fresh durable state snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin astra-state
+          current="$(git rev-parse origin/astra-state)"
+          expected="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("caption-bundle/caption-lane-fresh-preflight.json").read_text())
+          print(report["snapshot"]["source_commit"])
+          PY
+          )"
+          if [ "$current" != "$expected" ]; then
+            echo "::error::Durable state changed after the signed fresh preflight. Regenerate the platform receipt and approvals."
+            exit 1
+          fi
+          echo "ASTRA_CAPTION_STATE_SNAPSHOT=current"
+
+      - name: Validate or publish one caption-only Short
+        id: publish
+        env:
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          keys="$RUNNER_TEMP/astra-caption-keys"
+          args=(
+            --bundle caption-bundle
+            --authorization caption-bundle/caption-lane-publish-authorization.json
+            --publish-public-key "$keys/publish.pub"
+            --queue-authorization caption-bundle/caption-lane-release-authorization.json
+            --release-public-key "$keys/release.pub"
+            --independent-public-key "$keys/independent.pub"
+            --editorial-public-key "$keys/editorial.pub"
+            --qa-registry "$RUNNER_TEMP/astra-caption-trusted/qa-registry.json"
+            --qa-public-key "$keys/qa.pub"
+            --production-public-key "$keys/production.pub"
+            --platform-receipt caption-bundle/platform-preflight.json
+            --platform-public-key "$keys/platform.pub"
+            --expected-channel-id UCc9fHSuRnqq_C2C0DpLyRRg
+          )
+          if [ "$MODE" = "publish_one_public_short" ]; then
+            primary_ok=0
+            community_ok=0
+            if [ -n "$YOUTUBE_CLIENT_ID" ] && [ -n "$YOUTUBE_CLIENT_SECRET" ] && [ -n "$YOUTUBE_REFRESH_TOKEN" ]; then primary_ok=1; fi
+            if [ -n "$YOUTUBE_COMMUNITY_CLIENT_ID" ] && [ -n "$YOUTUBE_COMMUNITY_CLIENT_SECRET" ] && [ -n "$YOUTUBE_COMMUNITY_REFRESH_TOKEN" ]; then community_ok=1; fi
+            if [ "$primary_ok" -ne 1 ] && [ "$community_ok" -ne 1 ]; then
+              echo "::error::No complete primary or community YouTube OAuth credential set is configured"; exit 1;
+            fi
+            args+=(--execute)
+          fi
+          python -m astra_v2.caption_lane_single_upload "${args[@]}" | tee "$RUNNER_TEMP/caption-publish-output.txt"
+          if [ "$MODE" = "publish_one_public_short" ]; then
+            test -s caption-bundle/caption-lane-upload-result.json
+            python - <<'PY'
+            import json
+            from pathlib import Path
+            result = json.loads(Path("caption-bundle/caption-lane-upload-result.json").read_text())
+            if result.get("status") != "public_upload_confirmed" or result.get("published") is not True:
+                raise SystemExit("Upload was not confirmed public; do not retry automatically")
+            PY
+          fi
+
+      - name: Reconcile confirmed publication to durable ASTRA history
+        if: inputs.mode == 'publish_one_public_short'
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin astra-state
+          state_sha="$(git rev-parse origin/astra-state)"
+          git worktree add --detach "$RUNNER_TEMP/astra-state" "$state_sha"
+          python -m astra_v2.caption_lane_state_reconcile             --state "$RUNNER_TEMP/astra-state/astra_v2_state.json"             --duplicate-protection "$RUNNER_TEMP/astra-state/astra_duplicate_protection.json"             --upload-result "$GITHUB_WORKSPACE/caption-bundle/caption-lane-upload-result.json"
+          if ! git -C "$RUNNER_TEMP/astra-state" diff --quiet; then
+            git -C "$RUNNER_TEMP/astra-state" config user.name "github-actions[bot]"
+            git -C "$RUNNER_TEMP/astra-state" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$RUNNER_TEMP/astra-state" add astra_v2_state.json astra_duplicate_protection.json
+            git -C "$RUNNER_TEMP/astra-state" commit -m "Record confirmed caption-only YouTube publication"
+            git -C "$RUNNER_TEMP/astra-state" push origin HEAD:refs/heads/astra-state
+          else
+            echo "ASTRA_CAPTION_STATE=already_reconciled"
+          fi
+
+      - name: Preserve upload result and attempt marker
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-publish-result-${{ github.run_id }}
+          path: |
+            caption-bundle/caption-lane-upload-attempt.json
+            caption-bundle/caption-lane-upload-result.json
+            caption-bundle/caption-lane-queue-write-preview.json
+          if-no-files-found: ignore
+          retention-days: 30

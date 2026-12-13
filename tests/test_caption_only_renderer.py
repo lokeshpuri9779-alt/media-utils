@@ -3,6 +3,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from astra_v2.caption_only_renderer import caption_chunks, _fit_speed_to_duration, _verify_mp4_streams
+from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
 
 
 class CaptionChunkTests(unittest.TestCase):
@@ -32,6 +33,11 @@ class CaptionChunkTests(unittest.TestCase):
     def test_speed_adjustment_stays_within_supported_bounds(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 5.0), 0.75)
         self.assertEqual(_fit_speed_to_duration(1.04, 100.0), 1.25)
+
+    def test_publisher_profile_uses_55_second_target_and_strict_bounds(self):
+        self.assertEqual(_fit_speed_to_duration(1.04, 55.0, duration_profile=PUBLISHER_SHORT), 1.04)
+        self.assertLess(_fit_speed_to_duration(1.04, 45.0, duration_profile=PUBLISHER_SHORT), 1.04)
+        self.assertGreater(_fit_speed_to_duration(1.04, 65.0, duration_profile=PUBLISHER_SHORT), 1.04)
 
     def test_mp4_verification_requires_both_video_and_audio_streams(self):
         with patch("astra_v2.caption_only_renderer.get_ffmpeg_exe", return_value="ffmpeg"), \

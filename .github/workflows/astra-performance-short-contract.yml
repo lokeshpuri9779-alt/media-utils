@@ -19,6 +19,8 @@ on:
       - "astra_v2/github_local_story_generator.py"
       - "astra_v2/trend_source_collector.py"
       - "astra_v2/caption_batch_aggregator.py"
+      - "astra_v2/caption_handoff_contract.py"
+      - "tests/test_caption_handoff_contract.py"
       - "tests/test_caption_batch_aggregator.py"
       - ".github/workflows/astra-parallel-caption-batch.yml"
       - ".github/workflows/astra-single-lane-diagnostic.yml"
@@ -42,7 +44,7 @@ jobs:
       - name: Install CPU-only Studio planning dependencies
         run: |
           python -m pip install --disable-pip-version-check \
-            'httpx==0.28.1' 'Pillow==11.3.0' 'imageio-ffmpeg==0.6.0' 'numpy==2.2.6'
+            'httpx==0.28.1' 'Pillow==11.3.0' 'imageio-ffmpeg==0.6.0' 'numpy==2.2.6' 'cryptography==45.0.7'
       - name: Validate multi-format content contract and legacy compatibility
         run: |
           python -m unittest discover -s tests -p "test_performance_short_*.py" -v
@@ -51,3 +53,4 @@ jobs:
           python -m unittest tests.test_caption_only_renderer tests.test_caption_short_pipeline -v
           python -m unittest tests.test_github_local_story_generator -v
           python -m unittest tests.test_caption_batch_aggregator -v
+          python -m unittest tests.test_caption_handoff_contract -v
