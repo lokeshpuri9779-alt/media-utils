@@ -3,7 +3,7 @@
   "day": "2026-12-13",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 2,
-  "confirmed_today": 1,
+  "confirmed_today": 2,
   "last_attempt_at": "2026-12-13T05:44:18.899121+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16618,16 +16618,14 @@
       "plot_fingerprint": "",
       "story_beats": [],
       "genre": "current"
-    }
-  },
-  "pending": {
-    "CgNpCKI5qac": {
-      "content_id": "rayvan-forge-9b973bd8899cc6d6",
+    },
+    "rayvan-forge-9b973bd8899cc6d6": {
+      "video_id": "CgNpCKI5qac",
+      "confirmed_at": "2026-12-13T05:46:08.768882+00:00",
       "title": "The Owl and the Moving Moon Shadow",
-      "day": "2026-12-13",
-      "uploaded_at": "2026-12-13T05:44:21.300235+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-13T05:44:21.300235+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "868b474fa5b647bbce702c009a422a2c49c2ce9c8603fa5de0a67cd26cda67a1",
       "story_beats": [
@@ -16680,9 +16678,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-13T05:43:31.499270+00:00",
@@ -33766,6 +33765,12 @@
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-13T05:16:48.487027+00:00",
-  "last_reconciliation_outcome": "confirmed"
+  "last_reconciliation_at": "2026-12-13T05:46:08.393016+00:00",
+  "last_reconciliation_outcome": "confirmed",
+  "pending_preload_wake": {
+    "confirmed_ids": [
+      "CgNpCKI5qac"
+    ],
+    "at": "2026-12-13T05:46:08.393016+00:00"
+  }
 }
