@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, validate_source_pack, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, validate_source_pack, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, collect
 
 
@@ -188,6 +188,33 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         direction = creative_direction("mystery", 12345)
         for value in direction.values():
             self.assertIn(value, prompt)
+
+    def test_scene_length_retry_feedback_targets_only_short_scene(self):
+        parsed = {"performance_scenes": [
+            {"role": "challenge", "speech": "A clock stops."},
+            {"role": "thinking_pause", "speech": "Pause and decide which clock is correct before the answer is revealed to everyone watching."},
+        ]}
+        feedback = _scene_length_retry_feedback(
+            parsed, ValueError("Scene 1 narration must contain 22–26 words")
+        )
+        self.assertIn("Scene 1 currently has 3 words", feedback)
+        self.assertIn("Rewrite ONLY scene 1", feedback)
+        self.assertIn("add at least 20 useful words", feedback)
+
+    def test_scene_length_retry_feedback_trims_only_overlong_scene(self):
+        parsed = {"performance_scenes": [
+            {"role": "challenge", "speech": " ".join(["clock"] * 30)}
+        ]}
+        feedback = _scene_length_retry_feedback(
+            parsed, ValueError("Scene 1 narration must contain 22–26 words")
+        )
+        self.assertIn("currently has 30 words", feedback)
+        self.assertIn("remove at least 5 words", feedback)
+
+    def test_scene_length_retry_feedback_ignores_unrelated_validation_errors(self):
+        self.assertIsNone(_scene_length_retry_feedback(
+            sample(), ValueError("Premise must be recoverable as 35–90 words")
+        ))
 
     def test_retry_prompt_includes_specific_validation_feedback(self):
         prompt = _build_prompt("brain_puzzle", [], 42, retry_feedback="Scene 3 narration must contain 12–18 words")

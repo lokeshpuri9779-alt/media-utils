@@ -462,6 +462,44 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     )
 
 
+
+def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str | None:
+    """Give the model a precise, scene-local repair target after a word-count rejection."""
+    match = re.search(
+        r"Scene (\\d+) narration must contain (\\d+)–(\\d+) words",
+        str(error),
+    )
+    if not match or not isinstance(parsed, dict):
+        return None
+    scene_index, minimum, maximum = (int(value) for value in match.groups())
+    scenes = parsed.get("performance_scenes")
+    if not isinstance(scenes, list) or not 1 <= scene_index <= len(scenes):
+        return None
+    scene = scenes[scene_index - 1]
+    if not isinstance(scene, dict):
+        return None
+    speech = str(scene.get("speech") or "")
+    count = len(_words(speech))
+    if count < minimum:
+        target = min(maximum, minimum + 1)
+        return (
+            f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
+            f"Rewrite ONLY scene {scene_index} to contain exactly {target}–{maximum} words "
+            f"(add at least {target - count} useful words). Preserve the scene's role and meaning; "
+            "add a concrete clue, necessary condition, or clear explanation, never filler. "
+            "Count this revised line before returning the complete JSON."
+        )
+    if count > maximum:
+        target = max(minimum, maximum - 1)
+        return (
+            f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
+            f"Rewrite ONLY scene {scene_index} to contain {minimum}–{target} words "
+            f"(remove at least {count - target} words). Preserve the essential information. "
+            "Count this revised line before returning the complete JSON."
+        )
+    return None
+
+
 def _strip_reasoning_preamble(raw):
     """Remove a leading Qwen-style reasoning block before parsing JSON."""
     if not isinstance(raw, str):
@@ -613,6 +651,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                     f"(finish_reason={finish_reason}; fallback={fallback_finish})"
                 )
                 continue
+        parsed = None
         try:
             raw = _strip_reasoning_preamble(raw)
             parsed = json.loads(raw)
@@ -624,6 +663,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             preview = repr(raw[:400]) if isinstance(raw, str) else repr(raw)
             finish_reason = choice.get("finish_reason", "unknown")
             retry_feedback = f"{type(exc).__name__}: {exc}"
+            scene_repair = _scene_length_retry_feedback(parsed, exc)
+            if scene_repair:
+                retry_feedback = scene_repair
             # Give the model an arithmetic repair instruction when scene lines
             # are valid individually but the complete spoken script is under budget.
             if isinstance(parsed, dict) and "Complete spoken script must be 65–85 words" in str(exc):
