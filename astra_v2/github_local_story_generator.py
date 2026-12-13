@@ -668,6 +668,14 @@ def validate_source_pack(sources: list[dict], lane: str) -> list[dict]:
         summary = unescape(re.sub(r"<[^>]+>", " ", str(item.get("summary") or "")))
         summary = " ".join(summary.split())
         parsed_url = urlsplit(url)
+        boilerplate = re.search(
+            r"comprehensive up-to-date news coverage|aggregated from sources all over the world|by google news",
+            summary, re.I,
+        )
+        if (parsed_url.hostname or "").lower() in {"news.google.com", "www.news.google.com"}:
+            continue
+        if boilerplate:
+            continue
         if not (title and parsed_url.scheme in {"https", "http"} and parsed_url.netloc
                 and publisher and published and len(summary) >= 20):
             continue
