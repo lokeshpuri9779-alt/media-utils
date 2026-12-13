@@ -139,7 +139,17 @@ def _substantive_summary(summary: str, title: str = "") -> bool:
     """Reject headline-only RSS descriptions and publisher boilerplate."""
     clean = unescape(re.sub(r"<[^>]+>", " ", str(summary or "")))
     clean = " ".join(clean.split())
-    words = re.findall(r"[a-z0-9]+", clean.lower())
+    lowered = clean.lower()
+    boilerplate = (
+        "comprehensive up-to-date news coverage",
+        "aggregated from sources all over the world",
+        "by google news",
+        "latest news and headlines",
+        "read the latest news",
+    )
+    if any(phrase in lowered for phrase in boilerplate):
+        return False
+    words = re.findall(r"[a-z0-9]+", lowered)
     title_words = set(re.findall(r"[a-z0-9]+", str(title or "").lower()))
     distinct_context = {word for word in words if len(word) > 2 and word not in title_words}
     return len(clean) >= 70 and len(words) >= 12 and len(distinct_context) >= 6
@@ -373,6 +383,17 @@ def collect(direction: str, output: str) -> list[dict]:
             "q": TOPIC_QUERIES[direction], "hl": "en-IN", "gl": "IN", "ceid": "IN:en"
         })
         sources = _parse_feed("https://news.google.com/rss/search?" + query, 20)
+        # Google News RSS often wraps publisher links and supplies generic
+        # aggregator boilerplate instead of article context. Supplement it
+        # with Bing's RSS, whose click-through URLs are unwrapped above.
+        bing_query = urllib.parse.urlencode({
+            "q": TOPIC_QUERIES[direction], "format": "rss",
+            "setmkt": "en-IN", "setlang": "en-IN",
+        })
+        try:
+            sources.extend(_parse_feed(BING_NEWS_URL + "?" + bing_query, 20))
+        except Exception as exc:
+            print(f"Skipping Bing RSS evidence fallback: {_source_error_label(exc)}")
     # Deduplicate by canonical feed URL while preserving order.
     unique = []
     seen = set()
