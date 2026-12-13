@@ -828,9 +828,21 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                         f"scene within {scene_min}–{scene_max} words and the question within {question_min}–{question_max}. "
                         "Preserve the central explanation and all source-supported facts."
                     )
+            observed_scenes = parsed.get("performance_scenes") if isinstance(parsed, dict) else None
+            observed_roles = (
+                [scene.get("role") if isinstance(scene, dict) else type(scene).__name__
+                 for scene in observed_scenes]
+                if isinstance(observed_scenes, list) else None
+            )
+            observed_word_counts = (
+                [len(_words(str(scene.get("speech") or ""))) if isinstance(scene, dict) else None
+                 for scene in observed_scenes]
+                if isinstance(observed_scenes, list) else None
+            )
             last_error = ValueError(
                 f"Candidate rejected ({type(exc).__name__}: {exc}; "
-                f"finish_reason={finish_reason}; response_preview={preview})"
+                f"finish_reason={finish_reason}; observed_roles={observed_roles}; "
+                f"scene_word_counts={observed_word_counts}; response_preview={preview})"
             )
     if validated is None:
         raise RuntimeError(f"Local model failed story quality gates after 5 attempts: {last_error}")
