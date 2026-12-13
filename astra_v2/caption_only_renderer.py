@@ -243,8 +243,6 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                 raise RuntimeError(f"FFmpeg did not produce cinematic segment {index}")
             segment_paths.append(segment)
 
-        with segment_list.open("w", encoding="utf-8") as handle:
-            for segment in segment_paths:
         _write_concat_manifest(segment_list, segment_paths)
         command = [
             get_ffmpeg_exe(), "-y", "-f", "concat", "-safe", "0",
