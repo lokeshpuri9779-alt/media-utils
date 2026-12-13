@@ -195,6 +195,22 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Scene 3 narration must contain 12–18 words", prompt)
         self.assertIn("recount every scene", prompt)
 
+    def test_retry_prompt_includes_previous_candidate_for_targeted_repair(self):
+        previous = {
+            "title": "A Test Story",
+            "premise": "A premise that should remain intact during a targeted repair.",
+            "question": "What would you have chosen in this situation?",
+            "performance_scenes": [{"role": "hook", "speech": "A short line."}],
+        }
+        prompt = _build_prompt(
+            "surprise", [], 42,
+            retry_feedback="Scene 1 narration must contain 6–14 words",
+            retry_candidate=previous,
+        )
+        self.assertIn('"title": "A Test Story"', prompt)
+        self.assertIn("preserve its valid premise", prompt)
+        self.assertIn("change only fields needed", prompt)
+
     def test_prompt_selects_an_engagement_mechanic(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("engagement mechanic", prompt)
