@@ -1,0 +1,169 @@
+"""Idempotently reconcile one confirmed caption-lane public upload to ASTRA state.
+
+This runs only after YouTube readback confirms privacyStatus=public. It updates
+the existing v2 state and protected duplicate ledger; it never uploads media.
+"""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+
+from astra_v2.control import IST, state_for_day
+
+
+def _load(path: Path, label: str) -> dict:
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 16 * 1024 * 1024:
+        raise ValueError(label + "_missing_or_invalid")
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise ValueError(label + "_invalid") from exc
+    if not isinstance(value, dict):
+        raise ValueError(label + "_invalid")
+    return value
+
+
+def _atomic_write(path: Path, value: dict) -> None:
+    if path.is_symlink():
+        raise ValueError("state_reconcile_target_must_not_be_symlink")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_name(path.name + ".caption-lane.tmp")
+    if temporary.exists() or temporary.is_symlink():
+        raise ValueError("state_reconcile_temporary_file_already_exists")
+    descriptor = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            stream.write(json.dumps(value, sort_keys=True, indent=2, ensure_ascii=False) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    except BaseException:
+        temporary.unlink(missing_ok=True)
+        raise
+
+
+def reconcile_confirmed_caption_upload(
+    *, state_path, duplicate_protection_path, upload_result_path, now=None,
+):
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("state_reconcile_now_must_be_timezone_aware")
+    now = now.astimezone(timezone.utc)
+
+    result = _load(Path(upload_result_path), "caption_upload_result")
+    if (result.get("schema") != "astra.caption.lane_upload_result.v1"
+            or result.get("status") != "public_upload_confirmed"
+            or result.get("published") is not True
+            or result.get("privacy_status") != "public"):
+        raise ValueError("caption_upload_not_confirmed_public")
+    candidate_id = result.get("candidate_id")
+    video_id = result.get("video_id")
+    channel_id = result.get("channel_id")
+    url = result.get("url")
+    if not all(isinstance(x, str) and x.strip() for x in (
+        candidate_id, video_id, channel_id, url, result.get("attempt_id")
+    )):
+        raise ValueError("caption_upload_identity_incomplete")
+    if url != "https://www.youtube.com/watch?v=" + video_id:
+        raise ValueError("caption_upload_url_mismatch")
+
+    state_file = Path(state_path)
+    duplicate_file = Path(duplicate_protection_path)
+    state_raw = _load(state_file, "astra_v2_state")
+    duplicate_raw = _load(duplicate_file, "duplicate_protection")
+    if state_raw.get("version") != 2 or not isinstance(state_raw.get("published"), dict) or not isinstance(state_raw.get("pending"), dict):
+        raise ValueError("astra_v2_state_schema_invalid")
+    if duplicate_raw.get("schema_version") != 1 or not isinstance(duplicate_raw.get("published"), dict) or not isinstance(duplicate_raw.get("stories"), list):
+        raise ValueError("duplicate_protection_schema_invalid")
+
+    state_existing = state_raw["published"].get(candidate_id)
+    duplicate_existing = duplicate_raw["published"].get(candidate_id)
+    if state_existing or duplicate_existing:
+        if (isinstance(state_existing, dict) and isinstance(duplicate_existing, dict)
+                and state_existing.get("video_id") == video_id
+                and duplicate_existing.get("video_id") == video_id):
+            return {
+                "status": "already_reconciled",
+                "candidate_id": candidate_id,
+                "video_id": video_id,
+                "state_written": False,
+            }
+        raise ValueError("caption_upload_candidate_already_has_conflicting_history")
+
+    all_video_ids = {
+        str(item.get("video_id"))
+        for item in duplicate_raw["published"].values()
+        if isinstance(item, dict) and item.get("video_id")
+    }
+    if video_id in all_video_ids:
+        raise ValueError("caption_upload_video_id_already_in_duplicate_ledger")
+
+    title = str(result.get("title") or "").strip()
+    if not title:
+        raise ValueError("caption_upload_title_missing")
+    confirmed_at = now.isoformat()
+    uploaded_at = result.get("uploaded_at") or confirmed_at
+    try:
+        parsed_upload = datetime.fromisoformat(str(uploaded_at).replace("Z", "+00:00"))
+        if parsed_upload.tzinfo is None or parsed_upload.utcoffset() is None:
+            raise ValueError
+    except (ValueError, TypeError, OverflowError):
+        raise ValueError("caption_upload_timestamp_invalid") from None
+
+    state = state_for_day(state_raw, now=now)
+    duplicate = duplicate_raw
+    state["attempts"] = int(state.get("attempts", 0)) + 1
+    state["confirmed_today"] = int(state.get("confirmed_today", 0)) + 1
+    state["last_attempt_at"] = confirmed_at
+    state["last_outcome"] = "caption_lane_publication_confirmed"
+    state["last_error"] = ""
+    state["published"][candidate_id] = {
+        "video_id": video_id, "confirmed_at": confirmed_at,
+        "title": title, "format": "short", "uploaded_at": uploaded_at,
+        "channel_id": channel_id, "content_lane": "caption_only_nonfiction",
+    }
+    state["last_workflow_result"] = {
+        "at": confirmed_at, "outcome": "caption_lane_publication_confirmed",
+        "candidate_id": candidate_id, "video_id": video_id,
+        "fresh_upload_attempted": True, "fresh_publication_confirmed": True,
+        "channel_id": channel_id, "attempt_id": result["attempt_id"],
+    }
+    duplicate["published"][candidate_id] = {
+        "video_id": video_id, "confirmed_at": confirmed_at,
+        "title": title, "format": "short", "uploaded_at": uploaded_at,
+        "channel_id": channel_id, "content_lane": "caption_only_nonfiction",
+    }
+
+    # Write the protected duplicate ledger first. If the second write fails,
+    # a rerun sees a partial pair and stops for manual reconciliation rather
+    # than silently overwriting either history.
+    _atomic_write(duplicate_file, duplicate)
+    _atomic_write(state_file, state)
+    return {
+        "status": "caption_lane_publication_reconciled",
+        "candidate_id": candidate_id, "video_id": video_id,
+        "state_written": True, "duplicate_ledger_written": True,
+        "confirmed_today": state["confirmed_today"],
+        "local_day_ist": now.astimezone(IST).date().isoformat(),
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state", required=True)
+    parser.add_argument("--duplicate-protection", required=True)
+    parser.add_argument("--upload-result", required=True)
+    args = parser.parse_args(argv)
+    result = reconcile_confirmed_caption_upload(
+        state_path=args.state,
+        duplicate_protection_path=args.duplicate_protection,
+        upload_result_path=args.upload_result,
+    )
+    print("ASTRA_CAPTION_LANE_STATE_RECONCILE=" + json.dumps(result, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
