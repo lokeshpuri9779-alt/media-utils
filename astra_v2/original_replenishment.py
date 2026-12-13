@@ -154,6 +154,7 @@ def catalog(story):
         "story_environment": "harbor",
         "story_cast": ("otter",),
         "visual_subshots_per_beat": 6,
+        "no_watermark": True,
     })
     for beat in otter["story_beats"]:
         beat["story_environment"] = "harbor"
