@@ -217,7 +217,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         )
         self.assertIn("Scene 1 currently has 3 words", feedback)
         self.assertIn("Rewrite ONLY scene 1", feedback)
-        self.assertIn("add at least 20 useful words", feedback)
+        self.assertIn("add at least 21 useful words", feedback)
 
     def test_scene_length_retry_feedback_trims_only_overlong_scene(self):
         parsed = {"performance_scenes": [
@@ -227,7 +227,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             parsed, ValueError("Scene 1 narration must contain 22–26 words")
         )
         self.assertIn("currently has 30 words", feedback)
-        self.assertIn("remove at least 5 words", feedback)
+        self.assertIn("remove at least 6 words", feedback)
 
     def test_scene_length_retry_feedback_ignores_unrelated_validation_errors(self):
         self.assertIsNone(_scene_length_retry_feedback(
