@@ -15002,6 +15002,63 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-acb15b790b51bd73",
+      "video_id": "i1R5GzvBUpA",
+      "confirmed_at": "2026-12-13T06:35:58.880156+00:00",
+      "title": "The Otter and the Still Pool",
+      "plot_fingerprint": "d053ffa00cdf8832005171a848e69263895d5020cbd74abae3fb6dee7b153b17",
+      "story_beats": [
+        {
+          "headline": "THE LEAVES WOULD NOT LEAVE",
+          "speech": "Ollie the otter found a round pool beside the river where every floating leaf stopped moving. The current rushed past on both sides, yet the pool stayed smooth. Ollie watched the strange still water and wondered what held it quiet.",
+          "visual": "otter",
+          "visual_prompt": "otter: Ollie the otter found a round pool beside the river where every floating leaf stopped moving. The current rushed past on both sides, yet the pool stayed smooth. Ollie watched the strange still water and wondered what held it quiet.",
+          "visual_intent": "Ollie the otter found a round pool beside the river where every floating leaf stopped moving. The current rushed past on both sides, yet the pool stayed smooth. Ollie watched the strange still water and wondered what held it quiet.",
+          "label": "A QUIET POOL",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE LEAVES CIRCLE",
+          "speech": "Ollie dropped a small leaf into the pool and watched it circle without drifting downstream. A second leaf followed the same slow path. Ollie swam along the bank, searching for the hidden current that made the leaves turn.",
+          "visual": "otter",
+          "visual_prompt": "otter: Ollie dropped a small leaf into the pool and watched it circle without drifting downstream. A second leaf followed the same slow path. Ollie swam along the bank, searching for the hidden current that made the leaves turn.",
+          "visual_intent": "Ollie dropped a small leaf into the pool and watched it circle without drifting downstream. A second leaf followed the same slow path. Ollie swam along the bank, searching for the hidden current that made the leaves turn.",
+          "label": "SLOW CIRCLES",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE ROOT'S SHELTER",
+          "speech": "Behind a low stone, Ollie found a narrow inlet feeding water into the pool while a curved root sheltered its surface. The river flowed around the root, leaving a gentle turning current inside. The leaves were not trapped; they were circling safely.",
+          "visual": "otter",
+          "visual_prompt": "otter: Behind a low stone, Ollie found a narrow inlet feeding water into the pool while a curved root sheltered its surface. The river flowed around the root, leaving a gentle turning current inside. The leaves were not trapped; they were circling safely.",
+          "visual_intent": "Behind a low stone, Ollie found a narrow inlet feeding water into the pool while a curved root sheltered its surface. The river flowed around the root, leaving a gentle turning current inside. The leaves were not trapped; they were circling safely.",
+          "label": "THE HIDDEN CURRENT",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE POOL SETTLES",
+          "speech": "Ollie nudged one loose twig away from the inlet and watched the pool settle into a slower loop. The leaves drifted toward the sunny edge, then rested beside the reeds. Ollie floated nearby, pleased to understand the quiet pocket in the river.",
+          "visual": "otter",
+          "visual_prompt": "otter: Ollie nudged one loose twig away from the inlet and watched the pool settle into a slower loop. The leaves drifted toward the sunny edge, then rested beside the reeds. Ollie floated nearby, pleased to understand the quiet pocket in the river.",
+          "visual_intent": "Ollie nudged one loose twig away from the inlet and watched the pool settle into a slower loop. The leaves drifted toward the sunny edge, then rested beside the reeds. Ollie floated nearby, pleased to understand the quiet pocket in the river.",
+          "label": "A SAFE POCKET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
