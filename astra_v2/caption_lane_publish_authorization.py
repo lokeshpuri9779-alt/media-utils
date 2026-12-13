@@ -146,7 +146,7 @@ def verify_caption_lane_publish_authorization(
     required = {
         "schema", "decision", "scope", "attempt_id", "candidate_id", "channel_id",
         "queue_write_preview_sha256", "candidate_sha256", "video_sha256",
-        "captions_sha256", "authorized_by", "authorized_at", "expires_at",
+        "captions_sha256", "made_for_kids", "authorized_by", "authorized_at", "expires_at",
     }
     if not isinstance(auth, dict) or set(auth) != required:
         raise ValueError("caption_lane_publish_authorization_record_invalid")
@@ -167,6 +167,8 @@ def verify_caption_lane_publish_authorization(
     for field in ("candidate_sha256", "video_sha256", "captions_sha256"):
         if auth.get(field) != evidence.get(field):
             raise ValueError("caption_lane_publish_authorization_media_binding_mismatch:" + field)
+    if type(auth.get("made_for_kids")) is not bool:
+        raise ValueError("caption_lane_publish_audience_classification_required")
 
     signer = auth.get("authorized_by")
     if not isinstance(signer, str) or not signer.strip() or signer.strip().casefold() in prior:
@@ -193,6 +195,7 @@ def verify_caption_lane_publish_authorization(
         "candidate_id": candidate_id,
         "channel_id": expected_channel_id,
         "authorized_by": signer,
+        "made_for_kids": auth["made_for_kids"],
         "expires_at": expires_at.isoformat(),
         "one_public_upload_authorized": True,
         "automatic_retry_authorized": False,
