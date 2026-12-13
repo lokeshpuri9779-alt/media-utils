@@ -146,7 +146,7 @@ def catalog(story):
              "Beyond the marker, a buoy drifted. Its brass bell swung above water. The current pulled it toward the rocks. A second wave pushed it back again. Neri stayed on the stone ledge. He watched until the tide began easing.",
              "otter", "THE SOURCE", "twist"),
             ("THE SAFE CHANNEL",
-             "At sunrise, the buoy settled beside the marker. Its bell answered each changing current. The sound showed boats the calmer channel. Returning vessels followed safer water home. Neri curled beside the warm harbor steps. The morning tide grew quiet.",
+             "At sunrise, the buoy settled beside the marker. Its bell answered the current. The sound showed boats the channel. Boats followed safer water home. Neri curled beside warm harbor steps. The morning tide grew quiet.",
              "otter", "SAFE WATER", "payoff"),
         ],
     )
