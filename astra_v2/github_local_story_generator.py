@@ -570,7 +570,7 @@ def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str)
         f"are {actual_roles!r}; missing required roles: {missing!r}; duplicated required roles: {duplicates!r}. "
         "Repair ALL role labels so each scene index uses exactly the corresponding token in the required "
         "sequence, with every required role appearing once. Do not add or remove scenes. "
-        "Preserve valid narration: keep every scene's existing speech verbatim unless a role's "
+        "Preserve valid narration. Preserve every scene's existing speech verbatim unless a role's "
         "meaning makes that speech clearly incompatible; never invent a missing scene by relabelling "
         "unrelated narration. Return the complete JSON object as an exact JSON string and keep all word limits."
     )
