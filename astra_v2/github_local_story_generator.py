@@ -217,7 +217,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     expected_roles = STRUCTURES.get(lane, ROLES)
     compact_structure = len(expected_roles) <= 4
     if duration_profile == PUBLISHER_SHORT:
-        min_scene_words, max_scene_words = (22, 26) if compact_structure else (12, 15)
+        min_scene_words, max_scene_words = (18, 30) if compact_structure else (12, 15)
     else:
         min_scene_words, max_scene_words = (10, 18) if compact_structure else (6, 14)
     title = _fallback_title(title, premise)
@@ -406,10 +406,10 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     roles = STRUCTURES.get(lane, ROLES)
     compact_structure = len(roles) <= 4
     if duration_profile == PUBLISHER_SHORT:
-        scene_min, scene_max = (22, 26) if compact_structure else (12, 15)
+        scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
         total_min, total_max, target_min, target_max = 100, 120, 106, 114
         question_min, question_max = 12, 16
-        scene_aim_min, scene_aim_max = (22, 24) if compact_structure else (13, 14)
+        scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
         question_aim_min, question_aim_max = 12, 16
         underlength_warning = "Never submit a 90–99 word script; add useful context or explanation. "
     else:
@@ -481,7 +481,7 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
     speech = str(scene.get("speech") or "")
     count = len(_words(speech))
     if count < minimum:
-        target = maximum
+        target = min(maximum, max(minimum, 26))
         return (
             f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
             f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
@@ -491,7 +491,7 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
             "Do not shorten any other scene."
         )
     if count > maximum:
-        target = minimum
+        target = max(minimum, min(maximum, 22))
         return (
             f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
             f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
@@ -706,7 +706,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
                 if duration_profile == PUBLISHER_SHORT:
-                    scene_min, scene_max = (22, 26) if compact else (12, 15)
+                    scene_min, scene_max = (18, 30) if compact else (12, 15)
                     question_min, question_max = 12, 16
                 else:
                     scene_min, scene_max = (10, 18) if compact else (6, 14)
