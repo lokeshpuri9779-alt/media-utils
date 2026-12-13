@@ -6,6 +6,8 @@ on:
       - main
     paths:
       - .github/workflows/astra-single-lane-diagnostic.yml
+      - astra_v2/github_local_story_generator.py
+      - tests/test_github_local_story_generator.py
   workflow_dispatch:
     inputs:
       lane:
