@@ -1,0 +1,55 @@
+name: ASTRA Scene-Specific Art Prototype
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "astra_v2/cinematic_scene_art.py"
+      - "tests/test_cinematic_scene_art.py"
+      - ".github/workflows/astra-scene-specific-art-prototype.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  prototype:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check "Pillow>=10,<12"
+      - name: Test scene diversity and safety
+        run: python -m unittest discover -s tests -p 'test_cinematic_scene_art.py' -v
+      - name: Generate review-only scenes
+        run: python -m astra_v2.cinematic_scene_art --output "$RUNNER_TEMP/astra-cinematic-scenes"
+      - name: Build contact sheet
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw
+          import os
+          root = Path(os.environ["RUNNER_TEMP"]) / "astra-cinematic-scenes"
+          files = sorted(root.glob("*.png"))
+          tile_w, tile_h = 216, 384
+          sheet = Image.new("RGB", (tile_w * 3, tile_h * 2 + 48), "#10131c")
+          draw = ImageDraw.Draw(sheet)
+          for i, path in enumerate(files):
+              with Image.open(path) as im:
+                  im.thumbnail((tile_w - 8, tile_h - 8))
+                  x = (i % 3) * tile_w + (tile_w - im.width) // 2
+                  y = (i // 3) * (tile_h + 24) + (tile_h - im.height) // 2
+                  sheet.paste(im.convert("RGB"), (x, y))
+              draw.text(((i % 3) * tile_w + 8, (i // 3) * (tile_h + 24) + tile_h), path.stem, fill="white")
+          sheet.save(root / "contact-sheet.jpg", quality=92)
+          PY
+      - name: Upload review packet (not production assets)
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-cinematic-scene-prototype-review
+          path: ${{ runner.temp }}/astra-cinematic-scenes/
+          if-no-files-found: error
+          retention-days: 14
