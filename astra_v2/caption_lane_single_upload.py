@@ -161,6 +161,35 @@ def publish_caption_lane_once(
         if candidate_id in identities or title.casefold().strip() in titles:
             raise ValueError("caption_lane_recent_duplicate_detected")
 
+        # Re-verify the short-lived platform evidence and single-use approval
+        # after OAuth/channel/history checks, immediately before consuming the
+        # one-shot attempt marker and calling YouTube's upload endpoint.
+        final_authorization = verify_caption_lane_publish_authorization(
+            bundle_dir=root, authorization_path=authorization_path,
+            publish_public_key=publish_public_key,
+            queue_authorization_path=queue_authorization_path,
+            release_public_key=release_public_key,
+            independent_public_key=independent_public_key,
+            editorial_public_key=editorial_public_key,
+            qa_registry_path=qa_registry_path, qa_public_key=qa_public_key,
+            production_public_key=production_public_key,
+            platform_receipt_path=platform_receipt_path,
+            platform_public_key=platform_public_key,
+            expected_channel_id=expected_channel_id,
+            now=datetime.now(timezone.utc),
+        )
+        if (final_authorization.get("attempt_id") != attempt_id
+                or final_authorization.get("one_public_upload_authorized") is not True
+                or final_authorization.get("channel_id") != expected_channel_id):
+            raise ValueError("caption_lane_final_upload_authorization_changed")
+        for field, path in (
+            ("candidate_sha256", candidate_path),
+            ("video_sha256", video_path),
+            ("captions_sha256", captions_path),
+        ):
+            if _sha256(path) != evidence.get(field):
+                raise ValueError("caption_lane_file_changed_before_upload:" + field)
+
         _write_once(attempt_marker, {
             "schema": "astra.caption.lane_upload_attempt.v1",
             "attempt_id": attempt_id,
