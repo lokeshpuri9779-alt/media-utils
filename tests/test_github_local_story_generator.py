@@ -212,11 +212,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Rewrite ONLY the question", feedback)
 
     def test_question_retry_feedback_repairs_missing_question_mark(self):
-        parsed = {"question": "Which outcome would you predict after seeing these unusual results"}
+        parsed = {"question": "Which outcome would you predict after seeing these unusual results in the next experiment today"}
         feedback = _question_retry_feedback(
             parsed, ValueError("Audience engagement question must be 12–16 words and end with ?")
         )
-        self.assertIn("valid 10-word count", feedback)
+        self.assertIn("valid 15-word count", feedback)
         self.assertIn("add a final question mark", feedback)
 
     def test_question_retry_feedback_ignores_unrelated_errors(self):
