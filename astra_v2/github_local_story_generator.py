@@ -466,7 +466,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
 def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str | None:
     """Give the model a precise, scene-local repair target after a word-count rejection."""
     match = re.search(
-        r"Scene (\\d+) narration must contain (\\d+)–(\\d+) words",
+        r"Scene (\d+) narration must contain (\d+)–(\d+) words",
         str(error),
     )
     if not match or not isinstance(parsed, dict):
@@ -503,7 +503,7 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
 
 def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str) -> str | None:
     """Tell the model the exact canonical role token required for a rejected scene."""
-    match = re.search(r"Scene (\\d+) must have role ([a-z_]+)", str(error))
+    match = re.search(r"Scene (\d+) must have role ([a-z_]+)", str(error))
     if not match or not isinstance(parsed, dict):
         return None
     scene_index = int(match.group(1))
