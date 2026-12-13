@@ -406,7 +406,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     roles = STRUCTURES.get(lane, ROLES)
     compact_structure = len(roles) <= 4
     if duration_profile == PUBLISHER_SHORT:
-        scene_min, scene_max = (22, 26) if compact_structure else (12, 15)
+        scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
         total_min, total_max, target_min, target_max = 100, 120, 106, 114
         question_min, question_max = 12, 16
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
