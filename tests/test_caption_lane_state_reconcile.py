@@ -1,0 +1,90 @@
+"""Tests for idempotent caption upload state reconciliation."""
+import json
+import tempfile
+import unittest
+from datetime import datetime, timezone
+from pathlib import Path
+
+from astra_v2.caption_lane_state_reconcile import reconcile_confirmed_caption_upload
+
+NOW = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
+
+
+class CaptionLaneStateReconcileTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.state_path = self.root / "astra_v2_state.json"
+        self.duplicate_path = self.root / "astra_duplicate_protection.json"
+        self.result_path = self.root / "upload-result.json"
+        self.state_path.write_text(json.dumps({
+            "version": 2, "day": "2026-12-12", "attempts": 1,
+            "confirmed_today": 1, "published": {}, "pending": {},
+        }))
+        self.duplicate_path.write_text(json.dumps({
+            "schema_version": 1, "published": {}, "stories": [],
+        }))
+        self.result_path.write_text(json.dumps({
+            "schema": "astra.caption.lane_upload_result.v1",
+            "status": "public_upload_confirmed", "published": True,
+            "privacy_status": "public", "attempt_id": "attempt-1",
+            "candidate_id": "candidate-1", "video_id": "video_123456",
+            "channel_id": "UC" + "a"*22,
+            "url": "https://www.youtube.com/watch?v=video_123456",
+            "title": "A Science Short",
+            "recorded_at": "2026-12-13T12:00:00+00:00",
+        }))
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_updates_both_ledgers_and_daily_count(self):
+        result = reconcile_confirmed_caption_upload(
+            state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+            upload_result_path=self.result_path, now=NOW)
+        self.assertEqual(result["status"], "caption_lane_publication_reconciled")
+        state = json.loads(self.state_path.read_text())
+        duplicate = json.loads(self.duplicate_path.read_text())
+        self.assertEqual(state["day"], "2026-12-13")
+        self.assertEqual(state["attempts"], 1)
+        self.assertEqual(state["confirmed_today"], 1)
+        self.assertEqual(state["published"]["candidate-1"]["video_id"], "video_123456")
+        self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "video_123456")
+
+    def test_idempotent_when_both_ledgers_already_match(self):
+        self.test_updates_both_ledgers_and_daily_count()
+        result = reconcile_confirmed_caption_upload(
+            state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+            upload_result_path=self.result_path, now=NOW)
+        self.assertEqual(result["status"], "already_reconciled")
+
+    def test_rejects_non_public_or_unconfirmed_upload(self):
+        data = json.loads(self.result_path.read_text())
+        data["privacy_status"] = "private"
+        self.result_path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "not_confirmed_public"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, now=NOW)
+
+    def test_rejects_existing_candidate_conflict(self):
+        state = json.loads(self.state_path.read_text())
+        state["published"]["candidate-1"] = {"video_id": "other_video"}
+        self.state_path.write_text(json.dumps(state))
+        with self.assertRaisesRegex(ValueError, "conflicting_history"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, now=NOW)
+
+    def test_rejects_duplicate_video_id(self):
+        duplicate = json.loads(self.duplicate_path.read_text())
+        duplicate["published"]["old"] = {"video_id": "video_123456"}
+        self.duplicate_path.write_text(json.dumps(duplicate))
+        with self.assertRaisesRegex(ValueError, "video_id_already"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, now=NOW)
+
+
+if __name__ == "__main__":
+    unittest.main()
