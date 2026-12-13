@@ -102,7 +102,7 @@ def reconcile_confirmed_caption_upload(
         for item in duplicate_raw["published"].values()
         if isinstance(item, dict) and item.get("video_id")
     }
-    if video_id in all_video_ids:
+    if video_id in all_video_ids and not duplicate_existing:
         raise ValueError("caption_upload_video_id_already_in_duplicate_ledger")
 
     title = str(result.get("title") or "").strip()
