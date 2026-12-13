@@ -170,7 +170,7 @@ def _candidate_json_schema(lane: str = "surprise") -> dict:
                         # four-beat publisher narration budget.
                         "speech": {
                             "type": "string",
-                            "minLength": 120 if len(roles) <= 4 else 55,
+                            "minLength": 160 if len(roles) <= 4 else 90,
                         },
                     },
                     "required": ["role", "speech"],
@@ -437,6 +437,9 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "no animation directions, no B-roll instructions. "
         f"Content direction: {LANES[lane]} "
         + evidence_rule + puzzle_rule +
+        "The role field is a machine-checked contract, not a suggestion: copy each role token "
+        "exactly as listed, character-for-character, into its matching scene index. Never swap, "
+        "rename, paraphrase, or repeat role labels. Scene 1 must use the first listed role. "
         "Use a strong curiosity gap in the first sentence, concrete details, escalating "
         "interest, a satisfying reveal or useful payoff, and a specific viewer question. "
         f"Use the {structure_name} structure with exactly {len(roles)} performance_scenes in this order: " + ", ".join(roles) + ". "
@@ -524,8 +527,10 @@ def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str)
     expected = expected_roles[scene_index - 1]
     return (
         f"Scene {scene_index} used role {actual!r}, but its required role token is exactly {expected!r}. "
-        f"Rewrite ONLY the role field for scene {scene_index} as {expected!r}; preserve its narration "
-        "and keep every scene in the required order. Do not change other role labels."
+        f"The full required role sequence is {expected_roles!r}. Scene {scene_index} MUST have "
+        f"the exact JSON string {expected!r}. Rewrite the complete JSON object, copying every "
+        "role token into its numbered position exactly. Do not invent synonyms or use a role "
+        "that belongs to another scene. Preserve valid narration and all word limits."
     )
 
 
