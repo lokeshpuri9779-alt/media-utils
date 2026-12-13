@@ -23,6 +23,7 @@ from astra_v2.authored_batch_473 import PLOTS as AUTHORED_BATCH_473
 from astra_v2.authored_batch_526 import PLOTS as AUTHORED_BATCH_526
 from astra_v2.authored_batch_duration_ready import PLOTS as AUTHORED_BATCH_DURATION_READY
 from astra_v2.authored_batch_runway_dec2026 import PLOTS as AUTHORED_BATCH_RUNWAY_DEC2026
+from astra_v2.authored_batch_dec11_2026 import PLOTS as AUTHORED_BATCH_DEC11_2026
 
 PLOTS = [
     ("hedgehog-raincoat", "The Hedgehog and the Raincoat", "animal comedy",
@@ -937,7 +938,7 @@ NEW_AUTHORED_PLOTS.append((
     ],
 ))
 
-AUTHORED_KEYS = {row[0] for row in PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + AUTHORED_REPLENISHMENT_OCT2026 + AUTHORED_BATCH_341 + AUTHORED_BATCH_364 + AUTHORED_BATCH_407 + AUTHORED_BATCH_420 + AUTHORED_BATCH_421 + AUTHORED_BATCH_422 + AUTHORED_BATCH_423 + AUTHORED_BATCH_424 + AUTHORED_BATCH_473 + AUTHORED_BATCH_526 + AUTHORED_BATCH_DURATION_READY + AUTHORED_BATCH_RUNWAY_DEC2026}
+AUTHORED_KEYS = {row[0] for row in PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + AUTHORED_REPLENISHMENT_OCT2026 + AUTHORED_BATCH_341 + AUTHORED_BATCH_364 + AUTHORED_BATCH_407 + AUTHORED_BATCH_420 + AUTHORED_BATCH_421 + AUTHORED_BATCH_422 + AUTHORED_BATCH_423 + AUTHORED_BATCH_424 + AUTHORED_BATCH_473 + AUTHORED_BATCH_526 + AUTHORED_BATCH_DURATION_READY + AUTHORED_BATCH_RUNWAY_DEC2026 + AUTHORED_BATCH_DEC11_2026}
 
 # Explicit settings authored with these plots. They are scene metadata, not
 # inferred from the one-word legacy visual cue; the renderer still requires
@@ -955,6 +956,9 @@ STORY_ENVIRONMENTS = {
     "fox-echoing-orchard": "forest",
     "otter-blue-tidepool": "forest",
     "squirrel-winter-bell": "forest",
+    "fox-warm-spring": "forest",
+    "otter-still-pool": "forest",
+    "owl-moon-shadow": "forest",
 }
 
 
@@ -980,7 +984,7 @@ def catalog(excluded_ids=None, excluded_titles=None, limit=512, excluded_plot_ha
         expanded = candidate_records()
     else:
         expanded = []
-    for key, title, genre, beats in (AUTHORED_BATCH_RUNWAY_DEC2026 + AUTHORED_BATCH_DURATION_READY + AUTHORED_BATCH_526 + AUTHORED_BATCH_473 + AUTHORED_BATCH_424 + AUTHORED_BATCH_423 + AUTHORED_BATCH_422 + AUTHORED_BATCH_421 + AUTHORED_BATCH_420 + AUTHORED_BATCH_407 + AUTHORED_BATCH_364 + AUTHORED_BATCH_341 + AUTHORED_REPLENISHMENT_OCT2026 + PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + (draft_catalog() if include_drafts else []) + expanded):
+    for key, title, genre, beats in (AUTHORED_BATCH_DEC11_2026 + AUTHORED_BATCH_RUNWAY_DEC2026 + AUTHORED_BATCH_DURATION_READY + AUTHORED_BATCH_526 + AUTHORED_BATCH_473 + AUTHORED_BATCH_424 + AUTHORED_BATCH_423 + AUTHORED_BATCH_422 + AUTHORED_BATCH_421 + AUTHORED_BATCH_420 + AUTHORED_BATCH_407 + AUTHORED_BATCH_364 + AUTHORED_BATCH_341 + AUTHORED_REPLENISHMENT_OCT2026 + PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + (draft_catalog() if include_drafts else []) + expanded):
         # Reject malformed or weak authored arcs before any expensive render.
         if len(beats) != 4 or any(not isinstance(b, (tuple, list)) or len(b) != 4 for b in beats):
             continue
