@@ -1,7 +1,11 @@
 """Sentence-synchronized multi-shot expansion for explicitly authored Shorts."""
 import unittest
+from unittest.mock import patch
 
-from studio_renderer import expand_story_visual_subshots, make_plan, narration_segments
+from PIL import Image
+from studio_renderer import (
+    draw_visual, expand_story_visual_subshots, make_plan, narration_segments,
+)
 from astra_v2.original_stories import catalog
 
 
@@ -70,6 +74,24 @@ class StoryVisualSubshotTests(unittest.TestCase):
         self.assertTrue(all(shot["format_brand"] == "none" for shot in shots))
         self.assertTrue(all(shot["story_environment"] == "harbor" for shot in shots))
         self.assertEqual(len({shot["scene_id"] for shot in shots}), 24)
+
+    def test_approved_background_is_composited_behind_procedural_subject(self):
+        image = Image.new("RGB", (1080, 1920), (0, 0, 0))
+        scene = {
+            "visual": "otter",
+            "story_subject": "otter",
+            "story_action": "idle",
+            "artwork_manifest_path": "fixture-manifest.json",
+            "artwork_asset_id": "harbor-background-1",
+            "artwork_asset_category": "background",
+        }
+        with patch("studio_renderer.draw_asset_for_scene", return_value=True) as draw_asset, \\
+             patch("studio_renderer.draw_subject", return_value=True) as draw_subject, \\
+             patch("studio_renderer.draw_interaction_prop") as draw_prop:
+            draw_visual(image, scene, 0.0, 0.0, (255, 255, 255))
+        draw_asset.assert_called_once()
+        draw_subject.assert_called_once()
+        draw_prop.assert_called_once()
 
     def test_non_opted_in_story_is_left_unchanged(self):
         story = dict(self.story)
