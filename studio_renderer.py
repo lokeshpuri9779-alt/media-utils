@@ -493,7 +493,7 @@ def expand_story_visual_subshots(plan, story):
             item["director_pattern_interrupt"] = sub_index > 1 and sub_index % 2 == 0
             item["min_duration"] = 2.1
             item["performance_short"] = True
-            item["story_action"] = choose_action(item)
+            item["story_action"] = choose_action({**item, "visual_prompt": segment, "speech": segment})
             expanded.append(item)
     if len(expanded) != len(plan) * per_beat:
         raise ValueError("visual subshot expansion produced an incomplete shot list")
