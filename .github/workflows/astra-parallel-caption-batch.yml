@@ -1,4 +1,5 @@
 name: ASTRA Parallel Caption Shorts Batch
+# Renderer robustness: concat segments are re-encoded into a normalized MP4 stream.
 
 on:
   workflow_dispatch:
