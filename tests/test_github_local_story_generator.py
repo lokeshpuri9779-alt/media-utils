@@ -377,11 +377,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         regular = _candidate_json_schema("mystery")
         self.assertEqual(
             compact["properties"]["performance_scenes"]["items"]["properties"]["speech"]["minLength"],
-            120,
+            160,
         )
         self.assertEqual(
             regular["properties"]["performance_scenes"]["items"]["properties"]["speech"]["minLength"],
-            55,
+            90,
         )
 
     def test_role_retry_feedback_repeats_exact_ordered_role_contract(self):
