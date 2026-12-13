@@ -249,6 +249,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             sample(), ValueError("Title must be 8–80 characters"), "mystery"
         ))
 
+    def test_scene_role_retry_feedback_reports_missing_and_duplicate_roles(self):
+        parsed = {"performance_scenes": [
+            {"role": role, "speech": f"Original narration {index}."}
+            for index, role in enumerate(
+                ["stakes", "attempt", "setback", "discovery", "climax", "payoff", "payoff"]
+            )
+        ]}
+        feedback = _scene_role_retry_feedback(
+            parsed, ValueError("Scene 1 must have role hook"), "mystery"
+        )
+        self.assertIn("missing required roles: ['hook']", feedback)
+        self.assertIn("duplicated required roles: ['payoff']", feedback)
+        self.assertIn("Repair ALL role labels", feedback)
+        self.assertIn("Preserve every scene's existing speech verbatim", feedback)
+
     def test_scene_length_retry_feedback_targets_only_short_scene(self):
         parsed = {"performance_scenes": [
             {"role": "challenge", "speech": "A clock stops."},
