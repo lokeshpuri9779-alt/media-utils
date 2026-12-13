@@ -506,6 +506,8 @@ def make_plan(ch):
     plan = direct_story(ch, _story_plan(ch))
     from creative_formats import choose_format, apply_format
     fmt = choose_format(ch, recent_formats=ch.get("recent_formats") or [])
+    if ch.get("no_watermark"):
+        fmt["brand"] = "none"
     ch["creative_format"] = fmt["name"]
     formatted = apply_format(plan, fmt)
     if ch.get('genre') == 'fiction':
