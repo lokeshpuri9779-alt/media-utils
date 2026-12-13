@@ -18,6 +18,7 @@ class FakeYoutube:
         self.expected = expected
         self.upload_calls = 0
         self.authorized = False
+        self.made_for_kids = None
 
     def __enter__(self):
         return self
@@ -34,6 +35,7 @@ class FakeYoutube:
 
     def upload(self, video, title, description, synthetic=False, made_for_kids=None):
         self.upload_calls += 1
+        self.made_for_kids = made_for_kids
         return "video_123456"
 
     def status(self, video_id):
@@ -75,6 +77,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
             "candidate_id": "candidate-1", "channel_id": CHANNEL,
             "expires_at": "2026-12-13T12:10:00+00:00",
             "one_public_upload_authorized": True, "automatic_retry_authorized": False,
+            "made_for_kids": False,
         }
         self.fake = FakeYoutube(CHANNEL)
 
@@ -113,6 +116,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         self.assertEqual(result["status"], "public_upload_confirmed")
         self.assertEqual(result["url"], "https://www.youtube.com/watch?v=video_123456")
         self.assertEqual(self.fake.upload_calls, 1)
+        self.assertIs(self.fake.made_for_kids, False)
         self.assertTrue((self.root / "caption-lane-upload-attempt.json").is_file())
         self.assertTrue((self.root / "caption-lane-upload-result.json").is_file())
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
