@@ -9,6 +9,7 @@ on:
       - .github/workflows/astra-parallel-caption-batch.yml
       - astra_v2/caption_only_renderer.py
       - tests/test_caption_only_renderer.py
+      - requirements-story-engine-portable.txt
 
 permissions:
   contents: read
@@ -54,10 +55,10 @@ jobs:
 
       - name: Install story and caption runtimes
         env:
-          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_OPENMP=ON
+          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_AVX512=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF -DGGML_OPENMP=ON
           FORCE_CMAKE: "1"
         run: |
-          python -m pip install --disable-pip-version-check -r requirements-story-engine-portable.txt
+          python -m pip install --disable-pip-version-check --no-cache-dir --no-binary=llama-cpp-python -r requirements-story-engine-portable.txt
           python -m pip install --disable-pip-version-check -r requirements-caption-only.txt
 
       - name: Warm pinned Qwen model cache
@@ -165,10 +166,10 @@ jobs:
 
       - name: Install local story and caption runtimes
         env:
-          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_OPENMP=ON
+          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_AVX512=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF -DGGML_OPENMP=ON
           FORCE_CMAKE: "1"
         run: |
-          python -m pip install --disable-pip-version-check -r requirements-story-engine-portable.txt
+          python -m pip install --disable-pip-version-check --no-cache-dir --no-binary=llama-cpp-python -r requirements-story-engine-portable.txt
           python -m pip install --disable-pip-version-check -r requirements-caption-only.txt
 
       - name: Run model-free quality tests
