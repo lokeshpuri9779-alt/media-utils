@@ -118,7 +118,7 @@ def build_caption_lane_fresh_preflight(
     descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            stream.write(json.dumps(report, sort_keys=True, indent=2) + "\\n")
+            stream.write(json.dumps(report, sort_keys=True, indent=2) + "\n")
     except BaseException:
         output.unlink(missing_ok=True)
         raise
