@@ -383,6 +383,17 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             regular["properties"]["performance_scenes"]["items"]["properties"]["speech"]["minLength"],
             55,
         )
+
+    def test_role_retry_feedback_repeats_exact_ordered_role_contract(self):
+        from astra_v2.github_local_story_generator import _scene_role_retry_feedback
+        parsed = {"performance_scenes": [{"role": "question", "speech": "Keep this narration."}]}
+        feedback = _scene_role_retry_feedback(
+            parsed, ValueError("Scene 1 must have role challenge"), "brain_puzzle"
+        )
+        self.assertIn("'challenge'", feedback)
+        self.assertIn("'thinking_pause'", feedback)
+        self.assertIn("exact JSON string", feedback)
+
     def test_nine_direction_batch_lanes_exist_in_generator_catalog(self):
         batch_lanes = {
             "brain_puzzle", "science_explained", "india_gk", "money_business",
