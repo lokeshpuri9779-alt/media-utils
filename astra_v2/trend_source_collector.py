@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from html import unescape
 from html.parser import HTMLParser
 import urllib.error
 import urllib.parse
@@ -132,6 +133,16 @@ def _parse_feed(url: str, limit: int = 10) -> list[dict]:
     return rows
 
 
+
+
+def _substantive_summary(summary: str, title: str = "") -> bool:
+    """Reject headline-only RSS descriptions and publisher boilerplate."""
+    clean = unescape(re.sub(r"<[^>]+>", " ", str(summary or "")))
+    clean = " ".join(clean.split())
+    words = re.findall(r"[a-z0-9]+", clean.lower())
+    title_words = set(re.findall(r"[a-z0-9]+", str(title or "").lower()))
+    distinct_context = {word for word in words if len(word) > 2 and word not in title_words}
+    return len(clean) >= 70 and len(words) >= 12 and len(distinct_context) >= 6
 
 
 class _ArticleText(HTMLParser):
@@ -370,7 +381,8 @@ def collect(direction: str, output: str) -> list[dict]:
             seen.add(item["url"])
             unique.append(item)
     # Require distinct named publishers, not two URLs from one publisher or the
-    # generic RSS-feed placeholder. The generator applies the full metadata gate.
+    # generic RSS-feed placeholder. RSS titles are leads, not evidence: recover
+    # article-authored context before the source pack reaches story generation.
     independent = []
     seen_publishers = set()
     for item in unique:
@@ -383,7 +395,26 @@ def collect(direction: str, output: str) -> list[dict]:
         independent.append(item)
     if len(independent) < 2:
         raise RuntimeError("RSS collection returned fewer than two distinct named publishers")
-    unique = independent
+
+    enriched = []
+    probed = 0
+    for item in independent:
+        summary = str(item.get("summary") or "")
+        if not _substantive_summary(summary, item.get("title", "")) and probed < 8:
+            probed += 1
+            extracted = _publisher_page_summary(str(item.get("url") or ""))
+            if _substantive_summary(extracted, item.get("title", "")):
+                item = dict(item)
+                item["summary"] = extracted
+        if _substantive_summary(item.get("summary", ""), item.get("title", "")):
+            enriched.append(item)
+
+    if len(enriched) < 2:
+        raise RuntimeError(
+            "RSS collection could not recover two substantive article summaries "
+            "from distinct publishers; refusing headline-only factual source pack"
+        )
+    unique = enriched[:12]
     payload = {
         "direction": direction,
         "region": "IN",
