@@ -518,6 +518,19 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "distinct publishers"):
             validate_source_pack(rows, "india_gk")
 
+    def test_factual_source_pack_rejects_google_news_aggregator_links_and_boilerplate(self):
+        now = datetime.now(timezone.utc).isoformat()
+        rows = [
+            {"title": "Research report A", "url": "https://news.google.com/rss/articles/example-a",
+             "published": now, "publisher": "Publisher A",
+             "summary": "Comprehensive up-to-date news coverage, aggregated from sources all over the world by Google News."},
+            {"title": "Research report B", "url": "https://news.google.com/rss/articles/example-b",
+             "published": now, "publisher": "Publisher B",
+             "summary": "Comprehensive up-to-date news coverage, aggregated from sources all over the world by Google News."},
+        ]
+        with self.assertRaisesRegex(ValueError, "two usable evidence items"):
+            validate_source_pack(rows, "psychology")
+
     def test_factual_source_pack_rejects_missing_publication_metadata(self):
         rows = [
             {"title": "Report A", "url": "https://a.example/one",
@@ -602,6 +615,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "compares regional temperature records and explains how feedback processes "
             "can amplify warming in the Arctic region.",
             "Arctic warming accelerates",
+        ))
+
+    def test_google_news_aggregator_boilerplate_is_not_substantive(self):
+        self.assertFalse(_substantive_summary(
+            "Comprehensive up-to-date news coverage, aggregated from sources all over "
+            "the world by Google News.",
+            "A reporting checklist for large language models in behavioural science",
         ))
 
     def test_collector_writes_only_substantive_source_context(self):
