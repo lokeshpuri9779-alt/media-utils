@@ -481,7 +481,7 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
     speech = str(scene.get("speech") or "")
     count = len(_words(speech))
     if count < minimum:
-        target = (minimum + maximum) // 2
+        target = maximum
         return (
             f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
             f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
@@ -491,7 +491,7 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
             "Do not shorten any other scene."
         )
     if count > maximum:
-        target = (minimum + maximum) // 2
+        target = minimum
         return (
             f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
             f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
@@ -633,7 +633,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     last_error = None
     retry_feedback = None
     validated = None
-    for attempt in range(4):
+    for attempt in range(5):
         prompt = _build_prompt(lane, history, seed + attempt, sources, retry_feedback, duration_profile)
         messages = [
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
@@ -642,7 +642,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         result = llm.create_chat_completion(
             messages=messages,
             response_format={"type": "json_schema", "schema": _candidate_json_schema(lane)},
-            temperature=0.78 + attempt * 0.04,
+            temperature=0.78 if attempt == 0 else max(0.25, 0.50 - (attempt - 1) * 0.08),
             top_p=0.85,
             presence_penalty=1.5,
             max_tokens=1300,
@@ -658,7 +658,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             fallback = llm.create_chat_completion(
                 messages=messages,
                 response_format={"type": "json_object"},
-                temperature=0.72 + attempt * 0.04,
+                temperature=0.72 if attempt == 0 else max(0.25, 0.45 - (attempt - 1) * 0.06),
                 top_p=0.85,
                 presence_penalty=1.5,
                 max_tokens=1300,
@@ -733,7 +733,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 f"finish_reason={finish_reason}; response_preview={preview})"
             )
     if validated is None:
-        raise RuntimeError(f"Local model failed story quality gates after 3 attempts: {last_error}")
+        raise RuntimeError(f"Local model failed story quality gates after 5 attempts: {last_error}")
 
     candidate = {
         "schema_version": 1,
