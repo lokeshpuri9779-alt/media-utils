@@ -31,7 +31,7 @@ class StoryAssetPreflightTests(unittest.TestCase):
         report = inspect_story_assets(story, self.root)
         self.assertEqual(report["matched_shots"], 1)
         self.assertFalse(report["all_shots_matched"])
-        self.assertEqual(report["shots"][1]["reason"], "no_matching_background")
+        self.assertEqual(report["shots"][1]["reason"], "no_approved_background")
         self.assertEqual(select.call_args_list[0].kwargs["tags"], ("railway",))
         self.assertFalse(report["approved_for_publication"])
 
@@ -40,7 +40,7 @@ class StoryAssetPreflightTests(unittest.TestCase):
         report = inspect_story_assets({"story_beats": [
             {"story_environment": "railway"}]}, self.root)
         self.assertEqual(report["matched_shots"], 0)
-        self.assertEqual(report["shots"][0]["reason"], "no_matching_background")
+        self.assertEqual(report["shots"][0]["reason"], "no_approved_background")
         self.assertFalse(report["all_shots_matched"])
 
     @patch("astra_v2.story_asset_preflight.select_assets", return_value=[{"id": "forest-001"}])
