@@ -81,17 +81,21 @@ def reconcile_confirmed_caption_upload(
 
     state_existing = state_raw["published"].get(candidate_id)
     duplicate_existing = duplicate_raw["published"].get(candidate_id)
-    if state_existing or duplicate_existing:
-        if (isinstance(state_existing, dict) and isinstance(duplicate_existing, dict)
-                and state_existing.get("video_id") == video_id
-                and duplicate_existing.get("video_id") == video_id):
-            return {
-                "status": "already_reconciled",
-                "candidate_id": candidate_id,
-                "video_id": video_id,
-                "state_written": False,
-            }
+    if state_existing and (
+        not isinstance(state_existing, dict) or state_existing.get("video_id") != video_id
+    ):
         raise ValueError("caption_upload_candidate_already_has_conflicting_history")
+    if duplicate_existing and (
+        not isinstance(duplicate_existing, dict) or duplicate_existing.get("video_id") != video_id
+    ):
+        raise ValueError("caption_upload_candidate_already_has_conflicting_history")
+    if state_existing and duplicate_existing:
+        return {
+            "status": "already_reconciled",
+            "candidate_id": candidate_id,
+            "video_id": video_id,
+            "state_written": False,
+        }
 
     all_video_ids = {
         str(item.get("video_id"))
@@ -115,33 +119,33 @@ def reconcile_confirmed_caption_upload(
 
     state = state_for_day(state_raw, now=now)
     duplicate = duplicate_raw
-    state["attempts"] = int(state.get("attempts", 0)) + 1
-    state["confirmed_today"] = int(state.get("confirmed_today", 0)) + 1
-    state["last_attempt_at"] = confirmed_at
-    state["last_outcome"] = "caption_lane_publication_confirmed"
-    state["last_error"] = ""
-    state["published"][candidate_id] = {
+    entry = {
         "video_id": video_id, "confirmed_at": confirmed_at,
         "title": title, "format": "short", "uploaded_at": uploaded_at,
         "channel_id": channel_id, "content_lane": "caption_only_nonfiction",
     }
-    state["last_workflow_result"] = {
-        "at": confirmed_at, "outcome": "caption_lane_publication_confirmed",
-        "candidate_id": candidate_id, "video_id": video_id,
-        "fresh_upload_attempted": True, "fresh_publication_confirmed": True,
-        "channel_id": channel_id, "attempt_id": result["attempt_id"],
-    }
-    duplicate["published"][candidate_id] = {
-        "video_id": video_id, "confirmed_at": confirmed_at,
-        "title": title, "format": "short", "uploaded_at": uploaded_at,
-        "channel_id": channel_id, "content_lane": "caption_only_nonfiction",
-    }
+    if not state_existing:
+        state["attempts"] = int(state.get("attempts", 0)) + 1
+        state["confirmed_today"] = int(state.get("confirmed_today", 0)) + 1
+        state["last_attempt_at"] = confirmed_at
+        state["last_outcome"] = "caption_lane_publication_confirmed"
+        state["last_error"] = ""
+        state["published"][candidate_id] = entry
+        state["last_workflow_result"] = {
+            "at": confirmed_at, "outcome": "caption_lane_publication_confirmed",
+            "candidate_id": candidate_id, "video_id": video_id,
+            "fresh_upload_attempted": True, "fresh_publication_confirmed": True,
+            "channel_id": channel_id, "attempt_id": result["attempt_id"],
+        }
+    if not duplicate_existing:
+        duplicate["published"][candidate_id] = entry
 
-    # Write the protected duplicate ledger first. If the second write fails,
-    # a rerun sees a partial pair and stops for manual reconciliation rather
-    # than silently overwriting either history.
-    _atomic_write(duplicate_file, duplicate)
-    _atomic_write(state_file, state)
+    # Each ledger is updated only if missing. A rerun can repair a partial
+    # two-file commit without incrementing the daily count twice.
+    if not duplicate_existing:
+        _atomic_write(duplicate_file, duplicate)
+    if not state_existing:
+        _atomic_write(state_file, state)
     return {
         "status": "caption_lane_publication_reconciled",
         "candidate_id": candidate_id, "video_id": video_id,
