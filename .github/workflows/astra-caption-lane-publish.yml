@@ -104,6 +104,9 @@ jobs:
         run: |
           set -euo pipefail
           root=caption-bundle
+          for name in ASTRA_CAPTION_PUBLISH_PUBLIC_KEY ASTRA_CAPTION_RELEASE_PUBLIC_KEY ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY ASTRA_CAPTION_QA_PUBLIC_KEY ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY ASTRA_CAPTION_PLATFORM_PUBLIC_KEY; do
+            test -n "${!name}" || { echo "::error::Missing trusted key secret: $name"; exit 1; }
+          done
           for file in candidate.json rayvan-short.mp4 rayvan-short.captions.json             caption-lane-queue-preview.json caption-lane-fresh-preflight.json             caption-lane-queue-write-preview.json caption-lane-release-authorization.json             caption-lane-publish-authorization.json platform-preflight.json             production-approval.json trusted-qa-registry.json; do
             test -s "$root/$file" || { echo "::error::Missing signed bundle member: $file"; exit 1; }
           done
