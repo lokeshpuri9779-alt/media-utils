@@ -1,12 +1,26 @@
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from astra_v2.caption_only_renderer import caption_chunks, _fit_speed_to_duration, _verify_mp4_streams
+from astra_v2.caption_only_renderer import (
+    caption_chunks, _fit_speed_to_duration, _verify_mp4_streams,
+    _write_concat_manifest,
+)
 from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
 
 
 class CaptionChunkTests(unittest.TestCase):
+    def test_concat_manifest_writes_one_real_line_per_segment(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            segments = [root / "segment-0000.mp4", root / "segment-0001.mp4"]
+            manifest = root / "video-segments.txt"
+            _write_concat_manifest(manifest, segments)
+            expected = [f"file '{segment.as_posix()}'" for segment in segments]
+            self.assertEqual(manifest.read_text(encoding="utf-8").splitlines(), expected)
+            self.assertEqual(manifest.read_text(encoding="utf-8").count("\n"), 2)
+
     def test_splits_on_sentence_boundaries(self):
         self.assertEqual(
             caption_chunks("A short first sentence. Here is another sentence."),
