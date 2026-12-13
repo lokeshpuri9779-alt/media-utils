@@ -334,6 +334,18 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(TOPIC_QUERIES))
 
+    def test_candidate_schema_encourages_profile_minimum_scene_length(self):
+        from astra_v2.github_local_story_generator import _candidate_json_schema
+        compact = _candidate_json_schema("brain_puzzle")
+        regular = _candidate_json_schema("mystery")
+        self.assertEqual(
+            compact["properties"]["performance_scenes"]["items"]["properties"]["speech"]["minLength"],
+            120,
+        )
+        self.assertEqual(
+            regular["properties"]["performance_scenes"]["items"]["properties"]["speech"]["minLength"],
+            55,
+        )
     def test_nine_direction_batch_lanes_exist_in_generator_catalog(self):
         batch_lanes = {
             "brain_puzzle", "science_explained", "india_gk", "money_business",

@@ -166,7 +166,12 @@ def _candidate_json_schema(lane: str = "surprise") -> dict:
                     "type": "object",
                     "properties": {
                         "role": {"type": "string", "enum": roles},
-                        "speech": {"type": "string"},
+                        # Encourage constrained decoding to meet the longer
+                        # four-beat publisher narration budget.
+                        "speech": {
+                            "type": "string",
+                            "minLength": 120 if len(roles) <= 4 else 55,
+                        },
                     },
                     "required": ["role", "speech"],
                     "additionalProperties": False,
