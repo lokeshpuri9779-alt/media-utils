@@ -1,0 +1,24 @@
+name: ASTRA Full Scene Review Packet Integration
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "astra_v2/story_visual_review_packet.py"
+      - "tests/test_full_scene_review_packet_integration.py"
+      - ".github/workflows/astra-full-scene-review-packet.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  review-packet-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test full-scene review packet integration
+        run: python -m unittest discover -s tests -p 'test_full_scene_review_packet_integration.py' -v
