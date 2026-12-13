@@ -186,6 +186,21 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(captured["body"]["reasoning"], {"enabled": False})
         self.assertEqual(captured["body"]["max_tokens"], 4096)
 
+    def test_narration_retry_guidance_uses_measured_per_beat_deficits(self):
+        data = {"beats": [
+            {"speech": " ".join(["short"] * 24)},
+            {"speech": " ".join(["valid"] * 40)},
+            {"speech": " ".join(["long"] * 48)},
+            {"speech": " ".join(["short"] * 30)},
+        ]}
+        guidance = omniroute._narration_retry_guidance(data)
+        self.assertIn("Beat 1 currently has 24 words: add at least 12", guidance)
+        self.assertIn("Beat 2 currently has 40 words: keep it within 36-42", guidance)
+        self.assertIn("Beat 3 currently has 48 words: remove at least 6", guidance)
+        self.assertIn("Beat 4 currently has 30 words: add at least 6", guidance)
+        self.assertIn("160 total", guidance)
+        self.assertIn("Never use human actors", guidance)
+
     def test_openrouter_word_count_failure_gets_one_bounded_correction_attempt(self):
         data = {"title": "A Quiet Forest", "beats": []}
         with patch.dict(os.environ, {
