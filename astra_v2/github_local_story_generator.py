@@ -529,6 +529,39 @@ def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str)
     )
 
 
+
+def _question_retry_feedback(parsed: dict | None, error: Exception) -> str | None:
+    """Give the model a precise repair target when the audience question fails validation."""
+    match = re.search(
+        r"Audience engagement question must be (\d+)–(\d+) words and end with \?",
+        str(error),
+    )
+    if not match or not isinstance(parsed, dict):
+        return None
+    minimum, maximum = (int(value) for value in match.groups())
+    question = " ".join(str(parsed.get("question") or "").split())
+    count = len(_words(question))
+    if count < minimum:
+        target = min(maximum, max(minimum, 14))
+        return (
+            f"The final question currently has {count} words but must have {minimum}–{maximum}. "
+            f"Rewrite ONLY the question to contain EXACTLY {target} spoken words and end with a question mark. "
+            "Keep it specific to the Short, add useful context rather than filler, and recount every word."
+        )
+    if count > maximum:
+        target = max(minimum, min(maximum, 14))
+        return (
+            f"The final question currently has {count} words but must have {minimum}–{maximum}. "
+            f"Rewrite ONLY the question to contain EXACTLY {target} spoken words and end with a question mark. "
+            "Preserve its meaning, remove unnecessary wording, and recount every word."
+        )
+    if not question.endswith("?"):
+        return (
+            f"The final question has a valid {count}-word count but does not end with a question mark. "
+            "Rewrite ONLY the question, preserve its wording and word count, and add a final question mark."
+        )
+    return None
+
 def _strip_reasoning_preamble(raw):
     """Remove a leading Qwen-style reasoning block before parsing JSON."""
     if not isinstance(raw, str):
@@ -698,6 +731,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             role_repair = _scene_role_retry_feedback(parsed, exc, lane)
             if role_repair:
                 retry_feedback = role_repair
+            question_repair = _question_retry_feedback(parsed, exc)
+            if question_repair:
+                retry_feedback = question_repair
             # Give the model an arithmetic repair instruction when scene lines
             # are valid individually but the complete spoken script misses this profile's budget.
             if isinstance(parsed, dict) and "Complete spoken script must be" in str(exc):

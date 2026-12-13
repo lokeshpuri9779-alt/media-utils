@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, validate_source_pack, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, collect
 
 
@@ -201,6 +201,28 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         )
         self.assertIn("required role token is exactly 'quiz_hook'", feedback)
         self.assertIn("preserve its narration", feedback)
+
+    def test_question_retry_feedback_repairs_underlength_question(self):
+        parsed = {"question": "What would you choose?"}
+        feedback = _question_retry_feedback(
+            parsed, ValueError("Audience engagement question must be 12–16 words and end with ?")
+        )
+        self.assertIn("currently has 4 words", feedback)
+        self.assertIn("EXACTLY 14 spoken words", feedback)
+        self.assertIn("Rewrite ONLY the question", feedback)
+
+    def test_question_retry_feedback_repairs_missing_question_mark(self):
+        parsed = {"question": "Which outcome would you predict after seeing these unusual results"}
+        feedback = _question_retry_feedback(
+            parsed, ValueError("Audience engagement question must be 12–16 words and end with ?")
+        )
+        self.assertIn("valid 10-word count", feedback)
+        self.assertIn("add a final question mark", feedback)
+
+    def test_question_retry_feedback_ignores_unrelated_errors(self):
+        self.assertIsNone(_question_retry_feedback(
+            sample(), ValueError("Title must be 8–80 characters")
+        ))
 
     def test_scene_role_retry_feedback_ignores_unrelated_errors(self):
         self.assertIsNone(_scene_role_retry_feedback(
