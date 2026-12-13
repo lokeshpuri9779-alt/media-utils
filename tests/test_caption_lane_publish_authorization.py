@@ -63,6 +63,7 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
             "channel_id": CHANNEL,
             "queue_write_preview_sha256": __import__("hashlib").sha256(preview_raw).hexdigest(),
             "candidate_sha256": "a"*64, "video_sha256": "b"*64, "captions_sha256": "c"*64,
+            "made_for_kids": False,
             "authorized_by": "final-publisher", "authorized_at": NOW.isoformat(),
             "expires_at": (NOW + timedelta(minutes=10)).isoformat(),
         }
