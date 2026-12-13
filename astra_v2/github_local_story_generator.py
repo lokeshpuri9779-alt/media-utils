@@ -208,6 +208,30 @@ def _fallback_title(title: str, premise: str) -> str:
     return fallback[:80]
 
 
+def _normalize_scene_role_order(data: dict, lane: str) -> dict:
+    """Reorder explicitly labelled scenes into the canonical beat sequence.
+
+    Local constrained decoders can emit every valid role but place them out of
+    order. The role labels are authoritative metadata: move whole scene objects
+    without changing narration. Missing, duplicate, or unknown roles remain
+    untouched so the normal validator rejects them.
+    """
+    if not isinstance(data, dict):
+        return data
+    scenes = data.get("performance_scenes")
+    expected = STRUCTURES.get(lane, ROLES)
+    if not isinstance(scenes, list) or len(scenes) != len(expected):
+        return data
+    if not all(isinstance(scene, dict) for scene in scenes):
+        return data
+    by_role = {scene.get("role"): scene for scene in scenes}
+    if len(by_role) != len(expected) or set(by_role) != set(expected):
+        return data
+    normalized = dict(data)
+    normalized["performance_scenes"] = [by_role[role] for role in expected]
+    return normalized
+
+
 def validate_candidate(data: dict, history: list[dict] | None = None, lane: str = "surprise",
                        duration_profile: str = LEGACY_REVIEW) -> dict:
     """Validate the text-only seven-beat Short before it enters the render path."""
@@ -748,6 +772,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         try:
             raw = _strip_reasoning_preamble(raw)
             parsed = json.loads(raw)
+            parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
