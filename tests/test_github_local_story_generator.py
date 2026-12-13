@@ -189,6 +189,24 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         for value in direction.values():
             self.assertIn(value, prompt)
 
+    def test_scene_role_retry_feedback_supplies_exact_canonical_token(self):
+        parsed = {"performance_scenes": [
+            {"role": "Hook", "speech": "Keep the original narration unchanged."},
+            {"role": "question", "speech": "Continue."},
+            {"role": "answer", "speech": "Reveal."},
+            {"role": "explanation", "speech": "Explain."},
+        ]}
+        feedback = _scene_role_retry_feedback(
+            parsed, ValueError("Scene 1 must have role quiz_hook"), "india_gk"
+        )
+        self.assertIn("required role token is exactly 'quiz_hook'", feedback)
+        self.assertIn("preserve its narration", feedback)
+
+    def test_scene_role_retry_feedback_ignores_unrelated_errors(self):
+        self.assertIsNone(_scene_role_retry_feedback(
+            sample(), ValueError("Title must be 8–80 characters"), "mystery"
+        ))
+
     def test_scene_length_retry_feedback_targets_only_short_scene(self):
         parsed = {"performance_scenes": [
             {"role": "challenge", "speech": "A clock stops."},
