@@ -5,7 +5,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, _load_history, _fingerprint
-from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, collect
+from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, collect
 
 
 def sample():
@@ -546,22 +546,67 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(rows[0]["published"], "2026-11-24T10:00:00+00:00")
         self.assertIn("<p>", rows[0]["summary"])
 
-    def test_collector_writes_parseable_json_array(self):
+    def test_headline_only_rss_descriptions_are_not_substantive(self):
+        self.assertFalse(_substantive_summary(
+            "<a>Arctic warming accelerates</a> <font>Publisher</font>",
+            "Arctic warming accelerates",
+        ))
+        self.assertTrue(_substantive_summary(
+            "Researchers measured changing sea ice across several decades. Their analysis "
+            "compares regional temperature records and explains how feedback processes "
+            "can amplify warming in the Arctic region.",
+            "Arctic warming accelerates",
+        ))
+
+    def test_collector_writes_only_substantive_source_context(self):
         rows = [
             {"title": "Headline one", "url": "https://example.com/one",
              "published": "2026-11-24T10:00:00+00:00", "publisher": "Publisher One",
-             "summary": "A sufficiently detailed source summary for this headline."},
+             "summary": "Publisher One reports headline one."},
             {"title": "Headline two", "url": "https://another.example/two",
              "published": "2026-11-23T10:00:00+00:00", "publisher": "Publisher Two",
-             "summary": "An independent source summary for the second headline."},
+             "summary": "Publisher Two reports headline two."},
         ]
+        page_text = {
+            "https://example.com/one": (
+                "Researchers measured changing sea ice across several decades. Their analysis "
+                "compares regional temperature records and explains how feedback processes "
+                "can amplify warming in the Arctic region."
+            ),
+            "https://another.example/two": (
+                "A separate research team examined satellite observations and long-term climate "
+                "records. The report describes regional differences, measurement limits, and "
+                "the physical processes influencing polar temperatures."
+            ),
+        }
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "sources.json"
-            with patch("astra_v2.trend_source_collector._parse_feed", return_value=rows):
+            with patch("astra_v2.trend_source_collector._parse_feed", return_value=rows), \
+                 patch("astra_v2.trend_source_collector._publisher_page_summary",
+                       side_effect=lambda url: page_text[url]):
                 collected = collect("current_news", str(output))
             parsed = __import__("json").loads(output.read_text(encoding="utf-8"))
             self.assertEqual(parsed, collected)
             self.assertEqual(len(parsed), 2)
+            self.assertTrue(all(_substantive_summary(row["summary"], row["title"])
+                                for row in parsed))
+
+    def test_collector_fails_closed_when_only_headlines_are_available(self):
+        rows = [
+            {"title": "Headline one", "url": "https://example.com/one",
+             "published": "2026-11-24T10:00:00+00:00", "publisher": "Publisher One",
+             "summary": "Headline one"},
+            {"title": "Headline two", "url": "https://another.example/two",
+             "published": "2026-11-23T10:00:00+00:00", "publisher": "Publisher Two",
+             "summary": "Headline two"},
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "sources.json"
+            with patch("astra_v2.trend_source_collector._parse_feed", return_value=rows), \
+                 patch("astra_v2.trend_source_collector._publisher_page_summary", return_value=""):
+                with self.assertRaisesRegex(RuntimeError, "two substantive article summaries"):
+                    collect("current_news", str(output))
+            self.assertFalse(output.exists())
 
     def test_rejects_short_spoken_script(self):
         item = sample()
