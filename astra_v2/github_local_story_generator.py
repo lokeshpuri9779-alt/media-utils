@@ -500,6 +500,28 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
     return None
 
 
+
+def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str) -> str | None:
+    """Tell the model the exact canonical role token required for a rejected scene."""
+    match = re.search(r"Scene (\\d+) must have role ([a-z_]+)", str(error))
+    if not match or not isinstance(parsed, dict):
+        return None
+    scene_index = int(match.group(1))
+    expected_roles = STRUCTURES.get(lane, ROLES)
+    if not 1 <= scene_index <= len(expected_roles):
+        return None
+    scenes = parsed.get("performance_scenes")
+    if not isinstance(scenes, list) or not 1 <= scene_index <= len(scenes):
+        return None
+    actual = scenes[scene_index - 1].get("role") if isinstance(scenes[scene_index - 1], dict) else None
+    expected = expected_roles[scene_index - 1]
+    return (
+        f"Scene {scene_index} used role {actual!r}, but its required role token is exactly {expected!r}. "
+        f"Rewrite ONLY the role field for scene {scene_index} as {expected!r}; preserve its narration "
+        "and keep every scene in the required order. Do not change other role labels."
+    )
+
+
 def _strip_reasoning_preamble(raw):
     """Remove a leading Qwen-style reasoning block before parsing JSON."""
     if not isinstance(raw, str):
@@ -666,6 +688,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             scene_repair = _scene_length_retry_feedback(parsed, exc)
             if scene_repair:
                 retry_feedback = scene_repair
+            role_repair = _scene_role_retry_feedback(parsed, exc, lane)
+            if role_repair:
+                retry_feedback = role_repair
             # Give the model an arithmetic repair instruction when scene lines
             # are valid individually but the complete spoken script is under budget.
             if isinstance(parsed, dict) and "Complete spoken script must be 65–85 words" in str(exc):

@@ -10,6 +10,8 @@ on:
       - astra_v2/caption_only_renderer.py
       - tests/test_caption_only_renderer.py
       - requirements-story-engine-portable.txt
+      - astra_v2/github_local_story_generator.py
+      - tests/test_github_local_story_generator.py
 
 permissions:
   contents: read
