@@ -59,6 +59,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_omniroute_review_render_regression.py' -v
       - name: Verify per-shot production asset usage evidence
         run: |
+          python -m unittest discover -s tests -p 'test_audit_astra_visual_pack.py' -v
           python -m unittest discover -s tests -p 'test_astra_asset_usage_evidence.py' -v
           python -m unittest discover -s tests -p 'test_astra_artwork_gap_queue.py' -v
           python -m unittest discover -s tests -p 'test_astra_story_asset_preflight.py' -v
