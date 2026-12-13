@@ -562,6 +562,32 @@ def _question_retry_feedback(parsed: dict | None, error: Exception) -> str | Non
         )
     return None
 
+def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
+                              error: Exception) -> str | None:
+    """Force a rejected near-duplicate onto a genuinely different subject."""
+    if "Content premise is too similar to a recent ASTRA Short" not in str(error):
+        return None
+    premise = str((parsed or {}).get("premise") or "")
+    title = str((parsed or {}).get("title") or "")
+    rejected_tokens = sorted(_content_tokens(title + " " + premise))
+    recent_topics = [
+        " ".join(str(row.get("title") or row.get("premise") or "").split())[:180]
+        for row in history[-5:]
+        if isinstance(row, dict)
+    ]
+    anchors = ", ".join(rejected_tokens[:12]) or "the rejected subject"
+    recent = " | ".join(recent_topics) or "the rejected candidate"
+    return (
+        "The previous candidate was rejected as too similar to recent ASTRA content. "
+        f"Do NOT reuse its subject anchors or close variants: {anchors}. "
+        f"Recent topics to avoid: {recent}. "
+        "Choose a different real-world subject or mechanism within this lane, not a new title "
+        "for the same idea. Change the central entity, setting, and causal mechanism. "
+        "Keep every factual claim supported by the supplied source pack and preserve all "
+        "required scene roles and word limits."
+    )
+
+
 def _strip_reasoning_preamble(raw):
     """Remove a leading Qwen-style reasoning block before parsing JSON."""
     if not isinstance(raw, str):
@@ -734,6 +760,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             question_repair = _question_retry_feedback(parsed, exc)
             if question_repair:
                 retry_feedback = question_repair
+            duplicate_repair = _duplicate_retry_feedback(parsed, history, exc)
+            if duplicate_repair:
+                retry_feedback = duplicate_repair
             # Give the model an arithmetic repair instruction when scene lines
             # are valid individually but the complete spoken script misses this profile's budget.
             if isinstance(parsed, dict) and "Complete spoken script must be" in str(exc):
