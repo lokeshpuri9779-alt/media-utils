@@ -216,7 +216,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         feedback = _question_retry_feedback(
             parsed, ValueError("Audience engagement question must be 12–16 words and end with ?")
         )
-        self.assertIn("valid 11-word count", feedback)
+        self.assertIn("valid 10-word count", feedback)
         self.assertIn("add a final question mark", feedback)
 
     def test_question_retry_feedback_ignores_unrelated_errors(self):
