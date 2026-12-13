@@ -14888,6 +14888,63 @@
       "video_id": "jIq46HDLsuc",
       "confirmed_at": "2026-12-13T05:16:48.901665+00:00",
       "title": "A closer look at tulsa king season 4 | RAYVAN"
+    },
+    {
+      "content_id": "rayvan-forge-9b973bd8899cc6d6",
+      "video_id": "CgNpCKI5qac",
+      "confirmed_at": "2026-12-13T05:46:08.768882+00:00",
+      "title": "The Owl and the Moving Moon Shadow",
+      "plot_fingerprint": "868b474fa5b647bbce702c009a422a2c49c2ce9c8603fa5de0a67cd26cda67a1",
+      "story_beats": [
+        {
+          "headline": "A SHADOW IN THE CLEARING",
+          "speech": "Mira the owl noticed a dark circle moving across the forest clearing even though the moon stayed still above the trees. The shape crossed the grass, paused beside a stump, then vanished. Mira waited for it to return.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira the owl noticed a dark circle moving across the forest clearing even though the moon stayed still above the trees. The shape crossed the grass, paused beside a stump, then vanished. Mira waited for it to return.",
+          "visual_intent": "Mira the owl noticed a dark circle moving across the forest clearing even though the moon stayed still above the trees. The shape crossed the grass, paused beside a stump, then vanished. Mira waited for it to return.",
+          "label": "THE MOVING CIRCLE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE BRANCH SWAYS",
+          "speech": "Mira watched the clearing from a low branch as the dark circle appeared again. It moved whenever the breeze stirred the leaves overhead. She looked up and saw a thin branch sway between the moon and the grass.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira watched the clearing from a low branch as the dark circle appeared again. It moved whenever the breeze stirred the leaves overhead. She looked up and saw a thin branch sway between the moon and the grass.",
+          "visual_intent": "Mira watched the clearing from a low branch as the dark circle appeared again. It moved whenever the breeze stirred the leaves overhead. She looked up and saw a thin branch sway between the moon and the grass.",
+          "label": "A SHADOW MOVES",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MOONLIGHT CLUE",
+          "speech": "She flew down and studied the stump beneath the branch. A round patch of pale moss surrounded its base, while the moving leaves cast a changing shadow across it. The mysterious circle was only moonlight interrupted by the swaying branch.",
+          "visual": "owl",
+          "visual_prompt": "owl: She flew down and studied the stump beneath the branch. A round patch of pale moss surrounded its base, while the moving leaves cast a changing shadow across it. The mysterious circle was only moonlight interrupted by the swaying branch.",
+          "visual_intent": "She flew down and studied the stump beneath the branch. A round patch of pale moss surrounded its base, while the moving leaves cast a changing shadow across it. The mysterious circle was only moonlight interrupted by the swaying branch.",
+          "label": "LIGHT AND LEAVES",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE CLEARING GROWS STILL",
+          "speech": "Mira settled on the branch and waited until the breeze grew quiet. The shadow stopped moving, and the pale moss shone beneath the moon. She gave one soft call, then watched the still clearing until the first light of morning.",
+          "visual": "owl",
+          "visual_prompt": "owl: Mira settled on the branch and waited until the breeze grew quiet. The shadow stopped moving, and the pale moss shone beneath the moon. She gave one soft call, then watched the still clearing until the first light of morning.",
+          "visual_intent": "Mira settled on the branch and waited until the breeze grew quiet. The shadow stopped moving, and the pale moss shone beneath the moon. She gave one soft call, then watched the still clearing until the first light of morning.",
+          "label": "MORNING LIGHT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
