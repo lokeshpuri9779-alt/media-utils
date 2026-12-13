@@ -47,6 +47,29 @@ class TrendSourceFidelityTests(unittest.TestCase):
                 ]}
         self.assertEqual(len(sourced_topics([item])[0]['sources']), 2)
 
+    def test_tornado_warning_requires_two_independent_publishers(self):
+        item = {'title': 'tornado warning in Oklahoma', 'traffic': '5K+',
+                'news': [
+                    {'title': 'Tornado warning issued for Oklahoma',
+                     'url': 'https://www.bbc.com/news/us-1', 'source': 'BBC',
+                     'summary': 'A tornado warning was issued for parts of Oklahoma.'},
+                ]}
+        self.assertEqual(sourced_topics([item]), [])
+
+    def test_severe_weather_topic_is_flagged_sensitive_with_two_sources(self):
+        item = {'title': 'tornado warning in Oklahoma', 'traffic': '5K+',
+                'news': [
+                    {'title': 'Tornado warning issued for Oklahoma',
+                     'url': 'https://www.bbc.com/news/us-1', 'source': 'BBC',
+                     'summary': 'A tornado warning was issued for parts of Oklahoma.'},
+                    {'title': 'Oklahoma officials urge shelter during tornado warning',
+                     'url': 'https://apnews.com/article/oklahoma-2', 'source': 'AP',
+                     'summary': 'Officials urged residents to shelter during the tornado warning.'},
+                ]}
+        topics = sourced_topics([item])
+        self.assertEqual(len(topics), 1)
+        self.assertTrue(topics[0]['sensitive'])
+
     def test_unanchored_generic_topic_fails_closed(self):
         self.assertIsNone(story_candidate([{
             'title': 'why is it trending now', 'traffic': '10K+',
