@@ -29,6 +29,8 @@ class OriginalSupplyReplenishmentTests(unittest.TestCase):
         self.assertEqual(sum(len(b["speech"].split()) for b in item["story_beats"]), 154)
         self.assertTrue(all(b["story_environment"] == "harbor"
                             for b in item["story_beats"]))
+        self.assertTrue(all(b["artwork_asset_category"] == "background"
+                            for b in item["story_beats"]))
         self.assertTrue(all("Neri the otter" in b["visual_prompt"]
                             and "harbor" in b["visual_prompt"]
                             for b in item["story_beats"]))
