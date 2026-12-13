@@ -31,7 +31,8 @@ def _read_json(path: Path, label: str) -> tuple[dict, bytes]:
 
 
 def build_caption_projection_admission_bridge(
-    *, bundle_dir, durable_state_path, independent_public_key, editorial_public_key,\n    qa_registry_path, qa_public_key, production_public_key, now=None, output_path=None,
+    *, bundle_dir, durable_state_path, independent_public_key, editorial_public_key,
+    qa_registry_path, qa_public_key, production_public_key, now=None, output_path=None,
 ):
     root = Path(bundle_dir).resolve()
     projection_path = root / "publisher-candidate-projection.json"
@@ -122,11 +123,21 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", required=True)
     parser.add_argument("--durable-state-snapshot", required=True)
+    parser.add_argument("--independent-public-key", required=True)
+    parser.add_argument("--editorial-public-key", required=True)
+    parser.add_argument("--qa-registry", required=True)
+    parser.add_argument("--qa-public-key", required=True)
+    parser.add_argument("--production-public-key", required=True)
     parser.add_argument("--output")
     args = parser.parse_args(argv)
     result = build_caption_projection_admission_bridge(
         bundle_dir=args.bundle,
         durable_state_path=args.durable_state_snapshot,
+        independent_public_key=Path(args.independent_public_key).read_text(encoding="ascii").strip(),
+        editorial_public_key=Path(args.editorial_public_key).read_text(encoding="ascii").strip(),
+        qa_registry_path=args.qa_registry,
+        qa_public_key=Path(args.qa_public_key).read_text(encoding="ascii").strip(),
+        production_public_key=Path(args.production_public_key).read_text(encoding="ascii").strip(),
         output_path=args.output,
     )
     print("ASTRA_CAPTION_PROJECTION_ADMISSION_BRIDGE=" +
