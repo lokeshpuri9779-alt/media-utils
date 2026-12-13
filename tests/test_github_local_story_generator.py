@@ -284,11 +284,26 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("performance_scenes must be exactly 4 objects", prompt)
         self.assertNotIn("exactly seven objects", prompt)
 
-    def test_rejects_wrong_role_order(self):
+    def test_normalizes_shuffled_but_complete_scene_roles(self):
+        from astra_v2.github_local_story_generator import _normalize_scene_role_order
+        item = sample()
+        item["performance_scenes"] = list(reversed(item["performance_scenes"]))
+        normalized = _normalize_scene_role_order(item, "surprise")
+        self.assertEqual([scene["role"] for scene in normalized["performance_scenes"]], ROLES)
+        self.assertEqual(
+            [scene["speech"] for scene in normalized["performance_scenes"]],
+            [scene["speech"] for scene in sample()["performance_scenes"]],
+        )
+        self.assertEqual(validate_candidate(normalized)["performance_scenes"][0]["role"], "hook")
+
+    def test_does_not_normalize_missing_or_duplicate_scene_roles(self):
+        from astra_v2.github_local_story_generator import _normalize_scene_role_order
         item = sample()
         item["performance_scenes"][0]["role"] = "stakes"
+        normalized = _normalize_scene_role_order(item, "surprise")
+        self.assertEqual(normalized["performance_scenes"], item["performance_scenes"])
         with self.assertRaisesRegex(ValueError, "role hook"):
-            validate_candidate(item)
+            validate_candidate(normalized)
 
     def test_rejects_generic_engagement(self):
         item = sample()
