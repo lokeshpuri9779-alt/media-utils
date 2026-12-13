@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 from astra_v2.caption_admission_preflight import evaluate_caption_admission
+from astra_v2.caption_production_approval import verify_caption_production_approval
 
 SCHEMA = "astra.caption.projection_admission_bridge.v1"
 HASH_RE = re.compile(r"[0-9a-f]{64}")
@@ -30,7 +31,7 @@ def _read_json(path: Path, label: str) -> tuple[dict, bytes]:
 
 
 def build_caption_projection_admission_bridge(
-    *, bundle_dir, durable_state_path, now=None, output_path=None,
+    *, bundle_dir, durable_state_path, independent_public_key, editorial_public_key,\n    qa_registry_path, qa_public_key, production_public_key, now=None, output_path=None,
 ):
     root = Path(bundle_dir).resolve()
     projection_path = root / "publisher-candidate-projection.json"
