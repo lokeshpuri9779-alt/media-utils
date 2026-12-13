@@ -14945,6 +14945,63 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-28e39892cc173670",
+      "video_id": "Xwi82fCKy6I",
+      "confirmed_at": "2026-12-13T05:54:47.054741+00:00",
+      "title": "The Fox and the Warm Spring",
+      "plot_fingerprint": "9d1fe38c8ab50dc4f355fb95807681beb7958c2a0b46c9aa688814022973ce54",
+      "story_beats": [
+        {
+          "headline": "THE MELTING CIRCLE",
+          "speech": "At dawn, Fern the fox found a round patch of snow melting beneath a pine while every nearby branch stayed frozen. She circled it, saw no tracks, and wondered what warmed the ground through the cold night before sunrise.",
+          "visual": "fox",
+          "visual_prompt": "fox: At dawn, Fern the fox found a round patch of snow melting beneath a pine while every nearby branch stayed frozen. She circled it, saw no tracks, and wondered what warmed the ground through the cold night before sunrise.",
+          "visual_intent": "At dawn, Fern the fox found a round patch of snow melting beneath a pine while every nearby branch stayed frozen. She circled it, saw no tracks, and wondered what warmed the ground through the cold night before sunrise.",
+          "label": "MELTING SNOW",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A THREAD OF STEAM",
+          "speech": "Fern returned after sunset and watched the patch from behind a fallen log. The snow melted again, but only when a small breeze crossed the roots. She noticed one thin line of steam rising beside a dark stone.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern returned after sunset and watched the patch from behind a fallen log. The snow melted again, but only when a small breeze crossed the roots. She noticed one thin line of steam rising beside a dark stone.",
+          "visual_intent": "Fern returned after sunset and watched the patch from behind a fallen log. The snow melted again, but only when a small breeze crossed the roots. She noticed one thin line of steam rising beside a dark stone.",
+          "label": "WARM STONE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN SPRING",
+          "speech": "She brushed away loose needles and found a narrow crack in the stone. Warm spring water seeped through it, flowed under the snow, and warmed the roots. The strange circle was a tiny spring, not a hidden fire.",
+          "visual": "fox",
+          "visual_prompt": "fox: She brushed away loose needles and found a narrow crack in the stone. Warm spring water seeped through it, flowed under the snow, and warmed the roots. The strange circle was a tiny spring, not a hidden fire.",
+          "visual_intent": "She brushed away loose needles and found a narrow crack in the stone. Warm spring water seeped through it, flowed under the snow, and warmed the roots. The strange circle was a tiny spring, not a hidden fire.",
+          "label": "WATER BELOW",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WATER FOR THE PINE",
+          "speech": "Fern followed the trickle to a shallow hollow and cleared leaves from its path. By morning, clear water reached the thirsty pine roots, while the snow stayed bright around it. She rested nearby as winter sunlight filled the clearing.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fern followed the trickle to a shallow hollow and cleared leaves from its path. By morning, clear water reached the thirsty pine roots, while the snow stayed bright around it. She rested nearby as winter sunlight filled the clearing.",
+          "visual_intent": "Fern followed the trickle to a shallow hollow and cleared leaves from its path. By morning, clear water reached the thirsty pine roots, while the snow stayed bright around it. She rested nearby as winter sunlight filled the clearing.",
+          "label": "A LIVING SPRING",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
