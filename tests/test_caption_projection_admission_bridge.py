@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -60,8 +61,30 @@ class CaptionProjectionAdmissionBridgeTests(unittest.TestCase):
         self.tmp.cleanup()
 
     def _build(self):
-        return build_caption_projection_admission_bridge(
-            bundle_dir=self.root, durable_state_path=self.state_path, now=NOW)
+        verified = {
+            "verified": True,
+            "candidate_id": self.candidate["content_id"],
+            "candidate_sha256": "a" * 64,
+            "video_sha256": "b" * 64,
+            "captions_sha256": "c" * 64,
+            "production_approved": False,
+            "production_ready": False,
+            "publisher_eligible": False,
+            "queue_written": False,
+            "published": False,
+        }
+        with patch(
+            "astra_v2.caption_projection_admission_bridge.verify_caption_production_approval",
+            return_value=verified,
+        ):
+            return build_caption_projection_admission_bridge(
+                bundle_dir=self.root, durable_state_path=self.state_path,
+                independent_public_key="trusted-video-key",
+                editorial_public_key="trusted-editorial-key",
+                qa_registry_path=self.root / "external-qa-registry.json",
+                qa_public_key="trusted-qa-key",
+                production_public_key="trusted-production-key",
+                now=NOW)
 
     def test_passes_snapshot_preflight_without_release_authority(self):
         result = self._build()
@@ -87,6 +110,42 @@ class CaptionProjectionAdmissionBridgeTests(unittest.TestCase):
             json.dumps(self.projection), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "hash_invalid"):
             self._build()
+
+    def test_rejects_projection_hash_not_bound_to_verified_signature(self):
+        with patch(
+            "astra_v2.caption_projection_admission_bridge.verify_caption_production_approval",
+            return_value={
+                "verified": True, "candidate_id": self.candidate["content_id"],
+                "candidate_sha256": "a" * 64, "video_sha256": "d" * 64,
+                "captions_sha256": "c" * 64, "production_approved": False,
+                "production_ready": False, "publisher_eligible": False,
+                "queue_written": False, "published": False,
+            },
+        ):
+            with self.assertRaisesRegex(ValueError, "signed_evidence_mismatch"):
+                build_caption_projection_admission_bridge(
+                    bundle_dir=self.root, durable_state_path=self.state_path,
+                    independent_public_key="video-key",
+                    editorial_public_key="editorial-key",
+                    qa_registry_path=self.root / "qa.json",
+                    qa_public_key="qa-key", production_public_key="production-key",
+                    now=NOW,
+                )
+
+    def test_rejects_unverified_production_receipt(self):
+        with patch(
+            "astra_v2.caption_projection_admission_bridge.verify_caption_production_approval",
+            return_value={"verified": False},
+        ):
+            with self.assertRaisesRegex(ValueError, "receipt_not_verified"):
+                build_caption_projection_admission_bridge(
+                    bundle_dir=self.root, durable_state_path=self.state_path,
+                    independent_public_key="video-key",
+                    editorial_public_key="editorial-key",
+                    qa_registry_path=self.root / "qa.json",
+                    qa_public_key="qa-key", production_public_key="production-key",
+                    now=NOW,
+                )
 
     def test_rejects_stale_durable_day(self):
         state = json.loads(self.state_path.read_text())
