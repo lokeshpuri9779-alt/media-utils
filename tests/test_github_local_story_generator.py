@@ -200,7 +200,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             parsed, ValueError("Scene 1 must have role quiz_hook"), "india_gk"
         )
         self.assertIn("required role token is exactly 'quiz_hook'", feedback)
-        self.assertIn("preserve its narration", feedback)
+        self.assertIn("Preserve valid narration", feedback)
 
     def test_question_retry_feedback_repairs_underlength_question(self):
         parsed = {"question": "What would you choose?"}
