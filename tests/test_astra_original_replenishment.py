@@ -32,6 +32,8 @@ class OriginalSupplyReplenishmentTests(unittest.TestCase):
         self.assertTrue(all("Neri the otter" in b["visual_prompt"]
                             and "harbor" in b["visual_prompt"]
                             for b in item["story_beats"]))
+        self.assertTrue(all("rayvan" not in b["sub"].casefold()
+                            for b in item["story_beats"]))
 
     def test_new_stories_not_near_duplicate_of_existing_catalog(self):
         stories = catalog()
