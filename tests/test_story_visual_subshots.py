@@ -1,7 +1,8 @@
 """Sentence-synchronized multi-shot expansion for explicitly authored Shorts."""
 import unittest
 
-from studio_renderer import expand_story_visual_subshots, narration_segments
+from studio_renderer import expand_story_visual_subshots, make_plan, narration_segments
+from astra_v2.original_stories import catalog
 
 
 class StoryVisualSubshotTests(unittest.TestCase):
@@ -58,6 +59,17 @@ class StoryVisualSubshotTests(unittest.TestCase):
             {"push", "track", "drift", "reveal"},
         )
         self.assertGreater(sum(shot["min_duration"] for shot in shots), 50)
+
+    def test_harbor_story_routes_through_studio_as_24_watermark_free_shots(self):
+        story = next(s for s in catalog()
+                     if s["content_id"] == "rayvan-original-harborbell-v1")
+        shots = make_plan(story)
+        self.assertEqual(len(shots), 24)
+        self.assertTrue(all(shot["performance_short"] for shot in shots))
+        self.assertTrue(all(shot["min_duration"] == 2.1 for shot in shots))
+        self.assertTrue(all(shot["format_brand"] == "none" for shot in shots))
+        self.assertTrue(all(shot["story_environment"] == "harbor" for shot in shots))
+        self.assertEqual(len({shot["scene_id"] for shot in shots}), 24)
 
     def test_non_opted_in_story_is_left_unchanged(self):
         story = dict(self.story)
