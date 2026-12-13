@@ -2,6 +2,11 @@ name: ASTRA Parallel Caption Shorts Batch
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/astra-parallel-caption-batch.yml
 
 permissions:
   contents: read
