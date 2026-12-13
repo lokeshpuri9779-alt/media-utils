@@ -31,7 +31,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements-caption-only.txt
-            requirements-story-engine.txt
+            requirements-story-engine-portable.txt
 
       - name: Restore or create Qwen model cache
         uses: actions/cache@v4
@@ -52,10 +52,10 @@ jobs:
 
       - name: Install story and caption runtimes
         env:
-          CMAKE_ARGS: -DGGML_NATIVE=ON -DGGML_OPENMP=ON
+          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_OPENMP=ON
           FORCE_CMAKE: "1"
         run: |
-          python -m pip install --disable-pip-version-check -r requirements-story-engine.txt
+          python -m pip install --disable-pip-version-check -r requirements-story-engine-portable.txt
           python -m pip install --disable-pip-version-check -r requirements-caption-only.txt
 
       - name: Warm pinned Qwen model cache
@@ -142,7 +142,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements-caption-only.txt
-            requirements-story-engine.txt
+            requirements-story-engine-portable.txt
 
       - name: Restore warmed Qwen model cache
         uses: actions/cache@v4
@@ -163,10 +163,10 @@ jobs:
 
       - name: Install local story and caption runtimes
         env:
-          CMAKE_ARGS: -DGGML_NATIVE=ON -DGGML_OPENMP=ON
+          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_OPENMP=ON
           FORCE_CMAKE: "1"
         run: |
-          python -m pip install --disable-pip-version-check -r requirements-story-engine.txt
+          python -m pip install --disable-pip-version-check -r requirements-story-engine-portable.txt
           python -m pip install --disable-pip-version-check -r requirements-caption-only.txt
 
       - name: Run model-free quality tests
