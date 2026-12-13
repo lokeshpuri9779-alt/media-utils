@@ -541,25 +541,38 @@ def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str |
 
 
 def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str) -> str | None:
-    """Tell the model the exact canonical role token required for a rejected scene."""
+    """Explain the full role-sequence mismatch without changing scene narration."""
     match = re.search(r"Scene (\d+) must have role ([a-z_]+)", str(error))
     if not match or not isinstance(parsed, dict):
         return None
     scene_index = int(match.group(1))
     expected_roles = STRUCTURES.get(lane, ROLES)
+    scenes = parsed.get("performance_scenes")
     if not 1 <= scene_index <= len(expected_roles):
         return None
-    scenes = parsed.get("performance_scenes")
     if not isinstance(scenes, list) or not 1 <= scene_index <= len(scenes):
         return None
-    actual = scenes[scene_index - 1].get("role") if isinstance(scenes[scene_index - 1], dict) else None
+
+    actual_roles = [
+        scene.get("role") if isinstance(scene, dict) else None
+        for scene in scenes
+    ]
+    actual = actual_roles[scene_index - 1]
     expected = expected_roles[scene_index - 1]
+    missing = [role for role in expected_roles if role not in actual_roles]
+    duplicates = sorted({
+        role for role in actual_roles
+        if role in expected_roles and actual_roles.count(role) > 1
+    })
     return (
         f"Scene {scene_index} used role {actual!r}, but its required role token is exactly {expected!r}. "
-        f"The full required role sequence is {expected_roles!r}. Scene {scene_index} MUST have "
-        f"the exact JSON string {expected!r}. Rewrite the complete JSON object, copying every "
-        "role token into its numbered position exactly. Do not invent synonyms or use a role "
-        "that belongs to another scene. Preserve valid narration and all word limits."
+        f"The full required role sequence is {expected_roles!r}. The current role labels by scene "
+        f"are {actual_roles!r}; missing required roles: {missing!r}; duplicated required roles: {duplicates!r}. "
+        "Repair ALL role labels so each scene index uses exactly the corresponding token in the required "
+        "sequence, with every required role appearing once. Do not add or remove scenes. "
+        "Preserve every scene's existing speech verbatim unless a role's meaning makes that speech "
+        "clearly incompatible; never invent a missing scene by relabelling unrelated narration. "
+        "Return the complete JSON object and keep all word limits."
     )
 
 
