@@ -224,6 +224,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             sample(), ValueError("Title must be 8–80 characters")
         ))
 
+    def test_duplicate_retry_feedback_changes_subject_not_just_title(self):
+        from astra_v2.github_local_story_generator import _duplicate_retry_feedback
+        parsed = {
+            "title": "What If Mars Loses Its Atmosphere?",
+            "premise": "Mars atmosphere is being stripped by the solar wind, changing future exploration."
+        }
+        history = [{"title": "The Red Planet's Vanishing Air", "premise": "Mars loses atmosphere as solar wind removes particles."}]
+        feedback = _duplicate_retry_feedback(
+            parsed, history, ValueError("Content premise is too similar to a recent ASTRA Short")
+        )
+        self.assertIn("Do NOT reuse its subject anchors", feedback)
+        self.assertIn("mars", feedback.lower())
+        self.assertIn("different real-world subject or mechanism", feedback)
+        self.assertIsNone(_duplicate_retry_feedback(parsed, history, ValueError("Title invalid")))
+
     def test_scene_role_retry_feedback_ignores_unrelated_errors(self):
         self.assertIsNone(_scene_role_retry_feedback(
             sample(), ValueError("Title must be 8–80 characters"), "mystery"
