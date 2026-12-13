@@ -1,7 +1,7 @@
 """Sentence-synchronized multi-shot expansion for explicitly authored Shorts."""
 import unittest
 
-from studio_renderer import expand_story_visual_subshots
+from studio_renderer import expand_story_visual_subshots, narration_segments
 
 
 class StoryVisualSubshotTests(unittest.TestCase):
@@ -47,9 +47,7 @@ class StoryVisualSubshotTests(unittest.TestCase):
         self.assertEqual(len(shots), 24)
         self.assertEqual(
             [shot["speech"] for shot in shots],
-            [sentence for beat in self.beats
-             for sentence in beat.replace("!", ".").replace("?", ".").split(". ")
-             if sentence.strip()],
+            [sentence for beat in self.beats for sentence in narration_segments(beat)],
         )
         self.assertEqual(len({shot["scene_id"] for shot in shots}), 24)
         self.assertTrue(all(shot["performance_short"] for shot in shots))
