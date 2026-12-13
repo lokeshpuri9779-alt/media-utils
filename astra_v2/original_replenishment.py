@@ -160,5 +160,6 @@ def catalog(story):
         beat["story_environment"] = "harbor"
         beat["visual_prompt"] = f"Neri the otter at the harbor: {beat['speech']}"
         beat["sub"] = "THE HARBOR BELL"
+        beat["artwork_asset_category"] = "background"
     stories.append(otter)
     return stories
