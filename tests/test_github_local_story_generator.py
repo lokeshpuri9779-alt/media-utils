@@ -682,6 +682,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "<a>Arctic warming accelerates</a> <font>Publisher</font>",
             "Arctic warming accelerates",
         ))
+        self.assertFalse(_substantive_summary(
+            "Comprehensive up-to-date news coverage, aggregated from sources all over the world by Google News.",
+            "Report A",
+        ))
         self.assertTrue(_substantive_summary(
             "Researchers measured changing sea ice across several decades. Their analysis "
             "compares regional temperature records and explains how feedback processes "
