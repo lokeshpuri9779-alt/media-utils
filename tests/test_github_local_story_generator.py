@@ -91,6 +91,12 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertEqual(scenes["properties"][role]["required"], ["speech"])
             self.assertFalse(scenes["properties"][role]["additionalProperties"])
 
+    def test_publisher_schema_uses_calibrated_speech_character_floors(self):
+        seven_beat = _candidate_json_schema("mystery")["properties"]["performance_scenes"]
+        four_beat = _candidate_json_schema("brain_puzzle")["properties"]["performance_scenes"]
+        self.assertEqual(seven_beat["properties"]["hook"]["properties"]["speech"]["minLength"], 68)
+        self.assertEqual(four_beat["properties"]["challenge"]["properties"]["speech"]["minLength"], 110)
+
     def test_lane_schemas_require_compact_puzzle_and_news_roles(self):
         puzzle = _candidate_json_schema("brain_puzzle")["properties"]["performance_scenes"]
         news = _candidate_json_schema("trending_topics")["properties"]["performance_scenes"]
