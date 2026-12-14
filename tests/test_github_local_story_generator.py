@@ -192,6 +192,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Never mention numeric seeds", prompt)
         self.assertIn("clearly framed as fictional or hypothetical", prompt)
         self.assertIn("Sources are not required for clearly labeled fictional scenarios", prompt)
+        self.assertIn("Never invent real-world studies, surveys, statistics", prompt)
+        self.assertIn("source-free does not mean fabricated facts", prompt)
+        self.assertIn("explicitly say 'imagine', 'what if', or 'in this fictional scenario'", prompt)
 
     def test_prompt_prioritizes_natural_scene_lengths(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
