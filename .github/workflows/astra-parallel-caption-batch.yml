@@ -11,6 +11,7 @@ on:
       - tests/test_caption_only_renderer.py
       - requirements-story-engine-portable.txt
       - astra_v2/github_local_story_generator.py
+      - astra_v2/trend_source_collector.py
       - tests/test_github_local_story_generator.py
 
 permissions:
