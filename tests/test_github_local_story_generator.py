@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SCENARIO_ROLES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -128,7 +128,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(puzzle["required"],
                          ["challenge", "thinking_pause", "answer", "explanation"])
         self.assertEqual(news["required"],
-                         ["news_hook", "what_changed", "context", "why_it_matters"])
+                         ["curiosity_hook", "unexpected_twist", "explanation", "why_it_matters"])
 
     def test_role_keyed_model_output_normalizes_to_required_order(self):
         item = {
@@ -192,7 +192,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "question": "What does the mysterious number reveal about the locked door?",
             "performance_scenes": [
                 {"role": "curiosity_hook", "speech": "A strange number appears on a locked door, and nobody knows who placed it there."},
-                {"role": "surprising_fact", "speech": "The inscription contains " + "1234567890" + "12, a long code connected to the missing key."},
+                {"role": "unexpected_twist", "speech": "The inscription contains " + "1234567890" + "12, a long code connected to the missing key."},
                 {"role": "explanation", "speech": "In this fictional puzzle, the code points toward a hidden compartment behind the old door."},
                 {"role": "why_it_matters", "speech": "The final clue shows that the number was a map reference, not a password."},
             ],
@@ -207,7 +207,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "question": "Would you open the door before learning who left the final clue?",
             "performance_scenes": [
                 {"role": "curiosity_hook", "speech": "A locked door appears in an empty hallway, with fresh footprints leading toward it."},
-                {"role": "surprising_fact", "speech": "A note beneath the handle reads 'do not enter'},"},
+                {"role": "unexpected_twist", "speech": "A note beneath the handle reads 'do not enter'},"},
                 {"role": "explanation", "speech": "In this fictional story, the warning was written by someone already inside the room."},
                 {"role": "why_it_matters", "speech": "The final clue reveals that the hallway was built around the hidden room."},
             ],
@@ -252,14 +252,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         result = validate_candidate(item, lane="brain_puzzle", duration_profile=PUBLISHER_SHORT)
         self.assertGreaterEqual(result["word_count"], 100)
-        self.assertLessEqual(result["word_count"], 120)
+        self.assertLessEqual(result["word_count"], 135)
 
     def test_publisher_duration_prompt_uses_longer_budget_without_changing_legacy(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
         legacy = _build_prompt("brain_puzzle", [], 42)
         publisher = _build_prompt("brain_puzzle", [], 42, duration_profile=PUBLISHER_SHORT)
         self.assertIn("65–85 words", legacy)
-        self.assertIn("100–120 words", publisher)
+        self.assertIn("100–135 words", publisher)
+        self.assertIn("110–124 words", publisher)
         self.assertNotIn("18–30 words", publisher)
         self.assertNotIn("12–15 words", publisher)
 
@@ -271,6 +272,25 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertGreater(len({row["tone"] for row in samples}), 1)
         self.assertGreater(len({row["opening_pattern"] for row in samples}), 1)
         self.assertGreater(len({row["payoff_type"] for row in samples}), 1)
+
+    def test_entertainment_explainer_lanes_use_twist_roles(self):
+        for lane in (
+            "science_explained", "geography_gk", "psychology",
+            "money_business", "what_if", "trending_topics",
+        ):
+            with self.subTest(lane=lane):
+                self.assertEqual(STRUCTURES[lane], SCENARIO_ROLES)
+                self.assertEqual(STRUCTURE_NAMES[lane], "scenario_twist_explanation")
+
+    def test_prompt_never_exposes_internal_seed(self):
+        seed = 49318751000111
+        prompt = _build_prompt(
+            "trending_topics", [], seed,
+            duration_profile="publisher_short_50_60_v1",
+        )
+        self.assertNotIn(str(seed), prompt)
+        self.assertNotIn("Creative seed:", prompt)
+        self.assertIn("Do not use run IDs", prompt)
 
     def test_every_adaptive_lane_uses_its_correct_structure_label(self):
         for lane, roles in STRUCTURES.items():
