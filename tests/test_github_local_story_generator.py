@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, collect
 
 
@@ -33,6 +33,31 @@ def sample():
 
 
 class GithubLocalStoryGeneratorTests(unittest.TestCase):
+    def test_news_alignment_rejects_ongoing_fight_after_latest_withdrawal(self):
+        candidate = {
+            "title": "FDA License Fight Over Torii Restaurant",
+            "premise": "Gauri Khan's Torii Restaurant is fighting to keep its FDA-approved license after the agency suspended it.",
+            "question": "What should restaurants learn from this regulatory dispute today?",
+            "performance_scenes": [{"role": "news_hook", "speech": "A restaurant owner is challenging a ruling that suspended her food license."}],
+        }
+        sources = [
+            {"title": "Gauri Khan's Torii moves Bombay High Court against FDA licence suspension", "published": "2026-12-12T03:11:50+00:00"},
+            {"title": "Gauri Khan's Torii Restaurant Withdraws Bombay HC Plea Against FDA Licence Suspension", "published": "2026-12-14T06:43:55+00:00"},
+        ]
+        with self.assertRaisesRegex(ValueError, "News source action mismatch"):
+            validate_news_source_alignment(candidate, sources, "trending_topics")
+
+    def test_news_alignment_accepts_withdrawal_reported_in_script(self):
+        candidate = {
+            "title": "Torii Restaurant Withdraws Its Court Plea",
+            "premise": "The restaurant withdrew its plea challenging the licence suspension, according to News18.",
+            "question": "What do you think this procedural change means for restaurants?",
+            "performance_scenes": [{"role": "news_hook", "speech": "News18 reports that Torii withdrew its plea over the licence suspension."}],
+        }
+        sources = [{"title": "Torii Restaurant Withdraws Bombay HC Plea", "published": "2026-12-14T06:43:55+00:00"}]
+        validate_news_source_alignment(candidate, sources, "trending_topics")
+
+
     def test_strips_leading_qwen_think_block_before_json(self):
         raw = '<think>\n\n</think>\n\n{"title":"A puzzle"}'
         self.assertEqual(_strip_reasoning_preamble(raw), '{"title":"A puzzle"}')

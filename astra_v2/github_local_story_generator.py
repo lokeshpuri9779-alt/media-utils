@@ -738,6 +738,28 @@ def validate_source_pack(sources: list[dict], lane: str) -> list[dict]:
     return usable[:4]
 
 
+def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
+    """Reject news narration that reverses the latest source's reported action."""
+    if lane not in {"current_news", "trending_topics"} or not sources:
+        return
+    latest = max(sources, key=lambda item: str(item.get("published") or ""))
+    headline = str(latest.get("title") or "")
+    narration = " ".join([
+        str(candidate.get("title") or ""), str(candidate.get("premise") or ""),
+        str(candidate.get("question") or ""),
+        *[str(scene.get("speech") or "") for scene in candidate.get("performance_scenes", []) if isinstance(scene, dict)],
+    ])
+    # A withdrawn plea is a completed procedural action, not an ongoing legal fight.
+    if re.search(r"\\b(withdraw|withdraws|withdrew|withdrawn)\\b", headline, re.I):
+        ongoing = r"\\b(fight|fights|fighting|challenge|challenges|challenging|appeal|appeals|appealing|contest|contests|contesting|filed|filing)\\b"
+        completed = r"\\b(withdraw|withdraws|withdrew|withdrawn|withdrawal)\\b"
+        if re.search(ongoing, narration, re.I) and not re.search(completed, narration, re.I):
+            raise ValueError(
+                "News source action mismatch: latest source reports a withdrawn action, "
+                "but the candidate describes an ongoing challenge or appeal"
+            )
+
+
 def generate(output_path: str, history_path: str, lane: str = "surprise",
              seed: int = 1, model_path: str | None = None,
              sources_path: str | None = None,
@@ -820,6 +842,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_keyed_scene_roles(parsed, lane)
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
+            validate_news_source_alignment(validated, sources, lane)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             # Preserve a short, sanitized sample so CI tells us whether the
@@ -827,6 +850,13 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             preview = repr(raw[:400]) if isinstance(raw, str) else repr(raw)
             finish_reason = choice.get("finish_reason", "unknown")
             retry_feedback = f"{type(exc).__name__}: {exc}"
+            if "News source action mismatch" in str(exc):
+                retry_feedback = (
+                    "The latest independent news headline reports that the legal plea was withdrawn. "
+                    "Do NOT describe the restaurant as currently fighting, challenging, appealing, or contesting "
+                    "the suspension. State the completed withdrawal accurately, attribute it to the publisher, "
+                    "and limit context to facts supported by the supplied source pack."
+                )
             if isinstance(exc, json.JSONDecodeError):
                 retry_feedback = (
                     "The previous response was not valid JSON. Return one complete compact JSON object. "
