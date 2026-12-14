@@ -196,8 +196,7 @@ jobs:
             --history data/story_history.jsonl \
             --lane "${{ matrix.lane }}" \
             --duration-profile publisher_short_50_60_v1 \
-            --seed "${{ github.run_id }}${{ matrix.seed_suffix }}" \
-
+            --seed "${{ github.run_id }}${{ matrix.seed_suffix }}"
 
       - name: Render narration and synchronized captions
         env:
