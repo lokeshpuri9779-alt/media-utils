@@ -133,6 +133,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "render": {
                     "output": "output/science/rayvan-short.mp4",
                     "duration_seconds": 53.0,
+                    "caption_duration_profile": "publisher_short_50_60_v1",
                     "quality_check": "passed",
                     "resolution": "1080x1920",
                     "caption_count": 1,
@@ -144,6 +145,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "schema_version": 1,
                 "fps": 30,
                 "duration_seconds": 53.0,
+                "caption_duration_profile": "publisher_short_50_60_v1",
                 "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
             }
             (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
