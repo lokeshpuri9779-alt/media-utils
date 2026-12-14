@@ -17,9 +17,6 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from imageio_ffmpeg import get_ffmpeg_exe
-from astra_v2.cinematic_caption_visuals import (
-    camera_motion_filter, create_floating_caption, create_scene_plate,
-)
 
 from astra_v2.caption_duration_profiles import (
     LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES, validate_duration_profile,
@@ -214,33 +211,25 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         segment_paths = []
         for index, (phrase, duration) in enumerate(zip(chunks, durations)):
             segment_duration = duration + (0.12 if index != len(chunks) - 1 else 0)
-            background = work / f"scene-{index:04d}.png"
-            caption = work / f"floating-caption-{index:04d}.png"
+            frame = work / f"caption-frame-{index:04d}.png"
             segment = work / f"segment-{index:04d}.mp4"
-            create_scene_plate(phrase, background, index)
-            create_floating_caption(phrase, caption, index)
+            _caption_frame(phrase, frame, index)
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
-                             "visual": "procedural_cinematic_motion",
-                             "caption_style": "floating_transparent"})
+                             "visual": "static_solid_background",
+                             "caption_style": "centered_bold_static"})
             cursor += segment_duration
-            filter_graph = (
-                f"[0:v]{camera_motion_filter(segment_duration, FPS, index % 2 == 1)},"
-                f"format=rgba[bg];[bg][1:v]overlay=0:0:shortest=1,"
-                f"format=yuv420p[v]"
-            )
             segment_command = [
                 get_ffmpeg_exe(), "-y",
-                "-loop", "1", "-framerate", str(FPS), "-i", str(background),
-                "-loop", "1", "-framerate", str(FPS), "-i", str(caption),
-                "-filter_complex", filter_graph, "-map", "[v]",
+                "-loop", "1", "-framerate", str(FPS), "-i", str(frame),
                 "-t", f"{segment_duration:.6f}", "-an",
+                "-vf", "format=yuv420p",
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                 "-r", str(FPS), "-pix_fmt", "yuv420p", str(segment),
             ]
             subprocess.run(segment_command, check=True, capture_output=True, text=True)
             if not segment.is_file() or segment.stat().st_size < 1024:
-                raise RuntimeError(f"FFmpeg did not produce cinematic segment {index}")
+                raise RuntimeError(f"FFmpeg did not produce static caption segment {index}")
             segment_paths.append(segment)
 
         _write_concat_manifest(segment_list, segment_paths)
@@ -263,7 +252,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "caption_duration_profile": duration_profile,
             "duration_seconds": round(cursor, 3), "captions": manifest,
             "burned_in": True,
-            "overlay_method": "ffmpeg_video_overlay",
+            "overlay_method": "static_caption_frame",
             "caption_coverage_complete": bool(manifest) and captioned_words == len(narration.split()),
             "captioned_words": captioned_words,
         }
