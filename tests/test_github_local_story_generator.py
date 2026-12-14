@@ -185,6 +185,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         result = validate_candidate(item, lane="brain_puzzle")
         self.assertEqual(result["performance_scenes"][0]["speech"], item["performance_scenes"][0]["speech"])
 
+    def test_prompt_never_exposes_internal_seed(self):
+        seed = 49318751000111
+        prompt = _build_prompt("trending_topics", [], seed)
+        self.assertNotIn(str(seed), prompt)
+        self.assertNotIn("Creative seed:", prompt)
+        self.assertIn("Never mention numeric seeds", prompt)
+
     def test_prompt_prioritizes_natural_scene_lengths(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("do not force equal-length scenes", prompt)
