@@ -192,7 +192,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "question": "What does the mysterious number reveal about the locked door?",
             "performance_scenes": [
                 {"role": "curiosity_hook", "speech": "A strange number appears on a locked door, and nobody knows who placed it there."},
-                {"role": "surprising_fact", "speech": "The inscription contains " + "1234567890" + "12, a long code connected to the missing key."},
+                {"role": "unexpected_twist", "speech": "The inscription contains " + "1234567890" + "12, a long code connected to the missing key."},
                 {"role": "explanation", "speech": "In this fictional puzzle, the code points toward a hidden compartment behind the old door."},
                 {"role": "why_it_matters", "speech": "The final clue shows that the number was a map reference, not a password."},
             ],
@@ -207,7 +207,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "question": "Would you open the door before learning who left the final clue?",
             "performance_scenes": [
                 {"role": "curiosity_hook", "speech": "A locked door appears in an empty hallway, with fresh footprints leading toward it."},
-                {"role": "surprising_fact", "speech": "A note beneath the handle reads 'do not enter'},"},
+                {"role": "unexpected_twist", "speech": "A note beneath the handle reads 'do not enter'},"},
                 {"role": "explanation", "speech": "In this fictional story, the warning was written by someone already inside the room."},
                 {"role": "why_it_matters", "speech": "The final clue reveals that the hallway was built around the hidden room."},
             ],
