@@ -5,7 +5,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, _load_history, _fingerprint
-from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, collect
+from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
 def sample():
@@ -688,6 +688,23 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "can amplify warming in the Arctic region.",
             "Arctic warming accelerates",
         ))
+
+    def test_publisher_page_summary_skips_boilerplate_meta_and_uses_article_paragraph(self):
+        class FakeResponse:
+            headers = {"Content-Type": "text/html"}
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self, limit):
+                return (
+                    b'<html><head><meta name="description" content="Comprehensive up-to-date news coverage, aggregated from sources all over the world by Google News."></head>'
+                    b'<body><p>Researchers mapped shifting coastlines across three decades. Their analysis compares satellite measurements, erosion rates, and regional climate patterns, explaining how communities can prepare for future changes.</p></body></html>'
+                )
+        with patch("astra_v2.trend_source_collector.urllib.request.urlopen", return_value=FakeResponse()):
+            summary = _publisher_page_summary("https://publisher.example/coastline-report", "Changing coastlines")
+        self.assertIn("Researchers mapped shifting coastlines", summary)
+        self.assertTrue(_substantive_summary(summary, "Changing coastlines"))
 
     def test_collector_writes_only_substantive_source_context(self):
         rows = [
