@@ -52,7 +52,7 @@ jobs:
           cache: pip
           cache-dependency-path: |
             requirements-caption-only.txt
-            requirements-story-engine.txt
+            requirements-story-engine-portable.txt
 
       - name: Install CPU build tools
         run: |
@@ -64,7 +64,7 @@ jobs:
           CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_AVX512=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF -DGGML_OPENMP=ON
           FORCE_CMAKE: "1"
         run: |
-          python -m pip install --disable-pip-version-check -r requirements-story-engine.txt
+          python -m pip install --disable-pip-version-check --no-cache-dir --no-binary=llama-cpp-python -r requirements-story-engine-portable.txt
           python -m pip install --disable-pip-version-check -r requirements-caption-only.txt
 
       - name: Run model-free quality tests
