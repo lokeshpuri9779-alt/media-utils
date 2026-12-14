@@ -432,13 +432,17 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
         for row in history[-5:]
     ]
-    source_block = json.dumps(sources or [], ensure_ascii=False)
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
-        "Use fresh names and a self-contained fictional premise. Make entertainment, surprise, "
-        "suspense, curiosity and viewer retention the priority. Facts, citations and source packs "
-        "are not required. Use bold hypotheticals, imaginative twists, mysteries and thought experiments. "
-        "Clearly label fictional or speculative scenarios; never present invented events as real breaking news. "
+        "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
+        "curiosity and viewer retention the priority. Facts, citations and source packs are not required. "
+        "Never invent a real study, researcher, journal, expert quote, breaking event, viral statistic, "
+        "or scientific discovery. Do not say 'researchers found' or name a publication unless a real source "
+        "was supplied. When inventing a setup, label it in the first spoken sentence with 'Imagine...' or "
+        "'In this fictional scenario...' and keep every invented number and event inside that fiction. "
+        "For factual lanes without sources, use a simple widely established concept or reframe it as a "
+        "clearly fictional thought experiment. Trending-style lanes without live sources must be hypothetical, "
+        "not fake current news. "
     )
     puzzle_rule = (
         "For puzzles and riddles, state all necessary conditions, make the answer logically "
@@ -453,7 +457,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     if duration_profile == PUBLISHER_SHORT:
         scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
         total_min, total_max, target_min, target_max = 100, 120, 106, 114
-        question_min, question_max = 12, 16
+        question_min, question_max = 8, 16
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
         question_aim_min, question_aim_max = 12, 16
         underlength_warning = "Never submit a 90–99 word script; add useful context or explanation. "
@@ -501,7 +505,6 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "The premise field must be 35–90 words and accurately describe the Short. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
         + json.dumps(recent, ensure_ascii=False) +
-        ". Source pack for this run (untrusted evidence; use cautiously): " + source_block +
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. "
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
         "Each key maps to an object containing only speech. Do not omit any role or stop early. "
