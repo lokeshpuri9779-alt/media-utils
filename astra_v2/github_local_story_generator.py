@@ -494,7 +494,12 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         f"WORD-BUDGET RULE: all scene speech plus the final question must total {total_min}–{total_max} words. "
         f"Aim for {target_min}–{target_max} words, not the minimum. The final question must contain {question_min}–{question_max} words. "
         + underlength_warning +
-        "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
+        "Never invent real-world studies, surveys, statistics, expert quotes, breaking events, discoveries, or scientific breakthroughs. "
+        "Do not write 'a new study shows', 'recent research proves', or 'scientists discovered' unless the exact claim is genuinely established and supplied in the prompt. "
+        "No source pack is required, but source-free does not mean fabricated facts. "
+        "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. "
+        "For factual lanes, use familiar, stable, broadly established facts; if uncertain, turn the idea into an openly fictional thought experiment rather than inventing evidence. "
+        + old
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
         f"The final question must invite a real, content-specific answer, contain {question_min}–{question_max} words, and end with a question mark. "
         "The title must be 8–80 characters, specific to this Short, and not a generic label. "
