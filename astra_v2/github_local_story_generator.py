@@ -298,7 +298,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         if not 35 <= len(_words(premise)) <= 90:
             raise ValueError("Premise must be recoverable as 35–90 words")
 
-    question_min, question_max = (12, 16) if duration_profile == PUBLISHER_SHORT else (8, 20)
+    question_min, question_max = (6, 20) if duration_profile == PUBLISHER_SHORT else (6, 20)
     if not question_min <= len(_words(question)) <= question_max or not question.endswith("?"):
         raise ValueError(f"Audience engagement question must be {question_min}–{question_max} words and end with ?")
     if re.search(r"\b(like and subscribe|smash that like|follow for more|comment below)\b", question, re.I):
@@ -457,7 +457,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     if duration_profile == PUBLISHER_SHORT:
         scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
         total_min, total_max, target_min, target_max = 100, 120, 106, 114
-        question_min, question_max = 12, 16
+        question_min, question_max = 6, 20
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
         question_aim_min, question_aim_max = 12, 16
         underlength_warning = "Never submit a 90–99 word script; add useful context or explanation. "
@@ -496,11 +496,11 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "do not force equal-length scenes or cut useful narration to satisfy a per-scene word target. "
         "For puzzles, keep the answer out of the challenge and thinking-pause beats. "
         f"WORD-BUDGET RULE: all scene speech plus the final question must total {total_min}–{total_max} words. "
-        f"Aim for {target_min}–{target_max} words, not the minimum. The final question must contain {question_min}–{question_max} words. "
+        f"Aim for {target_min}–{target_max} words, not the minimum. Keep the final question concise and natural (6–20 words). "
         + underlength_warning +
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
-        f"The final question must invite a real, content-specific answer, contain {question_min}–{question_max} words, and end with a question mark. "
+        "The final question must invite a real, content-specific answer, use natural wording, and end with a question mark. "
         "The title must be 8–80 characters, specific to this Short, and not a generic label. "
         "The premise field must be 35–90 words and accurately describe the Short. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
@@ -848,7 +848,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
                 if duration_profile == PUBLISHER_SHORT:
                     scene_min, scene_max = (18, 30) if compact else (12, 15)
-                    question_min, question_max = 12, 16
+                    question_min, question_max = 6, 20
                 else:
                     scene_min, scene_max = (10, 18) if compact else (6, 14)
                     question_min, question_max = 8, 20
