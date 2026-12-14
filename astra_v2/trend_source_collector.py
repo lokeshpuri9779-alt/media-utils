@@ -382,6 +382,33 @@ def collect(direction: str, output: str) -> list[dict]:
             "q": TOPIC_QUERIES[direction], "hl": "en-IN", "gl": "IN", "ceid": "IN:en"
         })
         sources = _parse_feed("https://news.google.com/rss/search?" + query, 20)
+    # Supplement Google RSS with Bing's public RSS search before probing publisher
+    # pages. Hosted runners can be throttled by publisher sites or have the text
+    # reader blocked; Bing snippets are still source-provided leads and must pass
+    # the same substantive-summary and distinct-publisher gates below.
+    bing_query_text = TOPIC_QUERIES[direction] or {
+        "current_news": "India latest news",
+        "trending_topics": "India trending topics latest news",
+    }.get(direction, direction.replace("_", " "))
+    bing_query = urllib.parse.urlencode({
+        "q": bing_query_text, "format": "rss", "setmkt": "en-IN", "setlang": "en-IN"
+    })
+    try:
+        bing_sources = _parse_feed(BING_NEWS_URL + "?" + bing_query, 20)
+        sources.extend(
+            row for row in bing_sources
+            if len(str(row.get("summary") or "").strip()) >= 55
+        )
+        print("ASTRA_BING_RSS_FALLBACK=" + json.dumps({
+            "direction": direction,
+            "items_with_snippets": sum(
+                1 for row in bing_sources
+                if len(str(row.get("summary") or "").strip()) >= 55
+            ),
+        }, sort_keys=True))
+    except Exception as exc:
+        print(f"Skipping Bing RSS source fallback: {_source_error_label(exc)}")
+
     # Deduplicate by canonical feed URL while preserving order.
     unique = []
     seen = set()
