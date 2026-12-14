@@ -228,16 +228,16 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             ],
         }
         result = validate_candidate(item, lane="brain_puzzle", duration_profile=PUBLISHER_SHORT)
-        self.assertGreaterEqual(result["word_count"], 108)
-        self.assertLessEqual(result["word_count"], 120)
+        self.assertGreaterEqual(result["word_count"], 100)
+        self.assertLessEqual(result["word_count"], 135)
 
     def test_publisher_duration_prompt_uses_longer_budget_without_changing_legacy(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
         legacy = _build_prompt("brain_puzzle", [], 42)
         publisher = _build_prompt("brain_puzzle", [], 42, duration_profile=PUBLISHER_SHORT)
         self.assertIn("65–85 words", legacy)
-        self.assertIn("108–120 words", publisher)
-        self.assertIn("112–118 words", publisher)
+        self.assertIn("100–135 words", publisher)
+        self.assertIn("110–124 words", publisher)
         self.assertNotIn("18–30 words", publisher)
         self.assertNotIn("12–15 words", publisher)
 
