@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import aggregate_batch, validate_rendered_package, main
-from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, _fingerprint
+from astra_v2.github_local_story_generator import SCENARIO_ROLES, ROLES, _fingerprint
 
 
 def write_package(root: Path, name: str, premise: str = (
@@ -115,7 +115,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "question": question,
                 "performance_scenes": [
                     {"role": role, "speech": speech}
-                    for role, speech in zip(FACT_ROLES, lines)
+                    for role, speech in zip(SCENARIO_ROLES, lines)
                 ],
                 "word_count": sum(len(line.split()) for line in lines) + len(question.split()),
                 "approved": False,
