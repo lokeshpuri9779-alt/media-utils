@@ -510,6 +510,26 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                      "two_truths_one_lie", "what_if", "current_news", "trending_topics"):
             self.assertIn(lane, LANES)
 
+    def test_candidate_rejects_repeated_word_count_placeholders(self):
+        item = sample()
+        item["performance_scenes"][0]["speech"] = (
+            "The lighthouse flashed twice, though its keeper was missing. 24 words. 24 words."
+        )
+        with self.assertRaisesRegex(ValueError, "Repeated word-count placeholder"):
+            validate_candidate(item)
+
+    def test_factual_source_pack_rejects_boilerplate_summaries(self):
+        rows = [
+            {"title": "Report A", "url": "https://a.example/one",
+             "published": "2026-11-24", "publisher": "Publisher A",
+             "summary": "Comprehensive up-to-date news coverage, aggregated from sources all over the world by Google News."},
+            {"title": "Report B", "url": "https://b.example/two",
+             "published": "2026-11-23", "publisher": "Publisher B",
+             "summary": "Comprehensive up-to-date news coverage, aggregated from sources all over the world by Google News."},
+        ]
+        with self.assertRaisesRegex(ValueError, "at least two usable evidence items"):
+            validate_source_pack(rows, "money_business")
+
     def test_factual_lane_rejects_missing_sources_before_model_runtime_load(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "candidate.json"
@@ -523,10 +543,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         rows = [
             {"title": "Quiz source A", "url": "https://a.example/quiz",
              "published": "2026-11-24", "publisher": "Publisher A",
-             "summary": "A detailed verified source summary for quiz question content."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
             {"title": "Quiz source B", "url": "https://b.example/quiz",
              "published": "2026-11-23", "publisher": "Publisher B",
-             "summary": "A second independent source summary for the quiz content."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ]
         self.assertEqual(len(validate_source_pack(rows, "quick_quiz")), 2)
 
@@ -536,10 +556,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         rows = [
             {"title": "Recent report", "url": "https://a.example/recent",
              "published": recent, "publisher": "Publisher A",
-             "summary": "A sufficiently detailed current report summary for this topic."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
             {"title": "Old report", "url": "https://b.example/old",
              "published": old, "publisher": "Publisher B",
-             "summary": "A sufficiently detailed but stale report summary for this topic."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ]
         with self.assertRaisesRegex(ValueError, "within 72 hours"):
             validate_source_pack(rows, "current_news")
@@ -548,10 +568,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         rows = [
             {"title": "Research report A", "url": "https://a.example/report",
              "published": "2026-11-24T10:00:00+00:00", "publisher": "Publisher A",
-             "summary": "A detailed summary of the research and its key finding, including the methods, the reported outcome, the limits of the evidence, and why the finding matters to readers."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
             {"title": "Research report B", "url": "https://b.example/report",
              "published": "2026-11-23T10:00:00+00:00", "publisher": "Publisher B",
-             "summary": "An independent report explaining the same underlying subject."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ]
         validated = validate_source_pack(rows, "science_explained")
         self.assertEqual(len(validated), 2)
@@ -562,11 +582,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             {"title": "Report A", "url": "https://news.example/one",
              "published": "2026-11-24", "publisher": "Example News",
              "publisher_domain": "www.example.com",
-             "summary": "A sufficiently detailed summary for evidence validation."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
             {"title": "Report B", "url": "https://news.example/two",
              "published": "2026-11-23", "publisher": "Example Media",
              "publisher_domain": "example.com",
-             "summary": "Another sufficiently detailed summary from the same outlet."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ]
         with self.assertRaisesRegex(ValueError, "distinct publishers"):
             validate_source_pack(rows, "india_gk")
@@ -575,10 +595,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         rows = [
             {"title": "Report A", "url": "https://a.example/one",
              "published": "2026-11-24", "publisher": "Same Publisher",
-             "summary": "A sufficiently detailed summary for evidence validation."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
             {"title": "Report B", "url": "https://a.example/two",
              "published": "2026-11-23", "publisher": "Same Publisher",
-             "summary": "Another sufficiently detailed summary from the same outlet."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ]
         with self.assertRaisesRegex(ValueError, "distinct publishers"):
             validate_source_pack(rows, "india_gk")
@@ -587,10 +607,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         rows = [
             {"title": "Report A", "url": "https://a.example/one",
              "published": "", "publisher": "Publisher A",
-             "summary": "A sufficiently detailed summary for evidence validation."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
             {"title": "Report B", "url": "https://b.example/two",
              "published": "2026-11-23", "publisher": "Publisher B",
-             "summary": "Another sufficiently detailed independent summary."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ]
         with self.assertRaisesRegex(ValueError, "publication date"):
             validate_source_pack(rows, "psychology")
@@ -620,10 +640,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         rows = [
             {"title": "Report A", "url": "https://a.example/one",
              "published": "last Tuesday", "publisher": "Publisher A",
-             "summary": "A sufficiently detailed summary for evidence validation."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
             {"title": "Report B", "url": "https://b.example/two",
              "published": "2026-11-23", "publisher": "Publisher B",
-             "summary": "Another sufficiently detailed independent summary."},
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ]
         with self.assertRaisesRegex(ValueError, "publication date"):
             validate_source_pack(rows, "science_explained")
