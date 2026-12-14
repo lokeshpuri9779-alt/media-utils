@@ -200,7 +200,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "premise": "A farmer believes several sheep escaped during a storm, but clues near the river suggest the missing animals may have been sheltered nearby. A neighbor offers an explanation that does not match the muddy tracks, forcing the farmer to investigate before deciding what happened.",
             "question": "Would you trust the neighbor, or follow the footprints to find the missing sheep?",
             "performance_scenes": [
-                {"role": "challenge", "speech": "At sunset, a farmer counts seventeen sheep beside the old stone barn, then a sudden storm tears open the gate and scatters them."},
+                {"role": "challenge", "speech": "At sunset, a farmer counts seventeen sheep beside the old stone barn, then a sudden storm tears open the gate and scatters them while lightning flashes over the distant hills and fields."},
                 {"role": "thinking_pause", "speech": "By sunrise, nine sheep remain inside, while muddy hoofprints cross the fields toward a narrow bridge above the swollen river beyond the village."},
                 {"role": "answer", "speech": "An old neighbor insists the missing animals crossed safely, but the farmer notices fresh wool caught on broken fencing near the riverbank."},
                 {"role": "explanation", "speech": "Following the trail, the farmer discovers the bridge is closed, and the nine sheep were sheltered inside a lower shed all night."},
@@ -216,7 +216,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         publisher = _build_prompt("brain_puzzle", [], 42, duration_profile=PUBLISHER_SHORT)
         self.assertIn("65–85 words", legacy)
         self.assertIn("100–120 words", publisher)
-        self.assertIn("18–30 words", publisher)
+        self.assertNotIn("18–30 words", publisher)
+        self.assertNotIn("12–15 words", publisher)
 
     def test_creative_direction_is_deterministic_and_varied(self):
         first = creative_direction("brain_puzzle", 12345)
