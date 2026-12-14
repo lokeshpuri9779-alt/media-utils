@@ -438,24 +438,13 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         for row in history[-5:]
     ]
     source_block = json.dumps(sources or [], ensure_ascii=False)
-    factual = False  # Entertainment-first mode: source packs are never required.
-    if factual:
-        evidence_rule = (
-            "Use creative freedom; no source pack or citations are required. Every concrete factual claim, "
-            "number, date, study result, historical detail, or named example must be supported "
-            "by the supplied evidence. Cross-check the central claim against both independent "
-            "publishers; if only one source supports a detail, attribute it clearly and qualify "
-            "it as single-source. Do not present invented events as real-world breaking news; label fictional scenarios clearly. If "
-            "sources disagree or are too thin, state only what is supported and omit the rest. "
-            "Make the opening hook immediate and the payoff memorable. For news, do not present an old "
-            "story as breaking news. "
-        )
-    else:
-        evidence_rule = (
-            "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
-            "Use fresh names and a self-contained fictional premise. Clearly label hypothetical "
-            "scenarios as hypothetical rather than presenting them as observed fact. "
-        )
+    evidence_rule = (
+        "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
+        "Use fresh names and a self-contained fictional premise. Make entertainment, surprise, "
+        "suspense, curiosity and viewer retention the priority. Facts, citations and source packs "
+        "are not required. Use bold hypotheticals, imaginative twists, mysteries and thought experiments. "
+        "Clearly label fictional or speculative scenarios; never present invented events as real breaking news. "
+    )
     puzzle_rule = (
         "For puzzles and riddles, state all necessary conditions, make the answer logically "
         "deducible, and place the answer after a clear thinking pause such as 'Lock in your guess'. "
