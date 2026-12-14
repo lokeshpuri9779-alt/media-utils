@@ -140,9 +140,9 @@ def _substantive_summary(summary: str, title: str = "") -> bool:
     clean = unescape(re.sub(r"<[^>]+>", " ", str(summary or "")))
     clean = " ".join(clean.split())
     boilerplate = (
-        r"\\bcomprehensive up[- ]to[- ]date news coverage\\b",
-        r"\\baggregated from sources all over the world\\b",
-        r"\\bgoogle news\\b",
+        r"\bcomprehensive up[- ]to[- ]date news coverage\b",
+        r"\baggregated from sources all over the world\b",
+        r"\bgoogle news\b",
     )
     if any(re.search(pattern, clean, re.I) for pattern in boilerplate):
         return False
