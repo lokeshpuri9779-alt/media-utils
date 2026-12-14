@@ -68,17 +68,17 @@ LANES = {
     "thriller": "A tense, escalating thriller with a ticking clock and clever resolution.",
     "moral_dilemma": "A moral dilemma where the protagonist's choice changes the meaning of the story.",
     "weird_facts": "A bizarre, highly entertaining curiosity story; use imaginative hypotheticals and clearly framed fiction when useful.",
-    "science_explained": "A mind-bending science-inspired scenario or thought experiment, told for maximum curiosity and entertainment.",
+    "science_explained": "A mind-bending science-inspired thought experiment; prefer clear hypotheticals over fabricated real-world discoveries.",
     "history_gk": "A dramatic historical what-if, alternate timeline, or history-inspired mystery; distinguish invented scenarios from real history.",
-    "geography_gk": "A strange map mystery, impossible-sounding place scenario, or geography-inspired thought experiment.",
+    "geography_gk": "A strange map mystery or geography-inspired thought experiment; invented places and discoveries must be framed as fictional.",
     "world_gk": "A fast, surprising world-knowledge entertainment piece built around a curiosity gap or twist.",
     "myth_vs_fact": "A playful myth-busting-style story or fictional misconception reveal; do not claim invented examples are real.",
     "brain_puzzle": "A fair, solvable brain teaser; give viewers time to think before revealing the answer.",
     "logic_puzzle": "A compact logic puzzle with enough information for one defensible solution.",
     "riddle": "A clever, original riddle with a satisfying, unambiguous answer.",
     "quick_quiz": "A fast three-question quiz with clear answers and a memorable explanation.",
-    "psychology": "A relatable mind-game, thought experiment, or surprising behaviour scenario; label invented studies as fictional.",
-    "money_business": "A high-stakes business dilemma, money trap, startup twist, or hypothetical wealth scenario.",
+    "psychology": "A relatable mind-game or surprising behaviour thought experiment; do not invent real-world studies or researchers.",
+    "money_business": "A high-stakes business dilemma, money trap, startup twist, or hypothetical wealth scenario; label invented figures as scenario assumptions.",
     "tech_explained": "A futuristic tech concept, AI what-if, or imaginative invention scenario with a strong reveal.",
     "india_gk": "An entertaining India-themed mystery, quiz, alternate-history scenario, or cultural curiosity story.",
     "space_facts": "A jaw-dropping space scenario, cosmic mystery, or astronomy-inspired thought experiment.",
@@ -92,7 +92,7 @@ LANES = {
     "mini_case_study": "A fictional mini case study with a clever decision, unexpected consequence, and useful takeaway.",
     "ranked_countdown": "A dramatic countdown of imaginative possibilities, unusual scenarios, or clearly subjective picks.",
     "current_news": "A fictional breaking-news-style scenario for entertainment; clearly label it fictional and never imply it is real news.",
-    "trending_topics": "A trend-inspired entertainment story based on broad internet culture; do not invent real events or viral statistics.",
+    "trending_topics": "A trend-inspired entertainment story based on broad internet culture; avoid fabricated real-world events, studies, and viral statistics.",
 }
 
 
@@ -298,7 +298,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         if not 35 <= len(_words(premise)) <= 90:
             raise ValueError("Premise must be recoverable as 35–90 words")
 
-    question_min, question_max = (12, 16) if duration_profile == PUBLISHER_SHORT else (8, 20)
+    question_min, question_max = (8, 20)
     if not question_min <= len(_words(question)) <= question_max or not question.endswith("?"):
         raise ValueError(f"Audience engagement question must be {question_min}–{question_max} words and end with ?")
     if re.search(r"\b(like and subscribe|smash that like|follow for more|comment below)\b", question, re.I):
@@ -453,7 +453,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     if duration_profile == PUBLISHER_SHORT:
         scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
         total_min, total_max, target_min, target_max = 100, 120, 106, 114
-        question_min, question_max = 12, 16
+        question_min, question_max = 8, 20
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
         question_aim_min, question_aim_max = 12, 16
         underlength_warning = "Never submit a 90–99 word script; add useful context or explanation. "
@@ -506,7 +506,9 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
         "Each key maps to an object containing only speech. Do not omit any role or stop early. "
         "All speech values must be single-line JSON strings: never place literal line breaks, tabs, or unescaped control characters inside a string; use valid JSON escaping. Keep the complete object compact and close every brace and quote. No markdown fences or commentary. /no_think "
-        f"Creative seed: {seed}."
+        "Creative variation is already selected internally. Never mention numeric seeds, workflow run IDs, build IDs, file names, artifact IDs, or other internal identifiers. "
+        "When no source pack is supplied, any invented study, scientist, publication, discovery, statistic, or breaking event must be clearly framed as fictional or hypothetical. "
+        "Never attribute invented claims to real journals, institutions, researchers, companies, or news outlets. Sources are not required for clearly labeled fictional scenarios."
     )
 
 
@@ -844,7 +846,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
                 if duration_profile == PUBLISHER_SHORT:
                     scene_min, scene_max = (18, 30) if compact else (12, 15)
-                    question_min, question_max = 12, 16
+                    question_min, question_max = 8, 20
                 else:
                     scene_min, scene_max = (10, 18) if compact else (6, 14)
                     question_min, question_max = 8, 20
