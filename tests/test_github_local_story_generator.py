@@ -731,7 +731,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             output = Path(directory) / "sources.json"
             with patch("astra_v2.trend_source_collector._parse_feed", return_value=rows), \
                  patch("astra_v2.trend_source_collector._publisher_page_summary",
-                       side_effect=lambda url: page_text[url]):
+                       side_effect=lambda url, title: page_text[url]):
                 collected = collect("current_news", str(output))
             parsed = __import__("json").loads(output.read_text(encoding="utf-8"))
             self.assertEqual(parsed, collected)
