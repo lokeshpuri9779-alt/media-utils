@@ -93,7 +93,7 @@ LANES = {
     "mini_case_study": "A fictional mini case study with a clever decision, unexpected consequence, and useful takeaway.",
     "ranked_countdown": "A dramatic countdown of imaginative possibilities, unusual scenarios, or clearly subjective picks.",
     "current_news": "A fictional breaking-news-style scenario for entertainment; clearly label it fictional and never imply it is real news.",
-    "trending_topics": "A trend-inspired entertainment story about broad technology or internet culture. Never invent a real study, journal, expert, breaking event, viral trend or statistic; if speculative, make it an explicit what-if.",
+    "trending_topics": "A trend-inspired fictional scenario about broad technology or internet culture. Start with 'Imagine...' and never claim a real event, viral trend, company shutdown or statistic.",
 }
 
 
@@ -124,14 +124,14 @@ ENGAGEMENT_FORMATS = {
     "history_gk": ["history_mystery", "forgotten_detail", "timeline_twist"],
     "geography_gk": ["map_mystery", "borderline_impossible", "geography_surprise"],
     "india_gk": ["india_quiz", "history_mystery", "myth_buster", "unexpected_connection"],
-    "current_news": ["what_changed", "why_it_matters", "fact_check"],
-    "trending_topics": ["trend_explainer", "what_changed", "fact_check"],
+    "current_news": ["fictional_news_scenario", "unexpected_twist", "consequence_chain"],
+    "trending_topics": ["fictional_viral_scenario", "unexpected_twist", "consequence_chain"],
     "what_if": ["scenario_simulation", "choose_the_outcome", "consequence_chain"],
     "psychology": ["self_test", "prediction", "behaviour_reveal"],
     "money_business": ["business_case", "choose_the_strategy", "prediction"],
 }
 CREATIVE_TONES = ["curious", "playful", "tense", "awe-filled", "thoughtful", "urgent-but-calm"]
-OPENING_PATTERNS = ["cold_open_question", "bold_contradiction", "strange_detail", "stakes_first", "direct_challenge", "unexpected_number"]
+OPENING_PATTERNS = ["cold_open_question", "bold_contradiction", "strange_detail", "stakes_first", "direct_challenge", "mystery_object", "impossible_choice"]
 PAYOFF_TYPES = ["clear_explanation", "logical_reveal", "practical_lesson", "surprising_connection", "consequence", "emotional_resolution"]
 
 def _rotate(options: list[str], seed: int) -> str:
