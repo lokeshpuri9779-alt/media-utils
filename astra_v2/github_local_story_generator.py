@@ -51,9 +51,14 @@ MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
 MODEL_FILE = "Qwen3-4B-Q4_K_M.gguf"
 STOPWORDS = set("a an and are as at be been before but by for from had has have he her his in into is it its of on or our she that the their them then there they this to was were when where which while who with would you your".split())
 
-# Entertainment caption lanes do not require research-source bundles.
-# The legacy validator remains available for explicit, separate workflows.
-SOURCED_FACTUAL_LANES: set[str] = set()
+SOURCED_FACTUAL_LANES = {
+    "weird_facts", "science_explained", "history_gk", "geography_gk",
+    "world_gk", "myth_vs_fact", "psychology", "money_business",
+    "tech_explained", "india_gk", "space_facts", "nature_facts",
+    "human_body", "inventions", "mini_case_study", "ranked_countdown",
+    "guess_the_number", "quick_quiz", "spot_the_lie", "two_truths_one_lie",
+    "what_if", "current_news", "trending_topics",
+}
 
 LANES = {
     "surprise": "Original microfiction with a surprising, earned payoff.",
