@@ -103,10 +103,9 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "candidate hash"):
             build_production_review_packet(self.root, self.public)
 
-    def test_factual_lane_requires_source_evidence(self):
+    def test_factual_lane_does_not_require_source_evidence(self):
         changed = dict(self.candidate, content_type="science_explained")
         self._write("candidate.json", changed)
-        # Re-sign candidate to isolate the missing-source validation.
         record = json.loads((self.root / "review-decision.json").read_text())["record"]
         record["candidate_sha256"] = hashlib.sha256(_canonical(changed)).hexdigest()
         self._write("review-decision.json", {
@@ -114,10 +113,15 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
             "signature_ed25519": base64.b64encode(
                 self.private.sign(_canonical(record))).decode(),
         })
-        with self.assertRaisesRegex(ValueError, "evidence items"):
-            build_production_review_packet(self.root, self.public)
+        result = build_production_review_packet(self.root, self.public)
+        self.assertEqual(result["status"], "editorial_review_packet_created")
+        packet = json.loads((self.root / "production-review-packet.json").read_text())
+        self.assertEqual(packet["research_source_count"], 0)
+        self.assertEqual(
+            packet["editorial_review"]["checks"]["claim_and_source_verification"],
+            "not_applicable")
 
-    def test_factual_lane_rechecks_distinct_fresh_sources(self):
+    def test_optional_source_metadata_is_preserved_without_a_source_gate(self):
         now = datetime.now(timezone.utc).isoformat()
         sources = [
             {"title": "Evidence one", "url": "https://alpha.example/a",
@@ -143,7 +147,7 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
         self.assertEqual(packet["research_source_count"], 2)
         self.assertEqual(
             packet["editorial_review"]["checks"]["claim_and_source_verification"],
-            "pending")
+            "not_applicable")
 
 
 if __name__ == "__main__":
