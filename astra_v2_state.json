@@ -3,7 +3,7 @@
   "day": "2026-12-14",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 1,
-  "confirmed_today": 0,
+  "confirmed_today": 1,
   "last_attempt_at": "2026-12-14T07:52:47.031151+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16801,22 +16801,21 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "LgbqAR-S9l0": {
-      "content_id": "trend-brief-2026-12-13-pm",
+    },
+    "trend-brief-2026-12-13-pm": {
+      "video_id": "LgbqAR-S9l0",
+      "confirmed_at": "2026-12-14T07:54:41.829192+00:00",
       "title": "A closer look at prison | RAYVAN",
-      "day": "2026-12-14",
-      "uploaded_at": "2026-12-14T07:52:48.881986+00:00",
-      "genre": "current",
       "format": "long",
+      "uploaded_at": "2026-12-14T07:52:48.881986+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "",
       "story_beats": [],
-      "renderer": "studio-7.3.1"
+      "genre": "current"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-14T07:51:41.560041+00:00",
@@ -34028,6 +34027,12 @@
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-13T05:46:08.393016+00:00",
-  "last_reconciliation_outcome": "confirmed"
+  "last_reconciliation_at": "2026-12-14T07:54:41.456065+00:00",
+  "last_reconciliation_outcome": "confirmed",
+  "pending_preload_wake": {
+    "confirmed_ids": [
+      "LgbqAR-S9l0"
+    ],
+    "at": "2026-12-14T07:54:41.456065+00:00"
+  }
 }
