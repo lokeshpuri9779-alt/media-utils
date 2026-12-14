@@ -24,7 +24,7 @@ The generator adapts structure to the content direction:
 - News uses news hook, what changed, context, and why it matters.
 - Original fiction uses a seven-beat story arc.
 
-The legacy profile uses 65–85 words. The publisher-short profile uses 108–120 words, including a specific audience question, to reliably reach its 50–60 second render window. Compact four-beat scenes allow 10–18 words each, with the prompt aiming for 14–16 words. Validation rejects incorrect role order, weak length, generic CTAs, repeated lines, selected cliché endings, and topics too similar to recent ASTRA content. Validation does not prove factual accuracy, originality in the legal sense, or audience performance.
+The legacy profile uses 65–85 words. The publisher-short profile uses 100–135 words, including a specific audience question, to reliably reach its 50–60 second render window. Compact four-beat scenes allow 10–18 words each, with the prompt aiming for 14–16 words. Validation rejects incorrect role order, weak length, generic CTAs, repeated lines, selected cliché endings, and topics too similar to recent ASTRA content. Validation does not prove factual accuracy, originality in the legal sense, or audience performance.
 
 Candidates are explicitly marked `approved: false`, `production_ready: false`, and `published: false`. The renderer refuses candidates without those explicit review-only flags and validates the expected scene-role sequence.
 
