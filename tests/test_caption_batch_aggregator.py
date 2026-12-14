@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import aggregate_batch, validate_rendered_package, main
-from astra_v2.github_local_story_generator import ROLES, _fingerprint
+from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, _fingerprint
 
 
 def write_package(root: Path, name: str, premise: str = (
@@ -87,6 +87,72 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(len(report["rejected_packages"]), 1)
             self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 1)
             self.assertTrue((batch / "batch-report.json").is_file())
+
+    def test_entertainment_factual_lane_package_needs_no_source_pack(self):
+        with tempfile.TemporaryDirectory() as temp:
+            folder = Path(temp) / "science"
+            folder.mkdir(parents=True)
+            premise = (
+                "A fictional thought experiment imagines a radio that reacts to human choices "
+                "instead of predicting fixed events. Its warnings arrive as melodies, and a "
+                "listener discovers the pattern changes whenever someone changes a decision during an imagined town-wide emergency."
+            )
+            fingerprint = _fingerprint(premise)
+            lines = [
+                "Imagine a radio that starts whispering tomorrow's weather before any forecast exists, but only when someone nearby is about to make a dangerous choice.",
+                "In this fictional thought experiment, every warning arrives as a different melody, and the radio never explains what the danger will be.",
+                "A listener compares each melody with ordinary sounds around the town, discovering the pattern points toward places where people are taking risks.",
+                "The radio cannot predict a fixed future; it reacts to choices, so changing one decision changes the warning that follows.",
+            ]
+            question = "Would you trust the warning, or ignore a radio that cannot explain itself?"
+            candidate = {
+                "content_id": "rayvan-" + fingerprint[:20],
+                "content_type": "science_explained",
+                "caption_duration_profile": "publisher_short_50_60_v1",
+                "title": "The Radio That Heard Tomorrow",
+                "premise": premise,
+                "premise_fingerprint": fingerprint,
+                "question": question,
+                "performance_scenes": [
+                    {"role": role, "speech": speech}
+                    for role, speech in zip(FACT_ROLES, lines)
+                ],
+                "word_count": sum(len(line.split()) for line in lines) + len(question.split()),
+                "approved": False,
+                "production_ready": False,
+                "published": False,
+            }
+            candidate_path = folder / "candidate.json"
+            candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+            (folder / "rayvan-short.mp4").write_bytes(b"0" * 2048)
+            review = {
+                "candidate_id": candidate["content_id"],
+                "approved": False,
+                "production_ready": False,
+                "published": False,
+                "render": {
+                    "output": "output/science/rayvan-short.mp4",
+                    "duration_seconds": 53.0,
+                    "quality_check": "passed",
+                    "resolution": "1080x1920",
+                    "caption_count": 1,
+                    "published": False,
+                },
+            }
+            (folder / "rayvan-short.review.json").write_text(json.dumps(review), encoding="utf-8")
+            captions = {
+                "schema_version": 1,
+                "fps": 30,
+                "duration_seconds": 53.0,
+                "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
+            }
+            (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
+
+            validated, package = validate_rendered_package(candidate_path)
+
+            self.assertEqual(validated["content_type"], "science_explained")
+            self.assertEqual(package["duration_seconds"], 53.0)
+            self.assertNotIn("research_sources", validated)
 
     def test_review_package_rejects_tampered_premise_fingerprint(self):
         with tempfile.TemporaryDirectory() as temp:
