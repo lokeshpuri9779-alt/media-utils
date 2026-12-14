@@ -522,43 +522,46 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
 
 
 def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str | None:
-    """Give the model a precise, scene-local repair target after a word-count rejection."""
+    """Repair every over- or under-length scene in one retry, not just the first."""
     match = re.search(
         r"Scene (\d+) narration must contain (\d+)–(\d+) words",
         str(error),
     )
     if not match or not isinstance(parsed, dict):
         return None
-    scene_index, minimum, maximum = (int(value) for value in match.groups())
+    minimum, maximum = (int(value) for value in match.groups()[1:])
     scenes = parsed.get("performance_scenes")
-    if not isinstance(scenes, list) or not 1 <= scene_index <= len(scenes):
+    if not isinstance(scenes, list):
         return None
-    scene = scenes[scene_index - 1]
-    if not isinstance(scene, dict):
-        return None
-    speech = str(scene.get("speech") or "")
-    count = len(_words(speech))
-    if count < minimum:
-        target = min(maximum, max(minimum, 26))
-        return (
-            f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
-            f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
-            f"(add at least {target - count} useful words). Preserve the scene's role and meaning; "
-            "add a concrete clue, necessary condition, or clear explanation, never filler. "
-            "Count the revised line word by word before returning the complete JSON. "
-            "Do not shorten any other scene."
-        )
-    if count > maximum:
-        target = max(minimum, min(maximum, 22))
-        return (
-            f"Scene {scene_index} currently has {count} words but must have {minimum}–{maximum}. "
-            f"Rewrite ONLY scene {scene_index} to contain EXACTLY {target} spoken words "
-            f"(remove at least {count - target} words). Preserve the essential information. "
-            "Count the revised line word by word before returning the complete JSON. "
-            "Do not alter any other scene."
-        )
-    return None
 
+    target = (minimum + maximum) // 2
+    repairs = []
+    for index, scene in enumerate(scenes, start=1):
+        if not isinstance(scene, dict):
+            continue
+        speech = str(scene.get("speech") or "")
+        count = len(_words(speech))
+        if count < minimum:
+            repairs.append(
+                f"Scene {index} has {count} words; expand it to EXACTLY {target} words "
+                f"(add at least {target - count} useful words)."
+            )
+        elif count > maximum:
+            repairs.append(
+                f"Scene {index} has {count} words; trim it to EXACTLY {target} words "
+                f"(remove at least {count - target} words)."
+            )
+    if not repairs:
+        return None
+    return (
+        f"The valid range is {minimum}–{maximum} spoken words per scene. "
+        "Rewrite EVERY scene listed below in the same retry; do not fix only the first error:\n"
+        + "\n".join(repairs)
+        + "\nPreserve each scene's canonical role, purpose, and essential information. "
+        "Keep every scene not listed below verbatim. Add concrete clues or explanations when expanding; "
+        "remove repetition and excess setup when trimming. Never add filler. "
+        "Count every revised line word by word and return the complete JSON object."
+    )
 
 
 def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str) -> str | None:
