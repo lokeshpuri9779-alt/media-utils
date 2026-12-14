@@ -1,11 +1,12 @@
 import tempfile
 import unittest
 from pathlib import Path
+from PIL import Image
 from unittest.mock import patch
 
 from astra_v2.caption_only_renderer import (
     caption_chunks, _fit_speed_to_duration, _verify_mp4_streams,
-    _write_concat_manifest,
+    _write_concat_manifest, _caption_frame,
 )
 from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
 
@@ -61,6 +62,17 @@ class CaptionChunkTests(unittest.TestCase):
         self.assertIn("0:v:0", command)
         self.assertIn("0:a:0", command)
         self.assertTrue(run.call_args.kwargs["check"])
+
+    def test_caption_frame_is_static_clean_1080x1920_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            first = Path(directory) / "first.png"
+            second = Path(directory) / "second.png"
+            _caption_frame("A simple synchronized caption.", first, 0)
+            _caption_frame("A simple synchronized caption.", second, 1)
+            with Image.open(first) as image:
+                self.assertEqual(image.size, (1080, 1920))
+                self.assertEqual(image.getpixel((10, 10)), (8, 12, 20))
+            self.assertEqual(first.read_bytes(), second.read_bytes())
 
     def test_empty_input(self):
         self.assertEqual(caption_chunks("   "), [])
