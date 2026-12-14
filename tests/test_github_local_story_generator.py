@@ -128,7 +128,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(puzzle["required"],
                          ["challenge", "thinking_pause", "answer", "explanation"])
         self.assertEqual(news["required"],
-                         ["news_hook", "what_changed", "context", "why_it_matters"])
+                         ["curiosity_hook", "unexpected_twist", "explanation", "why_it_matters"])
 
     def test_role_keyed_model_output_normalizes_to_required_order(self):
         item = {
@@ -187,10 +187,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_prompt_never_exposes_internal_seed(self):
         seed = 49318751000111
-        prompt = _build_prompt("trending_topics", [], seed)
+        prompt = _build_prompt(
+            "trending_topics", [], seed,
+            duration_profile="publisher_short_50_60_v1",
+        )
         self.assertNotIn(str(seed), prompt)
         self.assertNotIn("Creative seed:", prompt)
-        self.assertIn("Never mention numeric seeds", prompt)
+        self.assertIn("Do not use run IDs", prompt)
 
     def test_prompt_prioritizes_natural_scene_lengths(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
