@@ -481,7 +481,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         )
         self.assertEqual(
             regular["properties"]["performance_scenes"]["properties"]["hook"]["properties"]["speech"]["minLength"],
-            55,
+            68,
         )
 
     def test_role_retry_feedback_repeats_exact_ordered_role_contract(self):
