@@ -266,7 +266,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_question_retry_feedback_repairs_underlength_question(self):
         parsed = {"question": "What would you choose?"}
         feedback = _question_retry_feedback(
-            parsed, ValueError("Audience engagement question must be 12–16 words and end with ?")
+            parsed, ValueError("Audience engagement question must be 8–20 words and end with ?")
         )
         self.assertIn("currently has 4 words", feedback)
         self.assertIn("EXACTLY 14 spoken words", feedback)
