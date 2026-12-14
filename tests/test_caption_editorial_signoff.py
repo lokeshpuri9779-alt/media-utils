@@ -100,6 +100,28 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             checklist=self.checklist,
         )
 
+    def test_source_free_science_lane_can_receive_editorial_signoff(self):
+        import hashlib
+        candidate_path = self.root / "candidate.json"
+        candidate = json.loads(candidate_path.read_text())
+        candidate["content_type"] = "science_explained"
+        candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+        review_path = self.root / "review-decision.json"
+        signed = json.loads(review_path.read_text())
+        record = signed["record"]
+        record["candidate_sha256"] = hashlib.sha256(_canonical(candidate)).hexdigest()
+        self._write("review-decision.json", {
+            "record": record,
+            "signature_ed25519": base64.b64encode(
+                self.independent_private.sign(_canonical(record))).decode(),
+        })
+        (self.root / "production-review-packet.json").unlink()
+        build_production_review_packet(self.root, self.public)
+        result = self._sign()
+        self.assertEqual(result["status"], "editorial_review_signed")
+        self.assertFalse(result["production_approval"])
+        self.assertFalse(result["published"])
+
     def test_distinct_editorial_signoff_is_verified_but_not_production_approval(self):
         result = self._sign()
         self.assertEqual(result["status"], "editorial_review_signed")
