@@ -7,7 +7,7 @@ LEGACY_REVIEW = "legacy_review_28_40_v1"
 PUBLISHER_SHORT = "publisher_short_50_60_v1"
 PROFILES = {
     LEGACY_REVIEW: (28.0, 40.0, True, True),
-    PUBLISHER_SHORT: (50.0, 60.0, False, False),
+    PUBLISHER_SHORT: (45.0, 65.0, True, True),
 }
 
 
