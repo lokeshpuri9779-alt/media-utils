@@ -283,7 +283,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Repair ALL role labels", feedback)
         self.assertIn("Preserve every scene's existing speech verbatim", feedback)
 
-    def test_scene_length_retry_feedback_targets_only_short_scene(self):
+    def test_scene_length_retry_feedback_repairs_short_scene(self):
         parsed = {"performance_scenes": [
             {"role": "challenge", "speech": "A clock stops."},
             {"role": "thinking_pause", "speech": "Pause and decide which clock is correct before the answer is revealed to everyone watching."},
@@ -291,19 +291,34 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         feedback = _scene_length_retry_feedback(
             parsed, ValueError("Scene 1 narration must contain 22–26 words")
         )
-        self.assertIn("Scene 1 currently has 3 words", feedback)
-        self.assertIn("Rewrite ONLY scene 1", feedback)
-        self.assertIn("add at least 23 useful words", feedback)
+        self.assertIn("Scene 1 has 3 words", feedback)
+        self.assertIn("expand it to EXACTLY 24 words", feedback)
+        self.assertIn("add at least 21 useful words", feedback)
 
-    def test_scene_length_retry_feedback_trims_only_overlong_scene(self):
+    def test_scene_length_retry_feedback_trims_overlong_scene(self):
         parsed = {"performance_scenes": [
             {"role": "challenge", "speech": " ".join(["clock"] * 30)}
         ]}
         feedback = _scene_length_retry_feedback(
             parsed, ValueError("Scene 1 narration must contain 22–26 words")
         )
-        self.assertIn("currently has 30 words", feedback)
-        self.assertIn("remove at least 8 words", feedback)
+        self.assertIn("Scene 1 has 30 words", feedback)
+        self.assertIn("trim it to EXACTLY 24 words", feedback)
+        self.assertIn("remove at least 6 words", feedback)
+
+    def test_scene_length_retry_feedback_repairs_all_invalid_scenes_together(self):
+        parsed = {"performance_scenes": [
+            {"role": role, "speech": " ".join(["word"] * count)}
+            for role, count in zip(ROLES, [16, 17, 18, 24, 19, 28, 24])
+        ]}
+        feedback = _scene_length_retry_feedback(
+            parsed, ValueError("Scene 1 narration must contain 12–15 words")
+        )
+        for index in (1, 2, 3, 4, 5, 6, 7):
+            self.assertIn(f"Scene {index} has", feedback)
+        self.assertIn("Rewrite EVERY scene listed below", feedback)
+        self.assertIn("trim it to EXACTLY 13 words", feedback)
+        self.assertIn("Keep every scene not listed below verbatim", feedback)
 
     def test_scene_length_retry_feedback_ignores_unrelated_validation_errors(self):
         self.assertIsNone(_scene_length_retry_feedback(
