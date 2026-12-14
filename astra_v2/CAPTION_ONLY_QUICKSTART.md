@@ -191,7 +191,7 @@ Create a checklist JSON with all six fields set to `true`:
 {
   "candidate_and_metadata_rechecked": true,
   "video_and_caption_render_rechecked": true,
-  "content_framing_and_rights_rechecked": true,
+  "facts_sources_and_rights_rechecked": true,
   "audience_policy_and_brand_suitability_rechecked": true,
   "duplicate_and_publication_history_reviewed": true,
   "upload_limits_and_schedule_reviewed": true
