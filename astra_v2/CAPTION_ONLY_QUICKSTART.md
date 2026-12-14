@@ -1,6 +1,6 @@
 # ASTRA GitHub-native multi-format Shorts pipeline
 
-ASTRA's caption-only path runs on GitHub-hosted Actions. The cinematic renderer produces full-screen 9:16 moving visuals with subtle, phrase-synchronized floating captions and narration. It is not a static caption card or permanent lower-third. Gemini-backed fiction generation is an optional lane; the local Qwen path remains available and is not replaced.
+ASTRA's caption-only path runs on GitHub-hosted Actions. The renderer produces a 9:16 video with a clean solid background, centered bold phrase-synchronized captions, and Kokoro narration. It does not add B-roll, character animation, scene illustrations, or a watermark. Gemini-backed fiction generation is an optional lane; the local Qwen path remains available.
 
 ## Workflows
 
@@ -24,7 +24,7 @@ The generator adapts structure to the content direction:
 - News uses news hook, what changed, context, and why it matters.
 - Original fiction uses a seven-beat story arc.
 
-The complete spoken script is constrained to 65–85 words, including a specific audience question. Compact four-beat scenes allow 10–18 words each, with the prompt aiming for 14–16 words. Validation rejects incorrect role order, weak length, generic CTAs, repeated lines, selected cliché endings, and topics too similar to recent ASTRA content. Validation does not prove factual accuracy, originality in the legal sense, or audience performance.
+The legacy profile uses 65–85 words. The publisher-short profile uses 100–135 words, with the rendered MP4 duration as the final 50–60 second gate. Compact four-beat scenes allow 10–18 words each, with the prompt aiming for 14–16 words. Validation rejects incorrect role order, weak length, generic CTAs, repeated lines, selected cliché endings, and topics too similar to recent ASTRA content. Validation does not prove factual accuracy, originality in the legal sense, or audience performance.
 
 Candidates are explicitly marked `approved: false`, `production_ready: false`, and `published: false`. The renderer refuses candidates without those explicit review-only flags and validates the expected scene-role sequence.
 
@@ -61,7 +61,7 @@ python -m astra_v2.caption_production_review_packet \
   --trusted-public-key ./trusted-reviewer-public.b64
 ```
 
-This re-verifies the signed files and rechecks source freshness for factual/news lanes. It creates `production-review-packet.json` with a pending editorial checklist. It does not change candidate approval flags, write to the publisher queue, or authorize an upload. Editorial approval remains a separate human decision.
+This re-verifies the signed files and creates `production-review-packet.json` with a pending editorial checklist. Source-pack collection and freshness checks are not part of this entertainment-first lane. It does not change candidate approval flags, write to the publisher queue, or authorize an upload. Editorial approval remains a separate human decision.
 
 A second person can record the editorial decision with a separate Ed25519 key. The editorial reviewer must not be the same person who signed the full-video review. Create a checklist JSON using the exact fields in the packet; each applicable item must be `true`, while an item marked `not_applicable` in the packet must remain `not_applicable`.
 
@@ -88,7 +88,7 @@ python -m astra_v2.caption_editorial_signoff \
   --checklist ./editorial-checklist.json
 ```
 
-The signed editorial decision is still not publisher approval: all production and publication flags remain false. Source freshness is checked again when editorial approval is signed and verified.
+The signed editorial decision is still not publisher approval: all production and publication flags remain false. Human review still checks the exact candidate and media hashes; source freshness is not a gate for this lane.
 
 ## Separate audiovisual QA and admission receipt
 
@@ -143,7 +143,6 @@ separate and mandatory.
 - `rayvan-short.mp4` — narration with synchronized captions
 - `rayvan-short.captions.json` — phrase timing manifest
 - `rayvan-short.review.json` — review report
-- `sources.json` — source leads for news/trending lanes
 
 The output is for human review only. No workflow in this caption-only path uploads or publishes to YouTube. The separate YouTube publisher is a different, manually invoked workflow and is not part of this pipeline.
 
@@ -183,7 +182,7 @@ After the signed video review, signed editorial decision, independent audiovisua
 admission receipt and adapter preview exist, a fourth person can sign a production
 approval-for-integration-review receipt. This person must be distinct from all three
 previous reviewers. The production reviewer must independently recheck the exact
-candidate, video and captions, facts/sources/rights, audience/policy fit, duplicate
+candidate, video and captions, fiction labeling/content framing and rights, audience/policy fit, duplicate
 history, and current upload limits/schedule.
 
 Create a checklist JSON with all six fields set to `true`:
