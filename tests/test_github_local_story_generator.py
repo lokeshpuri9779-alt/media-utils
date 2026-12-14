@@ -199,6 +199,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("concise and natural (6–20 words)", prompt)
         self.assertNotIn("question must contain 12–16 words", prompt)
 
+    def test_batch_aggregator_does_not_require_research_source_packs(self):
+        source = Path("astra_v2/caption_batch_aggregator.py").read_text(encoding="utf-8")
+        self.assertNotIn("SOURCED_FACTUAL_LANES", source)
+        self.assertNotIn("validate_source_pack", source)
+
     def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
         item = {
