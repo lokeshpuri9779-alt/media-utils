@@ -288,7 +288,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         speech = " ".join(str(scene.get("speech") or "").split())
         if not speech:
             raise ValueError(f"Scene {index} narration cannot be empty")
-        if re.search(r"""["']\s*[,}\]]\s*$""", speech):
+        if speech.rstrip().endswith(("'},", '"},')):
             raise ValueError("JSON punctuation leaked into narration")
         speech_lines.append(speech)
 
