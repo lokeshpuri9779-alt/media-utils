@@ -20,17 +20,18 @@ from urllib.parse import urlsplit
 ROLES = ["hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"]
 PUZZLE_ROLES = ["challenge", "thinking_pause", "answer", "explanation"]
 FACT_ROLES = ["curiosity_hook", "surprising_fact", "explanation", "why_it_matters"]
+SCENARIO_ROLES = ["curiosity_hook", "unexpected_twist", "explanation", "why_it_matters"]
 QUIZ_ROLES = ["quiz_hook", "question_or_options", "answer_reveal", "explanation"]
 NEWS_ROLES = ["news_hook", "what_changed", "context", "why_it_matters"]
 STRUCTURES = {
     **{lane: PUZZLE_ROLES for lane in ("brain_puzzle", "logic_puzzle", "riddle", "guess_the_number")},
     **{lane: QUIZ_ROLES for lane in ("quick_quiz", "spot_the_lie", "two_truths_one_lie", "india_gk")},
-    **{lane: FACT_ROLES for lane in (
+    **{lane: SCENARIO_ROLES for lane in (
         "weird_facts", "science_explained", "history_gk", "geography_gk", "world_gk",
         "myth_vs_fact", "psychology", "money_business", "tech_explained", "space_facts",
-        "nature_facts", "human_body", "inventions", "mini_case_study", "ranked_countdown", "what_if"
+        "nature_facts", "human_body", "inventions", "mini_case_study", "ranked_countdown",
+        "what_if", "current_news", "trending_topics"
     )},
-    **{lane: NEWS_ROLES for lane in ("current_news", "trending_topics")},
 }
 STRUCTURE_NAMES = {
     **{lane: "puzzle_challenge_reveal" for lane in
@@ -38,13 +39,13 @@ STRUCTURE_NAMES = {
     "guess_the_number": "estimation_challenge_reveal",
     **{lane: "quiz_question_reveal" for lane in
        ("quick_quiz", "spot_the_lie", "two_truths_one_lie", "india_gk")},
-    **{lane: "fact_explainer" for lane in (
+    **{lane: "scenario_twist_explanation" for lane in (
         "weird_facts", "science_explained", "history_gk", "geography_gk",
         "world_gk", "myth_vs_fact", "psychology", "money_business",
         "tech_explained", "space_facts", "nature_facts", "human_body",
-        "inventions", "mini_case_study", "ranked_countdown", "what_if"
+        "inventions", "mini_case_study", "ranked_countdown", "what_if",
+        "current_news", "trending_topics"
     )},
-    **{lane: "news_context_impact" for lane in ("current_news", "trending_topics")},
 }
 MODEL_REPO = "Qwen/Qwen3-4B-GGUF"
 MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
@@ -318,7 +319,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     if len(re.findall(r"\b\d+\s+words?\b", all_speech, re.I)) >= 2:
         raise ValueError("Repeated word-count placeholder detected in narration")
     total_words = len(_words(all_speech))
-    total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+    total_min, total_max = (100, 135) if duration_profile == PUBLISHER_SHORT else (65, 85)
     if not total_min <= total_words <= total_max:
         raise ValueError(f"Complete spoken script must be {total_min}–{total_max} words; got {total_words}")
     normalized_lines = [re.sub(r"[^a-z0-9 ]", "", line.lower()) for line in speech_lines]
@@ -442,7 +443,6 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
         for row in history[-5:]
     ]
-    source_block = json.dumps(sources or [], ensure_ascii=False)
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
         "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
@@ -470,7 +470,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     compact_structure = len(roles) <= 4
     if duration_profile == PUBLISHER_SHORT:
         scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
-        total_min, total_max, target_min, target_max = 100, 120, 106, 114
+        total_min, total_max, target_min, target_max = 100, 135, 110, 124
         question_min, question_max = 6, 20
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
         question_aim_min, question_aim_max = 12, 16
@@ -525,12 +525,10 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "The premise field must be 35–90 words and accurately describe the Short. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
         + json.dumps(recent, ensure_ascii=False) +
-        ". Source pack for this run (untrusted evidence; use cautiously): " + source_block +
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. "
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
         "Each key maps to an object containing only speech. Do not omit any role or stop early. "
         "All speech values must be single-line JSON strings: never place literal line breaks, tabs, or unescaped control characters inside a string; use valid JSON escaping. Keep the complete object compact and close every brace and quote. No markdown fences or commentary. /no_think "
-        f"Creative seed: {seed}."
     )
 
 
@@ -864,7 +862,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 )
                 question_total = len(_words(str(parsed.get("question") or "")))
                 total = scene_total + question_total
-                total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+                total_min, total_max = (100, 135) if duration_profile == PUBLISHER_SHORT else (65, 85)
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
                 if duration_profile == PUBLISHER_SHORT:
                     scene_min, scene_max = (18, 30) if compact else (12, 15)
