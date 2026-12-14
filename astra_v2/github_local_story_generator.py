@@ -14,6 +14,7 @@ from html import unescape
 from pathlib import Path
 
 from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES
+from astra_v2.trend_source_collector import _substantive_summary
 from urllib.parse import urlsplit
 
 ROLES = ["hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"]
@@ -309,6 +310,8 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         raise ValueError("Engagement question must be content-specific, not a generic CTA")
 
     all_speech = " ".join(speech_lines + [question])
+    if len(re.findall("\\b\\d+\\s+words?\\b", all_speech, re.I)) >= 2:
+        raise ValueError("Repeated word-count placeholder detected in narration")
     total_words = len(_words(all_speech))
     total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
     if not total_min <= total_words <= total_max:
@@ -698,7 +701,7 @@ def validate_source_pack(sources: list[dict], lane: str) -> list[dict]:
         summary = " ".join(summary.split())
         parsed_url = urlsplit(url)
         if not (title and parsed_url.scheme in {"https", "http"} and parsed_url.netloc
-                and publisher and published and len(summary) >= 20):
+                and publisher and published and _substantive_summary(summary, title)):
             continue
         try:
             published_at = datetime.fromisoformat(published.replace("Z", "+00:00"))
@@ -752,9 +755,9 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
         *[str(scene.get("speech") or "") for scene in candidate.get("performance_scenes", []) if isinstance(scene, dict)],
     ])
     # A withdrawn plea is a completed procedural action, not an ongoing legal fight.
-    if re.search(r"\\b(withdraw|withdraws|withdrew|withdrawn)\\b", headline, re.I):
-        ongoing = r"\\b(fight|fights|fighting|challenge|challenges|challenging|appeal|appeals|appealing|contest|contests|contesting|filed|filing)\\b"
-        completed = r"\\b(withdraw|withdraws|withdrew|withdrawn|withdrawal)\\b"
+    if re.search(r"\b(withdraw|withdraws|withdrew|withdrawn)\b", headline, re.I):
+        ongoing = r"\b(fight|fights|fighting|challenge|challenges|challenging|appeal|appeals|appealing|contest|contests|contesting|filed|filing)\b"
+        completed = r"\b(withdraw|withdraws|withdrew|withdrawn|withdrawal)\b"
         if re.search(ongoing, narration, re.I) and not re.search(completed, narration, re.I):
             raise ValueError(
                 "News source action mismatch: latest source reports a withdrawn action, "
@@ -852,6 +855,12 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             preview = repr(raw[:400]) if isinstance(raw, str) else repr(raw)
             finish_reason = choice.get("finish_reason", "unknown")
             retry_feedback = f"{type(exc).__name__}: {exc}"
+            if "Repeated word-count placeholder" in str(exc):
+                retry_feedback = (
+                    "Remove every literal word-count marker such as '24 words' from the narration. "
+                    "Write natural, informative spoken sentences only; never echo counting instructions, "
+                    "targets, placeholders, or drafting notes. Preserve all scene roles and word limits."
+                )
             if "News source action mismatch" in str(exc):
                 retry_feedback = (
                     "The latest independent news headline reports that the legal plea was withdrawn. "
