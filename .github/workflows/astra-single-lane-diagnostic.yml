@@ -82,13 +82,6 @@ jobs:
           path: ~/.cache/astra-voice
           key: astra-kokoro-onnx-v1-model-files-v1.1
 
-      - name: Collect independent factual evidence
-        if: contains(fromJSON('["science_explained","india_gk","money_business","geography_gk","psychology","what_if","trending_topics"]'), inputs.lane || 'mystery')
-        run: |
-          python -m astra_v2.trend_source_collector \
-            --direction "${{ inputs.lane || 'mystery' }}" \
-            --output "output/${{ inputs.lane || 'mystery' }}/sources.json"
-
       - name: Warm pinned Qwen model cache
         env:
           HF_HOME: /home/runner/.cache/huggingface
@@ -144,7 +137,7 @@ jobs:
             --lane "${{ inputs.lane || 'mystery' }}" \
             --duration-profile publisher_short_50_60_v1 \
             --seed "${{ inputs.seed || '20261213' }}" \
-            ${{ contains(fromJSON('["science_explained","india_gk","money_business","geography_gk","psychology","what_if","trending_topics"]'), inputs.lane || 'mystery') && format('--sources-file output/{0}/sources.json', inputs.lane || 'mystery') || '' }}
+
 
       - name: Render narration and synchronized captions
         env:
