@@ -192,6 +192,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("contain 8–20 words, and end with a question mark", prompt)
         self.assertNotIn("Each speech line must contain", prompt)
         self.assertNotIn("14–16 words in EACH scene", prompt)
+        self.assertIn("Never invent real-world proof", prompt)
+        self.assertIn("arbitrary long numbers", prompt)
+        self.assertIn("LOKI THE GAME CHANGER", prompt)
 
     def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
