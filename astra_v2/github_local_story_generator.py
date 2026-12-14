@@ -157,7 +157,10 @@ def _candidate_response_format(lane: str) -> dict:
 def _candidate_json_schema(lane: str = "surprise") -> dict:
     """Constrain decoding to a role-keyed object so every beat is mandatory."""
     roles = STRUCTURES.get(lane, ROLES)
-    speech_minimum = 160 if len(roles) <= 4 else 90
+    # Keep the grammar floor below the spoken-word validator budget. A 90-character
+    # floor pushed seven-beat scenes toward 16–22 words, conflicting with the
+    # publisher profile’s strict 12–15-word limit. Compact lanes need longer beats.
+    speech_minimum = 110 if len(roles) <= 4 else 55
     return {
         "type": "object",
         "properties": {
