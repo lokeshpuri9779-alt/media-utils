@@ -189,7 +189,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("do not force equal-length scenes", prompt)
         self.assertIn("WORD-BUDGET RULE", prompt)
-        self.assertIn("contain 8–20 words, and end with a question mark", prompt)
+        self.assertIn("concise and natural (6–20 words)", prompt)
         self.assertNotIn("Each speech line must contain", prompt)
         self.assertNotIn("14–16 words in EACH scene", prompt)
         self.assertIn("Never invent real-world proof", prompt)
@@ -509,7 +509,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_entertainment_lanes_do_not_require_sources(self):
         prompt = _build_prompt("science_explained", [], 42)
         self.assertNotIn("Use ONLY the supplied source pack", prompt)
-        self.assertIn("Use fresh names and a self-contained fictional premise", prompt)
+        self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_quick_quiz_is_required_to_use_a_validated_source_pack(self):
         rows = [
@@ -593,7 +593,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             {"title": "Study B", "url": "https://b.example", "publisher": "Publisher B"},
         ])
         self.assertNotIn("Use ONLY the supplied source pack for factual claims", prompt)
-        self.assertIn("Use fresh names and a self-contained fictional premise", prompt)
+        self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_supplied_sources_are_optional_in_entertainment_prompt(self):
         prompt = _build_prompt("science_explained", [], 42, [
@@ -605,7 +605,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
              "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ])
         self.assertNotIn("Use ONLY the supplied source pack for factual claims", prompt)
-        self.assertIn("Use fresh names and a self-contained fictional premise", prompt)
+        self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_factual_source_pack_rejects_unparseable_publication_dates(self):
         rows = [
