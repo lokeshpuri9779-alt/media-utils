@@ -191,7 +191,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn(str(seed), prompt)
         self.assertIn("Never mention numeric seeds", prompt)
         self.assertIn("clearly framed as fictional or hypothetical", prompt)
-        self.assertIn("Sources are not required for clearly labeled fictional scenarios", prompt)
+        self.assertIn("Never invent a real study", prompt)
+        self.assertNotIn("Source pack for this run", prompt)
 
     def test_prompt_prioritizes_natural_scene_lengths(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
@@ -440,9 +441,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertNotIn("Collect independent factual evidence", workflow)
             self.assertNotIn("--sources-file", workflow)
 
-    def test_every_sourced_factual_lane_has_a_collector_query(self):
-        self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
-        self.assertTrue(SOURCED_FACTUAL_LANES.issubset(TOPIC_QUERIES))
+    def test_no_lane_requires_a_source_pack(self):
+        self.assertEqual(SOURCED_FACTUAL_LANES, set())
 
     def test_candidate_schema_encourages_profile_minimum_scene_length(self):
         from astra_v2.github_local_story_generator import _candidate_json_schema
