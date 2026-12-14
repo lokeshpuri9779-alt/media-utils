@@ -218,7 +218,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             ],
         }
         result = validate_candidate(item, lane="brain_puzzle", duration_profile=PUBLISHER_SHORT)
-        self.assertGreaterEqual(result["word_count"], 100)
+        self.assertGreaterEqual(result["word_count"], 108)
         self.assertLessEqual(result["word_count"], 120)
 
     def test_publisher_duration_prompt_uses_longer_budget_without_changing_legacy(self):
@@ -226,7 +226,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         legacy = _build_prompt("brain_puzzle", [], 42)
         publisher = _build_prompt("brain_puzzle", [], 42, duration_profile=PUBLISHER_SHORT)
         self.assertIn("65–85 words", legacy)
-        self.assertIn("100–120 words", publisher)
+        self.assertIn("108–120 words", publisher)
+        self.assertIn("112–118 words", publisher)
         self.assertNotIn("18–30 words", publisher)
         self.assertNotIn("12–15 words", publisher)
 
@@ -443,9 +444,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertNotIn("Collect independent factual evidence", workflow)
             self.assertNotIn("--sources-file", workflow)
 
-    def test_every_sourced_factual_lane_has_a_collector_query(self):
-        self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
-        self.assertTrue(SOURCED_FACTUAL_LANES.issubset(TOPIC_QUERIES))
+    def test_no_lane_requires_a_source_pack(self):
+        self.assertEqual(SOURCED_FACTUAL_LANES, set())
 
     def test_candidate_schema_encourages_profile_minimum_scene_length(self):
         from astra_v2.github_local_story_generator import _candidate_json_schema
