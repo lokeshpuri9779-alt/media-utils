@@ -216,7 +216,7 @@ def _reader_summary_from_text(value: str) -> str:
     return " ".join(paragraphs)[:500]
 
 
-def _publisher_page_summary(url: str) -> str:
+def _publisher_page_summary(url: str, title: str = "") -> str:
     """Recover source-authored context from publisher HTML or reader extraction.
 
     Direct publisher HTML is preferred. If hosted-runner egress blocks a page,
@@ -237,7 +237,7 @@ def _publisher_page_summary(url: str) -> str:
                 candidates = parser.meta + parser.paragraphs[:3]
                 for value in candidates:
                     value = " ".join(value.split())
-                    if len(value) >= 55:
+                    if _substantive_summary(value, title):
                         return value[:500]
     except Exception as exc:
         print(f"Direct publisher context unavailable: {_source_error_label(exc)}")
@@ -250,7 +250,7 @@ def _publisher_page_summary(url: str) -> str:
         with urllib.request.urlopen(reader, timeout=12) as response:
             extracted = _reader_summary_from_text(
                 response.read(1_200_000).decode("utf-8", errors="replace"))
-        if extracted:
+        if extracted and _substantive_summary(extracted, title):
             return extracted
     except Exception as exc:
         print(f"Reader publisher context unavailable: {_source_error_label(exc)}")
@@ -334,7 +334,7 @@ def enrich_trends(trends: list[dict], max_topics: int = 4) -> list[dict]:
                 continue
             probed_publishers.add(publisher)
             if len(str(source.get("summary") or "").strip()) < 55:
-                extracted = _publisher_page_summary(str(source.get("url") or ""))
+                extracted = _publisher_page_summary(str(source.get("url") or ""), str(source.get("title") or topic))
                 if extracted:
                     source["summary"] = extracted
                     page_summary_successes += 1
@@ -438,7 +438,7 @@ def collect(direction: str, output: str) -> list[dict]:
         summary = str(item.get("summary") or "")
         if not _substantive_summary(summary, item.get("title", "")) and probed < 8:
             probed += 1
-            extracted = _publisher_page_summary(str(item.get("url") or ""))
+            extracted = _publisher_page_summary(str(item.get("url") or ""), str(item.get("title") or ""))
             if _substantive_summary(extracted, item.get("title", "")):
                 item = dict(item)
                 item["summary"] = extracted

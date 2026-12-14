@@ -117,7 +117,7 @@ A second paragraph adds source context and explains what the mission team plans 
         }]
         result = enrich_trends([{"title": "Mars mission", "news": []}])
         self.assertIn("confirmed development", result[0]["news"][0]["summary"])
-        page_summary.assert_called_once_with("https://publisher.example/story")
+        page_summary.assert_called_once_with("https://publisher.example/story", "Mars mission")
 
     @patch("astra_v2.trend_source_collector._publisher_page_summary", return_value="")
     @patch("astra_v2.trend_source_collector._parse_feed")
