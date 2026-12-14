@@ -444,8 +444,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertNotIn("Collect independent factual evidence", workflow)
             self.assertNotIn("--sources-file", workflow)
 
-    def test_no_lane_requires_a_source_pack(self):
-        self.assertEqual(SOURCED_FACTUAL_LANES, set())
+    def test_every_sourced_factual_lane_has_a_collector_query(self):
+        self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
+        self.assertTrue(SOURCED_FACTUAL_LANES.issubset(TOPIC_QUERIES))
 
     def test_candidate_schema_encourages_profile_minimum_scene_length(self):
         from astra_v2.github_local_story_generator import _candidate_json_schema
