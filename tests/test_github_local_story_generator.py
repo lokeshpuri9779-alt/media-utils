@@ -195,6 +195,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Never invent real-world proof", prompt)
         self.assertIn("arbitrary long numbers", prompt)
         self.assertIn("LOKI THE GAME CHANGER", prompt)
+        self.assertIn("concise and natural (6–20 words)", prompt)
+        self.assertNotIn("question must contain 12–16 words", prompt)
 
     def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
@@ -261,7 +263,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_question_retry_feedback_repairs_underlength_question(self):
         parsed = {"question": "What would you choose?"}
         feedback = _question_retry_feedback(
-            parsed, ValueError("Audience engagement question must be 12–16 words and end with ?")
+            parsed, ValueError("Audience engagement question must be 6–20 words and end with ?")
         )
         self.assertIn("currently has 4 words", feedback)
         self.assertIn("EXACTLY 14 spoken words", feedback)
@@ -270,7 +272,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_question_retry_feedback_repairs_missing_question_mark(self):
         parsed = {"question": "Which outcome would you predict after seeing these unusual results in the next experiment today"}
         feedback = _question_retry_feedback(
-            parsed, ValueError("Audience engagement question must be 12–16 words and end with ?")
+            parsed, ValueError("Audience engagement question must be 6–20 words and end with ?")
         )
         self.assertIn("valid 15-word count", feedback)
         self.assertIn("add a final question mark", feedback)
