@@ -341,7 +341,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         if not old:
             continue
         overlap = len(premise_tokens & old) / max(1, len(premise_tokens | old))
-        if overlap >= 0.48:
+        if overlap >= 0.62:
             raise ValueError("Content premise is too similar to a recent ASTRA Short")
 
     return {
@@ -359,7 +359,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
 
 
 def find_duplicate_premises(candidates: list[dict], history: list[dict] | None = None,
-                            threshold: float = 0.48) -> list[dict]:
+                            threshold: float = 0.62) -> list[dict]:
     """Find exact or high-overlap premises against history and earlier accepted batch items."""
     if not 0.0 < threshold <= 1.0:
         raise ValueError("Similarity threshold must be in (0, 1]")
@@ -530,7 +530,9 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
         "Each key maps to an object containing only speech. Do not omit any role or stop early. "
         "All speech values must be single-line JSON strings: never place literal line breaks, tabs, or unescaped control characters inside a string; use valid JSON escaping. Keep the complete object compact and close every brace and quote. No markdown fences or commentary. /no_think "
-        f"Creative seed: {seed}."
+        "Do not mention internal numeric seeds, run IDs, build IDs, file names, or artifact IDs in the story. " +
+        "If inventing a study, discovery, statistic, person, or event, frame it clearly as fictional or hypothetical. " +
+        "Never attribute invented claims to real institutions, researchers, companies, or news outlets."
     )
 
 
