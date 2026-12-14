@@ -67,32 +67,32 @@ LANES = {
     "emotional": "An emotionally resonant story with a specific human choice and earned payoff.",
     "thriller": "A tense, escalating thriller with a ticking clock and clever resolution.",
     "moral_dilemma": "A moral dilemma where the protagonist's choice changes the meaning of the story.",
-    "weird_facts": "A verified-feeling, genuinely surprising true fact explained clearly; never invent a fact.",
-    "science_explained": "A fascinating science concept explained simply with an everyday analogy.",
-    "history_gk": "A memorable world-history knowledge bite with context and a surprising detail.",
-    "geography_gk": "A surprising geography fact about places, borders, nature, or the planet.",
-    "world_gk": "A high-value general-knowledge explainer across world culture, civics, and knowledge.",
-    "myth_vs_fact": "Correct a popular misconception by clearly separating myth from established fact.",
+    "weird_facts": "A bizarre, highly entertaining curiosity story; use imaginative hypotheticals and clearly framed fiction when useful.",
+    "science_explained": "A mind-bending science-inspired scenario or thought experiment, told for maximum curiosity and entertainment.",
+    "history_gk": "A dramatic historical what-if, alternate timeline, or history-inspired mystery; distinguish invented scenarios from real history.",
+    "geography_gk": "A strange map mystery, impossible-sounding place scenario, or geography-inspired thought experiment.",
+    "world_gk": "A fast, surprising world-knowledge entertainment piece built around a curiosity gap or twist.",
+    "myth_vs_fact": "A playful myth-busting-style story or fictional misconception reveal; do not claim invented examples are real.",
     "brain_puzzle": "A fair, solvable brain teaser; give viewers time to think before revealing the answer.",
     "logic_puzzle": "A compact logic puzzle with enough information for one defensible solution.",
     "riddle": "A clever, original riddle with a satisfying, unambiguous answer.",
     "quick_quiz": "A fast three-question quiz with clear answers and a memorable explanation.",
-    "psychology": "An evidence-aware psychology insight; distinguish research from speculation.",
-    "money_business": "A practical business, money, or economics concept explained with a simple example.",
-    "tech_explained": "A useful technology or AI concept explained accurately for a general audience.",
-    "india_gk": "A memorable India-focused GK bite spanning geography, history, culture, or civics.",
-    "space_facts": "An astonishing but accurate space and astronomy fact explained simply.",
-    "nature_facts": "A surprising animal, wildlife, or nature fact with a clear explanation.",
-    "human_body": "An accurate human-body or health-science explainer; avoid medical advice.",
-    "inventions": "The surprising origin, mechanism, or impact of an invention or engineering idea.",
-    "spot_the_lie": "A three-statement fact game with exactly one false statement and a clear reveal.",
-    "two_truths_one_lie": "A fast two-truths-and-one-lie challenge using verifiable statements.",
-    "guess_the_number": "A surprising numerical estimation challenge with a defensible sourced answer.",
-    "what_if": "A thought-provoking what-if scenario grounded in plausible science or clearly labelled fiction.",
-    "mini_case_study": "A compact real-world business, science, or history case with a lesson supported by facts.",
-    "ranked_countdown": "A short ranked countdown with clear criteria and accurate, non-arbitrary ranking.",
-    "current_news": "A concise explainer of a genuinely recent news development using supplied sources only.",
-    "trending_topics": "A useful explainer of a currently trending topic using supplied trend and news sources only.",
+    "psychology": "A relatable mind-game, thought experiment, or surprising behaviour scenario; label invented studies as fictional.",
+    "money_business": "A high-stakes business dilemma, money trap, startup twist, or hypothetical wealth scenario.",
+    "tech_explained": "A futuristic tech concept, AI what-if, or imaginative invention scenario with a strong reveal.",
+    "india_gk": "An entertaining India-themed mystery, quiz, alternate-history scenario, or cultural curiosity story.",
+    "space_facts": "A jaw-dropping space scenario, cosmic mystery, or astronomy-inspired thought experiment.",
+    "nature_facts": "A strange animal or nature mystery, imaginative survival scenario, or wildlife-inspired twist.",
+    "human_body": "A fascinating body-themed mystery or hypothetical challenge; avoid medical advice and label fiction clearly.",
+    "inventions": "A wild invention concept, engineering thought experiment, or imagined breakthrough with a satisfying reveal.",
+    "spot_the_lie": "A three-statement game with one deliberately invented scenario and a clear reveal; do not pretend claims are verified facts.",
+    "two_truths_one_lie": "A fast two-realistic-sounding-scenarios-and-one-fiction challenge; label the game clearly.",
+    "guess_the_number": "A playful estimation challenge using a clearly hypothetical setup and a satisfying reveal.",
+    "what_if": "A bold, escalating what-if scenario with surprising consequences; make speculation or fiction clear.",
+    "mini_case_study": "A fictional mini case study with a clever decision, unexpected consequence, and useful takeaway.",
+    "ranked_countdown": "A dramatic countdown of imaginative possibilities, unusual scenarios, or clearly subjective picks.",
+    "current_news": "A fictional breaking-news-style scenario for entertainment; clearly label it fictional and never imply it is real news.",
+    "trending_topics": "A trend-inspired entertainment story based on broad internet culture; do not invent real events or viral statistics.",
 }
 
 
@@ -438,24 +438,13 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         for row in history[-5:]
     ]
     source_block = json.dumps(sources or [], ensure_ascii=False)
-    factual = lane in SOURCED_FACTUAL_LANES
-    if factual:
-        evidence_rule = (
-            "Use ONLY the supplied source pack for factual claims. Every concrete factual claim, "
-            "number, date, study result, historical detail, or named example must be supported "
-            "by the supplied evidence. Cross-check the central claim against both independent "
-            "publishers; if only one source supports a detail, attribute it clearly and qualify "
-            "it as single-source. Do not invent causes, quotes, statistics, or outcomes. If "
-            "sources disagree or are too thin, state only what is supported and omit the rest. "
-            "Mention a publisher/source naturally in narration. For news, do not present an old "
-            "story as breaking news. "
-        )
-    else:
-        evidence_rule = (
-            "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
-            "Use fresh names and a self-contained fictional premise. Clearly label hypothetical "
-            "scenarios as hypothetical rather than presenting them as observed fact. "
-        )
+    evidence_rule = (
+        "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
+        "Use fresh names and a self-contained fictional premise. Make entertainment, surprise, "
+        "suspense, curiosity and viewer retention the priority. Facts, citations and source packs "
+        "are not required. Use bold hypotheticals, imaginative twists, mysteries and thought experiments. "
+        "Clearly label fictional or speculative scenarios; never present invented events as real breaking news. "
+    )
     puzzle_rule = (
         "For puzzles and riddles, state all necessary conditions, make the answer logically "
         "deducible, and place the answer after a clear thinking pause such as 'Lock in your guess'. "
@@ -779,8 +768,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         sources = json.loads(Path(sources_path).read_text(encoding="utf-8"))
         if not isinstance(sources, list):
             raise ValueError("Source pack must be a JSON array")
-    if lane in SOURCED_FACTUAL_LANES:
-        sources = validate_source_pack(sources, lane)
+    # Entertainment-first mode: generation never blocks on source availability.
 
     # Reject missing or stale evidence before importing inference runtimes or
     # downloading the model, so an invalid factual job fails fast and cheaply.
@@ -846,7 +834,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_keyed_scene_roles(parsed, lane)
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
-            validate_news_source_alignment(validated, sources, lane)
+            # News-source alignment is not used in entertainment-first mode.
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             # Preserve a short, sanitized sample so CI tells us whether the
