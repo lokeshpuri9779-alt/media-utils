@@ -139,7 +139,17 @@ def _substantive_summary(summary: str, title: str = "") -> bool:
     """Reject headline-only RSS descriptions and publisher boilerplate."""
     clean = unescape(re.sub(r"<[^>]+>", " ", str(summary or "")))
     clean = " ".join(clean.split())
-    words = re.findall(r"[a-z0-9]+", clean.lower())
+    lowered = clean.lower()
+    # Google News RSS often repeats this generic aggregator description as if
+    # it were article context. It is not evidence, regardless of its word count.
+    boilerplate = (
+        "comprehensive up-to-date news coverage",
+        "aggregated from sources all over the world",
+        "news.google.com",
+    )
+    if any(marker in lowered for marker in boilerplate):
+        return False
+    words = re.findall(r"[a-z0-9]+", lowered)
     title_words = set(re.findall(r"[a-z0-9]+", str(title or "").lower()))
     distinct_context = {word for word in words if len(word) > 2 and word not in title_words}
     return len(clean) >= 70 and len(words) >= 12 and len(distinct_context) >= 6
