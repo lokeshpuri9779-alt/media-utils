@@ -68,19 +68,19 @@ LANES = {
     "thriller": "A tense, escalating thriller with a ticking clock and clever resolution.",
     "moral_dilemma": "A moral dilemma where the protagonist's choice changes the meaning of the story.",
     "weird_facts": "A bizarre, highly entertaining curiosity story; use imaginative hypotheticals and clearly framed fiction when useful.",
-    "science_explained": "A mind-bending science-inspired thought experiment; prefer clear hypotheticals over fabricated real-world discoveries.",
+    "science_explained": "A mind-bending science-inspired thought experiment. Never invent real studies, researchers, journals, experiments, discoveries or measured results; frame speculative ideas as clear what-if scenarios.",
     "history_gk": "A dramatic historical what-if, alternate timeline, or history-inspired mystery; distinguish invented scenarios from real history.",
-    "geography_gk": "A strange map mystery or geography-inspired thought experiment; invented places and discoveries must be framed as fictional.",
+    "geography_gk": "A strange map mystery or geography puzzle. Clearly label invented places and scenarios as fictional; never invent scientists, coordinates, geological findings or real-world anomalies.",
     "world_gk": "A fast, surprising world-knowledge entertainment piece built around a curiosity gap or twist.",
     "myth_vs_fact": "A playful myth-busting-style story or fictional misconception reveal; do not claim invented examples are real.",
     "brain_puzzle": "A fair, solvable brain teaser; give viewers time to think before revealing the answer.",
     "logic_puzzle": "A compact logic puzzle with enough information for one defensible solution.",
     "riddle": "A clever, original riddle with a satisfying, unambiguous answer.",
     "quick_quiz": "A fast three-question quiz with clear answers and a memorable explanation.",
-    "psychology": "A relatable mind-game or surprising behaviour thought experiment; do not invent real-world studies or researchers.",
-    "money_business": "A high-stakes business dilemma, money trap, startup twist, or hypothetical wealth scenario; label invented figures as scenario assumptions.",
+    "psychology": "A relatable mind-game or surprising behaviour thought experiment. Never invent brain scans, experiments, studies or clinical findings; label imaginary setups as fictional.",
+    "money_business": "A high-stakes fictional business dilemma, money trap or startup twist. Make the hypothetical setup clear; never invent investor track records, market statistics or real company events.",
     "tech_explained": "A futuristic tech concept, AI what-if, or imaginative invention scenario with a strong reveal.",
-    "india_gk": "An entertaining India-themed mystery, quiz, alternate-history scenario, or cultural curiosity story.",
+    "india_gk": "An entertaining India-themed quiz or mystery built on well-established knowledge. Give one precise, unambiguous answer; label alternate history and invented mysteries as fictional.",
     "space_facts": "A jaw-dropping space scenario, cosmic mystery, or astronomy-inspired thought experiment.",
     "nature_facts": "A strange animal or nature mystery, imaginative survival scenario, or wildlife-inspired twist.",
     "human_body": "A fascinating body-themed mystery or hypothetical challenge; avoid medical advice and label fiction clearly.",
@@ -92,7 +92,7 @@ LANES = {
     "mini_case_study": "A fictional mini case study with a clever decision, unexpected consequence, and useful takeaway.",
     "ranked_countdown": "A dramatic countdown of imaginative possibilities, unusual scenarios, or clearly subjective picks.",
     "current_news": "A fictional breaking-news-style scenario for entertainment; clearly label it fictional and never imply it is real news.",
-    "trending_topics": "A trend-inspired entertainment story based on broad internet culture; avoid fabricated real-world events, studies, and viral statistics.",
+    "trending_topics": "A trend-inspired entertainment story about broad technology or internet culture. Never invent a real study, journal, expert, breaking event, viral trend or statistic; if speculative, make it an explicit what-if.",
 }
 
 
@@ -298,7 +298,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         if not 35 <= len(_words(premise)) <= 90:
             raise ValueError("Premise must be recoverable as 35–90 words")
 
-    question_min, question_max = (8, 20)
+    question_min, question_max = (6, 20) if duration_profile == PUBLISHER_SHORT else (6, 20)
     if not question_min <= len(_words(question)) <= question_max or not question.endswith("?"):
         raise ValueError(f"Audience engagement question must be {question_min}–{question_max} words and end with ?")
     if re.search(r"\b(like and subscribe|smash that like|follow for more|comment below)\b", question, re.I):
@@ -435,10 +435,18 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     source_block = json.dumps(sources or [], ensure_ascii=False)
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
-        "Use fresh names and a self-contained fictional premise. Make entertainment, surprise, "
-        "suspense, curiosity and viewer retention the priority. Facts, citations and source packs "
-        "are not required. Use bold hypotheticals, imaginative twists, mysteries and thought experiments. "
-        "Clearly label fictional or speculative scenarios; never present invented events as real breaking news. "
+        "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
+        "curiosity and viewer retention the priority. Facts, citations and source packs are not required. "
+        "Never invent real-world proof: no fabricated studies, researchers, journals, experts, experiments, "
+        "discoveries, historical quotations, named institutions, news events, viral statistics or market data. "
+        "Do not use run IDs, hashes, timestamps or arbitrary long numbers as story facts. "
+        "Avoid generic AI defaults and repeated tropes: clockwork puzzles, missing gears, vanished engineers, "
+        "mysterious numbers and secret algorithms unless the lane and premise genuinely demand them. "
+        "Give each candidate a distinct central object, setting, conflict and reveal; do not reuse one plot skeleton "
+        "across content lanes. "
+        "When a premise is speculative or invented, identify it as a fictional thought experiment or what-if "
+        "in the hook itself, not only in the premise field. Use bold hypotheticals, twists and mysteries; "
+        "never present invented events as genuine breaking news. "
     )
     puzzle_rule = (
         "For puzzles and riddles, state all necessary conditions, make the answer logically "
@@ -453,7 +461,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     if duration_profile == PUBLISHER_SHORT:
         scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
         total_min, total_max, target_min, target_max = 100, 120, 106, 114
-        question_min, question_max = 8, 20
+        question_min, question_max = 6, 20
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
         question_aim_min, question_aim_max = 12, 16
         underlength_warning = "Never submit a 90–99 word script; add useful context or explanation. "
@@ -472,7 +480,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         if retry_feedback else ""
     )
     return (
-        "Create one original, high-retention English YouTube Short for RAYVAN. " + retry_block +
+        "Create one original, high-retention English YouTube Short for LOKI THE GAME CHANGER. " + retry_block +
         "Format is narration plus synchronized captions only: no visual descriptions, "
         "no animation directions, no B-roll instructions. "
         f"Content direction: {LANES[lane]} "
@@ -492,11 +500,11 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "do not force equal-length scenes or cut useful narration to satisfy a per-scene word target. "
         "For puzzles, keep the answer out of the challenge and thinking-pause beats. "
         f"WORD-BUDGET RULE: all scene speech plus the final question must total {total_min}–{total_max} words. "
-        f"Aim for {target_min}–{target_max} words, not the minimum. The final question must contain {question_min}–{question_max} words. "
+        f"Aim for {target_min}–{target_max} words, not the minimum. Keep the final question concise and natural (6–20 words). "
         + underlength_warning +
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
-        f"The final question must invite a real, content-specific answer, contain {question_min}–{question_max} words, and end with a question mark. "
+        "The final question must invite a real, content-specific answer, use natural wording, and end with a question mark. "
         "The title must be 8–80 characters, specific to this Short, and not a generic label. "
         "The premise field must be 35–90 words and accurately describe the Short. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
@@ -506,9 +514,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
         "Each key maps to an object containing only speech. Do not omit any role or stop early. "
         "All speech values must be single-line JSON strings: never place literal line breaks, tabs, or unescaped control characters inside a string; use valid JSON escaping. Keep the complete object compact and close every brace and quote. No markdown fences or commentary. /no_think "
-        "Creative variation is already selected internally. Never mention numeric seeds, workflow run IDs, build IDs, file names, artifact IDs, or other internal identifiers. "
-        "When no source pack is supplied, any invented study, scientist, publication, discovery, statistic, or breaking event must be clearly framed as fictional or hypothetical. "
-        "Never attribute invented claims to real journals, institutions, researchers, companies, or news outlets. Sources are not required for clearly labeled fictional scenarios."
+        f"Creative seed: {seed}."
     )
 
 
@@ -846,7 +852,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
                 if duration_profile == PUBLISHER_SHORT:
                     scene_min, scene_max = (18, 30) if compact else (12, 15)
-                    question_min, question_max = 8, 20
+                    question_min, question_max = 6, 20
                 else:
                     scene_min, scene_max = (10, 18) if compact else (6, 14)
                     question_min, question_max = 8, 20

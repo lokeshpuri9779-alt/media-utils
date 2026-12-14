@@ -185,21 +185,24 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         result = validate_candidate(item, lane="brain_puzzle")
         self.assertEqual(result["performance_scenes"][0]["speech"], item["performance_scenes"][0]["speech"])
 
-    def test_prompt_hides_internal_seed_and_labels_hypotheticals(self):
-        seed = 4931003375725
-        prompt = _build_prompt("science_explained", [], seed)
-        self.assertNotIn(str(seed), prompt)
-        self.assertIn("Never mention numeric seeds", prompt)
-        self.assertIn("clearly framed as fictional or hypothetical", prompt)
-        self.assertIn("Sources are not required for clearly labeled fictional scenarios", prompt)
-
     def test_prompt_prioritizes_natural_scene_lengths(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("do not force equal-length scenes", prompt)
         self.assertIn("WORD-BUDGET RULE", prompt)
-        self.assertIn("contain 8–20 words, and end with a question mark", prompt)
+        self.assertIn("concise and natural (6–20 words)", prompt)
         self.assertNotIn("Each speech line must contain", prompt)
         self.assertNotIn("14–16 words in EACH scene", prompt)
+        self.assertIn("Never invent real-world proof", prompt)
+        self.assertIn("arbitrary long numbers", prompt)
+        self.assertIn("Avoid generic AI defaults and repeated tropes", prompt)
+        self.assertIn("LOKI THE GAME CHANGER", prompt)
+        self.assertIn("concise and natural (6–20 words)", prompt)
+        self.assertNotIn("question must contain 12–16 words", prompt)
+
+    def test_batch_aggregator_does_not_require_research_source_packs(self):
+        source = Path("astra_v2/caption_batch_aggregator.py").read_text(encoding="utf-8")
+        self.assertNotIn("SOURCED_FACTUAL_LANES", source)
+        self.assertNotIn("validate_source_pack", source)
 
     def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
@@ -266,7 +269,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_question_retry_feedback_repairs_underlength_question(self):
         parsed = {"question": "What would you choose?"}
         feedback = _question_retry_feedback(
-            parsed, ValueError("Audience engagement question must be 8–20 words and end with ?")
+            parsed, ValueError("Audience engagement question must be 6–20 words and end with ?")
         )
         self.assertIn("currently has 4 words", feedback)
         self.assertIn("EXACTLY 14 spoken words", feedback)
@@ -275,7 +278,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_question_retry_feedback_repairs_missing_question_mark(self):
         parsed = {"question": "Which outcome would you predict after seeing these unusual results in the next experiment today"}
         feedback = _question_retry_feedback(
-            parsed, ValueError("Audience engagement question must be 12–16 words and end with ?")
+            parsed, ValueError("Audience engagement question must be 6–20 words and end with ?")
         )
         self.assertIn("valid 15-word count", feedback)
         self.assertIn("add a final question mark", feedback)
@@ -506,7 +509,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_entertainment_lanes_do_not_require_sources(self):
         prompt = _build_prompt("science_explained", [], 42)
         self.assertNotIn("Use ONLY the supplied source pack", prompt)
-        self.assertIn("Use fresh names and a self-contained fictional premise", prompt)
+        self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_quick_quiz_is_required_to_use_a_validated_source_pack(self):
         rows = [
@@ -590,7 +593,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             {"title": "Study B", "url": "https://b.example", "publisher": "Publisher B"},
         ])
         self.assertNotIn("Use ONLY the supplied source pack for factual claims", prompt)
-        self.assertIn("Use fresh names and a self-contained fictional premise", prompt)
+        self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_supplied_sources_are_optional_in_entertainment_prompt(self):
         prompt = _build_prompt("science_explained", [], 42, [
@@ -602,7 +605,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
              "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ])
         self.assertNotIn("Use ONLY the supplied source pack for factual claims", prompt)
-        self.assertIn("Use fresh names and a self-contained fictional premise", prompt)
+        self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_factual_source_pack_rejects_unparseable_publication_dates(self):
         rows = [

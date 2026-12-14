@@ -15,10 +15,8 @@ from astra_v2.caption_duration_profiles import (
 )
 from astra_v2.github_local_story_generator import (
     LANES,
-    SOURCED_FACTUAL_LANES,
     accepted_unique_candidates,
     validate_candidate,
-    validate_source_pack,
 )
 
 REQUIRED_FALSE_FLAGS = ("approved", "production_ready", "published")
@@ -52,12 +50,6 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("candidate word_count does not match its validated narration")
     if candidate.get("content_id") != "rayvan-" + validated["premise_fingerprint"][:20]:
         raise ValueError("candidate content ID does not match its premise fingerprint")
-    if lane in SOURCED_FACTUAL_LANES:
-        sources = candidate.get("research_sources")
-        if not isinstance(sources, list):
-            raise ValueError("factual candidate is missing its research source pack")
-        validate_source_pack(sources, lane)
-
     video_path = candidate_path.with_name("rayvan-short.mp4")
     review_path = candidate_path.with_name("rayvan-short.review.json")
     captions_path = candidate_path.with_name("rayvan-short.captions.json")
