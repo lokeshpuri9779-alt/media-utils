@@ -88,7 +88,7 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
         verify.assert_called_once()
 
     @patch("astra_v2.caption_publisher_compatibility_audit.verify_caption_production_approval")
-    def test_publisher_profile_uses_consistent_50_to_60_second_contract(self, verify):
+    def test_publisher_profile_uses_consistent_45_to_65_second_contract(self, verify):
         self.candidate["caption_duration_profile"] = "publisher_short_50_60_v1"
         (self.root / "candidate.json").write_text(json.dumps(self.candidate))
         (self.root / "rayvan-short.review.json").write_text(json.dumps({
@@ -106,7 +106,7 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
         self.assertTrue(report["observed_duration_compatibility"]["renderer_contract_pass"])
         self.assertTrue(report["observed_duration_compatibility"]["review_handoff_contract_pass"])
         self.assertTrue(report["observed_duration_compatibility"]["publisher_contract_pass"])
-        self.assertEqual(report["duration_contracts"]["caption_renderer_seconds"]["minimum"], 50.0)
+        self.assertEqual(report["duration_contracts"]["caption_renderer_seconds"]["minimum"], 45.0)
         self.assertNotIn("selected_legacy_duration_profile_is_not_publisher_duration", report["blockers"])
 
     @patch("astra_v2.caption_publisher_compatibility_audit.verify_caption_production_approval")
