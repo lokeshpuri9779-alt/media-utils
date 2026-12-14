@@ -430,7 +430,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertGreaterEqual(diagnostic.count('"what_if"'), 2)
         self.assertIn("--direction \"${{ inputs.lane || 'mystery' }}\"", diagnostic)
         self.assertIn("format('--sources-file output/{0}/sources.json', inputs.lane || 'mystery')", diagnostic)
-        self.assertGreaterEqual(batch.count('"what_if"'), 2)
+        self.assertIn("- lane: what_if", batch)
         self.assertNotIn("Collect independent evidence for factual lanes", batch)
         self.assertNotIn("--sources-file output/", batch)
 
