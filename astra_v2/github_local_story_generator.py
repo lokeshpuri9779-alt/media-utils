@@ -438,16 +438,16 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         for row in history[-5:]
     ]
     source_block = json.dumps(sources or [], ensure_ascii=False)
-    factual = lane in SOURCED_FACTUAL_LANES
+    factual = False  # Entertainment-first mode: source packs are never required.
     if factual:
         evidence_rule = (
-            "Use ONLY the supplied source pack for factual claims. Every concrete factual claim, "
+            "Use creative freedom; no source pack or citations are required. Every concrete factual claim, "
             "number, date, study result, historical detail, or named example must be supported "
             "by the supplied evidence. Cross-check the central claim against both independent "
             "publishers; if only one source supports a detail, attribute it clearly and qualify "
-            "it as single-source. Do not invent causes, quotes, statistics, or outcomes. If "
+            "it as single-source. Do not present invented events as real-world breaking news; label fictional scenarios clearly. If "
             "sources disagree or are too thin, state only what is supported and omit the rest. "
-            "Mention a publisher/source naturally in narration. For news, do not present an old "
+            "Make the opening hook immediate and the payoff memorable. For news, do not present an old "
             "story as breaking news. "
         )
     else:
@@ -779,8 +779,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         sources = json.loads(Path(sources_path).read_text(encoding="utf-8"))
         if not isinstance(sources, list):
             raise ValueError("Source pack must be a JSON array")
-    if lane in SOURCED_FACTUAL_LANES:
-        sources = validate_source_pack(sources, lane)
+    # Entertainment-first mode: generation never blocks on source availability.
 
     # Reject missing or stale evidence before importing inference runtimes or
     # downloading the model, so an invalid factual job fails fast and cheaply.
@@ -846,7 +845,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_keyed_scene_roles(parsed, lane)
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
-            validate_news_source_alignment(validated, sources, lane)
+            # News-source alignment is not used in entertainment-first mode.
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             # Preserve a short, sanitized sample so CI tells us whether the
