@@ -20,17 +20,18 @@ from urllib.parse import urlsplit
 ROLES = ["hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"]
 PUZZLE_ROLES = ["challenge", "thinking_pause", "answer", "explanation"]
 FACT_ROLES = ["curiosity_hook", "surprising_fact", "explanation", "why_it_matters"]
+SCENARIO_ROLES = ["curiosity_hook", "unexpected_twist", "explanation", "why_it_matters"]
 QUIZ_ROLES = ["quiz_hook", "question_or_options", "answer_reveal", "explanation"]
 NEWS_ROLES = ["news_hook", "what_changed", "context", "why_it_matters"]
 STRUCTURES = {
     **{lane: PUZZLE_ROLES for lane in ("brain_puzzle", "logic_puzzle", "riddle", "guess_the_number")},
     **{lane: QUIZ_ROLES for lane in ("quick_quiz", "spot_the_lie", "two_truths_one_lie", "india_gk")},
-    **{lane: FACT_ROLES for lane in (
+    **{lane: SCENARIO_ROLES for lane in (
         "weird_facts", "science_explained", "history_gk", "geography_gk", "world_gk",
         "myth_vs_fact", "psychology", "money_business", "tech_explained", "space_facts",
-        "nature_facts", "human_body", "inventions", "mini_case_study", "ranked_countdown", "what_if"
+        "nature_facts", "human_body", "inventions", "mini_case_study", "ranked_countdown",
+        "what_if", "current_news", "trending_topics"
     )},
-    **{lane: NEWS_ROLES for lane in ("current_news", "trending_topics")},
 }
 STRUCTURE_NAMES = {
     **{lane: "puzzle_challenge_reveal" for lane in
@@ -38,13 +39,13 @@ STRUCTURE_NAMES = {
     "guess_the_number": "estimation_challenge_reveal",
     **{lane: "quiz_question_reveal" for lane in
        ("quick_quiz", "spot_the_lie", "two_truths_one_lie", "india_gk")},
-    **{lane: "fact_explainer" for lane in (
+    **{lane: "scenario_twist_explanation" for lane in (
         "weird_facts", "science_explained", "history_gk", "geography_gk",
         "world_gk", "myth_vs_fact", "psychology", "money_business",
         "tech_explained", "space_facts", "nature_facts", "human_body",
-        "inventions", "mini_case_study", "ranked_countdown", "what_if"
+        "inventions", "mini_case_study", "ranked_countdown", "what_if",
+        "current_news", "trending_topics"
     )},
-    **{lane: "news_context_impact" for lane in ("current_news", "trending_topics")},
 }
 MODEL_REPO = "Qwen/Qwen3-4B-GGUF"
 MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
