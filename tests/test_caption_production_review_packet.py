@@ -122,10 +122,10 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
         sources = [
             {"title": "Evidence one", "url": "https://alpha.example/a",
              "published": now, "publisher": "Alpha News",
-             "publisher_domain": "alpha.example", "summary": "A sufficiently detailed evidence summary for checking."},
+             "publisher_domain": "alpha.example", "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
             {"title": "Evidence two", "url": "https://beta.example/b",
              "published": now, "publisher": "Beta News",
-             "publisher_domain": "beta.example", "summary": "Another sufficiently detailed evidence summary for checking."},
+             "publisher_domain": "beta.example", "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ]
         changed = dict(self.candidate, content_type="science_explained",
                        research_sources=sources)
