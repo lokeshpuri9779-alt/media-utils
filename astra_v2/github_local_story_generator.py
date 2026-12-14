@@ -515,7 +515,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. "
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
         "Each key maps to an object containing only speech. Do not omit any role or stop early. "
-        "No markdown fences or commentary. /no_think "
+        "All speech values must be single-line JSON strings: never place literal line breaks, tabs, or unescaped control characters inside a string; use valid JSON escaping. Keep the complete object compact and close every brace and quote. No markdown fences or commentary. /no_think "
         f"Creative seed: {seed}."
     )
 
@@ -768,7 +768,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     last_error = None
     retry_feedback = None
     validated = None
-    for attempt in range(5):
+    for attempt in range(8):
         prompt = _build_prompt(lane, history, seed + attempt, sources, retry_feedback, duration_profile)
         messages = [
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
@@ -780,7 +780,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             temperature=0.78 if attempt == 0 else max(0.25, 0.50 - (attempt - 1) * 0.08),
             top_p=0.85,
             presence_penalty=1.5,
-            max_tokens=1300,
+            max_tokens=1800,
         )
         choices = result.get("choices") or []
         choice = choices[0] if choices else {}
@@ -824,6 +824,14 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             preview = repr(raw[:400]) if isinstance(raw, str) else repr(raw)
             finish_reason = choice.get("finish_reason", "unknown")
             retry_feedback = f"{type(exc).__name__}: {exc}"
+            if isinstance(exc, json.JSONDecodeError):
+                retry_feedback = (
+                    "The previous response was not valid JSON. Return one complete compact JSON object. "
+                    "Every speech value must be a single-line string; do not insert literal line breaks, tabs, "
+                    "or control characters inside strings. Escape quotation marks and backslashes correctly. "
+                    "Do not truncate the object; close all strings, arrays, and braces. Preserve the required "
+                    "scene roles, per-scene word limits, total word budget, and source restrictions."
+                )
             scene_repair = _scene_length_retry_feedback(parsed, exc)
             if scene_repair:
                 retry_feedback = scene_repair
@@ -888,7 +896,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 f"scene_word_counts={observed_word_counts}; response_preview={preview})"
             )
     if validated is None:
-        raise RuntimeError(f"Local model failed story quality gates after 5 attempts: {last_error}")
+        raise RuntimeError(f"Local model failed story quality gates after 8 attempts: {last_error}")
 
     candidate = {
         "schema_version": 1,
