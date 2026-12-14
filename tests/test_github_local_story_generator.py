@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, collect
 
 
@@ -82,23 +82,42 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(response_format["type"], "json_object")
         self.assertEqual(response_format["schema"], _candidate_json_schema("mystery"))
 
-    def test_generation_schema_requires_exactly_seven_scenes(self):
-        schema = _candidate_json_schema()
-        scenes = schema["properties"]["performance_scenes"]
-        self.assertEqual(scenes["minItems"], 7)
-        self.assertEqual(scenes["maxItems"], 7)
-        self.assertEqual(scenes["items"]["properties"]["role"]["enum"], ROLES)
-        self.assertFalse(scenes["items"]["additionalProperties"])
+    def test_generation_schema_requires_every_role_as_a_required_key(self):
+        scenes = _candidate_json_schema()["properties"]["performance_scenes"]
+        self.assertEqual(list(scenes["properties"]), ROLES)
+        self.assertEqual(scenes["required"], ROLES)
+        self.assertFalse(scenes["additionalProperties"])
+        for role in ROLES:
+            self.assertEqual(scenes["properties"][role]["required"], ["speech"])
+            self.assertFalse(scenes["properties"][role]["additionalProperties"])
 
-    def test_lane_schemas_use_compact_puzzle_and_news_structures(self):
+    def test_lane_schemas_require_compact_puzzle_and_news_roles(self):
         puzzle = _candidate_json_schema("brain_puzzle")["properties"]["performance_scenes"]
         news = _candidate_json_schema("trending_topics")["properties"]["performance_scenes"]
-        self.assertEqual(puzzle["minItems"], 4)
-        self.assertEqual(puzzle["items"]["properties"]["role"]["enum"],
+        self.assertEqual(puzzle["required"],
                          ["challenge", "thinking_pause", "answer", "explanation"])
-        self.assertEqual(news["maxItems"], 4)
-        self.assertEqual(news["items"]["properties"]["role"]["enum"],
+        self.assertEqual(news["required"],
                          ["news_hook", "what_changed", "context", "why_it_matters"])
+
+    def test_role_keyed_model_output_normalizes_to_required_order(self):
+        item = {
+            "title": "A Lighthouse Signal Puzzle",
+            "premise": "A lighthouse signal changes during a storm and a mechanic must decode the pattern before a rescue boat reaches the coast. Each flash reveals a clue about the keeper's warning, while a mistaken interpretation sends the boat away from safety. The final sequence explains the signal.",
+            "question": "Would you have decoded the warning before the rescue boat turned away?",
+            "performance_scenes": {
+                "payoff": {"speech": "The boat returns after the mechanic restores the correct warning signal."},
+                "hook": {"speech": "A lighthouse flashes three times, although its keeper vanished before the storm."},
+                "climax": {"speech": "She reverses the gear and reveals the hidden warning inside the signal."},
+                "discovery": {"speech": "The lens is rotating backward, changing the order of every flash."},
+                "setback": {"speech": "Her first attempt sends the rescue boat toward the dangerous open water."},
+                "attempt": {"speech": "She signals back with a mirror, hoping the crew will understand."},
+                "stakes": {"speech": "If the crew misses the warning, the boat will strike the hidden rocks."},
+            },
+        }
+        normalized = _normalize_keyed_scene_roles(item, "mystery")
+        self.assertEqual([scene["role"] for scene in normalized["performance_scenes"]], ROLES)
+        self.assertEqual(normalized["performance_scenes"][0]["speech"],
+                         item["performance_scenes"]["hook"]["speech"])
 
     def test_compact_puzzle_candidate_validates_with_four_beats(self):
         lines = [
@@ -301,7 +320,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("engagement mechanic", prompt)
         self.assertIn(select_engagement_format("brain_puzzle", 42), prompt)
-        self.assertIn("performance_scenes must be exactly 4 objects", prompt)
+        self.assertIn("performance_scenes must be an object containing exactly these keys:", prompt)
         self.assertNotIn("exactly seven objects", prompt)
 
     def test_normalizes_shuffled_but_complete_scene_roles(self):
@@ -411,11 +430,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         compact = _candidate_json_schema("brain_puzzle")
         regular = _candidate_json_schema("mystery")
         self.assertEqual(
-            compact["properties"]["performance_scenes"]["items"]["properties"]["speech"]["minLength"],
+            compact["properties"]["performance_scenes"]["properties"]["challenge"]["properties"]["speech"]["minLength"],
             160,
         )
         self.assertEqual(
-            regular["properties"]["performance_scenes"]["items"]["properties"]["speech"]["minLength"],
+            regular["properties"]["performance_scenes"]["properties"]["hook"]["properties"]["speech"]["minLength"],
             90,
         )
 

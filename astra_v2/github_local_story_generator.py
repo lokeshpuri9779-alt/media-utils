@@ -155,8 +155,9 @@ def _candidate_response_format(lane: str) -> dict:
 
 
 def _candidate_json_schema(lane: str = "surprise") -> dict:
-    """Constrain local decoding to the lane-specific scene structure."""
+    """Constrain decoding to a role-keyed object so every beat is mandatory."""
     roles = STRUCTURES.get(lane, ROLES)
+    speech_minimum = 160 if len(roles) <= 4 else 90
     return {
         "type": "object",
         "properties": {
@@ -164,23 +165,23 @@ def _candidate_json_schema(lane: str = "surprise") -> dict:
             "premise": {"type": "string"},
             "question": {"type": "string"},
             "performance_scenes": {
-                "type": "array",
-                "minItems": len(roles),
-                "maxItems": len(roles),
-                "items": {
-                    "type": "object",
-                    "properties": {
-                        "role": {"type": "string", "enum": roles},
-                        # Encourage constrained decoding to meet the longer
-                        # four-beat publisher narration budget.
-                        "speech": {
-                            "type": "string",
-                            "minLength": 160 if len(roles) <= 4 else 90,
+                "type": "object",
+                "properties": {
+                    role: {
+                        "type": "object",
+                        "properties": {
+                            "speech": {
+                                "type": "string",
+                                "minLength": speech_minimum,
+                            },
                         },
-                    },
-                    "required": ["role", "speech"],
-                    "additionalProperties": False,
+                        "required": ["speech"],
+                        "additionalProperties": False,
+                    }
+                    for role in roles
                 },
+                "required": roles,
+                "additionalProperties": False,
             },
         },
         "required": ["title", "premise", "question", "performance_scenes"],
@@ -234,6 +235,24 @@ def _normalize_scene_role_order(data: dict, lane: str) -> dict:
         return data
     normalized = dict(data)
     normalized["performance_scenes"] = [by_role[role] for role in expected]
+    return normalized
+
+
+def _normalize_keyed_scene_roles(data: dict, lane: str) -> dict:
+    """Convert the constrained role-keyed model shape into the renderer's ordered scene list."""
+    if not isinstance(data, dict):
+        return data
+    scenes = data.get("performance_scenes")
+    roles = STRUCTURES.get(lane, ROLES)
+    if not isinstance(scenes, dict):
+        return data
+    if set(scenes) != set(roles) or not all(isinstance(scenes.get(role), dict) for role in roles):
+        return data
+    normalized = dict(data)
+    normalized["performance_scenes"] = [
+        {"role": role, "speech": scenes[role].get("speech", "")}
+        for role in roles
+    ]
     return normalized
 
 
@@ -466,9 +485,10 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "no animation directions, no B-roll instructions. "
         f"Content direction: {LANES[lane]} "
         + evidence_rule + puzzle_rule +
-        "The role field is a machine-checked contract, not a suggestion: copy each role token "
-        "exactly as listed, character-for-character, into its matching scene index. Never swap, "
-        "rename, paraphrase, or repeat role labels. Scene 1 must use the first listed role. "
+        "The scene keys are a machine-checked contract, not suggestions. Under performance_scenes, "
+        "create exactly one object for EVERY listed role key, spelled character-for-character. "
+        "Each role object contains only its speech field. Never omit, duplicate, rename, or merge "
+        "roles. The system will order the keyed scenes into the required sequence. "
         "Use a strong curiosity gap in the first sentence, concrete details, escalating "
         "interest, a satisfying reveal or useful payoff, and a specific viewer question. "
         f"Use the {structure_name} structure with exactly {len(roles)} performance_scenes in this order: " + ", ".join(roles) + ". "
@@ -493,7 +513,8 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         + json.dumps(recent, ensure_ascii=False) +
         ". Source pack for this run (untrusted evidence; use cautiously): " + source_block +
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. "
-        f"performance_scenes must be exactly {len(roles)} objects with only role and speech, in the listed order. Do not omit any role or stop early. "
+        f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
+        "Each key maps to an object containing only speech. Do not omit any role or stop early. "
         "No markdown fences or commentary. /no_think "
         f"Creative seed: {seed}."
     )
@@ -790,6 +811,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         try:
             raw = _strip_reasoning_preamble(raw)
             parsed = json.loads(raw)
+            parsed = _normalize_keyed_scene_roles(parsed, lane)
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
             break
