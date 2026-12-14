@@ -106,9 +106,9 @@ python -m astra_v2.caption_admission_contract \
 
 The verifier rechecks the full-video signature, verifies the second person's editorial signature, and delegates exact MP4 inspection and QA evidence binding to the existing audiovisual QA verifier. It writes `caption-admission-receipt.json` once. The receipt means only `eligible_for_production_adapter_review`; `production_approved`, `production_ready`, `publisher_eligible`, `published`, and `queue_written` remain false. A future, separately reviewed adapter must still map this evidence into the publisher's accepted candidate/package schema and pass every existing duplicate, history, quality, daily-cap, spacing, and final-upload gate.
 
-## Factual and timely content
+## Entertainment-first content
 
-Facts and GK remain AI-generated drafts. Human verification is required before approval. Current news and trending topics use RSS headlines as leads; they are not independent fact-checking. The source links must be opened and claims verified before publishing. If feeds fail or return too few usable sources, the run stops rather than inventing a news script.
+Source collection, citations and source-pack verification are not required for this caption-only entertainment lane. Human review of the complete video and its narration remains separate from production approval. Do not invent real studies, journals, expert quotes, breaking events or viral statistics; label invented scenarios clearly in the first spoken sentence. For factual explainers, keep to simple established concepts rather than fabricating precise claims.
 
 ## Duration profiles
 
