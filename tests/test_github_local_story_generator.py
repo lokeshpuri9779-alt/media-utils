@@ -421,19 +421,16 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "too similar"):
             validate_candidate(item, history)
 
-    def test_what_if_evidence_is_passed_through_both_workflows(self):
+    def test_single_and_parallel_workflows_do_not_require_source_packs(self):
         diagnostic = Path(".github/workflows/astra-single-lane-diagnostic.yml").read_text(
             encoding="utf-8"
         )
         batch = Path(".github/workflows/astra-parallel-caption-batch.yml").read_text(
             encoding="utf-8"
         )
-        self.assertGreaterEqual(diagnostic.count('"what_if"'), 2)
-        self.assertIn("--direction \"${{ inputs.lane || 'mystery' }}\"", diagnostic)
-        self.assertIn("format('--sources-file output/{0}/sources.json', inputs.lane || 'mystery')", diagnostic)
-        self.assertIn("- lane: what_if", batch)
-        self.assertNotIn("Collect independent evidence for factual lanes", batch)
-        self.assertNotIn("--sources-file output/", batch)
+        for workflow in (diagnostic, batch):
+            self.assertNotIn("Collect independent factual evidence", workflow)
+            self.assertNotIn("--sources-file", workflow)
 
     def test_every_sourced_factual_lane_has_a_collector_query(self):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
