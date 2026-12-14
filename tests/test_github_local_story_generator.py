@@ -185,6 +185,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         result = validate_candidate(item, lane="brain_puzzle")
         self.assertEqual(result["performance_scenes"][0]["speech"], item["performance_scenes"][0]["speech"])
 
+    def test_prompt_hides_internal_seed_and_labels_hypotheticals(self):
+        seed = 4931003375725
+        prompt = _build_prompt("science_explained", [], seed)
+        self.assertNotIn(str(seed), prompt)
+        self.assertIn("Never mention numeric seeds", prompt)
+        self.assertIn("clearly framed as fictional or hypothetical", prompt)
+        self.assertIn("Sources are not required for clearly labeled fictional scenarios", prompt)
+
     def test_prompt_prioritizes_natural_scene_lengths(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("do not force equal-length scenes", prompt)
