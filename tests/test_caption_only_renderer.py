@@ -1,11 +1,12 @@
 import tempfile
 import unittest
 from pathlib import Path
+from PIL import Image
 from unittest.mock import patch
 
 from astra_v2.caption_only_renderer import (
     caption_chunks, _fit_speed_to_duration, _verify_mp4_streams,
-    _write_concat_manifest,
+    _write_concat_manifest, _caption_frame,
 )
 from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
 
@@ -20,6 +21,14 @@ class CaptionChunkTests(unittest.TestCase):
             expected = [f"file '{segment.as_posix()}'" for segment in segments]
             self.assertEqual(manifest.read_text(encoding="utf-8").splitlines(), expected)
             self.assertEqual(manifest.read_text(encoding="utf-8").count("\n"), 2)
+
+    def test_caption_frame_is_static_vertical_image(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "caption.png"
+            _caption_frame("A clean caption-only frame.", output, 0)
+            with Image.open(output) as image:
+                self.assertEqual(image.size, (1080, 1920))
+                self.assertEqual(image.mode, "RGB")
 
     def test_splits_on_sentence_boundaries(self):
         self.assertEqual(
