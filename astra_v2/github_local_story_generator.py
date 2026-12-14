@@ -288,15 +288,15 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         speech = " ".join(str(scene.get("speech") or "").split())
         if not speech:
             raise ValueError(f"Scene {index} narration cannot be empty")
-        if re.search(r"""["']\\s*[,}\\]]\\s*$""", speech):
+        if re.search(r"""["']\s*[,}\]]\s*$""", speech):
             raise ValueError("JSON punctuation leaked into narration")
         speech_lines.append(speech)
 
     all_spoken_text = " ".join(speech_lines + [question])
-    if re.search(r"\\b\\d{10,}\\b", all_spoken_text):
+    if re.search(r"\b\d{10,}\b", all_spoken_text):
         raise ValueError("Arbitrary long numeric identifier in narration")
-    speech_numbers = set(re.findall(r"\\b\\d+\\b", " ".join(speech_lines)))
-    question_numbers = set(re.findall(r"\\b\\d+\\b", question))
+    speech_numbers = set(re.findall(r"\b\d+\b", " ".join(speech_lines)))
+    question_numbers = set(re.findall(r"\b\d+\b", question))
     if question_numbers and not question_numbers.issubset(speech_numbers):
         raise ValueError("Question references a number absent from narration")
 
@@ -518,6 +518,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. "
         "For factual lanes, use familiar, stable, broadly established facts; if uncertain, turn the idea into an openly fictional thought experiment rather than inventing evidence. "
         "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. "
+        "Never include run identifiers, timestamps, or arbitrary 10-digit numbers in titles, premises, questions, or narration. "
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
         "The final question must invite a real, content-specific answer, use natural wording, and end with a question mark. "
