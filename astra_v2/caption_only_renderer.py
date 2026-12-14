@@ -63,7 +63,7 @@ def _fit_speed_to_duration(speed: float, duration_seconds: float,
     target = target_seconds or (55.0 if duration_profile == PUBLISHER_SHORT else 34.0)
     if target <= 0:
         raise ValueError("Target duration must be positive")
-    return max(0.75, min(1.25, float(speed) * duration_seconds / target))
+    return max(0.65, min(1.6, float(speed) * duration_seconds / target))
 
 
 def _font(size: int):
