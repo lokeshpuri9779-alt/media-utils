@@ -185,16 +185,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         result = validate_candidate(item, lane="brain_puzzle")
         self.assertEqual(result["performance_scenes"][0]["speech"], item["performance_scenes"][0]["speech"])
 
-    def test_compact_prompt_uses_flexible_but_explicit_word_budget(self):
+    def test_prompt_prioritizes_natural_scene_lengths(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
-        self.assertIn("10–18 words", prompt)
-        self.assertIn("aim for 14–16 words per line", prompt)
-        self.assertIn("expand short lines with a concrete clue or explanation", prompt)
+        self.assertIn("do not force equal-length scenes", prompt)
+        self.assertIn("WORD-BUDGET RULE", prompt)
         self.assertIn("contain 8–20 words, and end with a question mark", prompt)
-        self.assertIn("Aim for 72–78 words, not the minimum", prompt)
-        self.assertIn("14–16 words in EACH scene", prompt)
-        self.assertIn("10–14 word final question", prompt)
-        self.assertIn("Never submit a 55–64 word script", prompt)
+        self.assertNotIn("Each speech line must contain", prompt)
+        self.assertNotIn("14–16 words in EACH scene", prompt)
 
     def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
