@@ -95,7 +95,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             premise = (
                 "A fictional thought experiment imagines a radio that reacts to human choices "
                 "instead of predicting fixed events. Its warnings arrive as melodies, and a "
-                "listener discovers the pattern changes whenever someone changes a decision."
+                "listener discovers the pattern changes whenever someone changes a decision during an imagined town-wide emergency."
             )
             fingerprint = _fingerprint(premise)
             lines = [
