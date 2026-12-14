@@ -2,17 +2,6 @@
   "schema_version": 1,
   "events": [
     {
-      "at": "2026-10-28T00:53:17.548322+00:00",
-      "stage": "quality",
-      "element": "candidate_selection",
-      "outcome": "fail",
-      "evidence": {
-        "reason": "no_approved_original_story_available"
-      },
-      "proposed_action": "Diagnose story supply and creative gate failures",
-      "candidate_id": ""
-    },
-    {
       "at": "2026-10-28T01:44:03.735769+00:00",
       "stage": "quality",
       "element": "creative_director",
@@ -7219,6 +7208,17 @@
     },
     {
       "at": "2026-12-14T14:19:44.867469+00:00",
+      "stage": "quality",
+      "element": "candidate_selection",
+      "outcome": "fail",
+      "evidence": {
+        "reason": "no_approved_original_story_available"
+      },
+      "proposed_action": "Diagnose story supply and creative gate failures",
+      "candidate_id": ""
+    },
+    {
+      "at": "2026-12-14T14:23:26.877869+00:00",
       "stage": "quality",
       "element": "candidate_selection",
       "outcome": "fail",
