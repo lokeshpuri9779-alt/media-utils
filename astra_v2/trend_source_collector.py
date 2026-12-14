@@ -139,6 +139,13 @@ def _substantive_summary(summary: str, title: str = "") -> bool:
     """Reject headline-only RSS descriptions and publisher boilerplate."""
     clean = unescape(re.sub(r"<[^>]+>", " ", str(summary or "")))
     clean = " ".join(clean.split())
+    boilerplate = (
+        r"\\bcomprehensive up[- ]to[- ]date news coverage\\b",
+        r"\\baggregated from sources all over the world\\b",
+        r"\\bgoogle news\\b",
+    )
+    if any(re.search(pattern, clean, re.I) for pattern in boilerplate):
+        return False
     words = re.findall(r"[a-z0-9]+", clean.lower())
     title_words = set(re.findall(r"[a-z0-9]+", str(title or "").lower()))
     distinct_context = {word for word in words if len(word) > 2 and word not in title_words}
