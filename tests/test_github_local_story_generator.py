@@ -716,11 +716,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                     collect("current_news", str(output))
             self.assertFalse(output.exists())
 
-    def test_rejects_short_spoken_script(self):
+    def test_accepts_natural_short_scene_when_total_script_is_valid(self):
         item = sample()
         item["performance_scenes"][0]["speech"] = "It was dark."
-        with self.assertRaisesRegex(ValueError, "6–14 words"):
-            validate_candidate(item)
+        result = validate_candidate(item)
+        self.assertIn("word_count", result)
 
 
 if __name__ == "__main__":
