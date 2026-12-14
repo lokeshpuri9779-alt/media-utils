@@ -274,11 +274,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     if duration_profile not in PROFILES:
         raise ValueError("Unsupported caption duration profile")
     expected_roles = STRUCTURES.get(lane, ROLES)
-    compact_structure = len(expected_roles) <= 4
-    if duration_profile == PUBLISHER_SHORT:
-        min_scene_words, max_scene_words = (18, 30) if compact_structure else (12, 15)
-    else:
-        min_scene_words, max_scene_words = (10, 18) if compact_structure else (6, 14)
+    # Scene lengths are intentionally flexible: natural narration takes priority.
     title = _fallback_title(title, premise)
     if not 8 <= len(title) <= 80:
         raise ValueError("Title must be 8–80 characters")
@@ -290,9 +286,8 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         if not isinstance(scene, dict) or scene.get("role") != role:
             raise ValueError(f"Scene {index} must have role {role}")
         speech = " ".join(str(scene.get("speech") or "").split())
-        count = len(_words(speech))
-        if not min_scene_words <= count <= max_scene_words:
-            raise ValueError(f"Scene {index} narration must contain {min_scene_words}–{max_scene_words} words")
+        if not speech:
+            raise ValueError(f"Scene {index} narration cannot be empty")
         speech_lines.append(speech)
 
     # Small local models sometimes underfill metadata fields. The spoken script is
@@ -493,13 +488,11 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Make this treatment clearly audible in the narration; do not merely label it. "
         "Make the viewer actively predict, decide, test memory, solve, compare, or investigate "
         "where appropriate; do not force a question into every sentence. "
-        f"Interpret each beat according to its role. Each speech line must contain {scene_min}–{scene_max} words. "
-        f"For compact four-beat formats, aim for {scene_aim_min}–{scene_aim_max} words per line; {scene_min} is the hard minimum. "
-        "Count the spoken words in each line before returning JSON; expand short lines with a concrete clue or explanation, never filler. "
+        "Interpret each beat according to its role. Let each scene use the length needed to tell that beat naturally; "
+        "do not force equal-length scenes or cut useful narration to satisfy a per-scene word target. "
         "For puzzles, keep the answer out of the challenge and thinking-pause beats. "
         f"WORD-BUDGET RULE: all scene speech plus the final question must total {total_min}–{total_max} words. "
-        f"Aim for {target_min}–{target_max} words, not the minimum. Each scene must contain {scene_min}–{scene_max} words, and the final question must contain {question_min}–{question_max} words. "
-        f"For four-scene formats, aim for {scene_aim_min}–{scene_aim_max} words in EACH scene and a {question_aim_min}–{question_aim_max} word final question; then recount the complete total. "
+        f"Aim for {target_min}–{target_max} words, not the minimum. The final question must contain {question_min}–{question_max} words. "
         + underlength_warning +
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
@@ -519,46 +512,8 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
 
 
 def _scene_length_retry_feedback(parsed: dict | None, error: Exception) -> str | None:
-    """Repair every over- or under-length scene in one retry, not just the first."""
-    match = re.search(
-        r"Scene (\d+) narration must contain (\d+)–(\d+) words",
-        str(error),
-    )
-    if not match or not isinstance(parsed, dict):
-        return None
-    minimum, maximum = (int(value) for value in match.groups()[1:])
-    scenes = parsed.get("performance_scenes")
-    if not isinstance(scenes, list):
-        return None
-
-    target = (minimum + maximum) // 2
-    repairs = []
-    for index, scene in enumerate(scenes, start=1):
-        if not isinstance(scene, dict):
-            continue
-        speech = str(scene.get("speech") or "")
-        count = len(_words(speech))
-        if count < minimum:
-            repairs.append(
-                f"Scene {index} has {count} words; expand it to EXACTLY {target} words "
-                f"(add at least {target - count} useful words)."
-            )
-        elif count > maximum:
-            repairs.append(
-                f"Scene {index} has {count} words; trim it to EXACTLY {target} words "
-                f"(remove at least {count - target} words)."
-            )
-    if not repairs:
-        return None
-    return (
-        f"The valid range is {minimum}–{maximum} spoken words per scene. "
-        "Rewrite EVERY scene listed below in the same retry; do not fix only the first error:\n"
-        + "\n".join(repairs)
-        + "\nPreserve each scene's canonical role, purpose, and essential information. "
-        "Keep every scene not listed below verbatim. Add concrete clues or explanations when expanding; "
-        "remove repetition and excess setup when trimming. Never add filler. "
-        "Count every revised line word by word and return the complete JSON object."
-    )
+    """Scene length is not a rejection criterion; retain this hook for compatibility."""
+    return None
 
 
 def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str) -> str | None:
@@ -593,7 +548,7 @@ def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str)
         "sequence, with every required role appearing once. Do not add or remove scenes. "
         "Preserve valid narration. Preserve every scene's existing speech verbatim unless a role's "
         "meaning makes that speech clearly incompatible; never invent a missing scene by relabelling "
-        "unrelated narration. Return the complete JSON object as an exact JSON string and keep all word limits."
+        "unrelated narration. Return the complete JSON object as an exact JSON string."
     )
 
 
@@ -900,15 +855,14 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                         f"The previous complete script had {total} words: {scene_total} in scene lines "
                         f"plus {question_total} in the final question. This profile requires {total_min}–{total_max}; "
                         f"add at least {total_min - total} useful words and aim for {target_total} total. "
-                        f"Keep each scene within {scene_min}–{scene_max} words and the question within "
-                        f"{question_min}–{question_max}. Add only supported, useful context or explanation."
+                        f"Keep the final question within {question_min}–{question_max} words. "
+                        "Let scene lengths remain natural."
                     )
                 else:
                     retry_feedback = (
                         f"The previous complete script had {total} words, above this profile's {total_min}–{total_max} limit. "
-                        f"Trim at least {total - total_max} words and aim for {target_total} total while keeping each "
-                        f"scene within {scene_min}–{scene_max} words and the question within {question_min}–{question_max}. "
-                        "Preserve the central explanation and all source-supported facts."
+                        f"Trim at least {total - total_max} words and aim for {target_total} total while keeping the "
+                        f"question within {question_min}–{question_max}. Preserve natural scene phrasing."
                     )
             observed_scenes = parsed.get("performance_scenes") if isinstance(parsed, dict) else None
             observed_roles = (

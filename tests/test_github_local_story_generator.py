@@ -185,16 +185,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         result = validate_candidate(item, lane="brain_puzzle")
         self.assertEqual(result["performance_scenes"][0]["speech"], item["performance_scenes"][0]["speech"])
 
-    def test_compact_prompt_uses_flexible_but_explicit_word_budget(self):
+    def test_prompt_prioritizes_natural_scene_lengths(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
-        self.assertIn("10–18 words", prompt)
-        self.assertIn("aim for 14–16 words per line", prompt)
-        self.assertIn("expand short lines with a concrete clue or explanation", prompt)
+        self.assertIn("do not force equal-length scenes", prompt)
+        self.assertIn("WORD-BUDGET RULE", prompt)
         self.assertIn("contain 8–20 words, and end with a question mark", prompt)
-        self.assertIn("Aim for 72–78 words, not the minimum", prompt)
-        self.assertIn("14–16 words in EACH scene", prompt)
-        self.assertIn("10–14 word final question", prompt)
-        self.assertIn("Never submit a 55–64 word script", prompt)
+        self.assertNotIn("Each speech line must contain", prompt)
+        self.assertNotIn("14–16 words in EACH scene", prompt)
 
     def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
@@ -203,7 +200,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "premise": "A farmer believes several sheep escaped during a storm, but clues near the river suggest the missing animals may have been sheltered nearby. A neighbor offers an explanation that does not match the muddy tracks, forcing the farmer to investigate before deciding what happened.",
             "question": "Would you trust the neighbor, or follow the footprints to find the missing sheep?",
             "performance_scenes": [
-                {"role": "challenge", "speech": "At sunset, a farmer counts seventeen sheep beside the old stone barn, then a sudden storm tears open the gate and scatters them."},
+                {"role": "challenge", "speech": "At sunset, a farmer counts seventeen sheep beside the old stone barn, then a sudden storm tears open the gate and scatters them while lightning flashes over the distant hills and fields."},
                 {"role": "thinking_pause", "speech": "By sunrise, nine sheep remain inside, while muddy hoofprints cross the fields toward a narrow bridge above the swollen river beyond the village."},
                 {"role": "answer", "speech": "An old neighbor insists the missing animals crossed safely, but the farmer notices fresh wool caught on broken fencing near the riverbank."},
                 {"role": "explanation", "speech": "Following the trail, the farmer discovers the bridge is closed, and the nine sheep were sheltered inside a lower shed all night."},
@@ -219,7 +216,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         publisher = _build_prompt("brain_puzzle", [], 42, duration_profile=PUBLISHER_SHORT)
         self.assertIn("65–85 words", legacy)
         self.assertIn("100–120 words", publisher)
-        self.assertIn("18–30 words", publisher)
+        self.assertNotIn("18–30 words", publisher)
+        self.assertNotIn("12–15 words", publisher)
 
     def test_creative_direction_is_deterministic_and_varied(self):
         first = creative_direction("brain_puzzle", 12345)
@@ -314,42 +312,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Repair ALL role labels", feedback)
         self.assertIn("Preserve every scene's existing speech verbatim", feedback)
 
-    def test_scene_length_retry_feedback_repairs_short_scene(self):
-        parsed = {"performance_scenes": [
-            {"role": "challenge", "speech": "A clock stops."},
-            {"role": "thinking_pause", "speech": "Pause and decide which clock is correct before the answer is revealed to everyone watching."},
-        ]}
-        feedback = _scene_length_retry_feedback(
-            parsed, ValueError("Scene 1 narration must contain 22–26 words")
-        )
-        self.assertIn("Scene 1 has 3 words", feedback)
-        self.assertIn("expand it to EXACTLY 24 words", feedback)
-        self.assertIn("add at least 21 useful words", feedback)
-
-    def test_scene_length_retry_feedback_trims_overlong_scene(self):
-        parsed = {"performance_scenes": [
-            {"role": "challenge", "speech": " ".join(["clock"] * 30)}
-        ]}
-        feedback = _scene_length_retry_feedback(
-            parsed, ValueError("Scene 1 narration must contain 22–26 words")
-        )
-        self.assertIn("Scene 1 has 30 words", feedback)
-        self.assertIn("trim it to EXACTLY 24 words", feedback)
-        self.assertIn("remove at least 6 words", feedback)
-
-    def test_scene_length_retry_feedback_repairs_all_invalid_scenes_together(self):
-        parsed = {"performance_scenes": [
-            {"role": role, "speech": " ".join(["word"] * count)}
-            for role, count in zip(ROLES, [16, 17, 18, 24, 19, 28, 24])
-        ]}
-        feedback = _scene_length_retry_feedback(
+    def test_scene_lengths_are_not_a_rejection_criterion(self):
+        parsed = {"performance_scenes": [{"role": "hook", "speech": " ".join(["natural"] * 40)}]}
+        self.assertIsNone(_scene_length_retry_feedback(
             parsed, ValueError("Scene 1 narration must contain 12–15 words")
-        )
-        for index in (1, 2, 3, 4, 5, 6, 7):
-            self.assertIn(f"Scene {index} has", feedback)
-        self.assertIn("Rewrite EVERY scene listed below", feedback)
-        self.assertIn("trim it to EXACTLY 13 words", feedback)
-        self.assertIn("Keep every scene not listed below verbatim", feedback)
+        ))
 
     def test_scene_length_retry_feedback_ignores_unrelated_validation_errors(self):
         self.assertIsNone(_scene_length_retry_feedback(
@@ -454,19 +421,16 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "too similar"):
             validate_candidate(item, history)
 
-    def test_what_if_evidence_is_passed_through_both_workflows(self):
+    def test_single_and_parallel_workflows_do_not_require_source_packs(self):
         diagnostic = Path(".github/workflows/astra-single-lane-diagnostic.yml").read_text(
             encoding="utf-8"
         )
         batch = Path(".github/workflows/astra-parallel-caption-batch.yml").read_text(
             encoding="utf-8"
         )
-        self.assertGreaterEqual(diagnostic.count('"what_if"'), 2)
-        self.assertIn("--direction \"${{ inputs.lane || 'mystery' }}\"", diagnostic)
-        self.assertIn("format('--sources-file output/{0}/sources.json', inputs.lane || 'mystery')", diagnostic)
-        self.assertGreaterEqual(batch.count('"what_if"'), 2)
-        self.assertNotIn("Collect independent evidence for factual lanes", batch)
-        self.assertNotIn("--sources-file output/", batch)
+        for workflow in (diagnostic, batch):
+            self.assertNotIn("Collect independent factual evidence", workflow)
+            self.assertNotIn("--sources-file", workflow)
 
     def test_every_sourced_factual_lane_has_a_collector_query(self):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
