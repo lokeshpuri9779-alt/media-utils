@@ -518,7 +518,6 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. "
         "For factual lanes, use familiar, stable, broadly established facts; if uncertain, turn the idea into an openly fictional thought experiment rather than inventing evidence. "
         "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. "
-        "Never include run identifiers, timestamps, or arbitrary 10-digit numbers in titles, premises, questions, or narration. "
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
         "The final question must invite a real, content-specific answer, use natural wording, and end with a question mark. "
