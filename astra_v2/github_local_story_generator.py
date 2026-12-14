@@ -309,7 +309,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     if len(re.findall(r"\b\d+\s+words?\b", all_speech, re.I)) >= 2:
         raise ValueError("Repeated word-count placeholder detected in narration")
     total_words = len(_words(all_speech))
-    total_min, total_max = (108, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+    total_min, total_max = (100, 135) if duration_profile == PUBLISHER_SHORT else (65, 85)
     if not total_min <= total_words <= total_max:
         raise ValueError(f"Complete spoken script must be {total_min}–{total_max} words; got {total_words}")
     normalized_lines = [re.sub(r"[^a-z0-9 ]", "", line.lower()) for line in speech_lines]
@@ -460,11 +460,11 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     compact_structure = len(roles) <= 4
     if duration_profile == PUBLISHER_SHORT:
         scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
-        total_min, total_max, target_min, target_max = 108, 120, 112, 118
+        total_min, total_max, target_min, target_max = 100, 135, 110, 124
         question_min, question_max = 6, 20
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
         question_aim_min, question_aim_max = 12, 16
-        underlength_warning = "Never submit a 100–107 word script; add useful context or explanation. "
+        underlength_warning = "Never submit a 90–99 word script; add useful context or explanation. "
     else:
         scene_min, scene_max = (10, 18) if compact_structure else (6, 14)
         total_min, total_max, target_min, target_max = 65, 85, 72, 78
@@ -846,7 +846,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 )
                 question_total = len(_words(str(parsed.get("question") or "")))
                 total = scene_total + question_total
-                total_min, total_max = (108, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+                total_min, total_max = (100, 135) if duration_profile == PUBLISHER_SHORT else (65, 85)
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
                 if duration_profile == PUBLISHER_SHORT:
                     scene_min, scene_max = (18, 30) if compact else (12, 15)
