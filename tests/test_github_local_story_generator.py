@@ -194,6 +194,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("14–16 words in EACH scene", prompt)
         self.assertIn("Never invent real-world proof", prompt)
         self.assertIn("arbitrary long numbers", prompt)
+        self.assertIn("Avoid generic AI defaults and repeated tropes", prompt)
         self.assertIn("LOKI THE GAME CHANGER", prompt)
         self.assertIn("concise and natural (6–20 words)", prompt)
         self.assertNotIn("question must contain 12–16 words", prompt)
