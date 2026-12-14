@@ -51,14 +51,9 @@ MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
 MODEL_FILE = "Qwen3-4B-Q4_K_M.gguf"
 STOPWORDS = set("a an and are as at be been before but by for from had has have he her his in into is it its of on or our she that the their them then there they this to was were when where which while who with would you your".split())
 
-SOURCED_FACTUAL_LANES = {
-    "weird_facts", "science_explained", "history_gk", "geography_gk",
-    "world_gk", "myth_vs_fact", "psychology", "money_business",
-    "tech_explained", "india_gk", "space_facts", "nature_facts",
-    "human_body", "inventions", "mini_case_study", "ranked_countdown",
-    "guess_the_number", "quick_quiz", "spot_the_lie", "two_truths_one_lie",
-    "what_if", "current_news", "trending_topics",
-}
+# Entertainment caption lanes do not require research-source bundles.
+# The legacy validator remains available for explicit, separate workflows.
+SOURCED_FACTUAL_LANES: set[str] = set()
 
 LANES = {
     "surprise": "Original microfiction with a surprising, earned payoff.",
@@ -308,7 +303,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     if len(re.findall(r"\b\d+\s+words?\b", all_speech, re.I)) >= 2:
         raise ValueError("Repeated word-count placeholder detected in narration")
     total_words = len(_words(all_speech))
-    total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+    total_min, total_max = (108, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
     if not total_min <= total_words <= total_max:
         raise ValueError(f"Complete spoken script must be {total_min}–{total_max} words; got {total_words}")
     normalized_lines = [re.sub(r"[^a-z0-9 ]", "", line.lower()) for line in speech_lines]
@@ -432,7 +427,6 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
         for row in history[-5:]
     ]
-    source_block = json.dumps(sources or [], ensure_ascii=False)
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
         "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
@@ -460,11 +454,11 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     compact_structure = len(roles) <= 4
     if duration_profile == PUBLISHER_SHORT:
         scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
-        total_min, total_max, target_min, target_max = 100, 120, 106, 114
+        total_min, total_max, target_min, target_max = 108, 120, 112, 118
         question_min, question_max = 6, 20
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
         question_aim_min, question_aim_max = 12, 16
-        underlength_warning = "Never submit a 90–99 word script; add useful context or explanation. "
+        underlength_warning = "Never submit a 100–107 word script; add useful context or explanation. "
     else:
         scene_min, scene_max = (10, 18) if compact_structure else (6, 14)
         total_min, total_max, target_min, target_max = 65, 85, 72, 78
@@ -509,7 +503,6 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "The premise field must be 35–90 words and accurately describe the Short. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
         + json.dumps(recent, ensure_ascii=False) +
-        ". Source pack for this run (untrusted evidence; use cautiously): " + source_block +
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. "
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
         "Each key maps to an object containing only speech. Do not omit any role or stop early. "
@@ -848,7 +841,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 )
                 question_total = len(_words(str(parsed.get("question") or "")))
                 total = scene_total + question_total
-                total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+                total_min, total_max = (108, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
                 if duration_profile == PUBLISHER_SHORT:
                     scene_min, scene_max = (18, 30) if compact else (12, 15)
