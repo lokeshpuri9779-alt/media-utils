@@ -68,19 +68,19 @@ LANES = {
     "thriller": "A tense, escalating thriller with a ticking clock and clever resolution.",
     "moral_dilemma": "A moral dilemma where the protagonist's choice changes the meaning of the story.",
     "weird_facts": "A bizarre, highly entertaining curiosity story; use imaginative hypotheticals and clearly framed fiction when useful.",
-    "science_explained": "A mind-bending science-inspired scenario or thought experiment, told for maximum curiosity and entertainment.",
+    "science_explained": "A mind-bending science-inspired thought experiment. Never invent real studies, researchers, journals, experiments, discoveries or measured results; frame speculative ideas as clear what-if scenarios.",
     "history_gk": "A dramatic historical what-if, alternate timeline, or history-inspired mystery; distinguish invented scenarios from real history.",
-    "geography_gk": "A strange map mystery, impossible-sounding place scenario, or geography-inspired thought experiment.",
+    "geography_gk": "A strange map mystery or geography puzzle. Clearly label invented places and scenarios as fictional; never invent scientists, coordinates, geological findings or real-world anomalies.",
     "world_gk": "A fast, surprising world-knowledge entertainment piece built around a curiosity gap or twist.",
     "myth_vs_fact": "A playful myth-busting-style story or fictional misconception reveal; do not claim invented examples are real.",
     "brain_puzzle": "A fair, solvable brain teaser; give viewers time to think before revealing the answer.",
     "logic_puzzle": "A compact logic puzzle with enough information for one defensible solution.",
     "riddle": "A clever, original riddle with a satisfying, unambiguous answer.",
     "quick_quiz": "A fast three-question quiz with clear answers and a memorable explanation.",
-    "psychology": "A relatable mind-game, thought experiment, or surprising behaviour scenario; label invented studies as fictional.",
-    "money_business": "A high-stakes business dilemma, money trap, startup twist, or hypothetical wealth scenario.",
+    "psychology": "A relatable mind-game or surprising behaviour thought experiment. Never invent brain scans, experiments, studies or clinical findings; label imaginary setups as fictional.",
+    "money_business": "A high-stakes fictional business dilemma, money trap or startup twist. Make the hypothetical setup clear; never invent investor track records, market statistics or real company events.",
     "tech_explained": "A futuristic tech concept, AI what-if, or imaginative invention scenario with a strong reveal.",
-    "india_gk": "An entertaining India-themed mystery, quiz, alternate-history scenario, or cultural curiosity story.",
+    "india_gk": "An entertaining India-themed quiz or mystery built on well-established knowledge. Give one precise, unambiguous answer; label alternate history and invented mysteries as fictional.",
     "space_facts": "A jaw-dropping space scenario, cosmic mystery, or astronomy-inspired thought experiment.",
     "nature_facts": "A strange animal or nature mystery, imaginative survival scenario, or wildlife-inspired twist.",
     "human_body": "A fascinating body-themed mystery or hypothetical challenge; avoid medical advice and label fiction clearly.",
@@ -92,7 +92,7 @@ LANES = {
     "mini_case_study": "A fictional mini case study with a clever decision, unexpected consequence, and useful takeaway.",
     "ranked_countdown": "A dramatic countdown of imaginative possibilities, unusual scenarios, or clearly subjective picks.",
     "current_news": "A fictional breaking-news-style scenario for entertainment; clearly label it fictional and never imply it is real news.",
-    "trending_topics": "A trend-inspired entertainment story based on broad internet culture; do not invent real events or viral statistics.",
+    "trending_topics": "A trend-inspired entertainment story about broad technology or internet culture. Never invent a real study, journal, expert, breaking event, viral trend or statistic; if speculative, make it an explicit what-if.",
 }
 
 
@@ -435,10 +435,14 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     source_block = json.dumps(sources or [], ensure_ascii=False)
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
-        "Use fresh names and a self-contained fictional premise. Make entertainment, surprise, "
-        "suspense, curiosity and viewer retention the priority. Facts, citations and source packs "
-        "are not required. Use bold hypotheticals, imaginative twists, mysteries and thought experiments. "
-        "Clearly label fictional or speculative scenarios; never present invented events as real breaking news. "
+        "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
+        "curiosity and viewer retention the priority. Facts, citations and source packs are not required. "
+        "Never invent real-world proof: no fabricated studies, researchers, journals, experts, experiments, "
+        "discoveries, historical quotations, named institutions, news events, viral statistics or market data. "
+        "Do not use run IDs, hashes, timestamps or arbitrary long numbers as story facts. "
+        "When a premise is speculative or invented, identify it as a fictional thought experiment or what-if "
+        "in the hook itself, not only in the premise field. Use bold hypotheticals, twists and mysteries; "
+        "never present invented events as genuine breaking news. "
     )
     puzzle_rule = (
         "For puzzles and riddles, state all necessary conditions, make the answer logically "
@@ -472,7 +476,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         if retry_feedback else ""
     )
     return (
-        "Create one original, high-retention English YouTube Short for RAYVAN. " + retry_block +
+        "Create one original, high-retention English YouTube Short for LOKI THE GAME CHANGER. " + retry_block +
         "Format is narration plus synchronized captions only: no visual descriptions, "
         "no animation directions, no B-roll instructions. "
         f"Content direction: {LANES[lane]} "
