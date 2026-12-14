@@ -26,6 +26,15 @@ AP = {'title': 'Grambling basketball faces Northern Illinois',
 
 
 class TrendSourceFidelityTests(unittest.TestCase):
+    def test_source_collector_rejects_generic_google_news_boilerplate(self):
+        from astra_v2.trend_source_collector import _substantive_summary
+
+        boilerplate = (
+            "Comprehensive up-to-date news coverage, aggregated from sources all over "
+            "the world by Google News."
+        )
+        self.assertFalse(_substantive_summary(boilerplate, "Market report"))
+
     def test_unrelated_football_headline_does_not_count_as_basketball(self):
         self.assertIsNone(story_candidate([_item([ESPN, FOOTBALL])]))
 
