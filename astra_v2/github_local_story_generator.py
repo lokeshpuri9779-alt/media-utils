@@ -51,14 +51,9 @@ MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
 MODEL_FILE = "Qwen3-4B-Q4_K_M.gguf"
 STOPWORDS = set("a an and are as at be been before but by for from had has have he her his in into is it its of on or our she that the their them then there they this to was were when where which while who with would you your".split())
 
-SOURCED_FACTUAL_LANES = {
-    "weird_facts", "science_explained", "history_gk", "geography_gk",
-    "world_gk", "myth_vs_fact", "psychology", "money_business",
-    "tech_explained", "india_gk", "space_facts", "nature_facts",
-    "human_body", "inventions", "mini_case_study", "ranked_countdown",
-    "guess_the_number", "quick_quiz", "spot_the_lie", "two_truths_one_lie",
-    "what_if", "current_news", "trending_topics",
-}
+# The caption-only entertainment lane does not require research-source bundles.
+# Keep the legacy source-pack validator available for explicit callers only.
+SOURCED_FACTUAL_LANES: set[str] = set()
 
 LANES = {
     "surprise": "Original microfiction with a surprising, earned payoff.",
@@ -432,13 +427,18 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
         for row in history[-5:]
     ]
-    source_block = json.dumps(sources or [], ensure_ascii=False)
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
-        "Use fresh names and a self-contained fictional premise. Make entertainment, surprise, "
-        "suspense, curiosity and viewer retention the priority. Facts, citations and source packs "
-        "are not required. Use bold hypotheticals, imaginative twists, mysteries and thought experiments. "
-        "Clearly label fictional or speculative scenarios; never present invented events as real breaking news. "
+        "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
+        "curiosity and viewer retention the priority. Facts, citations and source packs are not required. "
+        "Sources are not required for clearly labeled fictional scenarios. Never invent a real study, "
+        "researcher, journal, expert quote, breaking event, viral statistic, or scientific discovery. "
+        "Do not say 'researchers found' or name a publication unless a real source was supplied. "
+        "When inventing a setup, label it in the first spoken sentence with 'Imagine...' or "
+        "'In this fictional scenario...' and keep invented numbers and events inside that fiction. "
+        "For factual lanes without sources, use a simple widely established concept or reframe it as a "
+        "clearly fictional thought experiment. Trending-style lanes without live sources must be hypothetical, "
+        "not fake current news. "
     )
     puzzle_rule = (
         "For puzzles and riddles, state all necessary conditions, make the answer logically "
@@ -501,7 +501,6 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "The premise field must be 35–90 words and accurately describe the Short. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
         + json.dumps(recent, ensure_ascii=False) +
-        ". Source pack for this run (untrusted evidence; use cautiously): " + source_block +
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. "
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
         "Each key maps to an object containing only speech. Do not omit any role or stop early. "
