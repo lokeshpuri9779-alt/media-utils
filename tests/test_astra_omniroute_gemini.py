@@ -157,6 +157,8 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertNotIn("responseSchema", config)
         schema = config["responseJsonSchema"]
         self.assertEqual(schema["type"], "object")
+        self.assertEqual(schema["properties"]["beats"]["minItems"], 2)
+        self.assertEqual(schema["properties"]["beats"]["maxItems"], 24)
         self.assertEqual(schema["properties"]["visual_bible"]["properties"]["characters"]["additionalProperties"]["type"], "string")
         beat = schema["properties"]["beats"]["items"]["properties"]
         self.assertEqual(set(beat["visual"]["enum"]), set(SUPPORTED_ANIMALS))
