@@ -446,7 +446,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         (
             "Every real-world factual claim must be directly supported by the verified source pack above; omit any claim the pack does not support. "
             if lane in SOURCED_FACTUAL_LANES else
-            "No source pack is required for this explicitly source-independent creative lane; source-free does not mean fabricated real-world facts. "
+            "No source pack is required for this explicitly source-independent creative lane; source-free does not mean fabricated facts or fabricated real-world facts. "
         ),
         "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. ",
         "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. ",
