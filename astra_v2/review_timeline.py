@@ -75,9 +75,8 @@ def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
                 and packet.get("sample_alignment") != "planned_storybeat_midpoints")
             or not isinstance(midpoints, list) or len(midpoints) != scene_count
             or any(type(t) not in (int, float) or not math.isfinite(t)
-                   for t in midpoints)
-            or not all(0 < a < b < seconds for a, b in zip(midpoints, midpoints[1:]))
-            or not 0 < midpoints[0] < seconds
+                   or not 0 < t < seconds for t in midpoints)
+            or not all(a < b for a, b in zip(midpoints, midpoints[1:]))
             or not 0 < midpoints[-1] < seconds):
         raise ValueError("unaligned_review_storybeat_timestamps")
     boundaries = [0.0] + [
