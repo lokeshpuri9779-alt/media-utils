@@ -70,8 +70,9 @@ def sign_independent_review(*, candidate_path, packet_path, video_path,
             or checklist["complete_video_reviewed"] is not True):
         raise ValueError("complete_video_review_not_attested")
     checks = checklist["beat_checks"]
-    if not isinstance(checks, list) or len(checks) != 4:
-        raise ValueError("four_beat_review_required")
+    if (not isinstance(checks, list)
+            or len(checks) != len(candidate.get("story_beats") or [])):
+        raise ValueError("storybeat_review_required")
     for i, row in enumerate(checks, 1):
         if (not isinstance(row, dict)
                 or set(row) != {"beat", *CHECKS}
@@ -84,7 +85,8 @@ def sign_independent_review(*, candidate_path, packet_path, video_path,
             or packet.get("story_beat_count") != 4
             or packet.get("frame_sample_count") != 4
             or not isinstance(candidate.get("story_beats"), list)
-            or len(candidate["story_beats"]) != 4):
+            or not 2 <= len(candidate["story_beats"]) <= 24
+            or packet.get("story_beat_count") != len(candidate["story_beats"])):
         raise ValueError("review_story_identity_mismatch")
     video_hash = _sha256_file(video_path)
     sheet_hash = _sha256_file(contact_sheet_path)
