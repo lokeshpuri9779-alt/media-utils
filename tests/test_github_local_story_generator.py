@@ -528,6 +528,20 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("Use ONLY the supplied source pack", prompt)
         self.assertIn("Use fresh names and a self-contained premise", prompt)
 
+    def test_source_required_factual_lanes_use_only_validated_evidence(self):
+        prompt = _build_prompt("quick_quiz", [], 42, [
+            {"title": "Verified source A", "url": "https://a.example/quiz"},
+            {"title": "Verified source B", "url": "https://b.example/quiz"},
+        ])
+        self.assertIn("source-required factual lane", prompt)
+        self.assertIn("Use ONLY the supplied validated source pack", prompt)
+        self.assertIn("do not add unsupported details", prompt)
+
+    def test_scenario_lane_explicitly_requires_hypothetical_framing(self):
+        prompt = _build_prompt("science_explained", [], 42)
+        self.assertIn("source-free entertainment or scenario lane", prompt)
+        self.assertIn("Clearly frame every imagined premise as fiction", prompt)
+
     def test_quick_quiz_is_required_to_use_a_validated_source_pack(self):
         rows = [
             {"title": "Quiz source A", "url": "https://a.example/quiz",
