@@ -82,7 +82,7 @@ def sign_independent_review(*, candidate_path, packet_path, video_path,
 
     if (packet.get("content_id") != candidate.get("content_id")
             or packet.get("title") != candidate.get("title")
-            or packet.get("story_beat_count") != 4
+            or packet.get("story_beat_count") != len(candidate.get("story_beats") or [])
             or packet.get("frame_sample_count") != 4
             or not isinstance(candidate.get("story_beats"), list)
             or not 2 <= len(candidate["story_beats"]) <= 24
