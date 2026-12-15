@@ -76,7 +76,11 @@ class StoryEditorialTests(unittest.TestCase):
 
     def test_short_narration_is_not_a_hard_editorial_rejection(self):
         story = proposal(33)
-        story["story_beats"] = [dict(beat, speech="One short line.") for beat in story["story_beats"]]
+        story["story_beats"] = [
+            dict(beat, speech=speech)
+            for beat, speech in zip(story["story_beats"],
+                                    ("A reveal.", "A build.", "A twist.", "A payoff."))
+        ]
         self.assertNotIn("insufficient_narrative_detail", editorial_issues(story))
 
     def test_distinct_story_text_is_not_automatically_duplicate(self):
