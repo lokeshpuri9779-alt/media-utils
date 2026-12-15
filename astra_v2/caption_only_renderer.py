@@ -1,7 +1,7 @@
-"""Caption-only Shorts renderer: local Kokoro narration + timed captions + MP4.
+"""Caption-only Shorts renderer: local narration, cinematic plates and timed captions.
 
-No animation, external media, network calls, or paid APIs are used by this module.
-Voice model assets are obtained only through the existing Studio Kokoro cache.
+Visuals are generated locally with Pillow and animated with FFmpeg; no external media,
+network calls, or paid APIs are used. Voice assets use the existing Studio Kokoro cache.
 """
 from __future__ import annotations
 
@@ -20,6 +20,9 @@ from imageio_ffmpeg import get_ffmpeg_exe
 
 from astra_v2.caption_duration_profiles import (
     LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES, validate_duration_profile,
+)
+from astra_v2.cinematic_caption_visuals import (
+    create_scene_plate, create_floating_caption, camera_motion_filter,
 )
 
 WIDTH, HEIGHT, FPS, RATE = 1080, 1920, 30, 24000
@@ -214,25 +217,32 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         segment_paths = []
         for index, (phrase, duration) in enumerate(zip(chunks, durations)):
             segment_duration = duration + (0.12 if index != len(chunks) - 1 else 0)
-            frame = work / f"caption-frame-{index:04d}.png"
+            plate = work / f"scene-plate-{index:04d}.png"
+            caption = work / f"floating-caption-{index:04d}.png"
             segment = work / f"segment-{index:04d}.mp4"
-            _caption_frame(phrase, frame, index)
+            create_scene_plate(phrase, plate, index)
+            create_floating_caption(phrase, caption, index)
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
-                             "visual": "static_solid_background",
-                             "caption_style": "centered_bold_static"})
+                             "visual": "cinematic_procedural_plate_with_camera_motion",
+                             "camera_motion": "slow_push" if index % 2 == 0 else "slow_pull",
+                             "caption_style": "transparent_floating_caption"})
             cursor += segment_duration
+            motion = camera_motion_filter(segment_duration, fps=FPS, reverse=bool(index % 2))
             segment_command = [
                 get_ffmpeg_exe(), "-y",
-                "-loop", "1", "-framerate", str(FPS), "-i", str(frame),
+                "-loop", "1", "-framerate", str(FPS), "-i", str(plate),
+                "-loop", "1", "-framerate", str(FPS), "-i", str(caption),
                 "-t", f"{segment_duration:.6f}", "-an",
-                "-vf", "format=yuv420p",
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-                "-r", str(FPS), "-pix_fmt", "yuv420p", str(segment),
+                "-filter_complex",
+                f"[0:v]{motion},setsar=1[bg];[1:v]format=rgba[cap];"
+                "[bg][cap]overlay=0:0:format=auto,format=yuv420p[v]",
+                "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast",
+                "-crf", "23", "-r", str(FPS), "-pix_fmt", "yuv420p", str(segment),
             ]
             subprocess.run(segment_command, check=True, capture_output=True, text=True)
             if not segment.is_file() or segment.stat().st_size < 1024:
-                raise RuntimeError(f"FFmpeg did not produce static caption segment {index}")
+                raise RuntimeError(f"FFmpeg did not produce cinematic caption segment {index}")
             segment_paths.append(segment)
 
         _write_concat_manifest(segment_list, segment_paths)
@@ -256,7 +266,10 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "duration_profile_within_range": duration_check["within_profile"],
             "duration_seconds": round(cursor, 3), "captions": manifest,
             "burned_in": True,
-            "overlay_method": "static_caption_frame",
+            "overlay_method": "transparent_floating_caption",
+            "visual_style": "cinematic_procedural_plates",
+            "camera_motion": "alternating_slow_push_pull",
+            "scene_count": len(chunks),
             "caption_coverage_complete": bool(manifest) and captioned_words == len(narration.split()),
             "captioned_words": captioned_words,
         }
