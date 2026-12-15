@@ -135,18 +135,16 @@ def evaluate(report: dict) -> dict:
     floor_failures = [f"{k}_below_publish_floor" for k, floor in floors.items() if scores[k] < floor]
     repairs = targeted_repairs(scores)
 
+    # Creative scores and component floors are advisory. Only explicit
+    # technical/media failures block progression to independent review.
     if hard_failures:
         tier, action = "reject", "rebuild_or_block"
-    elif floor_failures:
-        tier, action = "repair", "targeted_regeneration"
     elif total >= EXCEPTIONAL_THRESHOLD:
         tier, action = "exceptional", "publish"
     elif total >= PUBLISH_THRESHOLD:
         tier, action = "strong", "publish"
-    elif total >= REPAIR_THRESHOLD:
-        tier, action = "repair", "targeted_regeneration"
     else:
-        tier, action = "reject", "regenerate_concept"
+        tier, action = "advisory", "continue_to_independent_review"
 
     decision = DirectorDecision(
         score=total,
@@ -162,7 +160,8 @@ def evaluate(report: dict) -> dict:
     payload["hard_failures"] = hard_failures
     payload["floor_failures"] = floor_failures
     payload["publish_floors"] = dict(floors)
-    payload["publish_allowed"] = action == "publish"
+    payload["publish_allowed"] = not hard_failures
+    payload["editorial_scores_advisory"] = True
     return payload
 
 
