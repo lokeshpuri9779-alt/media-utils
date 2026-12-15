@@ -473,13 +473,16 @@ def _visual_for_beat(speech, setting_visual, legacy_visual):
     """
     text = str(speech or "").casefold()
     legacy = str(legacy_visual or "").strip().casefold()
-    if legacy and re.search(r"(?<!\w)" + re.escape(legacy) + r"(?!\w)", text):
-        return legacy
+    # A narrated supported protagonist is the foreground subject. Resolve it
+    # before legacy rotating tags (for example, "signal") so an incidental
+    # object cannot replace the animal the viewer should see.
     matches = [(match.start(), name)
                for name, pattern in SUBJECTS
                if (match := re.search(pattern, text, re.I))]
     if matches:
         return min(matches, key=lambda item: item[0])[1]
+    if legacy and re.search(r"(?<!\w)" + re.escape(legacy) + r"(?!\w)", text):
+        return legacy
     setting = str(setting_visual or "").strip().casefold()
     if setting and re.search(r"(?<!\w)" + re.escape(setting) + r"(?!\w)", text):
         return setting
