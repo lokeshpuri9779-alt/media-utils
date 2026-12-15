@@ -47,7 +47,9 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("distinguishable without dialogue tags", omniroute.PROMPT)
         self.assertIn("force a choice", omniroute.PROMPT)
         self.assertIn("speech signatures and relationships consistent", omniroute.PROMPT)
-        self.assertIn("end beats one, two and", omniroute.PROMPT)
+        self.assertIn("scene-ending questions", omniroute.PROMPT)
+        self.assertIn("2-24 cinematic story beats", omniroute.PROMPT)
+        self.assertNotIn("four cinematic story beats", omniroute.PROMPT)
         self.assertIn("sound cues only when caused by visible action", omniroute.PROMPT)
 
     def test_generated_story_reports_length_without_rejecting_style_choices(self):
@@ -65,6 +67,36 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(result["word_count"], 12)
         self.assertIn("consider_character_dialogue", result["editorial_findings"])
         self.assertIn("consider_stronger_scene_hooks", result["editorial_findings"])
+
+    def test_adaptive_story_scene_counts_are_supported(self):
+        from astra_v2.story_pacing import validate_generated_story
+        self.assertIn("2-24 cinematic", validate_generated_story.__doc__)
+        base = [
+            {"speech": "A fox finds a silver key beside the forest stream.",
+             "visual": "fox", "visual_prompt": "A fox studies a silver key beside a forest stream.",
+             "story_environment": "forest"},
+            {"speech": "The fox follows a trail toward an old forest clearing.",
+             "visual": "fox", "visual_prompt": "A fox follows a trail through the forest clearing.",
+             "story_environment": "forest"},
+            {"speech": "An owl spots a hidden mark beneath a branch in the forest.",
+             "visual": "owl", "visual_prompt": "An owl examines a mark beneath a forest branch.",
+             "story_environment": "forest"},
+            {"speech": "The fox returns the key to its owner before the rain.",
+             "visual": "fox", "visual_prompt": "A fox returns a key beside a forest nest.",
+             "story_environment": "forest"},
+        ]
+        for count in (2, 3, 5, 7, 10, 24):
+            beats = [{**base[index % 4], "speech": f"Scene {index} has its own narration."}
+                     for index in range(count)]
+            beats[0]["story_beat"] = "reveal"
+            beats[-1]["story_beat"] = "payoff"
+            from astra_v2.story_pacing import validate_generated_story
+            self.assertEqual(validate_generated_story(beats)["beat_word_counts"],
+                             [6] * count)
+            omniroute.validate_beat_quality(beats)
+        for count in (1, 25):
+            with self.assertRaises(ValueError):
+                validate_generated_story([{"speech": "A scene."}] * count)
 
     def test_duration_preflight_accepts_short_and_long_scripts(self):
         from astra_v2.creative import script_duration_preflight
