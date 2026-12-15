@@ -15071,6 +15071,58 @@
       "video_id": "ocFs-kYlwkU",
       "confirmed_at": "2026-12-15T00:21:21.427811+00:00",
       "title": "A closer look at codex | RAYVAN"
+    },
+    {
+      "content_id": "rayvan-gemini-50b54030161c2cea0edb",
+      "video_id": "GOtr33BieO0",
+      "confirmed_at": "2026-12-15T03:58:19.249987+00:00",
+      "title": "Barnaby's Tidal Trampoline and the Seaside Splashdown",
+      "plot_fingerprint": "46bc647b9f0f05e5afdc82c98551057d3b4aec9d31de466eff140fde59451133",
+      "story_beats": [
+        {
+          "headline": "The Rising Sea Threatens the Festival",
+          "speech": "Look at the encroaching waves! Our grand boardwalk festival will be completely submerged before the main parade even begins.",
+          "visual": "ship",
+          "label": "Tidal Danger",
+          "story_beat": "reveal",
+          "visual_prompt": "Barnaby in striped overalls points anxiously at incoming ocean waves flooding the wooden boardwalk festival while holding a brass wrench tightly in his right hand.",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Building the Pressure Regulator",
+          "speech": "We must instantly bolt this heavy copper piston into the central bulkhead to capture the raw force of the crashing surf.",
+          "visual": "signal",
+          "label": "Engineering Fix",
+          "story_beat": "build",
+          "visual_prompt": "Barnaby and his assistant secure a large green copper piston to a wooden pier platform, tightening iron bolts while ocean spray splashes against their boots.",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Activating the Hydraulic Valves",
+          "speech": "Pull the secondary release lever now! Let us channel the ocean's violent energy straight up through the bouncy spring canvas.",
+          "visual": "door",
+          "label": "Valve Adjustment",
+          "story_beat": "mechanism",
+          "visual_prompt": "Barnaby yanks a red brass lever mounted on a seawall hatch, causing steam to hiss from copper pipes as the ocean pressure shifts dramatically upward.",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Great Seaside Bounce",
+          "speech": "Hooray! The surging tide now launches our festival swings safely into the bright afternoon sky, turning disaster into pure celebration.",
+          "visual": "forest",
+          "label": "Triumphant Payoff",
+          "story_beat": "payoff",
+          "visual_prompt": "Smiling festival guests in bright summer clothes bounce high into the air on a massive tension platform above splashing waves, framed by distant coastal pine trees.",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "central_conflict": "Incoming high tide threatening the seaside festival arena",
+      "decisive_choice": "Reconfiguring the piston valves to redirect hydraulic pressure upward",
+      "resolution": "The festival is saved as townspeople joyfully bounce over the rising surf"
     }
   ]
 }
