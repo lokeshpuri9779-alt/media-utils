@@ -148,7 +148,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "must be distinguishable without dialogue tags; avoid interchangeable voices, "
         "generic inspirational lines and repeated catchphrases. Make each spoken line "
         "change the relationship, reveal a motive or force a choice. Keep traits, wants, "
-        "speech signatures and relationships consistent across all four beats. "
+        "speech signatures and relationships consistent throughout the story. "
         "Reveal personality through choices, not exposition. "
         "Never rename a character, swap their role, or reverse an established "
         "relationship between scenes. Use scene-ending questions, consequences "
