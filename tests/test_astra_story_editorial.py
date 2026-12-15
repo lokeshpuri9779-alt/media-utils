@@ -63,7 +63,7 @@ class StoryEditorialTests(unittest.TestCase):
         self.assertEqual(visual_prompt_variety_count(story["story_beats"]), 4)
         self.assertNotIn("insufficient_visual_variety", editorial_issues(story))
 
-    def test_identical_shots_fail_visual_variety_even_with_valid_animal_tags(self):
+    def test_identical_shots_are_reported_as_advisory_not_blocking(self):
         from astra_v2.story_editorial import visual_prompt_variety_count
         prompt = "A fox stands beside a forest stream and looks toward the moonlight."
         story = {"story_beats": [
