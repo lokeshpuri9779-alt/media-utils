@@ -42,7 +42,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=()):
         raise ValueError("Invalid configured OpenAI model")
     prompt = (
         "Create exactly one entirely original, emotionally engaging, family-safe "
-        "short story with 2 to 24 cinematic beats, choosing the count that fits the story, and a coherent ending. "
+        "short story told in 2-24 cinematic scenes, with a surprising but coherent ending. "
         "Use exactly one or two recurring supported animal species across all beats; "
         "no third species, humans, humanoids, robots or clothing. Avoid generic "
         "inspirational cliches, copyrighted characters, real news claims, and "
@@ -55,11 +55,11 @@ def generate(excluded_ids, excluded_titles, prior_stories=()):
         "change tags just for variety. story_environment must be exactly one of: "
         + ", ".join(SCENES) + ". The exact story_environment token must appear in "
         "visual_prompt, and each visual_prompt must describe one simple visible "
-        "animal action in that setting. Across the complete story, create at least three "
+        "animal action in that setting. Across the story, create at least three "
         "genuinely different shots through action, composition, location, or a "
         "supported prop; do not create variety by changing animal tags. "
         "story_beat must be one of: reveal, build, mechanism, twist, payoff. "
-        "Choose scene count and natural narration length for the story. Title under 75 characters. "
+        "Use natural narration length; do not pad or truncate to meet word counts. Title under 75 characters. "
         "Exclude these titles: " + json.dumps(sorted(excluded_titles)[:60]) +
         ". Exclude these content IDs: " + json.dumps(sorted(excluded_ids)[:60])
     )
