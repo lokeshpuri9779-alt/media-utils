@@ -186,6 +186,38 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "out-of-order timing"):
                 validate_rendered_package(candidate_path)
 
+    def test_publisher_profile_out_of_range_render_is_not_verified_or_recorded(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            batch = root / "batch-output"
+            candidate_path = write_package(batch, "lane-one")
+            candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+            candidate["caption_duration_profile"] = "publisher_short_50_60_v1"
+            candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+
+            review_path = candidate_path.with_name("rayvan-short.review.json")
+            review = json.loads(review_path.read_text(encoding="utf-8"))
+            review["render"]["caption_duration_profile"] = "publisher_short_50_60_v1"
+            review["render"]["duration_seconds"] = 37.94
+            review_path.write_text(json.dumps(review), encoding="utf-8")
+
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["caption_duration_profile"] = "publisher_short_50_60_v1"
+            captions["duration_seconds"] = 37.94
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+
+            history = root / "history.jsonl"
+            report = aggregate_batch(history, batch, 789, "success")
+
+            self.assertEqual(report["rendered_packages_verified"], 0)
+            self.assertEqual(report["accepted_unique_candidates"], 0)
+            self.assertEqual(report["new_history_records"], 0)
+            self.assertEqual(len(report["rejected_packages"]), 1)
+            self.assertIn("outside selected duration profile",
+                          report["rejected_packages"][0]["reason"])
+            self.assertFalse(history.exists())
+
     def test_cli_entrypoint_executes_aggregation(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

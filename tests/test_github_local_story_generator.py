@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_source_free_claims, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -743,6 +743,45 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "two substantive article summaries"):
                     collect("current_news", str(output))
             self.assertFalse(output.exists())
+
+    def test_source_free_factual_lane_requires_fictional_opening(self):
+        candidate = {"performance_scenes": [
+            {"speech": "A hidden island vanished from the map overnight."}
+        ]}
+        with self.assertRaisesRegex(ValueError, "fictional or hypothetical"):
+            validate_source_free_claims(candidate, [], "geography_gk")
+
+    def test_source_free_factual_lane_accepts_explicit_hypothetical_opening(self):
+        candidate = {"performance_scenes": [
+            {"speech": "Imagine a fictional island that vanishes overnight."},
+            {"speech": "In this imagined world, its reef remains below the waves."}
+        ]}
+        self.assertEqual(validate_source_free_claims(candidate, [], "geography_gk"), [])
+
+    def test_source_free_factual_lane_rejects_fabricated_research_attribution(self):
+        candidate = {"performance_scenes": [
+            {"speech": "Imagine a fictional pattern repeated across the universe."},
+            {"speech": "A new study in quantum mechanics suggests it is real."}
+        ]}
+        with self.assertRaisesRegex(ValueError, "unsupported study"):
+            validate_source_free_claims(candidate, [], "science_explained")
+
+    def test_supplied_factual_source_pack_is_still_validated(self):
+        candidate = {"performance_scenes": [
+            {"speech": "Researchers reported a verified finding."}
+        ]}
+        with self.assertRaisesRegex(ValueError, "two usable evidence items"):
+            validate_source_free_claims(candidate, [{
+                "title": "One report", "url": "https://publisher.example/report",
+                "published": datetime.now(timezone.utc).isoformat(),
+                "publisher": "Publisher", "summary": "A substantive report with enough distinct context words to be evaluated properly."
+            }], "science_explained")
+
+    def test_non_factual_mystery_lane_remains_source_free(self):
+        candidate = {"performance_scenes": [
+            {"speech": "A key appears beside the locked lighthouse door."}
+        ]}
+        self.assertEqual(validate_source_free_claims(candidate, [], "mystery"), [])
 
     def test_rejects_short_total_spoken_script(self):
         item = sample()

@@ -47,11 +47,16 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / "candidate.json").write_text(json.dumps({
-            "content_id": "candidate-1", "approved": False,
-            "production_ready": False, "published": False,
+            "content_id": "candidate-1", "caption_duration_profile": "publisher_short_50_60_v1",
+            "approved": False, "production_ready": False, "published": False,
         }))
         (self.root / "rayvan-short.mp4").write_bytes(b"video" * 400)
-        (self.root / "rayvan-short.captions.json").write_text('{"captions":[]}')
+        (self.root / "rayvan-short.captions.json").write_text(json.dumps({
+            "caption_duration_profile": "publisher_short_50_60_v1",
+            "duration_profile_within_range": True, "duration_seconds": 55.0,
+            "burned_in": True, "caption_coverage_complete": True,
+            "captions": [{"caption": "A complete caption.", "start": 0.0, "end": 1.0}],
+        }))
         import hashlib
         hashes = {name: hashlib.sha256((self.root / filename).read_bytes()).hexdigest()
                   for name, filename in (("candidate_sha256", "candidate.json"),
@@ -123,6 +128,21 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "attempt_already_consumed"):
                 self.call(execute=True)
         self.assertEqual(self.fake.upload_calls, 1)
+
+    def test_rejects_out_of_profile_duration_before_upload(self):
+        captions_path = self.root / "rayvan-short.captions.json"
+        captions = json.loads(captions_path.read_text(encoding="utf-8"))
+        captions["duration_seconds"] = 47.665
+        captions["duration_profile_within_range"] = True
+        captions_path.write_text(json.dumps(captions), encoding="utf-8")
+        import hashlib
+        self.preview["evidence"]["captions_sha256"] = hashlib.sha256(captions_path.read_bytes()).hexdigest()
+        (self.root / "caption-lane-queue-write-preview.json").write_text(json.dumps(self.preview))
+        with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
+            with self.assertRaisesRegex(ValueError, "outside_50_60"):
+                self.call(execute=True)
+        self.assertEqual(self.fake.upload_calls, 0)
+        self.assertFalse((self.root / "caption-lane-upload-attempt.json").exists())
 
     def test_rejects_tampered_media_before_upload(self):
         (self.root / "rayvan-short.mp4").write_bytes(b"tampered")

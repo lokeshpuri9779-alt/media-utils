@@ -27,12 +27,30 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
         self.key = Ed25519PrivateKey.generate()
         self.public = base64.b64encode(self.key.public_key().public_bytes(
             serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode()
+        candidate = {
+            "content_id": "candidate-1", "caption_duration_profile": "publisher_short_50_60_v1",
+            "approved": False, "production_ready": False, "published": False,
+        }
+        (self.root / "candidate.json").write_text(json.dumps(candidate), encoding="utf-8")
+        (self.root / "rayvan-short.mp4").write_bytes(b"video" * 400)
+        captions = {
+            "caption_duration_profile": "publisher_short_50_60_v1",
+            "duration_profile_within_range": True, "duration_seconds": 55.0,
+            "burned_in": True, "caption_coverage_complete": True,
+            "captions": [{"caption": "A complete caption.", "start": 0.0, "end": 1.0}],
+        }
+        (self.root / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
+        import hashlib
+        hashes = {
+            "candidate_sha256": hashlib.sha256((self.root / "candidate.json").read_bytes()).hexdigest(),
+            "video_sha256": hashlib.sha256((self.root / "rayvan-short.mp4").read_bytes()).hexdigest(),
+            "captions_sha256": hashlib.sha256((self.root / "rayvan-short.captions.json").read_bytes()).hexdigest(),
+        }
         self.preview = {
             "schema": "astra.caption.lane_queue_write_preview.v1",
             "candidate_id": "candidate-1", "channel_id": CHANNEL,
             "queue_record": {"content_id": "candidate-1", "renderer": "caption_only"},
-            "evidence": {"candidate_sha256": "a"*64, "video_sha256": "b"*64,
-                         "captions_sha256": "c"*64,
+            "evidence": {**hashes,
                          "platform_preflight_status": "caption_lane_platform_preflight_verified_read_only",
                          "platform_evidence_expires_at": "2026-12-13T12:00:50+00:00"},
             "requires_separate_live_queue_activation": True,
@@ -62,7 +80,9 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
             "attempt_id": str(uuid.uuid4()), "candidate_id": "candidate-1",
             "channel_id": CHANNEL,
             "queue_write_preview_sha256": __import__("hashlib").sha256(preview_raw).hexdigest(),
-            "candidate_sha256": "a"*64, "video_sha256": "b"*64, "captions_sha256": "c"*64,
+            "candidate_sha256": self.preview["evidence"]["candidate_sha256"],
+            "video_sha256": self.preview["evidence"]["video_sha256"],
+            "captions_sha256": self.preview["evidence"]["captions_sha256"],
             "made_for_kids": False,
             "authorized_by": "final-publisher", "authorized_at": NOW.isoformat(),
             "expires_at": (NOW + timedelta(minutes=10)).isoformat(),
@@ -100,6 +120,21 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
         self.assertTrue(result["one_public_upload_authorized"])
         self.assertFalse(result["automatic_retry_authorized"])
         self.assertFalse(result["published"])
+
+    def test_rejects_out_of_profile_caption_duration(self):
+        captions_path = self.root / "rayvan-short.captions.json"
+        captions = json.loads(captions_path.read_text(encoding="utf-8"))
+        captions["duration_seconds"] = 47.665
+        captions["duration_profile_within_range"] = True
+        captions_path.write_text(json.dumps(captions), encoding="utf-8")
+        import hashlib
+        self.preview["evidence"]["captions_sha256"] = hashlib.sha256(captions_path.read_bytes()).hexdigest()
+        (self.root / "caption-lane-queue-write-preview.json").write_text(
+            json.dumps(self.preview, sort_keys=True), encoding="utf-8")
+        self.write_auth()
+        p1, p2 = self.patch_upstream()
+        with p1, p2, self.assertRaisesRegex(ValueError, "outside_50_60"):
+            self.call()
 
     def test_rejects_reviewer_identity_reuse(self):
         self.write_auth(authorized_by="qa-person")
