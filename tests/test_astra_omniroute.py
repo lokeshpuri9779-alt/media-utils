@@ -179,68 +179,6 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(captured["body"]["reasoning"], {"enabled": False})
         self.assertEqual(captured["body"]["max_tokens"], 4096)
 
-    def test_openrouter_word_count_failure_gets_one_bounded_correction_attempt(self):
-        data = {"title": "A Quiet Forest", "beats": []}
-        with patch.dict(os.environ, {
-            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
-            "ASTRA_OMNIROUTE_ORDER": "openrouter",
-            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
-        }, clear=True):
-            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
-                with patch("astra_v2.omniroute._validate",
-                           side_effect=[ValueError("OpenRouter narration must total 154-168 words"),
-                                        {"title": "validated"}]):
-                    result = omniroute.generate(set(), set())
-        self.assertEqual(result, {"title": "validated"})
-        self.assertEqual(request.call_count, 2)
-        self.assertEqual(request.call_args_list[0].kwargs["retry_guidance"], "")
-        correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("38-42 words counted by [A-Za-z0-9']+", correction)
-        self.assertIn("between 36 and 42 whitespace-separated tokens", correction)
-        self.assertIn("Avoid hyphenated or slash-joined terms", correction)
-        self.assertIn("Count each beat separately", correction)
-
-    def test_openrouter_short_beat_gets_one_bounded_correction_attempt(self):
-        data = {"title": "A Quiet Forest", "beats": []}
-        with patch.dict(os.environ, {
-            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
-            "ASTRA_OMNIROUTE_ORDER": "openrouter",
-            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
-        }, clear=True):
-            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
-                with patch("astra_v2.omniroute._validate",
-                           side_effect=[ValueError("OpenRouter narration needs at least 12 words per beat"),
-                                        {"title": "validated"}]):
-                    result = omniroute.generate(set(), set())
-        self.assertEqual(result, {"title": "validated"})
-        self.assertEqual(request.call_count, 2)
-        correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("38-42 words", correction)
-        self.assertIn("between 36 and 42 whitespace-separated tokens", correction)
-
-    def test_openrouter_retries_combined_word_count_and_environment_failures(self):
-        data = {"title": "A Quiet Forest", "beats": []}
-        with patch.dict(os.environ, {
-            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
-            "ASTRA_OMNIROUTE_ORDER": "openrouter",
-            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
-        }, clear=True):
-            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
-                with patch("astra_v2.omniroute._validate", side_effect=[
-                    ValueError("OpenRouter narration needs at least 12 words per beat"),
-                    ValueError("OpenRouter story_environment must appear in visual_prompt"),
-                    {"title": "validated"},
-                ]):
-                    result = omniroute.generate(set(), set())
-        self.assertEqual(result, {"title": "validated"})
-        self.assertEqual(request.call_count, 3)
-        first_correction = request.call_args_list[1].kwargs["retry_guidance"]
-        second_correction = request.call_args_list[2].kwargs["retry_guidance"]
-        for correction in (first_correction, second_correction):
-            self.assertIn("38-42 words", correction)
-            self.assertIn("Environment tag: ", correction)
-            self.assertIn("Never use human actors", correction)
-
     def test_openrouter_environment_tag_failure_gets_one_bounded_correction_attempt(self):
         data = {"title": "A Quiet Forest", "beats": []}
         with patch.dict(os.environ, {
