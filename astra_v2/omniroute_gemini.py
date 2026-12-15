@@ -240,7 +240,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "central_conflict": {"type": "string"},
         "decisive_choice": {"type": "string"},
         "resolution": {"type": "string"},
-        "beats": {"type": "array", "items": beat_schema, "minItems": 4, "maxItems": 4},
+        "beats": {"type": "array", "items": beat_schema, "minItems": 2, "maxItems": 24},
         "visual_bible": {"type": "object", "properties": {
             "style": {"type": "string"}, "characters": names,
             "locations": names, "objects": names},
@@ -249,7 +249,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json",
                              "responseJsonSchema": response_schema,
-                             "temperature": 0.9, "maxOutputTokens": 2400}}).encode()
+                             "temperature": 0.9, "maxOutputTokens": 8192}}).encode()
     # A second explicitly configured free-tier model may recover from a removed
     # model (404) or transient failures. Never bypass auth, quota or policy errors.
     fallback = os.getenv("ASTRA_GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
