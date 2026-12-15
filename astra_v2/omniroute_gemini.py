@@ -131,13 +131,11 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "Avoid complex machinery, bridge or cable repairs, large-gap jumps, "
         "rescue rigging, and simultaneous multi-prop actions. Keep each beat's "
         "physical action simple enough for the current animal puppet renderer. "
-        "Use four cinematic story beats with fast cause-and-effect progression. "
-        "Beat one cold-opens on a specific disruption, unanswered question and "
-        "clear stakes; no greeting or slow preamble. Beat two shows an attempted "
-        "solution, a concrete obstacle and a consequence. Beat three reveals a "
-        "fair but surprising clue or reversal that changes the meaning of earlier "
-        "events. Beat four resolves the opening question through a decisive action "
-        "and a memorable emotional image. "
+        "Use 2-24 cinematic story beats with fast cause-and-effect progression. "
+        "The opening scene begins with a specific disruption, unanswered question and "
+        "clear stakes; no greeting or slow preamble. Middle scenes develop attempts, "
+        "obstacles, clues and consequences. The final scene resolves the opening "
+        "question through a decisive action and memorable emotional image. "
         "The consequence of each beat must directly cause the next beat's action; "
         "seed the twist clue before revealing it, and make the final payoff use "
         "that established clue rather than coincidence or a new object. "
@@ -153,9 +151,8 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "speech signatures and relationships consistent across all four beats. "
         "Reveal personality through choices, not exposition. "
         "Never rename a character, swap their role, or reverse an established "
-        "relationship between scenes. End beats one, two and "
-        "three with a concrete unanswered question, looming consequence or new "
-        "evidence that pulls directly into the next beat. Add occasional specific "
+        "relationship between scenes. Use scene-ending questions, consequences "
+        "or clues where they naturally strengthen momentum. Add occasional specific "
         "sound cues only when caused by visible action (a bell rings, ice cracks, "
         "paws scrape); do not output a detached sound-effects list. Every beat "
         "must change the situation, reveal character or add evidence. No filler, "
@@ -183,8 +180,8 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "animal explicitly named in visual_prompt. Keep at least one protagonist "
         "visual tag consistent across two or more beats; never change tags merely "
         "to satisfy variety. story_beat one of reveal, build, mechanism, twist, payoff. "
-        "Use story_beat reveal for beat one and payoff for beat four; "
-        "beats two and three must be build, mechanism or twist. "
+        "Use story_beat reveal for the opening scene and payoff for the final scene; "
+        "middle scenes may be build, mechanism or twist. "
         "Title 8-75 characters. "
         "Avoid recycled plots, copyrighted characters and recycled causal "
         "mechanisms, even if the species or props are changed. "
@@ -245,7 +242,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "central_conflict": {"type": "string"},
         "decisive_choice": {"type": "string"},
         "resolution": {"type": "string"},
-        "beats": {"type": "array", "items": beat_schema, "minItems": 4, "maxItems": 4},
+        "beats": {"type": "array", "items": beat_schema, "minItems": 2, "maxItems": 24},
         "visual_bible": {"type": "object", "properties": {
             "style": {"type": "string"}, "characters": names,
             "locations": names, "objects": names},
@@ -312,7 +309,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     beats = data.get("beats")
     if (not isinstance(title, str) or not 8 <= len(title) <= 75
             or title.casefold().strip() in excluded_titles
-            or not isinstance(beats, list) or len(beats) != 4):
+            or not isinstance(beats, list) or not 2 <= len(beats) <= 24):
         raise ValueError("Generated story title or beat count invalid")
     # Gemini sometimes emits semantically correct but noncanonical labels.
     # Normalize only unambiguous spelling/case variants; never invent beats.
