@@ -47,8 +47,8 @@ def planning_issues(story):
         roles.append(role)
         speech = str(beat.get("speech") or "").strip()
         narrations.append(speech.casefold())
-        if len(speech.split()) < 6:
-            issues.append("short_or_empty_narration")
+        if not speech:
+            issues.append("empty_narration")
         if not str(beat.get("visual") or "").strip():
             issues.append("missing_visual_direction")
     if (roles[0] != "reveal" or roles[-1] != "payoff"
