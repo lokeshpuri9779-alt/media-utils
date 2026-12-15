@@ -21,15 +21,11 @@ PROMPT = (
     "large-gap jumps and simultaneous multi-prop actions. Ground each story "
     "in a concrete choice and consequence. Use 2 to 24 cinematic story beats, choosing the count that fits the story; "
     "but make every beat a meaningful story turn rather than a summary. "
-    "Beat one must cold-open on an immediate disruption, unanswered question "
-    "and clear stakes; no greeting or setup preamble. Beat two must show a "
-    "specific attempt, obstacle and consequence. Beat three must reveal a fair "
-    "but surprising clue or reversal that changes the viewer's understanding. "
+    "The opening beat should cold-open on an immediate disruption, unanswered question and clear stakes. Later beats should show attempts, obstacles, discoveries and consequences in a natural progression. 
     "The consequence of each beat must directly cause the next beat's action; " +
     "seed the twist clue before revealing it, and make the final payoff use " +
     "that established clue rather than coincidence or a new object. " +
-    "Beat four must resolve the opening question with a decisive action and "
-    "an emotional final image. Keep momentum high: short punchy sentences, "
+    "The final beat must resolve the opening question with a decisive action and an emotional final image. Keep momentum high: short punchy sentences, "
     "cause-and-effect, escalating consequences and vivid sensory detail. "
     "Use natural character dialogue when it strengthens the scene; it is optional. "
     "Give recurring characters distinct voices through "
