@@ -27,7 +27,8 @@ ACTION_PATTERNS=(
     ("dance",r"\b(?:dance|dances|danced|dancing|celebrat\w*)\b"),
     ("hide",r"\b(?:hide|hides|hid|hidden|hiding|crouch|crouched|ducked)\b"),
     ("walk",r"\b(?:walk|walks|walked|walking|approach|approaches|approached|approaching)\b"),
-    ("look",r"\b(?:look|looks|looked|looking|watch|watches|watched|stare|stares|stared)\b"),
+    ("look",r"\b(?:look|looks|looked|looking|watch|watches|watched|stare|stares|stared|find|finds|found|finding|spot|spots|spotted|spotting|notice|notices|noticed|noticing|discover|discovers|discovered|discovering|inspect|inspects|inspected|inspecting|search|searches|searched|searching)\b"),
+    ("walk",r"\b(?:follow|follows|followed|following|trail|trails|trailed|trailing)\b"),
 )
 def choose_action(shot):
     """Choose a single animation cue using the authored source's priority.
