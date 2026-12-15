@@ -217,7 +217,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
             if premise.get("review_status") != "awaiting_editorial_review":
                 raise ValueError("Premise must be an unapproved editorial-review candidate")
             beats = premise.get("story_beats")
-            if not isinstance(beats, list) or len(beats) != 4 or any(not isinstance(x, str) or len(x) > 500 for x in beats):
+            if not isinstance(beats, list) or not 2 <= len(beats) <= 24 or any(not isinstance(x, str) or len(x) > 500 for x in beats):
                 raise ValueError("Invalid premise beats")
             guidance = json.dumps({"premise_key": premise.get("premise_key"), "beats": beats}, ensure_ascii=False)
             if len(guidance) > 2600:
