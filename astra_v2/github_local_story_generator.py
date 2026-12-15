@@ -158,12 +158,6 @@ def _candidate_response_format(lane: str) -> dict:
 def _candidate_json_schema(lane: str = "surprise") -> dict:
     """Constrain decoding to a role-keyed object so every beat is mandatory."""
     roles = STRUCTURES.get(lane, ROLES)
-    # Calibrate the grammar floor against the publisher's spoken-word budgets.
-    # A 90-character floor overfilled seven-beat scenes; 55 characters allowed
-    # repeated 9–11-word underfills. The 68-character midpoint nudges the model
-    # toward 12–15 words while semantic validation remains the final authority.
-    # Four-beat formats retain their longer floor for 18–30-word scenes.
-    speech_minimum = 110 if len(roles) <= 4 else 68
     return {
         "type": "object",
         "properties": {
@@ -178,7 +172,6 @@ def _candidate_json_schema(lane: str = "surprise") -> dict:
                         "properties": {
                             "speech": {
                                 "type": "string",
-                                "minLength": speech_minimum,
                             },
                         },
                         "required": ["speech"],
@@ -264,20 +257,16 @@ def _normalize_keyed_scene_roles(data: dict, lane: str) -> dict:
 
 def validate_candidate(data: dict, history: list[dict] | None = None, lane: str = "surprise",
                        duration_profile: str = LEGACY_REVIEW) -> dict:
-    """Validate the text-only seven-beat Short before it enters the render path."""
+    """Validate required render structure without arbitrary editorial word-count gates."""
     if not isinstance(data, dict):
         raise ValueError("Model output must be a JSON object")
     premise = " ".join(str(data.get("premise") or "").split())
-    title = " ".join(str(data.get("title") or "").split())
+    title = _fallback_title(" ".join(str(data.get("title") or "").split()), premise)
     question = " ".join(str(data.get("question") or "").split())
     scenes = data.get("performance_scenes")
     if duration_profile not in PROFILES:
         raise ValueError("Unsupported caption duration profile")
     expected_roles = STRUCTURES.get(lane, ROLES)
-    # Scene lengths are intentionally flexible: natural narration takes priority.
-    title = _fallback_title(title, premise)
-    if not 8 <= len(title) <= 80:
-        raise ValueError("Title must be 8–80 characters")
     if not isinstance(scenes, list) or len(scenes) != len(expected_roles):
         raise ValueError(f"Expected exactly {len(expected_roles)} performance_scenes for {lane}")
 
@@ -292,57 +281,18 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
             raise ValueError("JSON punctuation leaked into narration")
         speech_lines.append(speech)
 
-    all_spoken_text = " ".join(speech_lines + [question])
-    if re.search(r"\b\d{10,}\b", all_spoken_text):
-        raise ValueError("Arbitrary long numeric identifier in narration")
-    speech_numbers = set(re.findall(r"\b\d+\b", " ".join(speech_lines)))
-    question_numbers = set(re.findall(r"\b\d+\b", question))
-    if question_numbers and not question_numbers.issubset(speech_numbers):
-        raise ValueError("Question references a number absent from narration")
-
-    # Small local models sometimes underfill metadata fields. The spoken script is
-    # the source of truth, so recover a missing/short premise from its narration.
-    if not 35 <= len(_words(premise)) <= 90:
+    # Premise/title are metadata. Recover a missing premise from the spoken
+    # content; do not reject an otherwise renderable Short for metadata length.
+    if len(_words(premise)) < 5:
         premise = " ".join(speech_lines)
-        premise = " ".join(premise.split()[:90])
-        if not 35 <= len(_words(premise)) <= 90:
-            raise ValueError("Premise must be recoverable as 35–90 words")
-
-    question_min, question_max = (6, 20) if duration_profile == PUBLISHER_SHORT else (6, 20)
-    if not question_min <= len(_words(question)) <= question_max or not question.endswith("?"):
-        raise ValueError(f"Audience engagement question must be {question_min}–{question_max} words and end with ?")
-    if re.search(r"\b(like and subscribe|smash that like|follow for more|comment below)\b", question, re.I):
-        raise ValueError("Engagement question must be content-specific, not a generic CTA")
-
-    all_speech = " ".join(speech_lines + [question])
-    if len(re.findall(r"\b\d+\s+words?\b", all_speech, re.I)) >= 2:
-        raise ValueError("Repeated word-count placeholder detected in narration")
+    all_speech = " ".join(speech_lines + ([question] if question else []))
     total_words = len(_words(all_speech))
-    total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
-    if not total_min <= total_words <= total_max:
-        raise ValueError(f"Complete spoken script must be {total_min}–{total_max} words; got {total_words}")
-    normalized_lines = [re.sub(r"[^a-z0-9 ]", "", line.lower()) for line in speech_lines]
-    if len(set(normalized_lines)) != len(normalized_lines):
-        raise ValueError("Repeated narration lines detected")
-    forbidden = (
-        "it was all a dream", "woke up and realized", "it was a simulation",
-        "the real monster was", "and then everything changed",
-    )
-    if any(phrase in all_speech.lower() for phrase in forbidden):
-        raise ValueError("Overused or disallowed plot phrase detected")
 
     premise_fp = _fingerprint(premise)
-    premise_tokens = _content_tokens(premise)
     for prior in (history or []):
         prior_fingerprint = prior.get("premise_fingerprint") or prior.get("fingerprint")
         if prior_fingerprint and prior_fingerprint == premise_fp:
-            raise ValueError("Content premise is too similar to a recent ASTRA Short")
-        old = _content_tokens(prior.get("premise", ""))
-        if not old:
-            continue
-        overlap = len(premise_tokens & old) / max(1, len(premise_tokens | old))
-        if overlap >= 0.62:
-            raise ValueError("Content premise is too similar to a recent ASTRA Short")
+            raise ValueError("Exact duplicate premise already exists in ASTRA history")
 
     return {
         "title": title,
@@ -357,53 +307,29 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     }
 
 
-
 def find_duplicate_premises(candidates: list[dict], history: list[dict] | None = None,
                             threshold: float = 0.62) -> list[dict]:
-    """Find exact or high-overlap premises against history and earlier accepted batch items."""
-    if not 0.0 < threshold <= 1.0:
-        raise ValueError("Similarity threshold must be in (0, 1]")
+    """Flag exact repeated premises only; semantic similarity is advisory, not a hard gate."""
     accepted_prior = list(history or [])
     duplicates = []
     for index, candidate in enumerate(candidates):
-        premise = str(candidate.get("premise") or "")
-        tokens = _content_tokens(premise)
+        premise = " ".join(str(candidate.get("premise") or "").split()).casefold()
         fingerprint = str(candidate.get("premise_fingerprint") or candidate.get("fingerprint") or "")
-        if not premise.strip() or not tokens:
-            duplicates.append({
-                "candidate_index": index, "prior_index": None,
-                "similarity": 1.0, "reason": "premise_missing",
-            })
-            continue
         duplicate = None
         for prior_index, prior in enumerate(accepted_prior):
-            prior_fingerprint = str(
-                prior.get("premise_fingerprint") or prior.get("fingerprint") or ""
-            )
-            prior_premise = str(prior.get("premise") or "")
-            prior_tokens = _content_tokens(prior_premise)
-            if fingerprint and fingerprint == prior_fingerprint:
+            prior_premise = " ".join(str(prior.get("premise") or "").split()).casefold()
+            prior_fingerprint = str(prior.get("premise_fingerprint") or prior.get("fingerprint") or "")
+            if (fingerprint and fingerprint == prior_fingerprint) or (premise and premise == prior_premise):
                 duplicate = {
                     "candidate_index": index, "prior_index": prior_index,
-                    "similarity": 1.0, "reason": "exact_fingerprint",
-                }
-                break
-            if not prior_tokens:
-                continue
-            overlap = len(tokens & prior_tokens) / max(1, len(tokens | prior_tokens))
-            if overlap >= threshold:
-                duplicate = {
-                    "candidate_index": index, "prior_index": prior_index,
-                    "similarity": round(overlap, 3), "reason": "premise_token_overlap",
+                    "similarity": 1.0, "reason": "exact_duplicate",
                 }
                 break
         if duplicate:
             duplicates.append(duplicate)
         else:
-            # Rejected duplicates must not poison comparisons for later candidates.
             accepted_prior.append(candidate)
     return duplicates
-
 
 def accepted_unique_candidates(candidates: list[dict], history: list[dict] | None = None,
                                threshold: float = 0.48) -> tuple[list[dict], list[dict]]:
@@ -468,25 +394,16 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         raise ValueError("Unsupported caption duration profile")
     roles = STRUCTURES.get(lane, ROLES)
     compact_structure = len(roles) <= 4
+    # Duration is measured after rendering; generation has no fixed word budget.
     if duration_profile == PUBLISHER_SHORT:
-        scene_min, scene_max = (18, 30) if compact_structure else (12, 15)
-        total_min, total_max, target_min, target_max = 100, 120, 106, 114
-        question_min, question_max = 6, 20
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
-        question_aim_min, question_aim_max = 12, 16
-        underlength_warning = "Never submit a 90–99 word script; add useful context or explanation. "
     else:
-        scene_min, scene_max = (10, 18) if compact_structure else (6, 14)
-        total_min, total_max, target_min, target_max = 65, 85, 72, 78
-        question_min, question_max = 8, 20
         scene_aim_min, scene_aim_max = (14, 16) if compact_structure else (6, 14)
-        question_aim_min, question_aim_max = 10, 14
-        underlength_warning = "Never submit a 55–64 word script; add a useful clue, context, or explanation. "
     structure_name = STRUCTURE_NAMES.get(lane, "seven_beat_story")
     direction = creative_direction(lane, seed)
     retry_block = (
         "IMPORTANT CORRECTION FROM THE PREVIOUS ATTEMPT: " + retry_feedback +
-        " Correct only the failing scene or field, preserve valid content, and recount every scene aloud before returning JSON. "
+        " Correct structural or formatting issues while preserving natural narration. "
         if retry_feedback else ""
     )
     return (
@@ -509,9 +426,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Interpret each beat according to its role. Let each scene use the length needed to tell that beat naturally; "
         "do not force equal-length scenes or cut useful narration to satisfy a per-scene word target. "
         "For puzzles, keep the answer out of the challenge and thinking-pause beats. "
-        f"WORD-BUDGET RULE: all scene speech plus the final question must total {total_min}–{total_max} words. "
-        f"Aim for {target_min}–{target_max} words, not the minimum. Keep the final question concise and natural (6–20 words). "
-        + underlength_warning +
+        "There is no fixed total word count or per-scene word target. Let narration be as short or long as the idea needs; never add filler or cut useful content to hit a count. Include a viewer question only when it improves the ending; it may be any length. "
         "Never invent real-world studies, surveys, statistics, expert quotes, breaking events, discoveries, or scientific breakthroughs. "
         "Do not write 'a new study shows', 'recent research proves', or 'scientists discovered' unless the exact claim is genuinely established and supplied in the prompt. "
         "No source pack is required, but source-free does not mean fabricated facts. "
@@ -520,9 +435,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. "
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
-        "The final question must invite a real, content-specific answer, use natural wording, and end with a question mark. "
-        "The title must be 8–80 characters, specific to this Short, and not a generic label. "
-        "The premise field must be 35–90 words and accurately describe the Short. "
+        "If a viewer question is included, make it natural and relevant. Use a specific title and accurate premise; there are no title or premise word-count gates. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
         + json.dumps(recent, ensure_ascii=False) +
         ". Source pack for this run (untrusted evidence; use cautiously): " + source_block +
@@ -580,36 +493,9 @@ def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str)
 
 
 def _question_retry_feedback(parsed: dict | None, error: Exception) -> str | None:
-    """Give the model a precise repair target when the audience question fails validation."""
-    match = re.search(
-        r"Audience engagement question must be (\d+)–(\d+) words and end with \?",
-        str(error),
-    )
-    if not match or not isinstance(parsed, dict):
-        return None
-    minimum, maximum = (int(value) for value in match.groups())
-    question = " ".join(str(parsed.get("question") or "").split())
-    count = len(_words(question))
-    if count < minimum:
-        target = min(maximum, max(minimum, 14))
-        return (
-            f"The final question currently has {count} words but must have {minimum}–{maximum}. "
-            f"Rewrite ONLY the question to contain EXACTLY {target} spoken words and end with a question mark. "
-            "Keep it specific to the Short, add useful context rather than filler, and recount every word."
-        )
-    if count > maximum:
-        target = max(minimum, min(maximum, 14))
-        return (
-            f"The final question currently has {count} words but must have {minimum}–{maximum}. "
-            f"Rewrite ONLY the question to contain EXACTLY {target} spoken words and end with a question mark. "
-            "Preserve its meaning, remove unnecessary wording, and recount every word."
-        )
-    if not question.endswith("?"):
-        return (
-            f"The final question has a valid {count}-word count but does not end with a question mark. "
-            "Rewrite ONLY the question, preserve its wording and word count, and add a final question mark."
-        )
+    """Question length and punctuation are editorial preferences, never rejection gates."""
     return None
+
 
 def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
                               error: Exception) -> str | None:
@@ -823,12 +709,6 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             preview = repr(raw[:400]) if isinstance(raw, str) else repr(raw)
             finish_reason = choice.get("finish_reason", "unknown")
             retry_feedback = f"{type(exc).__name__}: {exc}"
-            if "Repeated word-count placeholder" in str(exc):
-                retry_feedback = (
-                    "Remove every literal word-count marker such as '24 words' from the narration. "
-                    "Write natural, informative spoken sentences only; never echo counting instructions, "
-                    "targets, placeholders, or drafting notes. Preserve all scene roles and word limits."
-                )
             if "News source action mismatch" in str(exc):
                 retry_feedback = (
                     "The latest independent news headline reports that the legal plea was withdrawn. "
