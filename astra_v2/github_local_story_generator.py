@@ -453,7 +453,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
             "source-free does not mean fabricated real-world facts. "
         )
         + "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. "
-        "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. "
+        + "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. "
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
         "If a viewer question is included, make it natural and relevant. Use a specific title and accurate premise; there are no title or premise word-count gates. "
