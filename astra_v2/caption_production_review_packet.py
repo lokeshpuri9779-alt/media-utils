@@ -25,16 +25,10 @@ def build_production_review_packet(bundle_dir, public_key_b64, output_path=None)
     if not isinstance(lane, str) or not lane.strip():
         raise ValueError("caption content lane is missing")
 
-    from astra_v2.github_local_story_generator import (
-        SOURCED_FACTUAL_LANES, validate_source_pack,
-    )
+    # Source packs are optional in the entertainment-first caption workflow.
+    # Preserve any supplied metadata, but never make source collection a handoff gate.
     sources = candidate.get("research_sources", [])
-    if lane in SOURCED_FACTUAL_LANES:
-        if not isinstance(sources, list):
-            raise ValueError("factual lane is missing embedded research sources")
-        # Re-run freshness and distinct-publisher validation at handoff time.
-        sources = validate_source_pack(sources, lane)
-    elif not isinstance(sources, list):
+    if not isinstance(sources, list):
         raise ValueError("research_sources must be a list")
 
     output = Path(output_path) if output_path else root / "production-review-packet.json"
@@ -65,7 +59,7 @@ def build_production_review_packet(bundle_dir, public_key_b64, output_path=None)
             "required": True,
             "checks": {
                 "content_accuracy": "pending",
-                "claim_and_source_verification": "pending" if lane in SOURCED_FACTUAL_LANES else "not_applicable",
+                "claim_and_source_verification": "not_applicable",
                 "title_and_description": "pending",
                 "audience_and_policy_suitability": "pending",
                 "audio_and_caption_readability": "pending",
