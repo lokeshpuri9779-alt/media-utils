@@ -493,36 +493,9 @@ def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str)
 
 
 def _question_retry_feedback(parsed: dict | None, error: Exception) -> str | None:
-    """Give the model a precise repair target when the audience question fails validation."""
-    match = re.search(
-        r"Audience engagement question must be (\d+)–(\d+) words and end with \?",
-        str(error),
-    )
-    if not match or not isinstance(parsed, dict):
-        return None
-    minimum, maximum = (int(value) for value in match.groups())
-    question = " ".join(str(parsed.get("question") or "").split())
-    count = len(_words(question))
-    if count < minimum:
-        target = min(maximum, max(minimum, 14))
-        return (
-            f"The final question currently has {count} words but must have {minimum}–{maximum}. "
-            f"Rewrite ONLY the question to contain EXACTLY {target} spoken words and end with a question mark. "
-            "Keep it specific to the Short, add useful context rather than filler, and recount every word."
-        )
-    if count > maximum:
-        target = max(minimum, min(maximum, 14))
-        return (
-            f"The final question currently has {count} words but must have {minimum}–{maximum}. "
-            f"Rewrite ONLY the question to contain EXACTLY {target} spoken words and end with a question mark. "
-            "Preserve its meaning, remove unnecessary wording, and recount every word."
-        )
-    if not question.endswith("?"):
-        return (
-            f"The final question has a valid {count}-word count but does not end with a question mark. "
-            "Rewrite ONLY the question, preserve its wording and word count, and add a final question mark."
-        )
+    """Question length and punctuation are editorial preferences, never rejection gates."""
     return None
+
 
 def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
                               error: Exception) -> str | None:
@@ -736,12 +709,6 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             preview = repr(raw[:400]) if isinstance(raw, str) else repr(raw)
             finish_reason = choice.get("finish_reason", "unknown")
             retry_feedback = f"{type(exc).__name__}: {exc}"
-            if "Repeated word-count placeholder" in str(exc):
-                retry_feedback = (
-                    "Remove every literal word-count marker such as '24 words' from the narration. "
-                    "Write natural, informative spoken sentences only; never echo counting instructions, "
-                    "targets, placeholders, or drafting notes. Preserve all scene roles and word limits."
-                )
             if "News source action mismatch" in str(exc):
                 retry_feedback = (
                     "The latest independent news headline reports that the legal plea was withdrawn. "
