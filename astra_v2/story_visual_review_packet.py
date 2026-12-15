@@ -50,7 +50,7 @@ def snapshot(story, plan=None):
     if not isinstance(story, dict) or story.get("genre") != "fiction":
         return None
     beats = story.get("story_beats")
-    if not isinstance(beats, list) or len(beats) > MAX_BEATS:
+    if not isinstance(beats, list) or not 2 <= len(beats) <= MAX_BEATS:
         return {"status": "invalid_storyboard", "content_id": _text(story.get("content_id"))}
     from astra_v2.editorial_approval_manifest import story_digest
     try:
@@ -91,7 +91,7 @@ def snapshot(story, plan=None):
     # Never guess shot times from equal quarters or narrative order.
     midpoints = [beat["planned_midpoint_seconds"] for beat in expected]
     aligned_times = (
-        midpoints if len(expected) == 4 and len(plan) == 4
+        midpoints if len(expected) == len(plan) and len(expected) >= 2
         and all(t is not None for t in midpoints)
         and all(a < b for a, b in zip(midpoints, midpoints[1:]))
         else None
