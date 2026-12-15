@@ -528,6 +528,18 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("Use ONLY the supplied source pack", prompt)
         self.assertIn("Use fresh names and a self-contained premise", prompt)
 
+    def test_factual_generation_rejects_missing_sources_before_model_setup(self):
+        from astra_v2.github_local_story_generator import generate
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ValueError, "requires at least two usable evidence items"):
+                generate(
+                    str(Path(directory) / "candidate.json"),
+                    str(Path(directory) / "history.jsonl"),
+                    lane="quick_quiz",
+                    seed=7,
+                    model_path="unused-model.gguf",
+                )
+
     def test_source_required_factual_lanes_use_only_validated_evidence(self):
         prompt = _build_prompt("quick_quiz", [], 42, [
             {"title": "Verified source A", "url": "https://a.example/quiz"},
