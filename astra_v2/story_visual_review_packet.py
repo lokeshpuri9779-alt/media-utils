@@ -151,8 +151,16 @@ def build_packet(source, asset_receipt, contact_manifest):
     )
     if strategy == "planned_beat_midpoints" and not aligned:
         raise ValueError("storybeat_frame_timestamps_mismatch")
-    # A four-frame uniform sample is NOT guaranteed to align with four story
-    # shots, even when both happen to have the same count.
+    beat_timing_aligned = (
+        isinstance(planned_times, list)
+        and len(planned_times) == len(source["beats"])
+        and shot_count == len(source["beats"])
+        and 2 <= len(planned_times) <= MAX_BEATS
+        and all(type(t) in (int, float) and math.isfinite(t) for t in planned_times)
+        and all(a < b for a, b in zip(planned_times, planned_times[1:]))
+    )
+    # A four-frame uniform sample is NOT guaranteed to align with every story
+    # scene. Per-scene midpoint timing is stored separately for review timelines.
     rows = []
     for beat in source["beats"]:
         i = beat["beat"]
@@ -182,6 +190,7 @@ def build_packet(source, asset_receipt, contact_manifest):
         "sample_times_seconds": times,
         "beat_midpoint_times_seconds": source.get("beat_midpoint_times_seconds"),
         "sample_alignment": "planned_storybeat_midpoints" if aligned else "not_established",
+        "beat_timing_alignment": "planned_storybeat_midpoints" if beat_timing_aligned else "not_established",
         "review_status": "pending_independent_visual_inspection",
         "semantic_quality": "not_verified",
         "publication_approval": False,
