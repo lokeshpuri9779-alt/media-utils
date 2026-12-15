@@ -40,12 +40,19 @@ class CinematicCaptionVisualTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 create_floating_caption(phrase, Path(temp) / "caption.png")
 
-    def test_camera_motion_filter_keeps_static_portrait_framing(self):
-        value = camera_motion_filter(3.0, fps=30)
-        self.assertNotIn("zoompan", value)
-        self.assertIn("scale=1080:1920", value)
-        self.assertIn("crop=1080:1920", value)
-        self.assertNotIn("sin(", value)
+    def test_camera_motion_filter_applies_slow_push_and_pull(self):
+        push = camera_motion_filter(3.0, fps=30)
+        pull = camera_motion_filter(3.0, fps=30, reverse=True)
+        self.assertIn("zoompan", push)
+        self.assertIn("zoompan", pull)
+        self.assertIn("min(1.12", push)
+        self.assertIn("max(1.0", pull)
+        self.assertIn("s=1080x1920", push)
+        self.assertIn("fps=30", push)
+
+    def test_camera_motion_rejects_invalid_timing(self):
+        with self.assertRaises(ValueError):
+            camera_motion_filter(0, fps=30)
 
 
 
