@@ -276,7 +276,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             captions["caption_duration_profile"] = "publisher_short_50_60_v1"
             captions["captions"][0]["end"] = 53.0
             captions_path.write_text(json.dumps(captions), encoding="utf-8")
-            _, package = validate_rendered_package(candidate_path)
+            with patch("astra_v2.caption_batch_aggregator.probe_video_duration", return_value=53.0):
+                _, package = validate_rendered_package(candidate_path)
             self.assertEqual(package["duration_seconds"], 53.0)
 
     def test_review_package_rejects_caption_duration_mismatch(self):
