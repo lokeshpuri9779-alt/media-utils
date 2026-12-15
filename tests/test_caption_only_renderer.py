@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 from astra_v2.caption_only_renderer import (
     caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams,
-    _write_concat_manifest, _caption_frame,
+    _write_concat_manifest, _caption_frame, _caption_emphasis_index,
 )
 from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
 
@@ -37,6 +37,24 @@ class CaptionChunkTests(unittest.TestCase):
             with Image.open(output) as image:
                 self.assertEqual(image.getpixel((0, 0)), (7, 10, 18))
                 self.assertGreater(len(image.getcolors(maxcolors=1000000) or []), 2)
+
+    def test_caption_emphasis_skips_common_filler_words(self):
+        self.assertEqual(_caption_emphasis_index(["But", "the", "door", "opened."]), 3)
+        self.assertEqual(_caption_emphasis_index(["And", "then"]), 1)
+
+    def test_caption_frame_rejects_unknown_visual_style(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "caption.png"
+            with self.assertRaisesRegex(ValueError, "Unsupported caption style"):
+                _caption_frame("A test phrase.", output, 0, style="unknown")
+
+    def test_caption_frame_renders_each_supported_style(self):
+        with tempfile.TemporaryDirectory() as directory:
+            for style in ("control", "kinetic", "cinematic"):
+                output = Path(directory) / f"{style}.png"
+                _caption_frame("The hidden answer changed everything.", output, 0, style=style)
+                with Image.open(output) as image:
+                    self.assertEqual(image.size, (1080, 1920))
 
     def test_splits_on_sentence_boundaries(self):
         self.assertEqual(
