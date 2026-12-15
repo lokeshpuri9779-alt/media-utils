@@ -2,6 +2,11 @@ name: ASTRA Caption-only Real MP4 Smoke
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "astra_v2/caption_only_renderer.py"
+      - "astra_v2/caption_short_pipeline.py"
+      - ".github/workflows/astra-caption-only-mp4-smoke.yml"
 
 permissions:
   contents: read

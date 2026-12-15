@@ -30,6 +30,14 @@ class CaptionChunkTests(unittest.TestCase):
                 self.assertEqual(image.size, (1080, 1920))
                 self.assertEqual(image.mode, "RGB")
 
+    def test_caption_frame_uses_clean_solid_canvas_with_styled_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "kinetic-caption.png"
+            _caption_frame("Make every word count.", output, 0)
+            with Image.open(output) as image:
+                self.assertEqual(image.getpixel((0, 0)), (7, 10, 18))
+                self.assertGreater(len(image.getcolors(maxcolors=1000000) or []), 2)
+
     def test_splits_on_sentence_boundaries(self):
         self.assertEqual(
             caption_chunks("A short first sentence. Here is another sentence."),

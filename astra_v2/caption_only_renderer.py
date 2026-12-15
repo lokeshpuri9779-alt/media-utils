@@ -1,7 +1,7 @@
-"""Caption-only Shorts renderer: local Kokoro narration + timed captions + MP4.
+"""Kinetic caption-only Shorts renderer: local Kokoro narration + animated captions + MP4.
 
-No animation, external media, network calls, or paid APIs are used by this module.
-Voice model assets are obtained only through the existing Studio Kokoro cache.
+Plain dark canvas, bold word-accent typography, and gentle caption-only motion.
+No illustrations, stock footage, background scenes, network calls, or paid APIs.
 """
 from __future__ import annotations
 
@@ -81,48 +81,56 @@ def _font(size: int):
 
 
 def _caption_frame(text: str, output: Path, index: int):
-    """Create a restrained caption card; no illustrations or animated scenes."""
-    # Solid background and synchronized narration captions only: no branding,
-    # decorative labels, CTA overlays, illustrations, or scene imagery.
-    image = Image.new("RGB", (WIDTH, HEIGHT), (8, 12, 20))
+    """Draw bold captions on a clean solid canvas with one highlighted keyword."""
+    image = Image.new("RGB", (WIDTH, HEIGHT), (7, 10, 18))
     draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((74, 755, 1006, 1165), radius=34,
-                           fill=(15, 21, 34), outline=(48, 62, 84), width=3)
-    font = _font(76)
-    words = text.split()
-    lines, line = [], ""
+    words = str(text).split()
+    font_size = 88 if len(words) <= 4 else 78
+    font = _font(font_size)
+    lines, current = [], []
     for word in words:
-        candidate = (line + " " + word).strip()
-        if draw.textbbox((0, 0), candidate, font=font)[2] > 820 and line:
-            lines.append(line)
-            line = word
+        candidate = " ".join(current + [word])
+        if draw.textbbox((0, 0), candidate, font=font)[2] > 920 and current:
+            lines.append(current)
+            current = [word]
         else:
-            line = candidate
-    if line:
-        lines.append(line)
-    font_size = getattr(font, "size", 76)
-    while len(lines) > 3 and font_size > 48:
+            current.append(word)
+    if current:
+        lines.append(current)
+    while len(lines) > 3 and font_size > 54:
         font_size -= 4
         font = _font(font_size)
-        lines, line = [], ""
+        lines, current = [], []
         for word in words:
-            candidate = (line + " " + word).strip()
-            if draw.textbbox((0, 0), candidate, font=font)[2] > 820 and line:
-                lines.append(line)
-                line = word
+            candidate = " ".join(current + [word])
+            if draw.textbbox((0, 0), candidate, font=font)[2] > 920 and current:
+                lines.append(current)
+                current = [word]
             else:
-                line = candidate
-        if line:
-            lines.append(line)
+                current.append(word)
+        if current:
+            lines.append(current)
     if len(lines) > 3:
         raise ValueError("Caption exceeds the safe three-line display limit")
-    line_height = font_size + 22
-    y = (HEIGHT - sum([line_height] * len(lines))) // 2
-    for line in lines:
-        box = draw.textbbox((0, 0), line, font=font)
-        x = (WIDTH - (box[2] - box[0])) // 2
-        draw.text((x + 2, y + 3), line, font=font, fill=(0, 0, 0))
-        draw.text((x, y), line, font=font, fill=(250, 252, 255))
+
+    # The final word receives a warm accent; all other words remain white.
+    accent_index = max(0, len(words) - 1)
+    line_height = font_size + 34
+    y = (HEIGHT - len(lines) * line_height) // 2
+    word_index = 0
+    for line_words in lines:
+        widths = [draw.textbbox((0, 0), w, font=font)[2] for w in line_words]
+        space = draw.textbbox((0, 0), " ", font=font)[2]
+        line_width = sum(widths) + space * max(0, len(line_words)-1)
+        x = (WIDTH - line_width) // 2
+        for word, width in zip(line_words, widths):
+            color = (255, 196, 92) if word_index == accent_index else (247, 250, 255)
+            draw.text((x+3, y+5), word, font=font, fill=(0, 0, 0),
+                      stroke_width=5, stroke_fill=(0, 0, 0))
+            draw.text((x, y), word, font=font, fill=color,
+                      stroke_width=1, stroke_fill=(8, 15, 27))
+            x += width + space
+            word_index += 1
         y += line_height
     image.save(output, "PNG", optimize=True)
 
@@ -219,20 +227,20 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             _caption_frame(phrase, frame, index)
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
-                             "visual": "static_solid_background",
-                             "caption_style": "centered_bold_static"})
+                             "visual": "animated_caption_on_solid_background",
+                             "caption_style": "kinetic_bold_word_accent"})
             cursor += segment_duration
             segment_command = [
                 get_ffmpeg_exe(), "-y",
                 "-loop", "1", "-framerate", str(FPS), "-i", str(frame),
                 "-t", f"{segment_duration:.6f}", "-an",
-                "-vf", "format=yuv420p",
+                "-vf", "zoompan=z='min(zoom+0.0008,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,fade=t=in:st=0:d=0.16,format=yuv420p",
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                 "-r", str(FPS), "-pix_fmt", "yuv420p", str(segment),
             ]
             subprocess.run(segment_command, check=True, capture_output=True, text=True)
             if not segment.is_file() or segment.stat().st_size < 1024:
-                raise RuntimeError(f"FFmpeg did not produce static caption segment {index}")
+                raise RuntimeError(f"FFmpeg did not produce animated caption segment {index}")
             segment_paths.append(segment)
 
         _write_concat_manifest(segment_list, segment_paths)
@@ -256,7 +264,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "duration_profile_within_range": duration_check["within_profile"],
             "duration_seconds": round(cursor, 3), "captions": manifest,
             "burned_in": True,
-            "overlay_method": "static_caption_frame",
+            "overlay_method": "animated_caption_zoom_on_solid_background",
             "caption_coverage_complete": bool(manifest) and captioned_words == len(narration.split()),
             "captioned_words": captioned_words,
         }
