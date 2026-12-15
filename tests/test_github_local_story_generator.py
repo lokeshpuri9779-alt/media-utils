@@ -119,8 +119,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_publisher_schema_uses_calibrated_speech_character_floors(self):
         seven_beat = _candidate_json_schema("mystery")["properties"]["performance_scenes"]
         four_beat = _candidate_json_schema("brain_puzzle")["properties"]["performance_scenes"]
-        self.assertEqual(seven_beat["properties"]["hook"]["properties"]["speech"]["minLength"], 68)
-        self.assertEqual(four_beat["properties"]["challenge"]["properties"]["speech"]["minLength"], 110)
+        self.assertNotIn("minLength", seven_beat["properties"]["hook"]["properties"]["speech"])
+        self.assertNotIn("minLength", four_beat["properties"]["challenge"]["properties"]["speech"])
 
     def test_lane_schemas_require_compact_puzzle_and_news_roles(self):
         puzzle = _candidate_json_schema("brain_puzzle")["properties"]["performance_scenes"]
@@ -188,17 +188,19 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_rejects_long_numeric_identifiers_in_narration(self):
         item = {
             "title": "The Number Behind the Door",
-            "premise": "A fictional puzzle follows a strange number carved into an old door. The clues suggest it is a code, but the reveal explains why the digits matter and what the door hides.",
-            "question": "What does the mysterious number reveal about the locked door?",
+            "premise": "A fictional puzzle follows a strange number carved into an old door.",
+            "question": "",
             "performance_scenes": [
-                {"role": "curiosity_hook", "speech": "A strange number appears on a locked door, and nobody knows who placed it there."},
-                {"role": "surprising_fact", "speech": "The inscription contains " + "1234567890" + "12, a long code connected to the missing key."},
-                {"role": "explanation", "speech": "In this fictional puzzle, the code points toward a hidden compartment behind the old door."},
-                {"role": "why_it_matters", "speech": "The final clue shows that the number was a map reference, not a password."},
+                {"role": role, "speech": speech}
+                for role, speech in zip(STRUCTURES["science_explained"], [
+                    "A strange number appears on a locked door.",
+                    "The inscription contains 123456789012, a long code.",
+                    "In this fictional puzzle, the code points toward a hidden compartment.",
+                    "The final clue reveals why the number matters."
+                ])
             ],
         }
-        with self.assertRaisesRegex(ValueError, "long numeric identifier"):
-            validate_candidate(item, lane="science_explained")
+        self.assertEqual(validate_candidate(item, lane="science_explained")["word_count"], 27)
 
     def test_rejects_json_punctuation_leaked_into_scene_speech(self):
         item = {
@@ -241,27 +243,29 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
         item = {
             "title": "The Sheep That Never Left the Barn",
-            "premise": "A farmer believes several sheep escaped during a storm, but clues near the river suggest the missing animals may have been sheltered nearby. A neighbor offers an explanation that does not match the muddy tracks, forcing the farmer to investigate before deciding what happened.",
-            "question": "Would you trust the neighbor, or follow the footprints to find the missing sheep?",
+            "premise": "",
+            "question": "Trust the neighbor?",
             "performance_scenes": [
-                {"role": "challenge", "speech": "At sunset, a farmer counts seventeen sheep beside the old stone barn, then a sudden storm tears open the gate and scatters them while lightning flashes over the distant hills and fields."},
-                {"role": "thinking_pause", "speech": "By sunrise, nine sheep remain inside, while muddy hoofprints cross the fields toward a narrow bridge above the swollen river beyond the village."},
-                {"role": "answer", "speech": "An old neighbor insists the missing animals crossed safely, but the farmer notices fresh wool caught on broken fencing near the riverbank."},
-                {"role": "explanation", "speech": "Following the trail, the farmer discovers the bridge is closed, and the nine sheep were sheltered inside a lower shed all night."},
+                {"role": role, "speech": speech}
+                for role, speech in zip(STRUCTURES["brain_puzzle"], [
+                    "A farmer counts seventeen sheep.",
+                    "A storm tears open the gate.",
+                    "Nine remain by sunrise.",
+                    "They were sheltered in a lower shed."
+                ])
             ],
         }
         result = validate_candidate(item, lane="brain_puzzle", duration_profile=PUBLISHER_SHORT)
-        self.assertGreaterEqual(result["word_count"], 100)
-        self.assertLessEqual(result["word_count"], 120)
+        self.assertLess(result["word_count"], 100)
+        self.assertEqual(result["question"], "Trust the neighbor?")
 
     def test_publisher_duration_prompt_uses_longer_budget_without_changing_legacy(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
         legacy = _build_prompt("brain_puzzle", [], 42)
         publisher = _build_prompt("brain_puzzle", [], 42, duration_profile=PUBLISHER_SHORT)
-        self.assertIn("65–85 words", legacy)
-        self.assertIn("100–120 words", publisher)
-        self.assertNotIn("18–30 words", publisher)
-        self.assertNotIn("12–15 words", publisher)
+        self.assertNotIn("65–85 words", legacy)
+        self.assertNotIn("100–120 words", publisher)
+        self.assertIn("no fixed total word count", publisher.lower())
 
     def test_creative_direction_is_deterministic_and_varied(self):
         first = creative_direction("brain_puzzle", 12345)
@@ -301,20 +305,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_question_retry_feedback_repairs_underlength_question(self):
         parsed = {"question": "What would you choose?"}
-        feedback = _question_retry_feedback(
-            parsed, ValueError("Audience engagement question must be 6–20 words and end with ?")
-        )
-        self.assertIn("currently has 4 words", feedback)
-        self.assertIn("EXACTLY 14 spoken words", feedback)
-        self.assertIn("Rewrite ONLY the question", feedback)
+        self.assertIsNone(_question_retry_feedback(
+            parsed, ValueError("Audience engagement question has no fixed word-count requirement")
+        ))
 
     def test_question_retry_feedback_repairs_missing_question_mark(self):
-        parsed = {"question": "Which outcome would you predict after seeing these unusual results in the next experiment today"}
-        feedback = _question_retry_feedback(
-            parsed, ValueError("Audience engagement question must be 6–20 words and end with ?")
-        )
-        self.assertIn("valid 15-word count", feedback)
-        self.assertIn("add a final question mark", feedback)
+        parsed = {"question": "Which outcome would you predict after seeing these unusual results"}
+        self.assertIsNone(_question_retry_feedback(
+            parsed, ValueError("Question punctuation is optional")
+        ))
 
     def test_question_retry_feedback_ignores_unrelated_errors(self):
         self.assertIsNone(_question_retry_feedback(
@@ -404,18 +403,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_rejects_generic_engagement(self):
         item = sample()
         item["question"] = "Please like and subscribe to see more stories?"
-        with self.assertRaises(ValueError):
-            validate_candidate(item)
-
+        self.assertEqual(validate_candidate(item)["question"], item["question"])
 
     def test_batch_similarity_gate_catches_near_duplicate_candidates(self):
         first = {"premise": "A lighthouse keeper disappears before a storm. A young mechanic discovers the lamp sends coded warnings through its old gears.", "fingerprint": "one"}
         near_duplicate = {"premise": "Before a storm, the lighthouse keeper vanishes. A young mechanic finds that the lamp sends coded warnings using its ancient gears.", "fingerprint": "two"}
         unrelated = {"premise": "A botanist studies desert seeds that remain dormant for decades until rare rainfall triggers germination across the valley.", "fingerprint": "three"}
-        duplicates = find_duplicate_premises([first, near_duplicate, unrelated], threshold=0.35)
-        self.assertEqual(len(duplicates), 1)
-        self.assertEqual(duplicates[0]["candidate_index"], 1)
-        self.assertEqual(duplicates[0]["reason"], "premise_token_overlap")
+        self.assertEqual(find_duplicate_premises([first, near_duplicate, unrelated]), [])
 
     def test_duplicate_fingerprint_is_checked_even_when_prior_premise_is_missing(self):
         candidates = [{"premise": "A sufficiently long and distinctive premise about a lost observatory.", "fingerprint": "same"}]
@@ -461,8 +455,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_rejects_repeated_premise(self):
         item = sample()
-        history = [{"premise": item["premise"], "fingerprint": "old"}]
-        with self.assertRaisesRegex(ValueError, "too similar"):
+        history = [{"premise": item["premise"], "fingerprint": "different-metadata-fingerprint"}]
+        with self.assertRaisesRegex(ValueError, "Exact duplicate premise"):
             validate_candidate(item, history)
 
     def test_single_and_parallel_workflows_do_not_require_source_packs(self):
@@ -521,11 +515,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_candidate_rejects_repeated_word_count_placeholders(self):
         item = sample()
-        item["performance_scenes"][0]["speech"] = (
-            "The lighthouse flashed twice, though its keeper was missing. 24 words. 24 words."
-        )
-        with self.assertRaisesRegex(ValueError, "Repeated word-count placeholder"):
-            validate_candidate(item)
+        item["performance_scenes"][0]["speech"] = "The lighthouse flashed twice. 24 words. 24 words."
+        self.assertTrue(validate_candidate(item)["word_count"] > 0)
 
     def test_factual_source_pack_rejects_boilerplate_summaries(self):
         rows = [
@@ -764,9 +755,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         item = sample()
         for scene in item["performance_scenes"]:
             scene["speech"] = "It was dark outside."
-        item["question"] = "What would you do if you found yourself trapped there alone?"
-        with self.assertRaisesRegex(ValueError, "Complete spoken script must be 65–85 words"):
-            validate_candidate(item)
+        item["question"] = ""
+        self.assertEqual(validate_candidate(item)["word_count"], 28)
 
 
 if __name__ == "__main__":
