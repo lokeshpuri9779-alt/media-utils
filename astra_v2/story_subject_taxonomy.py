@@ -9,6 +9,7 @@ SUBJECTS = (
     ("owl", r"\bowl\b|\bowls\b"),
     ("duck", r"\bduck\b|\bgoose\b|\bgeese\b"),
     ("squirrel", r"\bsquirrel\b|\bchipmunk\b"),
+    ("raccoon", r"\braccoon\b"),
     ("mouse", r"\bmouse\b|\bmice\b"),
     ("mole", r"\bmoles?\b"),
     ("otter", r"\botter\b"),
