@@ -205,7 +205,7 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
             raise ValueError(provider + " invalid narrative role")
         if i == 0 and beat["story_beat"] != "reveal":
             raise ValueError(provider + " first beat must reveal")
-        if i == 3 and beat["story_beat"] != "payoff":
+        if i == len(beats) - 1 and beat["story_beat"] != "payoff":
             raise ValueError(provider + " final beat must pay off")
     for key in ("question", "answer"):
         if not isinstance(data.get(key), str) or not 8 <= len(data[key]) <= 400:
