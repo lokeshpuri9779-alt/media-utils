@@ -397,6 +397,12 @@ def direct_story(ch, plan):
                         'editorial-illustration' if 'person' in semantics else
                         'kinetic-type'
                     ))
+        # Fiction uses a locked camera. Character limbs, expressions and
+        # story props may animate inside the frame; the camera never pushes,
+        # tracks, drifts, reveals or applies parallax between story beats.
+        if ch.get('genre') == 'fiction':
+            shot['director_camera'] = 'still'
+            shot['director_motion'] = 'none'
         if ch.get('genre')=='current':
             story_text=' '.join(str(ch.get(k) or '') for k in ('topic','news_title','question','answer')).lower()
             sports_news=bool(re.search(r'wnba|nba|nhl|nfl|mlb|cricket|football|soccer|tennis|match|playoff|score|player|team|\bvs\b|game preview',story_text))
