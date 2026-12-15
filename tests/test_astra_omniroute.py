@@ -25,7 +25,7 @@ class OmniRouteTests(unittest.TestCase):
 
     def test_all_provider_prompts_require_fast_suspense_and_fuller_narration(self):
         self.assertIn("cold-open", omniroute.PROMPT)
-        self.assertIn("38-42 spoken words per beat", omniroute.PROMPT)
+        self.assertIn("no fixed per-beat or total word target", omniroute.PROMPT)
         self.assertIn("fair but surprising", omniroute.PROMPT)
         self.assertIn("consequence of each beat must directly cause the next beat", omniroute.PROMPT)
         self.assertIn("seed the twist clue before revealing it", omniroute.PROMPT)
@@ -35,7 +35,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("rather than coincidence or a new object", omniroute.PROMPT)
 
     def test_prompts_require_dialogue_cliffhangers_and_grounded_sound(self):
-        self.assertIn("brief, natural spoken line", omniroute.PROMPT)
+        self.assertIn("character dialogue when it strengthens the scene; it is optional", omniroute.PROMPT)
         self.assertIn("stable personality trait", omniroute.PROMPT)
         self.assertIn("one immediate want", omniroute.PROMPT)
         self.assertIn("one pressure-triggered flaw", omniroute.PROMPT)
@@ -60,26 +60,20 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(result["dialogue_beat_count"], 1)
         self.assertEqual(result["cliffhanger_beat_count"], 2)
         self.assertFalse(result["approval"])
-        without_dialogue = [dict(beat) for beat in beats]
-        without_dialogue[2]["speech"] = " ".join(["word"] * 40) + "."
-        with self.assertRaisesRegex(ValueError, "dialogue line"):
-            validate_generated_story(without_dialogue)
-        without_hooks = [dict(beat) for beat in beats]
-        without_hooks[0]["speech"] = " ".join(["word"] * 40) + "."
-        without_hooks[1]["speech"] = " ".join(["word"] * 40) + "."
-        with self.assertRaisesRegex(ValueError, "scene-ending hooks"):
-            validate_generated_story(without_hooks)
-        with self.assertRaisesRegex(ValueError, "36-42 words"):
-            validate_generated_story([{"speech": "too short"}] * 4)
+        without_dialogue = [{"speech": "A concise beat."} for _ in range(4)]
+        result = validate_generated_story(without_dialogue)
+        self.assertEqual(result["word_count"], 8)
+        self.assertIn("consider_character_dialogue", result["editorial_findings"])
+        self.assertIn("consider_stronger_scene_hooks", result["editorial_findings"])
 
-    def test_duration_preflight_rejects_short_legacy_scripts_before_render(self):
+    def test_duration_preflight_accepts_short_and_long_scripts(self):
         from astra_v2.creative import script_duration_preflight
         good = {"story_beats": [{"speech": " ".join(["word"] * 40)} for _ in range(4)]}
         short = {"story_beats": [{"speech": " ".join(["word"] * 20)} for _ in range(4)]}
         too_long = {"story_beats": [{"speech": " ".join(["word"] * 43)} for _ in range(4)]}
         self.assertTrue(script_duration_preflight(good))
-        self.assertFalse(script_duration_preflight(short))
-        self.assertFalse(script_duration_preflight(too_long))
+        self.assertTrue(script_duration_preflight(short))
+        self.assertTrue(script_duration_preflight(too_long))
 
     def test_story_quality_requires_scene_and_subject_consistency(self):
         beats = [
@@ -118,9 +112,8 @@ class OmniRouteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must appear in visual_prompt"):
             omniroute.validate_beat_quality([{**beat, "story_environment": "city"}
                 if index == 0 else beat for index, beat in enumerate(beats)])
-        with self.assertRaisesRegex(ValueError, "12 words"):
-            omniroute.validate_beat_quality([{**beat, "speech": "Too short narration."}
-                if index == 0 else beat for index, beat in enumerate(beats)])
+        omniroute.validate_beat_quality([{**beat, "speech": "Short."}
+            if index == 0 else beat for index, beat in enumerate(beats)])
 
     def test_gemini_scene_token_is_repaired_without_changing_natural_prompt(self):
         beat = {"story_environment": "forest",
