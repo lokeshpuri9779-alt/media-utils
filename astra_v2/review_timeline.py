@@ -57,7 +57,7 @@ def _duration(path):
 
 
 def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
-    """Derive timestamps only from four genuine, increasing shot midpoints.
+    """Derive timestamps from one genuine, increasing midpoint per authored scene.
 
     Boundaries are midpoint estimates, not exact scene cuts or evidence of
     narrated actions. The reviewer must still watch the complete MP4.
@@ -67,16 +67,19 @@ def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
     if not math.isfinite(seconds) or not 0 < seconds <= MAX_DURATION_SECONDS:
         raise ValueError("invalid_review_video_duration")
     midpoints = packet.get("sample_times_seconds")
-    if (packet.get("sample_alignment") != "planned_storybeat_midpoints"
-            or not isinstance(midpoints, list) or len(midpoints) != 4
+    scene_count = len(packet.get("beats") or [])
+    if (not 2 <= scene_count <= 24
+            or packet.get("sample_alignment") != "planned_storybeat_midpoints"
+            or not isinstance(midpoints, list) or len(midpoints) != scene_count
             or any(type(t) not in (int, float) or not math.isfinite(t)
                    for t in midpoints)
-            or not 0 < midpoints[0] < midpoints[1] < midpoints[2]
-                < midpoints[3] < seconds):
+            or not all(0 < a < b < seconds for a, b in zip(midpoints, midpoints[1:]))
+            or not 0 < midpoints[0] < seconds
+            or not 0 < midpoints[-1] < seconds):
         raise ValueError("unaligned_review_storybeat_timestamps")
     boundaries = [0.0] + [
         (midpoints[i] + midpoints[i + 1]) / 2
-        for i in range(3)
+        for i in range(scene_count - 1)
     ] + [seconds]
     if any((b-a) < 0.2 for a, b in zip(boundaries, boundaries[1:])):
         raise ValueError("review_shot_too_short_for_timeline")
