@@ -12,6 +12,7 @@ class MarketBellSceneTests(unittest.TestCase):
             {
                 "headline": "BRASS DUST ON THE GROUND",
                 "speech": speech,
+                "visual_prompt": "bell: " + speech,
             },
             0.5,
         )
