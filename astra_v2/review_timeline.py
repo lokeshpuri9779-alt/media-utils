@@ -86,7 +86,7 @@ def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
              boundaries[beat]
              + (sample + 0.5) * (boundaries[beat + 1] - boundaries[beat])
              / per_beat, 3)}
-        for beat in range(4)
+        for beat in range(len(packet.get("beats") or []))
         for sample in range(per_beat)
     ]
 
@@ -144,15 +144,15 @@ def build_review_timeline(review_dir):
             or packet.get("source_mp4_sha256") != actual_sha
             or packet.get("content_id") != candidate.get("content_id")
             or packet.get("title") != candidate.get("title")
-            or packet.get("story_beat_count") != 4
+            or packet.get("story_beat_count") != len(packet.get("beats") or [])
             or packet.get("review_status") != "pending_independent_visual_inspection"
             or packet.get("semantic_quality") != "not_verified"
             or packet.get("publication_approval") is not False):
         raise ValueError("timeline_story_or_video_identity_mismatch")
     beats = candidate.get("story_beats")
     rows = packet.get("beats")
-    if (not isinstance(beats, list) or len(beats) != 4
-            or not isinstance(rows, list) or len(rows) != 4):
+    if (not isinstance(beats, list) or not 2 <= len(beats) <= 24
+            or not isinstance(rows, list) or len(rows) != len(beats)):
         raise ValueError("timeline_storybeat_mismatch")
     for i, (beat, row) in enumerate(zip(beats, rows), 1):
         if (not isinstance(beat, dict) or not isinstance(row, dict)
