@@ -120,6 +120,8 @@ def _draw_solo(image, shot, t):
         raise CreativeReject("Unified Studio: solo character identity changed")
     draw = ImageDraw.Draw(image)
     _stage(draw, shot, t)
+    from astra_v2.pillow_duo_scene import draw_market_bell_scene
+    draw_market_bell_scene(draw, shot, t)
     name = cast[0]
     action = str(shot.get("story_action") or "look").lower()
     prop = scene_prop(shot)
