@@ -50,8 +50,9 @@ def caption_chunks(text: str, max_words: int = 6) -> list[str]:
 
 def phrase_pause_seconds(phrase: str) -> float:
     """Use punctuation to create natural, varied spoken-story pauses."""
-    # Strip closing quotation/bracket characters before checking terminal punctuation.
-    value = str(phrase).rstrip().rstrip("\\"')]}").rstrip()
+    value = str(phrase).rstrip()
+    while value.endswith(('"', "'", ')', ']', '}')):
+        value = value[:-1]
     if value.endswith((".", "!", "?")):
         return 0.34
     if value.endswith(("—", "–")):
