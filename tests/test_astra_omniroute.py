@@ -74,6 +74,29 @@ class OmniRouteTests(unittest.TestCase):
         self.assertTrue(script_duration_preflight(good))
         self.assertTrue(script_duration_preflight(short))
         self.assertTrue(script_duration_preflight(too_long))
+        self.assertTrue(script_duration_preflight({"story_beats": [{"speech": "one scene"}, {"speech": "two scene"}]}))
+
+    def test_adaptive_two_and_six_beat_stories_pass_provider_validation(self):
+        from astra_v2.story_pacing import validate_generated_story
+        base = {
+            "speech": "A fox follows the strange light through the quiet forest.",
+            "visual": "fox",
+            "visual_prompt": "A fox follows a strange light through a forest.",
+            "story_environment": "forest",
+        }
+        for count in (2, 6):
+            beats = []
+            for index in range(count):
+                beat = dict(base)
+                beat["speech"] = f"A fox follows clue number {index} through the quiet forest."
+                beat["visual_prompt"] = f"A fox examines clue number {index} in a forest clearing."
+                beat["story_beat"] = "reveal" if index == 0 else ("payoff" if index == count - 1 else "build")
+                beats.append(beat)
+            omniroute.validate_beat_quality(beats)
+            report = validate_generated_story(beats)
+            self.assertEqual(len(report["beat_word_counts"]), count)
+        with self.assertRaisesRegex(ValueError, "2 to 24"):
+            validate_generated_story([base])
 
     def test_story_quality_requires_scene_and_subject_consistency(self):
         beats = [
