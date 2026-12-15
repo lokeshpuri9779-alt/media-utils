@@ -100,7 +100,7 @@ def narration_word_count(story):
 
 
 def script_duration_preflight(story, minimum_words=None, maximum_words=None):
-    """Check for a renderable adaptive-beat script without a word-count band.
+    """Check for a renderable four-beat script without imposing a word-count band.
 
     Narration length and final duration are creative choices. The renderer and
     decoded MP4 inspection validate actual output instead of rejecting scripts
