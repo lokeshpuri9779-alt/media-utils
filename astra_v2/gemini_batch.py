@@ -12,6 +12,7 @@ from astra_v2.omniroute_gemini import generate
 # never persists model-authored text.
 _VALIDATOR_REASONS = {
     "requires exactly four cinematic beats": "invalid_beat_count",
+    "requires 2 to 24 beats": "invalid_beat_count",
     "returned an invalid story beat": "invalid_beat",
     "invalid beat": "invalid_beat",
     "narration must be 24-38 words per beat": "beat_word_count_out_of_range",
@@ -61,6 +62,7 @@ def _failure_reason(exc):
             "Invalid beat visual or narrative role": "invalid_beat",
             # Exact trusted validator messages only; never persist model text.
             "Gemini requires exactly four beats": "invalid_beat_count",
+            "Gemini requires 2 to 24 beats": "invalid_beat_count",
             "Gemini narration needs at least 12 words per beat": "insufficient_beat_narration",
             "Gemini needs at least three distinct visual types": "insufficient_visual_diversity",
             "Invalid story summary": "invalid_story_summary",
