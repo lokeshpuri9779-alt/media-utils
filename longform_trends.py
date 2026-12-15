@@ -1,8 +1,8 @@
 """Source-linked long-form trend brief for RAYVAN.
 
-This renderer uses only live search-interest metadata and linked news headlines.
-It does not copy article bodies or invent factual details beyond the supplied
-source context. If enough sourced topics are unavailable it refuses to render.
+This renderer uses live search-interest metadata when available.
+Publisher links and summaries are optional enrichment, not generation prerequisites.
+Without source context it creates a general explainer rather than asserting news events.
 """
 from __future__ import annotations
 
