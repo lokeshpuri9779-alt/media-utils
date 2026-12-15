@@ -44,3 +44,18 @@ def validate_duration_profile(candidate: dict, duration_seconds: float) -> dict:
         "production_approved": False,
         "publisher_eligible": False,
     }
+
+PUBLISHER_UPLOAD_MIN_SECONDS = 50.0
+PUBLISHER_UPLOAD_MAX_SECONDS = 60.0
+
+
+def validate_publisher_upload_duration(candidate: dict, duration_seconds: float) -> dict:
+    """Enforce the live publisher's strict >50s and <60s upload contract."""
+    profile = profile_for(candidate)
+    if profile != PUBLISHER_SHORT:
+        raise ValueError("caption_publisher_upload_requires_publisher_short_profile")
+    result = validate_duration_profile(candidate, duration_seconds)
+    duration = float(duration_seconds)
+    if not (PUBLISHER_UPLOAD_MIN_SECONDS < duration < PUBLISHER_UPLOAD_MAX_SECONDS):
+        raise ValueError("caption_publisher_upload_duration_outside_50_60")
+    return {**result, "within_upload_window": True}
