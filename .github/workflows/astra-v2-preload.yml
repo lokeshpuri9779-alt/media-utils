@@ -395,7 +395,7 @@ jobs:
           ASTRA_REVIEWED_ART_CONTENT_ID: ${{ vars.ASTRA_REVIEWED_ART_CONTENT_ID }}
           ASTRA_REVIEWED_ART_AUTO_SELECT: ${{ vars.ASTRA_REVIEWED_ART_AUTO_SELECT }}
           ASTRA_PRELOAD_LANE: ${{ matrix.lane }}
-          ASTRA_PRELOAD_LANES: '4'
+          ASTRA_PRELOAD_LANES: '9'
           ASTRA_EDITORIAL_STORIES_FILE: editorial/reviewed_stories.json
           ASTRA_EDITORIAL_REVIEWS_FILE: editorial/reviewed_decisions.json
           ASTRA_PUBLISHER_STATE_PATH: astra_v2_state.json
