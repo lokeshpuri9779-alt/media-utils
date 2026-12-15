@@ -51,7 +51,7 @@ PROMPT = (
     "Use occasional "
     "specific sound cues only when caused by visible action (a bell rings, "
     "ice cracks, paws scrape); never add a detached sound-effects list. "
-    "Every beat must change the situation, reveal character or add evidence; "
+    "Every scene must change the situation, reveal character or add evidence; "
     "no filler, repeated exposition or generic moral. Use natural narration length: "
     "do not pad, truncate or rewrite solely to meet a word-count target. "
     "Return only JSON keys title, question, answer, beats. Each beat needs "
@@ -76,8 +76,8 @@ PROMPT += writing_guidance() + " Prior titles to avoid: "
 
 def validate_beat_quality(beats, provider="OmniRoute"):
     """Require supported animal subjects and explicit compositor environments."""
-    if not isinstance(beats, list) or len(beats) != 4:
-        raise ValueError(provider + " requires exactly four beats")
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
+        raise ValueError(provider + " requires 2-24 beats")
     if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError(provider + " invalid beat")
     if any(not str(beat.get("speech") or "").strip() for beat in beats):
