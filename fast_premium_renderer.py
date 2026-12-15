@@ -214,17 +214,7 @@ def render_fast_premium(out: Path, story: dict | None = None) -> dict:
                 src=str(still)
             frames=max(1,int(math.ceil(dur*FPS)))
             clip=td/f'scene-{i:02d}.mp4'
-            # FFmpeg-native scale/crop + Ken Burns motion. No Python frame loop.
-            motion=i % 4
-            denom=max(1,frames-1)
-            if motion==0:
-                xexpr="'iw/2-(iw/zoom/2)'"; yexpr="'ih/2-(ih/zoom/2)'"
-            elif motion==1:
-                xexpr=f"'max(0,(iw-iw/zoom)*on/{denom})'"; yexpr="'ih/2-(ih/zoom/2)'"
-            elif motion==2:
-                xexpr=f"'max(0,(iw-iw/zoom)*(1-on/{denom}))'"; yexpr="'ih/2-(ih/zoom/2)'"
-            else:
-                xexpr="'iw/2-(iw/zoom/2)'"; yexpr=f"'max(0,(ih-ih/zoom)*on/{denom})'"
+            # Static framing only: no Ken Burns, zoom or camera pan.
             fit=str(shot.get('media_fit') or item.get('media_fit') or 'cover')
             if fit in {'contain','wide'}:
                 framing=(
@@ -237,25 +227,9 @@ def render_fast_premium(out: Path, story: dict | None = None) -> dict:
                     "crop=1080:1920"
                 )
 
-            # Narrative treatment:
-            # - first scene enters faster for the hook;
-            # - middle scene receives a stronger zoom as a pattern interrupt;
-            # - final scene eases into a calmer payoff.
-            zoom_step=0.0016
-            zoom_cap=1.075
-            if i == 0:
-                zoom_step=0.0024; zoom_cap=1.095
-            elif i == len(plan)//2:
-                zoom_step=0.0029; zoom_cap=1.105
-            elif i == len(plan)-1:
-                zoom_step=0.0011; zoom_cap=1.055
-
             fade_out=max(0.0,dur-0.12)
             vf=(
-                f"{framing},"
-                f"zoompan=z='min(zoom+{zoom_step:.4f},{zoom_cap:.3f})':"
-                f"x={xexpr}:y={yexpr}:"
-                f"d={frames}:s=1080x1920:fps={FPS},"
+                f"{framing},fps={FPS},"
                 f"fade=t=in:st=0:d=0.10,"
                 f"fade=t=out:st={fade_out:.3f}:d=0.12,"
                 f"format=yuv420p"

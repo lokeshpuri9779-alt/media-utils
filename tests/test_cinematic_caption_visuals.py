@@ -40,11 +40,13 @@ class CinematicCaptionVisualTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 create_floating_caption(phrase, Path(temp) / "caption.png")
 
-    def test_camera_motion_filter_has_slow_zoom_and_full_portrait_output(self):
+    def test_camera_motion_filter_keeps_static_portrait_framing(self):
         value = camera_motion_filter(3.0, fps=30)
-        self.assertIn("zoompan", value)
-        self.assertIn("s=1080x1920", value)
-        self.assertIn("d=90", value)
+        self.assertNotIn("zoompan", value)
+        self.assertIn("scale=1080:1920", value)
+        self.assertIn("crop=1080:1920", value)
+        self.assertNotIn("sin(", value)
+
 
 
 if __name__ == "__main__":

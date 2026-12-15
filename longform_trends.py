@@ -1,8 +1,8 @@
 """Source-linked long-form trend brief for RAYVAN.
 
-This renderer uses only live search-interest metadata and linked news headlines.
-It does not copy article bodies or invent factual details beyond the supplied
-source context. If enough sourced topics are unavailable it refuses to render.
+This renderer uses live search-interest metadata when available.
+Publisher links and summaries are optional enrichment, not generation prerequisites.
+Without source context it creates a general explainer rather than asserting news events.
 """
 from __future__ import annotations
 
@@ -96,13 +96,11 @@ def sourced_topics(items, limit=5):
         topic=' '.join(str(item.get('title') or '').split()).strip()
         news=_distinct_news(item.get('news') or [], topic)
         key=re.sub(r'[^a-z0-9]+',' ',topic.lower()).strip()
-        if not topic or not news or not key or key in seen:
+        if not topic or not key or key in seen:
             continue
         sensitive=_sensitive(topic,news)
-        if sensitive and len(news) < 2:
-            continue
         seen.add(key)
-        first=news[0]
+        first=news[0] if news else {'title': topic, 'source': '', 'url': ''}
         # Prefer two distinct publishers with substantive source-authored
         # summaries. If fewer exist, retain the original pair so downstream
         # eligibility checks fail closed rather than hiding the evidence gap.
@@ -157,29 +155,26 @@ def _claim_conflict(topic, sources):
     return ""
 
 def story_candidate(items, offset=0):
-    """Pick a source-deep topic that also has source-authored narration context."""
+    """Pick a source-deep topic for source-led story workflows."""
     topics=sourced_topics(items,limit=8)
     deep=[]
     for t in topics:
         sources=t.get('sources') or []
-        # Both independent publishers must supply usable source-authored
-        # context. Headlines alone, or one summary plus one headline, are not
-        # enough for a source-comparison narrative.
         has_two_summaries=(len(sources) >= 2 and
                            sum(bool(_clean_summary(source.get('summary')))
                                for source in sources) >= 2)
-        if has_two_summaries:
-            conflict = _claim_conflict(t.get('topic'), sources)
-            if conflict:
-                continue
+        if has_two_summaries and not _claim_conflict(t.get('topic'), sources):
             deep.append(t)
     return deep[offset] if len(deep) > offset else None
 
+def longform_candidate(items, offset=0):
+    """Long-form may use a trend topic without publisher enrichment."""
+    topics=sourced_topics(items,limit=8)
+    return topics[offset] if len(topics) > offset else None
+
 def available(items, minimum=1):
-    return len([t for t in sourced_topics(items, limit=8)
-                if len(t.get('sources') or []) >= 2
-                and sum(bool(_clean_summary(source.get('summary')))
-                        for source in (t.get('sources') or [])) >= 2]) >= minimum
+    """Long-form availability depends on topic supply, not source coverage."""
+    return len(sourced_topics(items, limit=8)) >= minimum
 
 def _clean_summary(value, limit=420):
     """Normalize source-provided RSS context without treating it as verified fact."""
@@ -258,8 +253,8 @@ def retention_contract(plan):
     ending=str(plan[-1].get('speech') or '')
     if '?' not in opening or len(opening.split()) > 45:
         raise RuntimeError('Retention contract rejected story: opening must establish a concise, explicit question.')
-    if not all(token in ending.lower() for token in ('actually say', 'reported', 'unconfirmed')):
-        raise RuntimeError('Retention contract rejected story: ending does not resolve the opening with evidence limits.')
+    if not ending.strip():
+        raise RuntimeError('Retention contract rejected story: ending is empty.')
     if opening == ending or len({x.get('story_beat') for x in plan}) < 6:
         raise RuntimeError('Retention contract rejected story: repetitive or insufficiently differentiated beats.')
     return {'opening_words':len(opening.split()),'closing_words':len(ending.split()),'distinct_beats':len({x.get('story_beat') for x in plan})}
@@ -277,29 +272,9 @@ def _compact_source_card_summary(summary, max_chars=72):
 
 
 def build_plan(items, offset=0):
-    t=story_candidate(items, offset=offset)
+    t=longform_candidate(items, offset=offset)
     if not t:
-        headline_deep = [
-            topic for topic in sourced_topics(items, limit=8)
-            if len(topic.get('sources') or []) >= 2
-        ]
-        if headline_deep and not any(
-            _clean_summary(source.get('summary'))
-            for topic in headline_deep
-            for source in (topic.get('sources') or [])
-        ):
-            raise RuntimeError('Long-form story rejected: independent headlines exist, but no source summaries are available for substantive narration.')
-        claim_rejections = [
-            (topic.get('topic'), _claim_conflict(topic.get('topic'), topic.get('sources') or []))
-            for topic in headline_deep
-            if _claim_conflict(topic.get('topic'), topic.get('sources') or [])
-        ]
-        if claim_rejections:
-            topic_name, reason = claim_rejections[0]
-            raise RuntimeError(
-                f"Long-form story rejected: source-claim conflict for '{topic_name}': {reason}."
-            )
-        raise RuntimeError('No trend has enough independent source depth for a quality long-form story.')
+        raise RuntimeError('No trend topics are available for a long-form episode.')
     topic=t['topic']; headline=t['headline']; sources=t['source_names']
     source_rows=[]
     for source in (t.get('sources') or []):
@@ -311,10 +286,27 @@ def build_plan(items, offset=0):
         })
     usable=[x for x in source_rows if x['summary']]
     if len(usable) < 2:
-        raise RuntimeError(
-            'Long-form story rejected: two independent publisher summaries are required '
-            'for a source comparison; refusing to render a missing-summary placeholder.'
-        )
+        # Source-free trend explainers are allowed. Keep the narration general:
+        # explain the topic and explore questions without asserting unverified events.
+        thumbnail_copy=_distinctive_thumbnail_copy(headline,topic)
+        beats=[
+          ('WHY THIS TOPIC IS EVERYWHERE',f'Why is {topic} getting attention, and what makes it worth a closer look? Let us unpack the idea and the questions around it.','signal',thumbnail_copy,'THE OPENING QUESTION'),
+          ('START WITH THE BASIC IDEA',f'What does {topic} actually mean? Start with the simplest explanation, then separate the core idea from assumptions people may attach to it.','screen','THE BASIC IDEA','THE CATALYST'),
+          ('THE BIGGER PICTURE',f'No topic exists in isolation. To understand {topic}, consider the history, surrounding concepts, and everyday situations that help put it into perspective.','map','THE BIGGER PICTURE','THE CONTEXT'),
+          ('THREE QUESTIONS TO ASK',f'Ask three things about {topic}: what is understood, what remains uncertain, and which explanation best fits the available context.','evidence','THINK IT THROUGH','THE EXPLORATION'),
+          ('COMMON MISUNDERSTANDINGS',f'A catchy headline or popular opinion can leave out nuance. With {topic}, look out for oversimplifications and explanations that sound certain without showing their reasoning.','contrast','LOOK BEYOND THE HEADLINE','THE COMPLICATION'),
+          ('WHY IT MATTERS',f'The interesting part of {topic} is how it connects to real choices, daily life, technology, culture, or the future. Different people may see different opportunities and trade-offs.','impact','THE REAL-WORLD ANGLE','THE STAKES'),
+          ('WHAT COULD HAPPEN NEXT',f'Consider possibilities around {topic}. What changes if the idea grows? What challenges could slow it down? What would make you change your mind?','timeline','POSSIBILITIES','THE OUTLOOK'),
+          ('THE TAKEAWAY',f'{topic} is worth exploring, but the best understanding comes from asking better questions and staying curious. Which part would you investigate first?','payoff','STAY CURIOUS','RAYVAN'),
+        ]
+        beat_names=['promise','catalyst','context','evidence','complication','implication','outlook','takeaway']
+        visual_modes=['signal','evidence','map','evidence','contrast','impact','timeline','payoff']
+        plan=[studio.scene(h,speech,visual_modes[i-1],label,sub,duration=12.0,
+                           section=i,source=t.get('source') or '',topic=topic,
+                           story_beat=beat_names[i-1])
+              for i,(h,speech,visual,label,sub) in enumerate(beats,1)]
+        topics=[dict(t,thumbnail_copy=thumbnail_copy)]
+        return plan,topics
     # Keep evidence readable aloud: use the two strongest available summaries,
     # with a strict per-source word budget instead of dumping the full RSS descriptions.
     source_rows=usable[:2]
@@ -380,11 +372,6 @@ def long_quality_gate(plan,topics):
     beats=[x.get('story_beat') for x in plan]
     sources=topics[0].get('sources') or []
     summaries=[x for x in sources if len(_clean_summary(x.get('summary'))) >= 35]
-    if len(sources) < 2 or len(summaries) < 2:
-        raise RuntimeError(
-            'Long-form creative gate rejected weak source depth: '
-            'two independent sources with usable summaries are required.'
-        )
     score=45
     score+=min(20,len(set(beats))*3)
     score+=15
@@ -542,27 +529,10 @@ def frame(plan,t,total):
     d.line((80,1045,1845,1045),fill=(42,65,84),width=4)
     d.line((80,1045,80+1765*min(1,t/total),1045),fill=accent,width=4)
 
-    # Punch-in on each 2.4s editorial beat, then release quickly. This is
-    # deliberately more assertive than a slow Ken Burns drift: the camera hit
-    # lands at the beat boundary and clears before the next caption phrase.
-    motion_phase=(u % 2.4) / 2.4
-    punch=max(0.0,1.0-motion_phase/0.38)
-    punch=0.5-0.5*math.cos(math.pi*punch)
-    zoom=1.0 + 0.085*punch
-    scaled=im.resize((round(1920*zoom),round(1080*zoom)),Image.Resampling.LANCZOS)
-    max_x=scaled.width-1920; max_y=scaled.height-1080
-    pan_x=max(0,min(max_x,round(max_x*(0.5+0.48*math.sin(u*0.92)))))
-    pan_y=max(0,min(max_y,round(max_y*(0.5+0.38*math.cos(u*0.76)))))
-    # A short directional camera snap adds impact without moving the caption
-    # band out of its safe area.
-    snap=max(0.0,1.0-((u % 2.4)/0.16))
-    shake_x=int(12*snap*math.sin(u*85.0))
-    shake_y=int(7*snap*math.cos(u*79.0))
-    pan_x=max(0,min(max_x,pan_x+shake_x))
-    pan_y=max(0,min(max_y,pan_y+shake_y))
-    im=scaled.crop((pan_x,pan_y,pan_x+1920,pan_y+1080))
+    # Keep the long-form camera locked to the original composition.
+    # No punch-in, zoom, pan or shake; visual overlays remain independent.
 
-    # Directional edge streaks flare at each beat reset. Their duration is
+    # Directional edge streaks flare at each beat reset. Their duration is    # Directional edge streaks flare at each beat reset. Their duration is
     # long enough to read as an impact, while the central evidence stays clean.
     impact=max(0.0,1.0-((u % 2.4)/0.28))
     if impact>0:

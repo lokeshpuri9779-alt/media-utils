@@ -1,4 +1,4 @@
-"""Regression tests for source depth and trend-title packaging."""
+"""Regression tests for source-optional trend episodes and title packaging."""
 import unittest
 from unittest.mock import patch
 
@@ -24,8 +24,8 @@ class LongformTrendQualityTests(unittest.TestCase):
             "A closer look at the story | RAYVAN",
         )
 
-    @patch("longform_trends.story_candidate")
-    def test_build_plan_rejects_missing_second_publisher_summary(self, candidate):
+    @patch("longform_trends.longform_candidate")
+    def test_build_plan_allows_missing_second_publisher_summary(self, candidate):
         candidate.return_value = {
             "topic": "symbols",
             "headline": "Quebec court ruling on religious symbols",
@@ -46,10 +46,11 @@ class LongformTrendQualityTests(unittest.TestCase):
                 },
             ],
         }
-        with self.assertRaisesRegex(RuntimeError, "two independent publisher summaries"):
-            longform_trends.build_plan([])
+        plan, topics = longform_trends.build_plan([])
+        self.assertEqual(len(plan), 8)
+        self.assertEqual(topics[0]["topic"], "symbols")
 
-    def test_quality_gate_rejects_one_usable_summary(self):
+    def test_quality_gate_allows_one_usable_summary(self):
         plan = [{"story_beat": "promise"}]
         topics = [{
             "sources": [
@@ -57,8 +58,16 @@ class LongformTrendQualityTests(unittest.TestCase):
                 {"summary": ""},
             ]
         }]
-        with self.assertRaisesRegex(RuntimeError, "two independent sources"):
-            longform_trends.long_quality_gate(plan, topics)
+        plan = [
+            {"story_beat": beat, "visual": visual}
+            for beat, visual in [
+                ("promise", "signal"), ("catalyst", "screen"), ("context", "map"),
+                ("evidence", "evidence"), ("complication", "contrast"),
+                ("implication", "impact"), ("outlook", "timeline"), ("takeaway", "payoff")
+            ]
+        ]
+        report = longform_trends.long_quality_gate(plan, topics)
+        self.assertGreaterEqual(report["score"], 85)
 
 
 if __name__ == "__main__":

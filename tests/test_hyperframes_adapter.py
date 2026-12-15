@@ -33,6 +33,8 @@ class HyperFramesAdapterTests(unittest.TestCase):
         self.assertNotIn("http://", page)
         self.assertNotIn("https://", page)
         self.assertIn('window.__timelines["rayvan"]', page)
+        self.assertNotIn('tl.fromTo("#media-2"', page)
+        self.assertNotIn('scale:1.01', page)
 
 
 if __name__ == "__main__":
