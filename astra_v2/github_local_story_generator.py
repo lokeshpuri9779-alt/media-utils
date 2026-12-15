@@ -283,7 +283,7 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
 
     # Premise/title are metadata. Recover a missing premise from the spoken
     # content; do not reject an otherwise renderable Short for metadata length.
-    if not premise:
+    if len(_words(premise)) < 5:
         premise = " ".join(speech_lines)
     all_speech = " ".join(speech_lines + ([question] if question else []))
     total_words = len(_words(all_speech))
