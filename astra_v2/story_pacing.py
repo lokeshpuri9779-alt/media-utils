@@ -103,35 +103,36 @@ def review_pacing(story: dict, format_name: str = "shorts") -> dict:
 
  
 def validate_generated_story(beats, provider="ASTRA"):
-    """Enforce a fuller but still tight four-scene short-story script."""
+    """Validate the four-beat renderer structure; report style metrics only.
+
+    Word count, dialogue and cliffhanger density are creative choices. They
+    remain measurable feedback, not rejection criteria.
+    """
     if not isinstance(beats, list) or len(beats) != 4:
         raise ValueError(provider + " requires exactly four cinematic beats")
-    counts = [len(_words(beat.get("speech") or ""))
-              for beat in beats if isinstance(beat, dict)]
-    if len(counts) != 4:
+    if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError(provider + " returned an invalid story beat")
-    if any(count < 36 or count > 42 for count in counts):
-        raise ValueError(provider + " narration must be 36-42 words per beat")
-    total = sum(counts)
-    if not 154 <= total <= 168:
-        raise ValueError(provider + " narration must total 154-168 words")
     speeches = [str(beat.get("speech") or "").strip() for beat in beats]
+    if any(not speech for speech in speeches):
+        raise ValueError(provider + " narration is missing")
+    counts = [len(_words(speech)) for speech in speeches]
+    total = sum(counts)
     dialogue_beats = sum(
         1 for speech in speeches if re.search(r'["“].+?["”]', speech)
     )
-    if dialogue_beats == 0:
-        raise ValueError(provider + " story needs at least one natural dialogue line")
     cliffhanger_beats = sum(
         1 for speech in speeches[:-1]
         if re.search(
-            r'\?|\b(?:just as|only to|before [a-z]+ could|only then)\b',
+            r'\\?|\\b(?:just as|only to|before [a-z]+ could|only then)\\b',
             " ".join(speech.split()[-12:])
         )
     )
-    if cliffhanger_beats < 2:
-        raise ValueError(provider + " story needs at least two scene-ending hooks")
-    return {"word_count": total, "beat_word_counts": counts,
-            "dialogue_beat_count": dialogue_beats,
-            "cliffhanger_beat_count": cliffhanger_beats,
-            "estimated_seconds_at_150_wpm": round(total / 150 * 60),
-            "approval": False}
+    return {
+        "word_count": total,
+        "beat_word_counts": counts,
+        "dialogue_beat_count": dialogue_beats,
+        "cliffhanger_beat_count": cliffhanger_beats,
+        "estimated_seconds_at_150_wpm": round(total / 150 * 60),
+        "duration_target_advisory": True,
+        "approval": False,
+    }
