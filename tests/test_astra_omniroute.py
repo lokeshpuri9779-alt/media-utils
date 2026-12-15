@@ -76,6 +76,41 @@ class OmniRouteTests(unittest.TestCase):
         self.assertTrue(script_duration_preflight(too_long))
         self.assertTrue(script_duration_preflight({"story_beats": [{"speech": "one scene"}, {"speech": "two scene"}]}))
 
+    def test_omniroute_candidate_validator_accepts_adaptive_scene_counts(self):
+        from astra_v2.story_pacing import validate_generated_story
+        beats_base = {
+            "headline": "A meaningful scene",
+            "speech": "A fox discovers a new clue beside the forest stream.",
+            "label": "FOREST",
+            "visual": "fox",
+            "visual_prompt": "A fox studies a clue beside a forest stream.",
+            "story_environment": "forest",
+        }
+        with patch.object(omniroute, "validate_beat_quality"), \
+             patch("astra_v2.story_pacing.validate_generated_story"), \
+             patch("astra_v2.story_planning.planning_issues", return_value=[]), \
+             patch("astra_v2.story_editorial.editorial_issues", return_value=[]), \
+             patch("astra_v2.shorts_novelty.is_near_duplicate", return_value=False), \
+             patch("astra_v2.story_forge.plot_fingerprint", return_value="fingerprint"):
+            for count in (2, 3, 6, 10, 24):
+                beats = []
+                for index in range(count):
+                    beat = dict(beats_base)
+                    beat["headline"] = f"Scene {index + 1}"
+                    beat["speech"] = f"A fox discovers clue number {index + 1} beside the stream."
+                    beat["story_beat"] = (
+                        "reveal" if index == 0 else
+                        "payoff" if index == count - 1 else "build"
+                    )
+                    beats.append(beat)
+                result = omniroute._validate(
+                    {"title": "The Forest Clue Returns", "beats": beats,
+                     "question": "Who left the clue here?",
+                     "answer": "The fox returns it to its owner."},
+                    "OpenRouter", set(), set(), []
+                )
+                self.assertEqual(len(result["story_beats"]), count)
+
     def test_adaptive_two_and_six_beat_stories_pass_provider_validation(self):
         from astra_v2.story_pacing import validate_generated_story
         base = {
