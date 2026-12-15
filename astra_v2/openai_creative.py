@@ -66,7 +66,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=()):
     payload = json.dumps({
         "model": model,
         "input": prompt,
-        "max_output_tokens": 900,
+        "max_output_tokens": 6000,
         "text": {"format": {"type": "json_object"}},
     }).encode("utf-8")
     request = urllib.request.Request(
