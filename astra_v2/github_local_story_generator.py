@@ -564,7 +564,7 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
         "The previous candidate failed ASTRA's originality gate. "
         f"Do NOT reuse its subject anchors, entities, settings, mechanisms, or close variants: {anchors}. "
         f"Recent topics to avoid: {recent}.{conflict_note} "
-        "Generate a genuinely different subject within this lane: change the central entity, "
+        "Generate a genuinely different subject within this lane: choose a different real-world subject or mechanism; change the central entity, "
         "setting, conflict, and causal mechanism, not merely the title or wording. "
         "Do not mention or retell the rejected premise. "
         "Keep every factual claim supported by the supplied source pack and preserve all "
