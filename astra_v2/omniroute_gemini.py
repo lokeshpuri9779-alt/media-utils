@@ -171,7 +171,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "The environment must match the actual location in visual_prompt, and "
         "the exact story_environment token must appear in visual_prompt. "
         "Each visual_prompt describes one simple visible animal action in that "
-        "environment. Across four beats, create at least three genuinely "
+        "environment. Across the story, create at least three genuinely "
         "different shots through action, composition, location or a supported "
         "prop; do not create variety by changing animal tags. "
         "Each beat must also have headline, speech, visual, label, story_beat. "
