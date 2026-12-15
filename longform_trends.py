@@ -155,12 +155,25 @@ def _claim_conflict(topic, sources):
     return ""
 
 def story_candidate(items, offset=0):
-    """Pick the next trend topic; source enrichment is optional context."""
+    """Pick a source-deep topic for source-led story workflows."""
+    topics=sourced_topics(items,limit=8)
+    deep=[]
+    for t in topics:
+        sources=t.get('sources') or []
+        has_two_summaries=(len(sources) >= 2 and
+                           sum(bool(_clean_summary(source.get('summary')))
+                               for source in sources) >= 2)
+        if has_two_summaries and not _claim_conflict(t.get('topic'), sources):
+            deep.append(t)
+    return deep[offset] if len(deep) > offset else None
+
+def longform_candidate(items, offset=0):
+    """Long-form may use a trend topic without publisher enrichment."""
     topics=sourced_topics(items,limit=8)
     return topics[offset] if len(topics) > offset else None
 
 def available(items, minimum=1):
-    """Count trend topics without requiring publisher sources or summaries."""
+    """Long-form availability depends on topic supply, not source coverage."""
     return len(sourced_topics(items, limit=8)) >= minimum
 
 def _clean_summary(value, limit=420):
@@ -259,29 +272,9 @@ def _compact_source_card_summary(summary, max_chars=72):
 
 
 def build_plan(items, offset=0):
-    t=story_candidate(items, offset=offset)
+    t=longform_candidate(items, offset=offset)
     if not t:
-        headline_deep = [
-            topic for topic in sourced_topics(items, limit=8)
-            if len(topic.get('sources') or []) >= 2
-        ]
-        if headline_deep and not any(
-            _clean_summary(source.get('summary'))
-            for topic in headline_deep
-            for source in (topic.get('sources') or [])
-        ):
-            raise RuntimeError('Long-form story rejected: independent headlines exist, but no source summaries are available for substantive narration.')
-        claim_rejections = [
-            (topic.get('topic'), _claim_conflict(topic.get('topic'), topic.get('sources') or []))
-            for topic in headline_deep
-            if _claim_conflict(topic.get('topic'), topic.get('sources') or [])
-        ]
-        if claim_rejections:
-            topic_name, reason = claim_rejections[0]
-            raise RuntimeError(
-                f"Long-form story rejected: source-claim conflict for '{topic_name}': {reason}."
-            )
-        raise RuntimeError('No trend has enough independent source depth for a quality long-form story.')
+        raise RuntimeError('No trend topics are available for a long-form episode.')
     topic=t['topic']; headline=t['headline']; sources=t['source_names']
     source_rows=[]
     for source in (t.get('sources') or []):
