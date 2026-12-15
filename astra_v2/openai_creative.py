@@ -42,7 +42,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=()):
         raise ValueError("Invalid configured OpenAI model")
     prompt = (
         "Create exactly one entirely original, emotionally engaging, family-safe "
-        "short story with four cinematic beats and a surprising but coherent ending. "
+        "short story told in 2-24 cinematic scenes, with a surprising but coherent ending. "
         "Use exactly one or two recurring supported animal species across all beats; "
         "no third species, humans, humanoids, robots or clothing. Avoid generic "
         "inspirational cliches, copyrighted characters, real news claims, and "
@@ -59,7 +59,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=()):
         "genuinely different shots through action, composition, location, or a "
         "supported prop; do not create variety by changing animal tags. "
         "story_beat must be one of: reveal, build, mechanism, twist, payoff. "
-        "Speech: 12-24 words per beat. Title under 75 characters. "
+        "Use natural narration length; do not pad or truncate to meet word counts. Title under 75 characters. "
         "Exclude these titles: " + json.dumps(sorted(excluded_titles)[:60]) +
         ". Exclude these content IDs: " + json.dumps(sorted(excluded_ids)[:60])
     )
@@ -89,7 +89,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=()):
     beats = data.get("beats")
     if (not isinstance(title, str) or not 8 <= len(title) <= 75
             or title.casefold().strip() in excluded_titles
-            or not isinstance(beats, list) or len(beats) != 4):
+            or not isinstance(beats, list) or not 2 <= len(beats) <= 24):
         raise ValueError("Generated story title or beat count invalid")
     for beat in beats:
         if not isinstance(beat, dict):
