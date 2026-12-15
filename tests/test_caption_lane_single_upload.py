@@ -132,14 +132,14 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
     def test_rejects_out_of_profile_duration_before_upload(self):
         captions_path = self.root / "rayvan-short.captions.json"
         captions = json.loads(captions_path.read_text(encoding="utf-8"))
-        captions["duration_seconds"] = 37.94
+        captions["duration_seconds"] = 47.665
         captions["duration_profile_within_range"] = True
         captions_path.write_text(json.dumps(captions), encoding="utf-8")
         import hashlib
         self.preview["evidence"]["captions_sha256"] = hashlib.sha256(captions_path.read_bytes()).hexdigest()
         (self.root / "caption-lane-queue-write-preview.json").write_text(json.dumps(self.preview))
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
-            with self.assertRaisesRegex(ValueError, "duration_outside_profile"):
+            with self.assertRaisesRegex(ValueError, "outside_50_60"):
                 self.call(execute=True)
         self.assertEqual(self.fake.upload_calls, 0)
         self.assertFalse((self.root / "caption-lane-upload-attempt.json").exists())
