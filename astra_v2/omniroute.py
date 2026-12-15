@@ -37,7 +37,7 @@ PROMPT = (
     "must be distinguishable without dialogue tags; avoid interchangeable voices, "
     "generic inspirational lines and repeated catchphrases. Make each spoken line "
     "change the relationship, reveal a motive or force a choice. Keep traits, wants, "
-    "speech signatures and relationships consistent across all four beats. Let "
+    "speech signatures and relationships consistent throughout the story. Let "
     "choices reveal personality instead of explaining it. "
     "Do not rename a character, swap their role, or reverse an established relationship "
     "between scenes. Where it fits naturally, end beats one, two and "
