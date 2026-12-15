@@ -19,6 +19,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from astra_v2.caption_handoff_contract import _canonical
 from astra_v2.caption_lane_platform_preflight import verify_caption_lane_platform_preflight
+from astra_v2.caption_duration_profiles import PUBLISHER_SHORT, validate_duration_profile
 from astra_v2.caption_lane_release_authorization import verify_caption_lane_release_authorization
 
 SCHEMA = "astra.caption.lane_publish_authorization.v1"
@@ -117,6 +118,23 @@ def verify_caption_lane_publish_authorization(
         digest = evidence.get(field)
         if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("caption_lane_publish_digest_invalid:" + field)
+    candidate_doc, _ = _read(root / "candidate.json", "caption_lane_candidate")
+    captions_doc, _ = _read(root / "rayvan-short.captions.json", "caption_lane_captions")
+    if (candidate_doc.get("content_id") != candidate_id
+            or candidate_doc.get("approved") is not False
+            or candidate_doc.get("production_ready") is not False
+            or candidate_doc.get("published") is not False):
+        raise ValueError("caption_lane_publish_candidate_identity_or_flags_invalid")
+    if candidate_doc.get("caption_duration_profile") != PUBLISHER_SHORT:
+        raise ValueError("caption_lane_publish_duration_profile_must_be_publisher_short")
+    if (captions_doc.get("caption_duration_profile") != PUBLISHER_SHORT
+            or captions_doc.get("duration_profile_within_range") is not True
+            or captions_doc.get("burned_in") is not True
+            or captions_doc.get("caption_coverage_complete") is not True):
+        raise ValueError("caption_lane_publish_caption_evidence_invalid")
+    duration_check = validate_duration_profile(candidate_doc, captions_doc.get("duration_seconds"))
+    if not duration_check["within_profile"]:
+        raise ValueError("caption_lane_publish_duration_outside_profile")
     if record.get("content_id") != candidate_id or record.get("renderer") != "caption_only":
         raise ValueError("caption_lane_publish_record_invalid")
     if evidence.get("platform_preflight_status") != platform.get("status"):
