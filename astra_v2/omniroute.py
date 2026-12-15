@@ -21,7 +21,8 @@ PROMPT = (
     "large-gap jumps and simultaneous multi-prop actions. Ground each story "
     "in a concrete choice and consequence. Use 2 to 24 cinematic story beats, choosing the count that fits the story; "
     "but make every beat a meaningful story turn rather than a summary. "
-    "The opening beat should cold-open on an immediate disruption, unanswered question and clear stakes. Later beats should show attempts, obstacles, discoveries and consequences in a natural progression. 
+    "The opening beat should cold-open on an immediate disruption, unanswered question and clear stakes. "
+    "Later beats should show attempts, obstacles, discoveries and consequences in a natural progression. "
     "The consequence of each beat must directly cause the next beat's action; " +
     "seed the twist clue before revealing it, and make the final payoff use " +
     "that established clue rather than coincidence or a new object. " +
@@ -42,7 +43,7 @@ PROMPT = (
     "Do not rename a character, swap their role, or reverse an established relationship "
     "between scenes. Where it fits naturally, end beats one, two and "
     "three with an unanswered question, looming consequence or new "
-    "piece of evidence that pulls into the next beat. There is no fixed per-beat "
+    "piece of evidence that pulls into the next beat when the story has room for it. There is no fixed per-beat "
     "or total word target; use natural narration length without padding or truncation. "
     "Use occasional "
     "specific sound cues only when caused by visible action (a bell rings, "
@@ -58,9 +59,7 @@ PROMPT = (
     "tags merely for variety. story_environment must be exactly one of: "
     + ", ".join(SCENES) + ". The exact story_environment token must appear "
     "in visual_prompt. Every visual_prompt describes one simple visible "
-    "animal action in that environment. Across the complete story, create at least "
-    "three genuinely different shots through action, composition, location or "
-    "a supported prop; do not create variety by changing animal tags. "
+    "animal action in that environment. Vary action, composition, location or a supported prop when it serves the story; do not change animal tags merely for variety. "
     "Let each beat use the amount of narration the story needs. "
     "story_beat one of reveal, build, mechanism, twist, payoff; first beat reveal, "
     "final beat payoff, and intermediate beats may use any fitting role. Title 8-75 chars. "
