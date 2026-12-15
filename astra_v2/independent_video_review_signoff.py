@@ -1,7 +1,7 @@
 """Offline handoff for a separately authorized human full-MP4 review.
 
 This CLI cannot inspect pixels, grant editorial approval, or upload. It signs
-only an explicitly completed, four-beat independent checklist bound to exact
+only an explicitly completed, per-beat independent checklist bound to exact
 story, encoded MP4, sampled contact sheet and review packet bytes. The private
 Ed25519 key must be held by the reviewer outside ASTRA's producer workflows.
 """
