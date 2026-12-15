@@ -54,6 +54,10 @@ def select_subject(story, shot):
         return title_subject
     if local_matches:
         return local_matches[0][1]
+    # Keep the titled protagonist present through prop-only beats (gate,
+    # latch, hinge, etc.) unless a different named actor is in the narration.
+    if title_subject in characters and not local_matches:
+        return title_subject
     # A title-level subject is appropriate only when the beat supplies no
     # distinct visual direction. Otherwise it makes every shot repeat the
     # same illustration even when the storyboard changes locations/actions.
