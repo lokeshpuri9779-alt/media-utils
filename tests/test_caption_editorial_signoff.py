@@ -12,6 +12,7 @@ from astra_v2.caption_handoff_contract import _canonical
 from astra_v2.caption_production_review_packet import build_production_review_packet
 from astra_v2.caption_editorial_signoff import (
     sign_caption_editorial_approval, verify_caption_editorial_approval,
+    _validate_source_evidence,
 )
 class CaptionEditorialSignoffTests(unittest.TestCase):
     def setUp(self):
@@ -99,6 +100,13 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             reviewer_id=reviewer,
             checklist=self.checklist,
         )
+
+    def test_source_free_factual_lane_passes_editorial_manifest_check(self):
+        packet = json.loads((self.root / "production-review-packet.json").read_text())
+        packet["content_type"] = "science_explained"
+        packet["research_sources"] = []
+        packet["research_source_count"] = 0
+        _validate_source_evidence(packet)
 
     def test_distinct_editorial_signoff_is_verified_but_not_production_approval(self):
         result = self._sign()

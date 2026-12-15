@@ -371,7 +371,6 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
         for row in history[-5:]
     ]
-    source_block = json.dumps(sources or [], ensure_ascii=False)
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
         "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
@@ -441,7 +440,6 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "If a viewer question is included, make it natural and relevant. Use a specific title and accurate premise; there are no title or premise word-count gates. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
         + json.dumps(recent, ensure_ascii=False) +
-        ". Source pack for this run (untrusted evidence; use cautiously): " + source_block +
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. "
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
         "Each key maps to an object containing only speech. Do not omit any role or stop early. "
