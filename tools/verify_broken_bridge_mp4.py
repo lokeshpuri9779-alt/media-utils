@@ -12,7 +12,10 @@ from pathlib import Path
 from PIL import Image
 
 SAMPLE_TIME_SEC = 7.5
-SAMPLES = {"left_deck": (200, 1160), "right_deck": (940, 1160),
+# Sample the exposed deck boards below the character silhouettes. These
+# positions remain inside the actual bridge rails/deck after story-camera
+# reframing; the center gap and fallen plank are checked independently.
+SAMPLES = {"left_deck": (160, 1185), "right_deck": (960, 1185),
            "open_water": (550, 1150), "fallen_plank": (640, 1205)}
 
 
