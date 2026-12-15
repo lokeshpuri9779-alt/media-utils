@@ -50,6 +50,10 @@ PROPS = {
     "wrench": r"\b(?:wrench|spanner)\b",
     "clock": r"\b(?:clock|timepiece)\b",
     "feather": r"\bfeathers?\b",
+    "gate": r"\b(?:orchard\s+gate|gate)\b",
+    "latch": r"\b(?:latch|metal catch)\b",
+    "hinge": r"\bhinge\b",
+    "twine": r"\b(?:twine|knot|string)\b",
 }
 
 
