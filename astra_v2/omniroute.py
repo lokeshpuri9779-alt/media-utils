@@ -19,7 +19,7 @@ PROMPT = (
     "conflict types, emotional stakes and endings; avoid humans, "
     "humanoids, robots, clothing, complex machinery, bridge/cable repairs, "
     "large-gap jumps and simultaneous multi-prop actions. Ground each story "
-    "in a concrete choice and consequence. Use four cinematic story beats, "
+    "in a concrete choice and consequence. Use 2 to 24 cinematic story beats, choosing the count that fits the story; "
     "but make every beat a meaningful story turn rather than a summary. "
     "Beat one must cold-open on an immediate disruption, unanswered question "
     "and clear stakes; no greeting or setup preamble. Beat two must show a "
@@ -62,12 +62,12 @@ PROMPT = (
     "tags merely for variety. story_environment must be exactly one of: "
     + ", ".join(SCENES) + ". The exact story_environment token must appear "
     "in visual_prompt. Every visual_prompt describes one simple visible "
-    "animal action in that environment. Across four beats, create at least "
+    "animal action in that environment. Across the complete story, create at least "
     "three genuinely different shots through action, composition, location or "
     "a supported prop; do not create variety by changing animal tags. "
     "Let each beat use the amount of narration the story needs. "
-    "story_beat one of reveal, build, mechanism, twist, payoff; beat one reveal, "
-    "beat four payoff, middle beats build/mechanism/twist. Title 8-75 chars. "
+    "story_beat one of reveal, build, mechanism, twist, payoff; first beat reveal, "
+    "final beat payoff, and intermediate beats may use any fitting role. Title 8-75 chars. "
     "Avoid copyrighted characters. "
 )
 PROMPT += writing_guidance() + " Prior titles to avoid: "
@@ -76,8 +76,8 @@ PROMPT += writing_guidance() + " Prior titles to avoid: "
 
 def validate_beat_quality(beats, provider="OmniRoute"):
     """Require supported animal subjects and explicit compositor environments."""
-    if not isinstance(beats, list) or len(beats) != 4:
-        raise ValueError(provider + " requires exactly four beats")
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
+        raise ValueError(provider + " requires 2 to 24 beats")
     if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError(provider + " invalid beat")
     if any(not str(beat.get("speech") or "").strip() for beat in beats):
