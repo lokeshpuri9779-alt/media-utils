@@ -15123,6 +15123,67 @@
       "central_conflict": "Incoming high tide threatening the seaside festival arena",
       "decisive_choice": "Reconfiguring the piston valves to redirect hydraulic pressure upward",
       "resolution": "The festival is saved as townspeople joyfully bounce over the rising surf"
+    },
+    {
+      "content_id": "rayvan-forge-29b2fc50b3c760fa",
+      "video_id": "ptfSPv3cdjo",
+      "confirmed_at": "2026-12-15T04:21:14.862266+00:00",
+      "title": "The Fox and the Harbor Lantern",
+      "plot_fingerprint": "e31a11c7a86a8c2c9ea187161dac21eda2cfbef94eb764604c2f63a93a064e77",
+      "story_beats": [
+        {
+          "headline": "THE DARK BEACON",
+          "speech": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+          "visual": "signal",
+          "visual_prompt": "signal: At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+          "visual_intent": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+          "label": "NO LIGHT",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE WIND WON",
+          "speech": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+          "visual": "lantern",
+          "visual_prompt": "lantern: The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+          "visual_intent": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+          "label": "FLAME OUT",
+          "story_beat": "build",
+          "story_actor_actions": {
+            "fox": "carry"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SHELTERED WINDOW",
+          "speech": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+          "visual": "lantern",
+          "visual_prompt": "lantern: The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+          "visual_intent": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+          "label": "STEADY BEAM",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE BOAT CAME HOME",
+          "speech": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+          "visual": "ship",
+          "visual_prompt": "ship: The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+          "visual_intent": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+          "label": "SAFE HARBOR",
+          "story_beat": "payoff",
+          "story_actor_actions": {
+            "fox": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
