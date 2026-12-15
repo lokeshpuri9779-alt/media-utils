@@ -31,11 +31,11 @@ def validate_duration_profile(candidate: dict, duration_seconds: float) -> dict:
     duration = float(duration_seconds)
     lower_ok = duration >= minimum if include_minimum else duration > minimum
     upper_ok = duration <= maximum if include_maximum else duration < maximum
-    if not (lower_ok and upper_ok):
-        raise ValueError("caption_render_duration_outside_profile")
+    within_profile = lower_ok and upper_ok
     return {
         "profile": profile,
         "duration_seconds": round(duration, 3),
+        "within_profile": within_profile,
         "minimum_seconds": minimum,
         "maximum_seconds": maximum,
         "minimum_inclusive": include_minimum,
