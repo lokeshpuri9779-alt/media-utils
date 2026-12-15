@@ -3,7 +3,7 @@
   "day": "2026-12-15",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 4,
-  "confirmed_today": 3,
+  "confirmed_today": 4,
   "last_attempt_at": "2026-12-15T04:32:00.055108+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -16946,16 +16946,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "5OVQ2Mnd5d4": {
-      "content_id": "rayvan-forge-d0b3b9fe21718f3c",
+    },
+    "rayvan-forge-d0b3b9fe21718f3c": {
+      "video_id": "5OVQ2Mnd5d4",
+      "confirmed_at": "2026-12-15T04:33:55.925754+00:00",
       "title": "The Owl and the Observatory Clock",
-      "day": "2026-12-15",
-      "uploaded_at": "2026-12-15T04:32:01.650869+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-15T04:32:01.650869+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "adccd6c138a44a18749709a2e91f09ff9e7c8c148fd11786d38f0e8fc965e50c",
       "story_beats": [
@@ -17012,9 +17010,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-15T04:30:00.067077+00:00",
@@ -34453,6 +34452,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-15T00:21:21.056269+00:00",
+  "last_reconciliation_at": "2026-12-15T04:33:55.589046+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
