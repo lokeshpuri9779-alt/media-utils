@@ -445,9 +445,14 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "There is no fixed total word count or per-scene word target. Let narration be as short or long as the idea needs; never add filler or cut useful content to hit a count. Include a viewer question only when it improves the ending; it may be any length. "
         "Never invent real-world studies, surveys, statistics, expert quotes, breaking events, discoveries, or scientific breakthroughs. "
         "Do not write 'a new study shows', 'recent research proves', or 'scientists discovered' unless the exact claim is genuinely established and supplied in the prompt. "
-        "No source pack is required, but source-free does not mean fabricated facts. "
-        "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. "
-        "For factual lanes, use familiar, stable, broadly established facts; if uncertain, turn the idea into an openly fictional thought experiment rather than inventing evidence. "
+        (
+            "Every real-world factual claim must be directly supported by the verified source pack above; "
+            "omit any claim the pack does not support. "
+            if lane in SOURCED_FACTUAL_LANES else
+            "No source pack is required for this explicitly source-independent creative lane; "
+            "source-free does not mean fabricated real-world facts. "
+        )
+        + "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. "
         "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. "
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
