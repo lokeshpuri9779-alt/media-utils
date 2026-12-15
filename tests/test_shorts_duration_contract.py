@@ -4,19 +4,17 @@ from astra_v2.creative import duration_within_format
 
 
 class ShortsDurationContractTests(unittest.TestCase):
-    def test_shorts_are_strictly_over_50_and_under_60_seconds(self):
-        self.assertFalse(duration_within_format(50.0, "short"))
-        self.assertTrue(duration_within_format(50.01, "short"))
-        self.assertTrue(duration_within_format(55.53, "short"))
-        self.assertTrue(duration_within_format(59.99, "short"))
-        self.assertFalse(duration_within_format(60.0, "short"))
-        self.assertFalse(duration_within_format(49.99, "short"))
+    def test_shorts_accept_any_positive_duration_up_to_platform_limit(self):
+        for duration in (0.01, 15.0, 49.99, 50.0, 55.53, 59.99, 60.0, 120.0, 180.0):
+            with self.subTest(duration=duration):
+                self.assertTrue(duration_within_format(duration, "short"))
+        self.assertFalse(duration_within_format(180.01, "short"))
 
-    def test_long_form_keeps_existing_duration_range(self):
-        self.assertFalse(duration_within_format(59.99, "long"))
-        self.assertTrue(duration_within_format(60.0, "long"))
-        self.assertTrue(duration_within_format(3600.0, "long"))
-        self.assertFalse(duration_within_format(3600.01, "long"))
+    def test_long_form_accepts_positive_duration_up_to_platform_limit(self):
+        for duration in (0.01, 59.99, 60.0, 3600.0, 3600.01, 43200.0):
+            with self.subTest(duration=duration):
+                self.assertTrue(duration_within_format(duration, "long"))
+        self.assertFalse(duration_within_format(43200.01, "long"))
 
     def test_invalid_duration_is_rejected(self):
         for value in (None, "unknown", float("nan")):
