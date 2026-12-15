@@ -408,7 +408,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     )
     if duration_profile not in PROFILES:
         raise ValueError("Unsupported caption duration profile")
-    roles = STRUCTURES.get(lane, ROLES)
+    roles = tuple(STRUCTURES.get(lane, ROLES))
     compact_structure = len(roles) <= 4
     # Duration is measured after rendering; generation has no fixed word budget.
     if duration_profile == PUBLISHER_SHORT:
@@ -434,7 +434,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "roles. The system will order the keyed scenes into the required sequence. "
         "Use a strong curiosity gap in the first sentence, concrete details, escalating "
         "interest, a satisfying reveal or useful payoff, and a specific viewer question. "
-        f"Use the {structure_name} structure with exactly {roles.__len__()} performance_scenes in this order: " + ", ".join(roles) + ". "
+        f"Use the {structure_name} structure with exactly {len(roles)} performance_scenes in this order: " + ", ".join(roles) + ". "
         f"Creative treatment and engagement mechanic: tone={direction['tone']}; opening_pattern={direction['opening_pattern']}; payoff_type={direction['payoff_type']}; engagement={direction['engagement_format']}. "
         "Make this treatment clearly audible in the narration; do not merely label it. "
         "Make the viewer actively predict, decide, test memory, solve, compare, or investigate "
