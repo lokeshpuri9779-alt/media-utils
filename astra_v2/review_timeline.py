@@ -71,7 +71,8 @@ def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
         midpoints = packet.get("sample_times_seconds")
     scene_count = len(packet.get("beats") or [])
     if (not 2 <= scene_count <= 24
-            or packet.get("sample_alignment") != "planned_storybeat_midpoints"
+            or (packet.get("beat_timing_alignment") != "planned_storybeat_midpoints"
+                and packet.get("sample_alignment") != "planned_storybeat_midpoints")
             or not isinstance(midpoints, list) or len(midpoints) != scene_count
             or any(type(t) not in (int, float) or not math.isfinite(t)
                    for t in midpoints)
