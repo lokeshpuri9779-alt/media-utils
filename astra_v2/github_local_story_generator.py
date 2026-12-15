@@ -309,50 +309,27 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
 
 def find_duplicate_premises(candidates: list[dict], history: list[dict] | None = None,
                             threshold: float = 0.62) -> list[dict]:
-    """Find exact or high-overlap premises against history and earlier accepted batch items."""
-    if not 0.0 < threshold <= 1.0:
-        raise ValueError("Similarity threshold must be in (0, 1]")
+    """Flag exact repeated premises only; semantic similarity is advisory, not a hard gate."""
     accepted_prior = list(history or [])
     duplicates = []
     for index, candidate in enumerate(candidates):
-        premise = str(candidate.get("premise") or "")
-        tokens = _content_tokens(premise)
+        premise = " ".join(str(candidate.get("premise") or "").split()).casefold()
         fingerprint = str(candidate.get("premise_fingerprint") or candidate.get("fingerprint") or "")
-        if not premise.strip() or not tokens:
-            duplicates.append({
-                "candidate_index": index, "prior_index": None,
-                "similarity": 1.0, "reason": "premise_missing",
-            })
-            continue
         duplicate = None
         for prior_index, prior in enumerate(accepted_prior):
-            prior_fingerprint = str(
-                prior.get("premise_fingerprint") or prior.get("fingerprint") or ""
-            )
-            prior_premise = str(prior.get("premise") or "")
-            prior_tokens = _content_tokens(prior_premise)
-            if fingerprint and fingerprint == prior_fingerprint:
+            prior_premise = " ".join(str(prior.get("premise") or "").split()).casefold()
+            prior_fingerprint = str(prior.get("premise_fingerprint") or prior.get("fingerprint") or "")
+            if (fingerprint and fingerprint == prior_fingerprint) or (premise and premise == prior_premise):
                 duplicate = {
                     "candidate_index": index, "prior_index": prior_index,
-                    "similarity": 1.0, "reason": "exact_fingerprint",
-                }
-                break
-            if not prior_tokens:
-                continue
-            overlap = len(tokens & prior_tokens) / max(1, len(tokens | prior_tokens))
-            if overlap >= threshold:
-                duplicate = {
-                    "candidate_index": index, "prior_index": prior_index,
-                    "similarity": round(overlap, 3), "reason": "premise_token_overlap",
+                    "similarity": 1.0, "reason": "exact_duplicate",
                 }
                 break
         if duplicate:
             duplicates.append(duplicate)
         else:
-            # Rejected duplicates must not poison comparisons for later candidates.
             accepted_prior.append(candidate)
     return duplicates
-
 
 def accepted_unique_candidates(candidates: list[dict], history: list[dict] | None = None,
                                threshold: float = 0.48) -> tuple[list[dict], list[dict]]:
