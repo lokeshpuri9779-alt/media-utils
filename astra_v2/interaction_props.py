@@ -32,6 +32,8 @@ def draw_interaction_prop(image, shot, t):
     if not math.isfinite(t):
         raise ValueError("invalid interaction time")
     action = shot.get("story_action", "idle")
+    text = " ".join(str(shot.get(k) or "") for k in
+                    ("visual_intent", "visual_prompt", "speech", "action")).lower()
     dx, dy = offset(action, t)
     d = ImageDraw.Draw(image)
     if prop == "parcel":
