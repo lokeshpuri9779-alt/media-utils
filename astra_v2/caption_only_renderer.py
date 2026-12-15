@@ -93,12 +93,27 @@ def _font(size: int):
     return ImageFont.load_default()
 
 
-def _caption_frame(text: str, output: Path, index: int):
-    """Draw bold captions on a clean solid canvas with one highlighted keyword."""
+def _caption_emphasis_index(words: list[str]) -> int:
+    """Choose a meaningful word deterministically, without an external model."""
+    ignored = {"a","an","and","are","as","at","but","by","for","from","he","her",
+               "his","i","in","is","it","its","of","on","or","our","she","the",
+               "their","there","they","this","to","was","we","were","what","when",
+               "where","who","why","with","you","your"}
+    candidates = [(i, re.sub(r"[^A-Za-z0-9']", "", word).lower())
+                  for i, word in enumerate(words)]
+    meaningful = [(i, word) for i, word in candidates
+                  if word and word not in ignored and len(word) > 2]
+    return meaningful[-1][0] if meaningful else max(0, len(words) - 1)
+
+
+def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
+    """Draw a style-specific caption frame on ASTRA's clean dark canvas."""
+    if style not in {"control", "kinetic", "cinematic"}:
+        raise ValueError("Unsupported caption style")
     image = Image.new("RGB", (WIDTH, HEIGHT), (7, 10, 18))
     draw = ImageDraw.Draw(image)
     words = str(text).split()
-    font_size = 88 if len(words) <= 4 else 78
+    font_size = (104 if len(words) <= 4 else 88) if style == "cinematic" else (88 if len(words) <= 4 else 78)
     font = _font(font_size)
     lines, current = [], []
     for word in words:
@@ -126,10 +141,15 @@ def _caption_frame(text: str, output: Path, index: int):
     if len(lines) > 3:
         raise ValueError("Caption exceeds the safe three-line display limit")
 
-    # The final word receives a warm accent; all other words remain white.
-    accent_index = max(0, len(words) - 1)
-    line_height = font_size + 34
-    y = (HEIGHT - len(lines) * line_height) // 2
+    # Preserve the old treatment as a control; new styles emphasize a content word.
+    accent_index = max(0, len(words) - 1) if style == "control" else _caption_emphasis_index(words)
+    line_height = font_size + (42 if style == "cinematic" else 34)
+    if style == "cinematic":
+        y = int(HEIGHT * 0.40) - (len(lines) * line_height) // 2
+    elif style == "kinetic":
+        y = int(HEIGHT * 0.46) - (len(lines) * line_height) // 2
+    else:
+        y = (HEIGHT - len(lines) * line_height) // 2
     word_index = 0
     for line_words in lines:
         widths = [draw.textbbox((0, 0), w, font=font)[2] for w in line_words]
@@ -160,7 +180,8 @@ def _verify_mp4_streams(target: Path) -> None:
 
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                          speed: float = 1.04, fps: int = FPS,
-                         duration_profile: str = LEGACY_REVIEW) -> dict:
+                         duration_profile: str = LEGACY_REVIEW,
+                         caption_style: str = "kinetic") -> dict:
     """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
     narration = " ".join(str(narration).split())
     if not narration:
@@ -169,6 +190,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         raise ValueError("Voice speed must be between 0.75 and 1.25")
     if int(fps) != FPS:
         raise ValueError("Only 30 fps output is supported")
+    if caption_style not in {"control", "kinetic", "cinematic"}:
+        raise ValueError("Unsupported caption style")
     # Import lazily so text-only validation/tests do not download or initialize models.
     from studio_renderer import voice_engine
     engine = voice_engine()
@@ -238,17 +261,25 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             segment_duration = duration + pause
             frame = work / f"caption-frame-{index:04d}.png"
             segment = work / f"segment-{index:04d}.mp4"
-            _caption_frame(phrase, frame, index)
+            _caption_frame(phrase, frame, index, style=caption_style)
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
                              "visual": "animated_caption_on_solid_background",
-                             "caption_style": "kinetic_bold_word_accent"})
+                             "caption_style": caption_style})
             cursor += segment_duration
+            zoom_limit = {"control": "1.03", "kinetic": "1.06", "cinematic": "1.09"}[caption_style]
+            zoom_step = "0.0005" if caption_style == "control" else "0.0008"
+            fade_duration = "0.22" if caption_style == "cinematic" else "0.16"
+            video_filter = (
+                f"zoompan=z='min(zoom+{zoom_step},{zoom_limit})':"
+                "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                f"d=1:s=1080x1920:fps=30,fade=t=in:st=0:d={fade_duration},format=yuv420p"
+            )
             segment_command = [
                 get_ffmpeg_exe(), "-y",
                 "-loop", "1", "-framerate", str(FPS), "-i", str(frame),
                 "-t", f"{segment_duration:.6f}", "-an",
-                "-vf", "zoompan=z='min(zoom+0.0008,1.06)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=1:s=1080x1920:fps=30,fade=t=in:st=0:d=0.16,format=yuv420p",
+                "-vf", video_filter,
                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                 "-r", str(FPS), "-pix_fmt", "yuv420p", str(segment),
             ]
@@ -281,6 +312,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "narration_pause_profile": "punctuation_adaptive_v1",
             "burned_in": True,
             "overlay_method": "animated_caption_zoom_on_solid_background",
+            "caption_style": caption_style,
             "caption_coverage_complete": bool(manifest) and captioned_words == len(narration.split()),
             "captioned_words": captioned_words,
         }
@@ -290,6 +322,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "duration_profile_within_range": duration_check["within_profile"],
             "caption_count": len(chunks), "resolution": "1080x1920",
             "voice": voice, "speed": round(float(speed), 3), "caption_duration_profile": duration_profile,
+            "caption_style": caption_style,
             "burned_in_captions": True, "caption_coverage_complete": sidecar["caption_coverage_complete"],
             "quality_check": "passed", "published": False}
 
@@ -301,9 +334,12 @@ def main():
     parser.add_argument("--voice", default="af_heart")
     parser.add_argument("--speed", type=float, default=1.04)
     parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
+    parser.add_argument("--caption-style", choices=("control", "kinetic", "cinematic"),
+                        default="kinetic")
     args = parser.parse_args()
     print(json.dumps(render_caption_video(args.script, args.output, args.voice, args.speed,
-                                         duration_profile=args.duration_profile), indent=2))
+                                         duration_profile=args.duration_profile,
+                                         caption_style=args.caption_style), indent=2))
 
 
 if __name__ == "__main__":
