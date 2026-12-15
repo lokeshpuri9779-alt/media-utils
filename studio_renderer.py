@@ -767,11 +767,7 @@ def draw_visual(im,s,t,u,accent):
             hd.ellipse((cx-size/2-8,cy-size/2-8,cx+size/2+8,cy+size/2+8),fill=accent+(70,))
             im.paste(Image.alpha_composite(im.convert('RGBA'),halo.filter(ImageFilter.GaussianBlur(24))).convert('RGB'))
             im.paste(texture,(int(cx-size/2),int(cy-size/2)),texture)
-            # Apply the authored fiction camera after scene art is composed and before
-    # text layers are drawn, keeping typography stable while the scene moves.
-    if genre == 'fiction':
-        im = _apply_story_camera(im, s, u, float(s.get('duration') or 0))
-    d=ImageDraw.Draw(im)
+            d=ImageDraw.Draw(im)
             for k in range(3):
                 angle=int(t*28+k*110)
                 d.arc((cx-size*.67,cy-size*.30,cx+size*.67,cy+size*.30),angle,angle+70,fill=accent,width=3)
@@ -1403,6 +1399,10 @@ def render_frame(plan,t,genre,total):
     # Fiction Shorts keep a locked camera in every production path.
     # Experimental camera transforms are intentionally not invoked here;
     # acting, expressions and prop states remain animated within the frame.
+    # Apply authored fiction camera after scene art is composed and before
+    # text layers are drawn, keeping typography stable while the scene moves.
+    if genre == 'fiction':
+        im = _apply_story_camera(im, s, u, float(s.get('duration') or 0))
     d=ImageDraw.Draw(im)
     comparison_labels=s.get('comparison_labels') or []
     if len(comparison_labels)==2:
