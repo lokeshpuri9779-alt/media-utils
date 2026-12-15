@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, generate, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
