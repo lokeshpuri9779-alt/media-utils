@@ -124,7 +124,7 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
     def test_rejects_out_of_profile_caption_duration(self):
         captions_path = self.root / "rayvan-short.captions.json"
         captions = json.loads(captions_path.read_text(encoding="utf-8"))
-        captions["duration_seconds"] = 37.94
+        captions["duration_seconds"] = 47.665
         captions["duration_profile_within_range"] = True
         captions_path.write_text(json.dumps(captions), encoding="utf-8")
         import hashlib
@@ -133,7 +133,7 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
             json.dumps(self.preview, sort_keys=True), encoding="utf-8")
         self.write_auth()
         p1, p2 = self.patch_upstream()
-        with p1, p2, self.assertRaisesRegex(ValueError, "duration_outside_profile"):
+        with p1, p2, self.assertRaisesRegex(ValueError, "outside_50_60"):
             self.call()
 
     def test_rejects_reviewer_identity_reuse(self):
