@@ -103,36 +103,37 @@ def review_pacing(story: dict, format_name: str = "shorts") -> dict:
 
  
 def validate_generated_story(beats, provider="ASTRA"):
-    """Validate the four-beat renderer structure; report style metrics only.
+    """Validate renderable story structure without editorial word-count rules.
 
-    Word count, dialogue and cliffhanger density are creative choices. They
-    remain measurable feedback, not rejection criteria.
+    Four beats remain the renderer's story schema. Narration length, dialogue,
+    and cliffhanger placement are measured for diagnostics but are not blockers.
     """
     if not isinstance(beats, list) or len(beats) != 4:
-        raise ValueError(provider + " requires exactly four cinematic beats")
+        raise ValueError(provider + " requires four cinematic beats")
     if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError(provider + " returned an invalid story beat")
     speeches = [str(beat.get("speech") or "").strip() for beat in beats]
     if any(not speech for speech in speeches):
-        raise ValueError(provider + " narration is missing")
+        raise ValueError(provider + " narration must not be empty")
     counts = [len(_words(speech)) for speech in speeches]
-    total = sum(counts)
-    dialogue_beats = sum(
-        1 for speech in speeches if re.search(r'["“].+?["”]', speech)
-    )
+    dialogue_beats = sum(1 for speech in speeches if re.search(r'["“].+?["”]', speech))
     cliffhanger_beats = sum(
         1 for speech in speeches[:-1]
-        if re.search(
-            r'\?|\b(?:just as|only to|before [a-z]+ could|only then)\b',
-            " ".join(speech.split()[-12:])
-        )
+        if re.search(r'\?|\b(?:just as|only to|before [a-z]+ could|only then)\b',
+                     " ".join(speech.split()[-12:]))
     )
+    total = sum(counts)
     return {
         "word_count": total,
         "beat_word_counts": counts,
         "dialogue_beat_count": dialogue_beats,
         "cliffhanger_beat_count": cliffhanger_beats,
         "estimated_seconds_at_150_wpm": round(total / 150 * 60),
-        "duration_target_advisory": True,
+        "editorial_findings": [
+            finding for finding, present in (
+                ("consider_character_dialogue", dialogue_beats == 0),
+                ("consider_stronger_scene_hooks", cliffhanger_beats < 2),
+            ) if present
+        ],
         "approval": False,
     }
