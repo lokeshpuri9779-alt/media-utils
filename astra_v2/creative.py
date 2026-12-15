@@ -107,7 +107,7 @@ def script_duration_preflight(story, minimum_words=None, maximum_words=None):
     against an arbitrary 154–168 word estimate.
     """
     beats = story.get("story_beats") if isinstance(story, dict) else None
-    if not isinstance(beats, list) or len(beats) != 4:
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
         return False
     return narration_word_count(story) > 0
 
