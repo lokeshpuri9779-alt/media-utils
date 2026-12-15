@@ -47,7 +47,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("distinguishable without dialogue tags", omniroute.PROMPT)
         self.assertIn("force a choice", omniroute.PROMPT)
         self.assertIn("speech signatures and relationships consistent", omniroute.PROMPT)
-        self.assertIn("End beats one, two and", omniroute.PROMPT)
+        self.assertIn("end beats one, two and", omniroute.PROMPT)
         self.assertIn("sound cues only when caused by visible action", omniroute.PROMPT)
 
     def test_generated_story_reports_length_without_rejecting_style_choices(self):
@@ -62,7 +62,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertFalse(result["approval"])
         without_dialogue = [{"speech": "A concise beat."} for _ in range(4)]
         result = validate_generated_story(without_dialogue)
-        self.assertEqual(result["word_count"], 8)
+        self.assertEqual(result["word_count"], 12)
         self.assertIn("consider_character_dialogue", result["editorial_findings"])
         self.assertIn("consider_stronger_scene_hooks", result["editorial_findings"])
 
