@@ -9,6 +9,13 @@ class StoryPlanningTests(unittest.TestCase):
             with self.subTest(story=story["content_id"]):
                 self.assertEqual(planning_issues(story), [])
 
+    def test_one_word_beats_are_not_rejected_by_word_count(self):
+        sample = dict(catalog()[0])
+        sample["story_beats"] = [dict(b) for b in sample["story_beats"]]
+        for beat in sample["story_beats"]:
+            beat["speech"] = "Continue."
+        self.assertNotIn("empty_narration", planning_issues(sample))
+
     def test_reject_missing_payoff_and_repeated_beats(self):
         sample = dict(catalog()[0])
         sample["story_beats"] = [dict(b) for b in sample["story_beats"]]
