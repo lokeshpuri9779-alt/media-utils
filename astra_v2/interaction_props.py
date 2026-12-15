@@ -13,6 +13,8 @@ def prop_for_shot(shot):
     text = " ".join(str(shot.get(k) or "") for k in
                     ("visual_intent", "visual_prompt", "speech", "action")).lower()
     action = shot.get("story_action", "idle")
+    if re.search(r"\b(?:orchard gate|gate|hinge|latch|twine|knot)\b", text):
+        return "orchard_gate"
     if action in ("carry", "pick", "push", "pull") and re.search(
             r"\b(?:box|boxes|parcel|parcels|crate|crates|package|packages|cart|carts)\b", text):
         return "parcel"
@@ -47,6 +49,38 @@ def draw_interaction_prop(image, shot, t):
                             outline=(70, 52, 40), width=7)
         d.line((x-72, y-10, x+72, y-10), fill=(236, 204, 142), width=9)
         d.line((x, y-65, x, y+65), fill=(236, 204, 142), width=9)
+    elif prop == "orchard_gate":
+        # Fixed orchard frame; only the hinged panel and narrated repair detail move.
+        gate_left, gate_right = 350, 820
+        post_top, post_bottom = 650, 1240
+        d.rectangle((gate_left-24,post_top,gate_left+24,post_bottom),
+                    fill=(111,76,48),outline=(65,48,37),width=7)
+        d.rectangle((gate_right-24,post_top,gate_right+24,post_bottom),
+                    fill=(111,76,48),outline=(65,48,37),width=7)
+        swing = int(48*math.sin(t*4.0)) if action in ("open","push","pull") else 0
+        panel_right = gate_right+swing
+        d.polygon([(gate_left+24,post_top+45),(panel_right,post_top+85),
+                   (panel_right,post_bottom-45),(gate_left+24,post_bottom-5)],
+                  fill=(151,105,63),outline=(65,48,37))
+        for yy in (post_top+175,post_top+390):
+            d.line((gate_left+38,yy,panel_right-12,yy+35),fill=(93,65,43),width=22)
+        repaired = action == "repair"
+        hinge_x = gate_right if repaired else gate_right+34
+        d.ellipse((hinge_x-22,post_bottom-125,hinge_x+22,post_bottom-81),
+                  fill=(142,154,164),outline=(47,55,62),width=6)
+        d.line((gate_right,post_bottom-102,hinge_x,post_bottom-102),
+               fill=(142,154,164),width=15)
+        if re.search(r"\b(?:twine|knot)\b", text):
+            snapped = bool(re.search(r"\b(?:snap|snapped|snaps|broken)\b", text))
+            y = post_top+110
+            if snapped:
+                d.line((gate_left+35,y,gate_left+155,y-35),fill=(205,177,126),width=8)
+                d.line((gate_left+210,y+32,gate_left+315,y-10),fill=(205,177,126),width=8)
+            else:
+                d.line((gate_left+35,y,gate_left+145,y+28,gate_left+210,y-12,
+                        gate_left+285,y+20),fill=(205,177,126),width=9)
+                d.ellipse((gate_left+185,y-32,gate_left+235,y+18),
+                          outline=(205,177,126),width=7)
     else:
         # Repair tool follows the actor's gesture, not a separate random path.
         x = 650 + dx
