@@ -86,12 +86,11 @@ def snapshot(story, plan=None):
             "planned_environment": _text(shot.get("story_environment")),
             "planned_midpoint_seconds": _midpoint(shot),
         })
-    # The four-frame review sheet can be aligned only when the encoded
-    # four-beat narration plan supplies actual, strictly increasing timings.
-    # Never guess shot times from equal quarters or narrative order.
+    # Scene timing is retained for every authored beat. The four-frame contact
+    # sheet remains a separate uniform evidence sample, not a scene-count limit.
     midpoints = [beat["planned_midpoint_seconds"] for beat in expected]
     aligned_times = (
-        midpoints if len(expected) == len(plan) and len(expected) >= 2
+        midpoints if 2 <= len(expected) <= MAX_BEATS and len(plan) == len(expected)
         and all(t is not None for t in midpoints)
         and all(a < b for a, b in zip(midpoints, midpoints[1:]))
         else None
@@ -152,8 +151,16 @@ def build_packet(source, asset_receipt, contact_manifest):
     )
     if strategy == "planned_beat_midpoints" and not aligned:
         raise ValueError("storybeat_frame_timestamps_mismatch")
-    # A four-frame uniform sample is NOT guaranteed to align with four story
-    # shots, even when both happen to have the same count.
+    beat_timing_aligned = (
+        isinstance(planned_times, list)
+        and len(planned_times) == len(source["beats"])
+        and shot_count == len(source["beats"])
+        and 2 <= len(planned_times) <= MAX_BEATS
+        and all(type(t) in (int, float) and math.isfinite(t) for t in planned_times)
+        and all(a < b for a, b in zip(planned_times, planned_times[1:]))
+    )
+    # A four-frame uniform sample is NOT guaranteed to align with every story
+    # scene. Per-scene midpoint timing is stored separately for review timelines.
     rows = []
     for beat in source["beats"]:
         i = beat["beat"]
@@ -181,7 +188,9 @@ def build_packet(source, asset_receipt, contact_manifest):
         "rendered_shot_count": shot_count,
         "frame_sample_count": count,
         "sample_times_seconds": times,
+        "beat_midpoint_times_seconds": source.get("beat_midpoint_times_seconds"),
         "sample_alignment": "planned_storybeat_midpoints" if aligned else "not_established",
+        "beat_timing_alignment": "planned_storybeat_midpoints" if beat_timing_aligned else "not_established",
         "review_status": "pending_independent_visual_inspection",
         "semantic_quality": "not_verified",
         "publication_approval": False,
