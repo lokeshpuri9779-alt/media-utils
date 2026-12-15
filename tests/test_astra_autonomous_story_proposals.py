@@ -63,6 +63,21 @@ class AutonomousStoryProposalTests(unittest.TestCase):
         self.assertGreaterEqual(len(payoff), 30)
         self.assertEqual(len({item["plot_fingerprint"] for item in candidates}), 1200)
 
+    def test_narrated_animal_subject_precedes_incidental_legacy_visual(self):
+        from astra_v2.autonomous_story_proposals import _visual_for_beat
+        self.assertEqual(
+            _visual_for_beat(
+                "A curious fox heard the warning signal from the tower.",
+                "observatory", "signal"),
+            "fox",
+        )
+        self.assertEqual(
+            _visual_for_beat(
+                "A warning signal crossed the harbor without an animal nearby.",
+                "coastal library", "signal"),
+            "signal",
+        )
+
     def test_each_visual_tag_is_supported_by_its_own_beat(self):
         import re
         from astra_v2.story_subject_taxonomy import SUBJECTS
