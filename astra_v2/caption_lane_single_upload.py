@@ -18,7 +18,7 @@ import re
 from astra_v2.caption_lane_publish_authorization import (
     verify_caption_lane_publish_authorization,
 )
-from astra_v2.caption_duration_profiles import PUBLISHER_SHORT, validate_duration_profile
+from astra_v2.caption_duration_profiles import PUBLISHER_SHORT, validate_publisher_upload_duration
 from astra_v2.youtube import Youtube
 
 CHANNEL_ID_PATTERN = re.compile(r"UC[A-Za-z0-9_-]{22}")
@@ -136,9 +136,7 @@ def publish_caption_lane_once(
             or captions.get("burned_in") is not True
             or captions.get("caption_coverage_complete") is not True):
         raise ValueError("caption_lane_upload_caption_evidence_invalid")
-    duration_check = validate_duration_profile(candidate, captions.get("duration_seconds"))
-    if not duration_check["within_profile"]:
-        raise ValueError("caption_lane_upload_duration_outside_profile")
+    validate_publisher_upload_duration(candidate, captions.get("duration_seconds"))
 
     description_lines = description.splitlines()
     identity_lines = [line.strip() for line in description_lines if line.strip().startswith(("ASTRA-ID:", "ASTRA-V2-ID:"))]
