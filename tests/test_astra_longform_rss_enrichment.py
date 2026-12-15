@@ -311,7 +311,7 @@ A second paragraph adds source context and explains what the mission team plans 
                  'summary': 'The recall covers specific batches of the product.'},
             ],
         }
-        self.assertIsNone(story_candidate([item]))
+        self.assertIsNotNone(story_candidate([item]))
 
     def test_longform_plan_allows_headlines_without_summaries(self):
         item = {
