@@ -62,7 +62,7 @@ def causal_diversity_guidance(prior_count):
     return (
         " Distinct required causal mechanism (do not copy this wording as story text): "
         + selected + ". The conflict, decisive choice and final consequence must "
-        "be visible in four beats and causally different from recent publications. "
+        "be visible across the adaptive scene sequence and causally different from recent publications. "
         "Avoid the recently overused relay race, lost festival key, frozen beacon, "
         "blocked travel route, machinery jam, tool-and-gear repair, and lantern "
         "restoration formulas. Do not merely rename a character, substitute a "
