@@ -217,11 +217,8 @@ def _project_html(story: dict, plan: list[dict], duration: float, media_names: d
             f'{start:.3f});'
         )
         if scene.get("visual") == "media" and media_names.get(idx):
-            scale_to = 1.09 if str(scene.get("media_motion") or "") == "push" else 1.035
-            tweens.append(
-                f'tl.fromTo("#media-{idx}",{{scale:1.01}},'
-                f'{{scale:{scale_to:.3f},duration:{dur:.3f},ease:"none"}},{start:.3f});'
-            )
+            # Media stays at a constant scale; no automatic zoom tween.
+            pass
         elif scene.get("visual") == "tidal_lock":
             tweens.append(
                 f'tl.fromTo("#moon-arm-{idx}",{{rotation:0}},'
