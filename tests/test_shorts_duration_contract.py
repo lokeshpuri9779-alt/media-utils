@@ -17,7 +17,7 @@ class ShortsDurationContractTests(unittest.TestCase):
         self.assertFalse(duration_within_format(43200.01, "long"))
 
     def test_invalid_duration_is_rejected(self):
-        for value in (None, "unknown", float("nan")):
+        for value in (None, "unknown", 0, -1, float("nan"), float("inf")):
             with self.subTest(value=value):
                 self.assertFalse(duration_within_format(value, "short"))
 
