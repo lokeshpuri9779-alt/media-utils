@@ -105,11 +105,11 @@ def review_pacing(story: dict, format_name: str = "shorts") -> dict:
 def validate_generated_story(beats, provider="ASTRA"):
     """Validate renderable story structure without editorial word-count rules.
 
-    Four beats remain the renderer's story schema. Narration length, dialogue,
-    and cliffhanger placement are measured for diagnostics but are not blockers.
+    The renderer consumes a bounded list of story beats. Narration length, dialogue,
+    and cliffhanger placement are diagnostics, not blockers.
     """
-    if not isinstance(beats, list) or len(beats) != 4:
-        raise ValueError(provider + " requires four cinematic beats")
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
+        raise ValueError(provider + " requires 2 to 24 cinematic beats")
     if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError(provider + " returned an invalid story beat")
     speeches = [str(beat.get("speech") or "").strip() for beat in beats]
