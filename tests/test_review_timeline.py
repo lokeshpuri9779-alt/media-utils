@@ -97,6 +97,18 @@ class ReviewTimelineTests(unittest.TestCase):
                         ValueError, "unaligned_review_storybeat_timestamps"):
                     beat_sample_schedule(variant, 23.4)
 
+    def test_adaptive_scene_timeline_uses_each_scene_midpoint(self):
+        packet = {
+            "beats": [{"beat": i} for i in range(7)],
+            "beat_timing_alignment": "planned_storybeat_midpoints",
+            "beat_midpoint_times_seconds": [2, 5, 8, 11, 14, 17, 20],
+        }
+        schedule = beat_sample_schedule(packet, 23.4)
+        self.assertEqual(len(schedule), 42)
+        self.assertEqual(schedule[0]["beat"], 1)
+        self.assertEqual(schedule[-1]["beat"], 7)
+        self.assertEqual(schedule[-1]["frame"], 6)
+
     def test_rejects_excessive_sample_count_or_duration(self):
         with self.assertRaisesRegex(ValueError, "invalid_review_sample_count"):
             beat_sample_schedule(self.packet, 23.4, per_beat=99)
