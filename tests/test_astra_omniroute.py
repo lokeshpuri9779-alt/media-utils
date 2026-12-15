@@ -50,7 +50,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("End beats one, two and", omniroute.PROMPT)
         self.assertIn("sound cues only when caused by visible action", omniroute.PROMPT)
 
-    def test_generated_story_length_is_bounded_and_not_thin(self):
+    def test_generated_story_reports_length_without_rejecting_style_choices(self):
         from astra_v2.story_pacing import validate_generated_story
         beats = [{"speech": " ".join(["word"] * 40) + (" only then" if i < 2 else ".")}
                  for i in range(4)]
