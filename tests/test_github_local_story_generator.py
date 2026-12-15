@@ -526,8 +526,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             validate_source_pack(rows, "current_news")
 
     def test_entertainment_lanes_do_not_require_sources(self):
-        prompt = _build_prompt("science_explained", [], 42)
-        self.assertNotIn("Use ONLY the supplied source pack", prompt)
+        prompt = _build_prompt("mystery", [], 42)
+        self.assertNotIn("VERIFIED SOURCE PACK", prompt)
         self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_quick_quiz_is_required_to_use_a_validated_source_pack(self):
@@ -607,15 +607,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             validate_source_pack(rows, "psychology")
 
     def test_entertainment_prompt_does_not_require_evidence_pack(self):
-        prompt = _build_prompt("science_explained", [], 42, [
+        prompt = _build_prompt("mystery", [], 42, [
             {"title": "Study A", "url": "https://a.example", "publisher": "Publisher A"},
             {"title": "Study B", "url": "https://b.example", "publisher": "Publisher B"},
         ])
-        self.assertNotIn("Use ONLY the supplied source pack for factual claims", prompt)
+        self.assertNotIn("VERIFIED SOURCE PACK", prompt)
         self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_supplied_sources_are_optional_in_entertainment_prompt(self):
-        prompt = _build_prompt("science_explained", [], 42, [
+        prompt = _build_prompt("mystery", [], 42, [
             {"title": "Study A", "url": "https://a.example/study",
              "published": "2026-12-14", "publisher": "Publisher A",
              "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
@@ -623,7 +623,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
              "published": "2026-12-14", "publisher": "Publisher B",
              "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ])
-        self.assertNotIn("Use ONLY the supplied source pack for factual claims", prompt)
+        self.assertNotIn("VERIFIED SOURCE PACK", prompt)
         self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_factual_source_pack_rejects_unparseable_publication_dates(self):
@@ -638,12 +638,17 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "publication date"):
             validate_source_pack(rows, "science_explained")
 
-    def test_current_news_lane_is_explicitly_fictional(self):
+    def test_current_news_lane_requires_verified_evidence(self):
         prompt = _build_prompt("current_news", [], 42, [
-            {"title": "A verified headline", "url": "https://example.com/story"}
+            {"title": "A verified headline", "url": "https://example.com/story",
+             "published": "2026-12-14", "publisher": "Publisher A",
+             "summary": "Independent reporting describes the confirmed development, identifies the organizations involved, and explains the verified procedural context."},
+            {"title": "A second report", "url": "https://publisher-b.example/story",
+             "published": "2026-12-14", "publisher": "Publisher B",
+             "summary": "A separate publisher reports the same development and provides additional verified context about the latest update and its implications."},
         ])
-        self.assertIn("fictional breaking-news-style scenario", prompt)
-        self.assertIn("never imply it is real news", prompt)
+        self.assertIn("VERIFIED SOURCE PACK", prompt)
+        self.assertIn("Every real-world factual claim must be directly supported", prompt)
 
     def test_sourced_factual_prompt_includes_verified_evidence_and_restrictions(self):
         sources = [
