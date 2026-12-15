@@ -189,7 +189,7 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertIn("distinguishable without dialogue tags", prompt)
         self.assertIn("force a choice", prompt)
         self.assertIn("speech signatures and relationships consistent", prompt)
-        self.assertIn("End beats one, two and", prompt)
+        self.assertIn("let non-final beats end", prompt)
         self.assertIn("sound cues only when caused by visible action", prompt)
 
     def test_valid_scene_aware_story_returns_environment_and_subject_tags(self):
