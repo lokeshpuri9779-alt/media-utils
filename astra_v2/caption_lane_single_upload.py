@@ -18,6 +18,7 @@ import re
 from astra_v2.caption_lane_publish_authorization import (
     verify_caption_lane_publish_authorization,
 )
+from astra_v2.caption_duration_profiles import PUBLISHER_SHORT, validate_duration_profile
 from astra_v2.youtube import Youtube
 
 CHANNEL_ID_PATTERN = re.compile(r"UC[A-Za-z0-9_-]{22}")
@@ -127,6 +128,17 @@ def publish_caption_lane_once(
         raise ValueError("caption_lane_source_candidate_identity_mismatch")
     if candidate.get("approved") is not False or candidate.get("production_ready") is not False or candidate.get("published") is not False:
         raise ValueError("caption_lane_source_candidate_promotion_invalid")
+    if candidate.get("caption_duration_profile") != PUBLISHER_SHORT:
+        raise ValueError("caption_lane_upload_duration_profile_must_be_publisher_short")
+    captions = json.loads(captions_path.read_text(encoding="utf-8"))
+    if (captions.get("caption_duration_profile") != PUBLISHER_SHORT
+            or captions.get("duration_profile_within_range") is not True
+            or captions.get("burned_in") is not True
+            or captions.get("caption_coverage_complete") is not True):
+        raise ValueError("caption_lane_upload_caption_evidence_invalid")
+    duration_check = validate_duration_profile(candidate, captions.get("duration_seconds"))
+    if not duration_check["within_profile"]:
+        raise ValueError("caption_lane_upload_duration_outside_profile")
 
     description_lines = description.splitlines()
     identity_lines = [line.strip() for line in description_lines if line.strip().startswith(("ASTRA-ID:", "ASTRA-V2-ID:"))]
