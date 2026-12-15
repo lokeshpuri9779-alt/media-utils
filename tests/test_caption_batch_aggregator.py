@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import aggregate_batch, validate_rendered_package, main
@@ -70,6 +71,15 @@ def write_package(root: Path, name: str, premise: str = (
 
 
 class CaptionBatchAggregatorTests(unittest.TestCase):
+    def setUp(self):
+        self.video_probe = patch(
+            "astra_v2.caption_batch_aggregator.probe_video_duration", return_value=33.0
+        )
+        self.video_probe.start()
+
+    def tearDown(self):
+        self.video_probe.stop()
+
     def test_only_complete_reviewed_mp4_packages_enter_history(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -221,6 +231,54 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             review_path.write_text(json.dumps(review), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "counts do not match"):
                 validate_rendered_package(candidate_path)
+
+    def test_review_package_rejects_actual_mp4_duration_mismatch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            with patch("astra_v2.caption_batch_aggregator.probe_video_duration", return_value=34.0):
+                with self.assertRaisesRegex(ValueError, "actual MP4 duration"):
+                    validate_rendered_package(candidate_path)
+
+    def test_review_package_rejects_duration_outside_selected_profile(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+            candidate["caption_duration_profile"] = "publisher_short_50_60_v1"
+            candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+            review_path = candidate_path.with_name("rayvan-short.review.json")
+            review = json.loads(review_path.read_text(encoding="utf-8"))
+            review["render"]["duration_seconds"] = 44.0
+            review["render"]["caption_duration_profile"] = "publisher_short_50_60_v1"
+            review_path.write_text(json.dumps(review), encoding="utf-8")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["duration_seconds"] = 44.0
+            captions["caption_duration_profile"] = "publisher_short_50_60_v1"
+            captions["captions"][0]["end"] = 44.0
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "outside selected profile"):
+                validate_rendered_package(candidate_path)
+
+    def test_review_package_accepts_duration_inside_selected_profile(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+            candidate["caption_duration_profile"] = "publisher_short_50_60_v1"
+            candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+            review_path = candidate_path.with_name("rayvan-short.review.json")
+            review = json.loads(review_path.read_text(encoding="utf-8"))
+            review["render"]["duration_seconds"] = 53.0
+            review["render"]["caption_duration_profile"] = "publisher_short_50_60_v1"
+            review_path.write_text(json.dumps(review), encoding="utf-8")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["duration_seconds"] = 53.0
+            captions["caption_duration_profile"] = "publisher_short_50_60_v1"
+            captions["captions"][0]["end"] = 53.0
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with patch("astra_v2.caption_batch_aggregator.probe_video_duration", return_value=53.0):
+                _, package = validate_rendered_package(candidate_path)
+            self.assertEqual(package["duration_seconds"], 53.0)
 
     def test_review_package_rejects_caption_duration_mismatch(self):
         with tempfile.TemporaryDirectory() as temp:
