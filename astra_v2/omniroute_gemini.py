@@ -131,10 +131,11 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "Avoid complex machinery, bridge or cable repairs, large-gap jumps, "
         "rescue rigging, and simultaneous multi-prop actions. Keep each beat's "
         "physical action simple enough for the current animal puppet renderer. "
-        "Use 2 to 24 cinematic story beats, choosing the count needed for a clear cause-and-effect progression. "
-        "Beat one cold-opens on a specific disruption, unanswered question and "
-        "clear stakes; no greeting or slow preamble. Later beats show attempts, obstacles, discoveries and consequences. "
-        "The final beat resolves the opening question through a decisive action and a memorable emotional image. "
+        "Use 2-24 cinematic story beats with fast cause-and-effect progression. "
+        "The opening scene begins with a specific disruption, unanswered question and "
+        "clear stakes; no greeting or slow preamble. Middle scenes develop attempts, "
+        "obstacles, clues and consequences. The final scene resolves the opening "
+        "question through a decisive action and memorable emotional image. "
         "The consequence of each beat must directly cause the next beat's action; "
         "seed the twist clue before revealing it, and make the final payoff use "
         "that established clue rather than coincidence or a new object. "
@@ -147,12 +148,11 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "must be distinguishable without dialogue tags; avoid interchangeable voices, "
         "generic inspirational lines and repeated catchphrases. Make each spoken line "
         "change the relationship, reveal a motive or force a choice. Keep traits, wants, "
-        "speech signatures and relationships consistent throughout. "
+        "speech signatures and relationships consistent throughout the story. "
         "Reveal personality through choices, not exposition. "
         "Never rename a character, swap their role, or reverse an established "
-        "relationship between scenes. End beats one, two and "
-        "three with a concrete unanswered question, looming consequence or new "
-        "evidence that pulls directly into the next beat. Add occasional specific "
+        "relationship between scenes. Use scene-ending questions, consequences "
+        "or clues where they naturally strengthen momentum. Add occasional specific "
         "sound cues only when caused by visible action (a bell rings, ice cracks, "
         "paws scrape); do not output a detached sound-effects list. Every beat "
         "must change the situation, reveal character or add evidence. No filler, "
@@ -171,15 +171,17 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "The environment must match the actual location in visual_prompt, and "
         "the exact story_environment token must appear in visual_prompt. "
         "Each visual_prompt describes one simple visible animal action in that "
-        "environment. Vary action, composition, location or a supported prop when it serves the story; do not change animal tags merely for variety. "
+        "environment. Across the story, create at least three genuinely "
+        "different shots through action, composition, location or a supported "
+        "prop; do not create variety by changing animal tags. "
         "Each beat must also have headline, speech, visual, label, story_beat. "
         "Use natural narration length for the story; do not pad, truncate or rewrite solely to meet a word-count or duration target. "
         "visual must be one of the supported animal subjects and must match the "
         "animal explicitly named in visual_prompt. Keep at least one protagonist "
         "visual tag consistent across two or more beats; never change tags merely "
         "to satisfy variety. story_beat one of reveal, build, mechanism, twist, payoff. "
-        "Use story_beat reveal for the first beat and payoff for the final beat; "
-        "intermediate beats may use any fitting role. "
+        "Use story_beat reveal for the opening scene and payoff for the final scene; "
+        "middle scenes may be build, mechanism or twist. "
         "Title 8-75 characters. "
         "Avoid recycled plots, copyrighted characters and recycled causal "
         "mechanisms, even if the species or props are changed. "
@@ -240,7 +242,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "central_conflict": {"type": "string"},
         "decisive_choice": {"type": "string"},
         "resolution": {"type": "string"},
-        "beats": {"type": "array", "items": beat_schema, "minItems": 4, "maxItems": 4},
+        "beats": {"type": "array", "items": beat_schema, "minItems": 2, "maxItems": 24},
         "visual_bible": {"type": "object", "properties": {
             "style": {"type": "string"}, "characters": names,
             "locations": names, "objects": names},
