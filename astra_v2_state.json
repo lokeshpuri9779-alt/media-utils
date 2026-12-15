@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2026-12-15",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 2,
+  "attempts": 3,
   "confirmed_today": 2,
-  "last_attempt_at": "2026-12-15T03:56:20.502733+00:00",
+  "last_attempt_at": "2026-12-15T04:19:06.383887+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -16883,28 +16883,95 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
-  "last_outcome": "published",
-  "last_preflight_at": "2026-12-15T03:58:18.900455+00:00",
-  "last_preflight_reason": "min_interval",
-  "last_preflight_outcome": "published",
+  "pending": {
+    "ptfSPv3cdjo": {
+      "content_id": "rayvan-forge-29b2fc50b3c760fa",
+      "title": "The Fox and the Harbor Lantern",
+      "day": "2026-12-15",
+      "uploaded_at": "2026-12-15T04:19:08.973605+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "e31a11c7a86a8c2c9ea187161dac21eda2cfbef94eb764604c2f63a93a064e77",
+      "story_beats": [
+        {
+          "headline": "THE DARK BEACON",
+          "speech": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+          "visual": "signal",
+          "visual_prompt": "signal: At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+          "visual_intent": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+          "label": "NO LIGHT",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE WIND WON",
+          "speech": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+          "visual": "lantern",
+          "visual_prompt": "lantern: The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+          "visual_intent": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+          "label": "FLAME OUT",
+          "story_beat": "build",
+          "story_actor_actions": {
+            "fox": "carry"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SHELTERED WINDOW",
+          "speech": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+          "visual": "lantern",
+          "visual_prompt": "lantern: The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+          "visual_intent": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+          "label": "STEADY BEAM",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE BOAT CAME HOME",
+          "speech": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+          "visual": "ship",
+          "visual_prompt": "ship: The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+          "visual_intent": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+          "label": "SAFE HARBOR",
+          "story_beat": "payoff",
+          "story_actor_actions": {
+            "fox": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
+  "last_outcome": "processing",
+  "last_error": "",
+  "last_preflight_at": "2026-12-15T04:16:50.481200+00:00",
+  "last_preflight_reason": "ready",
+  "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-15T03:58:19.512614+00:00",
+    "at": "2026-12-15T04:19:09.519906+00:00",
     "early_tests": "success",
     "preflight_step": "success",
-    "render_due": "false",
+    "render_due": "true",
     "job_status_before_persist": "success",
-    "dependencies_step": "skipped",
-    "publish_step": "skipped",
+    "dependencies_step": "success",
+    "publish_step": "success",
     "cover_tests": "",
-    "motion_tests": "skipped",
-    "animal_tests": "skipped",
-    "cover_package_tests": "skipped",
-    "quality_tests": "skipped",
-    "policy_tests": "skipped",
-    "queue_tests": "skipped",
-    "oauth_tests": "skipped",
-    "layer_tests": "skipped"
+    "motion_tests": "success",
+    "animal_tests": "success",
+    "cover_package_tests": "success",
+    "quality_tests": "success",
+    "policy_tests": "success",
+    "queue_tests": "success",
+    "oauth_tests": "success",
+    "layer_tests": "success"
   },
   "last_feedback_attempt_at": "2026-12-15T00:19:04.063668+00:00",
   "reserved": {
@@ -34111,13 +34178,76 @@
       "resolution": "The festival is saved as townspeople joyfully bounce over the rising surf",
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-forge-29b2fc50b3c760fa": {
+      "at": "2026-12-15T04:19:06.383867+00:00",
+      "title": "The Fox and the Harbor Lantern",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "e31a11c7a86a8c2c9ea187161dac21eda2cfbef94eb764604c2f63a93a064e77",
+      "story_beats": [
+        {
+          "headline": "THE DARK BEACON",
+          "speech": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+          "visual": "signal",
+          "visual_prompt": "signal: At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+          "visual_intent": "At the harbor, a fox keeper saw the lighthouse lantern go dark while a fishing boat approached the rocky channel.",
+          "label": "NO LIGHT",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE WIND WON",
+          "speech": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+          "visual": "lantern",
+          "visual_prompt": "lantern: The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+          "visual_intent": "The fox carried a spare lamp upstairs, but a gust extinguished its flame before the boat could see the tower.",
+          "label": "FLAME OUT",
+          "story_beat": "build",
+          "story_actor_actions": {
+            "fox": "carry"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SHELTERED WINDOW",
+          "speech": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+          "visual": "lantern",
+          "visual_prompt": "lantern: The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+          "visual_intent": "The fox placed the lamp behind the tower's thick glass and adjusted its reflector toward the safe channel.",
+          "label": "STEADY BEAM",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE BOAT CAME HOME",
+          "speech": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+          "visual": "ship",
+          "visual_prompt": "ship: The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+          "visual_intent": "The fishing boat followed the steady flashes past the rocks, and the fox watched it reach the harbor safely.",
+          "label": "SAFE HARBOR",
+          "story_beat": "payoff",
+          "story_actor_actions": {
+            "fox": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-15T03:58:19.512570+00:00",
-    "publication_outcome": "published",
-    "publication_reason": "min_interval",
-    "character_memory": "not_reported",
+    "at": "2026-12-15T04:19:09.519863+00:00",
+    "publication_outcome": "processing",
+    "publication_reason": "",
+    "character_memory": "not_approved_or_missing_identity",
     "character_memory_error": null,
     "first_candidate_manifest": false,
     "existing_character_proposal": false,
@@ -34125,37 +34255,74 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-15T03:58:19.512607+00:00",
+    "at": "2026-12-15T04:19:09.519899+00:00",
     "history_file_present": true,
-    "publication_outcome": "published",
+    "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-15T03:56:07.258579+00:00",
+    "at": "2026-12-15T04:17:39.483347+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-gemini-50b54030161c2cea0edb",
-    "video_url": "https://www.youtube.com/watch?v=GOtr33BieO0",
+    "content_id": "rayvan-forge-29b2fc50b3c760fa",
+    "video_url": "https://www.youtube.com/watch?v=ptfSPv3cdjo",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-15T03:58:19.511998+00:00",
-    "preflight_due": "false",
+    "at": "2026-12-15T04:19:09.519221+00:00",
+    "preflight_due": "true",
     "preflight_step": "success",
-    "publish_step": "skipped",
+    "publish_step": "success",
     "job_status_before_persist": "success",
-    "outcome": "published",
-    "reason": "min_interval",
-    "fresh_upload_attempted": false,
+    "outcome": "processing",
+    "reason": "",
+    "fresh_upload_attempted": true,
     "fresh_publication_confirmed": false,
-    "reconciled_previous_publication": true
+    "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-15T03:58:19.512539+00:00",
-    "collection_status": "not_applicable_publisher_skipped",
-    "publish_step": "skipped",
-    "selection_source": "no_render",
-    "counters": {},
+    "at": "2026-12-15T04:19:09.519756+00:00",
+    "collection_status": "collected",
+    "publish_step": "success",
+    "selection_source": "fresh_candidate_evaluation",
+    "counters": {
+      "ASTRA_STORY_SUPPLY": {
+        "eligible": 5,
+        "not_ready": 64,
+        "publication_rejected": {
+          "not_production_ready": 3
+        },
+        "seen": 92,
+        "total": 164
+      },
+      "ASTRA_STORY_HISTORY_FILTER": {
+        "before": 164,
+        "fingerprint": 0,
+        "id": 37,
+        "near_duplicate": 0,
+        "plot_key": 0,
+        "remaining": 126,
+        "title": 1,
+        "unplanned_original": 0
+      },
+      "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
+        "pool": 126,
+        "remaining": 4
+      },
+      "ASTRA_STORY_SELECTION": {
+        "already_seen": 0,
+        "approved": 1,
+        "background_preflight_rejected": 0,
+        "background_review_gaps": [],
+        "considered": 1,
+        "duration_rejected": 0,
+        "not_ready": 0,
+        "policy_rejected": {},
+        "render_exception": {},
+        "render_qa_rejected": 0,
+        "renderer_repair_rejected": 0
+      }
+    },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
   "last_reconciliation_at": "2026-12-15T00:21:21.056269+00:00",

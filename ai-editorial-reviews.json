@@ -5726,6 +5726,16 @@
         "review_model": "gemini-3.1-flash-lite"
       },
       "causal_repeat_evidence": null
+    },
+    {
+      "content_id": "rayvan-openrouter-ce1cca2632554d381c7e",
+      "story_sha256": "732570f92ea1c6b0f7392df5dbc90f55a44a73c4d54a3b1b973350e5e7e9d206",
+      "approved": false,
+      "issues": [
+        "reviewer_unavailable"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null
     }
   ]
 }
