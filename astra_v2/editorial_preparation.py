@@ -19,7 +19,7 @@ def prepare_for_editorial_review(proposal):
     issues = planning_issues(working)
     beats = working.get("story_beats")
     advisory_findings = []
-    if isinstance(beats, list) and 2 <= len(beats) <= 24:
+    if isinstance(beats, list) and beats:
         narration = " ".join(str(b.get("speech", "")) for b in beats if isinstance(b, dict))
         if len(narration.split()) < 45:
             advisory_findings.append("short_narration_may_need_expansion")
