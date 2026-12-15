@@ -21,7 +21,7 @@ permissions:
 
 concurrency:
   group: astra-caption-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   warm-model-caches:
@@ -253,7 +253,15 @@ jobs:
             git add data/story_history.jsonl
             if ! git diff --cached --quiet; then
               git commit -m "Record ASTRA parallel batch story fingerprints"
-              git push
+              for attempt in 1 2 3; do
+                git fetch origin main
+                git rebase origin/main
+                if git push origin HEAD:main; then
+                  break
+                fi
+                if [ "$attempt" -eq 3 ]; then exit 1; fi
+                sleep 2
+              done
             fi
           else
             echo "No successful candidates; originality history unchanged."

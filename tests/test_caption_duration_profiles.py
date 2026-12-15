@@ -13,10 +13,10 @@ class CaptionDurationProfileTests(unittest.TestCase):
 
     def test_publisher_profile_is_explicit_and_strict(self):
         candidate = {"caption_duration_profile": PUBLISHER_SHORT}
-        for duration in (50, 60):
+        for duration in (44.999, 65.001):
             with self.assertRaisesRegex(ValueError, "outside_profile"):
                 validate_duration_profile(candidate, duration)
-        for duration in (50.001, 55, 59.999):
+        for duration in (45, 50, 55, 60, 65):
             self.assertTrue(validate_duration_profile(candidate, duration)["valid"])
 
     def test_unknown_profile_fails_closed(self):
