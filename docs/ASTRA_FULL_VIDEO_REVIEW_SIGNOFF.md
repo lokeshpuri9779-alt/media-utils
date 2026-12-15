@@ -122,7 +122,7 @@ python -m astra_v2.independent_review_bundle \
 
 The intake refuses mismatched content IDs, story beats, exact MP4 bytes, JPEG hashes, missing evidence, ambiguous packet matches, duplicate archive members, traversal/symlinks, corrupt provenance or pre-existing destinations. A reviewer ZIP can contain evidence for **other** candidates in the same lane: the intake picks only the uniquely matching packet by its `content_id` and verifies its actual bytes.
 
-The resulting folder contains exactly `candidate.json`, `video.mp4`, `contact.jpg`, `review.story-review.json`, `completed-checklist.json` and `review-intake-status.json`. **All checklist boxes are initially false; no Ed25519 key, signature, approval or publishing action is created.** The reviewer must personally watch the complete MP4 and compare it against all four authored beats. The JPEG is only supporting evidence.
+The resulting folder contains exactly `candidate.json`, `video.mp4`, `contact.jpg`, `review.story-review.json`, `completed-checklist.json` and `review-intake-status.json`. **All checklist boxes are initially false; no Ed25519 key, signature, approval or publishing action is created.** The reviewer must personally watch the complete MP4 and compare it against every authored beat. The JPEG is only supporting evidence.
 
 After genuine independent review, a separately authorized reviewer may fill the checklist, run the existing signing CLI against these filenames, and deposit the verified signed decision according to the trusted branch instructions. Publishing still requires the existing editorial, media and publication gates. This intake does not add network/API calls or GitHub Actions storage.
 
