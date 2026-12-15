@@ -220,10 +220,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_prompt_prioritizes_natural_scene_lengths(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("do not force equal-length scenes", prompt)
-        self.assertIn("WORD-BUDGET RULE", prompt)
-        self.assertIn("concise and natural (6–20 words)", prompt)
+        self.assertIn("no fixed total word count", prompt.lower())
+        self.assertIn("question only when it improves the ending", prompt.lower())
+        self.assertNotIn("WORD-BUDGET RULE", prompt)
+        self.assertNotIn("6–20 words", prompt)
         self.assertNotIn("Each speech line must contain", prompt)
-        self.assertNotIn("14–16 words in EACH scene", prompt)
         self.assertIn("Never invent real-world proof", prompt)
         self.assertIn("Never invent real-world studies, surveys, statistics", prompt)
         self.assertIn("source-free does not mean fabricated facts", prompt)
@@ -231,8 +232,6 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("arbitrary long numbers", prompt)
         self.assertIn("Avoid generic AI defaults and repeated tropes", prompt)
         self.assertIn("LOKI THE GAME CHANGER", prompt)
-        self.assertIn("concise and natural (6–20 words)", prompt)
-        self.assertNotIn("question must contain 12–16 words", prompt)
 
     def test_batch_aggregator_does_not_require_research_source_packs(self):
         source = Path("astra_v2/caption_batch_aggregator.py").read_text(encoding="utf-8")
@@ -367,10 +366,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         ))
 
     def test_retry_prompt_includes_specific_validation_feedback(self):
-        prompt = _build_prompt("brain_puzzle", [], 42, retry_feedback="Scene 3 narration must contain 12–18 words")
+        prompt = _build_prompt("brain_puzzle", [], 42, retry_feedback="Correct a missing scene role")
         self.assertIn("IMPORTANT CORRECTION FROM THE PREVIOUS ATTEMPT", prompt)
-        self.assertIn("Scene 3 narration must contain 12–18 words", prompt)
-        self.assertIn("recount every scene", prompt)
+        self.assertIn("Correct a missing scene role", prompt)
+        self.assertIn("preserving natural narration", prompt)
+        self.assertNotIn("recount every scene", prompt)
 
     def test_prompt_selects_an_engagement_mechanic(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
