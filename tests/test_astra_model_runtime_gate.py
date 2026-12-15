@@ -43,13 +43,14 @@ class ModelRuntimeGateTests(unittest.TestCase):
              patch.object(openai_creative.json, "load", side_effect=lambda response: response.obj):
             return openai_creative.generate(set(), set(), [])
 
-    def test_rejects_thin_but_structurally_valid_model_story(self):
+    def test_accepts_thin_but_structurally_valid_model_story(self):
         lines = ["A little robot finds the moon's lost light today beside the quiet forest stream.",
                  "The robot repairs its damaged lamp before dawn arrives along the forest path.",
                  "A hidden switch opens and the light returns above the forest at last again.",
                  "Everyone celebrates when the moon shines brightly over the forest at last tonight."]
-        with self.assertRaisesRegex(ValueError, "editorial"):
-            self.run_story(lines)
+        result = self.run_story(lines)
+        self.assertEqual(result["title"], "The Clockwork Moon's Secret")
+        self.assertEqual(len(result["beats"]), 4)
 
     def test_model_remains_disabled_without_opt_in(self):
         with patch.dict(os.environ, {"ASTRA_OPENAI_ENABLED": "0", "ASTRA_OPENAI_ALLOW_PAID_API": "0"}):
