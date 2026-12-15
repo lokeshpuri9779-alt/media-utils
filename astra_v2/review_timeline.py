@@ -66,7 +66,9 @@ def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
         raise ValueError("invalid_review_sample_count")
     if not math.isfinite(seconds) or not 0 < seconds <= MAX_DURATION_SECONDS:
         raise ValueError("invalid_review_video_duration")
-    midpoints = packet.get("sample_times_seconds")
+    midpoints = packet.get("beat_midpoint_times_seconds")
+    if midpoints is None:
+        midpoints = packet.get("sample_times_seconds")
     scene_count = len(packet.get("beats") or [])
     if (not 2 <= scene_count <= 24
             or packet.get("sample_alignment") != "planned_storybeat_midpoints"
