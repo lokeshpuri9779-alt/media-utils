@@ -19,14 +19,15 @@ PROMPT = (
     "conflict types, emotional stakes and endings; avoid humans, "
     "humanoids, robots, clothing, complex machinery, bridge/cable repairs, "
     "large-gap jumps and simultaneous multi-prop actions. Ground each story "
-    "in a concrete choice and consequence. Use 2 to 24 cinematic story beats, choosing the count that fits the story; "
-    "but make every beat a meaningful story turn rather than a summary. "
-    "The opening beat should cold-open on an immediate disruption, unanswered question and clear stakes. "
-    "Later beats should show attempts, obstacles, discoveries and consequences in a natural progression. "
-    "The consequence of each beat must directly cause the next beat's action; " +
+    "in a concrete choice and consequence. Use 2-24 cinematic story beats, "
+    "with a meaningful turn in every scene rather than a summary. The opening "
+    "scene cold-opens on an immediate disruption, unanswered question and clear "
+    "stakes; middle scenes develop attempts, obstacles, clues and consequences. "
+    "The consequence of each scene should cause the next scene's action; " +
     "seed the twist clue before revealing it, and make the final payoff use " +
     "that established clue rather than coincidence or a new object. " +
-    "The final beat must resolve the opening question with a decisive action and an emotional final image. Keep momentum high: short punchy sentences, "
+    "The final scene resolves the opening question with a decisive action and "
+    "an emotional final image. Keep momentum high: short punchy sentences, "
     "cause-and-effect, escalating consequences and vivid sensory detail. "
     "Use natural character dialogue when it strengthens the scene; it is optional. "
     "Give recurring characters distinct voices through "
@@ -41,14 +42,14 @@ PROMPT = (
     "speech signatures and relationships consistent throughout the story. Let "
     "choices reveal personality instead of explaining it. "
     "Do not rename a character, swap their role, or reverse an established relationship "
-    "between scenes. Where it fits naturally, end beats one, two and "
-    "three with an unanswered question, looming consequence or new "
-    "piece of evidence that pulls into the next beat when the story has room for it. There is no fixed per-beat "
+    "between scenes. Use scene-ending questions, consequences or new clues "
+    "where they naturally strengthen momentum. "
+    "piece of evidence that pulls into the next scene. There is no fixed per-scene "
     "or total word target; use natural narration length without padding or truncation. "
     "Use occasional "
     "specific sound cues only when caused by visible action (a bell rings, "
     "ice cracks, paws scrape); never add a detached sound-effects list. "
-    "Every beat must change the situation, reveal character or add evidence; "
+    "Every scene must change the situation, reveal character or add evidence; "
     "no filler, repeated exposition or generic moral. Use natural narration length: "
     "do not pad, truncate or rewrite solely to meet a word-count target. "
     "Return only JSON keys title, question, answer, beats. Each beat needs "
@@ -59,10 +60,13 @@ PROMPT = (
     "tags merely for variety. story_environment must be exactly one of: "
     + ", ".join(SCENES) + ". The exact story_environment token must appear "
     "in visual_prompt. Every visual_prompt describes one simple visible "
-    "animal action in that environment. Vary action, composition, location or a supported prop when it serves the story; do not change animal tags merely for variety. "
+    "animal action in that environment. Across the story, create at least "
+    "three genuinely different shots through action, composition, location or "
+    "a supported prop; do not create variety by changing animal tags. "
     "Let each beat use the amount of narration the story needs. "
-    "story_beat one of reveal, build, mechanism, twist, payoff; first beat reveal, "
-    "final beat payoff, and intermediate beats may use any fitting role. Title 8-75 chars. "
+    "story_beat one of reveal, build, mechanism, twist, payoff; use reveal for "
+    "the opening scene, payoff for the final scene, and build/mechanism/twist "
+    "for middle scenes. Title 8-75 chars. "
     "Avoid copyrighted characters. "
 )
 PROMPT += writing_guidance() + " Prior titles to avoid: "
@@ -72,7 +76,7 @@ PROMPT += writing_guidance() + " Prior titles to avoid: "
 def validate_beat_quality(beats, provider="OmniRoute"):
     """Require supported animal subjects and explicit compositor environments."""
     if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
-        raise ValueError(provider + " requires 2 to 24 beats")
+        raise ValueError(provider + " requires 2-24 beats")
     if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError(provider + " invalid beat")
     if any(not str(beat.get("speech") or "").strip() for beat in beats):
@@ -189,7 +193,7 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
     title, beats = data.get("title"), data.get("beats")
     if (not isinstance(title, str) or not 8 <= len(title) <= 75
             or title.casefold().strip() in excluded_titles
-            or not isinstance(beats, list) or len(beats) != 4):
+            or not isinstance(beats, list) or not 2 <= len(beats) <= 24):
         raise ValueError(provider + " story title or beat count invalid")
     validate_beat_quality(beats, provider)
     from astra_v2.story_pacing import validate_generated_story
@@ -205,7 +209,7 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
             raise ValueError(provider + " invalid narrative role")
         if i == 0 and beat["story_beat"] != "reveal":
             raise ValueError(provider + " first beat must reveal")
-        if i == 3 and beat["story_beat"] != "payoff":
+        if i == len(beats) - 1 and beat["story_beat"] != "payoff":
             raise ValueError(provider + " final beat must pay off")
     for key in ("question", "answer"):
         if not isinstance(data.get(key), str) or not 8 <= len(data[key]) <= 400:
