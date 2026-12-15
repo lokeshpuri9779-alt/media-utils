@@ -21,7 +21,7 @@ def select_subject(story, shot):
                      if (m := re.search(pattern, title))]
     title_subject = min(title_matches, key=lambda item: item[0])[1] if title_matches else None
     characters = {"fox", "owl", "duck", "squirrel", "mouse", "otter",
-                  "beaver", "mole", "penguin", "heron",
+                  "beaver", "mole", "penguin", "heron", "raccoon",
                   "crab", "firefly", "cat", "dog", "monkey", "bird",
                   "rabbit", "whale"}
     local_matches = [(m.start(), name) for name, pattern in SUBJECTS

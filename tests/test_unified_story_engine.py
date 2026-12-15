@@ -11,6 +11,14 @@ from astra_v2.unified_story_engine import (
 
 
 class UnifiedEngineTests(unittest.TestCase):
+    def test_raccoon_is_a_supported_story_actor(self):
+        self.assertEqual(cast_from_title("The Raccoon and the Orchard Gate"), ("raccoon",))
+        shot = {"speech": "The raccoon sneaks toward the orchard gate.", "story_action": "sneak"}
+        frame = Image.new("RGB", (1080, 1920), (17, 22, 38))
+        self.assertEqual(draw_story_frame(frame, shot, .7), "solo")
+        blank = Image.new("RGB", frame.size, (17, 22, 38))
+        self.assertIsNotNone(ImageChops.difference(frame, blank).getbbox())
+
     def test_directed_nonanimal_story_is_first_class(self):
         shot = {"speech": "The city lost its gravity.", "visual": "city",
                 "label": "THE CITY", "sub": "A mystery"}
