@@ -10,6 +10,8 @@ class MarketBellSceneTests(unittest.TestCase):
         result = draw_market_bell_scene(
             ImageDraw.Draw(image),
             {
+                "story_title": "The Mouse and the Market Bell",
+                "story_visual_seed": "mouse-market-bell",
                 "headline": "BRASS DUST ON THE GROUND",
                 "speech": speech,
                 "visual_prompt": "bell: " + speech,
@@ -28,13 +30,15 @@ class MarketBellSceneTests(unittest.TestCase):
         ).getbbox())
 
     def test_cart_trap_and_rehung_bell_are_distinct_story_states(self):
-        _, trapped = self.render(
+        trapped_drawn, trapped = self.render(
             "The mouse crawled beneath the cart and found the bell wedged "
             "beside a wheel with its pull rope wrapped around the axle."
         )
-        _, restored = self.render(
+        restored_drawn, restored = self.render(
             "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened."
         )
+        self.assertTrue(trapped_drawn, "trapped beat must retain the episode-level market identity")
+        self.assertTrue(restored_drawn, "restored beat must retain the episode-level market identity")
         self.assertIsNotNone(ImageChops.difference(trapped, restored).getbbox())
 
     def test_unrelated_story_does_not_receive_market_props(self):
