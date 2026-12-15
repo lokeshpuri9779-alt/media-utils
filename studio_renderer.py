@@ -1308,19 +1308,7 @@ def render_frame(plan,t,genre,total):
     if genre == 'fiction' and os.getenv('ASTRA_VISUAL_ARTIFACT_BACKDROPS', '0') == '1':
         from astra_v2.visual_artifact_backdrop import apply_backdrop
         im = apply_backdrop(im, s, visual_identity)
-    # Camera treatment is chosen by the director per narrative beat.
-    cam=s.get('director_camera','push'); energy=float(s.get('director_energy',.5))
-    if cam in {'push','drift','track'}:
-        fmt=str(s.get('creative_format') or '')
-        motion_boost=1.55 if fmt=='documentary_montage' else 1.0
-        scale=1.0 + motion_boost*(0.012+0.018*energy)*ease(min(1,u/max(.4,s['duration'])))
-        if cam=='drift':
-            scale=1.0 + motion_boost*.010*math.sin(t*.9)
-        nw,nh=int(W*scale),int(H*scale)
-        moved=im.resize((nw,nh),Image.Resampling.BICUBIC)
-        dx=max(0,(nw-W)//2 + (int(math.sin(t*.55)*10*energy) if cam=='track' else 0))
-        dy=max(0,(nh-H)//2)
-        im=moved.crop((dx,dy,dx+W,dy+H))
+    # Keep scene framing static: no director push, drift, track or zoom.
     # Exclusively select one primary visual source. Earlier Studio releases
     # drew a handcrafted robot/ship/planet, a director card, collage shapes,
     # an attention widget AND another motion graphic over the same position.
@@ -1632,15 +1620,6 @@ def composite_cached_asset(im,item,t=0.0,u=0.0,shot=None):
             media=media.resize((nw,nh),Image.Resampling.LANCZOS)
             x=max(0,(nw-bw)//2); y=max(0,(nh-bh)//2)
             media=media.crop((x,y,x+bw,y+bh))
-        motion=str(item.get('media_motion') or ((shot or {}).get('media_motion') if shot else '') or 'still')
-        if motion=='push':
-            progress=min(1.0,max(0.0,u/max(.2,float((shot or {}).get('duration') or 3.0))))
-            zoom_strength=.060 if str((shot or {}).get('creative_format') or '')=='documentary_montage' else .035
-            zoom=1.0+zoom_strength*progress
-            zw,zh=int(bw*zoom),int(bh*zoom)
-            moved=media.resize((zw,zh),Image.Resampling.BICUBIC)
-            x=max(0,(zw-bw)//2); y=max(0,(zh-bh)//2)
-            media=moved.crop((x,y,x+bw,y+bh))
         im.paste(media,(box[0],box[1]))
     except Exception:
         return im
