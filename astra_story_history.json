@@ -15245,6 +15245,67 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-1a931ea83c9aa953",
+      "video_id": "vNy_RTCVZvA",
+      "confirmed_at": "2026-12-15T05:33:27.653800+00:00",
+      "title": "The Mouse and the Market Bell",
+      "plot_fingerprint": "b5b910374e28859c8a635c641684cf513c7aa27b64a829f1d486f35c4d49fd9c",
+      "story_beats": [
+        {
+          "headline": "THE MARKET WAS SILENT",
+          "speech": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+          "visual": "bell",
+          "visual_prompt": "bell: At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+          "visual_intent": "At the village market, a mouse stall keeper discovered the opening bell missing from its wooden frame.",
+          "label": "NO MORNING RING",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "mouse": "open"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "BRASS DUST ON THE GROUND",
+          "speech": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+          "visual": "bell",
+          "visual_prompt": "bell: The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+          "visual_intent": "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart.",
+          "label": "FOLLOW THE TRAIL",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE ROPE WAS TANGLED",
+          "speech": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+          "visual": "bell",
+          "visual_prompt": "bell: The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+          "visual_intent": "The mouse crawled beneath the cart and found the bell wedged beside a wheel with its pull rope wrapped around the axle.",
+          "label": "FOUND THE BELL",
+          "story_beat": "twist",
+          "story_actor_actions": {
+            "mouse": "pull"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE STALLS OPENED",
+          "speech": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+          "visual": "bell",
+          "visual_prompt": "bell: The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+          "visual_intent": "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened for the day.",
+          "label": "MARKET OPEN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
