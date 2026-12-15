@@ -27,10 +27,10 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("cold-open", omniroute.PROMPT)
         self.assertIn("no fixed per-beat or total word target", omniroute.PROMPT)
         self.assertIn("fair but surprising", omniroute.PROMPT)
-        self.assertIn("consequence of each beat must directly cause the next beat", omniroute.PROMPT)
+        self.assertIn("consequence of each scene should cause the next scene's action", omniroute.PROMPT)
         self.assertIn("seed the twist clue before revealing it", omniroute.PROMPT)
         self.assertIn("rather than coincidence or a new object", omniroute.PROMPT)
-        self.assertIn("consequence of each beat must directly cause the next beat's action", omniroute.PROMPT)
+        self.assertIn("consequence of each scene should cause the next scene's action", omniroute.PROMPT)
         self.assertIn("seed the twist clue before revealing it", omniroute.PROMPT)
         self.assertIn("rather than coincidence or a new object", omniroute.PROMPT)
 
