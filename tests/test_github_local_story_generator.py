@@ -659,6 +659,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Research report A", prompt)
         self.assertIn("Publisher B", prompt)
         self.assertIn("Use ONLY the verified source pack", prompt)
+        self.assertIn("Every real-world factual claim must be directly supported", prompt)
+        self.assertNotIn("No source pack is required", prompt)
 
     def test_factual_generation_rejects_missing_sources_before_model_import(self):
         with tempfile.TemporaryDirectory() as directory:
