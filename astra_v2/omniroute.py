@@ -26,7 +26,7 @@ PROMPT = (
     "The consequence of each beat must directly cause the next beat's action; " +
     "seed the twist clue before revealing it, and make the final payoff use " +
     "that established clue rather than coincidence or a new object. " +
-    "The final beat must resolve the opening question with a decisive action and an emotional final image. Keep momentum high: short punchy sentences, "
+    "The final beat must resolve the opening question with a decisive action and an emotional final image. When it fits the story, make outcomes feel fair but surprising. Keep momentum high: short punchy sentences, "
     "cause-and-effect, escalating consequences and vivid sensory detail. "
     "Use natural character dialogue when it strengthens the scene; it is optional. "
     "Give recurring characters distinct voices through "
