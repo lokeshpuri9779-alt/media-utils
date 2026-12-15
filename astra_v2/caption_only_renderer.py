@@ -178,16 +178,19 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
 
     audio_parts, durations = synthesize_at(float(speed))
     actual_duration = sum(durations) + 0.12 * max(0, len(durations) - 1)
-    try:
-        validate_duration_profile({"caption_duration_profile": duration_profile}, actual_duration)
-    except ValueError:
+    duration_check = validate_duration_profile(
+        {"caption_duration_profile": duration_profile}, actual_duration
+    )
+    if not duration_check["within_profile"]:
         adjusted_speed = _fit_speed_to_duration(float(speed), actual_duration,
                                                 duration_profile=duration_profile)
         if abs(adjusted_speed - float(speed)) >= 0.01:
             audio_parts, durations = synthesize_at(adjusted_speed)
             speed = adjusted_speed
             actual_duration = sum(durations) + 0.12 * max(0, len(durations) - 1)
-    validate_duration_profile({"caption_duration_profile": duration_profile}, actual_duration)
+            duration_check = validate_duration_profile(
+                {"caption_duration_profile": duration_profile}, actual_duration
+            )
 
     with tempfile.TemporaryDirectory(prefix="astra-caption-") as temp:
         work = Path(temp)
@@ -250,6 +253,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         sidecar = {
             "schema_version": 1, "fps": FPS,
             "caption_duration_profile": duration_profile,
+            "duration_profile_within_range": duration_check["within_profile"],
             "duration_seconds": round(cursor, 3), "captions": manifest,
             "burned_in": True,
             "overlay_method": "static_caption_frame",
@@ -259,6 +263,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         (target.with_suffix(".captions.json")).write_text(
             json.dumps(sidecar, indent=2), encoding="utf-8")
     return {"output": str(target), "duration_seconds": round(cursor, 3),
+            "duration_profile_within_range": duration_check["within_profile"],
             "caption_count": len(chunks), "resolution": "1080x1920",
             "voice": voice, "speed": round(float(speed), 3), "caption_duration_profile": duration_profile,
             "burned_in_captions": True, "caption_coverage_complete": sidecar["caption_coverage_complete"],
