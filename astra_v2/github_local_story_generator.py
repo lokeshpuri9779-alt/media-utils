@@ -289,9 +289,12 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     total_words = len(_words(all_speech))
 
     premise_fp = _fingerprint(premise)
+    normalized_premise = " ".join(premise.casefold().split())
     for prior in (history or []):
         prior_fingerprint = prior.get("premise_fingerprint") or prior.get("fingerprint")
-        if prior_fingerprint and prior_fingerprint == premise_fp:
+        prior_premise = " ".join(str(prior.get("premise") or "").casefold().split())
+        if ((prior_fingerprint and prior_fingerprint == premise_fp)
+                or (normalized_premise and normalized_premise == prior_premise)):
             raise ValueError("Exact duplicate premise already exists in ASTRA history")
 
     return {
