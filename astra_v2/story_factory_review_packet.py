@@ -23,7 +23,8 @@ def build_packet(candidates, reviews):
             raise ValueError("factory_input_must_be_unapproved")
         if review.get("premise_key") != candidate.get("premise_key"):
             raise ValueError("candidate_review_premise_mismatch")
-        if not isinstance(candidate.get("story_beats"), list) or len(candidate["story_beats"]) != 4:
+        beats = candidate.get("story_beats")
+        if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
             raise ValueError("invalid_factory_story_beats")
         if review.get("production_ready") is not False:
             raise ValueError("review_must_be_unapproved")
