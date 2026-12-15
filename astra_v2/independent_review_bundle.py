@@ -69,7 +69,7 @@ def _review_evidence(candidate, video, review_archive, review_names):
             or not candidate["content_id"].strip()
             or not isinstance(candidate.get("title"), str)
             or not isinstance(candidate.get("story_beats"), list)
-            or len(candidate["story_beats"]) != 4):
+            or not 2 <= len(candidate["story_beats"]) <= 24):
         raise ValueError("unsupported_review_candidate")
     video_hash = _digest(video)
     if candidate.get("sha256") != video_hash:
@@ -105,7 +105,7 @@ def _review_evidence(candidate, video, review_archive, review_names):
             or packet.get("review_status") != "pending_independent_visual_inspection"
             or packet.get("semantic_quality") != "not_verified"
             or packet.get("publication_approval") is not False
-            or packet.get("story_beat_count") != 4
+            or packet.get("story_beat_count") != len(candidate["story_beats"])
             or packet.get("frame_sample_count") != 4
             or not isinstance(packet.get("story_sha256"), str)
             or not _HEX.fullmatch(packet["story_sha256"])
@@ -114,7 +114,7 @@ def _review_evidence(candidate, video, review_archive, review_names):
             or manifest.get("sample_count") != 4):
         raise ValueError("review_provenance_or_digest_mismatch")
     beats = packet.get("beats")
-    if not isinstance(beats, list) or len(beats) != 4:
+    if not isinstance(beats, list) or len(beats) != len(candidate["story_beats"]):
         raise ValueError("review_storybeat_count_mismatch")
     for index, (expected, source) in enumerate(
             zip(beats, candidate["story_beats"]), 1):
@@ -155,7 +155,7 @@ def prepare_review_bundle(preload_zip, visual_review_zip, destination):
         "complete_video_reviewed": False,
         "beat_checks": [
             {"beat": i, **{criterion: False for criterion in _CRITERIA}}
-            for i in range(1, 5)
+            for i in range(1, len(candidate["story_beats"]) + 1)
         ],
     }
     report = {
