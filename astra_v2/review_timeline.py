@@ -1,4 +1,4 @@
-"""Twenty-four beat-aligned MP4 frames for a HUMAN review, never an approval.
+"""Adaptive beat-aligned MP4 frames for a HUMAN review, never an approval.
 
 The four-frame review packet is a provenance anchor, not semantic evidence.
 This offline tool extracts six frames within each authored beat from the exact
@@ -57,7 +57,7 @@ def _duration(path):
 
 
 def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
-    """Derive timestamps only from four genuine, increasing shot midpoints.
+    """Derive timestamps from one genuine, increasing midpoint per story beat.
 
     Boundaries are midpoint estimates, not exact scene cuts or evidence of
     narrated actions. The reviewer must still watch the complete MP4.
@@ -68,15 +68,15 @@ def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
         raise ValueError("invalid_review_video_duration")
     midpoints = packet.get("sample_times_seconds")
     if (packet.get("sample_alignment") != "planned_storybeat_midpoints"
-            or not isinstance(midpoints, list) or len(midpoints) != 4
+            or not isinstance(midpoints, list) or not 2 <= len(midpoints) <= 24
             or any(type(t) not in (int, float) or not math.isfinite(t)
                    for t in midpoints)
-            or not 0 < midpoints[0] < midpoints[1] < midpoints[2]
-                < midpoints[3] < seconds):
+            or any(not 0 < left < right < seconds
+                   for left, right in zip([0.0] + midpoints, midpoints + [seconds]))):
         raise ValueError("unaligned_review_storybeat_timestamps")
     boundaries = [0.0] + [
         (midpoints[i] + midpoints[i + 1]) / 2
-        for i in range(3)
+        for i in range(len(midpoints) - 1)
     ] + [seconds]
     if any((b-a) < 0.2 for a, b in zip(boundaries, boundaries[1:])):
         raise ValueError("review_shot_too_short_for_timeline")
@@ -86,7 +86,7 @@ def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
              boundaries[beat]
              + (sample + 0.5) * (boundaries[beat + 1] - boundaries[beat])
              / per_beat, 3)}
-        for beat in range(4)
+        for beat in range(len(midpoints))
         for sample in range(per_beat)
     ]
 
@@ -107,7 +107,9 @@ def _extract(video, timestamp, output):
 def _render_sheet(extracted, schedule, output):
     from PIL import Image, ImageDraw
     w, h, header = 250, 444, 34
-    sheet = Image.new("RGB", (6 * w, 4 * (h + header)), "#f6f6f6")
+    columns = 6
+    rows = max(1, math.ceil(len(extracted) / columns))
+    sheet = Image.new("RGB", (columns * w, rows * (h + header)), "#f6f6f6")
     draw = ImageDraw.Draw(sheet)
     for i, path in enumerate(extracted):
         with Image.open(path) as source:
@@ -115,7 +117,7 @@ def _render_sheet(extracted, schedule, output):
         if image.size != (w, h):
             raise ValueError("timeline_frame_size_invalid")
         x = i % 6 * w
-        y = i // 6 * (h + header)
+        y = i // columns * (h + header)
         draw.text((x + 8, y + 8),
                   "Beat {} | {}s".format(
                       schedule[i]["beat"], schedule[i]["time_seconds"]),
@@ -130,8 +132,8 @@ def build_review_timeline(review_dir):
     candidate_file = review / "candidate.json"
     packet_file = review / "review.story-review.json"
     video_file = review / "video.mp4"
-    jpg = review / "timeline-24.jpg"
-    manifest = review / "timeline-24.json"
+    jpg = review / "timeline.jpg"
+    manifest = review / "timeline.json"
     if jpg.exists() or manifest.exists():
         raise ValueError("timeline_output_already_exists")
     candidate, packet = _json(candidate_file), _json(packet_file)
@@ -144,15 +146,15 @@ def build_review_timeline(review_dir):
             or packet.get("source_mp4_sha256") != actual_sha
             or packet.get("content_id") != candidate.get("content_id")
             or packet.get("title") != candidate.get("title")
-            or packet.get("story_beat_count") != 4
             or packet.get("review_status") != "pending_independent_visual_inspection"
             or packet.get("semantic_quality") != "not_verified"
             or packet.get("publication_approval") is not False):
         raise ValueError("timeline_story_or_video_identity_mismatch")
     beats = candidate.get("story_beats")
     rows = packet.get("beats")
-    if (not isinstance(beats, list) or len(beats) != 4
-            or not isinstance(rows, list) or len(rows) != 4):
+    if (not isinstance(beats, list) or not 2 <= len(beats) <= 24
+            or packet.get("story_beat_count") != len(beats)
+            or not isinstance(rows, list) or len(rows) != len(beats)):
         raise ValueError("timeline_storybeat_mismatch")
     for i, (beat, row) in enumerate(zip(beats, rows), 1):
         if (not isinstance(beat, dict) or not isinstance(row, dict)
@@ -217,7 +219,7 @@ def build_review_timeline(review_dir):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(
-        description="Decode MP4 to 24 unapproved, beat-aligned reviewer frames")
+        description="Decode MP4 to adaptive unapproved, beat-aligned reviewer frames")
     parser.add_argument("--review-dir", required=True)
     args = parser.parse_args(argv)
     print("ASTRA_REVIEW_TIMELINE=" + json.dumps(
