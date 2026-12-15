@@ -19,11 +19,11 @@ def prepare_for_editorial_review(proposal):
     issues = planning_issues(working)
     beats = working.get("story_beats")
     advisory_findings = []
-    if isinstance(beats, list) and len(beats) == 4:
+    if isinstance(beats, list) and 2 <= len(beats) <= 24:
         narration = " ".join(str(b.get("speech", "")) for b in beats if isinstance(b, dict))
         if len(narration.split()) < 45:
             advisory_findings.append("short_narration_may_need_expansion")
-        if len({str(b.get("visual", "")).strip() for b in beats if isinstance(b, dict)}) < 3:
+        if len({str(b.get("visual", "")).strip() for b in beats if isinstance(b, dict)}) < min(3, len(beats)):
             advisory_findings.append("visual_variety_could_be_improved")
     return {
         "story": working,
