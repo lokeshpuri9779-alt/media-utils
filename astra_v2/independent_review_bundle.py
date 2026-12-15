@@ -155,7 +155,7 @@ def prepare_review_bundle(preload_zip, visual_review_zip, destination):
         "complete_video_reviewed": False,
         "beat_checks": [
             {"beat": i, **{criterion: False for criterion in _CRITERIA}}
-            for i in range(1, 5)
+            for i in range(1, len(candidate["story_beats"]) + 1)
         ],
     }
     report = {
