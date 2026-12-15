@@ -43,7 +43,7 @@ def shortlist(ledger_path, review_path, output_path, limit=25):
             "story_beats": [
                 {"story_beat": beat.get("story_beat"), "headline": beat.get("headline"),
                  "speech": beat.get("speech"), "visual": beat.get("visual")}
-                for beat in story.get("story_beats", [])[:12]
+                for beat in story.get("story_beats", [])[:24]
                 if isinstance(beat, dict)
             ],
             "editorial_issues": issues,
