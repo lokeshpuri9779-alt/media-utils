@@ -5,7 +5,7 @@ from PIL import Image
 from unittest.mock import patch
 
 from astra_v2.caption_only_renderer import (
-    caption_chunks, _fit_speed_to_duration, _verify_mp4_streams,
+    caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams,
     _write_concat_manifest, _caption_frame,
 )
 from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
@@ -43,6 +43,16 @@ class CaptionChunkTests(unittest.TestCase):
             caption_chunks("A short first sentence. Here is another sentence."),
             ["A short first sentence.", "Here is another sentence."],
         )
+
+    def test_splits_at_natural_comma_pause(self):
+        self.assertEqual(
+            caption_chunks("The door opened, but nobody was there."),
+            ["The door opened,", "but nobody was there."],
+        )
+
+    def test_punctuation_controls_pause_length(self):
+        self.assertGreater(phrase_pause_seconds("Wait for it."), phrase_pause_seconds("First,"))
+        self.assertGreater(phrase_pause_seconds("First,"), phrase_pause_seconds("And then"))
 
     def test_caps_phrase_length(self):
         chunks = caption_chunks("One two three four five six seven eight nine ten.")
