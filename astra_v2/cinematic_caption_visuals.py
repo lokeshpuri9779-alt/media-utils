@@ -159,8 +159,12 @@ def create_floating_caption(phrase: str, output: str | Path, index: int = 0) -> 
 
 
 def camera_motion_filter(duration: float, fps: int = 30, reverse: bool = False) -> str:
-    """Return a static portrait framing filter without zoom or camera drift."""
+    """Apply a restrained continuous push-in or pull-out across a scene."""
+    if duration <= 0 or fps <= 0:
+        raise ValueError("Camera motion requires positive duration and frame rate")
+    # Alternate direction between caption beats to keep motion perceptible but calm.
+    zoom = "max(1.0,1.12-on*0.0008)" if reverse else "min(1.12,1+on*0.0008)"
     return (
-        f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,"
-        f"crop={WIDTH}:{HEIGHT},setsar=1"
+        f"zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':"
+        f"y='ih/2-(ih/zoom/2)':d=1:s={WIDTH}x{HEIGHT}:fps={fps}"
     )
