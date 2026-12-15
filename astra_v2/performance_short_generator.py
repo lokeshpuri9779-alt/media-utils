@@ -16,6 +16,7 @@ from astra_v2.performance_short_contract import (
     RENDERER_PROPS, SCENE_ROLES, premise_fingerprint, to_renderer_beats, validate_short_outline,
 )
 from astra_v2.story_planning import planning_issues
+from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
 
 
 def enabled() -> bool:
@@ -201,6 +202,7 @@ def generate(prior_stories=(), excluded_fingerprints=(), creative_brief=""):
         "genre": "fiction",
         "kind": "performance_short_candidate",
         "format_profile": "shorts_v2_7scene",
+        "caption_duration_profile": PUBLISHER_SHORT,
         "production_ready": False,
         "approved": False,
         "eligible_for_automatic_publishing": False,
