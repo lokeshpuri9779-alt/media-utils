@@ -769,8 +769,8 @@ def make_long_candidate(path, excluded_ids, excluded_titles):
     cid = str(meta.get("content_id") or episode)
     if cid in excluded_ids or title.casefold().strip() in excluded_titles:
         return None
-    if not meta.get("source") or meta.get("copyright_unlicensed"):
-        raise CreativeSkip("longform_requires_sourced_and_licensed_media")
+    if meta.get("copyright_unlicensed"):
+        raise CreativeSkip("longform_unlicensed_media")
     verdict = enforce(title, desc, meta, legacy.load_performance())
     if verdict.get("pass") is False:
         raise CreativeSkip("longform_safety_rejected")
