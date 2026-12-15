@@ -24,7 +24,7 @@ class LongformTrendQualityTests(unittest.TestCase):
             "A closer look at the story | RAYVAN",
         )
 
-    @patch("longform_trends.story_candidate")
+    @patch("longform_trends.longform_candidate")
     def test_build_plan_allows_missing_second_publisher_summary(self, candidate):
         candidate.return_value = {
             "topic": "symbols",
