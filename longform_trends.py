@@ -157,29 +157,13 @@ def _claim_conflict(topic, sources):
     return ""
 
 def story_candidate(items, offset=0):
-    """Pick a source-deep topic that also has source-authored narration context."""
+    """Pick the next trend topic; source enrichment is optional context."""
     topics=sourced_topics(items,limit=8)
-    deep=[]
-    for t in topics:
-        sources=t.get('sources') or []
-        # Both independent publishers must supply usable source-authored
-        # context. Headlines alone, or one summary plus one headline, are not
-        # enough for a source-comparison narrative.
-        has_two_summaries=(len(sources) >= 2 and
-                           sum(bool(_clean_summary(source.get('summary')))
-                               for source in sources) >= 2)
-        if has_two_summaries:
-            conflict = _claim_conflict(t.get('topic'), sources)
-            if conflict:
-                continue
-            deep.append(t)
-    return deep[offset] if len(deep) > offset else None
+    return topics[offset] if len(topics) > offset else None
 
 def available(items, minimum=1):
-    return len([t for t in sourced_topics(items, limit=8)
-                if len(t.get('sources') or []) >= 2
-                and sum(bool(_clean_summary(source.get('summary')))
-                        for source in (t.get('sources') or [])) >= 2]) >= minimum
+    """Count trend topics without requiring publisher sources or summaries."""
+    return len(sourced_topics(items, limit=8)) >= minimum
 
 def _clean_summary(value, limit=420):
     """Normalize source-provided RSS context without treating it as verified fact."""
@@ -311,10 +295,27 @@ def build_plan(items, offset=0):
         })
     usable=[x for x in source_rows if x['summary']]
     if len(usable) < 2:
-        raise RuntimeError(
-            'Long-form story rejected: two independent publisher summaries are required '
-            'for a source comparison; refusing to render a missing-summary placeholder.'
-        )
+        # Source-free trend explainers are allowed. Keep the narration general:
+        # explain the topic and explore questions without asserting unverified events.
+        thumbnail_copy=_distinctive_thumbnail_copy(headline,topic)
+        beats=[
+          ('WHY THIS TOPIC IS EVERYWHERE',f'Why is {topic} getting attention, and what makes it worth a closer look? Let us unpack the idea and the questions around it.','signal',thumbnail_copy,'THE OPENING QUESTION'),
+          ('START WITH THE BASIC IDEA',f'What does {topic} actually mean? Start with the simplest explanation, then separate the core idea from assumptions people may attach to it.','screen','THE BASIC IDEA','THE CATALYST'),
+          ('THE BIGGER PICTURE',f'No topic exists in isolation. To understand {topic}, consider the history, surrounding concepts, and everyday situations that help put it into perspective.','map','THE BIGGER PICTURE','THE CONTEXT'),
+          ('THREE QUESTIONS TO ASK',f'Ask three things about {topic}: what is understood, what remains uncertain, and which explanation best fits the available context.','evidence','THINK IT THROUGH','THE EXPLORATION'),
+          ('COMMON MISUNDERSTANDINGS',f'A catchy headline or popular opinion can leave out nuance. With {topic}, look out for oversimplifications and explanations that sound certain without showing their reasoning.','contrast','LOOK BEYOND THE HEADLINE','THE COMPLICATION'),
+          ('WHY IT MATTERS',f'The interesting part of {topic} is how it connects to real choices, daily life, technology, culture, or the future. Different people may see different opportunities and trade-offs.','impact','THE REAL-WORLD ANGLE','THE STAKES'),
+          ('WHAT COULD HAPPEN NEXT',f'Consider possibilities around {topic}. What changes if the idea grows? What challenges could slow it down? What would make you change your mind?','timeline','POSSIBILITIES','THE OUTLOOK'),
+          ('THE TAKEAWAY',f'{topic} is worth exploring, but the best understanding comes from asking better questions and staying curious. Which part would you investigate first?','payoff','STAY CURIOUS','RAYVAN'),
+        ]
+        beat_names=['promise','catalyst','context','evidence','complication','implication','outlook','takeaway']
+        visual_modes=['signal','evidence','map','evidence','contrast','impact','timeline','payoff']
+        plan=[studio.scene(h,speech,visual_modes[i-1],label,sub,duration=12.0,
+                           section=i,source=t.get('source') or '',topic=topic,
+                           story_beat=beat_names[i-1])
+              for i,(h,speech,visual,label,sub) in enumerate(beats,1)]
+        topics=[dict(t,thumbnail_copy=thumbnail_copy)]
+        return plan,topics
     # Keep evidence readable aloud: use the two strongest available summaries,
     # with a strict per-source word budget instead of dumping the full RSS descriptions.
     source_rows=usable[:2]
@@ -380,11 +381,6 @@ def long_quality_gate(plan,topics):
     beats=[x.get('story_beat') for x in plan]
     sources=topics[0].get('sources') or []
     summaries=[x for x in sources if len(_clean_summary(x.get('summary'))) >= 35]
-    if len(sources) < 2 or len(summaries) < 2:
-        raise RuntimeError(
-            'Long-form creative gate rejected weak source depth: '
-            'two independent sources with usable summaries are required.'
-        )
     score=45
     score+=min(20,len(set(beats))*3)
     score+=15
