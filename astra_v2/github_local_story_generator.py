@@ -627,7 +627,7 @@ FICTIONAL_FRAME_PATTERN = re.compile(
 )
 UNSUPPORTED_ATTRIBUTION_PATTERN = re.compile(
     r"\b(?:a|the|new|recent|groundbreaking|latest)\s+(?:scientific\s+)?"
-    r"(?:study|paper|survey|experiment|research report)\s+"
+    r"(?:study|paper|survey|experiment|research report)\b.{0,100}?"
     r"(?:shows?|suggests?|found|proves?|reveals?|confirms?)\b|"
     r"\bscientists?\s+(?:found|discovered|proved|confirmed|reported|say|says)\b|"
     r"\bresearch(?:ers?)?\s+(?:shows?|suggests?|proves?|confirms?|found|discovered|reported)\b|"
