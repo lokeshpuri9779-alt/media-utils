@@ -15,7 +15,6 @@ import wave
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
 from imageio_ffmpeg import get_ffmpeg_exe
 
 from astra_v2.caption_duration_profiles import (
@@ -67,67 +66,6 @@ def _fit_speed_to_duration(speed: float, duration_seconds: float,
     if target <= 0:
         raise ValueError("Target duration must be positive")
     return max(0.65, min(1.6, float(speed) * duration_seconds / target))
-
-
-def _font(size: int):
-    candidates = (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
-        "C:/Windows/Fonts/arialbd.ttf",
-        "C:/Windows/Fonts/Arial.ttf",
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    )
-    for candidate in candidates:
-        if Path(candidate).is_file():
-            return ImageFont.truetype(candidate, size)
-    return ImageFont.load_default()
-
-
-def _caption_frame(text: str, output: Path, index: int):
-    """Create a restrained caption card; no illustrations or animated scenes."""
-    # Solid background and synchronized narration captions only: no branding,
-    # decorative labels, CTA overlays, illustrations, or scene imagery.
-    image = Image.new("RGB", (WIDTH, HEIGHT), (8, 12, 20))
-    draw = ImageDraw.Draw(image)
-    draw.rounded_rectangle((74, 755, 1006, 1165), radius=34,
-                           fill=(15, 21, 34), outline=(48, 62, 84), width=3)
-    font = _font(76)
-    words = text.split()
-    lines, line = [], ""
-    for word in words:
-        candidate = (line + " " + word).strip()
-        if draw.textbbox((0, 0), candidate, font=font)[2] > 820 and line:
-            lines.append(line)
-            line = word
-        else:
-            line = candidate
-    if line:
-        lines.append(line)
-    font_size = getattr(font, "size", 76)
-    while len(lines) > 3 and font_size > 48:
-        font_size -= 4
-        font = _font(font_size)
-        lines, line = [], ""
-        for word in words:
-            candidate = (line + " " + word).strip()
-            if draw.textbbox((0, 0), candidate, font=font)[2] > 820 and line:
-                lines.append(line)
-                line = word
-            else:
-                line = candidate
-        if line:
-            lines.append(line)
-    if len(lines) > 3:
-        raise ValueError("Caption exceeds the safe three-line display limit")
-    line_height = font_size + 22
-    y = (HEIGHT - sum([line_height] * len(lines))) // 2
-    for line in lines:
-        box = draw.textbbox((0, 0), line, font=font)
-        x = (WIDTH - (box[2] - box[0])) // 2
-        draw.text((x + 2, y + 3), line, font=font, fill=(0, 0, 0))
-        draw.text((x, y), line, font=font, fill=(250, 252, 255))
-        y += line_height
-    image.save(output, "PNG", optimize=True)
 
 
 def _verify_mp4_streams(target: Path) -> None:
