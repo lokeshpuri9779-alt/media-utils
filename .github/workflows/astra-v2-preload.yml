@@ -11,7 +11,7 @@ on:
     # Refill approved inventory on a bounded cadence; publisher runs only after a successful preload.
     - cron: '13 */6 * * *'
 
-# Keep one coherent four-lane render batch active at a time.
+# Keep one coherent nine-lane render batch active at a time.
 # Scheduled triggers that arrive during a batch must not cancel its jobs.
 concurrency:
   group: astra-v2-preload-batch
@@ -26,10 +26,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [0, 1, 2, 3]
+        lane: [0, 1, 2, 3, 4, 5, 6, 7, 8]
     runs-on: ubuntu-24.04
     # Dependency fallback and media verification can exceed the old 15-minute job cap.
-    # Preserve existing four-lane schedule and concurrency; no extra runs.
+    # Nine independent, deterministically sharded render lanes; publisher remains a single queue.
     timeout-minutes: 30
     env:
       GH_TOKEN: ${{ github.token }}
@@ -67,7 +67,7 @@ jobs:
       # Lane zero always generates fresh stories; dispatch/push always render.
       ASTRA_PRELOAD_SATURATION_HOURS: '12'
       ASTRA_PRELOAD_FORCE_RENDER: ${{ vars.ASTRA_PRELOAD_FORCE_RENDER || '0' }}
-      ASTRA_PRELOAD_LANES: '4'
+      ASTRA_PRELOAD_LANES: '9'
       ASTRA_SERIALIZED_PRELOAD: '0' # Continue producing new original stories after Season 1
       ASTRA_PRELOAD_LANE: '${{ matrix.lane }}'
       ASTRA_LONG_ENABLED: '0'
@@ -395,7 +395,7 @@ jobs:
           ASTRA_REVIEWED_ART_CONTENT_ID: ${{ vars.ASTRA_REVIEWED_ART_CONTENT_ID }}
           ASTRA_REVIEWED_ART_AUTO_SELECT: ${{ vars.ASTRA_REVIEWED_ART_AUTO_SELECT }}
           ASTRA_PRELOAD_LANE: ${{ matrix.lane }}
-          ASTRA_PRELOAD_LANES: '4'
+          ASTRA_PRELOAD_LANES: '9'
           ASTRA_EDITORIAL_STORIES_FILE: editorial/reviewed_stories.json
           ASTRA_EDITORIAL_REVIEWS_FILE: editorial/reviewed_decisions.json
           ASTRA_PUBLISHER_STATE_PATH: astra_v2_state.json

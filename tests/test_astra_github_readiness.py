@@ -46,7 +46,7 @@ class GithubReadinessTests(unittest.TestCase):
             self.assertIn(pinned, requirements)
             self.assertIn(pinned, publisher)
 
-    def test_four_lane_preload_is_scheduled_and_publisher_remains_event_driven(self):
+    def test_nine_lane_preload_is_scheduled_and_publisher_remains_event_driven(self):
         preload, longform, publisher = map(read, (PRELOAD, LONGFORM, PUBLISH))
         self.assertIn("workflow_dispatch:", preload)
         self.assertNotIn("workflow_dispatch:", longform)
@@ -61,7 +61,8 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("branches: [main]", trigger)
         self.assertNotIn("paths:", trigger)
         self.assertIn("cancel-in-progress: false", preload)
-        self.assertIn("lane: [0, 1, 2, 3]", preload)
+        self.assertIn("lane: [0, 1, 2, 3, 4, 5, 6, 7, 8]", preload)
+        self.assertEqual(preload.count("ASTRA_PRELOAD_LANES: '9'"), 2)
         self.assertIn("cancel-in-progress: false", preload)
         self.assertIn('workflows: ["ASTRA V2 - Preload Approved Videos"]', longform)
         self.assertIn("github.event.workflow_run.conclusion == 'success'", longform)
