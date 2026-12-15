@@ -50,7 +50,8 @@ PROMPT = (
     "specific sound cues only when caused by visible action (a bell rings, "
     "ice cracks, paws scrape); never add a detached sound-effects list. "
     "Every beat must change the situation, reveal character or add evidence; "
-    "no filler, repeated exposition or generic moral. Aim for 38-42 spoken words per beat (154-168 total) so natural narration can meet the real 50-59 second Shorts gate without padding. Count words as matches of [A-Za-z0-9']+ and keep each beat between 36 and 42 whitespace-separated tokens; avoid hyphenated or slash-joined terms so both counts agree. "
+    "no filler, repeated exposition or generic moral. Use natural narration length: "
+    "do not pad, truncate or rewrite solely to meet a word-count target. "
     "Return only JSON keys title, question, answer, beats. Each beat needs "
     "headline, speech, visual, visual_prompt, story_environment, label, story_beat. "
     "visual must be one of: " + ", ".join(sorted(VISUALS)) + ". It names the "
@@ -62,7 +63,7 @@ PROMPT = (
     "animal action in that environment. Across four beats, create at least "
     "three genuinely different shots through action, composition, location or "
     "a supported prop; do not create variety by changing animal tags. "
-    "Speech should aim for 38-42 words per beat, with 154-168 words total. "
+    "Let each beat use the amount of narration the story needs. "
     "story_beat one of reveal, build, mechanism, twist, payoff; beat one reveal, "
     "beat four payoff, middle beats build/mechanism/twist. Title 8-75 chars. "
     "Avoid copyrighted characters. "
@@ -77,8 +78,8 @@ def validate_beat_quality(beats, provider="OmniRoute"):
         raise ValueError(provider + " requires exactly four beats")
     if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError(provider + " invalid beat")
-    if any(len(str(beat.get("speech") or "").split()) < 12 for beat in beats):
-        raise ValueError(provider + " narration needs at least 12 words per beat")
+    if any(not str(beat.get("speech") or "").strip() for beat in beats):
+        raise ValueError(provider + " narration is missing")
     visual_tags = []
     for beat in beats:
         visual = beat.get("visual")
@@ -205,9 +206,6 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
                 raise ValueError(provider + " invalid beat text")
         if beat.get("story_beat") not in ROLES:
             raise ValueError(provider + " invalid narrative role")
-        words = len(beat["speech"].split())
-        if not 36 <= words <= 42:
-            raise ValueError(provider + " narration word count invalid (36-42 words per beat)")
         if i == 0 and beat["story_beat"] != "reveal":
             raise ValueError(provider + " first beat must reveal")
         if i == 3 and beat["story_beat"] != "payoff":
@@ -271,11 +269,6 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         story = _validate(data, "Groq", excluded_ids, excluded_titles, prior_stories)
                     except ValueError as exc:
                         reason = str(exc)
-                        narration_length_error = (
-                            "narration word count invalid" in reason
-                            or "narration must be 36-42 words per beat" in reason
-                            or "narration must total 154-168 words" in reason
-                        )
                         environment_error = "story_environment must appear in visual_prompt" in reason
                         visual_contract_error = any(marker in reason for marker in (
                             "requires a concrete visual_prompt",
@@ -285,11 +278,10 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "contains an untagged or third animal species",
                             "must use at most two animal protagonist species",
                         ))
-                        if attempt < 2 and (narration_length_error or environment_error or visual_contract_error):
+                        if attempt < 2 and (environment_error or visual_contract_error):
                             retry_guidance = (
-                                "\\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
-                                "aim for 38-42 words counted by [A-Za-z0-9']+ and keep each beat between 36 and 42 "
-                                "whitespace-separated tokens; keep the complete story between 154 and 168 spoken words. Avoid hyphenated or slash-joined terms. "
+                                "\\nCORRECTION REQUIRED: Rewrite the entire story to fix the specific visual-contract issue. "
+                                "Use natural narration length without padding or fixed word counts. "
                                 "Every beat MUST include headline, speech, visual, visual_prompt, "
                                 "story_environment, label, and story_beat. The visual field must name a "
                                 "supported animal species and match the animal explicitly described in "
@@ -328,29 +320,6 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         story = _validate(data, "OpenRouter", excluded_ids, excluded_titles, prior_stories)
                     except ValueError as exc:
                         reason = str(exc)
-                        narration_length_error = (
-                            "narration word count invalid" in reason
-                            or "narration must be 36-42 words per beat" in reason
-                            or "narration must total 154-168 words" in reason
-                            or "narration needs at least 12 words per beat" in reason
-                        )
-                        if narration_length_error and isinstance(data, dict):
-                            diagnostic_beats = data.get("beats")
-                            if isinstance(diagnostic_beats, list):
-                                whitespace_counts = [
-                                    len(str(beat.get("speech") or "").split())
-                                    if isinstance(beat, dict) else 0
-                                    for beat in diagnostic_beats
-                                ]
-                                validator_counts = [
-                                    len(re.findall(r"[a-z0-9']+", str(beat.get("speech") or "").casefold()))
-                                    if isinstance(beat, dict) else 0
-                                    for beat in diagnostic_beats
-                                ]
-                                print("ASTRA_OPENROUTER_NARRATION_COUNTS=" + json.dumps({
-                                    "whitespace": whitespace_counts,
-                                    "validator": validator_counts,
-                                }, sort_keys=True))
                         environment_error = "story_environment must appear in visual_prompt" in reason
                         visual_contract_error = any(marker in reason for marker in (
                             "requires a concrete visual_prompt",
@@ -360,9 +329,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "contains an untagged or third animal species",
                             "must use at most two animal protagonist species",
                         ))
-                        if attempt < 2 and (narration_length_error or environment_error or visual_contract_error):
-                            if narration_length_error:
-                                print("ASTRA_OPENROUTER_WORD_COUNT_RETRY=" + str(attempt + 1))
+                        if attempt < 2 and (environment_error or visual_contract_error):
                             if environment_error:
                                 print("ASTRA_OPENROUTER_ENVIRONMENT_TAG_RETRY=" + str(attempt + 1))
                             if visual_contract_error:
