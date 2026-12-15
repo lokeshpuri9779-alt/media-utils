@@ -643,6 +643,33 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("fictional breaking-news-style scenario", prompt)
         self.assertIn("never imply it is real news", prompt)
 
+    def test_sourced_factual_prompt_includes_verified_evidence_and_restrictions(self):
+        sources = [
+            {"title": "Research report A", "url": "https://publisher-a.example/report",
+             "published": "2026-12-14T10:00:00+00:00", "publisher": "Publisher A",
+             "publisher_domain": "publisher-a.example",
+             "summary": "Researchers measured a specific outcome across several years. The report compares observations, explains the method, and identifies limitations in the measured results."},
+            {"title": "Research report B", "url": "https://publisher-b.example/report",
+             "published": "2026-12-14T11:00:00+00:00", "publisher": "Publisher B",
+             "publisher_domain": "publisher-b.example",
+             "summary": "A separate analysis examines the same subject using independent records. It describes the evidence, compares regional patterns, and explains important limitations."},
+        ]
+        prompt = _build_prompt("science_explained", [], 42, sources)
+        self.assertIn("VERIFIED SOURCE PACK", prompt)
+        self.assertIn("Research report A", prompt)
+        self.assertIn("Publisher B", prompt)
+        self.assertIn("Use ONLY the verified source pack", prompt)
+
+    def test_factual_generation_rejects_missing_sources_before_model_import(self):
+        with tempfile.TemporaryDirectory() as directory:
+            history = Path(directory) / "history.jsonl"
+            history.write_text("", encoding="utf-8")
+            source_file = Path(directory) / "sources.json"
+            source_file.write_text("[]", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "two usable evidence items"):
+                generate(str(Path(directory) / "candidate.json"), str(history),
+                         lane="science_explained", sources_path=str(source_file))
+
     def test_puzzle_prompt_delays_answer(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("place the answer after a clear thinking pause", prompt)
