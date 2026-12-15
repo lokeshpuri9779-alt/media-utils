@@ -132,7 +132,7 @@ class ReviewTimelineTests(unittest.TestCase):
         self.assertFalse(report["publication_triggered"])
         self.assertEqual(original, {p: p.read_bytes() for p in paths})
         self.assertTrue((self.root / "timeline.jpg").exists())
-        with Image.open(self.root / "timeline-24.jpg") as picture:
+        with Image.open(self.root / "timeline.jpg") as picture:
             self.assertEqual(picture.size, (1500, 1912))
         manifest = json.loads((self.root / "timeline.json").read_text())
         self.assertEqual(manifest["sample_count"], 24)
@@ -149,7 +149,7 @@ class ReviewTimelineTests(unittest.TestCase):
         (self.root / "video.mp4").write_bytes(b"CHANGED")
         with self.assertRaisesRegex(ValueError, "timeline_story_or_video_identity_mismatch"):
             self.run_builder()
-        self.assertFalse((self.root / "timeline-24.jpg").exists())
+        self.assertFalse((self.root / "timeline.jpg").exists())
 
     def test_different_storybeat_cannot_reuse_packet(self):
         self.story["story_beats"][0]["speech"] = "Different first beat."
@@ -164,11 +164,11 @@ class ReviewTimelineTests(unittest.TestCase):
             self.run_builder()
 
     def test_never_overwrites_existing_timeline_or_checklist(self):
-        (self.root / "timeline-24.jpg").write_bytes(b"saved")
+        (self.root / "timeline.jpg").write_bytes(b"saved")
         before = (self.root / "completed-checklist.json").read_bytes()
         with self.assertRaisesRegex(ValueError, "timeline_output_already_exists"):
             self.run_builder()
-        self.assertEqual((self.root / "timeline-24.jpg").read_bytes(), b"saved")
+        self.assertEqual((self.root / "timeline.jpg").read_bytes(), b"saved")
         self.assertEqual((self.root / "completed-checklist.json").read_bytes(), before)
 
     def test_failed_frame_decode_leaves_no_partially_approved_files(self):
@@ -182,8 +182,8 @@ class ReviewTimelineTests(unittest.TestCase):
              patch("astra_v2.review_timeline._extract", side_effect=broken_extract):
             with self.assertRaisesRegex(ValueError, "timeline_frame_decode_failed"):
                 build_review_timeline(self.root)
-        self.assertFalse((self.root / "timeline-24.jpg").exists())
-        self.assertFalse((self.root / "timeline-24.json").exists())
+        self.assertFalse((self.root / "timeline.jpg").exists())
+        self.assertFalse((self.root / "timeline.json").exists())
         self.assertFalse((self.root / "independent-review.json").exists())
 
 
