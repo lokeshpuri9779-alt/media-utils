@@ -17,7 +17,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("background TAXONOMY", omniroute.PROMPT)
         self.assertIn("Do NOT mislabel grassland", omniroute.PROMPT)
         self.assertIn("story_environment", omniroute.PROMPT)
-        self.assertIn("Vary action, composition, location", omniroute.PROMPT)
+        self.assertIn("three genuinely different shots", omniroute.PROMPT)
         self.assertIn("The currently reusable simple props are:", omniroute.PROMPT)
         self.assertIn("one supported pose per beat", omniroute.PROMPT)
         self.assertIn("Each visual_prompt must start by naming its primary animal species", omniroute.PROMPT)
@@ -27,10 +27,10 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("cold-open", omniroute.PROMPT)
         self.assertIn("no fixed per-beat or total word target", omniroute.PROMPT)
         self.assertIn("fair but surprising", omniroute.PROMPT)
-        self.assertIn("consequence of each beat must directly cause the next beat", omniroute.PROMPT)
+        self.assertIn("consequence of each scene should cause the next scene's action", omniroute.PROMPT)
         self.assertIn("seed the twist clue before revealing it", omniroute.PROMPT)
         self.assertIn("rather than coincidence or a new object", omniroute.PROMPT)
-        self.assertIn("consequence of each beat must directly cause the next beat's action", omniroute.PROMPT)
+        self.assertIn("consequence of each scene should cause the next scene's action", omniroute.PROMPT)
         self.assertIn("seed the twist clue before revealing it", omniroute.PROMPT)
         self.assertIn("rather than coincidence or a new object", omniroute.PROMPT)
 
@@ -47,7 +47,9 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("distinguishable without dialogue tags", omniroute.PROMPT)
         self.assertIn("force a choice", omniroute.PROMPT)
         self.assertIn("speech signatures and relationships consistent", omniroute.PROMPT)
-        self.assertIn("end beats one, two and", omniroute.PROMPT)
+        self.assertIn("scene-ending questions", omniroute.PROMPT)
+        self.assertIn("2-24 cinematic story beats", omniroute.PROMPT)
+        self.assertNotIn("four cinematic story beats", omniroute.PROMPT)
         self.assertIn("sound cues only when caused by visible action", omniroute.PROMPT)
 
     def test_generated_story_reports_length_without_rejecting_style_choices(self):
@@ -66,6 +68,36 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("consider_character_dialogue", result["editorial_findings"])
         self.assertIn("consider_stronger_scene_hooks", result["editorial_findings"])
 
+    def test_adaptive_story_scene_counts_are_supported(self):
+        from astra_v2.story_pacing import validate_generated_story
+        self.assertIn("adaptive 2-24 scene count", validate_generated_story.__doc__)
+        base = [
+            {"speech": "A fox finds a silver key beside the forest stream.",
+             "visual": "fox", "visual_prompt": "A fox studies a silver key beside a forest stream.",
+             "story_environment": "forest"},
+            {"speech": "The fox follows a trail toward an old forest clearing.",
+             "visual": "fox", "visual_prompt": "A fox follows a trail through the forest clearing.",
+             "story_environment": "forest"},
+            {"speech": "An owl spots a hidden mark beneath a branch in the forest.",
+             "visual": "owl", "visual_prompt": "An owl examines a mark beneath a forest branch.",
+             "story_environment": "forest"},
+            {"speech": "The fox returns the key to its owner before the rain.",
+             "visual": "fox", "visual_prompt": "A fox returns a key beside a forest nest.",
+             "story_environment": "forest"},
+        ]
+        for count in (2, 3, 5, 7, 10, 24):
+            beats = [{**base[index % 4], "speech": f"Scene {index} has its own narration."}
+                     for index in range(count)]
+            beats[0]["story_beat"] = "reveal"
+            beats[-1]["story_beat"] = "payoff"
+            from astra_v2.story_pacing import validate_generated_story
+            self.assertEqual(validate_generated_story(beats)["beat_word_counts"],
+                             [6] * count)
+            omniroute.validate_beat_quality(beats)
+        for count in (1, 25):
+            with self.assertRaises(ValueError):
+                validate_generated_story([{"speech": "A scene."}] * count)
+
     def test_duration_preflight_accepts_short_and_long_scripts(self):
         from astra_v2.creative import script_duration_preflight
         good = {"story_beats": [{"speech": " ".join(["word"] * 40)} for _ in range(4)]}
@@ -74,29 +106,6 @@ class OmniRouteTests(unittest.TestCase):
         self.assertTrue(script_duration_preflight(good))
         self.assertTrue(script_duration_preflight(short))
         self.assertTrue(script_duration_preflight(too_long))
-        self.assertTrue(script_duration_preflight({"story_beats": [{"speech": "one scene"}, {"speech": "two scene"}]}))
-
-    def test_adaptive_two_and_six_beat_stories_pass_provider_validation(self):
-        from astra_v2.story_pacing import validate_generated_story
-        base = {
-            "speech": "A fox follows the strange light through the quiet forest.",
-            "visual": "fox",
-            "visual_prompt": "A fox follows a strange light through a forest.",
-            "story_environment": "forest",
-        }
-        for count in (2, 6):
-            beats = []
-            for index in range(count):
-                beat = dict(base)
-                beat["speech"] = f"A fox follows clue number {index} through the quiet forest."
-                beat["visual_prompt"] = f"A fox examines clue number {index} in a forest clearing."
-                beat["story_beat"] = "reveal" if index == 0 else ("payoff" if index == count - 1 else "build")
-                beats.append(beat)
-            omniroute.validate_beat_quality(beats)
-            report = validate_generated_story(beats)
-            self.assertEqual(len(report["beat_word_counts"]), count)
-        with self.assertRaisesRegex(ValueError, "2 to 24"):
-            validate_generated_story([base])
 
     def test_story_quality_requires_scene_and_subject_consistency(self):
         beats = [
