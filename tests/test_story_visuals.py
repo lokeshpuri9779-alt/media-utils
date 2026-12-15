@@ -30,6 +30,22 @@ class StoryVisualTests(unittest.TestCase):
         }
         self.assertEqual(select_subject(story, shot), "fox")
 
+    def test_farmer_is_a_distinct_human_subject(self):
+        story = {"title": "The Raccoon and the Orchard Gate"}
+        shot = {"speech": "The farmer straightened the hinge and protected the trees."}
+        self.assertEqual(select_subject(story, shot), "farmer")
+        image = Image.new("RGB", (1080, 1920), (8, 11, 28))
+        self.assertTrue(draw_subject(image, "farmer", .5, (188, 163, 255), "repair"))
+        self.assertIsNotNone(ImageChops.difference(
+            image, Image.new("RGB", image.size, (8, 11, 28))).getbbox())
+
+    def test_protagonist_remains_present_in_gate_only_beats(self):
+        story = {"title": "The Raccoon and the Orchard Gate"}
+        self.assertEqual(select_subject(story, {
+            "speech": "He tied the latch with twine.",
+            "visual_prompt": "door",
+        }), "raccoon")
+
     def test_ocean_does_not_draw_whale(self):
         ocean = Image.new("RGB", (1080, 1920), (8, 11, 28))
         whale = Image.new("RGB", (1080, 1920), (8, 11, 28))
