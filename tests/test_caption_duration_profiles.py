@@ -10,14 +10,19 @@ class CaptionDurationProfileTests(unittest.TestCase):
         self.assertEqual(profile_for({}), LEGACY_REVIEW)
         for duration in (28, 34, 40):
             self.assertTrue(validate_duration_profile({}, duration)["valid"])
+            self.assertTrue(validate_duration_profile({}, duration)["within_profile"])
 
     def test_publisher_profile_is_explicit_and_strict(self):
         candidate = {"caption_duration_profile": PUBLISHER_SHORT}
         for duration in (44.999, 65.001):
-            with self.assertRaisesRegex(ValueError, "outside_profile"):
-                validate_duration_profile(candidate, duration)
+            result = validate_duration_profile(candidate, duration)
+            self.assertTrue(result["valid"])
+            self.assertFalse(result["within_profile"])
+            self.assertFalse(result["publisher_eligible"])
         for duration in (45, 50, 55, 60, 65):
-            self.assertTrue(validate_duration_profile(candidate, duration)["valid"])
+            result = validate_duration_profile(candidate, duration)
+            self.assertTrue(result["valid"])
+            self.assertTrue(result["within_profile"])
 
     def test_unknown_profile_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "unsupported"):
