@@ -381,7 +381,14 @@ def collect(direction: str, output: str) -> list[dict]:
         query = urllib.parse.urlencode({
             "q": TOPIC_QUERIES[direction], "hl": "en-IN", "gl": "IN", "ceid": "IN:en"
         })
-        sources = _parse_feed("https://news.google.com/rss/search?" + query, 20)
+        try:
+            sources = _parse_feed("https://news.google.com/rss/search?" + query, 20)
+        except Exception as exc:
+            # Google News frequently throttles parallel GitHub runners. Treat it
+            # as an optional lead source so the independent Bing RSS fallback
+            # below still gets a chance to supply publisher-authored evidence.
+            print(f"Skipping Google News RSS source lookup: {_source_error_label(exc)}")
+            sources = []
     # Supplement Google RSS with Bing's public RSS search before probing publisher
     # pages. Hosted runners can be throttled by publisher sites or have the text
     # reader blocked; Bing snippets are still source-provided leads and must pass
