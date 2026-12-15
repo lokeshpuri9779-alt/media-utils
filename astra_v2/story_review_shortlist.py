@@ -76,7 +76,7 @@ def shortlist(ledger_path, review_path, output_path, limit=25):
     plot_owners = {}
     for entry in selected:
         beats = entry["story_beats"]
-        if len(beats) < 3:
+        if len(beats) < 2:
             continue
         plot_key = tuple(
             " ".join(str(beat.get("speech") or "").casefold().split())
