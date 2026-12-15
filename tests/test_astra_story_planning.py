@@ -16,6 +16,17 @@ class StoryPlanningTests(unittest.TestCase):
             beat["speech"] = speech
         self.assertNotIn("empty_narration", planning_issues(sample))
 
+    def test_adaptive_beat_counts_are_accepted(self):
+        sample = dict(catalog()[0])
+        original = [dict(b) for b in sample["story_beats"]]
+        for count in (2, 3, 5, 8):
+            beats = [dict(original[min(i, len(original) - 1)]) for i in range(count)]
+            for i, beat in enumerate(beats):
+                beat["speech"] = f"Distinct narration for scene {i}."
+                beat["story_beat"] = "reveal" if i == 0 else ("payoff" if i == count - 1 else "build")
+            sample["story_beats"] = beats
+            self.assertEqual(planning_issues(sample), [])
+
     def test_reject_missing_payoff_and_repeated_beats(self):
         sample = dict(catalog()[0])
         sample["story_beats"] = [dict(b) for b in sample["story_beats"]]
