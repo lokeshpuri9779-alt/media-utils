@@ -44,7 +44,7 @@ PROMPT = (
     "Do not rename a character, swap their role, or reverse an established relationship "
     "between scenes. Use scene-ending questions, consequences or new clues "
     "where they naturally strengthen momentum. "
-    "piece of evidence that pulls into the next beat. There is no fixed per-beat "
+    "piece of evidence that pulls into the next scene. There is no fixed per-scene "
     "or total word target; use natural narration length without padding or truncation. "
     "Use occasional "
     "specific sound cues only when caused by visible action (a bell rings, "
