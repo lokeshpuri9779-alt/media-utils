@@ -89,8 +89,13 @@ def _cached_mood(text,role):
 def draw_market_bell_scene(draw, shot, t):
     """Draw the authored market set and action evidence for the mouse-bell story."""
     identity = " ".join(str(shot.get(k) or "") for k in
-                        ("story_visual_seed", "story_title", "speech", "visual_prompt")).lower()
-    if "mouse-market-bell" not in identity and "market bell" not in identity:
+                        ("story_visual_seed", "story_title", "title", "headline",
+                         "story_id", "content_id", "speech", "visual_prompt")).lower()
+    # The authored story catalogue carries its title at the episode level,
+    # while renderer shots may contain only the beat headline and narration.
+    # Match the shared authored context across all four beats, not a title
+    # field that may have been dropped during shot normalization.
+    if not ("market" in identity and "bell" in identity and "mouse" in identity):
         return False
     speech = str(shot.get("speech") or "").lower()
     draw.line((150, 710, 150, 940), fill=(112, 75, 48), width=18)
