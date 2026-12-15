@@ -562,7 +562,7 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     conflict_note = f" Exact conflicting historical entry: {conflict}." if conflict else ""
     return (
         "The previous candidate failed ASTRA's originality gate. "
-        f"Do NOT reuse these subject anchors, entities, settings, mechanisms, or close variants: {anchors}. "
+        f"Do NOT reuse its subject anchors, entities, settings, mechanisms, or close variants: {anchors}. "
         f"Recent topics to avoid: {recent}.{conflict_note} "
         "Generate a genuinely different subject within this lane: change the central entity, "
         "setting, conflict, and causal mechanism, not merely the title or wording. "
