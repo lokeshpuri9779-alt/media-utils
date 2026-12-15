@@ -1,4 +1,4 @@
-"""Regression tests for long-form source-summary eligibility."""
+"""Regression tests separating source-led eligibility from long-form availability."""
 import unittest
 
 from longform_trends import available, sourced_topics, story_candidate
@@ -33,7 +33,7 @@ class LongformSummaryPairGateTests(unittest.TestCase):
         self.assertEqual([source["source"] for source in candidate["sources"]], ["Three", "Four"])
         self.assertTrue(available([item]))
 
-    def test_one_summary_and_one_headline_only_fails_closed(self):
+    def test_one_summary_and_one_headline_keeps_source_led_gate_but_allows_longform(self):
         item = {
             "title": "Mars mission",
             "traffic": "20K+",
@@ -47,7 +47,7 @@ class LongformSummaryPairGateTests(unittest.TestCase):
         self.assertEqual(len(candidate["sources"]), 2)
         self.assertEqual(sum(bool(source["summary"]) for source in candidate["sources"]), 1)
         self.assertIsNone(story_candidate([item]))
-        self.assertFalse(available([item]))
+        self.assertTrue(available([item]))
 
 
 if __name__ == "__main__":
