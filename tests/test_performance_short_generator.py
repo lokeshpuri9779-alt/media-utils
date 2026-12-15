@@ -8,6 +8,7 @@ from unittest.mock import patch
 
 from astra_v2.performance_short_generator import _history_fingerprints, _prompt, _schema, generate
 from astra_v2.performance_short_contract import SCENE_ROLES, premise_fingerprint
+from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
 from astra_v2.performance_short_review_packet import build_packet
 
 
@@ -118,6 +119,7 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         self.assertFalse(story["eligible_for_automatic_publishing"])
         self.assertFalse(story["published"])
         self.assertEqual(story["format_profile"], "shorts_v2_7scene")
+        self.assertEqual(story["caption_duration_profile"], PUBLISHER_SHORT)
 
     def test_cli_writes_candidate_and_review_packet_only(self):
         payload = valid_payload()
