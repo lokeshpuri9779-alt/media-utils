@@ -86,6 +86,41 @@ def _cached_mood(text,role):
     return {"reveal":"curious","build":"surprised",
             "twist":"curious","payoff":"happy"}.get(role,"alert")
 
+def draw_market_bell_scene(draw, shot, t):
+    """Draw the authored market set and action evidence for the mouse-bell story."""
+    identity = " ".join(str(shot.get(k) or "") for k in
+                        ("story_visual_seed", "story_title", "speech", "visual_prompt")).lower()
+    if "mouse-market-bell" not in identity and "market bell" not in identity:
+        return False
+    speech = str(shot.get("speech") or "").lower()
+    draw.line((150, 710, 150, 940), fill=(112, 75, 48), width=18)
+    draw.line((150, 710, 325, 710), fill=(112, 75, 48), width=18)
+    draw.line((325, 710, 325, 940), fill=(112, 75, 48), width=18)
+    draw.rounded_rectangle((625, 1050, 955, 1215), radius=18,
+                           fill=(166, 112, 66), outline=INK, width=8)
+    draw.line((650, 1070, 930, 1070), fill=(220, 174, 111), width=12)
+    for bounds in ((675,1170,785,1280),(825,1170,935,1280)):
+        draw.ellipse(bounds, fill=(74,61,52), outline=INK, width=8)
+    for bounds in ((710,1205,750,1245),(860,1205,900,1245)):
+        draw.ellipse(bounds, fill=(193,157,111))
+    if any(word in speech for word in ("filing", "brass", "trail")):
+        for x,y,rad in ((405,1230,7),(450,1205,5),(492,1185,8),(535,1160,6),(575,1135,8),(615,1115,5)):
+            draw.ellipse((x-rad,y-rad,x+rad,y+rad), fill=(207,157,62), outline=(119,83,37), width=2)
+    trapped = any(word in speech for word in ("crawled", "wedged", "wrapped around"))
+    bx,by = (805,1135) if trapped else (238,805)
+    draw.arc((bx-25,by-48,bx+25,by+8),180,360,fill=(150,102,39),width=7)
+    draw.polygon(((bx-31,by-8),(bx+31,by-8),(bx+22,by+40),(bx-22,by+40)),
+                 fill=(218,166,61),outline=INK)
+    draw.ellipse((bx-6,by+34,bx+6,by+46),fill=(135,91,37))
+    if any(word in speech for word in ("rope","axle","freed")):
+        if "freed" in speech or "hung" in speech:
+            draw.line((805,1135,805,1025,238,940),fill=(183,139,83),width=7)
+        else:
+            draw.arc((760,1090,860,1190),20,340,fill=(183,139,83),width=8)
+            draw.line((805,1140,805,1195),fill=(183,139,83),width=7)
+    return True
+
+
 def scene_pair(shot):
     """Keep story-level left/right identity, never hide a third named animal."""
     text=" ".join(str(shot.get(k) or "") for k in
@@ -673,6 +708,7 @@ def draw_duo(image, shot, t):
         raise ValueError("Pillow duo expects ASTRA 1080x1920 master canvas")
     d=ImageDraw.Draw(image)
     _stage(d,shot,t)
+    draw_market_bell_scene(d, shot, t)
     action=str(shot.get("story_action") or "idle").lower()
     from astra_v2.story_action_motion import actor_action_tracks
     per_actor_actions = actor_action_tracks(shot, pair)
