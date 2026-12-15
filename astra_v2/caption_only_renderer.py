@@ -237,9 +237,12 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
 
         _write_concat_manifest(segment_list, segment_paths)
         command = [
-            get_ffmpeg_exe(), "-y", "-f", "concat", "-safe", "0",
+            get_ffmpeg_exe(), "-y", "-fflags", "+genpts",
+            "-f", "concat", "-safe", "0",
             "-i", str(segment_list), "-i", str(concat_path),
-            "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
+            "-map", "0:v:0", "-map", "1:a:0",
+            "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+            "-r", str(FPS), "-pix_fmt", "yuv420p",
             "-c:a", "aac", "-b:a", "160k", "-shortest",
             "-movflags", "+faststart", str(target),
         ]
