@@ -16,6 +16,6 @@ PLOTS = [
 ("LIGHTS GO OUT", "A beaver discovered that the lanterns along the wooden footbridge went dark just before the evening crossing.", "signal", "DARK"),
 ("A FALSE LEAD", "He replaced a lantern wick, but the next lantern flickered out whenever someone stepped onto the bridge.", "door", "FLICKER"),
 ("THE HIDDEN DRAFT", "Watching the planks move, an owl spotted a loose side panel that funneled strong river wind into each flame.", "ship", "WIND"),
-("A SAFE CROSSING", "The bridge keeper repaired the panel and shielded the lanterns, letting families cross with steady light.", "village", "SAFE"),
+("A SAFE CROSSING", "The bridge keeper adjusted the lantern shields and checked each flame before families crossed safely.", "village", "SAFE"),
 ]),
 ]
