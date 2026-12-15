@@ -342,3 +342,5 @@ jobs:
           path: runtime-artifacts/caption-preview/
           if-no-files-found: warn
           retention-days: 7
+
+# Keep the story-aware caption renderer revision covered by this workflow.
