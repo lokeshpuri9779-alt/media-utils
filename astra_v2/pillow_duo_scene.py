@@ -95,7 +95,13 @@ def draw_market_bell_scene(draw, shot, t):
     # while renderer shots may contain only the beat headline and narration.
     # Match the shared authored context across all four beats, not a title
     # field that may have been dropped during shot normalization.
-    if not ("market" in identity and "bell" in identity and "mouse" in identity):
+    mouse_bell = "mouse" in identity and "bell" in identity
+    authored_market_cue = (
+        "market" in identity
+        or "brass filings" in identity
+        or ("cart" in identity and ("axle" in identity or "rope" in identity))
+    )
+    if not (mouse_bell and authored_market_cue):
         return False
     speech = str(shot.get("speech") or "").lower()
     draw.line((150, 710, 150, 940), fill=(112, 75, 48), width=18)
