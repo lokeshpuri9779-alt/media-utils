@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/studio-full-preview-qa.yml'
       - 'studio_renderer.py'
+      - 'astra_v2/caption_short_pipeline.py'
+      - 'tests/test_caption_short_pipeline_profiles.py'
       - 'longform_trends.py'
       - 'tests/test_astra_longform_rss_enrichment.py'
       - 'astra_v2/trend_source_collector.py'
@@ -24,6 +26,8 @@ on:
   pull_request:
     paths:
       - 'studio_renderer.py'
+      - 'astra_v2/caption_short_pipeline.py'
+      - 'tests/test_caption_short_pipeline_profiles.py'
       - 'tests/render_longform_trend_preview.py'
       - 'tests/verify_longform_trend_preview.py'
       - 'tests/fixtures/longform_trend_preview.json'
