@@ -10,7 +10,7 @@ class MarketBellSceneTests(unittest.TestCase):
         result = draw_market_bell_scene(
             ImageDraw.Draw(image),
             {
-                "story_visual_seed": "mouse-market-bell",
+                "headline": "BRASS DUST ON THE GROUND",
                 "speech": speech,
             },
             0.5,
@@ -19,7 +19,7 @@ class MarketBellSceneTests(unittest.TestCase):
 
     def test_market_bell_scene_draws_its_authored_set(self):
         drawn, image = self.render(
-            "The mouse followed tiny brass filings between the market stalls."
+            "The mouse followed tiny brass filings between the market stalls, but the trail disappeared beneath a delivery cart."
         )
         self.assertTrue(drawn)
         self.assertIsNotNone(ImageChops.difference(
@@ -32,7 +32,7 @@ class MarketBellSceneTests(unittest.TestCase):
             "beside a wheel with its pull rope wrapped around the axle."
         )
         _, restored = self.render(
-            "The mouse freed the rope and hung the bell back in its frame."
+            "The mouse freed the rope and hung the bell back in its frame, then rang it as the market opened."
         )
         self.assertIsNotNone(ImageChops.difference(trapped, restored).getbbox())
 
