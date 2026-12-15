@@ -32,7 +32,7 @@ PROMPT = (
     "an emotional final image. Keep momentum high: short punchy sentences, "
     "cause-and-effect, escalating consequences and vivid sensory detail. "
     "Use natural character dialogue when it strengthens the scene; it is optional. "
-    "across the story; give recurring characters distinct voices through "
+    "Give recurring characters distinct voices through "
     "word choice and reactions, not long speeches. Give each named protagonist "
     "one stable personality trait, one immediate want, one pressure-triggered flaw, "
     "and a recognizable decision-making habit. Before drafting, privately assign "
