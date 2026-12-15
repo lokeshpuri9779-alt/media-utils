@@ -335,10 +335,8 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             if visual_contract_error:
                                 print("ASTRA_OPENROUTER_VISUAL_CONTRACT_RETRY=" + str(attempt + 1))
                             retry_guidance = (
-                                "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
-                                "aim for 38-42 words counted by [A-Za-z0-9']+ and keep each beat between 36 and 42 "
-                                "whitespace-separated tokens; keep the complete story between 154 and 168 spoken words. Avoid hyphenated or slash-joined terms. Count "
-                                "each beat separately and keep the total between 154 and 168 words; do not shorten the narration. Every beat MUST include "
+                                "\nCORRECTION REQUIRED: Rewrite the entire story to fix the specific visual-contract issue. "
+                                "Use natural narration length without padding or fixed word counts. Every beat MUST include "
                                 "headline, speech, visual, visual_prompt, story_environment, label, and story_beat. "
                                 "The visual field must be one supported animal species tag and must match the "
                                 "animal explicitly described in visual_prompt. The visual_prompt must be a "
