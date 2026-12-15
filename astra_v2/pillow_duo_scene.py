@@ -13,12 +13,12 @@ from functools import lru_cache
 
 from PIL import ImageDraw
 
-ACTORS = ("fox", "rabbit", "cat", "dog", "owl", "mouse", "otter", "squirrel", "tapir", "pangolin", "stoat", "lynx", "ferret", "marten")
+ACTORS = ("fox", "rabbit", "cat", "dog", "owl", "mouse", "otter", "squirrel", "raccoon", "tapir", "pangolin", "stoat", "lynx", "ferret", "marten")
 ALIASES = {
     "fox": r"\bfox(?:es)?\b", "rabbit": r"\b(?:rabbit|bunny|hare)s?\b",
     "cat": r"\b(?:cat|kitten)s?\b", "dog": r"\b(?:dog|puppy|puppies)\b",
     "owl": r"\bowls?\b", "mouse": r"\b(?:mouse|mice)\b",
-    "otter": r"\botters?\b", "squirrel": r"\bsquirrels?\b",
+    "otter": r"\botters?\b", "squirrel": r"\bsquirrels?\b", "raccoon": r"\braccoons?\b",
     "tapir": r"\btapirs?\b", "pangolin": r"\bpangolins?\b",
     "stoat": r"\bstoats?\b", "lynx": r"\blynx(?:es)?\b",
     "ferret": r"\bferrets?\b", "marten": r"\bmartens?\b",
@@ -27,7 +27,7 @@ FUR = {
     "fox": (238, 125, 58), "rabbit": (235, 219, 198),
     "cat": (204, 145, 94), "dog": (186, 138, 95),
     "owl": (167, 117, 85), "mouse": (182, 176, 181),
-    "otter": (157, 113, 83), "squirrel": (199, 128, 75),
+    "otter": (157, 113, 83), "squirrel": (199, 128, 75), "raccoon": (119, 126, 132),
     "tapir": (112, 88, 83), "pangolin": (173, 126, 78),
     "stoat": (225, 212, 182), "lynx": (184, 143, 97),
     "ferret": (190, 159, 119), "marten": (134, 100, 74),
@@ -234,6 +234,12 @@ def _ears_and_tail(d, actor, x, y, t, fur):
         d.ellipse((x+195,y+152,x+271,y+242),fill=fur)
         d.polygon(((x+83,y+264),(x+147,y+205),(x+190,y+248),
                    (x+129,y+310)),fill=fur)
+    elif actor=="raccoon":
+        for side in (-1,1):
+            ex=x+side*82
+            d.ellipse((ex-40,y-151,ex+40,y-65),fill=fur,outline=INK,width=4)
+        d.arc((x+92,y+145,x+315,y+372),185,350,fill=(65,69,77),width=34)
+        d.arc((x+123,y+177,x+286,y+344),185,350,fill=(218,218,207),width=17)
     elif actor=="dog":
         for side in (-1,1):
             ex=x+side*114
@@ -406,6 +412,13 @@ def _actor(d, name, x, y, t, action, mood, idx, *, hand_target=None,
             d.ellipse((ex-54,y-86,ex+54,y+49),fill=CREAM)
             d.arc((ex-50,y-88,ex+50,y+37),190,350,fill=INK,width=5)
     _facial(d,x,y,mood,t,idx)
+    if name=="raccoon":
+        d.polygon(((x-110,y-48),(x-82,y-103),(x-18,y-77),(x,y-48),
+                   (x+18,y-77),(x+82,y-103),(x+110,y-48),
+                   (x+76,y+4),(x+28,y-8),(x,y+13),(x-28,y-8),
+                   (x-76,y+4)),fill=(54,61,70))
+        d.ellipse((x-57,y+34,x+57,y+112),fill=(224,218,201))
+        d.ellipse((x-13,y+41,x+13,y+59),fill=INK)
     if name=="tapir":
         # Downturned flexible snout, visibly unlike the generic rounded face.
         d.rounded_rectangle((x-30,y+48,x+44,y+168),radius=30,
