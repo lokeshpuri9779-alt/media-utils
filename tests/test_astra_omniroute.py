@@ -70,7 +70,7 @@ class OmniRouteTests(unittest.TestCase):
 
     def test_adaptive_story_scene_counts_are_supported(self):
         from astra_v2.story_pacing import validate_generated_story
-        self.assertIn("2-24 cinematic", validate_generated_story.__doc__)
+        self.assertIn("adaptive 2-24 scene count", validate_generated_story.__doc__)
         base = [
             {"speech": "A fox finds a silver key beside the forest stream.",
              "visual": "fox", "visual_prompt": "A fox studies a silver key beside a forest stream.",
