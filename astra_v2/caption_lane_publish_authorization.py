@@ -19,7 +19,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
 from astra_v2.caption_handoff_contract import _canonical
 from astra_v2.caption_lane_platform_preflight import verify_caption_lane_platform_preflight
-from astra_v2.caption_duration_profiles import PUBLISHER_SHORT, validate_duration_profile
+from astra_v2.caption_duration_profiles import PUBLISHER_SHORT, validate_publisher_upload_duration
 from astra_v2.caption_lane_release_authorization import verify_caption_lane_release_authorization
 
 SCHEMA = "astra.caption.lane_publish_authorization.v1"
@@ -132,9 +132,7 @@ def verify_caption_lane_publish_authorization(
             or captions_doc.get("burned_in") is not True
             or captions_doc.get("caption_coverage_complete") is not True):
         raise ValueError("caption_lane_publish_caption_evidence_invalid")
-    duration_check = validate_duration_profile(candidate_doc, captions_doc.get("duration_seconds"))
-    if not duration_check["within_profile"]:
-        raise ValueError("caption_lane_publish_duration_outside_profile")
+    validate_publisher_upload_duration(candidate_doc, captions_doc.get("duration_seconds"))
     if record.get("content_id") != candidate_id or record.get("renderer") != "caption_only":
         raise ValueError("caption_lane_publish_record_invalid")
     if evidence.get("platform_preflight_status") != platform.get("status"):
