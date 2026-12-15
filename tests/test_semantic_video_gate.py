@@ -118,6 +118,39 @@ class SemanticVideoGateTests(unittest.TestCase):
         self.assertFalse(result["publication_approval"])
         self.assertFalse(result["publication_triggered"])
 
+    def test_authenticated_review_supports_adaptive_scene_counts(self):
+        original = self.candidate["story_beats"]
+        scenes = []
+        for index in range(7):
+            scene = dict(original[index % len(original)])
+            scene["speech"] = f"The fox examines a distinct clue in scene {index}."
+            scenes.append(scene)
+        scenes[0]["story_beat"] = "reveal"
+        scenes[-1]["story_beat"] = "payoff"
+        self.candidate["story_beats"] = scenes
+        self.packet = packet_for(self.candidate,
+                                 hashlib.sha256(self.video.read_bytes()).hexdigest())
+        self.packet["story_beat_count"] = 7
+        self.packet["beats"] = [
+            {"beat": index, "speech": beat["speech"],
+             "visual_prompt": beat["visual_prompt"],
+             "story_beat": beat["story_beat"],
+             "contact_sheet_frame_index": None}
+            for index, beat in enumerate(scenes, 1)
+        ]
+        self._write_packet()
+        self.record["review_packet_sha256"] = hashlib.sha256(
+            self.packet_path.read_bytes()).hexdigest()
+        self.record["beat_checks"] = [
+            {"beat": index, "character_visible": True,
+             "narrated_action_visible": True,
+             "visual_prompt_matches_video": True,
+             "setting_and_prop_continuity": True}
+            for index in range(1, 8)
+        ]
+        self._sign()
+        self.assertTrue(self.assess()["verified"])
+
     def test_without_review_or_key_fails_closed(self):
         self.assertEqual(self.assess(review_path="")["reason"], "review_missing")
         self.assertEqual(self.assess(public_key="")["reason"],
