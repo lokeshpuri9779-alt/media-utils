@@ -83,6 +83,14 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     caption_rows = captions.get("captions")
     if captions.get("fps") != 30 or not isinstance(caption_rows, list) or not caption_rows:
         raise ValueError("caption sidecar is missing valid 30fps caption timings")
+    if captions.get("overlay_method") != "transparent_floating_caption":
+        raise ValueError("caption render must use transparent floating captions, not a static text panel")
+    if captions.get("visual_style") != "cinematic_procedural_plates":
+        raise ValueError("caption render is missing cinematic procedural scene plates")
+    if captions.get("camera_motion") != "alternating_slow_push_pull":
+        raise ValueError("caption render is missing verified camera motion")
+    if captions.get("scene_count") != len(caption_rows):
+        raise ValueError("cinematic scene count does not match caption phrase count")
     validate_duration_profile(candidate, duration)
     if (isinstance(render_duration, bool) or not isinstance(render_duration, (int, float))
             or not math.isfinite(float(render_duration))):
@@ -101,6 +109,9 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
                 or not math.isfinite(float(start)) or not math.isfinite(float(end))
                 or start < previous_end or end <= start or end > float(duration) + 0.1):
             raise ValueError(f"caption {index} has invalid or out-of-order timing")
+        if (row.get("visual") != "cinematic_procedural_plate_with_camera_motion"
+                or row.get("camera_motion") not in {"slow_push", "slow_pull"}):
+            raise ValueError(f"caption {index} is missing its moving cinematic scene")
         previous_end = float(end)
     return candidate, {
         "video": str(video_path),

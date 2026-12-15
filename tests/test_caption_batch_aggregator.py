@@ -63,7 +63,15 @@ def write_package(root: Path, name: str, premise: str = (
         "schema_version": 1,
         "fps": 30,
         "duration_seconds": 33.0,
-        "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
+        "overlay_method": "transparent_floating_caption",
+        "visual_style": "cinematic_procedural_plates",
+        "camera_motion": "alternating_slow_push_pull",
+        "scene_count": 1,
+        "captions": [{
+            "caption": "A caption", "start": 0.0, "end": 1.0,
+            "visual": "cinematic_procedural_plate_with_camera_motion",
+            "camera_motion": "slow_push",
+        }],
     }
     (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
     return candidate_path
@@ -146,7 +154,15 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "fps": 30,
                 "duration_seconds": 53.0,
                 "caption_duration_profile": "publisher_short_50_60_v1",
-                "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
+                "overlay_method": "transparent_floating_caption",
+                "visual_style": "cinematic_procedural_plates",
+                "camera_motion": "alternating_slow_push_pull",
+                "scene_count": 1,
+                "captions": [{
+                    "caption": "A caption", "start": 0.0, "end": 1.0,
+                    "visual": "cinematic_procedural_plate_with_camera_motion",
+                    "camera_motion": "slow_push",
+                }],
             }
             (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
 
@@ -155,6 +171,16 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(validated["content_type"], "science_explained")
             self.assertEqual(package["duration_seconds"], 53.0)
             self.assertNotIn("research_sources", validated)
+
+    def test_review_package_rejects_static_text_panel_visuals(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["overlay_method"] = "static_caption_frame"
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "transparent floating captions"):
+                validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_tampered_premise_fingerprint(self):
         with tempfile.TemporaryDirectory() as temp:

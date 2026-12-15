@@ -1,3 +1,4 @@
+# PR preview rerun after foreground glass-action scene revision
 name: ASTRA Fast CI
 
 on:
@@ -270,3 +271,77 @@ jobs:
               with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
                   out.write(f"- {workflow}: {result['intake_count']} intake candidates; no publication.\n")
           PY
+
+  caption-render-preview:
+    name: Real cinematic caption MP4 preview
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      ORT_DISABLE_TELEMETRY: '1'
+      OMP_NUM_THREADS: '2'
+      ASTRA_OPENAI_ENABLED: '0'
+      ASTRA_OPENAI_ALLOW_PAID_API: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Install renderer dependencies
+        run: |
+          python -m pip install -r requirements.txt
+          bash tools/astra_ffmpeg_bootstrap.sh
+      - name: Cache Kokoro voice model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/astra-voice
+          key: astra-kokoro-v1-beb0d184
+      - name: Render a synthetic caption-only cinematic MP4 (review only)
+        run: |
+          mkdir -p runtime-artifacts/caption-preview
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from astra_v2.caption_only_renderer import render_caption_video
+          from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
+
+          narration = (
+              "At the edge of the winter harbor, a young keeper noticed that the great warning "
+              "lantern had gone dark. A small fishing boat was already turning toward the narrow "
+              "channel, where hidden rocks waited beneath the restless water. The keeper carried "
+              "a spare flame up the winding tower, but the wind snatched it away before the light "
+              "could reach the sea. For one quiet moment, the harbor seemed to disappear into "
+              "shadow. Then the keeper remembered the thick glass shelter beside the old reflector. "
+              "He placed the lamp behind the glass, turned the mirror toward the safe passage, and "
+              "watched a steady beam sweep across the waves. The boat followed the flashes between "
+              "the rocks and entered the harbor safely. By dawn, the keeper had repaired the main "
+              "lantern, while the little sheltered lamp remained ready beside it. The sea was still "
+              "rough, but every vessel could now find its way home."
+          )
+          output = Path("runtime-artifacts/caption-preview/cinematic-caption-preview.mp4")
+          result = render_caption_video(
+              narration, str(output), voice="af_heart", speed=1.04,
+              duration_profile=PUBLISHER_SHORT,
+          )
+          sidecar = json.loads(output.with_suffix(".captions.json").read_text(encoding="utf-8"))
+          assert result["quality_check"] == "passed"
+          assert result["caption_coverage_complete"] is True
+          assert sidecar["duration_profile_within_range"] is True
+          assert sidecar["visual_style"] == "cinematic_procedural_plates"
+          assert sidecar["camera_motion"] == "alternating_slow_push_pull"
+          assert sidecar["scene_count"] == len(sidecar["captions"]) > 1
+          print(json.dumps(result, sort_keys=True))
+          print("ASTRA_REVIEW_PREVIEW_ONLY=true")
+          print("ASTRA_PRODUCTION_APPROVED=false")
+          print("ASTRA_PUBLISHED=false")
+          PY
+      - name: Upload MP4 and visual sidecar for review only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-cinematic-caption-mp4-review-${{ github.run_id }}
+          path: runtime-artifacts/caption-preview/
+          if-no-files-found: warn
+          retention-days: 7
+
+# Keep the story-aware caption renderer revision covered by this workflow.
