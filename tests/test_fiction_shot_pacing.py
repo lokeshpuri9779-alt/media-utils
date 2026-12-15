@@ -1,6 +1,6 @@
-"""Regression checks for narration-independent fiction visual pacing."""
+"""Regression checks for fixed-camera fiction rendering."""
 import unittest
-from studio_renderer import _micro_scene_direction
+from studio_renderer import _micro_scene_direction, direct_story
 
 
 class FictionShotPacingTests(unittest.TestCase):
@@ -13,24 +13,29 @@ class FictionShotPacingTests(unittest.TestCase):
             "director_asset": "illustration",
         }
 
-    def test_one_second_fiction_shot_changes(self):
-        first, a = _micro_scene_direction(self.shot, 0.25, "fiction")
-        second, b = _micro_scene_direction(self.shot, 1.25, "fiction")
-        self.assertEqual((a["index"], b["index"]), (0, 1))
-        self.assertEqual(a["interval"], 1.0)
-        self.assertNotEqual(first["director_camera"], second["director_camera"])
-        self.assertNotEqual(first["director_layout"], second["director_layout"])
-        self.assertEqual(self.shot["headline"], first["headline"])
+    def test_fiction_camera_and_layout_remain_static(self):
+        first, micro_a = _micro_scene_direction(self.shot, 0.25, "fiction")
+        second, micro_b = _micro_scene_direction(self.shot, 1.25, "fiction")
+        self.assertIs(first, self.shot)
+        self.assertIs(second, self.shot)
+        self.assertIsNone(micro_a)
+        self.assertIsNone(micro_b)
+        self.assertEqual(first["headline"], second["headline"])
 
-    def test_stable_story_specific_direction(self):
-        first, _ = _micro_scene_direction(self.shot, 2.1, "fiction")
-        repeated, _ = _micro_scene_direction(dict(self.shot), 2.1, "fiction")
-        other, _ = _micro_scene_direction({**self.shot, "headline": "The moon door"}, 2.1, "fiction")
-        self.assertEqual(first, repeated)
-        self.assertNotEqual(
-            tuple(first[k] for k in ("director_camera", "director_layout", "director_motion", "director_style")),
-            tuple(other[k] for k in ("director_camera", "director_layout", "director_motion", "director_style")),
-        )
+    def test_fiction_director_never_assigns_camera_or_motion_moves(self):
+        plan = direct_story({
+            "genre": "fiction",
+            "title": "The Fox and the Last Tree",
+            "topic": "The Fox and the Last Tree",
+        }, [
+            {**self.shot, "story_beat": "reveal"},
+            {**self.shot, "headline": "A new leaf", "story_beat": "payoff"},
+        ])
+        self.assertEqual(len(plan), 2)
+        for shot in plan:
+            with self.subTest(beat=shot["story_beat"]):
+                self.assertEqual(shot["director_camera"], "still")
+                self.assertEqual(shot["director_motion"], "none")
 
     def test_other_genres_unchanged(self):
         shot, micro = _micro_scene_direction(self.shot, 1.2, "tech")
