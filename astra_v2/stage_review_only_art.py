@@ -25,7 +25,7 @@ def load_candidate(path, expected_content_id, expected_digest):
     if story.get("production_ready") is not False:
         raise ValueError("review_only_story_must_not_be_production_ready")
     beats = story.get("story_beats")
-    if not isinstance(beats, list) or len(beats) != 4:
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
         raise ValueError("unexpected_review_only_scene_count")
     return story
 
