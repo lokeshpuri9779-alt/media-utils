@@ -57,7 +57,7 @@ def _duration(path):
 
 
 def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
-    """Derive timestamps only from four genuine, increasing shot midpoints.
+    """Derive timestamps from one genuine, increasing midpoint per authored scene.
 
     Boundaries are midpoint estimates, not exact scene cuts or evidence of
     narrated actions. The reviewer must still watch the complete MP4.
@@ -66,17 +66,23 @@ def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
         raise ValueError("invalid_review_sample_count")
     if not math.isfinite(seconds) or not 0 < seconds <= MAX_DURATION_SECONDS:
         raise ValueError("invalid_review_video_duration")
-    midpoints = packet.get("sample_times_seconds")
-    if (packet.get("sample_alignment") != "planned_storybeat_midpoints"
-            or not isinstance(midpoints, list) or len(midpoints) != 4
+    midpoints = packet.get("beat_midpoint_times_seconds")
+    if midpoints is None:
+        midpoints = packet.get("sample_times_seconds")
+    scene_count = len(packet.get("beats") or [])
+    if (not 2 <= scene_count <= 24
+            or (packet.get("beat_timing_alignment") != "planned_storybeat_midpoints"
+                and packet.get("sample_alignment") != "planned_storybeat_midpoints")
+            or not isinstance(midpoints, list) or len(midpoints) != scene_count
             or any(type(t) not in (int, float) or not math.isfinite(t)
                    for t in midpoints)
-            or not 0 < midpoints[0] < midpoints[1] < midpoints[2]
-                < midpoints[3] < seconds):
+            or not all(0 < a < b < seconds for a, b in zip(midpoints, midpoints[1:]))
+            or not 0 < midpoints[0] < seconds
+            or not 0 < midpoints[-1] < seconds):
         raise ValueError("unaligned_review_storybeat_timestamps")
     boundaries = [0.0] + [
         (midpoints[i] + midpoints[i + 1]) / 2
-        for i in range(3)
+        for i in range(scene_count - 1)
     ] + [seconds]
     if any((b-a) < 0.2 for a, b in zip(boundaries, boundaries[1:])):
         raise ValueError("review_shot_too_short_for_timeline")
@@ -86,7 +92,7 @@ def beat_sample_schedule(packet, seconds, *, per_beat=FRAMES_PER_BEAT):
              boundaries[beat]
              + (sample + 0.5) * (boundaries[beat + 1] - boundaries[beat])
              / per_beat, 3)}
-        for beat in range(4)
+        for beat in range(len(packet.get("beats") or []))
         for sample in range(per_beat)
     ]
 
@@ -144,15 +150,15 @@ def build_review_timeline(review_dir):
             or packet.get("source_mp4_sha256") != actual_sha
             or packet.get("content_id") != candidate.get("content_id")
             or packet.get("title") != candidate.get("title")
-            or packet.get("story_beat_count") != 4
+            or packet.get("story_beat_count") != len(packet.get("beats") or [])
             or packet.get("review_status") != "pending_independent_visual_inspection"
             or packet.get("semantic_quality") != "not_verified"
             or packet.get("publication_approval") is not False):
         raise ValueError("timeline_story_or_video_identity_mismatch")
     beats = candidate.get("story_beats")
     rows = packet.get("beats")
-    if (not isinstance(beats, list) or len(beats) != 4
-            or not isinstance(rows, list) or len(rows) != 4):
+    if (not isinstance(beats, list) or not 2 <= len(beats) <= 24
+            or not isinstance(rows, list) or len(rows) != len(beats)):
         raise ValueError("timeline_storybeat_mismatch")
     for i, (beat, row) in enumerate(zip(beats, rows), 1):
         if (not isinstance(beat, dict) or not isinstance(row, dict)
