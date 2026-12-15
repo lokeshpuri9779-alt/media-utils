@@ -15184,6 +15184,67 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-d0b3b9fe21718f3c",
+      "video_id": "5OVQ2Mnd5d4",
+      "confirmed_at": "2026-12-15T04:33:55.925754+00:00",
+      "title": "The Owl and the Observatory Clock",
+      "plot_fingerprint": "adccd6c138a44a18749709a2e91f09ff9e7c8c148fd11786d38f0e8fc965e50c",
+      "story_beats": [
+        {
+          "headline": "THE CLOCK HAD STOPPED",
+          "speech": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+          "visual": "clock",
+          "visual_prompt": "clock: At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+          "visual_intent": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+          "label": "TIME STOOD STILL",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "owl": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HANDS WOULD NOT MOVE",
+          "speech": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+          "visual": "clock",
+          "visual_prompt": "clock: The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+          "visual_intent": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+          "label": "STILL STUCK",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A LOOSE GEAR",
+          "speech": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+          "visual": "wrench",
+          "visual_prompt": "wrench: The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+          "visual_intent": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+          "label": "THE HIDDEN FAULT",
+          "story_beat": "twist",
+          "story_actor_actions": {
+            "owl": "open"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE COMET APPEARED",
+          "speech": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+          "visual": "planet",
+          "visual_prompt": "planet: The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+          "visual_intent": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+          "label": "RIGHT ON TIME",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
