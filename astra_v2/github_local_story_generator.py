@@ -622,16 +622,16 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
             )
 
 FICTIONAL_FRAME_PATTERN = re.compile(
-    r"\\b(?:imagine|what if|suppose|in this fictional scenario|in this imagined world|picture this fictional)\\b",
+    r"\b(?:imagine|what if|suppose|in this fictional scenario|in this imagined world|picture this fictional)\b",
     re.I,
 )
 UNSUPPORTED_ATTRIBUTION_PATTERN = re.compile(
-    r"\\b(?:a|the|new|recent|groundbreaking|latest)\\s+(?:scientific\\s+)?"
-    r"(?:study|paper|survey|experiment|research report)\\s+"
-    r"(?:shows?|suggests?|found|proves?|reveals?|confirms?)\\b|"
-    r"\\bscientists?\\s+(?:found|discovered|proved|confirmed|reported|say|says)\\b|"
-    r"\\bresearch(?:ers?)?\\s+(?:shows?|suggests?|proves?|confirms?|found|discovered|reported)\\b|"
-    r"\\bexperts?\\s+(?:say|says|claim|claims|report|reports)\\b",
+    r"\b(?:a|the|new|recent|groundbreaking|latest)\s+(?:scientific\s+)?"
+    r"(?:study|paper|survey|experiment|research report)\s+"
+    r"(?:shows?|suggests?|found|proves?|reveals?|confirms?)\b|"
+    r"\bscientists?\s+(?:found|discovered|proved|confirmed|reported|say|says)\b|"
+    r"\bresearch(?:ers?)?\s+(?:shows?|suggests?|proves?|confirms?|found|discovered|reported)\b|"
+    r"\bexperts?\s+(?:say|says|claim|claims|report|reports)\b",
     re.I,
 )
 
@@ -649,7 +649,7 @@ def validate_source_free_claims(candidate: dict, sources: list[dict], lane: str)
     if not isinstance(scenes, list) or not scenes or not isinstance(scenes[0], dict):
         raise ValueError("Source-free factual lane requires a spoken fictional or hypothetical opening")
     hook = " ".join(str(scenes[0].get("speech") or "").split())
-    first_sentence = re.split(r"(?<=[.!?])\\s+", hook, maxsplit=1)[0]
+    first_sentence = re.split(r"(?<=[.!?])\s+", hook, maxsplit=1)[0]
     if not FICTIONAL_FRAME_PATTERN.search(first_sentence):
         raise ValueError(
             "Source-free factual lane must explicitly frame its opening as fictional or hypothetical"
