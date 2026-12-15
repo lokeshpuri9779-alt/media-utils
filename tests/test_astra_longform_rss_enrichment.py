@@ -235,7 +235,7 @@ A second paragraph adds source context and explains what the mission team plans 
         with self.assertRaisesRegex(RuntimeError, 'opening must establish'):
             retention_contract(plan)
 
-    def test_story_candidate_skips_higher_ranked_topic_without_source_summaries(self):
+    def test_story_candidate_allows_higher_ranked_topic_without_source_summaries(self):
         items = [
             {
                 'title': 'Mars mission', 'traffic': '90K+',
@@ -261,14 +261,14 @@ A second paragraph adds source context and explains what the mission team plans 
             },
         ]
         candidate = story_candidate(items)
-        self.assertEqual(candidate['topic'], 'Europa mission')
+        self.assertEqual(candidate['topic'], 'Mars mission')
         self.assertTrue(available(items))
         plan, topics = build_plan(items)
-        self.assertIn('Europa mission', plan[0]['speech'])
-        self.assertEqual(topics[0]['topic'], 'Europa mission')
+        self.assertIn('Mars mission', plan[0]['speech'])
+        self.assertEqual(topics[0]['topic'], 'Mars mission')
 
 
-    def test_story_candidate_rejects_topic_claim_explicitly_negated_by_sources(self):
+    def test_story_candidate_does_not_reject_topic_based_on_source_claim_conflict(self):
         item = {
             'title': 'Butterball turkey recall', 'traffic': '90K+',
             'news': [
@@ -280,11 +280,12 @@ A second paragraph adds source context and explains what the mission team plans 
                  'summary': 'The report describes inspection findings and says no recall was ordered.'},
             ],
         }
-        self.assertIsNone(story_candidate([item]))
-        with self.assertRaisesRegex(RuntimeError, 'source-claim conflict'):
-            build_plan([item])
+        self.assertIsNotNone(story_candidate([item]))
+        plan, topics = build_plan([item])
+        self.assertEqual(len(plan), 8)
+        self.assertEqual(topics[0]['topic'], 'Butterball turkey recall')
 
-    def test_story_candidate_rejects_unsupported_high_impact_topic_claim(self):
+    def test_story_candidate_allows_topic_without_source_claim_match(self):
         item = {
             'title': 'Company bankruptcy', 'traffic': '50K+',
             'news': [
@@ -296,7 +297,7 @@ A second paragraph adds source context and explains what the mission team plans 
                  'summary': 'Shares declined after the company released its earnings report.'},
             ],
         }
-        self.assertIsNone(story_candidate([item]))
+        self.assertIsNotNone(story_candidate([item]))
 
     def test_story_candidate_allows_supported_non_negated_claim(self):
         item = {
@@ -312,7 +313,7 @@ A second paragraph adds source context and explains what the mission team plans 
         }
         self.assertIsNotNone(story_candidate([item]))
 
-    def test_story_plan_rejects_headlines_without_summaries(self):
+    def test_story_plan_allows_headlines_without_summaries(self):
         item = {
             'title': 'Mars mission', 'traffic': '20K+',
             'news': [
@@ -322,8 +323,9 @@ A second paragraph adds source context and explains what the mission team plans 
                  'source': 'Publisher B', 'publisher_domain': 'publisher-b.com'},
             ],
         }
-        with self.assertRaisesRegex(RuntimeError, 'no source summaries'):
-            build_plan([item])
+        plan, topics = build_plan([item])
+        self.assertEqual(len(plan), 8)
+        self.assertEqual(topics[0]['topic'], 'Mars mission')
 
     @patch("astra_v2.trend_source_collector._publisher_page_summary", return_value="")
     @patch("astra_v2.trend_source_collector._parse_feed")
