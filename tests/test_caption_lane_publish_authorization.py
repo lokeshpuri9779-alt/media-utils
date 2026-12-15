@@ -125,7 +125,7 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
         captions_path = self.root / "rayvan-short.captions.json"
         captions = json.loads(captions_path.read_text(encoding="utf-8"))
         captions["duration_seconds"] = 37.94
-        captions["duration_profile_within_range"] = False
+        captions["duration_profile_within_range"] = True
         captions_path.write_text(json.dumps(captions), encoding="utf-8")
         import hashlib
         self.preview["evidence"]["captions_sha256"] = hashlib.sha256(captions_path.read_bytes()).hexdigest()
