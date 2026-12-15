@@ -158,15 +158,27 @@ def create_scene_plate(phrase: str, output: str | Path, index: int = 0) -> Path:
 
     # Glass shelter / reflector is an explicit object in relevant story beats.
     if glass:
-        sx = 720 if tower_x < WIDTH//2 else 360
-        sy = tower_top + 15
-        draw.rectangle((sx-85, sy-90, sx+85, sy+90),
-                       fill=(143, 204, 217, 28),
-                       outline=(214, 235, 238, 205), width=8)
-        draw.line((sx-85, sy+90, sx+85, sy-90),
-                  fill=(224, 235, 226, 150), width=6)
-        draw.ellipse((sx-24, sy-24, sx+24, sy+24),
+        # Shift to a close, legible action insert: the sheltered lamp and reflector
+        # become the foreground subject instead of another distant lighthouse plate.
+        sx = 610 + (digest[2] % 90)
+        sy = 760 + (digest[3] % 55)
+        draw.rounded_rectangle((sx-220, sy-270, sx+220, sy+270), radius=28,
+                               fill=(10, 28, 42, 205),
+                               outline=(214, 235, 238, 235), width=18)
+        draw.rectangle((sx-178, sy-225, sx+178, sy+225),
+                       fill=(143, 204, 217, 48),
+                       outline=(180, 218, 226, 220), width=9)
+        # Reflector, warm lamp core, and a keeper's arm placing it behind glass.
+        draw.ellipse((sx-92, sy-105, sx+92, sy+79),
                      fill=(255, 199, 111, 235))
+        draw.ellipse((sx-150, sy-165, sx+150, sy+135),
+                     outline=(255, 211, 130, 115), width=18)
+        draw.line((sx-330, sy+210, sx-95, sy+30),
+                  fill=(8, 15, 22, 255), width=54)
+        draw.line((sx-95, sy+30, sx-35, sy-28),
+                  fill=(8, 15, 22, 255), width=36)
+        draw.line((sx-178, sy-225, sx+178, sy+225),
+                  fill=(224, 235, 226, 120), width=7)
 
     # Wind and weather have visible directional movement, not decorative geometry.
     if storm:
