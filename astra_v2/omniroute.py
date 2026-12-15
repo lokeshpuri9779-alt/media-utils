@@ -188,8 +188,8 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
     title, beats = data.get("title"), data.get("beats")
     if (not isinstance(title, str) or not 8 <= len(title) <= 75
             or title.casefold().strip() in excluded_titles
-            or not isinstance(beats, list) or len(beats) != 4):
-        raise ValueError(provider + " story title or beat count invalid")
+            or not isinstance(beats, list) or not 2 <= len(beats) <= 24):
+        raise ValueError(provider + " story title or scene count invalid")
     validate_beat_quality(beats, provider)
     from astra_v2.story_pacing import validate_generated_story
     validate_generated_story(beats, provider)
