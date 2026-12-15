@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, generate, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -459,16 +459,18 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Exact duplicate premise"):
             validate_candidate(item, history)
 
-    def test_single_and_parallel_workflows_do_not_require_source_packs(self):
+    def test_parallel_workflow_collects_sources_for_factual_lanes(self):
         diagnostic = Path(".github/workflows/astra-single-lane-diagnostic.yml").read_text(
             encoding="utf-8"
         )
         batch = Path(".github/workflows/astra-parallel-caption-batch.yml").read_text(
             encoding="utf-8"
         )
-        for workflow in (diagnostic, batch):
-            self.assertNotIn("Collect independent factual evidence", workflow)
-            self.assertNotIn("--sources-file", workflow)
+        self.assertNotIn("--sources-file", diagnostic)
+        self.assertIn("Collect independent source evidence for factual lanes", batch)
+        self.assertIn("python -m astra_v2.trend_source_collector", batch)
+        self.assertIn("--sources-file", batch)
+        self.assertIn("if [ -s", batch)
 
     def test_every_sourced_factual_lane_has_a_collector_query(self):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
@@ -524,8 +526,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             validate_source_pack(rows, "current_news")
 
     def test_entertainment_lanes_do_not_require_sources(self):
-        prompt = _build_prompt("science_explained", [], 42)
-        self.assertNotIn("Use ONLY the supplied source pack", prompt)
+        prompt = _build_prompt("mystery", [], 42)
+        self.assertNotIn("VERIFIED SOURCE PACK", prompt)
         self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_quick_quiz_is_required_to_use_a_validated_source_pack(self):
@@ -605,15 +607,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             validate_source_pack(rows, "psychology")
 
     def test_entertainment_prompt_does_not_require_evidence_pack(self):
-        prompt = _build_prompt("science_explained", [], 42, [
+        prompt = _build_prompt("mystery", [], 42, [
             {"title": "Study A", "url": "https://a.example", "publisher": "Publisher A"},
             {"title": "Study B", "url": "https://b.example", "publisher": "Publisher B"},
         ])
-        self.assertNotIn("Use ONLY the supplied source pack for factual claims", prompt)
+        self.assertNotIn("VERIFIED SOURCE PACK", prompt)
         self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_supplied_sources_are_optional_in_entertainment_prompt(self):
-        prompt = _build_prompt("science_explained", [], 42, [
+        prompt = _build_prompt("mystery", [], 42, [
             {"title": "Study A", "url": "https://a.example/study",
              "published": "2026-12-14", "publisher": "Publisher A",
              "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
@@ -621,7 +623,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
              "published": "2026-12-14", "publisher": "Publisher B",
              "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
         ])
-        self.assertNotIn("Use ONLY the supplied source pack for factual claims", prompt)
+        self.assertNotIn("VERIFIED SOURCE PACK", prompt)
         self.assertIn("Use fresh names and a self-contained premise", prompt)
 
     def test_factual_source_pack_rejects_unparseable_publication_dates(self):
@@ -636,12 +638,46 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "publication date"):
             validate_source_pack(rows, "science_explained")
 
-    def test_current_news_lane_is_explicitly_fictional(self):
+    def test_current_news_lane_requires_verified_evidence(self):
         prompt = _build_prompt("current_news", [], 42, [
-            {"title": "A verified headline", "url": "https://example.com/story"}
+            {"title": "A verified headline", "url": "https://example.com/story",
+             "published": "2026-12-14", "publisher": "Publisher A",
+             "summary": "Independent reporting describes the confirmed development, identifies the organizations involved, and explains the verified procedural context."},
+            {"title": "A second report", "url": "https://publisher-b.example/story",
+             "published": "2026-12-14", "publisher": "Publisher B",
+             "summary": "A separate publisher reports the same development and provides additional verified context about the latest update and its implications."},
         ])
-        self.assertIn("fictional breaking-news-style scenario", prompt)
-        self.assertIn("never imply it is real news", prompt)
+        self.assertIn("VERIFIED SOURCE PACK", prompt)
+        self.assertIn("Every real-world factual claim must be directly supported", prompt)
+
+    def test_sourced_factual_prompt_includes_verified_evidence_and_restrictions(self):
+        sources = [
+            {"title": "Research report A", "url": "https://publisher-a.example/report",
+             "published": "2026-12-14T10:00:00+00:00", "publisher": "Publisher A",
+             "publisher_domain": "publisher-a.example",
+             "summary": "Researchers measured a specific outcome across several years. The report compares observations, explains the method, and identifies limitations in the measured results."},
+            {"title": "Research report B", "url": "https://publisher-b.example/report",
+             "published": "2026-12-14T11:00:00+00:00", "publisher": "Publisher B",
+             "publisher_domain": "publisher-b.example",
+             "summary": "A separate analysis examines the same subject using independent records. It describes the evidence, compares regional patterns, and explains important limitations."},
+        ]
+        prompt = _build_prompt("science_explained", [], 42, sources)
+        self.assertIn("VERIFIED SOURCE PACK", prompt)
+        self.assertIn("Research report A", prompt)
+        self.assertIn("Publisher B", prompt)
+        self.assertIn("Use ONLY the verified source pack", prompt)
+        self.assertIn("Every real-world factual claim must be directly supported", prompt)
+        self.assertNotIn("No source pack is required", prompt)
+
+    def test_factual_generation_rejects_missing_sources_before_model_import(self):
+        with tempfile.TemporaryDirectory() as directory:
+            history = Path(directory) / "history.jsonl"
+            history.write_text("", encoding="utf-8")
+            source_file = Path(directory) / "sources.json"
+            source_file.write_text("[]", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "two usable evidence items"):
+                generate(str(Path(directory) / "candidate.json"), str(history),
+                         lane="science_explained", sources_path=str(source_file))
 
     def test_puzzle_prompt_delays_answer(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
