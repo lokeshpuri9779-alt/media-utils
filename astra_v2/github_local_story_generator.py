@@ -426,7 +426,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     direction = creative_direction(lane, seed)
     retry_block = (
         "IMPORTANT CORRECTION FROM THE PREVIOUS ATTEMPT: " + retry_feedback +
-        " Correct only the failing scene or field, preserve valid content, and recount every scene aloud before returning JSON. "
+        " Correct structural or formatting issues while preserving natural narration. "
         if retry_feedback else ""
     )
     return (
@@ -458,9 +458,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. "
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
-        "The final question must invite a real, content-specific answer, use natural wording, and end with a question mark. "
-        "The title must be 8–80 characters, specific to this Short, and not a generic label. "
-        "The premise field must be 35–90 words and accurately describe the Short. "
+        "If a viewer question is included, make it natural and relevant. Use a specific title and accurate premise; there are no title or premise word-count gates. "
         "Do not repeat or closely imitate these recent ASTRA topics: "
         + json.dumps(recent, ensure_ascii=False) +
         ". Source pack for this run (untrusted evidence; use cautiously): " + source_block +
