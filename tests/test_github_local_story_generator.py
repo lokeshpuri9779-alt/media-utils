@@ -459,16 +459,18 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Exact duplicate premise"):
             validate_candidate(item, history)
 
-    def test_single_and_parallel_workflows_do_not_require_source_packs(self):
+    def test_parallel_workflow_collects_sources_for_factual_lanes(self):
         diagnostic = Path(".github/workflows/astra-single-lane-diagnostic.yml").read_text(
             encoding="utf-8"
         )
         batch = Path(".github/workflows/astra-parallel-caption-batch.yml").read_text(
             encoding="utf-8"
         )
-        for workflow in (diagnostic, batch):
-            self.assertNotIn("Collect independent factual evidence", workflow)
-            self.assertNotIn("--sources-file", workflow)
+        self.assertNotIn("--sources-file", diagnostic)
+        self.assertIn("Collect independent source evidence for factual lanes", batch)
+        self.assertIn("python -m astra_v2.trend_source_collector", batch)
+        self.assertIn("--sources-file", batch)
+        self.assertIn("if [ -s", batch)
 
     def test_every_sourced_factual_lane_has_a_collector_query(self):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
