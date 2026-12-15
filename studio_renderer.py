@@ -28,7 +28,7 @@ from semantic_broll import infer_visual_intent
 from character_animation import character_storyboard
 from astra_v2.story_visuals import select_subject, draw_subject
 from astra_v2.story_action_motion import choose_action
-from astra_v2.interaction_props import draw_interaction_prop
+from astra_v2.interaction_props import draw_interaction_prop, prop_for_shot
 from astra.asset_library import draw_asset_for_scene
 from videolingo_adapter import segment_for_captions
 
@@ -747,9 +747,15 @@ def draw_visual(im,s,t,u,accent):
         return
     if s.get('artwork_asset_id'):
         raise CreativeReject('Required scene illustration is unavailable or invalid')
-    if s.get('story_subject') and draw_subject(im, s['story_subject'], t, accent, s.get('story_action','idle')):
-        draw_interaction_prop(im, s, t)
-        return
+    if s.get('story_subject'):
+        # Orchard structures belong behind the actor; held props remain in front.
+        orchard_scene = prop_for_shot(s) == "orchard_gate"
+        if orchard_scene:
+            draw_interaction_prop(im, s, t)
+        if draw_subject(im, s['story_subject'], t, accent, s.get('story_action','idle')):
+            if not orchard_scene:
+                draw_interaction_prop(im, s, t)
+            return
     # All graphics live above the caption zone, away from Shorts controls.
     cx,cy=505,865
     if visual in {'planet','orbit','compare'}:

@@ -56,6 +56,10 @@ class StoryActionMotionTests(unittest.TestCase):
         self.assertEqual(choose_action({"speech":"The fox hid carefully."}),"hide")
         self.assertEqual(choose_action({"speech":"The fox walked carefully."}),"walk")
         self.assertEqual(choose_action({"speech":"The fox looked carefully."}),"look")
+    def test_orchard_tying_and_hinge_straightening_are_repair_actions(self):
+        self.assertEqual(choose_action({"speech": "He tied the latch with twine."}), "repair")
+        self.assertEqual(choose_action({"speech": "The farmer straightened the bent hinge."}), "repair")
+
     def test_signal_noun_is_not_a_pointing_action(self):
         # Pip's narrated signal lever is a noun, not a gesture.
         self.assertEqual(choose_action({

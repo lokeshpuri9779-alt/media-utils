@@ -23,7 +23,7 @@ def select_subject(story, shot):
     characters = {"fox", "owl", "duck", "squirrel", "mouse", "otter",
                   "beaver", "mole", "penguin", "heron", "raccoon",
                   "crab", "firefly", "cat", "dog", "monkey", "bird",
-                  "rabbit", "whale"}
+                  "rabbit", "whale", "farmer"}
     local_matches = [(m.start(), name) for name, pattern in SUBJECTS
                      if (m := re.search(pattern, local))]
     local_matches.sort()
@@ -54,6 +54,15 @@ def select_subject(story, shot):
         return title_subject
     if local_matches:
         return local_matches[0][1]
+    # Keep the titled protagonist through explicitly prop-only orchard beats.
+    # Do not let this continuity fallback override a different explicit visual
+    # direction (spaceship, clock, robot, etc.).
+    orchard_story = bool(re.search(r"\borchard\s+gate\b", title))
+    prop_only_beat = bool(re.search(
+        r"\b(?:orchard\s+gate|gate|door|latch|hinge|twine|knot)\b", local))
+    if (title_subject in characters and not local_matches
+            and orchard_story and prop_only_beat):
+        return title_subject
     # A title-level subject is appropriate only when the beat supplies no
     # distinct visual direction. Otherwise it makes every shot repeat the
     # same illustration even when the storyboard changes locations/actions.
@@ -80,6 +89,29 @@ def draw_subject(image, subject, t, accent, action='idle'):
         return draw_distinct_animal(image,subject,t,accent,action)
     if subject not in {x[0] for x in SUBJECTS}:
         return False
+    if subject == "farmer":
+        d = ImageDraw.Draw(image)
+        # Distinct human silhouette; never substitute the raccoon for the farmer.
+        x, y = 520, 850
+        shirt, trousers, skin = (73, 119, 91), (62, 76, 91), (190, 139, 99)
+        d.ellipse((x-82,y-250,x+82,y-86),fill=skin,outline=(42,43,48),width=7)
+        d.pieslice((x-94,y-274,x+94,y-112),180,360,fill=(104,75,48),outline=(42,43,48),width=6)
+        d.rectangle((x-118,y-96,x+118,y+220),fill=shirt,outline=(35,54,48),width=7)
+        d.polygon([(x-88,y+205),(x-12,y+205),(x-24,y+390),(x-102,y+390)],fill=trousers)
+        d.polygon([(x+12,y+205),(x+88,y+205),(x+102,y+390),(x+24,y+390)],fill=trousers)
+        if action == "repair":
+            phase = .5 + .5 * math.sin(t * 5.0)
+            hx, hy = x+205, y+48-int(42*phase)
+            d.line((x+95,y-30,hx,hy),fill=skin,width=38)
+            d.ellipse((hx-24,hy-24,hx+24,hy+24),fill=skin)
+            d.line((x-90,y-22,x-160,y+65),fill=skin,width=34)
+        else:
+            d.line((x-95,y-30,x-150,y+90),fill=skin,width=34)
+            d.line((x+95,y-30,x+150,y+90),fill=skin,width=34)
+        d.ellipse((x-28,y-177,x-12,y-158),fill=(35,35,35))
+        d.ellipse((x+12,y-177,x+28,y-158),fill=(35,35,35))
+        d.arc((x-24,y-150,x+24,y-120),5,175,fill=(80,45,39),width=5)
+        return True
     motion_x, motion_y = action_offset(action, t)
     # Action-dependent acting stays within the subject-safe region; unlike
     # camera motion it moves limbs and facial features relative to the body.

@@ -50,6 +50,10 @@ PROPS = {
     "wrench": r"\b(?:wrench|spanner)\b",
     "clock": r"\b(?:clock|timepiece)\b",
     "feather": r"\bfeathers?\b",
+    "gate": r"\b(?:orchard\s+gate|gate)\b",
+    "latch": r"\b(?:latch|metal catch)\b",
+    "hinge": r"\bhinge\b",
+    "twine": r"\b(?:twine|knot|string)\b",
 }
 
 
@@ -491,6 +495,41 @@ def _prop(d, name, x, y, t, *, symbol_id=None, action="idle", condition=None, re
                             fill=(245,205,116),outline=INK,width=6)
         d.arc((x-32,y-91,x+32,y-33),180,355,fill=CREAM,width=9)
         d.ellipse((x-21,y-25,x+21,y+42),fill=(255,237,174))
+    elif name=="gate":
+        swing = int(18 * math.sin(min(1.0, max(0.0, float(t))) * math.pi)) if action in ("swing", "swinging", "open") else 0
+        d.rounded_rectangle((x-145,y-108,x-125,y+112),radius=5,fill=(116,78,53),outline=INK,width=4)
+        d.rounded_rectangle((x+125,y-108,x+145,y+112),radius=5,fill=(116,78,53),outline=INK,width=4)
+        for yy in (-72,62):
+            d.line((x-128,y+yy,x+128+swing,y+yy+swing//3),fill=(151,105,67),width=18)
+        for xx in range(-105,106,42):
+            top=y-100+(abs(xx)//42%2)*10
+            d.polygon(((x+xx-8,top),(x+xx+8,top),(x+xx+8+swing,y+70),(x+xx-8+swing,y+70)),fill=(174,126,80),outline=INK)
+        d.ellipse((x+100,y-8,x+116,y+8),fill=(218,190,119),outline=INK,width=3)
+    elif name=="latch":
+        d.rounded_rectangle((x-95,y-27,x+95,y+27),radius=10,fill=(145,153,158),outline=INK,width=5)
+        d.ellipse((x-108,y-13,x-82,y+13),fill=(197,202,204),outline=INK,width=3)
+        d.ellipse((x+82,y-13,x+108,y+13),fill=(197,202,204),outline=INK,width=3)
+        d.line((x+35,y-48,x+(68 if condition=="misaligned" else 35),y+(-13 if condition=="misaligned" else -16)),fill=(95,104,112),width=12)
+    elif name=="hinge":
+        d.rounded_rectangle((x-38,y-100,x+38,y+100),radius=8,fill=(145,153,158),outline=INK,width=5)
+        for yy in (-65,0,65):
+            d.ellipse((x-9,y+yy-9,x+9,y+yy+9),fill=(67,76,84))
+        if condition=="damaged":
+            d.line((x-55,y-78,x+10,y-20,x-25,y+35,x+55,y+82),fill=(91,99,106),width=13)
+        else:
+            d.line((x,y-80,x,y+80),fill=(207,213,215),width=8)
+    elif name=="twine":
+        snapped = action in ("snap","break","breaks") or (action in ("wind","gust") and float(t)>=.55)
+        color=(190,143,83)
+        if snapped:
+            d.line((x-105,y-5,x-28,y-5),fill=color,width=8)
+            d.line((x+30,y+5,x+105,y+5),fill=color,width=8)
+            d.line((x-28,y-5,x-43,y-27),fill=color,width=5)
+            d.line((x+30,y+5,x+46,y+29),fill=color,width=5)
+        else:
+            d.arc((x-70,y-55,x+70,y+70),180,520,fill=color,width=9)
+            d.arc((x-40,y-42,x+40,y+52),0,360,fill=color,width=7)
+            d.ellipse((x-10,y-10,x+10,y+10),fill=color)
     elif name=="feather":
         # A clearly legible, authored story prop—not a generic icon.
         # Gray state is used only when the storyboard explicitly declares it.
