@@ -61,7 +61,7 @@ def narration_from_candidate(candidate: dict) -> str:
 
 def _write_review_report(output_path: str, report: dict) -> dict:
     report_path = Path(output_path).with_suffix(".review.json")
-    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\\n",
+    report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n",
                             encoding="utf-8")
     return report
 
