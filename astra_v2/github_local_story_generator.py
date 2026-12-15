@@ -516,25 +516,57 @@ def _question_retry_feedback(parsed: dict | None, error: Exception) -> str | Non
 
 def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
                               error: Exception) -> str | None:
-    """Force a rejected near-duplicate onto a genuinely different subject."""
-    if "Content premise is too similar to a recent ASTRA Short" not in str(error):
+    """Steer exact and near-duplicate retries away from the conflicting history entry."""
+    message = str(error)
+    exact_duplicate = "Exact duplicate premise already exists in ASTRA history" in message
+    near_duplicate = "Content premise is too similar to a recent ASTRA Short" in message
+    if not (exact_duplicate or near_duplicate):
         return None
-    premise = str((parsed or {}).get("premise") or "")
-    title = str((parsed or {}).get("title") or "")
+
+    premise = " ".join(str((parsed or {}).get("premise") or "").split())
+    title = " ".join(str((parsed or {}).get("title") or "").split())
     rejected_tokens = sorted(_content_tokens(title + " " + premise))
+
+    matched_history = None
+    if exact_duplicate and premise:
+        fingerprint = _fingerprint(premise)
+        normalized = premise.casefold()
+        for row in history:
+            if not isinstance(row, dict):
+                continue
+            prior_premise = " ".join(str(row.get("premise") or "").split())
+            prior_fingerprint = row.get("premise_fingerprint") or row.get("fingerprint")
+            if ((prior_fingerprint and prior_fingerprint == fingerprint)
+                    or (prior_premise and prior_premise.casefold() == normalized)):
+                matched_history = row
+                break
+
+    recent_rows = [row for row in history[-5:] if isinstance(row, dict)]
     recent_topics = [
         " ".join(str(row.get("title") or row.get("premise") or "").split())[:180]
-        for row in history[-5:]
-        if isinstance(row, dict)
+        for row in recent_rows
     ]
-    anchors = ", ".join(rejected_tokens[:12]) or "the rejected subject"
+    conflict = ""
+    if matched_history:
+        conflict = " ".join(str(
+            matched_history.get("title") or matched_history.get("premise") or ""
+        ).split())[:240]
+        matched_tokens = sorted(_content_tokens(
+            str(matched_history.get("title") or "") + " " +
+            str(matched_history.get("premise") or "")
+        ))
+        rejected_tokens = sorted(set(rejected_tokens) | set(matched_tokens))
+
+    anchors = ", ".join(rejected_tokens[:16]) or "the rejected subject"
     recent = " | ".join(recent_topics) or "the rejected candidate"
+    conflict_note = f" Exact conflicting historical entry: {conflict}." if conflict else ""
     return (
-        "The previous candidate was rejected as too similar to recent ASTRA content. "
-        f"Do NOT reuse its subject anchors or close variants: {anchors}. "
-        f"Recent topics to avoid: {recent}. "
-        "Choose a different real-world subject or mechanism within this lane, not a new title "
-        "for the same idea. Change the central entity, setting, and causal mechanism. "
+        "The previous candidate failed ASTRA's originality gate. "
+        f"Do NOT reuse its subject anchors, entities, settings, mechanisms, or close variants: {anchors}. "
+        f"Recent topics to avoid: {recent}.{conflict_note} "
+        "Generate a genuinely different subject within this lane: choose a different real-world subject or mechanism; change the central entity, "
+        "setting, conflict, and causal mechanism, not merely the title or wording. "
+        "Do not mention or retell the rejected premise. "
         "Keep every factual claim supported by the supplied source pack and preserve all "
         "required scene roles and word limits."
     )
