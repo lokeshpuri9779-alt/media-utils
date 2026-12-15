@@ -20,7 +20,7 @@ class Studio721ReleaseTests(unittest.TestCase):
         self.assertIn("branches: [main]",workflow)
         self.assertNotIn("paths:",workflow)
         self.assertIn("matrix:",workflow)
-        self.assertIn("lane: [0, 1, 2, 3]",workflow)
+        self.assertIn("lane: [0, 1, 2, 3, 4, 5, 6, 7, 8]",workflow)
         self.assertIn("cancel-in-progress: false",workflow)
 
 if __name__=="__main__":
