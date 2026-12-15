@@ -73,7 +73,7 @@ def create_episode_packet(story, report, receipt, *, video_path, sheet_path,
     source = snapshot(story, scenes)
     if (not isinstance(source, dict) or source.get("status") != "captured"
             or not isinstance(source.get("beat_midpoint_times_seconds"), list)
-            or len(source["beat_midpoint_times_seconds"]) != 4):
+            or len(source["beat_midpoint_times_seconds"]) != len(beats)):
         raise ValueError("narration_midpoints_not_verified")
     times = source["beat_midpoint_times_seconds"]
     for scene, midpoint in zip(scenes, times):
