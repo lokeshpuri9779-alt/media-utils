@@ -1,6 +1,7 @@
 """Reusable Creative Director adapter and independent video integrity gate."""
 import json
 import hashlib
+import math
 import os
 import subprocess
 from astra_errors import StoryBackgroundPreflightReject
@@ -15,14 +16,20 @@ class CreativeSkip(Exception):
 
 
 def duration_within_format(seconds, fmt="short"):
-    """Shorts must be strictly 50–60s; long-form keeps its existing 60–3600s range."""
+    """Check usable duration against platform ceilings, not editorial targets.
+
+    Shorts may run up to three minutes; long-form uses YouTube's 12-hour
+    upload ceiling. Any positive finite duration is otherwise acceptable.
+    """
     try:
         value = float(seconds)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
+        return False
+    if not math.isfinite(value) or value <= 0:
         return False
     if fmt == "long":
-        return 60.0 <= value <= 3600.0
-    return 50.0 < value < 60.0
+        return value <= 12 * 60 * 60
+    return value <= 180.0
 
 
 def inspect_video(path, fmt="short"):
@@ -92,17 +99,17 @@ def narration_word_count(story):
                for beat in (story.get("story_beats") or []))
 
 
-def script_duration_preflight(story, minimum_words=154, maximum_words=168):
-    """Reject scripts unlikely to reach 50-59s at the measured natural voice rate.
+def script_duration_preflight(story, minimum_words=None, maximum_words=None):
+    """Check for a renderable four-beat script without imposing a word-count band.
 
-    This is only an inexpensive preflight. The encoded MP4 duration remains
-    authoritative, and narration is never slowed, padded or truncated.
+    Narration length and final duration are creative choices. The renderer and
+    decoded MP4 inspection validate actual output instead of rejecting scripts
+    against an arbitrary 154–168 word estimate.
     """
     beats = story.get("story_beats") if isinstance(story, dict) else None
     if not isinstance(beats, list) or len(beats) != 4:
         return False
-    words = narration_word_count(story)
-    return int(minimum_words) <= words <= int(maximum_words)
+    return narration_word_count(story) > 0
 
 
 def publisher_history_ids(state):
