@@ -621,6 +621,50 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
                 "but the candidate describes an ongoing challenge or appeal"
             )
 
+FICTIONAL_FRAME_PATTERN = re.compile(
+    r"\\b(?:imagine|what if|suppose|in this fictional scenario|in this imagined world|picture this fictional)\\b",
+    re.I,
+)
+UNSUPPORTED_ATTRIBUTION_PATTERN = re.compile(
+    r"\\b(?:a|the|new|recent|groundbreaking|latest)\\s+(?:scientific\\s+)?"
+    r"(?:study|paper|survey|experiment|research report)\\s+"
+    r"(?:shows?|suggests?|found|proves?|reveals?|confirms?)\\b|"
+    r"\\bscientists?\\s+(?:found|discovered|proved|confirmed|reported|say|says)\\b|"
+    r"\\bresearch(?:ers?)?\\s+(?:shows?|suggests?|proves?|confirms?|found|discovered|reported)\\b|"
+    r"\\bexperts?\\s+(?:say|says|claim|claims|report|reports)\\b",
+    re.I,
+)
+
+
+def validate_source_free_claims(candidate: dict, sources: list[dict], lane: str) -> list[dict]:
+    """Keep source-free factual lanes explicitly fictional; validate supplied evidence."""
+    if lane not in SOURCED_FACTUAL_LANES:
+        return []
+    if sources:
+        usable = validate_source_pack(sources, lane)
+        validate_news_source_alignment(candidate, usable, lane)
+        return usable
+
+    scenes = candidate.get("performance_scenes") if isinstance(candidate, dict) else None
+    if not isinstance(scenes, list) or not scenes or not isinstance(scenes[0], dict):
+        raise ValueError("Source-free factual lane requires a spoken fictional or hypothetical opening")
+    hook = " ".join(str(scenes[0].get("speech") or "").split())
+    first_sentence = re.split(r"(?<=[.!?])\\s+", hook, maxsplit=1)[0]
+    if not FICTIONAL_FRAME_PATTERN.search(first_sentence):
+        raise ValueError(
+            "Source-free factual lane must explicitly frame its opening as fictional or hypothetical"
+        )
+    narration = " ".join(
+        str(scene.get("speech") or "")
+        for scene in scenes if isinstance(scene, dict)
+    )
+    if UNSUPPORTED_ATTRIBUTION_PATTERN.search(narration):
+        raise ValueError(
+            "Source-free factual lane contains unsupported study, research, scientist, or expert attribution"
+        )
+    return []
+
+
 def generate(output_path: str, history_path: str, lane: str = "surprise",
              seed: int = 1, model_path: str | None = None,
              sources_path: str | None = None,
@@ -702,7 +746,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_keyed_scene_roles(parsed, lane)
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
-            # News-source alignment is not used in entertainment-first mode.
+            sources = validate_source_free_claims(validated, sources, lane)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             # Preserve a short, sanitized sample so CI tells us whether the
