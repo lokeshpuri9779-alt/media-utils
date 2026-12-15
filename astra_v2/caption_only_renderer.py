@@ -39,12 +39,25 @@ def caption_chunks(text: str, max_words: int = 6) -> list[str]:
     for word in words:
         current.append(word)
         terminal = bool(re.search(r"[.!?][\"')\]]*$", word))
-        if len(current) >= max_words or (terminal and len(current) >= 3):
+        pause_point = bool(re.search(r"[,;:—–][\"')\]]*$", word))
+        if len(current) >= max_words or (terminal and len(current) >= 3) or (pause_point and len(current) >= 4):
             chunks.append(" ".join(current))
             current = []
     if current:
         chunks.append(" ".join(current))
     return chunks
+
+
+def phrase_pause_seconds(phrase: str) -> float:
+    """Use punctuation to create natural, varied spoken-story pauses."""
+    value = str(phrase).rstrip()
+    if re.search(r"[.!?][\"')\\]]*$", value):
+        return 0.34
+    if re.search(r"[—–][\"')\\]]*$", value):
+        return 0.24
+    if re.search(r"[,;:][\"')\\]]*$", value):
+        return 0.18
+    return 0.08
 
 
 def _fit_speed_to_duration(speed: float, duration_seconds: float,
@@ -185,7 +198,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         return parts, phrase_durations
 
     audio_parts, durations = synthesize_at(float(speed))
-    actual_duration = sum(durations) + 0.12 * max(0, len(durations) - 1)
+    pauses = [phrase_pause_seconds(phrase) for phrase in chunks[:-1]]
+    actual_duration = sum(durations) + sum(pauses)
     duration_check = validate_duration_profile(
         {"caption_duration_profile": duration_profile}, actual_duration
     )
@@ -195,7 +209,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         if abs(adjusted_speed - float(speed)) >= 0.01:
             audio_parts, durations = synthesize_at(adjusted_speed)
             speed = adjusted_speed
-            actual_duration = sum(durations) + 0.12 * max(0, len(durations) - 1)
+            actual_duration = sum(durations) + sum(pauses)
             duration_check = validate_duration_profile(
                 {"caption_duration_profile": duration_profile}, actual_duration
             )
@@ -203,12 +217,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     with tempfile.TemporaryDirectory(prefix="astra-caption-") as temp:
         work = Path(temp)
         concat_path = work / "audio.wav"
-        silence = np.zeros(int(RATE * 0.12), dtype=np.float32)
         combined = []
         for i, samples in enumerate(audio_parts):
             combined.append(samples)
-            if i != len(audio_parts) - 1:
-                combined.append(silence)
+            if i < len(pauses):
+                combined.append(np.zeros(int(RATE * pauses[i]), dtype=np.float32))
         pcm = np.concatenate(combined)
         with wave.open(str(concat_path), "wb") as handle:
             handle.setnchannels(1)
@@ -221,7 +234,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         segment_list = work / "video-segments.txt"
         segment_paths = []
         for index, (phrase, duration) in enumerate(zip(chunks, durations)):
-            segment_duration = duration + (0.12 if index != len(chunks) - 1 else 0)
+            pause = pauses[index] if index < len(pauses) else 0.0
+            segment_duration = duration + pause
             frame = work / f"caption-frame-{index:04d}.png"
             segment = work / f"segment-{index:04d}.mp4"
             _caption_frame(phrase, frame, index)
@@ -261,8 +275,10 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         sidecar = {
             "schema_version": 1, "fps": FPS,
             "caption_duration_profile": duration_profile,
+            "narration_pause_profile": "punctuation_adaptive_v1",
             "duration_profile_within_range": duration_check["within_profile"],
             "duration_seconds": round(cursor, 3), "captions": manifest,
+            "narration_pause_profile": "punctuation_adaptive_v1",
             "burned_in": True,
             "overlay_method": "animated_caption_zoom_on_solid_background",
             "caption_coverage_complete": bool(manifest) and captioned_words == len(narration.split()),
