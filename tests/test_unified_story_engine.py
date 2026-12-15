@@ -19,6 +19,25 @@ class UnifiedEngineTests(unittest.TestCase):
         blank = Image.new("RGB", frame.size, (17, 22, 38))
         self.assertIsNotNone(ImageChops.difference(frame, blank).getbbox())
 
+    def test_orchard_gate_props_are_supported_and_draw_distinctly(self):
+        from astra_v2.pillow_duo_scene import scene_prop, _prop
+        from PIL import ImageDraw
+        expected = {
+            "The raccoon found the orchard gate open.": "gate",
+            "He tied the latch with twine.": "latch",
+            "The gust snapped the twine knot.": "twine",
+            "The lower hinge was bent.": "hinge",
+        }
+        for speech, prop in expected.items():
+            with self.subTest(prop=prop):
+                self.assertEqual(scene_prop({"speech": speech}), prop)
+                image = Image.new("RGB", (1080, 1920), (18, 26, 39))
+                _prop(ImageDraw.Draw(image), prop, 540, 900, .7,
+                      action="snap" if prop == "twine" else "idle",
+                      condition="damaged" if prop == "hinge" else None)
+                self.assertIsNotNone(ImageChops.difference(
+                    image, Image.new("RGB", image.size, (18, 26, 39))).getbbox())
+
     def test_directed_nonanimal_story_is_first_class(self):
         shot = {"speech": "The city lost its gravity.", "visual": "city",
                 "label": "THE CITY", "sub": "A mystery"}
