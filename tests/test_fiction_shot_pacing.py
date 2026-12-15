@@ -1,7 +1,7 @@
 """Regression checks for story-directed fiction camera rendering."""
 import unittest
 from studio_renderer import _apply_story_camera, _micro_scene_direction, direct_story
-from PIL import Image
+from PIL import Image, ImageDraw
 
 
 class FictionShotPacingTests(unittest.TestCase):
@@ -40,6 +40,9 @@ class FictionShotPacingTests(unittest.TestCase):
 
     def test_story_camera_moves_visual_stage_but_preserves_frame_and_text_margins(self):
         frame = Image.new("RGB", (1080, 1920), "black")
+        draw = ImageDraw.Draw(frame)
+        draw.rectangle((150, 600, 390, 1050), fill="white")
+        draw.rectangle((700, 720, 920, 1180), fill="red")
         shot = {"director_camera": "push", "director_layout": "center"}
         early = _apply_story_camera(frame, shot, 0.0, 2.0)
         late = _apply_story_camera(frame, shot, 1.8, 2.0)
@@ -47,7 +50,7 @@ class FictionShotPacingTests(unittest.TestCase):
         self.assertEqual(late.size, (1080, 1920))
         self.assertEqual(early.crop((0, 0, 1080, 470)).tobytes(), frame.crop((0, 0, 1080, 470)).tobytes())
         self.assertEqual(late.crop((0, 1370, 1080, 1920)).tobytes(), frame.crop((0, 1370, 1080, 1920)).tobytes())
-        self.assertNotEqual(early.crop((0, 470, 1080, 1370)).size, (0, 0))
+        self.assertNotEqual(early.crop((0, 470, 1080, 1370)).tobytes(), late.crop((0, 470, 1080, 1370)).tobytes())
 
     def test_other_genres_unchanged(self):
         shot, micro = _micro_scene_direction(self.shot, 1.2, "tech")
