@@ -18,6 +18,25 @@ class OriginalSupplyReplenishmentTests(unittest.TestCase):
             self.assertIsNone(publication_rejection(item))
             self.assertEqual(len(item["story_beats"]), 4)
 
+    def test_harbor_otter_story_has_sentence_synced_24_shot_contract(self):
+        item = next(s for s in catalog()
+                    if s["content_id"] == "rayvan-original-harborbell-v1")
+        self.assertEqual(item["visual_subshots_per_beat"], 6)
+        self.assertTrue(item["no_watermark"])
+        self.assertEqual(item["story_environment"], "harbor")
+        self.assertEqual(item["story_cast"], ("otter",))
+        self.assertEqual(len(item["story_beats"]), 4)
+        self.assertEqual(sum(len(b["speech"].split()) for b in item["story_beats"]), 154)
+        self.assertTrue(all(b["story_environment"] == "harbor"
+                            for b in item["story_beats"]))
+        self.assertTrue(all(b["artwork_asset_category"] == "background"
+                            for b in item["story_beats"]))
+        self.assertTrue(all("Neri the otter" in b["visual_prompt"]
+                            and "harbor" in b["visual_prompt"]
+                            for b in item["story_beats"]))
+        self.assertTrue(all("rayvan" not in b["sub"].casefold()
+                            for b in item["story_beats"]))
+
     def test_new_stories_not_near_duplicate_of_existing_catalog(self):
         stories = catalog()
         for i, story in enumerate(stories):

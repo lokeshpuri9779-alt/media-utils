@@ -6,7 +6,7 @@ Each still needs publication policy, studio render and full Creative Director QA
 
 
 def catalog(story):
-    return [
+    stories = [
         story("paperplanet", "The Planet Made of Paper", "Why was a planet folding itself?", "A cartographer discovers the folding planet is sending a warning.",
               [("THE PLANET FOLDED", "A cartographer watched a distant planet fold like a sheet of paper.", "planet", "IMPOSSIBLE", "reveal"),
                ("A CREASED MESSAGE", "Each new crease formed a symbol on her star map.", "signal", "DECODING", "build"),
@@ -129,4 +129,37 @@ def catalog(story):
             ("WINGS IN THE DARK", "At the pass she saw a flock of sky creatures unable to cross the stormy ridge.", "ship", "LOST MIGRATION", "twist"),
             ("A PATH THROUGH STORMS", "She mapped the glowing trail and the flock followed it safely beyond the mountains.", "forest", "MIGRATION SAFE", "payoff")])
 
-    ]
+        ]
+    otter = story(
+        "harborbell",
+        "The Otter and the Harbor Bell",
+        "What did Neri discover in the harbor?",
+        "A drifting bell buoy revealed the calmer channel.",
+        [
+            ("A BELL AT DUSK",
+             "At dusk, Neri heard a bell. No boats moved across the quiet harbor. The sound stopped whenever the wind turned. Neri watched the water from stone steps. A long wave entered the narrow inlet. Then the bell rang once again.",
+             "otter", "THE FIRST NOTE", "reveal"),
+            ("THE PATTERN IN THE WAVES",
+             "The same note followed every passing swell. Floating leaves gathered behind the harbor wall. Neri traced their circular movement. The current bent around the breakwater stones. Each wave carried the bell farther inland. The pattern pointed toward the outer rocks.",
+             "otter", "FOLLOW THE SOUND", "build"),
+            ("THE DRIFTING BUOY",
+             "Beyond the marker, a buoy drifted. Its brass bell swung above water. The current pulled it toward the rocks. A second wave pushed it back again. Neri stayed on the stone ledge. He watched until the tide began easing.",
+             "otter", "THE SOURCE", "twist"),
+            ("THE SAFE CHANNEL",
+             "At sunrise, the buoy settled beside the marker. Its bell answered the current. The sound showed boats the channel. Boats followed safer water home. Neri curled beside warm harbor steps. The morning tide grew quiet.",
+             "otter", "SAFE WATER", "payoff"),
+        ],
+    )
+    otter.update({
+        "story_environment": "harbor",
+        "story_cast": ("otter",),
+        "visual_subshots_per_beat": 6,
+        "no_watermark": True,
+    })
+    for beat in otter["story_beats"]:
+        beat["story_environment"] = "harbor"
+        beat["visual_prompt"] = f"Neri the otter at the harbor: {beat['speech']}"
+        beat["sub"] = "THE HARBOR BELL"
+        beat["artwork_asset_category"] = "background"
+    stories.append(otter)
+    return stories

@@ -448,12 +448,66 @@ def direct_story(ch, plan):
         directed.append(shot)
     return directed
 
+def expand_story_visual_subshots(plan, story):
+    """Expand explicitly opted-in authored beats into sentence-synced visual shots."""
+    per_beat = story.get("visual_subshots_per_beat")
+    if per_beat is None:
+        return plan
+    if (not isinstance(per_beat, int) or isinstance(per_beat, bool)
+            or not 2 <= per_beat <= 8):
+        raise ValueError("visual_subshots_per_beat must be an integer from 2 to 8")
+    if story.get("genre") != "fiction":
+        raise ValueError("visual subshot expansion is currently limited to authored fiction")
+    beats = story.get("story_beats") or []
+    if len(plan) != len(beats) or not plan:
+        raise ValueError("visual subshot expansion requires one renderer shot per authored beat")
+
+    cameras = ("push", "track", "drift")
+    motions = ("arc", "scan", "pulse", "parallax", "glide", "track")
+    layouts = ("center", "focus-left", "focus-right", "split")
+    content_id = str(story.get("content_id") or story.get("title") or "astra-story")
+    expanded = []
+    for beat_index, shot in enumerate(plan, start=1):
+        segments = narration_segments(str(shot.get("speech") or ""))
+        if len(segments) != per_beat:
+            raise ValueError(
+                f"beat_{beat_index}_requires_{per_beat}_sentence_synchronized_shots"
+            )
+        base_prompt = str(
+            shot.get("visual_prompt") or shot.get("visual_intent")
+            or shot.get("speech") or ""
+        ).strip()
+        for sub_index, segment in enumerate(segments, start=1):
+            item = dict(shot)
+            item["speech"] = segment
+            item["visual_prompt"] = f"{base_prompt} Shot focus: {segment}".strip()
+            item["scene_id"] = (
+                f"{content_id}:beat:{beat_index:02d}:shot:{sub_index:02d}"
+            )
+            item["visual_subshot_index"] = sub_index
+            item["visual_subshot_count"] = per_beat
+            shot_index = (beat_index - 1) * per_beat + sub_index - 1
+            item["director_camera"] = cameras[shot_index % len(cameras)]
+            item["director_motion"] = motions[shot_index % len(motions)]
+            item["director_layout"] = layouts[shot_index % len(layouts)]
+            item["director_pattern_interrupt"] = sub_index > 1 and sub_index % 2 == 0
+            item["min_duration"] = 2.1
+            item["performance_short"] = True
+            item["story_action"] = choose_action({**item, "visual_prompt": segment, "speech": segment})
+            expanded.append(item)
+    if len(expanded) != len(plan) * per_beat:
+        raise ValueError("visual subshot expansion produced an incomplete shot list")
+    return expanded
+
+
 def make_plan(ch):
     # Studio 7 routes each story into a distinct visual grammar instead of
     # forcing every Short through one recurring composition.
     plan = direct_story(ch, _story_plan(ch))
     from creative_formats import choose_format, apply_format
     fmt = choose_format(ch, recent_formats=ch.get("recent_formats") or [])
+    if ch.get("no_watermark"):
+        fmt["brand"] = "none"
     ch["creative_format"] = fmt["name"]
     formatted = apply_format(plan, fmt)
     if ch.get('genre') == 'fiction':
@@ -544,6 +598,8 @@ def make_plan(ch):
                 shot['experimental_ensemble'] = True
             elif named_cast and shot['story_subject'] in (None, *named_cast):
                 shot['story_cast'] = named_cast
+        if ch.get('visual_subshots_per_beat') is not None:
+            formatted = expand_story_visual_subshots(formatted, ch)
         from astra_v2.prop_state_continuity import assign_prop_states
         formatted = assign_prop_states(formatted)
     return formatted
@@ -744,7 +800,10 @@ def draw_visual(im,s,t,u,accent):
     # Resolve explicit story/scene artwork before procedural subject drawing.
     manifest = s.get('artwork_manifest_path')
     if manifest and draw_asset_for_scene(im, s, t, manifest_path=manifest):
-        return
+        # A full-frame background is a scene layer, not a replacement for
+        # the procedural character/subject that belongs in front of it.
+        if str(s.get("artwork_asset_category") or "").lower() != "background":
+            return
     if s.get('artwork_asset_id'):
         raise CreativeReject('Required scene illustration is unavailable or invalid')
     if s.get('story_subject'):
