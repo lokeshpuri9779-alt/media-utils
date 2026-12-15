@@ -86,12 +86,11 @@ def snapshot(story, plan=None):
             "planned_environment": _text(shot.get("story_environment")),
             "planned_midpoint_seconds": _midpoint(shot),
         })
-    # The four-frame review sheet can be aligned only when the encoded
-    # four-beat narration plan supplies actual, strictly increasing timings.
-    # Never guess shot times from equal quarters or narrative order.
+    # Scene timing is retained for every authored beat. The four-frame contact
+    # sheet remains a separate uniform evidence sample, not a scene-count limit.
     midpoints = [beat["planned_midpoint_seconds"] for beat in expected]
     aligned_times = (
-        midpoints if len(expected) == 4 and len(plan) == 4
+        midpoints if 2 <= len(expected) <= MAX_BEATS and len(plan) == len(expected)
         and all(t is not None for t in midpoints)
         and all(a < b for a, b in zip(midpoints, midpoints[1:]))
         else None
@@ -181,6 +180,7 @@ def build_packet(source, asset_receipt, contact_manifest):
         "rendered_shot_count": shot_count,
         "frame_sample_count": count,
         "sample_times_seconds": times,
+        "beat_midpoint_times_seconds": source.get("beat_midpoint_times_seconds"),
         "sample_alignment": "planned_storybeat_midpoints" if aligned else "not_established",
         "review_status": "pending_independent_visual_inspection",
         "semantic_quality": "not_verified",
