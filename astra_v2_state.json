@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2026-12-15",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 3,
+  "attempts": 4,
   "confirmed_today": 3,
-  "last_attempt_at": "2026-12-15T04:19:06.383887+00:00",
+  "last_attempt_at": "2026-12-15T04:32:00.055108+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -16948,28 +16948,95 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
-  "last_outcome": "published",
-  "last_preflight_at": "2026-12-15T04:21:14.531872+00:00",
-  "last_preflight_reason": "min_interval",
-  "last_preflight_outcome": "published",
+  "pending": {
+    "5OVQ2Mnd5d4": {
+      "content_id": "rayvan-forge-d0b3b9fe21718f3c",
+      "title": "The Owl and the Observatory Clock",
+      "day": "2026-12-15",
+      "uploaded_at": "2026-12-15T04:32:01.650869+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "adccd6c138a44a18749709a2e91f09ff9e7c8c148fd11786d38f0e8fc965e50c",
+      "story_beats": [
+        {
+          "headline": "THE CLOCK HAD STOPPED",
+          "speech": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+          "visual": "clock",
+          "visual_prompt": "clock: At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+          "visual_intent": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+          "label": "TIME STOOD STILL",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "owl": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HANDS WOULD NOT MOVE",
+          "speech": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+          "visual": "clock",
+          "visual_prompt": "clock: The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+          "visual_intent": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+          "label": "STILL STUCK",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A LOOSE GEAR",
+          "speech": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+          "visual": "wrench",
+          "visual_prompt": "wrench: The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+          "visual_intent": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+          "label": "THE HIDDEN FAULT",
+          "story_beat": "twist",
+          "story_actor_actions": {
+            "owl": "open"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE COMET APPEARED",
+          "speech": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+          "visual": "planet",
+          "visual_prompt": "planet: The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+          "visual_intent": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+          "label": "RIGHT ON TIME",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
+  "last_outcome": "processing",
+  "last_error": "",
+  "last_preflight_at": "2026-12-15T04:30:00.067077+00:00",
+  "last_preflight_reason": "ready",
+  "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-15T04:21:15.168330+00:00",
+    "at": "2026-12-15T04:32:02.348877+00:00",
     "early_tests": "success",
     "preflight_step": "success",
-    "render_due": "false",
+    "render_due": "true",
     "job_status_before_persist": "success",
-    "dependencies_step": "skipped",
-    "publish_step": "skipped",
+    "dependencies_step": "success",
+    "publish_step": "success",
     "cover_tests": "",
-    "motion_tests": "skipped",
-    "animal_tests": "skipped",
-    "cover_package_tests": "skipped",
-    "quality_tests": "skipped",
-    "policy_tests": "skipped",
-    "queue_tests": "skipped",
-    "oauth_tests": "skipped",
-    "layer_tests": "skipped"
+    "motion_tests": "success",
+    "animal_tests": "success",
+    "cover_package_tests": "success",
+    "quality_tests": "success",
+    "policy_tests": "success",
+    "queue_tests": "success",
+    "oauth_tests": "success",
+    "layer_tests": "success"
   },
   "last_feedback_attempt_at": "2026-12-15T00:19:04.063668+00:00",
   "reserved": {
@@ -34239,13 +34306,76 @@
       ],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-forge-d0b3b9fe21718f3c": {
+      "at": "2026-12-15T04:32:00.055089+00:00",
+      "title": "The Owl and the Observatory Clock",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "adccd6c138a44a18749709a2e91f09ff9e7c8c148fd11786d38f0e8fc965e50c",
+      "story_beats": [
+        {
+          "headline": "THE CLOCK HAD STOPPED",
+          "speech": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+          "visual": "clock",
+          "visual_prompt": "clock: At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+          "visual_intent": "At the hilltop observatory, an owl noticed the brass clock had stopped just before the visitors arrived to watch a comet.",
+          "label": "TIME STOOD STILL",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "owl": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HANDS WOULD NOT MOVE",
+          "speech": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+          "visual": "clock",
+          "visual_prompt": "clock: The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+          "visual_intent": "The owl turned the clock's winding knob, but the hands stayed frozen and a faint click came from behind the dial.",
+          "label": "STILL STUCK",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A LOOSE GEAR",
+          "speech": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+          "visual": "wrench",
+          "visual_prompt": "wrench: The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+          "visual_intent": "The owl opened the small inspection panel and found a loose gear resting beside the clock's winding spring.",
+          "label": "THE HIDDEN FAULT",
+          "story_beat": "twist",
+          "story_actor_actions": {
+            "owl": "open"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE COMET APPEARED",
+          "speech": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+          "visual": "planet",
+          "visual_prompt": "planet: The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+          "visual_intent": "The owl secured the gear with the caretaker's tool, and the clock chimed as the comet crossed the observatory sky.",
+          "label": "RIGHT ON TIME",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-15T04:21:15.168263+00:00",
-    "publication_outcome": "published",
-    "publication_reason": "min_interval",
-    "character_memory": "not_reported",
+    "at": "2026-12-15T04:32:02.348819+00:00",
+    "publication_outcome": "processing",
+    "publication_reason": "",
+    "character_memory": "not_approved_or_missing_identity",
     "character_memory_error": null,
     "first_candidate_manifest": false,
     "existing_character_proposal": false,
@@ -34253,37 +34383,74 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-15T04:21:15.168317+00:00",
+    "at": "2026-12-15T04:32:02.348867+00:00",
     "history_file_present": true,
-    "publication_outcome": "published",
+    "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-15T04:17:39.483347+00:00",
+    "at": "2026-12-15T04:30:26.172997+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-29b2fc50b3c760fa",
-    "video_url": "https://www.youtube.com/watch?v=ptfSPv3cdjo",
+    "content_id": "rayvan-forge-d0b3b9fe21718f3c",
+    "video_url": "https://www.youtube.com/watch?v=5OVQ2Mnd5d4",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-15T04:21:15.167504+00:00",
-    "preflight_due": "false",
+    "at": "2026-12-15T04:32:02.347994+00:00",
+    "preflight_due": "true",
     "preflight_step": "success",
-    "publish_step": "skipped",
+    "publish_step": "success",
     "job_status_before_persist": "success",
-    "outcome": "published",
-    "reason": "min_interval",
-    "fresh_upload_attempted": false,
+    "outcome": "processing",
+    "reason": "",
+    "fresh_upload_attempted": true,
     "fresh_publication_confirmed": false,
-    "reconciled_previous_publication": true
+    "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-15T04:21:15.168222+00:00",
-    "collection_status": "not_applicable_publisher_skipped",
-    "publish_step": "skipped",
-    "selection_source": "no_render",
-    "counters": {},
+    "at": "2026-12-15T04:32:02.348685+00:00",
+    "collection_status": "collected",
+    "publish_step": "success",
+    "selection_source": "fresh_candidate_evaluation",
+    "counters": {
+      "ASTRA_STORY_SUPPLY": {
+        "eligible": 4,
+        "not_ready": 64,
+        "publication_rejected": {
+          "not_production_ready": 3
+        },
+        "seen": 92,
+        "total": 163
+      },
+      "ASTRA_STORY_HISTORY_FILTER": {
+        "before": 163,
+        "fingerprint": 0,
+        "id": 37,
+        "near_duplicate": 0,
+        "plot_key": 0,
+        "remaining": 125,
+        "title": 1,
+        "unplanned_original": 0
+      },
+      "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
+        "pool": 125,
+        "remaining": 3
+      },
+      "ASTRA_STORY_SELECTION": {
+        "already_seen": 0,
+        "approved": 1,
+        "background_preflight_rejected": 0,
+        "background_review_gaps": [],
+        "considered": 1,
+        "duration_rejected": 0,
+        "not_ready": 0,
+        "policy_rejected": {},
+        "render_exception": {},
+        "render_qa_rejected": 0,
+        "renderer_repair_rejected": 0
+      }
+    },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
   "last_reconciliation_at": "2026-12-15T00:21:21.056269+00:00",
