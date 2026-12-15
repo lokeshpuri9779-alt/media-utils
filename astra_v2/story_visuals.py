@@ -57,9 +57,11 @@ def select_subject(story, shot):
     # Keep the titled protagonist through explicitly prop-only orchard beats.
     # Do not let this continuity fallback override a different explicit visual
     # direction (spaceship, clock, robot, etc.).
+    orchard_story = bool(re.search(r"\\borchard\\s+gate\\b", title))
     prop_only_beat = bool(re.search(
-        r"\\b(?:orchard\\s+gate|gate|latch|hinge|twine|knot)\\b", local))
-    if title_subject in characters and not local_matches and prop_only_beat:
+        r"\\b(?:orchard\\s+gate|gate|door|latch|hinge|twine|knot)\\b", local))
+    if (title_subject in characters and not local_matches
+            and orchard_story and prop_only_beat):
         return title_subject
     # A title-level subject is appropriate only when the beat supplies no
     # distinct visual direction. Otherwise it makes every shot repeat the
