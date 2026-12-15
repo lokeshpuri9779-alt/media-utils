@@ -423,51 +423,47 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         " Correct structural or formatting issues while preserving natural narration. "
         if retry_feedback else ""
     )
-    return (
-        "Create one original, high-retention English YouTube Short for LOKI THE GAME CHANGER. " + retry_block +
-        "Format is narration plus synchronized captions only: no visual descriptions, "
-        "no animation directions, no B-roll instructions. "
-        f"Content direction: {LANES[lane]} "
-        + evidence_rule + source_context + puzzle_rule +
-        "The scene keys are a machine-checked contract, not suggestions. Under performance_scenes, "
-        "create exactly one object for EVERY listed role key, spelled character-for-character. "
-        "Each role object contains only its speech field. Never omit, duplicate, rename, or merge "
-        "roles. The system will order the keyed scenes into the required sequence. "
-        "Use a strong curiosity gap in the first sentence, concrete details, escalating "
-        "interest, a satisfying reveal or useful payoff, and a specific viewer question. "
-        f"Use the {structure_name} structure with exactly {builtins.len(roles)} performance_scenes in this order: {roles!r}. "
-        f"Creative treatment and engagement mechanic: tone={direction['tone']}; opening_pattern={direction['opening_pattern']}; payoff_type={direction['payoff_type']}; engagement={direction['engagement_format']}. "
-        "Make this treatment clearly audible in the narration; do not merely label it. "
-        "Make the viewer actively predict, decide, test memory, solve, compare, or investigate "
-        "where appropriate; do not force a question into every sentence. "
-        "Interpret each beat according to its role. Let each scene use the length needed to tell that beat naturally; "
-        "do not force equal-length scenes or cut useful narration to satisfy a per-scene word target. "
-        "For puzzles, keep the answer out of the challenge and thinking-pause beats. "
-        "There is no fixed total word count or per-scene word target. Let narration be as short or long as the idea needs; never add filler or cut useful content to hit a count. Include a viewer question only when it improves the ending; it may be any length. "
-        "Never invent real-world studies, surveys, statistics, expert quotes, breaking events, discoveries, or scientific breakthroughs. "
-        "Do not write 'a new study shows', 'recent research proves', or 'scientists discovered' unless the exact claim is genuinely established and supplied in the prompt. "
+    prompt_parts = [
+        "Create one original, high-retention English YouTube Short for LOKI THE GAME CHANGER. ",
+        retry_block,
+        "Format is narration plus synchronized captions only: no visual descriptions, no animation directions, no B-roll instructions. ",
+        f"Content direction: {LANES[lane]} ",
+        evidence_rule,
+        source_context,
+        puzzle_rule,
+        "The scene keys are a machine-checked contract, not suggestions. Under performance_scenes, create exactly one object for EVERY listed role key, spelled character-for-character. ",
+        "Each role object contains only its speech field. Never omit, duplicate, rename, or merge roles. The system will order the keyed scenes into the required sequence. ",
+        "Use a strong curiosity gap in the first sentence, concrete details, escalating interest, a satisfying reveal or useful payoff, and a specific viewer question. ",
+        f"Use the {structure_name} structure with exactly {len(roles)} performance_scenes in this order: {roles!r}. ",
+        f"Creative treatment and engagement mechanic: tone={direction['tone']}; opening_pattern={direction['opening_pattern']}; payoff_type={direction['payoff_type']}; engagement={direction['engagement_format']}. ",
+        "Make this treatment clearly audible in the narration; do not merely label it. ",
+        "Make the viewer actively predict, decide, test memory, solve, compare, or investigate where appropriate; do not force a question into every sentence. ",
+        "Interpret each beat according to its role. Let each scene use the length needed to tell that beat naturally; do not force equal-length scenes or cut useful narration to satisfy a per-scene word target. ",
+        "For puzzles, keep the answer out of the challenge and thinking-pause beats. ",
+        "There is no fixed total word count or per-scene word target. Let narration be as short or long as the idea needs; never add filler or cut useful content to hit a count. Include a viewer question only when it improves the ending; it may be any length. ",
+        "Never invent real-world studies, surveys, statistics, expert quotes, breaking events, discoveries, or scientific breakthroughs. ",
+        "Do not write 'a new study shows', 'recent research proves', or 'scientists discovered' unless the exact claim is genuinely established and supplied in the prompt. ",
         (
-            "Every real-world factual claim must be directly supported by the verified source pack above; "
-            "omit any claim the pack does not support. "
+            "Every real-world factual claim must be directly supported by the verified source pack above; omit any claim the pack does not support. "
             if lane in SOURCED_FACTUAL_LANES else
-            "No source pack is required for this explicitly source-independent creative lane; "
-            "source-free does not mean fabricated real-world facts. "
-        )
-        + "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. "
-        + "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. "
-        "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. "
-        "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. "
-        "If a viewer question is included, make it natural and relevant. Use a specific title and accurate premise; there are no title or premise word-count gates. "
-        "Do not repeat or closely imitate these recent ASTRA topics: "
-        + json.dumps(recent, ensure_ascii=False) +
-        ". Return only valid JSON with keys: title, premise, question, performance_scenes. "
-        f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. "
-        "Each key maps to an object containing only speech. Do not omit any role or stop early. "
-        "All speech values must be single-line JSON strings: never place literal line breaks, tabs, or unescaped control characters inside a string; use valid JSON escaping. Keep the complete object compact and close every brace and quote. No markdown fences or commentary. /no_think "
-        "Do not mention internal numeric seeds, run IDs, build IDs, file names, or artifact IDs in the story. " +
-        "If inventing a study, discovery, statistic, person, or event, frame it clearly as fictional or hypothetical. " +
+            "No source pack is required for this explicitly source-independent creative lane; source-free does not mean fabricated real-world facts. "
+        ),
+        "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. ",
+        "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. ",
+        "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. ",
+        "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. ",
+        "If a viewer question is included, make it natural and relevant. Use a specific title and accurate premise; there are no title or premise word-count gates. ",
+        "Do not repeat or closely imitate these recent ASTRA topics: ",
+        json.dumps(recent, ensure_ascii=False),
+        ". Return only valid JSON with keys: title, premise, question, performance_scenes. ",
+        f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. ",
+        "Each key maps to an object containing only speech. Do not omit any role or stop early. ",
+        "All speech values must be single-line JSON strings: never place literal line breaks, tabs, or unescaped control characters inside a string; use valid JSON escaping. Keep the complete object compact and close every brace and quote. No markdown fences or commentary. /no_think ",
+        "Do not mention internal numeric seeds, run IDs, build IDs, file names, or artifact IDs in the story. ",
+        "If inventing a study, discovery, statistic, person, or event, frame it clearly as fictional or hypothetical. ",
         "Never attribute invented claims to real institutions, researchers, companies, or news outlets."
-    )
+    ]
+    return "".join(prompt_parts)
 
 
 
