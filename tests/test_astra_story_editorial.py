@@ -72,7 +72,12 @@ class StoryEditorialTests(unittest.TestCase):
             for _ in range(4)
         ]}
         self.assertEqual(visual_prompt_variety_count(story["story_beats"]), 1)
-        self.assertIn("insufficient_visual_variety", editorial_issues(story))
+        self.assertNotIn("insufficient_visual_variety", editorial_issues(story))
+
+    def test_short_narration_is_not_a_hard_editorial_rejection(self):
+        story = proposal(33)
+        story["story_beats"] = [dict(beat, speech="One short line.") for beat in story["story_beats"]]
+        self.assertNotIn("insufficient_narrative_detail", editorial_issues(story))
 
     def test_distinct_story_text_is_not_automatically_duplicate(self):
         first = proposal(21)
