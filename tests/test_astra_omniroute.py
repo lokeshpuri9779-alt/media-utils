@@ -17,7 +17,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("background TAXONOMY", omniroute.PROMPT)
         self.assertIn("Do NOT mislabel grassland", omniroute.PROMPT)
         self.assertIn("story_environment", omniroute.PROMPT)
-        self.assertIn("three genuinely different shots", omniroute.PROMPT)
+        self.assertIn("Vary action, composition, location", omniroute.PROMPT)
         self.assertIn("The currently reusable simple props are:", omniroute.PROMPT)
         self.assertIn("one supported pose per beat", omniroute.PROMPT)
         self.assertIn("Each visual_prompt must start by naming its primary animal species", omniroute.PROMPT)
