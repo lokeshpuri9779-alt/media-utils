@@ -334,6 +334,28 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("different real-world subject or mechanism", feedback)
         self.assertIsNone(_duplicate_retry_feedback(parsed, history, ValueError("Title invalid")))
 
+    def test_exact_duplicate_retry_feedback_names_conflicting_history_entry(self):
+        from astra_v2.github_local_story_generator import _duplicate_retry_feedback, _fingerprint
+        parsed = {
+            "title": "The Same Solar Wind Mystery",
+            "premise": "Mars atmosphere is being stripped by the solar wind, changing future exploration."
+        }
+        history = [
+            {"title": "An older unrelated story", "premise": "A botanist studies desert seeds after rare rainfall."},
+            {"title": "The Red Planet's Vanishing Air", "premise": parsed["premise"],
+             "fingerprint": _fingerprint(parsed["premise"])},
+        ]
+        feedback = _duplicate_retry_feedback(
+            parsed, history, ValueError("Exact duplicate premise already exists in ASTRA history")
+        )
+        self.assertIn("Exact conflicting historical entry", feedback)
+        self.assertIn("Red Planet", feedback)
+        self.assertIn("mars", feedback.lower())
+        self.assertIn("different subject", feedback.lower())
+        self.assertIsNone(_duplicate_retry_feedback(
+            parsed, history, ValueError("Title invalid")
+        ))
+
     def test_scene_role_retry_feedback_ignores_unrelated_errors(self):
         self.assertIsNone(_scene_role_retry_feedback(
             sample(), ValueError("Title must be 8–80 characters"), "mystery"
