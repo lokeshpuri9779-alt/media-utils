@@ -117,7 +117,7 @@ A second paragraph adds source context and explains what the mission team plans 
         }]
         result = enrich_trends([{"title": "Mars mission", "news": []}])
         self.assertIn("confirmed development", result[0]["news"][0]["summary"])
-        page_summary.assert_called_once_with("https://publisher.example/story", "Mars mission")
+        page_summary.assert_called_once_with("https://publisher.example/story", "Mars mission reaches orbit")
 
     @patch("astra_v2.trend_source_collector._publisher_page_summary", return_value="")
     @patch("astra_v2.trend_source_collector._parse_feed")
@@ -235,7 +235,7 @@ A second paragraph adds source context and explains what the mission team plans 
         with self.assertRaisesRegex(RuntimeError, 'opening must establish'):
             retention_contract(plan)
 
-    def test_story_candidate_allows_higher_ranked_topic_without_source_summaries(self):
+    def test_source_selector_keeps_summary_requirement_but_longform_does_not(self):
         items = [
             {
                 'title': 'Mars mission', 'traffic': '90K+',
@@ -261,14 +261,14 @@ A second paragraph adds source context and explains what the mission team plans 
             },
         ]
         candidate = story_candidate(items)
-        self.assertEqual(candidate['topic'], 'Mars mission')
+        self.assertEqual(candidate['topic'], 'Europa mission')
         self.assertTrue(available(items))
         plan, topics = build_plan(items)
         self.assertIn('Mars mission', plan[0]['speech'])
         self.assertEqual(topics[0]['topic'], 'Mars mission')
 
 
-    def test_story_candidate_does_not_reject_topic_based_on_source_claim_conflict(self):
+    def test_longform_does_not_reject_topic_based_on_source_claim_conflict(self):
         item = {
             'title': 'Butterball turkey recall', 'traffic': '90K+',
             'news': [
@@ -280,12 +280,12 @@ A second paragraph adds source context and explains what the mission team plans 
                  'summary': 'The report describes inspection findings and says no recall was ordered.'},
             ],
         }
-        self.assertIsNotNone(story_candidate([item]))
+        self.assertIsNone(story_candidate([item]))
         plan, topics = build_plan([item])
         self.assertEqual(len(plan), 8)
         self.assertEqual(topics[0]['topic'], 'Butterball turkey recall')
 
-    def test_story_candidate_allows_topic_without_source_claim_match(self):
+    def test_story_candidate_keeps_source_claim_gate_for_other_workflows(self):
         item = {
             'title': 'Company bankruptcy', 'traffic': '50K+',
             'news': [
@@ -297,7 +297,7 @@ A second paragraph adds source context and explains what the mission team plans 
                  'summary': 'Shares declined after the company released its earnings report.'},
             ],
         }
-        self.assertIsNotNone(story_candidate([item]))
+        self.assertIsNone(story_candidate([item]))
 
     def test_story_candidate_allows_supported_non_negated_claim(self):
         item = {
@@ -313,7 +313,7 @@ A second paragraph adds source context and explains what the mission team plans 
         }
         self.assertIsNotNone(story_candidate([item]))
 
-    def test_story_plan_allows_headlines_without_summaries(self):
+    def test_longform_plan_allows_headlines_without_summaries(self):
         item = {
             'title': 'Mars mission', 'traffic': '20K+',
             'news': [
