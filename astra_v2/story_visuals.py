@@ -23,7 +23,7 @@ def select_subject(story, shot):
     characters = {"fox", "owl", "duck", "squirrel", "mouse", "otter",
                   "beaver", "mole", "penguin", "heron", "raccoon",
                   "crab", "firefly", "cat", "dog", "monkey", "bird",
-                  "rabbit", "whale"}
+                  "rabbit", "whale", "farmer"}
     local_matches = [(m.start(), name) for name, pattern in SUBJECTS
                      if (m := re.search(pattern, local))]
     local_matches.sort()
