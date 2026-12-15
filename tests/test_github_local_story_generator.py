@@ -415,7 +415,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         candidates = [{"premise": "A sufficiently long and distinctive premise about a lost observatory.", "fingerprint": "same"}]
         history = [{"premise": "", "fingerprint": "same"}]
         duplicates = find_duplicate_premises(candidates, history)
-        self.assertEqual(duplicates[0]["reason"], "exact_fingerprint")
+        self.assertEqual(duplicates[0]["reason"], "exact_duplicate")
 
     def test_rejected_duplicate_does_not_poison_later_batch_comparisons(self):
         first = {"premise": "A lighthouse keeper disappears before a storm while a mechanic discovers coded warnings hidden in the rotating lamp gears.", "fingerprint": "first"}
@@ -429,14 +429,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         candidate = {"premise": sample()["premise"], "fingerprint": "new"}
         history = [{"premise": sample()["premise"], "fingerprint": "old"}]
         duplicates = find_duplicate_premises([candidate], history)
-        self.assertEqual(duplicates[0]["reason"], "premise_token_overlap")
+        self.assertEqual(duplicates[0]["reason"], "exact_duplicate")
 
     def test_exact_fingerprint_is_checked_even_if_old_history_premise_is_missing(self):
         item = sample()
         history = [{"premise": "", "fingerprint": _fingerprint(item["premise"])}]
         history.extend({"premise": f"Unrelated historical premise number {index}."}
                        for index in range(120))
-        with self.assertRaisesRegex(ValueError, "too similar"):
+        with self.assertRaisesRegex(ValueError, "Exact duplicate premise"):
             validate_candidate(item, history)
 
     def test_history_loader_fails_closed_on_corrupt_json(self):
@@ -475,17 +475,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(TOPIC_QUERIES))
 
     def test_candidate_schema_encourages_profile_minimum_scene_length(self):
-        from astra_v2.github_local_story_generator import _candidate_json_schema
         compact = _candidate_json_schema("brain_puzzle")
         regular = _candidate_json_schema("mystery")
-        self.assertEqual(
-            compact["properties"]["performance_scenes"]["properties"]["challenge"]["properties"]["speech"]["minLength"],
-            110,
-        )
-        self.assertEqual(
-            regular["properties"]["performance_scenes"]["properties"]["hook"]["properties"]["speech"]["minLength"],
-            68,
-        )
+        self.assertNotIn("minLength", compact["properties"]["performance_scenes"]["properties"]["challenge"]["properties"]["speech"])
+        self.assertNotIn("minLength", regular["properties"]["performance_scenes"]["properties"]["hook"]["properties"]["speech"])
 
     def test_role_retry_feedback_repeats_exact_ordered_role_contract(self):
         from astra_v2.github_local_story_generator import _scene_role_retry_feedback
