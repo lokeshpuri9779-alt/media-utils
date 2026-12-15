@@ -50,7 +50,7 @@ class ModelRuntimeGateTests(unittest.TestCase):
                  "Everyone celebrates when the moon shines brightly over the forest at last tonight."]
         result = self.run_story(lines)
         self.assertEqual(result["title"], "The Clockwork Moon's Secret")
-        self.assertEqual(len(result["beats"]), 4)
+        self.assertEqual(len(result["story_beats"]), 4)
 
     def test_model_remains_disabled_without_opt_in(self):
         with patch.dict(os.environ, {"ASTRA_OPENAI_ENABLED": "0", "ASTRA_OPENAI_ALLOW_PAID_API": "0"}):
