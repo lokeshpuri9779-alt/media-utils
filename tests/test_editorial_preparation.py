@@ -14,6 +14,7 @@ class EditorialPreparationTests(unittest.TestCase):
         self.assertTrue(result["requires_explicit_editorial_approval"])
         self.assertFalse(result["publication_triggered"])
         self.assertIn("four_beats_required", result["preparation_issues"])
+        self.assertEqual(result["advisory_findings"], [])
 
     def test_rejects_invalid_proposal(self):
         for proposal in (None, {}, {"content_id": ""}):
