@@ -131,7 +131,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "Avoid complex machinery, bridge or cable repairs, large-gap jumps, "
         "rescue rigging, and simultaneous multi-prop actions. Keep each beat's "
         "physical action simple enough for the current animal puppet renderer. "
-        "Use four cinematic story beats with fast cause-and-effect progression. "
+        "Use 2 to 24 cinematic story beats, choosing the count needed for a clear cause-and-effect progression. "
         "Beat one cold-opens on a specific disruption, unanswered question and "
         "clear stakes; no greeting or slow preamble. Beat two shows an attempted "
         "solution, a concrete obstacle and a consequence. Beat three reveals a "
@@ -150,7 +150,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "must be distinguishable without dialogue tags; avoid interchangeable voices, "
         "generic inspirational lines and repeated catchphrases. Make each spoken line "
         "change the relationship, reveal a motive or force a choice. Keep traits, wants, "
-        "speech signatures and relationships consistent across all four beats. "
+        "speech signatures and relationships consistent throughout. "
         "Reveal personality through choices, not exposition. "
         "Never rename a character, swap their role, or reverse an established "
         "relationship between scenes. End beats one, two and "
@@ -174,7 +174,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "The environment must match the actual location in visual_prompt, and "
         "the exact story_environment token must appear in visual_prompt. "
         "Each visual_prompt describes one simple visible animal action in that "
-        "environment. Across four beats, create at least three genuinely "
+        "environment. Across the complete story, create at least three genuinely "
         "different shots through action, composition, location or a supported "
         "prop; do not create variety by changing animal tags. "
         "Each beat must also have headline, speech, visual, label, story_beat. "
@@ -220,7 +220,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
             if premise.get("review_status") != "awaiting_editorial_review":
                 raise ValueError("Premise must be an unapproved editorial-review candidate")
             beats = premise.get("story_beats")
-            if not isinstance(beats, list) or len(beats) != 4 or any(not isinstance(x, str) or len(x) > 500 for x in beats):
+            if not isinstance(beats, list) or not 2 <= len(beats) <= 24 or any(not isinstance(x, str) or len(x) > 500 for x in beats):
                 raise ValueError("Invalid premise beats")
             guidance = json.dumps({"premise_key": premise.get("premise_key"), "beats": beats}, ensure_ascii=False)
             if len(guidance) > 2600:
@@ -312,7 +312,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     beats = data.get("beats")
     if (not isinstance(title, str) or not 8 <= len(title) <= 75
             or title.casefold().strip() in excluded_titles
-            or not isinstance(beats, list) or len(beats) != 4):
+            or not isinstance(beats, list) or not 2 <= len(beats) <= 24):
         raise ValueError("Generated story title or beat count invalid")
     # Gemini sometimes emits semantically correct but noncanonical labels.
     # Normalize only unambiguous spelling/case variants; never invent beats.
