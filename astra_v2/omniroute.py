@@ -31,7 +31,7 @@ PROMPT = (
     "Beat four must resolve the opening question with a decisive action and "
     "an emotional final image. Keep momentum high: short punchy sentences, "
     "cause-and-effect, escalating consequences and vivid sensory detail. "
-    "Include at least one brief, natural spoken line of character dialogue "
+    "Use natural character dialogue when it strengthens the scene; it is optional. "
     "across the story; give recurring characters distinct voices through "
     "word choice and reactions, not long speeches. Give each named protagonist "
     "one stable personality trait, one immediate want, one pressure-triggered flaw, "
