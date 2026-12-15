@@ -80,7 +80,7 @@ def screen_candidate(candidate, previously_seen=()):
     """Conservative review; never authorizes publication."""
     reasons = []
     beats = candidate["story_beats"]
-    if len(beats) != 4 or any(len(beat.split()) < 12 for beat in beats):
+    if not 2 <= len(beats) <= 24 or any(not beat.strip() for beat in beats):
         reasons.append("weak_causal_structure")
     if candidate["premise_key"] in previously_seen:
         reasons.append("repeated_underlying_plot_mechanism")

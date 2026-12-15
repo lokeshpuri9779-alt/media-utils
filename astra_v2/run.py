@@ -288,9 +288,9 @@ def run():
                     and candidate.get("genre") == "fiction"
                 )
                 if review_required and not supported_review_candidate:
-                    # The current signed reviewer contract covers four-beat
-                    # fiction Shorts only. Do not let another format or genre
-                    # bypass the exact-video review interlock.
+                    # The signed reviewer contract supports adaptive 2–24-beat
+                    # fiction Shorts. Do not let another format or genre bypass
+                    # the exact-video review interlock.
                     report["semantic_video_review"] = {
                         "status": "not_supported", "required": True}
                     report.update(

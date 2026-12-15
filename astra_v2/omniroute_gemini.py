@@ -131,17 +131,14 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "Avoid complex machinery, bridge or cable repairs, large-gap jumps, "
         "rescue rigging, and simultaneous multi-prop actions. Keep each beat's "
         "physical action simple enough for the current animal puppet renderer. "
-        "Use four cinematic story beats with fast cause-and-effect progression. "
+        "Use 2 to 24 cinematic story beats, choosing the count needed for a clear cause-and-effect progression. "
         "Beat one cold-opens on a specific disruption, unanswered question and "
-        "clear stakes; no greeting or slow preamble. Beat two shows an attempted "
-        "solution, a concrete obstacle and a consequence. Beat three reveals a "
-        "fair but surprising clue or reversal that changes the meaning of earlier "
-        "events. Beat four resolves the opening question through a decisive action "
-        "and a memorable emotional image. "
+        "clear stakes; no greeting or slow preamble. Later beats show attempts, obstacles, discoveries and consequences. "
+        "The final beat resolves the opening question through a decisive action and a memorable emotional image. "
         "The consequence of each beat must directly cause the next beat's action; "
         "seed the twist clue before revealing it, and make the final payoff use "
         "that established clue rather than coincidence or a new object. "
-        "Keep sentences punchy, visual and vivid. At least one beat speech MUST contain a character's actual spoken words inside double quotation marks, for example: The otter whispered, “Hold the lantern steady.” Do not merely describe speech or use indirect dialogue. "
+        "Keep sentences punchy, visual and vivid. Use natural character dialogue when it strengthens the scene; dialogue is optional. "
         "Distinguish recurring voices through word choice and reactions, not long speeches. Give each named protagonist "
         "one stable personality trait, one immediate want, one pressure-triggered flaw, "
         "and a recognizable decision-making habit. Before drafting, privately assign "
@@ -150,12 +147,12 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "must be distinguishable without dialogue tags; avoid interchangeable voices, "
         "generic inspirational lines and repeated catchphrases. Make each spoken line "
         "change the relationship, reveal a motive or force a choice. Keep traits, wants, "
-        "speech signatures and relationships consistent across all four beats. "
+        "speech signatures and relationships consistent throughout. "
         "Reveal personality through choices, not exposition. "
         "Never rename a character, swap their role, or reverse an established "
-        "relationship between scenes. End beats one, two and "
-        "three with a concrete unanswered question, looming consequence or new "
-        "evidence that pulls directly into the next beat. Add occasional specific "
+        "relationship between scenes. Where it fits naturally, let non-final beats end "
+        "with a concrete unanswered question, looming consequence or new evidence "
+        "that pulls into the next beat. Add occasional specific "
         "sound cues only when caused by visible action (a bell rings, ice cracks, "
         "paws scrape); do not output a detached sound-effects list. Every beat "
         "must change the situation, reveal character or add evidence. No filler, "
@@ -174,17 +171,15 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "The environment must match the actual location in visual_prompt, and "
         "the exact story_environment token must appear in visual_prompt. "
         "Each visual_prompt describes one simple visible animal action in that "
-        "environment. Across four beats, create at least three genuinely "
-        "different shots through action, composition, location or a supported "
-        "prop; do not create variety by changing animal tags. "
+        "environment. Vary action, composition, location or a supported prop when it serves the story; do not change animal tags merely for variety. "
         "Each beat must also have headline, speech, visual, label, story_beat. "
-        "Aim for 38-42 words per beat (154-168 total); each beat must contain 36-42 whitespace-separated words to meet the natural 50-59 second Shorts duration without slowing, padding or truncating narration. Count every beat before returning JSON and rewrite any beat outside this range; headline and label words do not count. "
+        "Use natural narration length for the story; do not pad, truncate or rewrite solely to meet a word-count or duration target. "
         "visual must be one of the supported animal subjects and must match the "
         "animal explicitly named in visual_prompt. Keep at least one protagonist "
         "visual tag consistent across two or more beats; never change tags merely "
         "to satisfy variety. story_beat one of reveal, build, mechanism, twist, payoff. "
-        "Use story_beat reveal for beat one and payoff for beat four; "
-        "beats two and three must be build, mechanism or twist. "
+        "Use story_beat reveal for the first beat and payoff for the final beat; "
+        "intermediate beats may use any fitting role. "
         "Title 8-75 characters. "
         "Avoid recycled plots, copyrighted characters and recycled causal "
         "mechanisms, even if the species or props are changed. "
@@ -220,7 +215,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
             if premise.get("review_status") != "awaiting_editorial_review":
                 raise ValueError("Premise must be an unapproved editorial-review candidate")
             beats = premise.get("story_beats")
-            if not isinstance(beats, list) or len(beats) != 4 or any(not isinstance(x, str) or len(x) > 500 for x in beats):
+            if not isinstance(beats, list) or not 2 <= len(beats) <= 24 or any(not isinstance(x, str) or len(x) > 500 for x in beats):
                 raise ValueError("Invalid premise beats")
             guidance = json.dumps({"premise_key": premise.get("premise_key"), "beats": beats}, ensure_ascii=False)
             if len(guidance) > 2600:
@@ -245,7 +240,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
         "central_conflict": {"type": "string"},
         "decisive_choice": {"type": "string"},
         "resolution": {"type": "string"},
-        "beats": {"type": "array", "items": beat_schema, "minItems": 4, "maxItems": 4},
+        "beats": {"type": "array", "items": beat_schema, "minItems": 2, "maxItems": 24},
         "visual_bible": {"type": "object", "properties": {
             "style": {"type": "string"}, "characters": names,
             "locations": names, "objects": names},
@@ -254,7 +249,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
         "generationConfig": {"responseMimeType": "application/json",
                              "responseJsonSchema": response_schema,
-                             "temperature": 0.9, "maxOutputTokens": 2400}}).encode()
+                             "temperature": 0.9, "maxOutputTokens": 8192}}).encode()
     # A second explicitly configured free-tier model may recover from a removed
     # model (404) or transient failures. Never bypass auth, quota or policy errors.
     fallback = os.getenv("ASTRA_GEMINI_FALLBACK_MODEL", "gemini-3.5-flash-lite")
@@ -312,7 +307,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     beats = data.get("beats")
     if (not isinstance(title, str) or not 8 <= len(title) <= 75
             or title.casefold().strip() in excluded_titles
-            or not isinstance(beats, list) or len(beats) != 4):
+            or not isinstance(beats, list) or not 2 <= len(beats) <= 24):
         raise ValueError("Generated story title or beat count invalid")
     # Gemini sometimes emits semantically correct but noncanonical labels.
     # Normalize only unambiguous spelling/case variants; never invent beats.

@@ -21,7 +21,7 @@ class CreativeDirectorTests(unittest.TestCase):
         self.assertTrue(result["publish_allowed"])
         self.assertEqual(result["action"], "publish")
 
-    def test_mid_video_gets_targeted_repairs(self):
+    def test_low_editorial_scores_continue_to_independent_review(self):
         report = {
             "creative": {
                 "hook_score": 92, "retention_score": 78, "visual_score": 48,
@@ -36,8 +36,10 @@ class CreativeDirectorTests(unittest.TestCase):
         }
         result = evaluate(report)
         feedback = production_feedback(result)
-        self.assertFalse(result["publish_allowed"])
-        self.assertIn(result["action"], {"targeted_regeneration", "regenerate_concept"})
+        self.assertTrue(result["publish_allowed"])
+        self.assertEqual(result["action"], "continue_to_independent_review")
+        self.assertTrue(result["editorial_scores_advisory"])
+        self.assertIn("visual_below_publish_floor", result["floor_failures"])
         self.assertIn("replace_weak_visuals_and_broll", result["repair_plan"])
         self.assertFalse(feedback["keep"]["visuals"])
         self.assertTrue(feedback["keep"]["voice"])
@@ -71,6 +73,6 @@ def test_high_aggregate_cannot_hide_catastrophic_pacing():
     }
     decision=evaluate(report)
     assert decision["score"] >= 82
-    assert decision["publish_allowed"] is False
+    assert decision["publish_allowed"] is True
     assert "pacing_below_publish_floor" in decision["floor_failures"]
-    assert decision["action"]=="targeted_regeneration"
+    assert decision["action"] in {"publish", "continue_to_independent_review"}

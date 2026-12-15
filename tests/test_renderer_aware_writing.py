@@ -60,7 +60,8 @@ class RendererAwareWritingTests(unittest.TestCase):
         self.assertIn("without adding an unrepresentable third protagonist", prompt)
         self.assertIn("unreviewed proposal", prompt)
         self.assertIn("genuinely original causal mechanism", prompt)
-        self.assertEqual(captured[0]["schema"]["properties"]["beats"]["minItems"], 4)
+        self.assertEqual(captured[0]["schema"]["properties"]["beats"]["minItems"], 2)
+        self.assertEqual(captured[0]["schema"]["properties"]["beats"]["maxItems"], 24)
         self.assertIn("/v1beta/models/", captured[0]["url"])
 
     def test_background_guidance_matches_real_taxonomy_without_fake_coverage(self):
@@ -100,7 +101,7 @@ class RendererAwareWritingTests(unittest.TestCase):
         prompt = aware["prompt"]
         self.assertIn("Keep the same protagonist tag across the beats", prompt)
         self.assertIn("Do not invent variety by changing labels", prompt)
-        self.assertIn("at least THREE genuinely different shots", prompt)
+        self.assertIn("Across the scene sequence, create genuinely different shots", prompt)
         self.assertIn("story_environment value from the Studio", prompt)
         self.assertNotIn("at least THREE DISTINCT visual labels", prompt)
         self.assertNotIn("at least THREE DISTINCT visual labels",

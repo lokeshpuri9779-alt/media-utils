@@ -63,7 +63,7 @@ class StoryEditorialTests(unittest.TestCase):
         self.assertEqual(visual_prompt_variety_count(story["story_beats"]), 4)
         self.assertNotIn("insufficient_visual_variety", editorial_issues(story))
 
-    def test_identical_shots_fail_visual_variety_even_with_valid_animal_tags(self):
+    def test_identical_shots_are_reported_as_advisory_not_blocking(self):
         from astra_v2.story_editorial import visual_prompt_variety_count
         prompt = "A fox stands beside a forest stream and looks toward the moonlight."
         story = {"story_beats": [
@@ -72,7 +72,16 @@ class StoryEditorialTests(unittest.TestCase):
             for _ in range(4)
         ]}
         self.assertEqual(visual_prompt_variety_count(story["story_beats"]), 1)
-        self.assertIn("insufficient_visual_variety", editorial_issues(story))
+        self.assertNotIn("insufficient_visual_variety", editorial_issues(story))
+
+    def test_short_narration_is_not_a_hard_editorial_rejection(self):
+        story = proposal(33)
+        story["story_beats"] = [
+            dict(beat, speech=speech)
+            for beat, speech in zip(story["story_beats"],
+                                    ("A reveal.", "A build.", "A twist.", "A payoff."))
+        ]
+        self.assertNotIn("insufficient_narrative_detail", editorial_issues(story))
 
     def test_distinct_story_text_is_not_automatically_duplicate(self):
         first = proposal(21)

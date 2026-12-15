@@ -103,35 +103,37 @@ def review_pacing(story: dict, format_name: str = "shorts") -> dict:
 
  
 def validate_generated_story(beats, provider="ASTRA"):
-    """Enforce a fuller but still tight four-scene short-story script."""
-    if not isinstance(beats, list) or len(beats) != 4:
-        raise ValueError(provider + " requires exactly four cinematic beats")
-    counts = [len(_words(beat.get("speech") or ""))
-              for beat in beats if isinstance(beat, dict)]
-    if len(counts) != 4:
+    """Validate renderable story structure without editorial word-count rules.
+
+    The renderer consumes a bounded list of story beats. Narration length, dialogue,
+    and cliffhanger placement are diagnostics, not blockers.
+    """
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
+        raise ValueError(provider + " requires 2 to 24 cinematic beats")
+    if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError(provider + " returned an invalid story beat")
-    if any(count < 36 or count > 42 for count in counts):
-        raise ValueError(provider + " narration must be 36-42 words per beat")
-    total = sum(counts)
-    if not 154 <= total <= 168:
-        raise ValueError(provider + " narration must total 154-168 words")
     speeches = [str(beat.get("speech") or "").strip() for beat in beats]
-    dialogue_beats = sum(
-        1 for speech in speeches if re.search(r'["“].+?["”]', speech)
-    )
-    if dialogue_beats == 0:
-        raise ValueError(provider + " story needs at least one natural dialogue line")
+    if any(not speech for speech in speeches):
+        raise ValueError(provider + " narration must not be empty")
+    counts = [len(_words(speech)) for speech in speeches]
+    dialogue_beats = sum(1 for speech in speeches if re.search(r'["“].+?["”]', speech))
     cliffhanger_beats = sum(
         1 for speech in speeches[:-1]
-        if re.search(
-            r'\?|\b(?:just as|only to|before [a-z]+ could|only then)\b',
-            " ".join(speech.split()[-12:])
-        )
+        if re.search(r'\?|\b(?:just as|only to|before [a-z]+ could|only then)\b',
+                     " ".join(speech.split()[-12:]))
     )
-    if cliffhanger_beats < 2:
-        raise ValueError(provider + " story needs at least two scene-ending hooks")
-    return {"word_count": total, "beat_word_counts": counts,
-            "dialogue_beat_count": dialogue_beats,
-            "cliffhanger_beat_count": cliffhanger_beats,
-            "estimated_seconds_at_150_wpm": round(total / 150 * 60),
-            "approval": False}
+    total = sum(counts)
+    return {
+        "word_count": total,
+        "beat_word_counts": counts,
+        "dialogue_beat_count": dialogue_beats,
+        "cliffhanger_beat_count": cliffhanger_beats,
+        "estimated_seconds_at_150_wpm": round(total / 150 * 60),
+        "editorial_findings": [
+            finding for finding, present in (
+                ("consider_character_dialogue", dialogue_beats == 0),
+                ("consider_stronger_scene_hooks", cliffhanger_beats < 2),
+            ) if present
+        ],
+        "approval": False,
+    }

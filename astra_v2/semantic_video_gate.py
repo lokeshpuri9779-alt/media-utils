@@ -147,8 +147,8 @@ def evaluate(candidate, video_path, *, packet_path=None, review_path=None, publi
     beats = packet.get("beats")
     authored = candidate.get("story_beats")
     if (not isinstance(beats, list) or not isinstance(authored, list)
-            or len(beats) != len(authored) or len(beats) != 4
-            or packet.get("story_beat_count") != 4
+            or len(beats) != len(authored) or not 2 <= len(beats) <= 24
+            or packet.get("story_beat_count") != len(authored)
             or packet.get("frame_sample_count") != 4):
         return _result("storybeat_count_mismatch")
     if (record.get("content_id") != candidate.get("content_id")

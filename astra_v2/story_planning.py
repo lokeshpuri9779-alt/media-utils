@@ -35,8 +35,8 @@ def planning_issues(story):
         return sorted(set(issues))
 
     beats = story.get("story_beats") or []
-    if not isinstance(beats, list) or len(beats) != 4:
-        return ["four_beats_required"]
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
+        return ["story_requires_2_to_24_beats"]
     issues = []
     roles = []
     narrations = []
@@ -47,14 +47,15 @@ def planning_issues(story):
         roles.append(role)
         speech = str(beat.get("speech") or "").strip()
         narrations.append(speech.casefold())
-        if len(speech.split()) < 6:
-            issues.append("short_or_empty_narration")
+        if not speech:
+            issues.append("empty_narration")
         if not str(beat.get("visual") or "").strip():
             issues.append("missing_visual_direction")
     if (roles[0] != "reveal" or roles[-1] != "payoff"
-            or any(role not in ("build", "mechanism", "twist") for role in roles[1:-1])):
+            or any(role not in ("build", "mechanism", "twist", "reveal", "payoff")
+                   for role in roles[1:-1])):
         issues.append("missing_causal_story_progression")
-    if len(set(narrations)) != 4:
+    if len(set(narrations)) != len(narrations):
         issues.append("repeated_narration")
     return sorted(set(issues))
 

@@ -12,7 +12,7 @@ If source artifacts are missing or do not match, do not sign. Do not synthesize 
 
 An independently authorized human must hold a PEM Ed25519 private key **outside producer workflows and GitHub Actions**. The reviewer alone signs. Keep the private PEM owner-only (`chmod 600` on POSIX); do not commit, upload, or log the private key. The publisher only needs its base64-encoded 32-byte public key.
 
-Create a JSON checklist with exactly `complete_video_reviewed` and `beat_checks`. Start with `complete_video_reviewed: false` and four ordered beat entries, each with `beat` 1–4 and all four booleans set to false: `character_visible`, `narrated_action_visible`, `visual_prompt_matches_video`, `setting_and_prop_continuity`. Only change these to true after independently watching the *complete MP4* and establishing each claim. **Never** make unsupported claims to obtain a signature.
+Create a JSON checklist with exactly `complete_video_reviewed` and `beat_checks`. Start with `complete_video_reviewed: false` and one ordered beat entry for every authored story beat (2–24 entries), with `beat` numbered from 1 through the actual scene count and all four booleans set to false: `character_visible`, `narrated_action_visible`, `visual_prompt_matches_video`, `setting_and_prop_continuity`. Only change these to true after independently watching the *complete MP4* and establishing each claim. **Never** make unsupported claims to obtain a signature.
 
 ### Generate the reviewer key on the reviewer's own computer
 
@@ -122,7 +122,7 @@ python -m astra_v2.independent_review_bundle \
 
 The intake refuses mismatched content IDs, story beats, exact MP4 bytes, JPEG hashes, missing evidence, ambiguous packet matches, duplicate archive members, traversal/symlinks, corrupt provenance or pre-existing destinations. A reviewer ZIP can contain evidence for **other** candidates in the same lane: the intake picks only the uniquely matching packet by its `content_id` and verifies its actual bytes.
 
-The resulting folder contains exactly `candidate.json`, `video.mp4`, `contact.jpg`, `review.story-review.json`, `completed-checklist.json` and `review-intake-status.json`. **All checklist boxes are initially false; no Ed25519 key, signature, approval or publishing action is created.** The reviewer must personally watch the complete MP4 and compare it against all four authored beats. The JPEG is only supporting evidence.
+The resulting folder contains exactly `candidate.json`, `video.mp4`, `contact.jpg`, `review.story-review.json`, `completed-checklist.json` and `review-intake-status.json`. **All checklist boxes are initially false; no Ed25519 key, signature, approval or publishing action is created.** The reviewer must personally watch the complete MP4 and compare it against every authored beat. The JPEG is only supporting evidence.
 
 After genuine independent review, a separately authorized reviewer may fill the checklist, run the existing signing CLI against these filenames, and deposit the verified signed decision according to the trusted branch instructions. Publishing still requires the existing editorial, media and publication gates. This intake does not add network/API calls or GitHub Actions storage.
 
@@ -136,7 +136,7 @@ python -m astra_v2.review_timeline --review-dir ./review-ready
 
 This **offline** command requires local `ffmpeg`, `ffprobe` and Pillow (already in ASTRA's video environment). It reads the exact `candidate.json`, `video.mp4` and original `.story-review.json` packet, checks SHA-256 and all four narrated beats, then creates `timeline-24.jpg` and `timeline-24.json` without overwriting the original packet, MP4, checklist or signed decision.
 
-Each of the four narrated beats gets six timestamps inferred from the previously recorded shot-midpoint times. If the source packet has no genuine increasing midpoint alignment, extraction fails instead of guessing equal quarters. These samples are **visual inspection aids**, not proof of correct depiction or a human review. Any decoder failure or mismatched identity fails closed.
+Each narrated beat gets six timestamps inferred from the previously recorded shot-midpoint times. If the source packet has no genuine increasing midpoint alignment, extraction fails instead of guessing equal quarters. These samples are **visual inspection aids**, not proof of correct depiction or a human review. Any decoder failure or mismatched identity fails closed.
 
 The independent reviewer must still personally **watch the entire encoded MP4**, use the 24-frame timeline to flag potential omissions, and independently decide whether every checklist criterion holds. The tool cannot mark a checkbox true, sign a decision, configure branch protection, or publish a video. Do not add timeline-generated files to the signed evidence branch; that branch continues to carry only the original packet and independent signed decision.
 
@@ -148,7 +148,7 @@ For a reviewer-ready folder containing the **existing** `timeline-24.jpg` and `t
 python -m astra_v2.mp4_motion_evidence --review-dir ./review-ready
 ```
 
-The read-only processor verifies the exact encoded `video.mp4`, candidate and review-packet identities and hashes, 24-frame JPEG hash, all four authored story beats, and the original narration-aligned sample timestamps. It creates *only* `motion-evidence.json` and `motion-heatmap.png` as unsigned evidence. It never changes checklists, signatures or existing video files.
+The read-only processor verifies the exact encoded `video.mp4`, candidate and review-packet identities and hashes, 24-frame JPEG hash, all authored story beats, and the original narration-aligned sample timestamps. It creates *only* `motion-evidence.json` and `motion-heatmap.png` as unsigned evidence. It never changes checklists, signatures or existing video files.
 
 For each story beat, the report measures the median fraction of changed grayscale pixels across five adjacent frame pairs in a **center-stage region**, and a distinct **side background-control region**. The heatmap shows changed center-stage pixels. Where the background is highly dynamic, the hint is `background_motion_confounded`; otherwise it reports a simple low-change hint or that some pixels changed, with **action still unverified**. All values are diagnostic approximations; no metric establishes object identity, character movement, continuous prop contact, physical action or causal story fidelity.
 

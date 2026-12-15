@@ -18,15 +18,17 @@ def prepare_for_editorial_review(proposal):
     working["production_ready"] = False
     issues = planning_issues(working)
     beats = working.get("story_beats")
-    if isinstance(beats, list) and len(beats) == 4:
+    advisory_findings = []
+    if isinstance(beats, list) and beats:
         narration = " ".join(str(b.get("speech", "")) for b in beats if isinstance(b, dict))
         if len(narration.split()) < 45:
-            issues.append("insufficient_narrative_detail")
+            advisory_findings.append("short_narration_may_need_expansion")
         if len({str(b.get("visual", "")).strip() for b in beats if isinstance(b, dict)}) < 3:
-            issues.append("insufficient_visual_variety")
+            advisory_findings.append("visual_variety_could_be_improved")
     return {
         "story": working,
         "preparation_issues": sorted(set(issues)),
+        "advisory_findings": advisory_findings,
         "requires_substantive_authored_revision": True,
         "requires_explicit_editorial_approval": True,
         "publication_triggered": False,

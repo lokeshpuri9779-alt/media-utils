@@ -13,7 +13,8 @@ class EditorialPreparationTests(unittest.TestCase):
         self.assertEqual(result["story"]["kind"], "unreviewed_causal_draft")
         self.assertTrue(result["requires_explicit_editorial_approval"])
         self.assertFalse(result["publication_triggered"])
-        self.assertIn("four_beats_required", result["preparation_issues"])
+        self.assertIn("story_requires_2_to_24_beats", result["preparation_issues"])
+        self.assertEqual(result["advisory_findings"], [])
 
     def test_rejects_invalid_proposal(self):
         for proposal in (None, {}, {"content_id": ""}):

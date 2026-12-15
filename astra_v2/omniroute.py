@@ -19,20 +19,17 @@ PROMPT = (
     "conflict types, emotional stakes and endings; avoid humans, "
     "humanoids, robots, clothing, complex machinery, bridge/cable repairs, "
     "large-gap jumps and simultaneous multi-prop actions. Ground each story "
-    "in a concrete choice and consequence. Use four cinematic story beats, "
+    "in a concrete choice and consequence. Use 2 to 24 cinematic story beats, choosing the count that fits the story; "
     "but make every beat a meaningful story turn rather than a summary. "
-    "Beat one must cold-open on an immediate disruption, unanswered question "
-    "and clear stakes; no greeting or setup preamble. Beat two must show a "
-    "specific attempt, obstacle and consequence. Beat three must reveal a fair "
-    "but surprising clue or reversal that changes the viewer's understanding. "
+    "The opening beat should cold-open on an immediate disruption, unanswered question and clear stakes. "
+    "Later beats should show attempts, obstacles, discoveries and consequences in a natural progression. "
     "The consequence of each beat must directly cause the next beat's action; " +
     "seed the twist clue before revealing it, and make the final payoff use " +
     "that established clue rather than coincidence or a new object. " +
-    "Beat four must resolve the opening question with a decisive action and "
-    "an emotional final image. Keep momentum high: short punchy sentences, "
+    "The final beat must resolve the opening question with a decisive action and an emotional final image. When it fits the story, make outcomes feel fair but surprising. Keep momentum high: short punchy sentences, "
     "cause-and-effect, escalating consequences and vivid sensory detail. "
-    "Include at least one brief, natural spoken line of character dialogue "
-    "across the story; give recurring characters distinct voices through "
+    "Use natural character dialogue when it strengthens the scene; it is optional. "
+    "Give recurring characters distinct voices through "
     "word choice and reactions, not long speeches. Give each named protagonist "
     "one stable personality trait, one immediate want, one pressure-triggered flaw, "
     "and a recognizable decision-making habit. Before drafting, privately assign "
@@ -41,16 +38,18 @@ PROMPT = (
     "must be distinguishable without dialogue tags; avoid interchangeable voices, "
     "generic inspirational lines and repeated catchphrases. Make each spoken line "
     "change the relationship, reveal a motive or force a choice. Keep traits, wants, "
-    "speech signatures and relationships consistent across all four beats. Let "
+    "speech signatures and relationships consistent throughout the story. Let "
     "choices reveal personality instead of explaining it. "
     "Do not rename a character, swap their role, or reverse an established relationship "
-    "between scenes. End beats one, two and "
-    "three with a concrete unanswered question, looming consequence or new "
-    "piece of evidence that pulls directly into the next beat. Use occasional "
+    "between scenes. Where it fits naturally, let non-final beats end with an unanswered question, looming consequence or new "
+    "piece of evidence that pulls into the next beat. There is no fixed per-beat "
+    "or total word target; use natural narration length without padding or truncation. "
+    "Use occasional "
     "specific sound cues only when caused by visible action (a bell rings, "
     "ice cracks, paws scrape); never add a detached sound-effects list. "
     "Every beat must change the situation, reveal character or add evidence; "
-    "no filler, repeated exposition or generic moral. Aim for 38-42 spoken words per beat (154-168 total) so natural narration can meet the real 50-59 second Shorts gate without padding. Count words as matches of [A-Za-z0-9']+ and keep each beat between 36 and 42 whitespace-separated tokens; avoid hyphenated or slash-joined terms so both counts agree. "
+    "no filler, repeated exposition or generic moral. Use natural narration length: "
+    "do not pad, truncate or rewrite solely to meet a word-count target. "
     "Return only JSON keys title, question, answer, beats. Each beat needs "
     "headline, speech, visual, visual_prompt, story_environment, label, story_beat. "
     "visual must be one of: " + ", ".join(sorted(VISUALS)) + ". It names the "
@@ -59,12 +58,10 @@ PROMPT = (
     "tags merely for variety. story_environment must be exactly one of: "
     + ", ".join(SCENES) + ". The exact story_environment token must appear "
     "in visual_prompt. Every visual_prompt describes one simple visible "
-    "animal action in that environment. Across four beats, create at least "
-    "three genuinely different shots through action, composition, location or "
-    "a supported prop; do not create variety by changing animal tags. "
-    "Speech should aim for 38-42 words per beat, with 154-168 words total. "
-    "story_beat one of reveal, build, mechanism, twist, payoff; beat one reveal, "
-    "beat four payoff, middle beats build/mechanism/twist. Title 8-75 chars. "
+    "animal action in that environment. Vary action, composition, location or a supported prop when it serves the story; do not change animal tags merely for variety. "
+    "Let each beat use the amount of narration the story needs. "
+    "story_beat one of reveal, build, mechanism, twist, payoff; first beat reveal, "
+    "final beat payoff, and intermediate beats may use any fitting role. Title 8-75 chars. "
     "Avoid copyrighted characters. "
 )
 PROMPT += writing_guidance() + " Prior titles to avoid: "
@@ -73,12 +70,12 @@ PROMPT += writing_guidance() + " Prior titles to avoid: "
 
 def validate_beat_quality(beats, provider="OmniRoute"):
     """Require supported animal subjects and explicit compositor environments."""
-    if not isinstance(beats, list) or len(beats) != 4:
-        raise ValueError(provider + " requires exactly four beats")
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
+        raise ValueError(provider + " requires 2 to 24 beats")
     if any(not isinstance(beat, dict) for beat in beats):
         raise ValueError(provider + " invalid beat")
-    if any(len(str(beat.get("speech") or "").split()) < 12 for beat in beats):
-        raise ValueError(provider + " narration needs at least 12 words per beat")
+    if any(not str(beat.get("speech") or "").strip() for beat in beats):
+        raise ValueError(provider + " narration is missing")
     visual_tags = []
     for beat in beats:
         visual = beat.get("visual")
@@ -191,8 +188,8 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
     title, beats = data.get("title"), data.get("beats")
     if (not isinstance(title, str) or not 8 <= len(title) <= 75
             or title.casefold().strip() in excluded_titles
-            or not isinstance(beats, list) or len(beats) != 4):
-        raise ValueError(provider + " story title or beat count invalid")
+            or not isinstance(beats, list) or not 2 <= len(beats) <= 24):
+        raise ValueError(provider + " story title or scene count invalid")
     validate_beat_quality(beats, provider)
     from astra_v2.story_pacing import validate_generated_story
     validate_generated_story(beats, provider)
@@ -205,12 +202,9 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
                 raise ValueError(provider + " invalid beat text")
         if beat.get("story_beat") not in ROLES:
             raise ValueError(provider + " invalid narrative role")
-        words = len(beat["speech"].split())
-        if not 36 <= words <= 42:
-            raise ValueError(provider + " narration word count invalid (36-42 words per beat)")
         if i == 0 and beat["story_beat"] != "reveal":
             raise ValueError(provider + " first beat must reveal")
-        if i == 3 and beat["story_beat"] != "payoff":
+        if i == len(beats) - 1 and beat["story_beat"] != "payoff":
             raise ValueError(provider + " final beat must pay off")
     for key in ("question", "answer"):
         if not isinstance(data.get(key), str) or not 8 <= len(data[key]) <= 400:
@@ -271,11 +265,6 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         story = _validate(data, "Groq", excluded_ids, excluded_titles, prior_stories)
                     except ValueError as exc:
                         reason = str(exc)
-                        narration_length_error = (
-                            "narration word count invalid" in reason
-                            or "narration must be 36-42 words per beat" in reason
-                            or "narration must total 154-168 words" in reason
-                        )
                         environment_error = "story_environment must appear in visual_prompt" in reason
                         visual_contract_error = any(marker in reason for marker in (
                             "requires a concrete visual_prompt",
@@ -285,11 +274,10 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "contains an untagged or third animal species",
                             "must use at most two animal protagonist species",
                         ))
-                        if attempt < 2 and (narration_length_error or environment_error or visual_contract_error):
+                        if attempt < 2 and (environment_error or visual_contract_error):
                             retry_guidance = (
-                                "\\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
-                                "aim for 38-42 words counted by [A-Za-z0-9']+ and keep each beat between 36 and 42 "
-                                "whitespace-separated tokens; keep the complete story between 154 and 168 spoken words. Avoid hyphenated or slash-joined terms. "
+                                "\\nCORRECTION REQUIRED: Rewrite the entire story to fix the specific visual-contract issue. "
+                                "Use natural narration length without padding or fixed word counts. "
                                 "Every beat MUST include headline, speech, visual, visual_prompt, "
                                 "story_environment, label, and story_beat. The visual field must name a "
                                 "supported animal species and match the animal explicitly described in "
@@ -328,29 +316,6 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                         story = _validate(data, "OpenRouter", excluded_ids, excluded_titles, prior_stories)
                     except ValueError as exc:
                         reason = str(exc)
-                        narration_length_error = (
-                            "narration word count invalid" in reason
-                            or "narration must be 36-42 words per beat" in reason
-                            or "narration must total 154-168 words" in reason
-                            or "narration needs at least 12 words per beat" in reason
-                        )
-                        if narration_length_error and isinstance(data, dict):
-                            diagnostic_beats = data.get("beats")
-                            if isinstance(diagnostic_beats, list):
-                                whitespace_counts = [
-                                    len(str(beat.get("speech") or "").split())
-                                    if isinstance(beat, dict) else 0
-                                    for beat in diagnostic_beats
-                                ]
-                                validator_counts = [
-                                    len(re.findall(r"[a-z0-9']+", str(beat.get("speech") or "").casefold()))
-                                    if isinstance(beat, dict) else 0
-                                    for beat in diagnostic_beats
-                                ]
-                                print("ASTRA_OPENROUTER_NARRATION_COUNTS=" + json.dumps({
-                                    "whitespace": whitespace_counts,
-                                    "validator": validator_counts,
-                                }, sort_keys=True))
                         environment_error = "story_environment must appear in visual_prompt" in reason
                         visual_contract_error = any(marker in reason for marker in (
                             "requires a concrete visual_prompt",
@@ -360,18 +325,14 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "contains an untagged or third animal species",
                             "must use at most two animal protagonist species",
                         ))
-                        if attempt < 2 and (narration_length_error or environment_error or visual_contract_error):
-                            if narration_length_error:
-                                print("ASTRA_OPENROUTER_WORD_COUNT_RETRY=" + str(attempt + 1))
+                        if attempt < 2 and (environment_error or visual_contract_error):
                             if environment_error:
                                 print("ASTRA_OPENROUTER_ENVIRONMENT_TAG_RETRY=" + str(attempt + 1))
                             if visual_contract_error:
                                 print("ASTRA_OPENROUTER_VISUAL_CONTRACT_RETRY=" + str(attempt + 1))
                             retry_guidance = (
-                                "\nCORRECTION REQUIRED: Rewrite the entire story. Each of the four speech fields "
-                                "aim for 38-42 words counted by [A-Za-z0-9']+ and keep each beat between 36 and 42 "
-                                "whitespace-separated tokens; keep the complete story between 154 and 168 spoken words. Avoid hyphenated or slash-joined terms. Count "
-                                "each beat separately and keep the total between 154 and 168 words; do not shorten the narration. Every beat MUST include "
+                                "\nCORRECTION REQUIRED: Rewrite the entire story to fix the specific visual-contract issue. "
+                                "Use natural narration length without padding or fixed word counts. Every beat MUST include "
                                 "headline, speech, visual, visual_prompt, story_environment, label, and story_beat. "
                                 "The visual field must be one supported animal species tag and must match the "
                                 "animal explicitly described in visual_prompt. The visual_prompt must be a "

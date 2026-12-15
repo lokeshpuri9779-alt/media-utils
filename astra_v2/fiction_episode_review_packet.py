@@ -55,11 +55,11 @@ def create_episode_packet(story, report, receipt, *, video_path, sheet_path,
         raise ValueError("fiction_evidence_required")
     beats = story.get("story_beats")
     scenes = report.get("scenes")
-    if (not isinstance(beats, list) or len(beats) != 4
-            or not isinstance(scenes, list) or len(scenes) != 4
-            or receipt.get("shot_count") != 4
+    if (not isinstance(beats, list) or not 2 <= len(beats) <= 24
+            or not isinstance(scenes, list) or len(scenes) != len(beats)
+            or receipt.get("shot_count") != len(beats)
             or receipt.get("content_id") != story.get("content_id")):
-        raise ValueError("four_beat_evidence_identity_mismatch")
+        raise ValueError("adaptive_scene_evidence_identity_mismatch")
     video_path, sheet_path, output_path = map(Path, (video_path, sheet_path, output_path))
     if output_path.exists():
         raise ValueError("review_packet_output_already_exists")
@@ -73,7 +73,7 @@ def create_episode_packet(story, report, receipt, *, video_path, sheet_path,
     source = snapshot(story, scenes)
     if (not isinstance(source, dict) or source.get("status") != "captured"
             or not isinstance(source.get("beat_midpoint_times_seconds"), list)
-            or len(source["beat_midpoint_times_seconds"]) != 4):
+            or len(source["beat_midpoint_times_seconds"]) != len(beats)):
         raise ValueError("narration_midpoints_not_verified")
     times = source["beat_midpoint_times_seconds"]
     for scene, midpoint in zip(scenes, times):

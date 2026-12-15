@@ -17,7 +17,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("background TAXONOMY", omniroute.PROMPT)
         self.assertIn("Do NOT mislabel grassland", omniroute.PROMPT)
         self.assertIn("story_environment", omniroute.PROMPT)
-        self.assertIn("three genuinely different shots", omniroute.PROMPT)
+        self.assertIn("Vary action, composition, location", omniroute.PROMPT)
         self.assertIn("The currently reusable simple props are:", omniroute.PROMPT)
         self.assertIn("one supported pose per beat", omniroute.PROMPT)
         self.assertIn("Each visual_prompt must start by naming its primary animal species", omniroute.PROMPT)
@@ -25,7 +25,7 @@ class OmniRouteTests(unittest.TestCase):
 
     def test_all_provider_prompts_require_fast_suspense_and_fuller_narration(self):
         self.assertIn("cold-open", omniroute.PROMPT)
-        self.assertIn("38-42 spoken words per beat", omniroute.PROMPT)
+        self.assertIn("no fixed per-beat or total word target", omniroute.PROMPT)
         self.assertIn("fair but surprising", omniroute.PROMPT)
         self.assertIn("consequence of each beat must directly cause the next beat", omniroute.PROMPT)
         self.assertIn("seed the twist clue before revealing it", omniroute.PROMPT)
@@ -35,7 +35,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("rather than coincidence or a new object", omniroute.PROMPT)
 
     def test_prompts_require_dialogue_cliffhangers_and_grounded_sound(self):
-        self.assertIn("brief, natural spoken line", omniroute.PROMPT)
+        self.assertIn("character dialogue when it strengthens the scene; it is optional", omniroute.PROMPT)
         self.assertIn("stable personality trait", omniroute.PROMPT)
         self.assertIn("one immediate want", omniroute.PROMPT)
         self.assertIn("one pressure-triggered flaw", omniroute.PROMPT)
@@ -47,10 +47,10 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("distinguishable without dialogue tags", omniroute.PROMPT)
         self.assertIn("force a choice", omniroute.PROMPT)
         self.assertIn("speech signatures and relationships consistent", omniroute.PROMPT)
-        self.assertIn("End beats one, two and", omniroute.PROMPT)
+        self.assertIn("let non-final beats end", omniroute.PROMPT)
         self.assertIn("sound cues only when caused by visible action", omniroute.PROMPT)
 
-    def test_generated_story_length_is_bounded_and_not_thin(self):
+    def test_generated_story_reports_length_without_rejecting_style_choices(self):
         from astra_v2.story_pacing import validate_generated_story
         beats = [{"speech": " ".join(["word"] * 40) + (" only then" if i < 2 else ".")}
                  for i in range(4)]
@@ -60,26 +60,78 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(result["dialogue_beat_count"], 1)
         self.assertEqual(result["cliffhanger_beat_count"], 2)
         self.assertFalse(result["approval"])
-        without_dialogue = [dict(beat) for beat in beats]
-        without_dialogue[2]["speech"] = " ".join(["word"] * 40) + "."
-        with self.assertRaisesRegex(ValueError, "dialogue line"):
-            validate_generated_story(without_dialogue)
-        without_hooks = [dict(beat) for beat in beats]
-        without_hooks[0]["speech"] = " ".join(["word"] * 40) + "."
-        without_hooks[1]["speech"] = " ".join(["word"] * 40) + "."
-        with self.assertRaisesRegex(ValueError, "scene-ending hooks"):
-            validate_generated_story(without_hooks)
-        with self.assertRaisesRegex(ValueError, "36-42 words"):
-            validate_generated_story([{"speech": "too short"}] * 4)
+        without_dialogue = [{"speech": "A concise beat."} for _ in range(4)]
+        result = validate_generated_story(without_dialogue)
+        self.assertEqual(result["word_count"], 12)
+        self.assertIn("consider_character_dialogue", result["editorial_findings"])
+        self.assertIn("consider_stronger_scene_hooks", result["editorial_findings"])
 
-    def test_duration_preflight_rejects_short_legacy_scripts_before_render(self):
+    def test_duration_preflight_accepts_short_and_long_scripts(self):
         from astra_v2.creative import script_duration_preflight
         good = {"story_beats": [{"speech": " ".join(["word"] * 40)} for _ in range(4)]}
         short = {"story_beats": [{"speech": " ".join(["word"] * 20)} for _ in range(4)]}
         too_long = {"story_beats": [{"speech": " ".join(["word"] * 43)} for _ in range(4)]}
         self.assertTrue(script_duration_preflight(good))
-        self.assertFalse(script_duration_preflight(short))
-        self.assertFalse(script_duration_preflight(too_long))
+        self.assertTrue(script_duration_preflight(short))
+        self.assertTrue(script_duration_preflight(too_long))
+        self.assertTrue(script_duration_preflight({"story_beats": [{"speech": "one scene"}, {"speech": "two scene"}]}))
+
+    def test_omniroute_candidate_validator_accepts_adaptive_scene_counts(self):
+        from astra_v2.story_pacing import validate_generated_story
+        beats_base = {
+            "headline": "A meaningful scene",
+            "speech": "A fox discovers a new clue beside the forest stream.",
+            "label": "FOREST",
+            "visual": "fox",
+            "visual_prompt": "A fox studies a clue beside a forest stream.",
+            "story_environment": "forest",
+        }
+        with patch.object(omniroute, "validate_beat_quality"), \
+             patch("astra_v2.story_pacing.validate_generated_story"), \
+             patch("astra_v2.story_planning.planning_issues", return_value=[]), \
+             patch("astra_v2.story_editorial.editorial_issues", return_value=[]), \
+             patch("astra_v2.shorts_novelty.is_near_duplicate", return_value=False), \
+             patch("astra_v2.story_forge.plot_fingerprint", return_value="fingerprint"):
+            for count in (2, 3, 6, 10, 24):
+                beats = []
+                for index in range(count):
+                    beat = dict(beats_base)
+                    beat["headline"] = f"Scene {index + 1}"
+                    beat["speech"] = f"A fox discovers clue number {index + 1} beside the stream."
+                    beat["story_beat"] = (
+                        "reveal" if index == 0 else
+                        "payoff" if index == count - 1 else "build"
+                    )
+                    beats.append(beat)
+                result = omniroute._validate(
+                    {"title": "The Forest Clue Returns", "beats": beats,
+                     "question": "Who left the clue here?",
+                     "answer": "The fox returns it to its owner."},
+                    "OpenRouter", set(), set(), []
+                )
+                self.assertEqual(len(result["story_beats"]), count)
+
+    def test_adaptive_two_and_six_beat_stories_pass_provider_validation(self):
+        from astra_v2.story_pacing import validate_generated_story
+        base = {
+            "speech": "A fox follows the strange light through the quiet forest.",
+            "visual": "fox",
+            "visual_prompt": "A fox follows a strange light through a forest.",
+            "story_environment": "forest",
+        }
+        for count in (2, 6):
+            beats = []
+            for index in range(count):
+                beat = dict(base)
+                beat["speech"] = f"A fox follows clue number {index} through the quiet forest."
+                beat["visual_prompt"] = f"A fox examines clue number {index} in a forest clearing."
+                beat["story_beat"] = "reveal" if index == 0 else ("payoff" if index == count - 1 else "build")
+                beats.append(beat)
+            omniroute.validate_beat_quality(beats)
+            report = validate_generated_story(beats)
+            self.assertEqual(len(report["beat_word_counts"]), count)
+        with self.assertRaisesRegex(ValueError, "2 to 24"):
+            validate_generated_story([base])
 
     def test_story_quality_requires_scene_and_subject_consistency(self):
         beats = [
@@ -118,9 +170,8 @@ class OmniRouteTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must appear in visual_prompt"):
             omniroute.validate_beat_quality([{**beat, "story_environment": "city"}
                 if index == 0 else beat for index, beat in enumerate(beats)])
-        with self.assertRaisesRegex(ValueError, "12 words"):
-            omniroute.validate_beat_quality([{**beat, "speech": "Too short narration."}
-                if index == 0 else beat for index, beat in enumerate(beats)])
+        omniroute.validate_beat_quality([{**beat, "speech": "Short."}
+            if index == 0 else beat for index, beat in enumerate(beats)])
 
     def test_gemini_scene_token_is_repaired_without_changing_natural_prompt(self):
         beat = {"story_environment": "forest",
@@ -185,68 +236,6 @@ class OmniRouteTests(unittest.TestCase):
         self.assertEqual(captured["body"]["response_format"], {"type": "json_object"})
         self.assertEqual(captured["body"]["reasoning"], {"enabled": False})
         self.assertEqual(captured["body"]["max_tokens"], 4096)
-
-    def test_openrouter_word_count_failure_gets_one_bounded_correction_attempt(self):
-        data = {"title": "A Quiet Forest", "beats": []}
-        with patch.dict(os.environ, {
-            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
-            "ASTRA_OMNIROUTE_ORDER": "openrouter",
-            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
-        }, clear=True):
-            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
-                with patch("astra_v2.omniroute._validate",
-                           side_effect=[ValueError("OpenRouter narration must total 154-168 words"),
-                                        {"title": "validated"}]):
-                    result = omniroute.generate(set(), set())
-        self.assertEqual(result, {"title": "validated"})
-        self.assertEqual(request.call_count, 2)
-        self.assertEqual(request.call_args_list[0].kwargs["retry_guidance"], "")
-        correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("38-42 words counted by [A-Za-z0-9']+", correction)
-        self.assertIn("between 36 and 42 whitespace-separated tokens", correction)
-        self.assertIn("Avoid hyphenated or slash-joined terms", correction)
-        self.assertIn("Count each beat separately", correction)
-
-    def test_openrouter_short_beat_gets_one_bounded_correction_attempt(self):
-        data = {"title": "A Quiet Forest", "beats": []}
-        with patch.dict(os.environ, {
-            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
-            "ASTRA_OMNIROUTE_ORDER": "openrouter",
-            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
-        }, clear=True):
-            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
-                with patch("astra_v2.omniroute._validate",
-                           side_effect=[ValueError("OpenRouter narration needs at least 12 words per beat"),
-                                        {"title": "validated"}]):
-                    result = omniroute.generate(set(), set())
-        self.assertEqual(result, {"title": "validated"})
-        self.assertEqual(request.call_count, 2)
-        correction = request.call_args_list[1].kwargs["retry_guidance"]
-        self.assertIn("38-42 words", correction)
-        self.assertIn("between 36 and 42 whitespace-separated tokens", correction)
-
-    def test_openrouter_retries_combined_word_count_and_environment_failures(self):
-        data = {"title": "A Quiet Forest", "beats": []}
-        with patch.dict(os.environ, {
-            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
-            "ASTRA_OMNIROUTE_ORDER": "openrouter",
-            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
-        }, clear=True):
-            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
-                with patch("astra_v2.omniroute._validate", side_effect=[
-                    ValueError("OpenRouter narration needs at least 12 words per beat"),
-                    ValueError("OpenRouter story_environment must appear in visual_prompt"),
-                    {"title": "validated"},
-                ]):
-                    result = omniroute.generate(set(), set())
-        self.assertEqual(result, {"title": "validated"})
-        self.assertEqual(request.call_count, 3)
-        first_correction = request.call_args_list[1].kwargs["retry_guidance"]
-        second_correction = request.call_args_list[2].kwargs["retry_guidance"]
-        for correction in (first_correction, second_correction):
-            self.assertIn("38-42 words", correction)
-            self.assertIn("Environment tag: ", correction)
-            self.assertIn("Never use human actors", correction)
 
     def test_openrouter_environment_tag_failure_gets_one_bounded_correction_attempt(self):
         data = {"title": "A Quiet Forest", "beats": []}

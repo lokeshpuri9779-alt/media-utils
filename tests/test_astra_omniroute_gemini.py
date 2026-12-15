@@ -157,6 +157,8 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertNotIn("responseSchema", config)
         schema = config["responseJsonSchema"]
         self.assertEqual(schema["type"], "object")
+        self.assertEqual(schema["properties"]["beats"]["minItems"], 2)
+        self.assertEqual(schema["properties"]["beats"]["maxItems"], 24)
         self.assertEqual(schema["properties"]["visual_bible"]["properties"]["characters"]["additionalProperties"]["type"], "string")
         beat = schema["properties"]["beats"]["items"]["properties"]
         self.assertEqual(set(beat["visual"]["enum"]), set(SUPPORTED_ANIMALS))
@@ -168,11 +170,11 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertIn("supported animals", requests[0]["contents"][0]["parts"][0]["text"])
         self.assertIn("no third species", requests[0]["contents"][0]["parts"][0]["text"])
         self.assertIn("Keep at least one protagonist visual tag consistent", requests[0]["contents"][0]["parts"][0]["text"])
-        self.assertIn("at least three genuinely different shots", requests[0]["contents"][0]["parts"][0]["text"])
+        self.assertIn("Vary action, composition, location", requests[0]["contents"][0]["parts"][0]["text"])
         self.assertIn("cold-opens on a specific disruption", requests[0]["contents"][0]["parts"][0]["text"])
-        self.assertIn("38-42 words per beat", requests[0]["contents"][0]["parts"][0]["text"])
+        self.assertIn("do not pad, truncate or rewrite solely to meet a word-count or duration target", requests[0]["contents"][0]["parts"][0]["text"])
         prompt = requests[0]["contents"][0]["parts"][0]["text"]
-        self.assertIn("actual spoken words inside double quotation marks", prompt)
+        self.assertIn("dialogue is optional", prompt)
         self.assertIn("stable personality trait", prompt)
         self.assertIn("one immediate want", prompt)
         self.assertIn("one pressure-triggered flaw", prompt)
@@ -187,7 +189,7 @@ class GeminiRouteTests(unittest.TestCase):
         self.assertIn("distinguishable without dialogue tags", prompt)
         self.assertIn("force a choice", prompt)
         self.assertIn("speech signatures and relationships consistent", prompt)
-        self.assertIn("End beats one, two and", prompt)
+        self.assertIn("let non-final beats end", prompt)
         self.assertIn("sound cues only when caused by visible action", prompt)
 
     def test_valid_scene_aware_story_returns_environment_and_subject_tags(self):

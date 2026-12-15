@@ -30,7 +30,7 @@ def generate_staged_art(story, destination, *, opener=None):
     beats = story.get("story_beats")
     if not isinstance(cid, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,200}", cid):
         raise ValueError("invalid_story_content_id")
-    if not isinstance(beats, list) or not 1 <= len(beats) <= 12:
+    if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
         raise ValueError("invalid_story_beats")
     destination = Path(destination)
     if destination.exists():

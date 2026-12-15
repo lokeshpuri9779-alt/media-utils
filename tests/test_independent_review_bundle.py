@@ -177,10 +177,25 @@ class ReviewBundleTests(unittest.TestCase):
         self.assertEqual(
             (self.output / "independent-review.json").read_text(), "do not replace")
 
-    def test_no_valid_four_beat_source_rejected(self):
-        self.candidate["story_beats"].pop()
+    def test_two_scene_story_gets_two_review_checklist_rows(self):
+        self.candidate["story_beats"] = self.candidate["story_beats"][:2]
+        self.packet["beats"] = self.packet["beats"][:2]
+        self.packet["story_beat_count"] = 2
+        self._make_archives()
+        self.intake()
+        check = json.loads((self.output / "completed-checklist.json").read_text())
+        self.assertEqual([row["beat"] for row in check["beat_checks"]], [1, 2])
+
+    def test_one_scene_source_is_rejected(self):
+        self.candidate["story_beats"] = self.candidate["story_beats"][:1]
         self._make_archives()
         with self.assertRaisesRegex(ValueError, "unsupported_review_candidate"):
+            self.intake()
+
+    def test_scene_count_mismatch_with_review_packet_is_rejected(self):
+        self.candidate["story_beats"].pop()
+        self._make_archives()
+        with self.assertRaisesRegex(ValueError, "review_provenance_or_digest_mismatch"):
             self.intake()
 
     def test_unsigned_packet_cannot_claim_semantic_approval(self):
