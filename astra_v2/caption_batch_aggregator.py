@@ -83,7 +83,9 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     caption_rows = captions.get("captions")
     if captions.get("fps") != 30 or not isinstance(caption_rows, list) or not caption_rows:
         raise ValueError("caption sidecar is missing valid 30fps caption timings")
-    validate_duration_profile(candidate, duration)
+    duration_check = validate_duration_profile(candidate, duration)
+    if not duration_check["within_profile"]:
+        raise ValueError("rendered duration is outside selected duration profile")
     if (isinstance(render_duration, bool) or not isinstance(render_duration, (int, float))
             or not math.isfinite(float(render_duration))):
         raise ValueError("render review is missing a valid duration")
