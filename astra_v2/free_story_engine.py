@@ -103,7 +103,7 @@ ARCS = [
 SCENE_ENVIRONMENTS = {
     "fox-bell-spring": "forest",
     "owl-vanishing-stars": "mountain",
-    "otter-stone-crossing": "forest",
+    "otter-stone-crossing": "river",
     "rabbit-warm-spring": "snowfield",
 }
 SCENE_INTENTS = {
@@ -126,10 +126,10 @@ SCENE_INTENTS = {
         "The owl and small valley animals on a sheltered ridge beneath a clear starry sky, looking upward as the stars become visible again.",
     ],
     "otter-stone-crossing": [
-        "A river otter on a woodland forest riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
-        "The same otter watches floating leaves gather beside a fallen branch in a woodland forest stream, studying the quieter water route.",
-        "The otter waits beside a swollen forest stream after rain, watching the current settle near a sheltered wooded bend.",
-        "The otter stands beside a marked shallow crossing in a woodland forest stream as the calm route becomes visible above the deeper channel.",
+        "A river otter on a quiet riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
+        "The same otter watches floating leaves gather beside a fallen branch in a flowing river, studying the quieter water route.",
+        "The otter waits beside a swollen river after rain, watching the current settle near a sheltered bend.",
+        "The otter stands beside a marked shallow crossing in the river as the calm route becomes visible above the deeper channel.",
     ],
     "rabbit-warm-spring": [
         "A small rabbit in a snow-covered meadow beside an old tree, noticing one small green patch beneath the roots.",
