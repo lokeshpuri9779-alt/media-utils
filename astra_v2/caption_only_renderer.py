@@ -235,8 +235,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     narration = " ".join(str(narration).split())
     if not narration:
         raise ValueError("Narration is required")
-    if not 0.75 <= float(speed) <= 2.0:
-        raise ValueError("Voice speed must be between 0.75 and 2.0")
+    if not np.isfinite(float(speed)) or not 0.5 <= float(speed) <= 2.0:
+        raise ValueError("Voice speed must be finite and between 0.5 and 2.0")
     if int(fps) != FPS:
         raise ValueError("Only 30 fps output is supported")
     if caption_style not in {"control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"}:
