@@ -101,8 +101,21 @@ class CaptionChunkTests(unittest.TestCase):
     def test_keeps_short_question_together(self):
         self.assertEqual(caption_chunks("Would you notice?"), ["Would you notice?"])
 
-    def test_default_caption_phrase_is_five_words_for_more_reading_time(self):
-        self.assertEqual(caption_chunks("One two three four five six."), ["One two three four five", "six."])
+    def test_balances_short_trailing_caption_instead_of_orphaning_one_word(self):
+        self.assertEqual(caption_chunks("One two three four five six."), ["One two three", "four five six."])
+
+    def test_continuous_caption_timing_covers_entire_audio_without_gaps(self):
+        from astra_v2.caption_only_renderer import _caption_durations
+        chunks = ["The first card appears", "while narration continues.", "The final answer is clear."]
+        durations = _caption_durations(chunks, 12.0)
+        self.assertEqual(len(durations), len(chunks))
+        self.assertTrue(all(value > 0 for value in durations))
+        self.assertAlmostEqual(sum(durations), 12.0, places=6)
+
+    def test_caption_chunks_preserve_every_word_in_order(self):
+        script = "A clear opening sentence. The next sentence explains the clue. Finally the answer makes sense."
+        self.assertEqual(" ".join(caption_chunks(script)).split(), script.split())
+        self.assertTrue(all(len(chunk.split()) >= 3 for chunk in caption_chunks(script)))
 
     def test_default_voice_speed_is_slow_and_steady(self):
         import inspect
