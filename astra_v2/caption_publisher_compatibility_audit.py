@@ -87,7 +87,7 @@ def build_caption_publisher_compatibility_audit(
     )
     observed_duration = float(observed_duration) if duration_valid else None
     lower_ok = (lambda x: x >= profile_min) if profile_min_inclusive else (lambda x: x > profile_min)
-    upper_ok = (lambda x: x <= profile_max) if profile_max_inclusive else (lambda x: x < profile_max)
+    upper_ok = (lambda x: True) if profile_max is None else ((lambda x: x <= profile_max) if profile_max_inclusive else (lambda x: x < profile_max))
     profile_duration_pass = bool(duration_valid and lower_ok(observed_duration) and upper_ok(observed_duration))
     publisher_duration_pass = bool(duration_valid)
     duration_compatibility = {
