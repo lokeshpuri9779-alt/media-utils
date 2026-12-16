@@ -3,7 +3,7 @@
   "day": "2026-12-16",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 2,
-  "confirmed_today": 1,
+  "confirmed_today": 2,
   "last_attempt_at": "2026-12-16T15:28:22.791419+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17100,16 +17100,14 @@
       "plot_fingerprint": "",
       "story_beats": [],
       "genre": "current"
-    }
-  },
-  "pending": {
-    "6vhJJzfxyQ0": {
-      "content_id": "rayvan-free-original-e7b45419432874c7",
+    },
+    "rayvan-free-original-e7b45419432874c7": {
+      "video_id": "6vhJJzfxyQ0",
+      "confirmed_at": "2026-12-16T15:30:41.652096+00:00",
       "title": "The Otter's Quiet Crossing",
-      "day": "2026-12-16",
-      "uploaded_at": "2026-12-16T15:28:24.570127+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-16T15:28:24.570127+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "",
       "story_beats": [
@@ -17166,9 +17164,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-16T15:27:26.922728+00:00",
@@ -34716,6 +34715,12 @@
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-15T04:33:55.589046+00:00",
-  "last_reconciliation_outcome": "confirmed"
+  "last_reconciliation_at": "2026-12-16T15:30:41.237476+00:00",
+  "last_reconciliation_outcome": "confirmed",
+  "pending_preload_wake": {
+    "confirmed_ids": [
+      "6vhJJzfxyQ0"
+    ],
+    "at": "2026-12-16T15:30:41.237476+00:00"
+  }
 }
