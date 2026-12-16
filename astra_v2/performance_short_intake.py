@@ -12,10 +12,14 @@ from tempfile import NamedTemporaryFile
 import os
 
 
+SUPPORTED_REVIEW_PROFILES = {"shorts_v2_7scene", "shorts_v3_flexible_scene"}
+
+
 def merge_packets(existing, incoming):
     if not isinstance(existing, dict) or not isinstance(incoming, dict):
         raise ValueError("review_packet_must_be_object")
-    if incoming.get("format_profile") != "shorts_v2_7scene":
+    profile = incoming.get("format_profile")
+    if profile not in SUPPORTED_REVIEW_PROFILES:
         raise ValueError("unsupported_review_packet_profile")
     if incoming.get("approved_count") != 0 or incoming.get("rendering_triggered") is not False or incoming.get("publication_triggered") is not False:
         raise ValueError("incoming_packet_must_be_review_only")
@@ -44,7 +48,7 @@ def merge_packets(existing, incoming):
         merged.append(item)
     return {
         "schema_version": 1,
-        "format_profile": "shorts_v2_7scene",
+        "format_profile": profile,
         "count": len(merged),
         "approved_count": 0,
         "rendering_triggered": False,
