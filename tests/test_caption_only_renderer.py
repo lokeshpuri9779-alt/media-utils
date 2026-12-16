@@ -93,16 +93,16 @@ class CaptionChunkTests(unittest.TestCase):
         self.assertEqual(phrase_pause_seconds("First,"), 0.25)
         self.assertEqual(phrase_pause_seconds("And then"), 0.18)
 
-    def test_caps_phrase_length(self):
+    def test_caps_phrase_length_at_seven_words(self):
         chunks = caption_chunks("One two three four five six seven eight nine ten.")
         self.assertEqual(chunks, ["One two three four five", "six seven eight nine ten."])
-        self.assertTrue(all(len(chunk.split()) <= 5 for chunk in chunks))
+        self.assertTrue(all(len(chunk.split()) <= 7 for chunk in chunks))
 
     def test_keeps_short_question_together(self):
         self.assertEqual(caption_chunks("Would you notice?"), ["Would you notice?"])
 
     def test_balances_short_trailing_caption_instead_of_orphaning_one_word(self):
-        self.assertEqual(caption_chunks("One two three four five six."), ["One two three", "four five six."])
+        self.assertEqual(caption_chunks("One two three four five six seven eight."), ["One two three four", "five six seven eight."])
 
     def test_continuous_caption_timing_covers_entire_audio_without_gaps(self):
         from astra_v2.caption_only_renderer import _caption_durations
