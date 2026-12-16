@@ -8,7 +8,7 @@ from PIL import ImageDraw
 from astra_v2.story_action_motion import offset
 from astra_v2.motion_curves import limb_pose
 
-SPECIES = ("beaver", "mole", "penguin", "heron")
+SPECIES = ("beaver", "mole", "penguin", "heron", "koala")
 INK = (35, 45, 56)
 CREAM = (252, 235, 209)
 
@@ -126,6 +126,25 @@ def draw_distinct_animal(image, subject, t, accent=(130,180,210), action="idle")
         d.arc((cx-113,cy-49,cx+116,cy+87),20,160,fill=(185,91,92),width=21)
         d.line((cx+60,cy+49,cx+99,cy+161),fill=(185,91,92),width=25)
 
+    elif subject=="koala":
+        grey=(139,145,148); light=(218,215,202); ear_inner=(190,145,145)
+        _feet(d,cx,cy,grey,t,action)
+        # Round ears and broad dark nose distinguish a koala from a generic bear.
+        d.ellipse((cx-170,cy-245,cx+170,cy+80),fill=grey,outline=INK,width=6)
+        d.ellipse((cx-245,cy-260,cx-70,cy-85),fill=grey,outline=INK,width=6)
+        d.ellipse((cx+70,cy-260,cx+245,cy-85),fill=grey,outline=INK,width=6)
+        d.ellipse((cx-210,cy-230,cx-105,cy-120),fill=ear_inner)
+        d.ellipse((cx+105,cy-230,cx+210,cy-120),fill=ear_inner)
+        d.ellipse((cx-130,cy+5,cx+130,cy+285),fill=grey,outline=INK,width=6)
+        d.ellipse((cx-95,cy+60,cx+95,cy+255),fill=light)
+        _eyes(d,cx,cy-120,58,t,blink_phase,size=14)
+        d.ellipse((cx-42,cy-65,cx+42,cy+35),fill=(38,42,48),outline=INK,width=4)
+        pose=limb_pose(action,t)
+        for side in (-1,1):
+            armx=cx+side*112
+            lift=pose["left_hand_y"] if side<0 else pose["right_hand_y"]
+            d.line((armx,cy+65,armx+side*35,cy+155-lift),fill=grey,width=42)
+            d.ellipse((armx+side*35-23,cy+140-lift,armx+side*35+23,cy+184-lift),fill=grey)
     else: # heron — long curved neck, slender beak, extended legs, gray wings
         feathers=(126,161,170); wing=(84,130,146)
         _feet(d,cx,cy,(184,110,88),t,action)
