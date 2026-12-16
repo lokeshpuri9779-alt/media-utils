@@ -3,7 +3,7 @@
 ASTRA supports three free-tier story providers in `astra_v2/omniroute.py`:
 
 - Gemini: set repository secret `GEMINI_API_KEY`; the publisher enables Gemini.
-- Groq: set repository secret `GROQ_API_KEY` and repository variable `ASTRA_GROQ_ENABLED=1`.
+- Groq: set repository secret `GROQ_API_KEY` and repository variable `ASTRA_GROQ_FREE_CONFIRMED=1`. The publisher enables Groq only when this explicit free-tier confirmation is present; it never falls back to paid models.
 - OpenRouter: set repository secret `OPENROUTER_API_KEY` and repository variable `ASTRA_OPENROUTER_ENABLED=1`. Default model `openrouter/free` chooses among currently available free models. Explicit models must end in `:free`.
 
 Order: `gemini,groq,openrouter`. Existing story novelty, editorial and publication quality checks are not bypassed. Providers without configured keys are skipped. Failed providers are logged and the next enabled provider is tried. No paid fallback is configured.
