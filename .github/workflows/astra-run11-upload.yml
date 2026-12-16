@@ -1,0 +1,55 @@
+name: ASTRA Run #11 - Publish Eight Captioned Shorts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "astra_v2/upload_run11_batch.py"
+      - ".github/workflows/astra-run11-upload.yml"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: astra-run11-eight-shorts
+  cancel-in-progress: false
+
+jobs:
+  publish-run11:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      ASTRA_CHANNEL: rayvan
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_COMMUNITY_CLIENT_ID: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_ID }}
+      YOUTUBE_COMMUNITY_CLIENT_SECRET: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_SECRET }}
+      YOUTUBE_COMMUNITY_REFRESH_TOKEN: ${{ secrets.YOUTUBE_COMMUNITY_REFRESH_TOKEN }}
+      ASTRA_OAUTH_PRIORITY: ${{ vars.ASTRA_OAUTH_PRIORITY || 'primary' }}
+      ASTRA_RUN11_ARTIFACT_DIR: run11-artifact
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download the exact Run #11 eight-video artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-revised-eight-caption-review-49782565549
+          run-id: 49782565549
+          github-token: ${{ github.token }}
+          path: run11-artifact
+      - name: Install the YouTube API client dependency
+        run: python -m pip install --disable-pip-version-check "httpx==0.28.1"
+      - name: Validate and publish the eight requested Shorts
+        run: python -m astra_v2.upload_run11_batch
+      - name: Preserve per-video upload receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-run11-upload-receipt-${{ github.run_id }}
+          path: run11-upload-receipt.json
+          retention-days: 30
+          if-no-files-found: ignore
