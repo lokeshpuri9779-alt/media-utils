@@ -48,14 +48,27 @@ class CaptionChunkTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unsupported caption style"):
                 _caption_frame("A test phrase.", output, 0, style="unknown")
 
+    def test_renderer_accepts_varied_style_as_default(self):
+        import inspect
+        from astra_v2.caption_only_renderer import render_caption_video
+        self.assertEqual(inspect.signature(render_caption_video).parameters["caption_style"].default, "varied")
     def test_caption_frame_renders_each_supported_style(self):
         with tempfile.TemporaryDirectory() as directory:
-            for style in ("control", "kinetic", "cinematic"):
+            for style in ("control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"):
                 output = Path(directory) / f"{style}.png"
                 _caption_frame("The hidden answer changed everything.", output, 0, style=style)
                 with Image.open(output) as image:
                     self.assertEqual(image.size, (1080, 1920))
 
+    def test_varied_style_rotates_distinct_visual_treatments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rendered = []
+            for index in range(5):
+                output = Path(directory) / f"varied-{index}.png"
+                _caption_frame("A different visual treatment for every beat.", output, index, style="varied")
+                with Image.open(output) as image:
+                    rendered.append(image.tobytes())
+            self.assertEqual(len(set(rendered)), 5)
     def test_splits_on_sentence_boundaries(self):
         self.assertEqual(
             caption_chunks("A short first sentence. Here is another sentence."),
