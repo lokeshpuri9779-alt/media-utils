@@ -91,7 +91,7 @@ def _fit_speed_to_duration(speed: float, duration_seconds: float,
     if duration_seconds <= 0:
         raise ValueError("Audio duration must be positive")
     lower_ok = duration_seconds >= minimum if include_minimum else duration_seconds > minimum
-    upper_ok = duration_seconds <= maximum if include_maximum else duration_seconds < maximum
+    upper_ok = True if maximum is None else (duration_seconds <= maximum if include_maximum else duration_seconds < maximum)
     if lower_ok and upper_ok:
         return float(speed)
     target = target_seconds or (55.0 if duration_profile == PUBLISHER_SHORT else 34.0)
