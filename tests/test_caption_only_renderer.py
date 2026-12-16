@@ -102,7 +102,7 @@ class CaptionChunkTests(unittest.TestCase):
         self.assertEqual(caption_chunks("Would you notice?"), ["Would you notice?"])
 
     def test_balances_short_trailing_caption_instead_of_orphaning_one_word(self):
-        self.assertEqual(caption_chunks("One two three four five six seven eight."), ["One two three four", "five six seven eight."])
+        self.assertEqual(caption_chunks("One two three four five six seven eight nine."), ["One two three four five", "six seven eight nine."])
 
     def test_continuous_caption_timing_covers_entire_audio_without_gaps(self):
         from astra_v2.caption_only_renderer import _caption_durations
