@@ -163,7 +163,7 @@ jobs:
         env:
           ASTRA_VOICE_CACHE: /home/runner/.cache/astra-voice
         run: |
-          python -m astra_v2.caption_short_pipeline --candidate review-input/candidate.json --output output/rayvan-short.mp4 --voice af_heart --speed 1.15
+          python -m astra_v2.caption_short_pipeline --candidate review-input/candidate.json --output output/rayvan-short.mp4 --voice af_heart --speed 0.95
 
       - name: Upload review MP4, captions and decision receipt
         if: inputs.review_decision == 'approve_for_review_render' && always()
