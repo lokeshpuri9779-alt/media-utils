@@ -324,9 +324,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                              "visual": "animated_caption_on_solid_background",
                              "caption_style": caption_style})
             cursor += segment_duration
-            zoom_limit = {"control": "1.03", "kinetic": "1.06", "cinematic": "1.09"}[caption_style]
-            zoom_step = "0.0005" if caption_style == "control" else "0.0008"
-            fade_duration = "0.24" if caption_style == "cinematic" else "0.14"
+            zoom_limit = {"control": "1.03", "kinetic": "1.06", "cinematic": "1.09",
+                          "editorial": "1.05", "neon": "1.07", "paper": "1.04",
+                          "varied": "1.07"}[caption_style]
+            zoom_step = "0.0005" if caption_style in {"control", "paper"} else "0.0008"
+            fade_duration = "0.24" if caption_style in {"cinematic", "editorial"} else "0.14"
             fade_out_start = max(0.0, segment_duration - 0.10)
             video_filter = (
                 f"zoompan=z='min(zoom+{zoom_step},{zoom_limit})':"
