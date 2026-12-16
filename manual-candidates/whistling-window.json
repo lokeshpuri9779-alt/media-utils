@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "content_id": "rayvan-original-whistling-window-v1",
+  "title": "The Whistling Window",
+  "premise": "A fictional mystery about a strange whistle in a quiet house, solved by finding a loose window latch vibrating in the wind.",
+  "question": "What was making the empty room whistle every night?",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "performance_scenes": [
+    {
+      "role": "hook",
+      "speech": "Every night, a thin whistle drifted through the upstairs room, even when the house was empty."
+    },
+    {
+      "role": "misdirection",
+      "speech": "Nila checked the kettle, the pipes, and the old music box, but none of them made a sound."
+    },
+    {
+      "role": "observation",
+      "speech": "The whistle grew louder whenever a gust of wind crossed the garden."
+    },
+    {
+      "role": "discovery",
+      "speech": "She moved closer to the window and heard the note change as the curtain fluttered."
+    },
+    {
+      "role": "clue",
+      "speech": "A loose latch left a tiny gap, and the wind made the metal tongue vibrate against the frame."
+    },
+    {
+      "role": "action",
+      "speech": "Nila pressed the latch firmly into place and closed the window until it clicked."
+    },
+    {
+      "role": "payoff",
+      "speech": "The whistle stopped at once. Nothing haunted the room; the wind had been playing the loose latch like a tiny flute."
+    }
+  ]
+}
