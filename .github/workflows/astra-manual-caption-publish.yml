@@ -55,8 +55,11 @@ jobs:
           run-id: ${{ steps.approval.outputs.render_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: manual-render
-      - name: Install YouTube API dependency
-        run: python -m pip install --disable-pip-version-check "httpx==0.28.1"
+      - name: Install ffprobe and YouTube API dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --disable-pip-version-check "httpx==0.28.1"
       - name: Verify hashes, editorial review, captions and MP4, then upload publicly
         run: python -m astra_v2.upload_manual_caption_short
       - name: Preserve public upload receipt
