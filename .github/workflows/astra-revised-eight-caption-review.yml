@@ -70,8 +70,8 @@ jobs:
       - name: Render each candidate with captions
         env:
           ASTRA_VOICE_CACHE: /home/runner/.cache/astra-voice
-          VOICE: ${{ inputs.voice }}
-          SPEED: ${{ inputs.speed }}
+          VOICE: ${{ inputs.voice || 'af_heart' }}
+          SPEED: ${{ inputs.speed || '2.0' }}
         run: |
           set -euo pipefail
           mkdir -p output
