@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "caption_duration_profile": "publisher_any_duration_v1",
+  "kind": "github_local_caption_content",
+  "content_type": "what_if",
+  "structure_type": "fact_explainer",
+  "engagement_format": "consequence_chain",
+  "tone": "awe-filled",
+  "opening_pattern": "stakes_first",
+  "payoff_type": "practical_lesson",
+  "source": "qwen3_4b_local_github_actions",
+  "research_sources": [],
+  "content_id": "rayvan-revision-c9c310e493b7f08a8775",
+  "title": "The Climate Clue Hiding in Plain Sight",
+  "premise": "A simple physics idea—Earth’s energy balance—helps explain why tiny changes in reflected sunlight can affect the climate system.",
+  "question": "What happens when Earth absorbs more energy than it sends back to space?",
+  "performance_scenes": [
+    {
+      "role": "curiosity_hook",
+      "speech": "What if the biggest climate clue is simply an energy imbalance?"
+    },
+    {
+      "role": "surprising_fact",
+      "speech": "Earth is warmed by sunlight and cooled as it sends energy back into space."
+    },
+    {
+      "role": "explanation",
+      "speech": "When greenhouse gases increase, they make it harder for some outgoing heat to escape. The planet then warms until the energy balance shifts."
+    },
+    {
+      "role": "why_it_matters",
+      "speech": "That is why climate scientists track energy flows—not imaginary decade-ahead weather predictions. Small changes can build into major long-term effects."
+    }
+  ],
+  "word_count": 68,
+  "premise_fingerprint": "c9c310e493b7f08a87758b622b7072f5cf2916bb833b372da2b733b3c7748897",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "revision_status": "editorial_rewrite_pending_review"
+}
