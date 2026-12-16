@@ -11,6 +11,7 @@ class ExactAnimalArtTests(unittest.TestCase):
             ("The Penguin and the Silent Trumpet","penguin"),
             ("The Beaver and the Floating Garden","beaver"),
             ("The Mole and the Lantern Path","mole"),
+            ("The Koala and the Gumtree Bell","koala"),
         )
         for title,expected in cases:
             with self.subTest(title=title):
@@ -50,7 +51,7 @@ class ExactAnimalArtTests(unittest.TestCase):
         import studio_renderer
         from astra_v2.layer_contract import scene_layers
         for name,visual in (("penguin","robot"),("heron","forest"),
-                            ("beaver","ship"),("mole","door")):
+                            ("beaver","ship"),("mole","door"),("koala","clock")):
             with self.subTest(name=name):
                 subject=select_subject({"title":f"The {name} and the moon"},
                                        {"speech":f"A {name} searched for its friend.",
