@@ -1,40 +1,40 @@
 {
   "schema_version": 1,
-  "content_id": "rayvan-original-lighthouse-belt-v1",
-  "title": "The Lighthouse That Lost Its Beam",
-  "premise": "In a fictional lighthouse, the bulb keeps glowing during a storm, but the rotating beam stops sweeping the sea.",
-  "question": "What failed if the bulb still had power?",
+  "content_id": "rayvan-original-empty-bird-feeder-v1",
+  "title": "The Empty Bird Feeder",
+  "premise": "A fictional backyard mystery: birdseed keeps disappearing before the birds arrive, and a simple observation reveals the real visitors.",
+  "question": "Who was emptying the feeder before sunrise?",
   "approved": false,
   "production_ready": false,
   "published": false,
   "performance_scenes": [
     {
       "role": "hook",
-      "speech": "In this fictional lighthouse, the bulb was glowing—but its beam had stopped moving."
+      "speech": "Every morning, Nila found the bird feeder empty, but she never saw a bird nearby."
     },
     {
-      "role": "stakes",
-      "speech": "A storm was pushing ships toward the rocks, and the keeper had minutes to restore the warning light."
+      "role": "problem",
+      "speech": "She filled it again before sunset, hoping to catch the early visitors the next day."
     },
     {
-      "role": "attempt",
-      "speech": "He replaced the bulb, checked the generator, and tested the switch. Everything inside the tower still had power."
+      "role": "misdirection",
+      "speech": "At dawn, the feeder was empty once more, and the garden was strangely quiet."
     },
     {
-      "role": "setback",
-      "speech": "Yet no beam crossed the water. Then he noticed the glass lens had stopped turning."
+      "role": "observation",
+      "speech": "Then Nila spotted a thin trail of ants climbing the feeder's wooden support."
     },
     {
       "role": "discovery",
-      "speech": "Inside the housing, he found the drive belt hanging loose from the motor pulley."
+      "speech": "They were carrying tiny pieces of spilled seed toward a narrow crack beside the post."
     },
     {
-      "role": "climax",
-      "speech": "He shut down the mechanism, reseated the belt, and restarted the motor. The lens began rotating again."
+      "role": "action",
+      "speech": "She cleaned the spilled seed, moved the feeder onto a hanging hook, and watched from the window."
     },
     {
       "role": "payoff",
-      "speech": "The beam swept across the waves. The bulb had never failed; the lighthouse had simply lost its motion."
+      "speech": "The birds returned the next morning. The mystery was solved: the ants had found an easy food trail."
     }
   ]
 }
