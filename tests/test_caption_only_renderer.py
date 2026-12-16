@@ -48,6 +48,11 @@ class CaptionChunkTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unsupported caption style"):
                 _caption_frame("A test phrase.", output, 0, style="unknown")
 
+    def test_renderer_defaults_to_measured_narration_speed(self):
+        import inspect
+        from astra_v2.caption_only_renderer import render_caption_video
+        self.assertEqual(inspect.signature(render_caption_video).parameters["speed"].default, 1.15)
+
     def test_renderer_accepts_varied_style_as_default(self):
         import inspect
         from astra_v2.caption_only_renderer import render_caption_video
@@ -72,25 +77,25 @@ class CaptionChunkTests(unittest.TestCase):
     def test_splits_on_sentence_boundaries(self):
         self.assertEqual(
             caption_chunks("A short first sentence. Here is another sentence."),
-            ["A short first", "sentence. Here is", "another sentence."],
+            ["A short first sentence.", "Here is another sentence."],
         )
 
     def test_splits_at_natural_comma_pause(self):
         self.assertEqual(
             caption_chunks("The heavy metal door opened, but nobody was there."),
-            ["The heavy metal", "door opened, but", "nobody was there."],
+            ["The heavy metal door opened,", "but nobody was there."],
         )
 
     def test_punctuation_controls_pause_length(self):
         self.assertGreater(phrase_pause_seconds("Wait for it."), phrase_pause_seconds("First,"))
         self.assertGreater(phrase_pause_seconds("First,"), phrase_pause_seconds("And then"))
-        self.assertEqual(phrase_pause_seconds("Wait for it."), 0.26)
-        self.assertEqual(phrase_pause_seconds("First,"), 0.12)
+        self.assertEqual(phrase_pause_seconds("Wait for it."), 0.36)
+        self.assertEqual(phrase_pause_seconds("First,"), 0.18)
 
     def test_caps_phrase_length(self):
         chunks = caption_chunks("One two three four five six seven eight nine ten.")
-        self.assertEqual(chunks, ["One two three", "four five six", "seven eight nine", "ten."])
-        self.assertTrue(all(len(chunk.split()) <= 3 for chunk in chunks))
+        self.assertEqual(chunks, ["One two three four", "five six seven eight", "nine ten."])
+        self.assertTrue(all(len(chunk.split()) <= 4 for chunk in chunks))
 
     def test_keeps_short_question_together(self):
         self.assertEqual(caption_chunks("Would you notice?"), ["Would you notice?"])
