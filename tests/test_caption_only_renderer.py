@@ -89,16 +89,25 @@ class CaptionChunkTests(unittest.TestCase):
     def test_punctuation_controls_pause_length(self):
         self.assertGreater(phrase_pause_seconds("Wait for it."), phrase_pause_seconds("First,"))
         self.assertGreater(phrase_pause_seconds("First,"), phrase_pause_seconds("And then"))
-        self.assertEqual(phrase_pause_seconds("Wait for it."), 0.36)
-        self.assertEqual(phrase_pause_seconds("First,"), 0.18)
+        self.assertEqual(phrase_pause_seconds("Wait for it."), 0.48)
+        self.assertEqual(phrase_pause_seconds("First,"), 0.25)
+        self.assertEqual(phrase_pause_seconds("And then"), 0.18)
 
     def test_caps_phrase_length(self):
         chunks = caption_chunks("One two three four five six seven eight nine ten.")
-        self.assertEqual(chunks, ["One two three four", "five six seven eight", "nine ten."])
-        self.assertTrue(all(len(chunk.split()) <= 4 for chunk in chunks))
+        self.assertEqual(chunks, ["One two three four five", "six seven eight nine ten."])
+        self.assertTrue(all(len(chunk.split()) <= 5 for chunk in chunks))
 
     def test_keeps_short_question_together(self):
         self.assertEqual(caption_chunks("Would you notice?"), ["Would you notice?"])
+
+    def test_default_caption_phrase_is_five_words_for_more_reading_time(self):
+        self.assertEqual(caption_chunks("One two three four five six."), ["One two three four five", "six."])
+
+    def test_default_voice_speed_is_slow_and_steady(self):
+        import inspect
+        from astra_v2.caption_only_renderer import render_caption_video
+        self.assertEqual(inspect.signature(render_caption_video).parameters["speed"].default, 0.95)
 
     def test_speed_is_reduced_when_audio_is_too_short(self):
         self.assertLess(_fit_speed_to_duration(1.04, 24.0), 1.04)
