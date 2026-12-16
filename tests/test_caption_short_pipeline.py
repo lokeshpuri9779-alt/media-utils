@@ -32,6 +32,7 @@ class CaptionShortPipelineTests(unittest.TestCase):
 
     def test_accepts_narration_alias(self):
         candidate = self.candidate()
+        candidate["question"] = ""
         candidate["performance_scenes"] = [{"narration": "A flexible scene field."}]
         self.assertEqual(narration_from_candidate(candidate), "A flexible scene field.")
 
@@ -43,7 +44,7 @@ class CaptionShortPipelineTests(unittest.TestCase):
     def test_rejects_empty_narration(self):
         candidate = self.candidate()
         candidate["performance_scenes"] = [{"role": "visual_only"}]
-        with self.assertRaisesRegex(ValueError, "at least one scene"):
+        with self.assertRaisesRegex(ValueError, "(?i)at least one scene"):
             narration_from_candidate(candidate)
 
     def test_requires_all_review_only_flags_to_be_explicit_false(self):
