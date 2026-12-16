@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "caption_duration_profile": "publisher_any_duration_v1",
+  "kind": "github_local_caption_content",
+  "content_type": "india_gk",
+  "structure_type": "quiz_question_reveal",
+  "engagement_format": "history_mystery",
+  "tone": "playful",
+  "opening_pattern": "stakes_first",
+  "payoff_type": "emotional_resolution",
+  "source": "qwen3_4b_local_github_actions",
+  "research_sources": [],
+  "content_id": "rayvan-revision-17d9d472678acafe9e9d",
+  "title": "India’s Natural Divide",
+  "premise": "The Himalayas form a major northern mountain barrier, while the Deccan Plateau dominates much of peninsular India; they shape different regional landscapes.",
+  "question": "Which mountain range forms India’s great northern natural barrier?",
+  "performance_scenes": [
+    {
+      "role": "quiz_hook",
+      "speech": "Quick India geography challenge: name the mountain range that forms the country’s great northern natural barrier."
+    },
+    {
+      "role": "question_or_options",
+      "speech": "Is it the Aravallis, the Himalayas, or the Western Ghats? Lock in your answer."
+    },
+    {
+      "role": "answer_reveal",
+      "speech": "The answer is the Himalayas."
+    },
+    {
+      "role": "explanation",
+      "speech": "They stretch across India’s north and influence climate, rivers, and travel. The Deccan Plateau is a separate landform in peninsular India—not the same dividing line."
+    }
+  ],
+  "word_count": 60,
+  "premise_fingerprint": "17d9d472678acafe9e9d5be01d1b95d090e0ef669c73b6c5332ff217f8a65d95",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "revision_status": "editorial_rewrite_pending_review"
+}
