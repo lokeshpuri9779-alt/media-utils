@@ -97,6 +97,15 @@ ARCS = [
 # Authored scene directions are deliberately separate from narration and the
 # short species tag. They let the offline asset matcher choose scene-specific
 # settings and props instead of falling back to a generic animal label.
+# The current verified background pack supports these scene families.
+# Keep the environment explicit on every authored beat so preflight and
+# the compositor make the same deterministic scene choice.
+SCENE_ENVIRONMENTS = {
+    "fox-bell-spring": "forest",
+    "owl-vanishing-stars": "mountain",
+    "otter-stone-crossing": "forest",
+    "rabbit-warm-spring": "snowfield",
+}
 SCENE_INTENTS = {
     "signal-seed": [
         "Mira holds a small seed beside an old radio in a dark abandoned station, watching its tiny leaves pulse with a faint signal; close view of the seed and radio.",
@@ -117,10 +126,10 @@ SCENE_INTENTS = {
         "The owl and small valley animals on a sheltered ridge beneath a clear starry sky, looking upward as the stars become visible again.",
     ],
     "otter-stone-crossing": [
-        "A river otter on a riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
-        "The same otter watches floating leaves gather beside a fallen branch, studying the quieter water route through the stream.",
-        "The otter waits beside a swollen river after rain, moving loose stones toward a sheltered bend away from the strongest current.",
-        "The otter stands beside a marked shallow crossing as small river animals use the calm route above the deeper channel.",
+        "A river otter on a woodland forest riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
+        "The same otter watches floating leaves gather beside a fallen branch in a woodland forest stream, studying the quieter water route.",
+        "The otter waits beside a swollen forest stream after rain, watching the current settle near a sheltered wooded bend.",
+        "The otter stands beside a marked shallow crossing in a woodland forest stream as the calm route becomes visible above the deeper channel.",
     ],
     "rabbit-warm-spring": [
         "A small rabbit in a snow-covered meadow beside an old tree, noticing one small green patch beneath the roots.",
@@ -139,6 +148,8 @@ def catalog():
             "genre": "fiction", "kind": "microfiction",
             "production_ready": True, "content_id": cid,
             "title": arc["title"], "hook": arc["beats"][0][0],
+            **({"story_environment": SCENE_ENVIRONMENTS[arc["key"]]}
+               if arc["key"] in SCENE_ENVIRONMENTS else {}),
             "question": arc["question"], "answer": arc["answer"],
             "source": "", "keywords": ["original microfiction", "science fiction"],
             "story_beats": [
@@ -146,6 +157,9 @@ def catalog():
                  **({"visual_prompt": SCENE_INTENTS[arc["key"]][index],
                      "visual_intent": SCENE_INTENTS[arc["key"]][index]}
                     if arc["key"] in SCENE_INTENTS else {}),
+                 **({"story_environment": SCENE_ENVIRONMENTS[arc["key"]],
+                     "story_subject": visual}
+                    if arc["key"] in SCENE_ENVIRONMENTS else {}),
                  "label": label, "story_beat": role, "sub": "AN ORIGINAL RAYVAN STORY",
                  "duration": 2.1}
                 for index, (title, speech, visual, label, role) in enumerate(arc["beats"])
