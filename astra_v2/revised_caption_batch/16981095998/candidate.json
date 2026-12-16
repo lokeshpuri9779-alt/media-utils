@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "caption_duration_profile": "publisher_any_duration_v1",
+  "kind": "github_local_caption_content",
+  "content_type": "trending_topics",
+  "structure_type": "news_context_impact",
+  "engagement_format": "fact_check",
+  "tone": "playful",
+  "opening_pattern": "unexpected_number",
+  "payoff_type": "surprising_connection",
+  "source": "qwen3_4b_local_github_actions",
+  "research_sources": [],
+  "content_id": "rayvan-revision-a21cc7b5fa0baa3fa523",
+  "title": "The Teenage Cricketer Who Made Headlines",
+  "premise": "Indian cricketer Vaibhav Sooryavanshi drew attention for his unusually young age and high-impact batting performances.",
+  "question": "What makes a young player’s breakthrough so hard to ignore?",
+  "performance_scenes": [
+    {
+      "role": "news_hook",
+      "speech": "Imagine facing senior bowlers while you are still a teenager—and making the headlines."
+    },
+    {
+      "role": "what_changed",
+      "speech": "Indian cricketer Vaibhav Sooryavanshi became a talking point after eye-catching performances at an exceptionally young age."
+    },
+    {
+      "role": "context",
+      "speech": "The story is about cricket: skill, composure, and the pressure of competing against much older players—not a technology influencer trend."
+    },
+    {
+      "role": "why_it_matters",
+      "speech": "A breakout performance can change expectations overnight. The real test is whether the player can keep adapting as opponents study his game."
+    }
+  ],
+  "word_count": 71,
+  "premise_fingerprint": "a21cc7b5fa0baa3fa523cf6be24f9444e5fa4df47a76c6ea37bc2f9fa1f448ba",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "revision_status": "editorial_rewrite_pending_review"
+}
