@@ -151,8 +151,10 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
         base[:, :, channel] += glow_a_rgb[channel] * glow_a + glow_b_rgb[channel] * glow_b
     image = Image.fromarray(np.uint8(np.clip(base, 0, 255)), "RGB")
     draw = ImageDraw.Draw(image, "RGBA")
+    frame_color = {"editorial": (244, 202, 142, 85), "neon": (70, 245, 235, 150),
+                   "paper": (230, 210, 160, 120), "cinematic": (170, 135, 230, 90)}.get(style, (104, 205, 226, 42))
     draw.rounded_rectangle((54, 300, WIDTH - 54, HEIGHT - 300), radius=54,
-                           outline=(104, 205, 226, 42), width=3)
+                           outline=frame_color, width=3)
     draw.rounded_rectangle((78, 332, WIDTH - 78, HEIGHT - 332), radius=42,
                            outline=(255, 255, 255, 16), width=2)
     words = str(text).split()
@@ -200,11 +202,11 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
         x = (WIDTH - line_width) // 2
         for word, width in zip(line_words, widths):
             if word_index == accent_index:
-                color = (255, 190, 105, 255)
+                color = {"neon": (90, 255, 235, 255), "paper": (255, 205, 115, 255)}.get(style, (255, 190, 105, 255))
             elif word_index % 3 == 1 and style != "control":
-                color = (117, 229, 226, 255)
+                color = {"neon": (245, 100, 255, 255), "paper": (195, 220, 160, 255), "editorial": (135, 220, 225, 255)}.get(style, (117, 229, 226, 255))
             else:
-                color = (248, 250, 255, 255)
+                color = (245, 239, 220, 255) if style == "paper" else (248, 250, 255, 255)
             draw.text((x + 4, y + 7), word, font=font, fill=(0, 0, 0, 210),
                       stroke_width=7, stroke_fill=(0, 0, 0, 170))
             draw.text((x, y), word, font=font, fill=color,
