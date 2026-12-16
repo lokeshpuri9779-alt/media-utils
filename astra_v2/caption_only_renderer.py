@@ -32,7 +32,7 @@ def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
             handle.write(f"file '{segment.as_posix()}'\n")
 
 
-def caption_chunks(text: str, max_words: int = 5) -> list[str]:
+def caption_chunks(text: str, max_words: int = 7) -> list[str]:
     """Split narration into readable caption phrases without orphaning a tiny tail."""
     words = re.findall(r"\S+", str(text).strip())
     chunks, current = [], []
@@ -45,10 +45,10 @@ def caption_chunks(text: str, max_words: int = 5) -> list[str]:
             current = []
     if current:
         chunks.append(" ".join(current))
-    if len(chunks) > 1 and len(chunks[-1].split()) < 3:
+    if len(chunks) > 1 and len(chunks[-1].split()) < 5:
         tail = chunks.pop().split()
         previous = chunks.pop().split()
-        split_at = max(2, len(previous) - (3 - len(tail)))
+        split_at = max(2, min(len(previous) - 1, round((len(previous) + len(tail)) / 2)))
         chunks.extend([" ".join(previous[:split_at]), " ".join(previous[split_at:] + tail)])
     return [chunk for chunk in chunks if chunk]
 
@@ -392,7 +392,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         sidecar = {
             "schema_version": 1, "fps": FPS,
             "caption_duration_profile": duration_profile,
-            "narration_pause_profile": "steady_readable_v2",
+            "narration_pause_profile": "continuous_single_pass",
+            "caption_timing_method": "character_weighted_estimate_not_forced_alignment",
             "duration_profile_within_range": duration_check["within_profile"],
             "duration_seconds": round(cursor, 3), "captions": manifest,
             "burned_in": True,
