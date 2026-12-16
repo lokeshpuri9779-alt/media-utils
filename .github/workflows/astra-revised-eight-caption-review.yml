@@ -86,6 +86,11 @@ jobs:
             cp "$candidate" "output/$id/candidate.json"
           done
 
+      - name: Install ffprobe for MP4 verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Verify MP4s and review-only flags
         run: |
           python - <<'PY'
