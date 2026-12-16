@@ -32,7 +32,7 @@ def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
             handle.write(f"file '{segment.as_posix()}'\n")
 
 
-def caption_chunks(text: str, max_words: int = 5) -> list[str]:
+def caption_chunks(text: str, max_words: int = 3) -> list[str]:
     """Split narration into readable punctuation-aware caption phrases."""
     words = re.findall(r"\S+", str(text).strip())
     chunks, current = [], []
@@ -60,6 +60,26 @@ def phrase_pause_seconds(phrase: str) -> float:
     if value.endswith((",", ";", ":")):
         return 0.12
     return 0.05
+
+def _caption_sound_effects(duration: float, boundaries: list[float], sample_rate: int = RATE) -> np.ndarray:
+    """Create subtle, locally synthesized transition whooshes and reveal impacts."""
+    track = np.zeros(max(1, int(duration * sample_rate)), dtype=np.float32)
+    for index, start in enumerate(boundaries):
+        if index % 2 and index != len(boundaries) - 1:
+            continue
+        offset = max(0, int(start * sample_rate))
+        length = min(int(0.18 * sample_rate), len(track) - offset)
+        if length <= 0:
+            continue
+        t = np.arange(length, dtype=np.float32) / sample_rate
+        envelope = np.sin(np.linspace(0, np.pi, length, dtype=np.float32)) ** 1.5
+        # A restrained descending sweep plus filtered-noise texture.
+        sweep = np.sin(2 * np.pi * (620 - 360 * t / 0.18) * t)
+        noise = np.random.default_rng(index + 17).normal(0, 1, length).astype(np.float32)
+        effect = (0.72 * sweep + 0.28 * noise) * envelope * 0.035
+        track[offset:offset + length] += effect
+    return track
+
 
 def _fit_speed_to_duration(speed: float, duration_seconds: float,
                               target_seconds: float | None = None,
@@ -193,15 +213,15 @@ def _verify_mp4_streams(target: Path) -> None:
 
 
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
-                         speed: float = 1.04, fps: int = FPS,
+                         speed: float = 1.25, fps: int = FPS,
                          duration_profile: str = LEGACY_REVIEW,
                          caption_style: str = "kinetic") -> dict:
     """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
     narration = " ".join(str(narration).split())
     if not narration:
         raise ValueError("Narration is required")
-    if not 0.75 <= float(speed) <= 1.25:
-        raise ValueError("Voice speed must be between 0.75 and 1.25")
+    if not 0.75 <= float(speed) <= 1.5:
+        raise ValueError("Voice speed must be between 0.75 and 1.5")
     if int(fps) != FPS:
         raise ValueError("Only 30 fps output is supported")
     if caption_style not in {"control", "kinetic", "cinematic"}:
@@ -260,6 +280,14 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             if i < len(pauses):
                 combined.append(np.zeros(int(RATE * pauses[i]), dtype=np.float32))
         pcm = np.concatenate(combined)
+        boundaries = []
+        elapsed = 0.0
+        for index, duration in enumerate(durations):
+            elapsed += duration
+            if index < len(pauses):
+                elapsed += pauses[index]
+                boundaries.append(elapsed)
+        pcm = pcm + _caption_sound_effects(len(pcm) / RATE, boundaries)
         with wave.open(str(concat_path), "wb") as handle:
             handle.setnchannels(1)
             handle.setsampwidth(2)
@@ -310,7 +338,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             get_ffmpeg_exe(), "-y", "-f", "concat", "-safe", "0",
             "-i", str(segment_list), "-i", str(concat_path),
             "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-            "-af", "loudnorm=I=-14:TP=-1.5:LRA=7",
+            "-af", "highpass=f=75,acompressor=threshold=0.12:ratio=2.2:attack=8:release=110,loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.89",
             "-c:a", "aac", "-b:a", "192k", "-shortest",
             "-movflags", "+faststart", str(target),
         ]
@@ -332,6 +360,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "overlay_method": "animated_caption_zoom_on_cinematic_gradient_background",
             "caption_style": caption_style,
             "audio_loudness_target_lufs": -14,
+            "audio_mastering": "highpass_compression_loudness_normalization_limiter",
+            "sound_effect_profile": "subtle_synthesized_transition_whoosh_v1",
             "caption_coverage_complete": bool(manifest) and captioned_words == len(narration.split()),
             "captioned_words": captioned_words,
         }
@@ -351,7 +381,7 @@ def main():
     parser.add_argument("--script", required=True, help="Text narration")
     parser.add_argument("--output", required=True, help="Destination .mp4")
     parser.add_argument("--voice", default="af_heart")
-    parser.add_argument("--speed", type=float, default=1.04)
+    parser.add_argument("--speed", type=float, default=1.25)
     parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
     parser.add_argument("--caption-style", choices=("control", "kinetic", "cinematic"),
                         default="kinetic")
