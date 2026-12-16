@@ -1,4 +1,4 @@
-"""Bounded editorial packet for seven-scene performance Shorts.
+"""Bounded editorial packet for flexible-scene performance Shorts.
 
 This packet is review-only. It cannot approve, render, schedule, or publish.
 """
@@ -23,7 +23,7 @@ def build_packet(candidates):
             raise ValueError("candidate_identity_missing_or_duplicate")
         seen.add(cid)
         if (candidate.get("kind") != "performance_short_candidate"
-                or candidate.get("format_profile") != "shorts_v2_7scene"
+                or candidate.get("format_profile") != "shorts_v3_flexible_scene"
                 or candidate.get("production_ready") is not False
                 or candidate.get("approved") is not False
                 or candidate.get("eligible_for_automatic_publishing") is not False
@@ -66,7 +66,7 @@ def build_packet(candidates):
         })
     return {
         "schema_version": 2,
-        "format_profile": "shorts_v2_7scene",
+        "format_profile": "shorts_v3_flexible_scene",
         "count": len(items),
         "approved_count": 0,
         "rendering_triggered": False,
