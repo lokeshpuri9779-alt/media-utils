@@ -68,7 +68,7 @@ def build(candidate_path: str, output_path: str, voice: str = "af_heart",
     from astra_v2.caption_duration_profiles import LEGACY_REVIEW, profile_for
     duration_profile = profile_for(candidate) if "caption_duration_profile" in candidate else LEGACY_REVIEW
     result = render_caption_video(narration, output_path, voice=voice, speed=speed,
-                                  duration_profile=duration_profile)
+                                  duration_profile=duration_profile, caption_style="varied")
     report = {
         "schema_version": 1,
         "candidate_id": candidate.get("content_id") or candidate.get("candidate_id"),
