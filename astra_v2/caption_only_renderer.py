@@ -230,7 +230,7 @@ def _verify_mp4_streams(target: Path) -> None:
 
 
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
-                         speed: float = 1.15, fps: int = FPS,
+                         speed: float = 0.95, fps: int = FPS,
                          duration_profile: str = LEGACY_REVIEW,
                          caption_style: str = "varied") -> dict:
     """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
