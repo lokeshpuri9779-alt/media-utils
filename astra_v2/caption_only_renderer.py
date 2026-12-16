@@ -72,7 +72,7 @@ def _caption_sound_effects(duration: float, boundaries: list[float], sample_rate
         if length <= 0:
             continue
         t = np.arange(length, dtype=np.float32) / sample_rate
-        envelope = np.sin(np.linspace(0, np.pi, length, dtype=np.float32)) ** 1.5
+        envelope = np.maximum(np.sin(np.linspace(0, np.pi, length, dtype=np.float32)), 0.0) ** 1.5
         # A restrained descending sweep plus filtered-noise texture.
         sweep = np.sin(2 * np.pi * (620 - 360 * t / 0.18) * t)
         noise = np.random.default_rng(index + 17).normal(0, 1, length).astype(np.float32)
