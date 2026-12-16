@@ -100,15 +100,13 @@ def _fit_speed_to_duration(speed: float, duration_seconds: float,
     return max(0.65, min(2.0, float(speed) * duration_seconds / target))
 
 
-def _font(size: int):
-    candidates = (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
-        "C:/Windows/Fonts/arialbd.ttf",
-        "C:/Windows/Fonts/Arial.ttf",
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    )
-    for candidate in candidates:
+def _font(size: int, family: str = "sans"):
+    families = {
+        "sans": ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf", "/usr/share/fonts/truetype/lato/Lato-Heavy.ttf"),
+        "serif": ("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSerif-Bold.ttf"),
+        "mono": ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", "/usr/share/fonts/truetype/liberation2/LiberationMono-Bold.ttf"),
+    }
+    for candidate in families.get(family, families["sans"]):
         if Path(candidate).is_file():
             return ImageFont.truetype(candidate, size)
     return ImageFont.load_default()
