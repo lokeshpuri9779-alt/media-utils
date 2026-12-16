@@ -50,7 +50,7 @@ class CaptionChunkTests(unittest.TestCase):
 
     def test_caption_frame_renders_each_supported_style(self):
         with tempfile.TemporaryDirectory() as directory:
-            for style in ("control", "kinetic", "cinematic"):
+            for style in ("control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"):
                 output = Path(directory) / f"{style}.png"
                 _caption_frame("The hidden answer changed everything.", output, 0, style=style)
                 with Image.open(output) as image:
