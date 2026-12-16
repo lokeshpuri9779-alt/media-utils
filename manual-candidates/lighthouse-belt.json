@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "content_id": "rayvan-original-lighthouse-belt-v1",
+  "title": "The Lighthouse That Lost Its Beam",
+  "premise": "In a fictional lighthouse, the bulb keeps glowing during a storm, but the rotating beam stops sweeping the sea.",
+  "question": "What failed if the bulb still had power?",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "performance_scenes": [
+    {
+      "role": "hook",
+      "speech": "In this fictional lighthouse, the bulb was glowing—but its beam had stopped moving."
+    },
+    {
+      "role": "stakes",
+      "speech": "A storm was pushing ships toward the rocks, and the keeper had minutes to restore the warning light."
+    },
+    {
+      "role": "attempt",
+      "speech": "He replaced the bulb, checked the generator, and tested the switch. Everything inside the tower still had power."
+    },
+    {
+      "role": "setback",
+      "speech": "Yet no beam crossed the water. Then he noticed the glass lens had stopped turning."
+    },
+    {
+      "role": "discovery",
+      "speech": "Inside the housing, he found the drive belt hanging loose from the motor pulley."
+    },
+    {
+      "role": "climax",
+      "speech": "He shut down the mechanism, reseated the belt, and restarted the motor. The lens began rotating again."
+    },
+    {
+      "role": "payoff",
+      "speech": "The beam swept across the waves. The bulb had never failed; the lighthouse had simply lost its motion."
+    }
+  ]
+}
