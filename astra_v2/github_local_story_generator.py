@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 
-from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES
+from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, PROFILES
 from astra_v2.trend_source_collector import _substantive_summary
 from urllib.parse import urlsplit
 
@@ -412,7 +412,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     roles = tuple(STRUCTURES.get(lane, ROLES))
     compact_structure = len(roles) <= 4
     # Duration is measured after rendering; generation has no fixed word budget.
-    if duration_profile == PUBLISHER_SHORT:
+    if duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION}:
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
     else:
         scene_aim_min, scene_aim_max = (14, 16) if compact_structure else (6, 14)
@@ -809,9 +809,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 )
                 question_total = len(_words(str(parsed.get("question") or "")))
                 total = scene_total + question_total
-                total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+                total_min, total_max = (100, 120) if duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION} else (65, 85)
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
-                if duration_profile == PUBLISHER_SHORT:
+                if duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION}:
                     scene_min, scene_max = (18, 30) if compact else (12, 15)
                     question_min, question_max = 6, 20
                 else:
