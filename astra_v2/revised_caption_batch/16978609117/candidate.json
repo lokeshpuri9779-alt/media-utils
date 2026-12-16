@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "caption_duration_profile": "publisher_any_duration_v1",
+  "kind": "github_local_caption_content",
+  "content_type": "mystery",
+  "structure_type": "seven_beat_story",
+  "engagement_format": "counterintuitive_explanation",
+  "tone": "awe-filled",
+  "opening_pattern": "strange_detail",
+  "payoff_type": "surprising_connection",
+  "source": "qwen3_4b_local_github_actions",
+  "research_sources": [],
+  "content_id": "rayvan-revision-394ee9c0911645dfebab",
+  "title": "The Red Dot Was a Decoy",
+  "premise": "A missing warehouse worker leaves behind one red dot that seems to move, but the detective discovers it is only a reflection from a rotating warning light.",
+  "question": "What clue proves the worker never entered the locked room?",
+  "performance_scenes": [
+    {
+      "role": "hook",
+      "speech": "A locked warehouse. No footprints. No broken door. Just one red dot blinking on the wall."
+    },
+    {
+      "role": "stakes",
+      "speech": "A worker vanished after sending a message: “Don’t trust the camera.”"
+    },
+    {
+      "role": "attempt",
+      "speech": "The detective checks the door log, the floor, and the security recording. Every entry is accounted for."
+    },
+    {
+      "role": "setback",
+      "speech": "The camera shows an empty corridor all night. The red dot is still there."
+    },
+    {
+      "role": "discovery",
+      "speech": "Then the janitor switches off a rotating warning beacon outside. The red dot disappears."
+    },
+    {
+      "role": "climax",
+      "speech": "It was a reflection, not a tracker. The camera had recorded the corridor correctly—but its clock was eleven minutes slow."
+    },
+    {
+      "role": "payoff",
+      "speech": "The door log and camera finally line up. The worker left before the reported disappearance. The real clue was the timestamp."
+    }
+  ],
+  "word_count": 113,
+  "premise_fingerprint": "394ee9c0911645dfebabf13b6fe13d6c67701e589748bb1f49da896a7ff0f601",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "revision_status": "editorial_rewrite_pending_review"
+}

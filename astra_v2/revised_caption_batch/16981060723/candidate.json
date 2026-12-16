@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "caption_duration_profile": "publisher_any_duration_v1",
+  "kind": "github_local_caption_content",
+  "content_type": "geography_gk",
+  "structure_type": "fact_explainer",
+  "engagement_format": "geography_surprise",
+  "tone": "playful",
+  "opening_pattern": "direct_challenge",
+  "payoff_type": "emotional_resolution",
+  "source": "qwen3_4b_local_github_actions",
+  "research_sources": [],
+  "content_id": "rayvan-revision-4f0bfdb18821fcb6e014",
+  "title": "The Ocean’s Deepest Known Point",
+  "premise": "The Challenger Deep, within the Mariana Trench in the western Pacific, is the deepest known point in Earth’s oceans.",
+  "question": "Where is the deepest known point in the world’s oceans?",
+  "performance_scenes": [
+    {
+      "role": "curiosity_hook",
+      "speech": "There is a place in the Pacific so deep that Mount Everest would still be submerged beneath the sea."
+    },
+    {
+      "role": "surprising_fact",
+      "speech": "It is called Challenger Deep, inside the Mariana Trench."
+    },
+    {
+      "role": "explanation",
+      "speech": "It lies in the western Pacific, where one tectonic plate is forced beneath another. That process helps create the trench."
+    },
+    {
+      "role": "why_it_matters",
+      "speech": "The ocean floor is not flat. Plate movement creates enormous trenches—and Challenger Deep is the deepest known point in the oceans."
+    }
+  ],
+  "word_count": 69,
+  "premise_fingerprint": "4f0bfdb18821fcb6e014a3966918759fb25cc66c8faa0162042e67532e64900a",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "revision_status": "editorial_rewrite_pending_review"
+}

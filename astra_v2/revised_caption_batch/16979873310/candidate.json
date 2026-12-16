@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "caption_duration_profile": "publisher_any_duration_v1",
+  "kind": "github_local_caption_content",
+  "content_type": "psychology",
+  "structure_type": "fact_explainer",
+  "engagement_format": "self_test",
+  "tone": "urgent-but-calm",
+  "opening_pattern": "cold_open_question",
+  "payoff_type": "clear_explanation",
+  "source": "qwen3_4b_local_github_actions",
+  "research_sources": [],
+  "content_id": "rayvan-revision-17244bc67802de15c2c0",
+  "title": "Can an Algorithm Predict Your Next Click?",
+  "premise": "A fictional lab tests how much a recommendation algorithm can infer from repeated patterns in a person’s clicks and viewing choices.",
+  "question": "Would you notice if your feed began predicting what you wanted next?",
+  "performance_scenes": [
+    {
+      "role": "curiosity_hook",
+      "speech": "Imagine an app that seems to know what you will click before you do."
+    },
+    {
+      "role": "surprising_fact",
+      "speech": "Recommendation systems can learn patterns from past interactions—such as what you watch, skip, or revisit."
+    },
+    {
+      "role": "explanation",
+      "speech": "In our fictional lab, the system predicts the next choice from those patterns. It is not reading minds; it is making a probability-based guess."
+    },
+    {
+      "role": "why_it_matters",
+      "speech": "The unsettling question is not whether an algorithm knows you perfectly. It is how much influence repeated predictions can have on what you see next."
+    }
+  ],
+  "word_count": 78,
+  "premise_fingerprint": "17244bc67802de15c2c0f0fca08f3de77eb63955d22cfa6fe3444e9bdf4b01a9",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "revision_status": "editorial_rewrite_pending_review"
+}

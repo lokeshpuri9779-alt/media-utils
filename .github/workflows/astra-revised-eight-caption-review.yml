@@ -1,0 +1,128 @@
+name: ASTRA Revised Eight — Offline Caption Review Render
+
+on:
+  push:
+    branches:
+      - main
+      - astra/revised-eight-caption-review
+  workflow_dispatch:
+    inputs:
+      voice:
+        description: Kokoro voice
+        required: true
+        default: af_heart
+        type: string
+      speed:
+        description: Narration speed (0.5–2.0)
+        required: true
+        default: "2.0"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astra-revised-eight-caption-review
+  cancel-in-progress: false
+
+jobs:
+  render-review-batch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Check out ASTRA
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-caption-only.txt
+
+      - name: Restore Kokoro voice model cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/astra-voice
+          key: astra-kokoro-onnx-v1-model-files-v1.1
+
+      - name: Install offline caption renderer
+        run: python -m pip install --disable-pip-version-check -r requirements-caption-only.txt
+
+      - name: Validate all eight candidates remain unapproved
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = sorted(Path("astra_v2/revised_caption_batch").glob("*/candidate.json"))
+          if len(files) != 8:
+              raise SystemExit(f"Expected exactly 8 candidates, found {len(files)}")
+          for path in files:
+              item = json.loads(path.read_text(encoding="utf-8"))
+              for key in ("approved", "production_ready", "published"):
+                  if item.get(key) is not False:
+                      raise SystemExit(f"{path}: {key} must remain false")
+              if not item.get("performance_scenes"):
+                  raise SystemExit(f"{path}: no performance scenes")
+          print("8 review-only candidates validated.")
+          PY
+
+      - name: Render each candidate with captions
+        env:
+          ASTRA_VOICE_CACHE: /home/runner/.cache/astra-voice
+          VOICE: ${{ inputs.voice || 'af_heart' }}
+          SPEED: ${{ inputs.speed || '2.0' }}
+        run: |
+          set -euo pipefail
+          mkdir -p output
+          for candidate in astra_v2/revised_caption_batch/*/candidate.json; do
+            id="$(basename "$(dirname "$candidate")")"
+            mkdir -p "output/$id"
+            python -m astra_v2.caption_short_pipeline \
+              --candidate "$candidate" \
+              --output "output/$id/rayvan-short.mp4" \
+              --voice "$VOICE" \
+              --speed "$SPEED"
+            cp "$candidate" "output/$id/candidate.json"
+          done
+
+      - name: Install ffprobe for MP4 verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Verify MP4s and review-only flags
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          videos = sorted(Path("output").glob("*/rayvan-short.mp4"))
+          reports = sorted(Path("output").glob("*/rayvan-short.review.json"))
+          if len(videos) != 8 or len(reports) != 8:
+              raise SystemExit(f"Expected 8 videos/reports, got {len(videos)}/{len(reports)}")
+          for video, report_path in zip(videos, reports):
+              report = json.loads(report_path.read_text(encoding="utf-8"))
+              for key in ("approved", "production_ready", "published"):
+                  if report.get(key) is not False:
+                      raise SystemExit(f"{report_path}: {key} unexpectedly promoted")
+              probe = subprocess.check_output([
+                  "ffprobe", "-v", "error", "-select_streams", "v:0",
+                  "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", str(video)
+              ], text=True).strip()
+              if probe != "1080x1920":
+                  raise SystemExit(f"{video}: unexpected dimensions {probe}")
+              if video.stat().st_size < 100_000:
+                  raise SystemExit(f"{video}: suspiciously small MP4")
+          print("All 8 renders passed technical checks; none approved or published.")
+          PY
+
+      - name: Upload review batch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-revised-eight-caption-review-${{ github.run_id }}
+          path: output/
+          if-no-files-found: error
+          retention-days: 14
+
+# Review-only render trigger: ffprobe verification installed; no publishing or approval actions.

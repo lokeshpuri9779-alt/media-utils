@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "caption_duration_profile": "publisher_any_duration_v1",
+  "kind": "github_local_caption_content",
+  "content_type": "science_explained",
+  "structure_type": "fact_explainer",
+  "engagement_format": "what_if",
+  "tone": "awe-filled",
+  "opening_pattern": "cold_open_question",
+  "payoff_type": "surprising_connection",
+  "source": "qwen3_4b_local_github_actions",
+  "research_sources": [],
+  "content_id": "rayvan-revision-410d1f49c28f8b418195",
+  "title": "The Tiny Tool That Can Edit DNA",
+  "premise": "CRISPR systems use a guide molecule to help target a chosen DNA sequence, enabling researchers to make specific genetic edits in cells.",
+  "question": "How does CRISPR help scientists target a particular stretch of DNA?",
+  "performance_scenes": [
+    {
+      "role": "curiosity_hook",
+      "speech": "What if scientists could search for one specific line in the instruction manual inside a cell?"
+    },
+    {
+      "role": "surprising_fact",
+      "speech": "CRISPR gene-editing systems can be guided toward a chosen DNA sequence."
+    },
+    {
+      "role": "explanation",
+      "speech": "A guide RNA helps direct the Cas protein to a matching DNA target. Researchers can then use the system to make a planned change."
+    },
+    {
+      "role": "why_it_matters",
+      "speech": "It is a powerful research tool—not a phone app that heals injuries. Editing DNA safely and treating disease are much more complicated."
+    }
+  ],
+  "word_count": 73,
+  "premise_fingerprint": "410d1f49c28f8b4181953773d7d4e1164759fce39f1c002bee95f4870b503812",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "revision_status": "editorial_rewrite_pending_review"
+}

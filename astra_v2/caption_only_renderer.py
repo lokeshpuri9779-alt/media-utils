@@ -191,11 +191,45 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
                 current.append(word)
         if current:
             lines.append(current)
-    if len(lines) > 3:
-        raise ValueError("Caption exceeds the safe three-line display limit")
+    # Fit both line count and the widest individual word/line. A single long
+    # word must not bypass wrapping and render beyond the 1080px frame.
+    while (len(lines) > 3 or max(draw.textbbox((0, 0), " ".join(line), font=font)[2] for line in lines) > 900) and font_size > 48:
+        font_size -= 4
+        font = _font(font_size, font_family)
+        lines, current = [], []
+        for word in words:
+            candidate = " ".join(current + [word])
+            if draw.textbbox((0, 0), candidate, font=font)[2] > 900 and current:
+                lines.append(current)
+                current = [word]
+            else:
+                current.append(word)
+        if current:
+            lines.append(current)
+    if len(lines) > 3 or max(draw.textbbox((0, 0), " ".join(line), font=font)[2] for line in lines) > 900:
+        raise ValueError("Caption exceeds the safe three-line / width display limit")
     accent_index = _caption_emphasis_index(words) if style != "control" else max(0, len(words) - 1)
     line_height = font_size + (44 if style == "cinematic" else 36)
     y = int(HEIGHT * (0.40 if style == "cinematic" else 0.46)) - (len(lines) * line_height) // 2
+    # Put a stable, high-contrast plate behind every caption. This remains legible
+    # across bright/dark palettes and protects long phrases from busy gradients.
+    line_widths = [draw.textbbox((0, 0), " ".join(line), font=font)[2] for line in lines]
+    plate_left = max(48, (WIDTH - max(line_widths)) // 2 - 34)
+    plate_right = min(WIDTH - 48, (WIDTH + max(line_widths)) // 2 + 34)
+    plate_top = max(250, y - 24)
+    plate_bottom = min(HEIGHT - 250, y + len(lines) * line_height - 8)
+    plate = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    plate_draw = ImageDraw.Draw(plate, "RGBA")
+    if style == "paper":
+        # Paper is intentionally the light-card variant: dark ink on a warm
+        # opaque surface, never dark text on the dark universal caption plate.
+        plate_fill, plate_outline = (248, 239, 216, 246), (75, 62, 43, 190)
+    else:
+        plate_fill, plate_outline = (3, 7, 17, 232), (255, 255, 255, 118)
+    plate_draw.rounded_rectangle((plate_left, plate_top, plate_right, plate_bottom),
+                                 radius=30, fill=plate_fill, outline=plate_outline, width=2)
+    image = Image.alpha_composite(image.convert("RGBA"), plate).convert("RGB")
+    draw = ImageDraw.Draw(image, "RGBA")
     word_index = 0
     for line_words in lines:
         widths = [draw.textbbox((0, 0), w, font=font)[2] for w in line_words]
@@ -204,15 +238,20 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
         x = (WIDTH - line_width) // 2
         for word, width in zip(line_words, widths):
             if word_index == accent_index:
-                color = {"neon": (90, 255, 235, 255), "paper": (255, 205, 115, 255)}.get(style, (255, 190, 105, 255))
+                color = {"neon": (90, 255, 235, 255), "paper": (145, 72, 18, 255)}.get(style, (255, 190, 105, 255))
             elif word_index % 3 == 1 and style != "control":
-                color = {"neon": (245, 100, 255, 255), "paper": (195, 220, 160, 255), "editorial": (135, 220, 225, 255)}.get(style, (117, 229, 226, 255))
+                color = {"neon": (245, 100, 255, 255), "paper": (62, 103, 54, 255), "editorial": (135, 220, 225, 255)}.get(style, (117, 229, 226, 255))
             else:
                 color = (42, 34, 24, 255) if style == "paper" else (248, 250, 255, 255)
-            draw.text((x + 4, y + 7), word, font=font, fill=(0, 0, 0, 210),
-                      stroke_width=7, stroke_fill=(0, 0, 0, 170))
-            draw.text((x, y), word, font=font, fill=color,
-                      stroke_width=1, stroke_fill=(7, 15, 30, 255))
+            if style == "paper":
+                # Clean dark ink on cream; avoid the heavy shadow that muddies
+                # thin serif counters and makes glyphs look distorted.
+                draw.text((x, y), word, font=font, fill=color)
+            else:
+                draw.text((x + 2, y + 3), word, font=font, fill=(0, 0, 0, 150),
+                          stroke_width=3, stroke_fill=(0, 0, 0, 120))
+                draw.text((x, y), word, font=font, fill=color,
+                          stroke_width=1, stroke_fill=(7, 15, 30, 255))
             x += width + space
             word_index += 1
         y += line_height
@@ -244,7 +283,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     if caption_style not in {"control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"}:
         raise ValueError("Unsupported caption style")
     # Import lazily so text-only validation/tests do not download or initialize models.
-    from studio_renderer import voice_engine
+    from astra_v2.kokoro_voice import voice_engine
     engine = voice_engine()
     chunks = caption_chunks(narration)
     target = Path(output).expanduser()
@@ -330,14 +369,12 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                           "editorial": "1.05", "neon": "1.07", "paper": "1.04",
                           "varied": "1.07"}[caption_style]
             zoom_step = "0.0005" if caption_style in {"control", "paper"} else "0.0008"
-            fade_duration = "0.24" if caption_style in {"cinematic", "editorial"} else "0.14"
-            fade_out_start = max(0.0, segment_duration - 0.10)
+            # Avoid per-phrase fade-to-black dips: hard cuts keep captions visible
+            # continuously while the gentle zoom supplies motion between phrases.
             video_filter = (
                 f"zoompan=z='min(zoom+{zoom_step},{zoom_limit})':"
                 "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                f"d=1:s=1080x1920:fps=30,"
-                f"fade=t=in:st=0:d={fade_duration},"
-                f"fade=t=out:st={fade_out_start:.3f}:d=0.10,format=yuv420p"
+                "d=1:s=1080x1920:fps=30,format=yuv420p"
             )
             segment_command = [
                 get_ffmpeg_exe(), "-y",
