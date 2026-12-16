@@ -5,9 +5,6 @@ on:
     branches: [main]
     paths:
       - "manual-candidates/lighthouse-belt.approval.json"
-      - "astra_v2/upload_manual_caption_short.py"
-      - "astra_v2/youtube.py"
-      - ".github/workflows/astra-manual-caption-publish.yml"
 
 permissions:
   contents: read
@@ -19,7 +16,6 @@ concurrency:
 
 jobs:
   publish:
-    if: ${{ hashFiles('manual-candidates/lighthouse-belt.approval.json') != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
