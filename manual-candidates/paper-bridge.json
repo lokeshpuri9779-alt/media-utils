@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "content_id": "rayvan-original-paper-bridge-v1",
+  "title": "The Paper Bridge",
+  "premise": "A fictional story about a child who thinks a paper bridge has failed, then discovers the real problem is the stream's blocked channel.",
+  "question": "Why did the paper boat stop moving even though the water was flowing?",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "performance_scenes": [
+    {
+      "role": "hook",
+      "speech": "Nila folded a paper boat and set it in the stream beside her village."
+    },
+    {
+      "role": "problem",
+      "speech": "The boat drifted forward, then stopped beside a narrow wooden bridge."
+    },
+    {
+      "role": "misdirection",
+      "speech": "She blamed the bridge and tried pushing the boat harder, but it barely moved."
+    },
+    {
+      "role": "observation",
+      "speech": "Then she noticed leaves and twigs packed tightly against the bridge supports."
+    },
+    {
+      "role": "discovery",
+      "speech": "The blockage had narrowed the stream, leaving a quiet pocket of water where her boat was trapped."
+    },
+    {
+      "role": "action",
+      "speech": "Nila called her grandfather, and together they cleared the loose leaves from the safe bank."
+    },
+    {
+      "role": "payoff",
+      "speech": "The current carried the paper boat onward. The bridge was never broken; the water simply needed a clear path."
+    }
+  ]
+}
