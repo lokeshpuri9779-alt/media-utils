@@ -14,9 +14,9 @@ on:
         default: af_heart
         type: string
       speed:
-        description: Narration speed (recommended 1.15; clear, measured delivery)
+        description: Narration speed (recommended 0.95; clear, measured delivery)
         required: true
-        default: "1.15"
+        default: "0.95"
         type: string
 
 permissions:
