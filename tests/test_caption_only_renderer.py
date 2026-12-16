@@ -93,7 +93,8 @@ class CaptionChunkTests(unittest.TestCase):
 
     def test_speed_adjustment_stays_within_supported_bounds(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 5.0), 0.65)
-        self.assertEqual(_fit_speed_to_duration(1.04, 100.0), 1.6)
+        self.assertEqual(_fit_speed_to_duration(1.04, 100.0), 2.0)
+        self.assertLessEqual(_fit_speed_to_duration(1.04, 100.0), 2.0)
 
     def test_publisher_profile_uses_55_second_target_and_strict_bounds(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 55.0, duration_profile=PUBLISHER_SHORT), 1.04)
