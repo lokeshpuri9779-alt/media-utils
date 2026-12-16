@@ -38,7 +38,7 @@ def narration_from_candidate(candidate: dict) -> str:
 
 
 def build(candidate_path: str, output_path: str, voice: str = "af_heart",
-          speed: float = 2.0) -> dict:
+          speed: float = 1.15) -> dict:
     source = Path(candidate_path)
     candidate = json.loads(source.read_text(encoding="utf-8"))
     narration = narration_from_candidate(candidate)
@@ -70,7 +70,7 @@ def main(argv=None):
     parser.add_argument("--candidate", required=True, help="Review-only candidate JSON")
     parser.add_argument("--output", required=True, help="Output MP4 path")
     parser.add_argument("--voice", default="af_heart")
-    parser.add_argument("--speed", type=float, default=2.0)
+    parser.add_argument("--speed", type=float, default=1.15)
     args = parser.parse_args(argv)
     print(json.dumps(build(args.candidate, args.output, args.voice, args.speed),
                      indent=2, ensure_ascii=False))
