@@ -196,6 +196,23 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
     accent_index = _caption_emphasis_index(words) if style != "control" else max(0, len(words) - 1)
     line_height = font_size + (44 if style == "cinematic" else 36)
     y = int(HEIGHT * (0.40 if style == "cinematic" else 0.46)) - (len(lines) * line_height) // 2
+    # Put a stable, high-contrast plate behind every caption. This remains legible
+    # across bright/dark palettes and protects long phrases from busy gradients.
+    line_widths = [draw.textbbox((0, 0), " ".join(line), font=font)[2] for line in lines]
+    plate_left = max(48, (WIDTH - max(line_widths)) // 2 - 34)
+    plate_right = min(WIDTH - 48, (WIDTH + max(line_widths)) // 2 + 34)
+    plate_top = max(250, y - 24)
+    plate_bottom = min(HEIGHT - 250, y + len(lines) * line_height - 8)
+    plate = Image.new("RGBA", image.size, (0, 0, 0, 0))
+    plate_draw = ImageDraw.Draw(plate, "RGBA")
+    if style == "paper":
+        plate_fill, plate_outline = (24, 30, 28, 218), (255, 255, 255, 110)
+    else:
+        plate_fill, plate_outline = (3, 7, 17, 218), (255, 255, 255, 92)
+    plate_draw.rounded_rectangle((plate_left, plate_top, plate_right, plate_bottom),
+                                 radius=30, fill=plate_fill, outline=plate_outline, width=2)
+    image = Image.alpha_composite(image.convert("RGBA"), plate).convert("RGB")
+    draw = ImageDraw.Draw(image, "RGBA")
     word_index = 0
     for line_words in lines:
         widths = [draw.textbbox((0, 0), w, font=font)[2] for w in line_words]
@@ -330,14 +347,12 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                           "editorial": "1.05", "neon": "1.07", "paper": "1.04",
                           "varied": "1.07"}[caption_style]
             zoom_step = "0.0005" if caption_style in {"control", "paper"} else "0.0008"
-            fade_duration = "0.24" if caption_style in {"cinematic", "editorial"} else "0.14"
-            fade_out_start = max(0.0, segment_duration - 0.10)
+            # Avoid per-phrase fade-to-black dips: hard cuts keep captions visible
+            # continuously while the gentle zoom supplies motion between phrases.
             video_filter = (
                 f"zoompan=z='min(zoom+{zoom_step},{zoom_limit})':"
                 "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                f"d=1:s=1080x1920:fps=30,"
-                f"fade=t=in:st=0:d={fade_duration},"
-                f"fade=t=out:st={fade_out_start:.3f}:d=0.10,format=yuv420p"
+                "d=1:s=1080x1920:fps=30,format=yuv420p"
             )
             segment_command = [
                 get_ffmpeg_exe(), "-y",
