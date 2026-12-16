@@ -9,15 +9,15 @@ ROLES = ("reveal", "build", "twist", "payoff")
 def planning_issues(story):
     performance_scenes = story.get("performance_scenes")
     if performance_scenes is not None:
-        if not isinstance(performance_scenes, list) or len(performance_scenes) != 7:
-            return ["seven_performance_scenes_required"]
-        expected = ("hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff")
+        if not isinstance(performance_scenes, list) or not 4 <= len(performance_scenes) <= 12:
+            return ["performance_scene_count_must_be_4_to_12"]
+        valid_roles = {"hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff", "reveal", "build", "twist", "mechanism", "reflection", "cta"}
         issues = []
         speeches = []
-        for index, (scene, role) in enumerate(zip(performance_scenes, expected), start=1):
+        for index, scene in enumerate(performance_scenes, start=1):
             if not isinstance(scene, dict):
                 return ["invalid_performance_scene"]
-            if scene.get("role") != role:
+            if scene.get("role") not in valid_roles:
                 issues.append("invalid_performance_scene_role")
             speech = str(scene.get("speech") or "").strip()
             speeches.append(speech.casefold())
@@ -27,11 +27,15 @@ def planning_issues(story):
                 issues.append("missing_performance_scene_visual")
             if not str(scene.get("visual_prompt") or "").strip():
                 issues.append("missing_performance_scene_visual_prompt")
-        if len(set(speeches)) != 7:
+        if len(set(speeches)) != len(speeches):
             issues.append("repeated_performance_scene_narration")
+        if performance_scenes[0].get("role") not in ("hook", "reveal"):
+            issues.append("missing_opening_hook")
+        if performance_scenes[-1].get("role") not in ("payoff", "cta"):
+            issues.append("missing_final_payoff")
         renderer_beats = story.get("story_beats") or []
-        if not isinstance(renderer_beats, list) or len(renderer_beats) != 7:
-            issues.append("seven_renderer_beats_required")
+        if not isinstance(renderer_beats, list) or len(renderer_beats) != len(performance_scenes):
+            issues.append("renderer_beat_count_mismatch")
         return sorted(set(issues))
 
     beats = story.get("story_beats") or []

@@ -22,7 +22,7 @@ def valid_payload():
         "The firefly flies free and lights the fox's path home through the forest. Character: a small russet fox with a white chest and amber eyes.",
     ]
     scenes = []
-    for i, role in enumerate(SCENE_ROLES):
+    for i, role in enumerate(SCENE_ROLES[:7]):
         scenes.append({
             "role": role, "duration_seconds": 7.5,
             "narration": f"Scene {i+1} changes the rescue in a visible way.",
@@ -73,10 +73,10 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
             sorted({archived_hash.lower(), premise_fingerprint(premise)}),
         )
 
-    def test_schema_requires_exactly_seven_scenes(self):
+    def test_schema_allows_flexible_scene_counts(self):
         schema = _schema()
-        self.assertEqual(schema["properties"]["scenes"]["minItems"], 7)
-        self.assertEqual(schema["properties"]["scenes"]["maxItems"], 7)
+        self.assertEqual(schema["properties"]["scenes"]["minItems"], 4)
+        self.assertEqual(schema["properties"]["scenes"]["maxItems"], 12)
         self.assertIn("story_prop", schema["properties"]["scenes"]["items"]["required"])
         scene_properties = schema["properties"]["scenes"]["items"]["properties"]
         self.assertEqual(scene_properties["label"]["minLength"], 8)
@@ -117,7 +117,7 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         self.assertFalse(story["approved"])
         self.assertFalse(story["eligible_for_automatic_publishing"])
         self.assertFalse(story["published"])
-        self.assertEqual(story["format_profile"], "shorts_v2_7scene")
+        self.assertEqual(story["format_profile"], "shorts_v3_flexible_scene")
 
     def test_cli_writes_candidate_and_review_packet_only(self):
         payload = valid_payload()

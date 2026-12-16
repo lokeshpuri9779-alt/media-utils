@@ -1,4 +1,4 @@
-"""Seven-scene Gemini generator for review-only RAYVAN Shorts.
+"""Flexible-scene Gemini generator for review-only RAYVAN Shorts.
 
 This path is isolated from the legacy four-beat generator. It uses only the
 configured Gemini API key and never enables paid fallback, production approval,
@@ -81,7 +81,7 @@ def _schema() -> dict:
             "question": {"type": "string"},
             "answer": {"type": "string"},
             "premise": premise,
-            "scenes": {"type": "array", "items": scene, "minItems": 7, "maxItems": 7},
+            "scenes": {"type": "array", "items": scene, "minItems": 4, "maxItems": 12},
             "scorecard": scorecard,
             "hard_failures": {"type": "array", "items": {"type": "string"}},
         },
@@ -103,10 +103,15 @@ def _prompt(history=(), creative_brief="") -> str:
             })
     return (
         "Create ONE original animated micro-story for RAYVAN. This is a performance-first "
-        "YouTube Short, not a generic moral tale. Build a concrete visual hook in the first "
-        "seconds, escalating cause and effect, an earned reversal, a decisive climax and a "
-        "satisfying final image. Use exactly seven scenes with roles in this exact order: "
-        + ", ".join(SCENE_ROLES) + ". Total duration must be strictly greater than 50 and less than 60 seconds; target 52–58 seconds. Each scene should be 6.5–9 seconds, with all seven scene durations summing to the target. Keep narration natural and proportionate to the scene; target roughly 105–133 spoken words overall, without padding or abrupt cuts. Every scene must materially change the situation. No filler, repeated "
+        "YouTube Short, not a generic moral tale. Build a concrete visual hook immediately, "
+        "escalating cause and effect, an earned reversal, a decisive climax and a satisfying "
+        "final image. Use a flexible 4–12 scenes, selecting the count that best serves the "
+        "story rather than padding to a template. The opening role must be hook or reveal; "
+        "the final role must be payoff or cta; use valid intermediate roles as needed. "
+        "Total duration must be strictly greater than 12 and less than 180 seconds; choose "
+        "natural scene durations that add up cleanly. Keep narration proportionate to each "
+        "scene, without padding or abrupt cuts. Every scene must materially change the "
+        "situation. No filler, repeated "
         "actions, interchangeable dialogue, unexplained coincidence or recycled plot "
         "mechanisms. The premise must describe a specific conflict, failed attempt, causal "
         "discovery and resolution. A new species, prop or setting does NOT make an old "
@@ -200,7 +205,7 @@ def generate(prior_stories=(), excluded_fingerprints=(), creative_brief=""):
     story = {
         "genre": "fiction",
         "kind": "performance_short_candidate",
-        "format_profile": "shorts_v2_7scene",
+        "format_profile": "shorts_v3_flexible_scene",
         "production_ready": False,
         "approved": False,
         "eligible_for_automatic_publishing": False,
