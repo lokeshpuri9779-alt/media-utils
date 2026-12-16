@@ -10,10 +10,13 @@ import math
 import re
 
 SCENE_ROLES = (
-    "hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"
+    "hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff",
+    "reveal", "build", "twist", "mechanism", "reflection", "cta"
 )
-MIN_SECONDS = 50.0
-MAX_SECONDS = 60.0
+MIN_SCENES = 4
+MAX_SCENES = 12
+MIN_SECONDS = 12.0
+MAX_SECONDS = 180.0
 MIN_SCORE = 80
 RENDERER_PROPS = (
     "box", "book", "ball", "flower", "lantern", "key", "bell",
@@ -58,7 +61,7 @@ def premise_fingerprint(premise: dict) -> str:
 
 
 def validate_short_outline(outline: dict, history=()) -> dict:
-    """Validate a seven-scene 50–60s outline; never grants production approval."""
+    """Validate a flexible 4–12 scene short; never grants production approval."""
     if not isinstance(outline, dict):
         raise ValueError("outline_must_be_object")
     character_bible = outline.get("character_bible")
@@ -72,20 +75,20 @@ def validate_short_outline(outline: dict, history=()) -> dict:
         raise ValueError("repeated_underlying_plot_mechanism")
 
     scenes = outline.get("scenes")
-    if not isinstance(scenes, list) or len(scenes) != 7:
-        raise ValueError("short_requires_exactly_seven_scenes")
+    if not isinstance(scenes, list) or not MIN_SCENES <= len(scenes) <= MAX_SCENES:
+        raise ValueError(f"short_scene_count_must_be_{MIN_SCENES}_to_{MAX_SCENES}")
 
     visual_subjects = {str(scene.get("visual", "")).strip() for scene in scenes if isinstance(scene, dict)}
     if len(visual_subjects) != 1:
         raise ValueError("protagonist_species_must_remain_consistent")
     scene_durations = []
-    for index, (scene, expected_role) in enumerate(zip(scenes, SCENE_ROLES), start=1):
+    for index, scene in enumerate(scenes, start=1):
         if not isinstance(scene, dict):
             raise ValueError(f"scene_{index}_invalid")
-        if scene.get("role") != expected_role:
+        if scene.get("role") not in SCENE_ROLES:
             raise ValueError(f"scene_{index}_role_invalid")
         duration = scene.get("duration_seconds")
-        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not 3.0 <= duration <= 10.0:
+        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not 1.0 <= duration <= 30.0:
             raise ValueError(f"scene_{index}_duration_invalid")
         scene_durations.append(float(duration))
         for field in ("narration", "action", "visual_prompt", "camera", "environment", "headline", "speech", "label"):
@@ -110,8 +113,10 @@ def validate_short_outline(outline: dict, history=()) -> dict:
         for prop in props:
             if prop.casefold() not in visual:
                 raise ValueError(f"scene_{index}_required_prop_not_in_visual_prompt:{prop}")
-        if index < 7 and not isinstance(scene.get("transition_question"), str):
-            raise ValueError(f"scene_{index}_transition_question_missing")
+        if scene.get("transition_question") is not None and not isinstance(scene.get("transition_question"), str):
+            raise ValueError(f"scene_{index}_transition_question_invalid")
+    if scenes[0].get("role") not in ("hook", "reveal") or scenes[-1].get("role") not in ("payoff", "cta"):
+        raise ValueError("short_opening_or_payoff_role_invalid")
     total = math.fsum(scene_durations)
     if not MIN_SECONDS < total < MAX_SECONDS:
         raise ValueError("short_duration_out_of_range")
@@ -132,7 +137,7 @@ def validate_short_outline(outline: dict, history=()) -> dict:
         "score": score,
         "minimum_score": MIN_SCORE,
         "duration_seconds": round(total, 2),
-        "scene_count": 7,
+        "scene_count": len(scenes),
         "premise_fingerprint": fingerprint,
         "hard_failures": hard_failures,
         "approved": False,
@@ -151,9 +156,10 @@ def to_renderer_beats(outline: dict) -> list:
     if not result["valid"]:
         raise ValueError("performance_short_not_valid")
     role_map = {
-        "hook": "reveal", "stakes": "build", "attempt": "build",
-        "setback": "mechanism", "discovery": "twist",
-        "climax": "mechanism", "payoff": "payoff",
+        "hook": "reveal", "reveal": "reveal", "stakes": "build", "build": "build",
+        "attempt": "build", "setback": "mechanism", "mechanism": "mechanism",
+        "discovery": "twist", "twist": "twist", "climax": "mechanism",
+        "payoff": "payoff", "cta": "payoff", "reflection": "build",
     }
     beats = []
     from astra_v2.openai_creative import VISUALS, visual_subject_matches
