@@ -206,9 +206,11 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
     plate = Image.new("RGBA", image.size, (0, 0, 0, 0))
     plate_draw = ImageDraw.Draw(plate, "RGBA")
     if style == "paper":
-        plate_fill, plate_outline = (24, 30, 28, 218), (255, 255, 255, 110)
+        # Paper is intentionally the light-card variant: dark ink on a warm
+        # opaque surface, never dark text on the dark universal caption plate.
+        plate_fill, plate_outline = (248, 239, 216, 246), (75, 62, 43, 190)
     else:
-        plate_fill, plate_outline = (3, 7, 17, 218), (255, 255, 255, 92)
+        plate_fill, plate_outline = (3, 7, 17, 232), (255, 255, 255, 118)
     plate_draw.rounded_rectangle((plate_left, plate_top, plate_right, plate_bottom),
                                  radius=30, fill=plate_fill, outline=plate_outline, width=2)
     image = Image.alpha_composite(image.convert("RGBA"), plate).convert("RGB")
@@ -226,10 +228,15 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
                 color = {"neon": (245, 100, 255, 255), "paper": (195, 220, 160, 255), "editorial": (135, 220, 225, 255)}.get(style, (117, 229, 226, 255))
             else:
                 color = (42, 34, 24, 255) if style == "paper" else (248, 250, 255, 255)
-            draw.text((x + 4, y + 7), word, font=font, fill=(0, 0, 0, 210),
-                      stroke_width=7, stroke_fill=(0, 0, 0, 170))
-            draw.text((x, y), word, font=font, fill=color,
-                      stroke_width=1, stroke_fill=(7, 15, 30, 255))
+            if style == "paper":
+                # Clean dark ink on cream; avoid the heavy shadow that muddies
+                # thin serif counters and makes glyphs look distorted.
+                draw.text((x, y), word, font=font, fill=color)
+            else:
+                draw.text((x + 2, y + 3), word, font=font, fill=(0, 0, 0, 150),
+                          stroke_width=3, stroke_fill=(0, 0, 0, 120))
+                draw.text((x, y), word, font=font, fill=color,
+                          stroke_width=1, stroke_fill=(7, 15, 30, 255))
             x += width + space
             word_index += 1
         y += line_height
