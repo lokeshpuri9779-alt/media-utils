@@ -139,7 +139,7 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
         "cinematic": ((8, 7, 24), (35, 19, 55), (50, 20, 75), (12, 45, 72)),
         "editorial": ((27, 18, 12), (48, 32, 22), (88, 49, 24), (35, 55, 62)),
         "neon": ((5, 5, 18), (20, 20, 28), (0, 78, 95), (85, 12, 90)),
-        "paper": ((27, 25, 20), (48, 43, 34), (85, 68, 38), (38, 65, 60)),
+        "paper": ((190, 178, 150), (224, 214, 190), (40, 28, 12), (15, 45, 38)),
     }
     start, middle, glow_a_rgb, glow_b_rgb = palettes[style]
     base = np.zeros((HEIGHT, WIDTH, 3), dtype=np.float32)
