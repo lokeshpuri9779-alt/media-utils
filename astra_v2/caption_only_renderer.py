@@ -100,15 +100,13 @@ def _fit_speed_to_duration(speed: float, duration_seconds: float,
     return max(0.65, min(2.0, float(speed) * duration_seconds / target))
 
 
-def _font(size: int):
-    candidates = (
-        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
-        "/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf",
-        "C:/Windows/Fonts/arialbd.ttf",
-        "C:/Windows/Fonts/Arial.ttf",
-        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
-    )
-    for candidate in candidates:
+def _font(size: int, family: str = "sans"):
+    families = {
+        "sans": ("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf", "/usr/share/fonts/truetype/lato/Lato-Heavy.ttf"),
+        "serif": ("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSerif-Bold.ttf"),
+        "mono": ("/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf", "/usr/share/fonts/truetype/liberation2/LiberationMono-Bold.ttf"),
+    }
+    for candidate in families.get(family, families["sans"]):
         if Path(candidate).is_file():
             return ImageFont.truetype(candidate, size)
     return ImageFont.load_default()
@@ -129,28 +127,45 @@ def _caption_emphasis_index(words: list[str]) -> int:
 
 def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
     """Draw cinematic gradient artwork with a high-contrast animated-caption plate."""
-    if style not in {"control", "kinetic", "cinematic"}:
+    if style not in {"control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"}:
         raise ValueError("Unsupported caption style")
+    if style == "varied":
+        style = ("kinetic", "editorial", "neon", "paper", "cinematic")[index % 5]
     yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH]
     yv, xv = yy / max(1, HEIGHT - 1), xx / max(1, WIDTH - 1)
+    palettes = {
+        "control": ((5, 9, 22), (14, 18, 36), (9, 34, 48), (20, 8, 35)),
+        "kinetic": ((5, 9, 22), (14, 18, 36), (9, 34, 48), (20, 8, 35)),
+        "cinematic": ((8, 7, 24), (35, 19, 55), (50, 20, 75), (12, 45, 72)),
+        "editorial": ((27, 18, 12), (48, 32, 22), (88, 49, 24), (35, 55, 62)),
+        "neon": ((5, 5, 18), (20, 20, 28), (0, 78, 95), (85, 12, 90)),
+        "paper": ((190, 178, 150), (224, 214, 190), (40, 28, 12), (15, 45, 38)),
+    }
+    start, middle, glow_a_rgb, glow_b_rgb = palettes[style]
     base = np.zeros((HEIGHT, WIDTH, 3), dtype=np.float32)
-    base[:, :, 0] = 5 + 9 * yv
-    base[:, :, 1] = 9 + 9 * yv
-    base[:, :, 2] = 22 + 22 * yv
+    for channel in range(3):
+        base[:, :, channel] = start[channel] + (middle[channel] - start[channel]) * yv
     glow_a = np.exp(-(((xv - 0.16) / 0.48) ** 2 + ((yv - 0.20) / 0.28) ** 2) * 2.0)
     glow_b = np.exp(-(((xv - 0.88) / 0.42) ** 2 + ((yv - 0.82) / 0.30) ** 2) * 2.0)
-    base[:, :, 0] += 9 * glow_a + 20 * glow_b
-    base[:, :, 1] += 34 * glow_a + 8 * glow_b
-    base[:, :, 2] += 48 * glow_a + 35 * glow_b
+    for channel in range(3):
+        base[:, :, channel] += glow_a_rgb[channel] * glow_a + glow_b_rgb[channel] * glow_b
     image = Image.fromarray(np.uint8(np.clip(base, 0, 255)), "RGB")
     draw = ImageDraw.Draw(image, "RGBA")
+    frame_color = {"editorial": (244, 202, 142, 85), "neon": (70, 245, 235, 150),
+                   "paper": (230, 210, 160, 120), "cinematic": (170, 135, 230, 90)}.get(style, (104, 205, 226, 42))
     draw.rounded_rectangle((54, 300, WIDTH - 54, HEIGHT - 300), radius=54,
-                           outline=(104, 205, 226, 42), width=3)
+                           outline=frame_color, width=3)
     draw.rounded_rectangle((78, 332, WIDTH - 78, HEIGHT - 332), radius=42,
                            outline=(255, 255, 255, 16), width=2)
     words = str(text).split()
-    font_size = (108 if len(words) <= 4 else 92) if style == "cinematic" else (94 if len(words) <= 4 else 82)
-    font = _font(font_size)
+    font_size = {
+        "cinematic": 112 if len(words) <= 4 else 94,
+        "editorial": 100 if len(words) <= 4 else 86,
+        "neon": 104 if len(words) <= 4 else 88,
+        "paper": 96 if len(words) <= 4 else 82,
+    }.get(style, 94 if len(words) <= 4 else 82)
+    font_family = {"editorial": "serif", "paper": "serif", "neon": "mono"}.get(style, "sans")
+    font = _font(font_size, font_family)
     lines, current = [], []
     for word in words:
         candidate = " ".join(current + [word])
@@ -163,7 +178,7 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
         lines.append(current)
     while len(lines) > 3 and font_size > 54:
         font_size -= 4
-        font = _font(font_size)
+        font = _font(font_size, font_family)
         lines, current = [], []
         for word in words:
             candidate = " ".join(current + [word])
@@ -187,11 +202,11 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
         x = (WIDTH - line_width) // 2
         for word, width in zip(line_words, widths):
             if word_index == accent_index:
-                color = (255, 190, 105, 255)
+                color = {"neon": (90, 255, 235, 255), "paper": (255, 205, 115, 255)}.get(style, (255, 190, 105, 255))
             elif word_index % 3 == 1 and style != "control":
-                color = (117, 229, 226, 255)
+                color = {"neon": (245, 100, 255, 255), "paper": (195, 220, 160, 255), "editorial": (135, 220, 225, 255)}.get(style, (117, 229, 226, 255))
             else:
-                color = (248, 250, 255, 255)
+                color = (245, 239, 220, 255) if style == "paper" else (248, 250, 255, 255)
             draw.text((x + 4, y + 7), word, font=font, fill=(0, 0, 0, 210),
                       stroke_width=7, stroke_fill=(0, 0, 0, 170))
             draw.text((x, y), word, font=font, fill=color,
@@ -215,7 +230,7 @@ def _verify_mp4_streams(target: Path) -> None:
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                          speed: float = 2.0, fps: int = FPS,
                          duration_profile: str = LEGACY_REVIEW,
-                         caption_style: str = "kinetic") -> dict:
+                         caption_style: str = "varied") -> dict:
     """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
     narration = " ".join(str(narration).split())
     if not narration:
@@ -383,8 +398,8 @@ def main():
     parser.add_argument("--voice", default="af_heart")
     parser.add_argument("--speed", type=float, default=2.0)
     parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
-    parser.add_argument("--caption-style", choices=("control", "kinetic", "cinematic"),
-                        default="kinetic")
+    parser.add_argument("--caption-style", choices=("control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"),
+                        default="varied")
     args = parser.parse_args()
     print(json.dumps(render_caption_video(args.script, args.output, args.voice, args.speed,
                                          duration_profile=args.duration_profile,
