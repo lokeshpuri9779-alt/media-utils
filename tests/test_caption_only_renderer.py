@@ -51,7 +51,7 @@ class CaptionChunkTests(unittest.TestCase):
     def test_renderer_defaults_to_measured_narration_speed(self):
         import inspect
         from astra_v2.caption_only_renderer import render_caption_video
-        self.assertEqual(inspect.signature(render_caption_video).parameters["speed"].default, 1.15)
+        self.assertEqual(inspect.signature(render_caption_video).parameters["speed"].default, 0.95)
 
     def test_renderer_accepts_varied_style_as_default(self):
         import inspect
