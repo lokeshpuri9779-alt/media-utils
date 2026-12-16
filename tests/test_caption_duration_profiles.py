@@ -1,7 +1,7 @@
 import unittest
 
 from astra_v2.caption_duration_profiles import (
-    LEGACY_REVIEW, PUBLISHER_SHORT, profile_for, validate_duration_profile,
+    LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, profile_for, validate_duration_profile,
 )
 
 
@@ -19,10 +19,18 @@ class CaptionDurationProfileTests(unittest.TestCase):
             self.assertTrue(result["valid"])
             self.assertFalse(result["within_profile"])
             self.assertFalse(result["publisher_eligible"])
+        self.assertIsNone(result["maximum_seconds"])
         for duration in (45, 50, 55, 60, 65):
             result = validate_duration_profile(candidate, duration)
             self.assertTrue(result["valid"])
             self.assertTrue(result["within_profile"])
+
+    def test_publisher_any_duration_has_no_short_length_band(self):
+        candidate = {"caption_duration_profile": PUBLISHER_ANY_DURATION}
+        for duration in (0.01, 35, 60, 180, 3600, 1_000_000_000_000):
+            result = validate_duration_profile(candidate, duration)
+            self.assertTrue(result["within_profile"])
+            self.assertFalse(result["publisher_eligible"])
 
     def test_unknown_profile_fails_closed(self):
         with self.assertRaisesRegex(ValueError, "unsupported"):

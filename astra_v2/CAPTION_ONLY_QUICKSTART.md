@@ -24,7 +24,7 @@ The generator adapts structure to the content direction:
 - News uses news hook, what changed, context, and why it matters.
 - Original fiction uses a seven-beat story arc.
 
-The narration has no fixed total word-count target; it should fit the idea naturally without filler. The rendered MP4 duration is the final gate for the selected duration profile (publisher Shorts must meet the 50–60 second profile). Validation rejects incorrect role order, generic CTAs, repeated lines, selected cliché endings, and topics too similar to recent ASTRA content. Validation does not prove factual accuracy, originality in the legal sense, or audience performance.
+The narration has no fixed total word-count target; it should fit the idea naturally without filler. The rendered MP4 duration is measured for synchronization and metadata consistency, but there is no fixed publishing duration band. Validation rejects incorrect role order, generic CTAs, repeated lines, selected cliché endings, and topics too similar to recent ASTRA content. Validation does not prove factual accuracy, originality in the legal sense, or audience performance.
 
 Candidates are explicitly marked `approved: false`, `production_ready: false`, and `published: false`. The renderer refuses candidates without those explicit review-only flags and validates the expected scene-role sequence.
 
@@ -112,30 +112,16 @@ Facts and GK remain AI-generated drafts. Human verification is required before a
 
 ## Duration profiles
 
-The default remains `legacy_review_28_40_v1` (inclusive 28–40 seconds). Existing
-candidate files without a duration-profile field continue to use that legacy
-contract. To opt into the publisher-length narration contract, explicitly select
-`publisher_short_50_60_v1` during generation:
+The caption-only publisher path has no fixed minimum or maximum duration. The
+`publisher_any_duration_v1` profile accepts any positive, finite rendered
+duration. Caption timing must still match the actual audio/video duration, and
+all captions must remain synchronized and readable.
 
-```bash
-python -m astra_v2.github_local_story_generator \
-  --output output/brain_puzzle/candidate.json \
-  --history data/story_history.jsonl \
-  --lane brain_puzzle \
-  --duration-profile publisher_short_50_60_v1
-```
+Existing review artifacts retain their original duration-profile metadata for
+backward compatibility. New parallel-batch and single-lane diagnostic runs use
+the unrestricted profile by default. Duration does not grant production
+approval, publisher eligibility, queue access, upload authority or publication.
 
-The candidate's profile is carried automatically into the renderer, caption
-sidecar, batch aggregator and authenticated review verifier. The publisher
-profile requires a measured duration strictly greater than 50 and strictly
-less than 60 seconds; 50 and 60 are rejected. Candidate, render report and
-caption sidecar must all identify the same profile. Missing profile means
-legacy only; an unsupported or conflicting explicit value fails closed.
-
-Both profiles remain review-only. Profile validation never grants editorial
-approval, production approval, publisher eligibility, queue access or upload
-authority. The normal independent review and later approval stages remain
-separate and mandatory.
 
 ## Review artifacts
 

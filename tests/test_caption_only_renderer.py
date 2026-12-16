@@ -5,7 +5,7 @@ from PIL import Image
 from unittest.mock import patch
 
 from astra_v2.caption_only_renderer import (
-    caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams,
+    caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams, _caption_sound_effects,
     _write_concat_manifest, _caption_frame, _caption_emphasis_index,
 )
 from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
@@ -76,8 +76,8 @@ class CaptionChunkTests(unittest.TestCase):
 
     def test_caps_phrase_length(self):
         chunks = caption_chunks("One two three four five six seven eight nine ten.")
-        self.assertEqual(chunks, ["One two three four five", "six seven eight nine ten."])
-        self.assertTrue(all(len(chunk.split()) <= 5 for chunk in chunks))
+        self.assertEqual(chunks, ["One two three", "four five six", "seven eight nine", "ten."])
+        self.assertTrue(all(len(chunk.split()) <= 3 for chunk in chunks))
 
     def test_keeps_short_question_together(self):
         self.assertEqual(caption_chunks("Would you notice?"), ["Would you notice?"])
@@ -93,12 +93,19 @@ class CaptionChunkTests(unittest.TestCase):
 
     def test_speed_adjustment_stays_within_supported_bounds(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 5.0), 0.65)
-        self.assertEqual(_fit_speed_to_duration(1.04, 100.0), 1.6)
+        self.assertEqual(_fit_speed_to_duration(1.04, 100.0), 2.0)
+        self.assertLessEqual(_fit_speed_to_duration(1.04, 100.0), 2.0)
 
     def test_publisher_profile_uses_55_second_target_and_strict_bounds(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 55.0, duration_profile=PUBLISHER_SHORT), 1.04)
         self.assertLess(_fit_speed_to_duration(1.04, 45.0, duration_profile=PUBLISHER_SHORT), 1.04)
         self.assertGreater(_fit_speed_to_duration(1.04, 65.0, duration_profile=PUBLISHER_SHORT), 1.04)
+
+    def test_caption_sound_effects_are_bounded_and_nonempty(self):
+        track = _caption_sound_effects(1.0, [0.25, 0.5, 0.75])
+        self.assertEqual(len(track), 24000)
+        self.assertGreater(float(abs(track).max()), 0.0)
+        self.assertLess(float(abs(track).max()), 0.05)
 
     def test_mp4_verification_requires_both_video_and_audio_streams(self):
         with patch("astra_v2.caption_only_renderer.get_ffmpeg_exe", return_value="ffmpeg"), \

@@ -14,7 +14,7 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 
-from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES
+from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, PROFILES
 from astra_v2.trend_source_collector import _substantive_summary
 from urllib.parse import urlsplit
 
@@ -412,7 +412,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     roles = tuple(STRUCTURES.get(lane, ROLES))
     compact_structure = len(roles) <= 4
     # Duration is measured after rendering; generation has no fixed word budget.
-    if duration_profile == PUBLISHER_SHORT:
+    if duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION}:
         scene_aim_min, scene_aim_max = (22, 26) if compact_structure else (13, 14)
     else:
         scene_aim_min, scene_aim_max = (14, 16) if compact_structure else (6, 14)
@@ -438,6 +438,13 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         f"Creative treatment and engagement mechanic: tone={direction['tone']}; opening_pattern={direction['opening_pattern']}; payoff_type={direction['payoff_type']}; engagement={direction['engagement_format']}. ",
         "Make this treatment clearly audible in the narration; do not merely label it. ",
         "NARRATION PERFORMANCE IS A TOP PRIORITY: write for the ear, not the page. Use natural spoken English, authentic contractions, vivid concrete verbs, and specific sensory details. ",
+        "DELIVERY: make it feel like a premium high-retention trailer: immediate hook, energetic conversational voice, sharp contrast, rising urgency, punchy reveals, and a confident payoff. Use varied sentence lengths, strong verbs, and precise words that sound exciting when spoken quickly. Avoid shouting, fake hype, clickbait promises, and breathless run-ons. ",
+        "HOOK DESIGN: the first 3–5 spoken words must carry the strongest curiosity, suspense, surprising contrast, relatable POV, or direct challenge. Start with the hook itself; never warm up with greetings, background, or a generic introduction. ",
+        "Use varied hook families naturally: curiosity gaps, a strange specific detail, a fair suspense promise, relatable POV, a sharp question that invites debate, or a memorable punchy one-liner. Examples of forms include \"Nobody notices this...\", \"POV: you just realized...\", \"Would you choose this?\", or \"One tiny mistake changed everything.\" Never copy these mechanically or use empty bait like \"wait till the end\" unless the ending genuinely earns it. ",
+        "CAPTION RETENTION: put the core hook in the opening caption words; assume viewers decide before expanding a description. Do not reveal the final answer or punchline in the opening caption. Make each later caption add a clue, contrast, consequence, or new question. ",
+        "READING RHYTHM: vary caption phrase length with the spoken beat and visual hold. Use compact 2–4 word bursts for rapid moments, and occasionally a slightly longer readable line when a deliberate hold helps the viewer finish reading. Never make every caption the same length or flash text faster than it can be read. ",
+        "PAYOFF AND ENDING: resolve the curiosity promised by the hook. End with a specific debate question, choice, or loop-friendly final thought only when it naturally fits; do not append generic engagement bait to every Short. ",
+        "Keep each caption beat concise and rhythmically distinct; favor short spoken phrases that can be delivered cleanly at a brisk 2x voice rate, using compact wording and clean pauses to preserve intelligibility. ",
         "Create deliberate cadence: alternate short punchy lines with occasional longer explanatory lines; never make every sentence or beat the same length. ",
         "Open immediately with surprise, danger, contradiction, a bold question, or an intriguing result. Avoid slow introductions and background exposition before the hook. ",
         "Every beat must change the situation or the viewer's understanding. Escalate stakes or curiosity beat by beat; end most non-final beats on a reveal, unanswered question, decision, or sharp turn. ",
@@ -802,9 +809,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 )
                 question_total = len(_words(str(parsed.get("question") or "")))
                 total = scene_total + question_total
-                total_min, total_max = (100, 120) if duration_profile == PUBLISHER_SHORT else (65, 85)
+                total_min, total_max = (100, 120) if duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION} else (65, 85)
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
-                if duration_profile == PUBLISHER_SHORT:
+                if duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION}:
                     scene_min, scene_max = (18, 30) if compact else (12, 15)
                     question_min, question_max = 6, 20
                 else:

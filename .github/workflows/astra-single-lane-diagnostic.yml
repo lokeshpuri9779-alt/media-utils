@@ -135,7 +135,7 @@ jobs:
             --output "output/${{ inputs.lane || 'mystery' }}/candidate.json" \
             --history data/story_history.jsonl \
             --lane "${{ inputs.lane || 'mystery' }}" \
-            --duration-profile publisher_short_50_60_v1 \
+            --duration-profile publisher_any_duration_v1 \
             --seed "${{ inputs.seed || '20261213' }}" \
 
 
