@@ -15318,6 +15318,66 @@
       "video_id": "3gdviKXCUBY",
       "confirmed_at": "2026-12-16T07:44:36.043894+00:00",
       "title": "A closer look at jiohotstar | RAYVAN"
+    },
+    {
+      "content_id": "rayvan-free-original-e7b45419432874c7",
+      "video_id": "6vhJJzfxyQ0",
+      "confirmed_at": "2026-12-16T15:30:41.652096+00:00",
+      "title": "The Otter's Quiet Crossing",
+      "story_beats": [
+        {
+          "headline": "THE STONE LINE",
+          "speech": "A river otter found a line of smooth stones arranged across the shallow stream near home. Each morning the otter added one more, yet the line always ended just before reaching the opposite bank. The otter studied the water before stepping closer.",
+          "visual": "otter",
+          "visual_prompt": "A river otter on a woodland forest riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
+          "visual_intent": "A river otter on a woodland forest riverbank studying a short line of smooth stones that ends in the shallow stream before the opposite bank.",
+          "story_environment": "forest",
+          "story_subject": "otter",
+          "label": "AN UNFINISHED PATH",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "LEAVES SHOW THE WAY",
+          "speech": "The otter tested the current and noticed that floating leaves gathered beside a fallen branch. The stones were not a bridge at all; they marked the quietest route through the water safely. It never needed to cross the strongest current.",
+          "visual": "otter",
+          "visual_prompt": "The same otter watches floating leaves gather beside a fallen branch in a woodland forest stream, studying the quieter water route.",
+          "visual_intent": "The same otter watches floating leaves gather beside a fallen branch in a woodland forest stream, studying the quieter water route.",
+          "story_environment": "forest",
+          "story_subject": "otter",
+          "label": "READ THE CURRENT",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE RIVER ROSE",
+          "speech": "After a night of heavy rain, the branch shifted and the current grew stronger. The otter waited until the river slowed, then moved the loose stones toward a sheltered bend nearby, away from danger. The stones stayed visible beside the safer route.",
+          "visual": "otter",
+          "visual_prompt": "The otter waits beside a swollen forest stream after rain, watching the current settle near a sheltered wooded bend.",
+          "visual_intent": "The otter waits beside a swollen forest stream after rain, watching the current settle near a sheltered wooded bend.",
+          "story_environment": "forest",
+          "story_subject": "otter",
+          "label": "WAIT FOR SAFETY",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A ROUTE FOR ALL",
+          "speech": "By sunrise, the otter had marked a safe crossing that stayed above the deepest channel. Other river animals used the route, and the otter left the stones in place as a quiet guide. The river carried the lesson downstream.",
+          "visual": "otter",
+          "visual_prompt": "The otter stands beside a marked shallow crossing in a woodland forest stream as the calm route becomes visible above the deeper channel.",
+          "visual_intent": "The otter stands beside a marked shallow crossing in a woodland forest stream as the calm route becomes visible above the deeper channel.",
+          "story_environment": "forest",
+          "story_subject": "otter",
+          "label": "A SHARED CROSSING",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
