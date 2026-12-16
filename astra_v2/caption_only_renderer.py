@@ -32,25 +32,28 @@ def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
             handle.write(f"file '{segment.as_posix()}'\n")
 
 
-def caption_chunks(text: str, max_words: int = 7) -> list[str]:
-    """Split narration into readable caption phrases without orphaning a tiny tail."""
+def caption_chunks(text: str, max_words: int = 8) -> list[str]:
+    """Split into balanced cards at sentence boundaries whenever possible."""
     words = re.findall(r"\S+", str(text).strip())
-    chunks, current = [], []
+    sentences, current = [], []
     for word in words:
         current.append(word)
-        terminal = bool(re.search(r"[.!?][\"')\]]*$", word))
-        pause_point = bool(re.search(r"[,;:—–][\"')\]]*$", word))
-        if len(current) >= max_words or (terminal and len(current) >= 3) or (pause_point and len(current) >= 4):
-            chunks.append(" ".join(current))
+        if re.search(r"[.!?][\"')\]]*$", word):
+            sentences.append(current)
             current = []
     if current:
-        chunks.append(" ".join(current))
-    if (len(chunks) > 1 and len(chunks[-1].split()) < 5
-            and not re.search(r"[.!?,;:—–][\"')\]]*$", chunks[-2].rstrip())):
-        tail = chunks.pop().split()
-        previous = chunks.pop().split()
-        split_at = max(2, min(len(previous) - 1, round((len(previous) + len(tail)) / 2)))
-        chunks.extend([" ".join(previous[:split_at]), " ".join(previous[split_at:] + tail)])
+        sentences.append(current)
+
+    chunks = []
+    for sentence in sentences:
+        count = len(sentence)
+        group_count = max(1, math.ceil(count / max_words))
+        base, extra = divmod(count, group_count)
+        sizes = [base + 1] * extra + [base] * (group_count - extra)
+        offset = 0
+        for size in sizes:
+            chunks.append(" ".join(sentence[offset:offset + size]))
+            offset += size
     return [chunk for chunk in chunks if chunk]
 
 
