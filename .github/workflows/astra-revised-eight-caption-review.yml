@@ -1,6 +1,9 @@
 name: ASTRA Revised Eight — Offline Caption Review Render
 
 on:
+  push:
+    branches:
+      - astra/revised-eight-caption-review
   workflow_dispatch:
     inputs:
       voice:
