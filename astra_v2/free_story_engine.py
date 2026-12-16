@@ -146,7 +146,8 @@ def catalog():
         cid = "rayvan-free-original-" + hashlib.sha256(arc["key"].encode()).hexdigest()[:16]
         stories.append({
             "genre": "fiction", "kind": "microfiction",
-            "production_ready": True, "content_id": cid,
+            "production_ready": (arc["key"] in SCENE_ENVIRONMENTS and arc["key"] in SCENE_INTENTS),
+            "content_id": cid,
             "title": arc["title"], "hook": arc["beats"][0][0],
             **({"story_environment": SCENE_ENVIRONMENTS[arc["key"]]}
                if arc["key"] in SCENE_ENVIRONMENTS else {}),
