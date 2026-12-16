@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 from astra_v2.caption_production_approval import verify_caption_production_approval
-from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, PROFILES
+from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PROFILES
 
 
 def _read(path: Path):
