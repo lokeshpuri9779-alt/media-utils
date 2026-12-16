@@ -19,7 +19,7 @@ on:
         default: af_heart
         type: string
       speed:
-        description: Narration speed (0.75–1.25)
+        description: Narration speed (0.5–2.0)
         required: true
         default: "1.04"
         type: string
@@ -108,9 +108,17 @@ jobs:
               if candidate.get(key) is not False:
                   raise SystemExit(f"Candidate promotion flag is not false: {key}")
           scenes = candidate.get("performance_scenes")
-          roles = ["hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"]
-          if not isinstance(scenes, list) or [scene.get("role") for scene in scenes] != roles:
-              raise SystemExit("Candidate must contain the exact seven-scene story sequence")
+          if not isinstance(scenes, list) or not scenes:
+              raise SystemExit("Candidate must contain one or more performance scenes")
+          spoken_beats = []
+          for index, scene in enumerate(scenes, start=1):
+              if not isinstance(scene, dict):
+                  raise SystemExit(f"Scene {index} must be an object")
+              spoken = " ".join(str(scene.get("speech") or scene.get("narration") or "").split())
+              if spoken:
+                  spoken_beats.append(spoken)
+          if not spoken_beats:
+              raise SystemExit("At least one scene must contain spoken narration")
           if packet.get("approved_count") != 0 or packet.get("rendering_triggered") is not False or packet.get("publication_triggered") is not False:
               raise SystemExit("Review packet is not review-only")
           if queue.get("approved_count") != 0 or queue.get("rendering_triggered") is not False or queue.get("publication_triggered") is not False:
