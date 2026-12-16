@@ -72,8 +72,6 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
         self.assertFalse(report["queue_written"])
         self.assertFalse(report["published"])
         self.assertEqual(report["proposed_mapping_only"]["renderer"], "caption_only")
-        self.assertIn(
-        )
         self.assertEqual(report["caption_duration_profile"], "legacy_review_28_40_v1")
         self.assertEqual(report["duration_contracts"]["caption_renderer_seconds"]["minimum"], 28.0)
         self.assertEqual(report["duration_contracts"]["batch_aggregator_seconds"]["maximum"], 40.0)
