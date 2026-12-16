@@ -1,0 +1,41 @@
+{
+  "schema_version": 1,
+  "caption_duration_profile": "publisher_any_duration_v1",
+  "kind": "github_local_caption_content",
+  "content_type": "brain_puzzle",
+  "structure_type": "puzzle_challenge_reveal",
+  "engagement_format": "memory_test",
+  "tone": "urgent-but-calm",
+  "opening_pattern": "direct_challenge",
+  "payoff_type": "practical_lesson",
+  "source": "qwen3_4b_local_github_actions",
+  "research_sources": [],
+  "content_id": "rayvan-revision-2e6f7cdfe1d4bffa5462",
+  "title": "Three Switches, One Answer",
+  "premise": "A classic logic puzzle asks you to identify which of three switches controls a bulb in another room, using one visit to the bulb room.",
+  "question": "Can you identify the correct switch with only one visit?",
+  "performance_scenes": [
+    {
+      "role": "challenge",
+      "speech": "Three switches are outside a closed room. Inside is one old-fashioned bulb. Only one switch controls it. You may enter the room once."
+    },
+    {
+      "role": "thinking_pause",
+      "speech": "You can turn switches on and off before entering. How can you use more than just the bulb’s light? Think it through."
+    },
+    {
+      "role": "answer",
+      "speech": "Turn switch one on for a few minutes, then turn it off. Turn switch two on. Leave switch three off. Now enter the room."
+    },
+    {
+      "role": "explanation",
+      "speech": "If the bulb is glowing, switch two controls it. If it is off but warm, switch one controls it. If it is off and cool, switch three is the answer."
+    }
+  ],
+  "word_count": 99,
+  "premise_fingerprint": "2e6f7cdfe1d4bffa5462731822c3d0c374f0d65814e074681b2d63119bb49aa3",
+  "approved": false,
+  "production_ready": false,
+  "published": false,
+  "revision_status": "editorial_rewrite_pending_review"
+}
