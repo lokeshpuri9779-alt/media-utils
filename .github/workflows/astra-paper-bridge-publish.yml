@@ -1,0 +1,72 @@
+name: ASTRA Manual Caption Short - Public Upload
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "manual-candidates/paper-bridge.approval.json"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: astra-manual-caption-public-upload
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ASTRA_CHANNEL: rayvan
+      ASTRA_MANUAL_CAPTION_CANDIDATE: manual-candidates/paper-bridge.json
+      ASTRA_MANUAL_CAPTION_APPROVAL: manual-candidates/paper-bridge.approval.json
+      ASTRA_MANUAL_CAPTION_ARTIFACT_DIR: manual-render
+      YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+      YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+      YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+      YOUTUBE_COMMUNITY_CLIENT_ID: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_ID }}
+      YOUTUBE_COMMUNITY_CLIENT_SECRET: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_SECRET }}
+      YOUTUBE_COMMUNITY_REFRESH_TOKEN: ${{ secrets.YOUTUBE_COMMUNITY_REFRESH_TOKEN }}
+      ASTRA_OAUTH_PRIORITY: ${{ vars.ASTRA_OAUTH_PRIORITY || 'primary' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Read the exact reviewed render run ID
+        id: approval
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          data = json.loads(Path("manual-candidates/paper-bridge.approval.json").read_text(encoding="utf-8"))
+          run_id = str(data.get("render_run_id") or "")
+          if not run_id.isdigit() or data.get("decision") != "approve_public_upload":
+              raise SystemExit("Invalid or missing explicit public-upload approval")
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as handle:
+              handle.write("render_run_id=" + run_id + "\n")
+          PY
+      - name: Download the exact reviewed render artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-manual-caption-paper-bridge-${{ steps.approval.outputs.render_run_id }}
+          run-id: ${{ steps.approval.outputs.render_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: manual-render
+      - name: Install ffprobe and YouTube API dependency
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --disable-pip-version-check "httpx==0.28.1"
+      - name: Verify hashes, editorial review, captions and MP4, then upload publicly
+        run: python -m astra_v2.upload_manual_caption_short
+      - name: Preserve public upload receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-manual-caption-upload-receipt-${{ github.run_id }}
+          path: manual-caption-upload-receipt.json
+          if-no-files-found: ignore
+          retention-days: 30
