@@ -120,7 +120,12 @@ class CaptionChunkTests(unittest.TestCase):
         self.assertGreater(float(abs(track).max()), 0.0)
         self.assertLess(float(abs(track).max()), 0.05)
 
-    def test_caption_sound_effect_track_preserves_fractional_duration_sample_count(self):\n        sample_count = 950767\n        track = _caption_sound_effects(sample_count / 24000, [])\n        self.assertEqual(len(track), sample_count)\n\n    def test_mp4_verification_requires_both_video_and_audio_streams(self):
+    def test_caption_sound_effect_track_preserves_fractional_duration_sample_count(self):
+        sample_count = 950767
+        track = _caption_sound_effects(sample_count / 24000, [])
+        self.assertEqual(len(track), sample_count)
+
+    def test_mp4_verification_requires_both_video_and_audio_streams(self):
         with patch("astra_v2.caption_only_renderer.get_ffmpeg_exe", return_value="ffmpeg"), \
              patch("astra_v2.caption_only_renderer.subprocess.run") as run:
             _verify_mp4_streams(Path("sample.mp4"))
