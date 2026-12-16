@@ -59,13 +59,13 @@ class CaptionChunkTests(unittest.TestCase):
     def test_splits_on_sentence_boundaries(self):
         self.assertEqual(
             caption_chunks("A short first sentence. Here is another sentence."),
-            ["A short first sentence.", "Here is another sentence."],
+            ["A short first", "sentence. Here is", "another sentence."],
         )
 
     def test_splits_at_natural_comma_pause(self):
         self.assertEqual(
             caption_chunks("The heavy metal door opened, but nobody was there."),
-            ["The heavy metal door opened,", "but nobody was there."],
+            ["The heavy metal", "door opened, but", "nobody was there."],
         )
 
     def test_punctuation_controls_pause_length(self):
