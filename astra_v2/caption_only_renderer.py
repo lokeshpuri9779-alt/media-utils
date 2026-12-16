@@ -63,7 +63,9 @@ def phrase_pause_seconds(phrase: str) -> float:
 
 def _caption_sound_effects(duration: float, boundaries: list[float], sample_rate: int = RATE) -> np.ndarray:
     """Create subtle, locally synthesized transition whooshes and reveal impacts."""
-    track = np.zeros(max(1, int(duration * sample_rate)), dtype=np.float32)
+    # Round back to the nearest sample so effects align with narration.
+    sample_count = max(1, int(round(float(duration) * sample_rate)))
+    track = np.zeros(sample_count, dtype=np.float32)
     for index, start in enumerate(boundaries):
         if index % 2 and index != len(boundaries) - 1:
             continue
