@@ -45,7 +45,8 @@ def caption_chunks(text: str, max_words: int = 7) -> list[str]:
             current = []
     if current:
         chunks.append(" ".join(current))
-    if len(chunks) > 1 and len(chunks[-1].split()) < 5:
+    if (len(chunks) > 1 and len(chunks[-1].split()) < 5
+            and not re.search(r"[.!?,;:—–][\"')\]]*$", chunks[-2].rstrip())):
         tail = chunks.pop().split()
         previous = chunks.pop().split()
         split_at = max(2, min(len(previous) - 1, round((len(previous) + len(tail)) / 2)))
