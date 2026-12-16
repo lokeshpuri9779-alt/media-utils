@@ -1,18 +1,17 @@
 {
-  "render_run_id": "49802479566",
-  "candidate_id": "rayvan-original-lighthouse-belt-v1",
+  "render_run_id": "49824327520",
+  "candidate_id": "rayvan-original-empty-bird-feeder-v1",
   "decision": "approve_public_upload",
   "reviewer": "ChatGPT editorial review",
-  "reviewed_at": "2026-12-16T13:04:00Z",
-  "review_notes": "Reviewed the complete fictional narration for logical continuity, complete sentences, originality against the known recent uploads, and suitability. The cause and resolution are consistent: the bulb remains powered while a slipped drive belt stops the rotating lens. Checked the rendered 1080x1920 MP4, audio/video streams, 19 sentence-aligned caption cards, full word coverage, 40.97-second duration, and readable card lengths. Caption timing is character-weighted estimation rather than forced word alignment.",
-  "candidate_sha256": "732c8cd95b469da943c6c993da04d6a36bc5a8924dfd9b67d279dde3c44dcf23",
-  "video_sha256": "72b7e5ba656904731b85d902dae5125a9d962a3d84ee9eead6735e4050d515bb",
-  "captions_sha256": "1f9765c9f6d251f172a74c8560423ea9e271b52e955cd62b2b596956f139773b",
+  "reviewed_at": "2026-12-16T14:52:00Z",
+  "review_notes": "Reviewed the complete fictional story for sentence completeness, causal continuity and clear payoff. Nila notices the feeder empties before birds arrive, observes ants carrying spilled seed toward a crack, removes the spill and hangs the feeder so the birds can return. Checked the rendered 1080x1920 MP4, one audio and one video stream, approximately 37.7-second duration, all 16 captions containing 5–8 words, continuous Kokoro narration, and passed renderer quality checks. Caption windows are character-weighted estimates, not forced word alignment; no claim of exact word-level synchronization.",
+  "candidate_sha256": "b97c01560a807f9603fa2ce7a0d483a5ef015545b226812661f87323fd9d11f8",
+  "video_sha256": "8619fe396b9cfd473d16accfe51f7f8b92093cf7baeab63b17a77ed77eeebf1e",
+  "captions_sha256": "e5485a6888017a1ea1319c4ec086742281c049633437898032304c91f1268f80",
   "tags": [
     "captioned storytelling",
-    "lighthouse mystery",
     "original short story",
-    "fictional mystery"
-  ],
-  "retry_attempt": 2
+    "bird feeder mystery",
+    "garden mystery"
+  ]
 }
