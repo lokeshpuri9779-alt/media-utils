@@ -56,6 +56,15 @@ class CaptionChunkTests(unittest.TestCase):
                 with Image.open(output) as image:
                     self.assertEqual(image.size, (1080, 1920))
 
+    def test_varied_style_rotates_distinct_visual_treatments(self):
+        with tempfile.TemporaryDirectory() as directory:
+            rendered = []
+            for index in range(5):
+                output = Path(directory) / f"varied-{index}.png"
+                _caption_frame("A different visual treatment for every beat.", output, index, style="varied")
+                with Image.open(output) as image:
+                    rendered.append(image.tobytes())
+            self.assertEqual(len(set(rendered)), 5)
     def test_splits_on_sentence_boundaries(self):
         self.assertEqual(
             caption_chunks("A short first sentence. Here is another sentence."),
