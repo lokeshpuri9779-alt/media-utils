@@ -32,7 +32,7 @@ def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
             handle.write(f"file '{segment.as_posix()}'\n")
 
 
-def caption_chunks(text: str, max_words: int = 4) -> list[str]:
+def caption_chunks(text: str, max_words: int = 5) -> list[str]:
     """Split narration into readable punctuation-aware caption phrases."""
     words = re.findall(r"\S+", str(text).strip())
     chunks, current = [], []
@@ -54,12 +54,13 @@ def phrase_pause_seconds(phrase: str) -> float:
     while value.endswith(('"', "'", ')', ']', '}')):
         value = value[:-1]
     if value.endswith((".", "!", "?")):
-        return 0.36
+        return 0.48
     if value.endswith(("—", "–")):
-        return 0.24
+        return 0.30
     if value.endswith((",", ";", ":")):
-        return 0.18
-    return 0.10
+        return 0.25
+    # A visible, consistent breath between caption cards, even mid-sentence.
+    return 0.18
 
 def _caption_sound_effects(duration: float, boundaries: list[float], sample_rate: int = RATE) -> np.ndarray:
     """Create subtle, locally synthesized transition whooshes and reveal impacts."""
@@ -332,10 +333,9 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                              "caption_style": resolved_caption_style})
             cursor += segment_duration
             zoom_limit = {"control": "1.03", "kinetic": "1.06", "cinematic": "1.09",
-                          "editorial": "1.05", "neon": "1.07", "paper": "1.04",
-                          "varied": "1.07"}[caption_style]
-            zoom_step = "0.0005" if caption_style in {"control", "paper"} else "0.0008"
-            fade_duration = "0.24" if caption_style in {"cinematic", "editorial"} else "0.14"
+                          "editorial": "1.05", "neon": "1.07", "paper": "1.04"}[resolved_caption_style]
+            zoom_step = "0.0005" if resolved_caption_style in {"control", "paper"} else "0.0008"
+            fade_duration = "0.24" if resolved_caption_style in {"cinematic", "editorial"} else "0.14"
             fade_out_start = max(0.0, segment_duration - 0.10)
             video_filter = (
                 f"zoompan=z='min(zoom+{zoom_step},{zoom_limit})':"
@@ -376,13 +376,12 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         sidecar = {
             "schema_version": 1, "fps": FPS,
             "caption_duration_profile": duration_profile,
-            "narration_pause_profile": "faster_punctuation_adaptive_v2",
+            "narration_pause_profile": "steady_readable_v2",
             "duration_profile_within_range": duration_check["within_profile"],
             "duration_seconds": round(cursor, 3), "captions": manifest,
-            "narration_pause_profile": "punctuation_adaptive_v1",
             "burned_in": True,
             "overlay_method": "animated_caption_zoom_on_cinematic_gradient_background",
-            "caption_style": caption_style,
+            "caption_style": resolved_caption_style,
             "audio_loudness_target_lufs": -14,
             "audio_mastering": "highpass_compression_loudness_normalization_limiter",
             "sound_effect_profile": "subtle_synthesized_transition_whoosh_v1",
@@ -394,8 +393,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     return {"output": str(target), "duration_seconds": round(cursor, 3),
             "duration_profile_within_range": duration_check["within_profile"],
             "caption_count": len(chunks), "resolution": "1080x1920",
-            "voice": voice, "speed": round(float(speed), 3), "caption_style": resolved_caption_style, "caption_duration_profile": duration_profile,
-            "caption_style": caption_style,
+            "voice": voice, "speed": round(float(speed), 3),
+            "caption_style": resolved_caption_style, "caption_duration_profile": duration_profile,
             "burned_in_captions": True, "caption_coverage_complete": sidecar["caption_coverage_complete"],
             "quality_check": "passed", "published": False}
 
@@ -405,7 +404,7 @@ def main():
     parser.add_argument("--script", required=True, help="Text narration")
     parser.add_argument("--output", required=True, help="Destination .mp4")
     parser.add_argument("--voice", default="af_heart")
-    parser.add_argument("--speed", type=float, default=2.0)
+    parser.add_argument("--speed", type=float, default=0.95)
     parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
     parser.add_argument("--caption-style", choices=("control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"),
                         default="varied")
