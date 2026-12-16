@@ -125,4 +125,4 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-# Review-only render trigger: no publishing or approval actions.
+# Review-only render trigger: ffprobe verification installed; no publishing or approval actions.
