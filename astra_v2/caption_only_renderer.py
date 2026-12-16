@@ -33,7 +33,7 @@ def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
 
 
 def caption_chunks(text: str, max_words: int = 5) -> list[str]:
-    """Split narration into readable punctuation-aware caption phrases."""
+    """Split narration into readable caption phrases without orphaning a tiny tail."""
     words = re.findall(r"\S+", str(text).strip())
     chunks, current = [], []
     for word in words:
@@ -45,7 +45,27 @@ def caption_chunks(text: str, max_words: int = 5) -> list[str]:
             current = []
     if current:
         chunks.append(" ".join(current))
-    return chunks
+    if len(chunks) > 1 and len(chunks[-1].split()) < 3:
+        tail = chunks.pop().split()
+        previous = chunks.pop().split()
+        split_at = max(2, len(previous) - (3 - len(tail)))
+        chunks.extend([" ".join(previous[:split_at]), " ".join(previous[split_at:] + tail)])
+    return [chunk for chunk in chunks if chunk]
+
+
+def _caption_durations(chunks: list[str], audio_duration: float) -> list[float]:
+    """Estimate caption windows over one uninterrupted narration performance."""
+    if not chunks or audio_duration <= 0:
+        return []
+    weights = []
+    for chunk in chunks:
+        spoken = re.sub(r"[^\w']", "", chunk)
+        punctuation = len(re.findall(r"[,;:—–.!?]", chunk))
+        weights.append(max(1, len(spoken)) + punctuation * 2.5)
+    total = sum(weights)
+    durations = [audio_duration * weight / total for weight in weights]
+    durations[-1] = max(0.01, audio_duration - sum(durations[:-1]))
+    return durations
 
 
 def phrase_pause_seconds(phrase: str) -> float:
@@ -234,7 +254,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                          speed: float = 0.95, fps: int = FPS,
                          duration_profile: str = LEGACY_REVIEW,
                          caption_style: str = "varied") -> dict:
-    """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
+    """Synthesize continuous narration, estimate caption windows, and mux MP4."""
     narration = " ".join(str(narration).split())
     if not narration:
         raise ValueError("Narration is required")
@@ -262,24 +282,22 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         raise ValueError("Unsupported caption duration profile")
 
     def synthesize_at(requested_speed: float):
-        parts, phrase_durations = [], []
-        for phrase in chunks:
-            samples, sample_rate = engine.create(
-                phrase, voice=voice, speed=float(requested_speed), lang="en-us"
-            )
-            samples = np.asarray(samples, dtype=np.float32)
-            if sample_rate != RATE or not len(samples) or not np.isfinite(samples).all():
-                raise RuntimeError("Kokoro returned invalid narration audio")
-            peak = float(np.max(np.abs(samples)))
-            if peak > 0:
-                samples = samples * (0.72 / peak)
-            parts.append(samples)
-            phrase_durations.append(len(samples) / RATE)
-        return parts, phrase_durations
+        samples, sample_rate = engine.create(
+            str(narration).strip(), voice=voice, speed=float(requested_speed), lang="en-us"
+        )
+        samples = np.asarray(samples, dtype=np.float32)
+        if sample_rate != RATE or not len(samples) or not np.isfinite(samples).all():
+            raise RuntimeError("Kokoro returned invalid continuous narration audio")
+        peak = float(np.max(np.abs(samples)))
+        if peak > 0:
+            samples = samples * (0.72 / peak)
+        return samples
 
-    audio_parts, durations = synthesize_at(float(speed))
-    pauses = [phrase_pause_seconds(phrase) for phrase in chunks[:-1]]
-    actual_duration = sum(durations) + sum(pauses)
+    continuous_audio = synthesize_at(float(speed))
+    audio_duration = len(continuous_audio) / RATE
+    durations = _caption_durations(chunks, audio_duration)
+    pauses = [0.0] * max(0, len(chunks) - 1)
+    actual_duration = audio_duration
     duration_check = validate_duration_profile(
         {"caption_duration_profile": duration_profile}, actual_duration
     )
@@ -287,9 +305,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         adjusted_speed = _fit_speed_to_duration(float(speed), actual_duration,
                                                 duration_profile=duration_profile)
         if abs(adjusted_speed - float(speed)) >= 0.01:
-            audio_parts, durations = synthesize_at(adjusted_speed)
+            continuous_audio = synthesize_at(adjusted_speed)
+            audio_duration = len(continuous_audio) / RATE
+            durations = _caption_durations(chunks, audio_duration)
             speed = adjusted_speed
-            actual_duration = sum(durations) + sum(pauses)
+            actual_duration = audio_duration
             duration_check = validate_duration_profile(
                 {"caption_duration_profile": duration_profile}, actual_duration
             )
@@ -297,12 +317,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     with tempfile.TemporaryDirectory(prefix="astra-caption-") as temp:
         work = Path(temp)
         concat_path = work / "audio.wav"
-        combined = []
-        for i, samples in enumerate(audio_parts):
-            combined.append(samples)
-            if i < len(pauses):
-                combined.append(np.zeros(int(RATE * pauses[i]), dtype=np.float32))
-        pcm = np.concatenate(combined)
+        # Preserve the entire narration as one uninterrupted TTS performance.
+        pcm = continuous_audio.copy()
         boundaries = []
         elapsed = 0.0
         for index, duration in enumerate(durations):
