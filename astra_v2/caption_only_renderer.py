@@ -97,7 +97,7 @@ def _fit_speed_to_duration(speed: float, duration_seconds: float,
     target = target_seconds or (55.0 if duration_profile == PUBLISHER_SHORT else 34.0)
     if target <= 0:
         raise ValueError("Target duration must be positive")
-    return max(0.65, min(1.6, float(speed) * duration_seconds / target))
+    return max(0.65, min(2.0, float(speed) * duration_seconds / target))
 
 
 def _font(size: int):
@@ -213,15 +213,15 @@ def _verify_mp4_streams(target: Path) -> None:
 
 
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
-                         speed: float = 1.25, fps: int = FPS,
+                         speed: float = 2.0, fps: int = FPS,
                          duration_profile: str = LEGACY_REVIEW,
                          caption_style: str = "kinetic") -> dict:
     """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
     narration = " ".join(str(narration).split())
     if not narration:
         raise ValueError("Narration is required")
-    if not 0.75 <= float(speed) <= 1.5:
-        raise ValueError("Voice speed must be between 0.75 and 1.5")
+    if not 0.75 <= float(speed) <= 2.0:
+        raise ValueError("Voice speed must be between 0.75 and 2.0")
     if int(fps) != FPS:
         raise ValueError("Only 30 fps output is supported")
     if caption_style not in {"control", "kinetic", "cinematic"}:
@@ -381,7 +381,7 @@ def main():
     parser.add_argument("--script", required=True, help="Text narration")
     parser.add_argument("--output", required=True, help="Destination .mp4")
     parser.add_argument("--voice", default="af_heart")
-    parser.add_argument("--speed", type=float, default=1.25)
+    parser.add_argument("--speed", type=float, default=2.0)
     parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
     parser.add_argument("--caption-style", choices=("control", "kinetic", "cinematic"),
                         default="kinetic")
