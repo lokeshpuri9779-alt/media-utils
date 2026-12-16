@@ -244,7 +244,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     if caption_style not in {"control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"}:
         raise ValueError("Unsupported caption style")
     # Import lazily so text-only validation/tests do not download or initialize models.
-    from studio_renderer import voice_engine
+    from astra_v2.kokoro_voice import voice_engine
     engine = voice_engine()
     chunks = caption_chunks(narration)
     target = Path(output).expanduser()
