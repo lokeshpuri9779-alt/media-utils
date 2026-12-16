@@ -97,8 +97,10 @@ class CaptionChunkTests(unittest.TestCase):
 
     def test_publisher_profile_uses_55_second_target_and_strict_bounds(self):
         self.assertEqual(_fit_speed_to_duration(1.04, 55.0, duration_profile=PUBLISHER_SHORT), 1.04)
-        self.assertLess(_fit_speed_to_duration(1.04, 45.0, duration_profile=PUBLISHER_SHORT), 1.04)
-        self.assertGreater(_fit_speed_to_duration(1.04, 65.0, duration_profile=PUBLISHER_SHORT), 1.04)
+        self.assertLess(_fit_speed_to_duration(1.04, 49.0, duration_profile=PUBLISHER_SHORT), 1.04)
+        self.assertGreater(_fit_speed_to_duration(1.04, 61.0, duration_profile=PUBLISHER_SHORT), 1.04)
+        self.assertGreater(_fit_speed_to_duration(1.04, 60.0, duration_profile=PUBLISHER_SHORT), 1.04)
+        self.assertLess(_fit_speed_to_duration(1.04, 50.0, duration_profile=PUBLISHER_SHORT), 1.04)
 
     def test_mp4_verification_requires_both_video_and_audio_streams(self):
         with patch("astra_v2.caption_only_renderer.get_ffmpeg_exe", return_value="ffmpeg"), \
