@@ -24,12 +24,22 @@ def sha256(path: Path) -> str:
 
 
 def probe_video(path: Path) -> dict:
-    result = subprocess.run(
-        ["ffprobe", "-v", "error", "-show_entries",
-         "stream=codec_type,width,height:format=duration", "-of", "json", str(path)],
-        check=True, capture_output=True, text=True,
-    )
-    return json.loads(result.stdout)
+    """Inspect MP4 streams with PyAV, avoiding a system ffprobe dependency."""
+    import av
+
+    with av.open(str(path)) as container:
+        streams = []
+        for stream in container.streams:
+            if stream.type == "video":
+                streams.append({
+                    "codec_type": "video",
+                    "width": int(stream.width or 0),
+                    "height": int(stream.height or 0),
+                })
+            elif stream.type == "audio":
+                streams.append({"codec_type": "audio"})
+        duration = float(container.duration or 0) / float(av.time_base)
+    return {"streams": streams, "format": {"duration": str(duration)}}
 
 
 def validate_package(candidate_path: Path, approval_path: Path, artifact_root: Path):
