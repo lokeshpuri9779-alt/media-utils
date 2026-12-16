@@ -127,19 +127,28 @@ def _caption_emphasis_index(words: list[str]) -> int:
 
 def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
     """Draw cinematic gradient artwork with a high-contrast animated-caption plate."""
-    if style not in {"control", "kinetic", "cinematic"}:
+    if style not in {"control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"}:
         raise ValueError("Unsupported caption style")
+    if style == "varied":
+        style = ("kinetic", "editorial", "neon", "paper", "cinematic")[index % 5]
     yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH]
     yv, xv = yy / max(1, HEIGHT - 1), xx / max(1, WIDTH - 1)
+    palettes = {
+        "control": ((5, 9, 22), (14, 18, 36), (9, 34, 48), (20, 8, 35)),
+        "kinetic": ((5, 9, 22), (14, 18, 36), (9, 34, 48), (20, 8, 35)),
+        "cinematic": ((8, 7, 24), (35, 19, 55), (50, 20, 75), (12, 45, 72)),
+        "editorial": ((27, 18, 12), (48, 32, 22), (88, 49, 24), (35, 55, 62)),
+        "neon": ((5, 5, 18), (20, 20, 28), (0, 78, 95), (85, 12, 90)),
+        "paper": ((27, 25, 20), (48, 43, 34), (85, 68, 38), (38, 65, 60)),
+    }
+    start, middle, glow_a_rgb, glow_b_rgb = palettes[style]
     base = np.zeros((HEIGHT, WIDTH, 3), dtype=np.float32)
-    base[:, :, 0] = 5 + 9 * yv
-    base[:, :, 1] = 9 + 9 * yv
-    base[:, :, 2] = 22 + 22 * yv
+    for channel in range(3):
+        base[:, :, channel] = start[channel] + (middle[channel] - start[channel]) * yv
     glow_a = np.exp(-(((xv - 0.16) / 0.48) ** 2 + ((yv - 0.20) / 0.28) ** 2) * 2.0)
     glow_b = np.exp(-(((xv - 0.88) / 0.42) ** 2 + ((yv - 0.82) / 0.30) ** 2) * 2.0)
-    base[:, :, 0] += 9 * glow_a + 20 * glow_b
-    base[:, :, 1] += 34 * glow_a + 8 * glow_b
-    base[:, :, 2] += 48 * glow_a + 35 * glow_b
+    for channel in range(3):
+        base[:, :, channel] += glow_a_rgb[channel] * glow_a + glow_b_rgb[channel] * glow_b
     image = Image.fromarray(np.uint8(np.clip(base, 0, 255)), "RGB")
     draw = ImageDraw.Draw(image, "RGBA")
     draw.rounded_rectangle((54, 300, WIDTH - 54, HEIGHT - 300), radius=54,
@@ -147,8 +156,14 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
     draw.rounded_rectangle((78, 332, WIDTH - 78, HEIGHT - 332), radius=42,
                            outline=(255, 255, 255, 16), width=2)
     words = str(text).split()
-    font_size = (108 if len(words) <= 4 else 92) if style == "cinematic" else (94 if len(words) <= 4 else 82)
-    font = _font(font_size)
+    font_size = {
+        "cinematic": 112 if len(words) <= 4 else 94,
+        "editorial": 100 if len(words) <= 4 else 86,
+        "neon": 104 if len(words) <= 4 else 88,
+        "paper": 96 if len(words) <= 4 else 82,
+    }.get(style, 94 if len(words) <= 4 else 82)
+    font_family = {"editorial": "serif", "paper": "serif", "neon": "mono"}.get(style, "sans")
+    font = _font(font_size, font_family)
     lines, current = [], []
     for word in words:
         candidate = " ".join(current + [word])
@@ -161,7 +176,7 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
         lines.append(current)
     while len(lines) > 3 and font_size > 54:
         font_size -= 4
-        font = _font(font_size)
+        font = _font(font_size, font_family)
         lines, current = [], []
         for word in words:
             candidate = " ".join(current + [word])
@@ -213,7 +228,7 @@ def _verify_mp4_streams(target: Path) -> None:
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                          speed: float = 2.0, fps: int = FPS,
                          duration_profile: str = LEGACY_REVIEW,
-                         caption_style: str = "kinetic") -> dict:
+                         caption_style: str = "varied") -> dict:
     """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
     narration = " ".join(str(narration).split())
     if not narration:
@@ -381,8 +396,8 @@ def main():
     parser.add_argument("--voice", default="af_heart")
     parser.add_argument("--speed", type=float, default=2.0)
     parser.add_argument("--duration-profile", choices=sorted(PROFILES), default=LEGACY_REVIEW)
-    parser.add_argument("--caption-style", choices=("control", "kinetic", "cinematic"),
-                        default="kinetic")
+    parser.add_argument("--caption-style", choices=("control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"),
+                        default="varied")
     args = parser.parse_args()
     print(json.dumps(render_caption_video(args.script, args.output, args.voice, args.speed,
                                          duration_profile=args.duration_profile,
