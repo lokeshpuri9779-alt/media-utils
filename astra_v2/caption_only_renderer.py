@@ -206,7 +206,7 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
             elif word_index % 3 == 1 and style != "control":
                 color = {"neon": (245, 100, 255, 255), "paper": (195, 220, 160, 255), "editorial": (135, 220, 225, 255)}.get(style, (117, 229, 226, 255))
             else:
-                color = (245, 239, 220, 255) if style == "paper" else (248, 250, 255, 255)
+                color = (42, 34, 24, 255) if style == "paper" else (248, 250, 255, 255)
             draw.text((x + 4, y + 7), word, font=font, fill=(0, 0, 0, 210),
                       stroke_width=7, stroke_fill=(0, 0, 0, 170))
             draw.text((x, y), word, font=font, fill=color,
@@ -239,7 +239,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         raise ValueError("Voice speed must be between 0.75 and 2.0")
     if int(fps) != FPS:
         raise ValueError("Only 30 fps output is supported")
-    if caption_style not in {"control", "kinetic", "cinematic"}:
+    if caption_style not in {"control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"}:
         raise ValueError("Unsupported caption style")
     # Import lazily so text-only validation/tests do not download or initialize models.
     from studio_renderer import voice_engine
