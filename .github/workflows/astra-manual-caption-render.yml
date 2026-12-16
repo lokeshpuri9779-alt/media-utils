@@ -8,6 +8,8 @@ on:
       - ".github/workflows/astra-manual-caption-render.yml"
       - "astra_v2/caption_only_renderer.py"
       - "astra_v2/caption_short_pipeline.py"
+      - "tests/test_caption_only_renderer.py"
+      - "tests/test_caption_short_pipeline.py"
 
 permissions:
   contents: read
