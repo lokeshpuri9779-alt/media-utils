@@ -32,7 +32,7 @@ def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
             handle.write(f"file '{segment.as_posix()}'\n")
 
 
-def caption_chunks(text: str, max_words: int = 3) -> list[str]:
+def caption_chunks(text: str, max_words: int = 4) -> list[str]:
     """Split narration into readable punctuation-aware caption phrases."""
     words = re.findall(r"\S+", str(text).strip())
     chunks, current = [], []
@@ -54,12 +54,12 @@ def phrase_pause_seconds(phrase: str) -> float:
     while value.endswith(('"', "'", ')', ']', '}')):
         value = value[:-1]
     if value.endswith((".", "!", "?")):
-        return 0.26
+        return 0.36
     if value.endswith(("—", "–")):
-        return 0.18
+        return 0.24
     if value.endswith((",", ";", ":")):
-        return 0.12
-    return 0.05
+        return 0.18
+    return 0.10
 
 def _caption_sound_effects(duration: float, boundaries: list[float], sample_rate: int = RATE) -> np.ndarray:
     """Create subtle, locally synthesized transition whooshes and reveal impacts."""
@@ -230,7 +230,7 @@ def _verify_mp4_streams(target: Path) -> None:
 
 
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
-                         speed: float = 2.0, fps: int = FPS,
+                         speed: float = 1.15, fps: int = FPS,
                          duration_profile: str = LEGACY_REVIEW,
                          caption_style: str = "varied") -> dict:
     """Synthesize each phrase, hold its caption for the exact phrase audio, mux MP4."""
@@ -247,6 +247,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     from studio_renderer import voice_engine
     engine = voice_engine()
     chunks = caption_chunks(narration)
+    # Keep one visual language throughout a Short; rotate palettes between videos,
+    # not between every caption card. This makes the reading rhythm predictable.
+    style_cycle = ("kinetic", "editorial", "neon", "paper", "cinematic")
+    resolved_caption_style = (style_cycle[sum(ord(char) for char in narration) % len(style_cycle)]
+                              if caption_style == "varied" else caption_style)
     target = Path(output).expanduser()
     if target.suffix.lower() != ".mp4":
         raise ValueError("Output filename must end in .mp4")
@@ -320,11 +325,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             segment_duration = duration + pause
             frame = work / f"caption-frame-{index:04d}.png"
             segment = work / f"segment-{index:04d}.mp4"
-            _caption_frame(phrase, frame, index, style=caption_style)
+            _caption_frame(phrase, frame, index, style=resolved_caption_style)
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
                              "visual": "animated_caption_on_solid_background",
-                             "caption_style": caption_style})
+                             "caption_style": resolved_caption_style})
             cursor += segment_duration
             zoom_limit = {"control": "1.03", "kinetic": "1.06", "cinematic": "1.09",
                           "editorial": "1.05", "neon": "1.07", "paper": "1.04",
@@ -389,7 +394,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     return {"output": str(target), "duration_seconds": round(cursor, 3),
             "duration_profile_within_range": duration_check["within_profile"],
             "caption_count": len(chunks), "resolution": "1080x1920",
-            "voice": voice, "speed": round(float(speed), 3), "caption_duration_profile": duration_profile,
+            "voice": voice, "speed": round(float(speed), 3), "caption_style": resolved_caption_style, "caption_duration_profile": duration_profile,
             "caption_style": caption_style,
             "burned_in_captions": True, "caption_coverage_complete": sidecar["caption_coverage_complete"],
             "quality_check": "passed", "published": False}
