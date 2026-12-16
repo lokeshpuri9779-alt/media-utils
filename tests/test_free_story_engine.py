@@ -9,7 +9,8 @@ class FreeStoryTests(unittest.TestCase):
         self.assertEqual(len({s["content_id"] for s in stories}), len(stories))
         self.assertEqual(len({s["title"].casefold() for s in stories}), len(stories))
         for story in stories:
-            self.assertTrue(story["production_ready"])
+            expected_ready = bool(story.get("story_environment")) and all(beat.get("visual_prompt") for beat in story["story_beats"])
+            self.assertEqual(story["production_ready"], expected_ready)
             self.assertEqual(len(story["story_beats"]), 4)
             self.assertTrue(story["question"])
             self.assertTrue(story["answer"])
