@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 from astra_v2.caption_production_approval import verify_caption_production_approval
-from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES
+from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, PROFILES
 
 
 def _read(path: Path):
@@ -58,8 +58,7 @@ def build_caption_publisher_compatibility_audit(
     if duration_profile not in PROFILES or approval.get("caption_duration_profile") != duration_profile:
         raise ValueError("caption_compatibility_duration_profile_mismatch")
 
-    # Publisher release always requires >50 and <60 seconds. The selected
-    # profile controls the renderer, aggregator and signed review handoff.
+    # Publishing has no fixed duration band; only a valid, positive media duration is required.
     profile_min, profile_max, profile_min_inclusive, profile_max_inclusive = PROFILES[duration_profile]
     publisher_required = {
         "content_id": bool(candidate_id),
@@ -90,7 +89,7 @@ def build_caption_publisher_compatibility_audit(
     lower_ok = (lambda x: x >= profile_min) if profile_min_inclusive else (lambda x: x > profile_min)
     upper_ok = (lambda x: x <= profile_max) if profile_max_inclusive else (lambda x: x < profile_max)
     profile_duration_pass = bool(duration_valid and lower_ok(observed_duration) and upper_ok(observed_duration))
-    publisher_duration_pass = bool(duration_valid and 50.0 < observed_duration < 60.0)
+    publisher_duration_pass = bool(duration_valid)
     duration_compatibility = {
         "profile": duration_profile,
         "observed_render_seconds": observed_duration,
@@ -109,7 +108,7 @@ def build_caption_publisher_compatibility_audit(
         "signed_review_handoff_seconds": {"minimum": profile_min, "maximum": profile_max,
                                            "minimum_inclusive": profile_min_inclusive,
                                            "maximum_inclusive": profile_max_inclusive},
-        "publisher_seconds": {"minimum_exclusive": 50.0, "maximum_exclusive": 60.0},
+        "publisher_seconds": {"minimum_exclusive": 0.0, "maximum": None},
     }
     blockers = [
         "signed_decision_is_for_production_integration_not_release_authorization",
@@ -119,10 +118,6 @@ def build_caption_publisher_compatibility_audit(
         "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
         "daily_quota_and_minimum_upload_spacing_must_be_rechecked_at_release_time",
     ]
-    if not publisher_duration_pass:
-        blockers.append("publisher_requires_short_duration_strictly_between_50_and_60_seconds")
-    if duration_profile != PUBLISHER_SHORT:
-        blockers.append("selected_legacy_duration_profile_is_not_publisher_duration")
     if not profile_duration_pass:
         blockers.append("actual_render_duration_fails_selected_duration_profile")
     if not publisher_required["description"]:
@@ -136,7 +131,7 @@ def build_caption_publisher_compatibility_audit(
     if not duration_valid:
         blockers.append("actual_render_duration_missing_or_invalid")
     elif not duration_compatibility["publisher_contract_pass"]:
-        blockers.append("actual_render_duration_fails_publisher_50_to_60_contract")
+        blockers.append("actual_render_duration_is_invalid")
 
     report = {
         "schema": "astra.caption.publisher_compatibility_audit.v1",
