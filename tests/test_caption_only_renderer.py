@@ -48,6 +48,10 @@ class CaptionChunkTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Unsupported caption style"):
                 _caption_frame("A test phrase.", output, 0, style="unknown")
 
+    def test_renderer_accepts_varied_style_as_default(self):
+        import inspect
+        from astra_v2.caption_only_renderer import render_caption_video
+        self.assertEqual(inspect.signature(render_caption_video).parameters["caption_style"].default, "varied")
     def test_caption_frame_renders_each_supported_style(self):
         with tempfile.TemporaryDirectory() as directory:
             for style in ("control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"):
