@@ -17170,11 +17170,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-16T18:39:58.485102+00:00",
+  "last_preflight_at": "2026-12-16T18:48:38.628724+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-16T18:41:08.554512+00:00",
+    "at": "2026-12-16T18:49:31.366267+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -34671,7 +34671,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-16T18:41:08.554446+00:00",
+    "at": "2026-12-16T18:49:31.366226+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "no_approved_original_story_available",
     "character_memory": "not_reported",
@@ -34682,27 +34682,26 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-16T18:41:08.554501+00:00",
+    "at": "2026-12-16T18:49:31.366260+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-16T18:40:41.614869+00:00",
+    "at": "2026-12-16T18:49:08.012327+00:00",
     "outcome": "quality_skip",
     "reason": "no_approved_original_story_available",
     "content_id": "",
     "video_url": "",
     "story_selection": {
       "considered": 122,
-      "not_ready": 64,
+      "not_ready": 66,
       "policy_rejected": {
         "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 14,
         "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 5,
         "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 15,
         "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 1,
-        "renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 1,
-        "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 11,
+        "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 10,
         "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction": 1,
         "renderer_incompatible: shot 4: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 1,
         "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 3,
@@ -34969,119 +34968,6 @@
                   "visual": "ship",
                   "speech": "A child tied a colorful ribbon to a kite and offered it to the cloud.",
                   "story_action": "repair"
-                },
-                "review_only": true
-              }
-            }
-          ],
-          "publication_approval": false,
-          "semantic_quality": "not_verified",
-          "repair_status": "manual_scene_and_art_review_required"
-        },
-        {
-          "content_id": "rayvan-free-original-1ecf425b029c3427",
-          "shot_count": 4,
-          "reason": "renderer_incompatible",
-          "story_context": {
-            "content_id": "rayvan-free-original-1ecf425b029c3427",
-            "title": "The Signal Hidden Inside a Seed",
-            "genre": "fiction",
-            "story_environment": "",
-            "visual_style": "",
-            "story_beats": [
-              {
-                "visual_prompt": "Mira holds a small seed beside an old radio in a dark abandoned station, watching its tiny leaves pulse with a faint signal; close view of the seed and radio.",
-                "visual_intent": "Mira holds a small seed beside an old radio in a dark abandoned station, watching its tiny leaves pulse with a faint signal; close view of the seed and radio.",
-                "visual": "signal",
-                "speech": "When the last seed began transmitting a signal, Mira thought the radio was broken."
-              },
-              {
-                "visual_prompt": "Mira kneels in the cracked soil beneath the abandoned station and carefully plants the seed, with the silent radio resting beside her; empty overgrown platform in the background.",
-                "visual_intent": "Mira kneels in the cracked soil beneath the abandoned station and carefully plants the seed, with the silent radio resting beside her; empty overgrown platform in the background.",
-                "visual": "forest",
-                "speech": "She buried the seed beneath the abandoned station, where nobody had seen green in years."
-              },
-              {
-                "visual_prompt": "Fresh green leaves unfold from the planted seed at dawn, their veins forming a clear map of the approaching storm; the abandoned station remains visible behind the plant.",
-                "visual_intent": "Fresh green leaves unfold from the planted seed at dawn, their veins forming a clear map of the approaching storm; the abandoned station remains visible behind the plant.",
-                "visual": "forest",
-                "speech": "At dawn, the new leaves arranged themselves into a map of tomorrow's storm."
-              },
-              {
-                "visual_prompt": "Mira shares the leaf-shaped storm map with neighbors in the city square as people gather around the map and prepare together; hopeful morning light.",
-                "visual_intent": "Mira shares the leaf-shaped storm map with neighbors in the city square as people gather around the map and prepare together; hopeful morning light.",
-                "visual": "signal",
-                "speech": "Mira shared the map. For the first time in decades, the whole city prepared together."
-              }
-            ]
-          },
-          "missing_shots": [
-            {
-              "shot": 4,
-              "scene_id": "rayvan-free-original-1ecf425b029c3427:shot:4",
-              "reason": "scene_unresolved",
-              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
-              "authored_context": {
-                "source": "unmodified_story_input",
-                "source_beat_found": true,
-                "authored_fields": {
-                  "story_environment": "city",
-                  "visual_prompt": "Mira shares the leaf-shaped storm map with neighbors in the city square as people gather around the map and prepare together; hopeful morning light.",
-                  "visual_intent": "Mira shares the leaf-shaped storm map with neighbors in the city square as people gather around the map and prepare together; hopeful morning light.",
-                  "visual": "signal",
-                  "speech": "Mira shared the map. For the first time in decades, the whole city prepared together.",
-                  "story_action": "idle"
-                },
-                "review_only": true
-              }
-            }
-          ],
-          "publication_approval": false,
-          "semantic_quality": "not_verified",
-          "repair_status": "manual_scene_and_art_review_required"
-        },
-        {
-          "content_id": "rayvan-free-original-1e5869965be72db7",
-          "shot_count": 4,
-          "reason": "renderer_incompatible",
-          "story_context": {
-            "content_id": "rayvan-free-original-1e5869965be72db7",
-            "title": "The Ship That Delivered Yesterday",
-            "genre": "fiction",
-            "story_environment": "",
-            "visual_style": "",
-            "story_beats": [
-              {
-                "visual": "ship",
-                "speech": "The rescue ship returned after forty years, but its clock still showed the day it left."
-              },
-              {
-                "visual": "ship",
-                "speech": "Inside, Ava found only a recording device and a small parcel addressed to her grandmother."
-              },
-              {
-                "visual": "signal",
-                "speech": "The recording held her grandfather's last bedtime story, saved before the ship vanished."
-              },
-              {
-                "visual": "signal",
-                "speech": "Ava played it for her grandmother, and the quiet house filled with laughter again."
-              }
-            ]
-          },
-          "missing_shots": [
-            {
-              "shot": 3,
-              "scene_id": "rayvan-free-original-1e5869965be72db7:shot:3",
-              "reason": "scene_unresolved",
-              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
-              "authored_context": {
-                "source": "unmodified_story_input",
-                "source_beat_found": true,
-                "authored_fields": {
-                  "visual": "signal",
-                  "speech": "The recording held her grandfather's last bedtime story, saved before the ship vanished.",
-                  "story_action": "carry"
                 },
                 "review_only": true
               }
@@ -36061,9 +35947,125 @@
           "publication_approval": false,
           "semantic_quality": "not_verified",
           "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-winterseed-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-winterseed-v1",
+            "title": "The Seed That Remembered Spring",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A gardener found one warm seed beneath the frozen floor of an abandoned greenhouse.",
+                "visual": "forest",
+                "speech": "A gardener found one warm seed beneath the frozen floor of an abandoned greenhouse."
+              },
+              {
+                "visual_intent": "She planted it, but every leaf froze before it could unfold.",
+                "visual": "door",
+                "speech": "She planted it, but every leaf froze before it could unfold."
+              },
+              {
+                "visual_intent": "The seed opened only when she placed it beside an old glass panel that stored afternoon light.",
+                "visual": "signal",
+                "speech": "The seed opened only when she placed it beside an old glass panel that stored afternoon light."
+              },
+              {
+                "visual_intent": "The seed grew into a flowering vine, warming the greenhouse enough for the other plants to return.",
+                "visual": "forest",
+                "speech": "The seed grew into a flowering vine, warming the greenhouse enough for the other plants to return."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 3,
+              "scene_id": "rayvan-original-winterseed-v1:shot:3",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "garden",
+                  "visual_intent": "The seed opened only when she placed it beside an old glass panel that stored afternoon light.",
+                  "visual": "signal",
+                  "speech": "The seed opened only when she placed it beside an old glass panel that stored afternoon light.",
+                  "story_action": "open",
+                  "story_subject": "tree"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-librarycloud-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-librarycloud-v1",
+            "title": "The Library Above the Rain",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "Every night, one book floated from the library toward a cloud above the rooftops.",
+                "visual": "planet",
+                "speech": "Every night, one book floated from the library toward a cloud above the rooftops."
+              },
+              {
+                "visual_intent": "The librarian folded discarded pages into steps that reached the cloud.",
+                "visual": "door",
+                "speech": "The librarian folded discarded pages into steps that reached the cloud."
+              },
+              {
+                "visual_intent": "Inside, she found the books preserving memories the town had stopped telling.",
+                "visual": "signal",
+                "speech": "Inside, she found the books preserving memories the town had stopped telling."
+              },
+              {
+                "visual_intent": "She read one forgotten tale aloud and the books drifted back to their rightful shelves.",
+                "visual": "forest",
+                "speech": "She read one forgotten tale aloud and the books drifted back to their rightful shelves."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 3,
+              "scene_id": "rayvan-original-librarycloud-v1:shot:3",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "library",
+                  "visual_intent": "Inside, she found the books preserving memories the town had stopped telling.",
+                  "visual": "signal",
+                  "speech": "Inside, she found the books preserving memories the town had stopped telling.",
+                  "story_action": "idle",
+                  "story_prop": "book"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
         }
       ],
-      "renderer_repair_rejected": 52,
+      "renderer_repair_rejected": 50,
       "approved": 0,
       "exhausted": true,
       "rejection_total": 122,
@@ -36071,7 +36073,7 @@
     }
   },
   "last_workflow_result": {
-    "at": "2026-12-16T18:41:08.553059+00:00",
+    "at": "2026-12-16T18:49:31.365283+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -36083,7 +36085,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-16T18:41:08.553854+00:00",
+    "at": "2026-12-16T18:49:31.365815+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
@@ -36377,119 +36379,6 @@
               ],
               "story_environment": "",
               "title": "The Cloud That Wanted a Hat",
-              "visual_style": ""
-            }
-          },
-          {
-            "content_id": "rayvan-free-original-1ecf425b029c3427",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Mira shared the map. For the first time in decades, the whole city prepared together.",
-                    "story_action": "idle",
-                    "story_environment": "city",
-                    "visual": "signal",
-                    "visual_intent": "Mira shares the leaf-shaped storm map with neighbors in the city square as people gather around the map and prepare together; hopeful morning light.",
-                    "visual_prompt": "Mira shares the leaf-shaped storm map with neighbors in the city square as people gather around the map and prepare together; hopeful morning light."
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
-                "scene_id": "rayvan-free-original-1ecf425b029c3427:shot:4",
-                "shot": 4
-              }
-            ],
-            "publication_approval": false,
-            "reason": "renderer_incompatible",
-            "repair_status": "manual_scene_and_art_review_required",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-free-original-1ecf425b029c3427",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "When the last seed began transmitting a signal, Mira thought the radio was broken.",
-                  "visual": "signal",
-                  "visual_intent": "Mira holds a small seed beside an old radio in a dark abandoned station, watching its tiny leaves pulse with a faint signal; close view of the seed and radio.",
-                  "visual_prompt": "Mira holds a small seed beside an old radio in a dark abandoned station, watching its tiny leaves pulse with a faint signal; close view of the seed and radio."
-                },
-                {
-                  "speech": "She buried the seed beneath the abandoned station, where nobody had seen green in years.",
-                  "visual": "forest",
-                  "visual_intent": "Mira kneels in the cracked soil beneath the abandoned station and carefully plants the seed, with the silent radio resting beside her; empty overgrown platform in the background.",
-                  "visual_prompt": "Mira kneels in the cracked soil beneath the abandoned station and carefully plants the seed, with the silent radio resting beside her; empty overgrown platform in the background."
-                },
-                {
-                  "speech": "At dawn, the new leaves arranged themselves into a map of tomorrow's storm.",
-                  "visual": "forest",
-                  "visual_intent": "Fresh green leaves unfold from the planted seed at dawn, their veins forming a clear map of the approaching storm; the abandoned station remains visible behind the plant.",
-                  "visual_prompt": "Fresh green leaves unfold from the planted seed at dawn, their veins forming a clear map of the approaching storm; the abandoned station remains visible behind the plant."
-                },
-                {
-                  "speech": "Mira shared the map. For the first time in decades, the whole city prepared together.",
-                  "visual": "signal",
-                  "visual_intent": "Mira shares the leaf-shaped storm map with neighbors in the city square as people gather around the map and prepare together; hopeful morning light.",
-                  "visual_prompt": "Mira shares the leaf-shaped storm map with neighbors in the city square as people gather around the map and prepare together; hopeful morning light."
-                }
-              ],
-              "story_environment": "",
-              "title": "The Signal Hidden Inside a Seed",
-              "visual_style": ""
-            }
-          },
-          {
-            "content_id": "rayvan-free-original-1e5869965be72db7",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "The recording held her grandfather's last bedtime story, saved before the ship vanished.",
-                    "story_action": "carry",
-                    "visual": "signal"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
-                "scene_id": "rayvan-free-original-1e5869965be72db7:shot:3",
-                "shot": 3
-              }
-            ],
-            "publication_approval": false,
-            "reason": "renderer_incompatible",
-            "repair_status": "manual_scene_and_art_review_required",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-free-original-1e5869965be72db7",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "The rescue ship returned after forty years, but its clock still showed the day it left.",
-                  "visual": "ship"
-                },
-                {
-                  "speech": "Inside, Ava found only a recording device and a small parcel addressed to her grandmother.",
-                  "visual": "ship"
-                },
-                {
-                  "speech": "The recording held her grandfather's last bedtime story, saved before the ship vanished.",
-                  "visual": "signal"
-                },
-                {
-                  "speech": "Ava played it for her grandmother, and the quiet house filled with laughter again.",
-                  "visual": "signal"
-                }
-              ],
-              "story_environment": "",
-              "title": "The Ship That Delivered Yesterday",
               "visual_style": ""
             }
           },
@@ -37463,11 +37352,127 @@
               "title": "The Brass Firefly",
               "visual_style": ""
             }
+          },
+          {
+            "content_id": "rayvan-original-winterseed-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The seed opened only when she placed it beside an old glass panel that stored afternoon light.",
+                    "story_action": "open",
+                    "story_environment": "garden",
+                    "story_subject": "tree",
+                    "visual": "signal",
+                    "visual_intent": "The seed opened only when she placed it beside an old glass panel that stored afternoon light."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-winterseed-v1:shot:3",
+                "shot": 3
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-winterseed-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A gardener found one warm seed beneath the frozen floor of an abandoned greenhouse.",
+                  "visual": "forest",
+                  "visual_intent": "A gardener found one warm seed beneath the frozen floor of an abandoned greenhouse."
+                },
+                {
+                  "speech": "She planted it, but every leaf froze before it could unfold.",
+                  "visual": "door",
+                  "visual_intent": "She planted it, but every leaf froze before it could unfold."
+                },
+                {
+                  "speech": "The seed opened only when she placed it beside an old glass panel that stored afternoon light.",
+                  "visual": "signal",
+                  "visual_intent": "The seed opened only when she placed it beside an old glass panel that stored afternoon light."
+                },
+                {
+                  "speech": "The seed grew into a flowering vine, warming the greenhouse enough for the other plants to return.",
+                  "visual": "forest",
+                  "visual_intent": "The seed grew into a flowering vine, warming the greenhouse enough for the other plants to return."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Seed That Remembered Spring",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-librarycloud-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Inside, she found the books preserving memories the town had stopped telling.",
+                    "story_action": "idle",
+                    "story_environment": "library",
+                    "story_prop": "book",
+                    "visual": "signal",
+                    "visual_intent": "Inside, she found the books preserving memories the town had stopped telling."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-librarycloud-v1:shot:3",
+                "shot": 3
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-librarycloud-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "Every night, one book floated from the library toward a cloud above the rooftops.",
+                  "visual": "planet",
+                  "visual_intent": "Every night, one book floated from the library toward a cloud above the rooftops."
+                },
+                {
+                  "speech": "The librarian folded discarded pages into steps that reached the cloud.",
+                  "visual": "door",
+                  "visual_intent": "The librarian folded discarded pages into steps that reached the cloud."
+                },
+                {
+                  "speech": "Inside, she found the books preserving memories the town had stopped telling.",
+                  "visual": "signal",
+                  "visual_intent": "Inside, she found the books preserving memories the town had stopped telling."
+                },
+                {
+                  "speech": "She read one forgotten tale aloud and the books drifted back to their rightful shelves.",
+                  "visual": "forest",
+                  "visual_intent": "She read one forgotten tale aloud and the books drifted back to their rightful shelves."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Library Above the Rain",
+              "visual_style": ""
+            }
           }
         ],
         "considered": 122,
         "duration_rejected": 0,
-        "not_ready": 64,
+        "not_ready": 66,
         "policy_rejected": {
           "not_production_ready": 3,
           "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 15,
@@ -37476,13 +37481,12 @@
           "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 14,
           "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction": 1,
           "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 1,
-          "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 11,
-          "renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 1,
+          "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 10,
           "renderer_incompatible: shot 4: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 1
         },
         "render_exception": {},
         "render_qa_rejected": 0,
-        "renderer_repair_rejected": 52
+        "renderer_repair_rejected": 50
       }
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
