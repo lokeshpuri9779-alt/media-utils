@@ -32,7 +32,7 @@ def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
             handle.write(f"file '{segment.as_posix()}'\n")
 
 
-def caption_chunks(text: str, max_words: int = 6) -> list[str]:
+def caption_chunks(text: str, max_words: int = 5) -> list[str]:
     """Split narration into readable punctuation-aware caption phrases."""
     words = re.findall(r"\S+", str(text).strip())
     chunks, current = [], []
@@ -54,12 +54,12 @@ def phrase_pause_seconds(phrase: str) -> float:
     while value.endswith(('"', "'", ')', ']', '}')):
         value = value[:-1]
     if value.endswith((".", "!", "?")):
-        return 0.34
+        return 0.26
     if value.endswith(("—", "–")):
-        return 0.24
-    if value.endswith((",", ";", ":")):
         return 0.18
-    return 0.08
+    if value.endswith((",", ";", ":")):
+        return 0.12
+    return 0.05
 
 def _fit_speed_to_duration(speed: float, duration_seconds: float,
                               target_seconds: float | None = None,
@@ -108,18 +108,33 @@ def _caption_emphasis_index(words: list[str]) -> int:
 
 
 def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
-    """Draw a style-specific caption frame on ASTRA's clean dark canvas."""
+    """Draw cinematic gradient artwork with a high-contrast animated-caption plate."""
     if style not in {"control", "kinetic", "cinematic"}:
         raise ValueError("Unsupported caption style")
-    image = Image.new("RGB", (WIDTH, HEIGHT), (7, 10, 18))
-    draw = ImageDraw.Draw(image)
+    yy, xx = np.mgrid[0:HEIGHT, 0:WIDTH]
+    yv, xv = yy / max(1, HEIGHT - 1), xx / max(1, WIDTH - 1)
+    base = np.zeros((HEIGHT, WIDTH, 3), dtype=np.float32)
+    base[:, :, 0] = 5 + 9 * yv
+    base[:, :, 1] = 9 + 9 * yv
+    base[:, :, 2] = 22 + 22 * yv
+    glow_a = np.exp(-(((xv - 0.16) / 0.48) ** 2 + ((yv - 0.20) / 0.28) ** 2) * 2.0)
+    glow_b = np.exp(-(((xv - 0.88) / 0.42) ** 2 + ((yv - 0.82) / 0.30) ** 2) * 2.0)
+    base[:, :, 0] += 9 * glow_a + 20 * glow_b
+    base[:, :, 1] += 34 * glow_a + 8 * glow_b
+    base[:, :, 2] += 48 * glow_a + 35 * glow_b
+    image = Image.fromarray(np.uint8(np.clip(base, 0, 255)), "RGB")
+    draw = ImageDraw.Draw(image, "RGBA")
+    draw.rounded_rectangle((54, 300, WIDTH - 54, HEIGHT - 300), radius=54,
+                           outline=(104, 205, 226, 42), width=3)
+    draw.rounded_rectangle((78, 332, WIDTH - 78, HEIGHT - 332), radius=42,
+                           outline=(255, 255, 255, 16), width=2)
     words = str(text).split()
-    font_size = (104 if len(words) <= 4 else 88) if style == "cinematic" else (88 if len(words) <= 4 else 78)
+    font_size = (108 if len(words) <= 4 else 92) if style == "cinematic" else (94 if len(words) <= 4 else 82)
     font = _font(font_size)
     lines, current = [], []
     for word in words:
         candidate = " ".join(current + [word])
-        if draw.textbbox((0, 0), candidate, font=font)[2] > 920 and current:
+        if draw.textbbox((0, 0), candidate, font=font)[2] > 900 and current:
             lines.append(current)
             current = [word]
         else:
@@ -132,7 +147,7 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
         lines, current = [], []
         for word in words:
             candidate = " ".join(current + [word])
-            if draw.textbbox((0, 0), candidate, font=font)[2] > 920 and current:
+            if draw.textbbox((0, 0), candidate, font=font)[2] > 900 and current:
                 lines.append(current)
                 current = [word]
             else:
@@ -141,28 +156,26 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
             lines.append(current)
     if len(lines) > 3:
         raise ValueError("Caption exceeds the safe three-line display limit")
-
-    # Preserve the old treatment as a control; new styles emphasize a content word.
-    accent_index = max(0, len(words) - 1) if style == "control" else _caption_emphasis_index(words)
-    line_height = font_size + (42 if style == "cinematic" else 34)
-    if style == "cinematic":
-        y = int(HEIGHT * 0.40) - (len(lines) * line_height) // 2
-    elif style == "kinetic":
-        y = int(HEIGHT * 0.46) - (len(lines) * line_height) // 2
-    else:
-        y = (HEIGHT - len(lines) * line_height) // 2
+    accent_index = _caption_emphasis_index(words) if style != "control" else max(0, len(words) - 1)
+    line_height = font_size + (44 if style == "cinematic" else 36)
+    y = int(HEIGHT * (0.40 if style == "cinematic" else 0.46)) - (len(lines) * line_height) // 2
     word_index = 0
     for line_words in lines:
         widths = [draw.textbbox((0, 0), w, font=font)[2] for w in line_words]
         space = draw.textbbox((0, 0), " ", font=font)[2]
-        line_width = sum(widths) + space * max(0, len(line_words)-1)
+        line_width = sum(widths) + space * max(0, len(line_words) - 1)
         x = (WIDTH - line_width) // 2
         for word, width in zip(line_words, widths):
-            color = (255, 196, 92) if word_index == accent_index else (247, 250, 255)
-            draw.text((x+3, y+5), word, font=font, fill=(0, 0, 0),
-                      stroke_width=5, stroke_fill=(0, 0, 0))
+            if word_index == accent_index:
+                color = (255, 190, 105, 255)
+            elif word_index % 3 == 1 and style != "control":
+                color = (117, 229, 226, 255)
+            else:
+                color = (248, 250, 255, 255)
+            draw.text((x + 4, y + 7), word, font=font, fill=(0, 0, 0, 210),
+                      stroke_width=7, stroke_fill=(0, 0, 0, 170))
             draw.text((x, y), word, font=font, fill=color,
-                      stroke_width=1, stroke_fill=(8, 15, 27))
+                      stroke_width=1, stroke_fill=(7, 15, 30, 255))
             x += width + space
             word_index += 1
         y += line_height
@@ -270,11 +283,14 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             cursor += segment_duration
             zoom_limit = {"control": "1.03", "kinetic": "1.06", "cinematic": "1.09"}[caption_style]
             zoom_step = "0.0005" if caption_style == "control" else "0.0008"
-            fade_duration = "0.22" if caption_style == "cinematic" else "0.16"
+            fade_duration = "0.24" if caption_style == "cinematic" else "0.14"
+            fade_out_start = max(0.0, segment_duration - 0.10)
             video_filter = (
                 f"zoompan=z='min(zoom+{zoom_step},{zoom_limit})':"
                 "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                f"d=1:s=1080x1920:fps=30,fade=t=in:st=0:d={fade_duration},format=yuv420p"
+                f"d=1:s=1080x1920:fps=30,"
+                f"fade=t=in:st=0:d={fade_duration},"
+                f"fade=t=out:st={fade_out_start:.3f}:d=0.10,format=yuv420p"
             )
             segment_command = [
                 get_ffmpeg_exe(), "-y",
@@ -294,7 +310,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             get_ffmpeg_exe(), "-y", "-f", "concat", "-safe", "0",
             "-i", str(segment_list), "-i", str(concat_path),
             "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-            "-c:a", "aac", "-b:a", "160k", "-shortest",
+            "-af", "loudnorm=I=-14:TP=-1.5:LRA=7",
+            "-c:a", "aac", "-b:a", "192k", "-shortest",
             "-movflags", "+faststart", str(target),
         ]
         ffmpeg = get_ffmpeg_exe()
@@ -307,13 +324,14 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         sidecar = {
             "schema_version": 1, "fps": FPS,
             "caption_duration_profile": duration_profile,
-            "narration_pause_profile": "punctuation_adaptive_v1",
+            "narration_pause_profile": "faster_punctuation_adaptive_v2",
             "duration_profile_within_range": duration_check["within_profile"],
             "duration_seconds": round(cursor, 3), "captions": manifest,
             "narration_pause_profile": "punctuation_adaptive_v1",
             "burned_in": True,
-            "overlay_method": "animated_caption_zoom_on_solid_background",
+            "overlay_method": "animated_caption_zoom_on_cinematic_gradient_background",
             "caption_style": caption_style,
+            "audio_loudness_target_lufs": -14,
             "caption_coverage_complete": bool(manifest) and captioned_words == len(narration.split()),
             "captioned_words": captioned_words,
         }

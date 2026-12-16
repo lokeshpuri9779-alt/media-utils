@@ -35,8 +35,8 @@ class CaptionChunkTests(unittest.TestCase):
             output = Path(directory) / "kinetic-caption.png"
             _caption_frame("Make every word count.", output, 0)
             with Image.open(output) as image:
-                self.assertEqual(image.getpixel((0, 0)), (7, 10, 18))
-                self.assertGreater(len(image.getcolors(maxcolors=1000000) or []), 2)
+                self.assertNotEqual(image.getpixel((0, 0)), image.getpixel((540, 960)))
+                self.assertGreater(len(image.getcolors(maxcolors=1000000) or []), 100)
 
     def test_caption_emphasis_skips_common_filler_words(self):
         self.assertEqual(_caption_emphasis_index(["But", "the", "door", "opened."]), 3)
@@ -71,11 +71,13 @@ class CaptionChunkTests(unittest.TestCase):
     def test_punctuation_controls_pause_length(self):
         self.assertGreater(phrase_pause_seconds("Wait for it."), phrase_pause_seconds("First,"))
         self.assertGreater(phrase_pause_seconds("First,"), phrase_pause_seconds("And then"))
+        self.assertEqual(phrase_pause_seconds("Wait for it."), 0.26)
+        self.assertEqual(phrase_pause_seconds("First,"), 0.12)
 
     def test_caps_phrase_length(self):
         chunks = caption_chunks("One two three four five six seven eight nine ten.")
-        self.assertEqual(chunks, ["One two three four five six", "seven eight nine ten."])
-        self.assertTrue(all(len(chunk.split()) <= 6 for chunk in chunks))
+        self.assertEqual(chunks, ["One two three four five", "six seven eight nine ten."])
+        self.assertTrue(all(len(chunk.split()) <= 5 for chunk in chunks))
 
     def test_keeps_short_question_together(self):
         self.assertEqual(caption_chunks("Would you notice?"), ["Would you notice?"])
