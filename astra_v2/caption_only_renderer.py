@@ -250,6 +250,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             duration_check = validate_duration_profile(
                 {"caption_duration_profile": duration_profile}, actual_duration
             )
+    if not duration_check["within_profile"]:
+        raise RuntimeError(
+            f"caption_duration_out_of_profile:{duration_profile}:"
+            f"{actual_duration:.3f}s"
+        )
 
     with tempfile.TemporaryDirectory(prefix="astra-caption-") as temp:
         work = Path(temp)
