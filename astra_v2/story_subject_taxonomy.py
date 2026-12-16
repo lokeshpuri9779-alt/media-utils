@@ -14,6 +14,7 @@ SUBJECTS = (
     ("mouse", r"\bmouse\b|\bmice\b"),
     ("mole", r"\bmoles?\b"),
     ("otter", r"\botter\b"),
+    ("koala", r"\bkoalas?\b"),
     ("beaver", r"\bbeavers?\b"),
     ("penguin", r"\bpenguins?\b"),
     ("heron", r"\bherons?\b"),
