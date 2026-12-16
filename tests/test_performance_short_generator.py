@@ -77,6 +77,8 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         schema = _schema()
         self.assertEqual(schema["properties"]["scenes"]["minItems"], 4)
         self.assertEqual(schema["properties"]["scenes"]["maxItems"], 12)
+        required_scene_fields = schema["properties"]["scenes"]["items"]["required"]
+        self.assertNotIn("transition_question", required_scene_fields)
         self.assertIn("story_prop", schema["properties"]["scenes"]["items"]["required"])
         scene_properties = schema["properties"]["scenes"]["items"]["properties"]
         self.assertEqual(scene_properties["label"]["minLength"], 8)
@@ -99,6 +101,10 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         self.assertIn("Default story_prop to none", prompt)
         self.assertIn("lantern=lantern/lamp/light", prompt)
         self.assertIn("Never choose a prop merely because narration mentions it", prompt)
+        self.assertIn("in every scene", prompt)
+        self.assertIn("across all scenes", prompt)
+        self.assertNotIn("all seven scenes", prompt)
+        self.assertIn("A transition_question may be omitted", prompt)
 
     def test_generator_returns_review_only_candidate(self):
         payload = valid_payload()

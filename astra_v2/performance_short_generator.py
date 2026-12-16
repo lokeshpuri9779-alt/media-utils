@@ -52,7 +52,6 @@ def _schema() -> dict:
             "role", "duration_seconds", "narration", "speech", "headline",
             "visual", "label", "story_environment", "story_beat", "action",
             "visual_prompt", "camera", "environment", "required_props", "story_prop",
-            "transition_question",
         ],
     }
     premise = {
@@ -119,8 +118,8 @@ def _prompt(history=(), creative_brief="") -> str:
         "recent stories: " + json.dumps(exclusions, ensure_ascii=False) + ". "
         "Use supported animal subjects only from: " + ", ".join(sorted(VISUALS)) + ". "
         "Choose one exact renderer-supported story_environment token from: " + ", ".join(SCENES) + ". Every scene must include story_environment exactly equal to one of those tokens. Also provide a descriptive environment of at least eight characters for each scene. Never omit either environment field. "
-        "Choose exactly ONE canonical animal species token from the supported list and use that exact same literal `visual` field value in all seven scenes (for example, `fox` in every scene, never `fox` in one scene and `red fox` or another species label elsewhere). Do not vary, decorate, pluralize or synonymize the `visual` field. The protagonist species must remain identical throughout; no humans, clothing, humanoids or "
-        "other animal species. Supply one precise character_bible (fur/feathers, colors, markings, eyes and body proportions) and repeat that exact description verbatim in every visual_prompt. Keep it identical in all seven scenes. "
+        "Choose exactly ONE canonical animal species token from the supported list and use that exact same literal `visual` field value in every scene (for example, `fox` in every scene, never `fox` in one scene and `red fox` or another species label elsewhere). Do not vary, decorate, pluralize or synonymize the `visual` field. The protagonist species must remain identical throughout; no humans, clothing, humanoids or "
+        "other animal species. Supply one precise character_bible (fur/feathers, colors, markings, eyes and body proportions) and repeat that exact description verbatim in every visual_prompt. Keep it identical across all scenes. "
         "Every visual_prompt must explicitly show the protagonist and the exact "
         "story_environment token, and describe one clear, filmable action. List every "
         "essential prop in required_props and name each required prop verbatim in its "
@@ -139,7 +138,7 @@ def _prompt(history=(), creative_brief="") -> str:
         "Do not rely "
         "on narration to make an absent object appear. Camera framing must make the action "
         "and props legible. Each scene needs distinct narration/speech, a concise headline, and a non-empty label of at least eight characters (use a clear 2–4 word scene caption; never return an empty label). "
-        "an action of at least three characters, camera and environment descriptions of at least eight characters, and a story_beat of at least eight characters. Never return empty or undersized fields. Include at least one brief "
+        "an action of at least three characters, camera and environment descriptions of at least eight characters, and a story_beat of at least eight characters. Never return empty or undersized required fields. A transition_question may be omitted; if included, make it a natural forward-driving question. Include at least one brief "
         "natural dialogue line. The final scene must visibly resolve the opening question. "
         "The separate question field is the final spoken engagement CTA: make it a concise, natural, story-specific question that invites viewers to share what they would do or noticed; do not use a generic like/follow request. The answer field briefly states the actual payoff. "
         "Score honestly: originality /25, hook /20, emotional_payoff /15, progression /15, "
