@@ -33,6 +33,13 @@ def sample():
 
 
 class GithubLocalStoryGeneratorTests(unittest.TestCase):
+    def test_prompt_prioritizes_first_words_hook_and_readable_caption_rhythm(self):
+        prompt = _build_prompt("mystery", [], 1)
+        self.assertIn("first 3–5 spoken words", prompt)
+        self.assertIn("Do not reveal the final answer or punchline", prompt)
+        self.assertIn("Never make every caption the same length", prompt)
+        self.assertIn("generic engagement bait", prompt)
+
     def test_news_alignment_rejects_ongoing_fight_after_latest_withdrawal(self):
         candidate = {
             "title": "FDA License Fight Over Torii Restaurant",
