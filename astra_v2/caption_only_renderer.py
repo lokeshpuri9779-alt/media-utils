@@ -191,8 +191,23 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
                 current.append(word)
         if current:
             lines.append(current)
-    if len(lines) > 3:
-        raise ValueError("Caption exceeds the safe three-line display limit")
+    # Fit both line count and the widest individual word/line. A single long
+    # word must not bypass wrapping and render beyond the 1080px frame.
+    while (len(lines) > 3 or max(draw.textbbox((0, 0), " ".join(line), font=font)[2] for line in lines) > 900) and font_size > 48:
+        font_size -= 4
+        font = _font(font_size, font_family)
+        lines, current = [], []
+        for word in words:
+            candidate = " ".join(current + [word])
+            if draw.textbbox((0, 0), candidate, font=font)[2] > 900 and current:
+                lines.append(current)
+                current = [word]
+            else:
+                current.append(word)
+        if current:
+            lines.append(current)
+    if len(lines) > 3 or max(draw.textbbox((0, 0), " ".join(line), font=font)[2] for line in lines) > 900:
+        raise ValueError("Caption exceeds the safe three-line / width display limit")
     accent_index = _caption_emphasis_index(words) if style != "control" else max(0, len(words) - 1)
     line_height = font_size + (44 if style == "cinematic" else 36)
     y = int(HEIGHT * (0.40 if style == "cinematic" else 0.46)) - (len(lines) * line_height) // 2
@@ -223,9 +238,9 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
         x = (WIDTH - line_width) // 2
         for word, width in zip(line_words, widths):
             if word_index == accent_index:
-                color = {"neon": (90, 255, 235, 255), "paper": (255, 205, 115, 255)}.get(style, (255, 190, 105, 255))
+                color = {"neon": (90, 255, 235, 255), "paper": (145, 72, 18, 255)}.get(style, (255, 190, 105, 255))
             elif word_index % 3 == 1 and style != "control":
-                color = {"neon": (245, 100, 255, 255), "paper": (195, 220, 160, 255), "editorial": (135, 220, 225, 255)}.get(style, (117, 229, 226, 255))
+                color = {"neon": (245, 100, 255, 255), "paper": (62, 103, 54, 255), "editorial": (135, 220, 225, 255)}.get(style, (117, 229, 226, 255))
             else:
                 color = (42, 34, 24, 255) if style == "paper" else (248, 250, 255, 255)
             if style == "paper":
