@@ -77,7 +77,7 @@ def illustration_requests(story):
             "Create one original story illustration designed for a 9:16 vertical video. "
             "Compose the action vertically and keep every important face, character, "
             "prop and action inside the central 56 percent of the square image so a "
-            "portrait crop can retain them. Show ONLY the selected scene action and "
+            "portrait framing can retain them. Show ONLY the selected scene action and "
             "characters, not other story events. No text, logos, labels, speech bubbles "
             "or panels. Keep faces, clothing, props and style consistent. Never duplicate "
             "a named character or add a title card. "
