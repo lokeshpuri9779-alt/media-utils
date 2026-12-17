@@ -236,10 +236,10 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertTrue(blocker["review_required"])
         self.assertTrue(blocker["blocking"])
         self.assertEqual(blocker["status"], "missing_or_unverified")
-        self.assertEqual(packet["review_blocker_count"], 1)
-        self.assertEqual(
-            packet["review_blockers"][0]["code"],
-            "character_reference_artwork_missing_or_unverified")
+        self.assertEqual(packet["review_blocker_count"], 2)
+        self.assertIn(
+            "character_reference_artwork_missing_or_unverified",
+            [item["code"] for item in packet["review_blockers"]])
         self.assertFalse(packet["publication_approval"])
 
     def test_verified_character_reference_clears_only_artwork_blocker_not_human_review(self):
@@ -266,7 +266,10 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             review = packet["beats"][0]["visual_inspection"]["character_reference_artwork"]
             self.assertFalse(review["blocking"])
             self.assertEqual(review["status"], "reference_available_pending_human_comparison")
-            self.assertEqual(packet["review_blocker_count"], 0)
+            self.assertEqual(packet["review_blocker_count"], 1)
+            self.assertEqual(
+                packet["review_blockers"][0]["code"],
+                "wardrobe_reference_artwork_missing_or_unverified")
             self.assertEqual(
                 packet["beats"][0]["visual_inspection"]["character_identity"]["status"],
                 "pending")
@@ -291,7 +294,7 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
     def test_verified_wardrobe_reference_is_hash_bound_but_still_requires_human_review(self):
         story = original_story()
         story["story_beats"][0]["story_human_character"] = {
-            "character_bible_id": "mara-v1", "wardrobe_id": "mara-teal-v1",
+            "wardrobe_id": "mara-teal-v1",
         }
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
