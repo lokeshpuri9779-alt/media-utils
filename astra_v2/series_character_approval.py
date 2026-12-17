@@ -31,6 +31,12 @@ def approved_character_metadata(story, registry_path="astra_v2/approved_series_c
         raise ValueError("approved character ID required")
     if not isinstance(name, str) or not name.strip():
         raise ValueError("approved character name required")
+    character_bible_id = record.get("character_bible_id")
+    wardrobe_id = record.get("wardrobe_id")
+    if not isinstance(character_bible_id, str) or not character_bible_id.strip():
+        raise ValueError("approved character bible ID required")
+    if not isinstance(wardrobe_id, str) or not wardrobe_id.strip():
+        raise ValueError("approved wardrobe ID required")
     if name != story.get("protagonist_name"):
         raise ValueError("approved character name does not match story protagonist")
     cid = story.get("content_id")
@@ -40,5 +46,7 @@ def approved_character_metadata(story, registry_path="astra_v2/approved_series_c
         "character_id": character_id,
         "character_name": name,
         "character_approved": True,
+        "character_bible_id": character_bible_id,
+        "wardrobe_id": wardrobe_id,
         "character_episode": {"episode_id": cid},
     }
