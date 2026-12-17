@@ -71,7 +71,7 @@ jobs:
       ASTRA_GROQ_FREE_CONFIRMED: ${{ vars.ASTRA_GROQ_FREE_CONFIRMED || '0' }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       ASTRA_GROQ_MODEL: 'openai/gpt-oss-120b'
-      ASTRA_OPENROUTER_ENABLED: ${{ matrix.lane == 0 && '1' || '0' }} # Keep every free-tier creative provider on the single generation lane
+      ASTRA_OPENROUTER_ENABLED: ${{ matrix.lane == 0 && vars.ASTRA_OPENROUTER_FREE_CONFIRMED == '1' && '1' || '0' }} # Disabled unless the repository explicitly confirms a free plan
       OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
       ASTRA_OPENROUTER_MODEL: 'openrouter/free'
       # Gemini is off unless the repository explicitly confirms this key is on a free plan.
