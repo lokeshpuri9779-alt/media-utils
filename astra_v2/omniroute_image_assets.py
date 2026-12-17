@@ -419,6 +419,18 @@ def preproduce(queue, root, *, generator=generate_free_image_with_failover, limi
                            "status": "invalid_visual_plan", "error": str(exc),
                            "approved": False, "production_ready": False})
             continue
+        # Gap-repair intake may restrict generation to exact missing scenes.
+        # An explicitly empty list means generate nothing, never the whole story.
+        if "gap_scene_ids" in item:
+            selected = item.get("gap_scene_ids")
+            if (not isinstance(selected, list)
+                    or any(not isinstance(scene_id, str) or not scene_id for scene_id in selected)):
+                output.append({"story_content_id": story.get("content_id"),
+                               "status": "invalid_scene_filter", "approved": False,
+                               "production_ready": False})
+                continue
+            allowed = set(selected)
+            requests = [request for request in requests if request.get("scene_id") in allowed]
         for request in requests:
             prompt = request.pop("prompt")
             provider = [[config[0], config[1]] for config, _ in configured_free_image_providers()]
