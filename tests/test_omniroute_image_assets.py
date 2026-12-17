@@ -332,7 +332,10 @@ class ImageAssetsTests(unittest.TestCase):
                 with Image.open(Path(root) / asset["path"]) as framed:
                     self.assertEqual(framed.width, 512)
                     self.assertGreater(framed.height, framed.width)
+                    self.assertLessEqual(abs(framed.height / framed.width - 16 / 9), 0.005)
                     offset = (framed.height - 512) // 2
+                    self.assertGreater(offset, 0)
+                    self.assertEqual(offset * 2 + 512, framed.height)
                     with Image.open(io.BytesIO(source)) as original:
                         self.assertEqual(framed.crop((0, offset, 512, offset + 512)).convert("RGB").tobytes(),
                                          original.convert("RGB").tobytes())
