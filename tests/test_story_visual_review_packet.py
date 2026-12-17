@@ -67,6 +67,35 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             self.assertEqual(beat["narrated_action_visible"], "not_verified")
             self.assertEqual(beat["character_visible"], "not_verified")
 
+    def test_scene_asset_evidence_is_reported_per_beat_with_bounded_provenance(self):
+        story = original_story()
+        plan = [
+            {"story_subject": "fox", "story_environment": "forest"},
+            {"story_subject": "fox", "story_environment": "cabin"},
+        ]
+        source = snapshot(story, plan)
+        receipt, manifest = evidence(source)
+        receipt["shots"][0].update({
+            "scene": "forest", "scene_source": "story_environment",
+            "matched_term": "forest", "pixel_changed": True,
+            "asset": {
+                "id": "forest-bg-01", "path": "art/forest.png",
+                "sha256": "c" * 64, "license": "CC0",
+                "source": "verified-pack", "artist": "Example",
+            },
+        })
+        packet = build_packet(source, receipt, manifest)
+        evidence_row = packet["beats"][0]["scene_asset_evidence"]
+        self.assertEqual(evidence_row["scene"], "forest")
+        self.assertEqual(evidence_row["compositor_status"], "composited")
+        self.assertTrue(evidence_row["pixel_changed"])
+        self.assertEqual(evidence_row["asset"]["id"], "forest-bg-01")
+        self.assertTrue(evidence_row["asset"]["hash_verified_format"])
+        self.assertEqual(packet["beats"][1]["scene_asset_evidence"]["asset"], None)
+        self.assertIn("not proof of semantic scene match",
+                      evidence_row["evidence_scope"])
+        self.assertFalse(packet["publication_approval"])
+
     def test_human_action_context_is_not_confused_with_generic_studio_motion(self):
         story = original_story()
         story["story_beats"][0]["story_human_actor"] = "mara"
