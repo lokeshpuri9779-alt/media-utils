@@ -96,6 +96,57 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertFalse(packet["publication_approval"])
         self.assertFalse(packet["publication_triggered"])
 
+    def test_approved_character_and_wardrobe_ids_reach_mp4_review_packet(self):
+        story = original_story()
+        contract = {
+            "character_bible_id": "tomorrow-signal-mara-v1",
+            "wardrobe_id": "mara-teal-jacket-v1",
+        }
+        story["story_beats"][0].update({
+            "story_human_actor": "mara",
+            "story_human_action": "trace_cable",
+            "story_human_character": contract,
+        })
+        plan = [
+            {"story_human_actor": "mara", "story_human_action": "trace_cable",
+             "story_human_character": dict(contract), "story_action": "idle"},
+            {"story_action": "pick"},
+        ]
+        source = snapshot(story, plan)
+        beat = source["beats"][0]
+        self.assertEqual(beat["authored_character_bible_id"],
+                         "tomorrow-signal-mara-v1")
+        self.assertEqual(beat["planned_character_bible_id"],
+                         "tomorrow-signal-mara-v1")
+        self.assertEqual(beat["authored_wardrobe_id"], "mara-teal-jacket-v1")
+        self.assertEqual(beat["planned_wardrobe_id"], "mara-teal-jacket-v1")
+        self.assertEqual(beat["character_contract_metadata_status"],
+                         "matched_in_metadata")
+        self.assertEqual(beat["planned_action"], "idle")
+        self.assertEqual(beat["planned_human_action"], "trace_cable")
+
+        receipt, manifest = evidence(source)
+        packet = build_packet(source, receipt, manifest)
+        reviewed = packet["beats"][0]
+        self.assertEqual(reviewed["character_contract_metadata_status"],
+                         "matched_in_metadata")
+        self.assertEqual(reviewed["planned_wardrobe_id"], "mara-teal-jacket-v1")
+        self.assertEqual(reviewed["character_visible"], "not_verified")
+        self.assertFalse(packet["publication_approval"])
+
+        plan[0]["story_human_character"]["wardrobe_id"] = "unapproved-wardrobe"
+        mismatch = snapshot(story, plan)
+        self.assertEqual(mismatch["beats"][0]["character_contract_metadata_status"],
+                         "mismatch")
+        del plan[0]["story_human_character"]
+        missing = snapshot(story, plan)
+        self.assertEqual(missing["beats"][0]["character_contract_metadata_status"],
+                         "missing_in_plan")
+        plan[0]["story_human_character"] = {"character_bible_id": "only-one-id"}
+        invalid = snapshot(story, plan)
+        self.assertEqual(invalid["beats"][0]["character_contract_metadata_status"],
+                         "invalid_planned_contract")
+
     def test_four_beats_align_to_actual_narration_timestamps_without_semantic_approval(self):
         story = original_story()
         story["story_beats"] += [
