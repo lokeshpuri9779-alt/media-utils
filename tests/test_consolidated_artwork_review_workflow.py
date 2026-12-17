@@ -16,6 +16,8 @@ class ConsolidatedArtworkReviewWorkflowTests(unittest.TestCase):
         self.assertIn("--require-all-lanes", workflow)
         self.assertIn("--review-packets-dir reports/artwork-gap-review-packets", workflow)
         self.assertIn("out/consolidated-artwork-review-packet.json", workflow)
+        self.assertIn("astra_v2/artwork_remediation_queue.py", workflow)
+        self.assertIn("out/artwork-remediation-queue.json", workflow)
         self.assertIn("actions/upload-artifact@v4", workflow)
 
     def test_workflow_has_no_provider_or_publisher_action(self):
@@ -26,6 +28,7 @@ class ConsolidatedArtworkReviewWorkflowTests(unittest.TestCase):
         self.assertNotIn("image_generation", workflow)
         self.assertNotIn("youtube", workflow)
         self.assertNotIn("publish", workflow)
+        self.assertNotIn("artwork_remediation_queue.py --generate", workflow)
 
 
 if __name__ == "__main__":
