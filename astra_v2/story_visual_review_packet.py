@@ -212,6 +212,27 @@ def build_packet(source, asset_receipt, contact_manifest):
             or len(set(times)) != count):
         raise ValueError("invalid_decoded_frame_samples")
 
+    verified_references = {}
+    for beat in source["beats"]:
+        reference = beat.get("character_reference_artwork")
+        if isinstance(reference, dict) and reference.get("status") == "verified_reference_artwork":
+            key = (reference.get("character_bible_id"), reference.get("sha256"))
+            verified_references[key] = reference
+    if len(verified_references) > 1:
+        raise ValueError("multiple_character_reference_artworks_not_supported")
+    expected_reference = (next(iter(verified_references.values()))
+                          if verified_references else None)
+    observed_reference = contact_manifest.get("reference_artwork", {
+        "status": "not_configured"})
+    if expected_reference is not None:
+        if (not isinstance(observed_reference, dict)
+                or observed_reference.get("status") != "verified_reference_artwork"
+                or observed_reference.get("character_bible_id")
+                   != expected_reference.get("character_bible_id")
+                or observed_reference.get("sha256") != expected_reference.get("sha256")):
+            raise ValueError("contact_sheet_reference_artwork_mismatch")
+    elif isinstance(observed_reference, dict) and observed_reference.get("status") == "verified_reference_artwork":
+        raise ValueError("unregistered_contact_sheet_reference_artwork")
     # Only explicitly sampled narration midpoints may claim timestamp
     # alignment. This is NOT proof that the pixels depict the authored action.
     planned_times = source.get("beat_midpoint_times_seconds")
@@ -290,6 +311,7 @@ def build_packet(source, asset_receipt, contact_manifest):
         "story_sha256": source["story_sha256"],
         "source_mp4_sha256": digest,
         "contact_sheet_sha256": sheet_digest,
+        "reference_artwork": observed_reference,
         "story_beat_count": len(rows),
         "rendered_shot_count": shot_count,
         "frame_sample_count": count,
