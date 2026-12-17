@@ -241,12 +241,12 @@ def build_packet(source, asset_receipt, contact_manifest):
     expected_references = reference_set("character_reference_artwork", "character_bible_id")
     observed_references = observed_reference_set(
         contact_manifest.get("reference_artwork"), "character_bible_id", "character")
-    if expected_references != observed_references:
+    if set(expected_references) != set(observed_references):
         raise ValueError("contact_sheet_reference_artwork_mismatch")
     expected_wardrobes = reference_set("wardrobe_reference_artwork", "wardrobe_id")
     observed_wardrobes = observed_reference_set(
         contact_manifest.get("wardrobe_reference_artwork"), "wardrobe_id", "wardrobe")
-    if expected_wardrobes != observed_wardrobes:
+    if set(expected_wardrobes) != set(observed_wardrobes):
         raise ValueError("contact_sheet_wardrobe_reference_mismatch")
     # Only explicitly sampled narration midpoints may claim timestamp
     # alignment. This is NOT proof that the pixels depict the authored action.
