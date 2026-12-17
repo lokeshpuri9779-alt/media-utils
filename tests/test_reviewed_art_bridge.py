@@ -16,7 +16,7 @@ class ReviewedArtBridgeTests(unittest.TestCase):
             root = Path(tmp)
             queue, images, decisions = [root / x for x in ("queue.json", "images.json", "decisions.json")]
             queue.write_text(json.dumps({"rewrites": [{"status": "awaiting_independent_editorial_approval",
-                "story": {"content_id": "test", "story_beats": [{"speech": "A fox searches."}]}}]}))
+                "story": {"content_id": "test", "visual_bible": {"characters": {"fox": "red fox"}}, "story_beats": [{"speech": "A fox searches.", "visual_prompt": "A red fox searches beside a tree."}]}}]}))
             images.write_text(json.dumps({"assets": []}))
             decisions.write_text(json.dumps({"schema_version": 1, "approved_scenes": []}))
             self.assertEqual(build_approved_manifest(queue, images, decisions, root, root), {"assets": []})
@@ -29,7 +29,7 @@ class ReviewedArtBridgeTests(unittest.TestCase):
             scene = art / "scene.png"
             Image.new("RGB", (540, 960), (90, 140, 180)).save(scene)
             digest = hashlib.sha256(scene.read_bytes()).hexdigest()
-            story = {"content_id": "fox-story", "story_beats": [{"speech": "A fox finds a bell."}]}
+            story = {"content_id": "fox-story", "visual_bible": {"characters": {"fox": "red fox"}, "objects": {"bell": "small brass bell"}}, "story_beats": [{"speech": "A fox finds a bell.", "visual_prompt": "A red fox discovers a small brass bell."}]}
             request = illustration_requests(story)[0]
             queue, images, decisions = [root / x for x in ("queue.json", "images.json", "decisions.json")]
             queue.write_text(json.dumps({"rewrites": [{"status": "awaiting_independent_editorial_approval",
