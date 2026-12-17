@@ -4,6 +4,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -305,8 +306,7 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                    "ASTRA_ASSET_AUDIT_DIR": str(directory / "asset-audit"),
                    "ASTRA_VISUAL_REVIEW_SHEET": "1",
                    "ASTRA_VISUAL_REVIEW_DIR": str(review_dir)}
-            with patch.dict(os.environ, env), patch(
-                "astra_v2.render_contact_sheet.create_contact_sheet", side_effect=sampled):
+            with patch.dict(os.environ, env), patch.dict("sys.modules", {"astra_v2.render_contact_sheet": SimpleNamespace(create_contact_sheet=sampled)}):
                 self.assertTrue(begin(story, 2, plan=[
                     {"story_subject": "fox", "story_action": "look"},
                     {"story_subject": "fox", "story_action": "pick"},
@@ -365,8 +365,7 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                 "ASTRA_ASSET_AUDIT_DIR": str(folder / "receipts"),
                 "ASTRA_VISUAL_REVIEW_SHEET": "1",
                 "ASTRA_VISUAL_REVIEW_DIR": str(review_dir),
-            }), patch("astra_v2.render_contact_sheet.create_contact_sheet",
-                      side_effect=sampled):
+            }), patch.dict("sys.modules", {"astra_v2.render_contact_sheet": SimpleNamespace(create_contact_sheet=sampled)}):
                 self.assertTrue(begin(story, 4, plan=plan))
                 for i in range(1, 5):
                     observe(i, {"scene": None, "source_field": None,
