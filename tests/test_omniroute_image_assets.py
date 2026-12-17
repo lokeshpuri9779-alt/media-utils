@@ -83,8 +83,8 @@ class ImageAssetsTests(unittest.TestCase):
         def requester(request):
             payload = json.loads(request.data)
             self.assertEqual(payload["steps"], 4)
-            self.assertNotIn("width", payload)
-            self.assertNotIn("height", payload)
+            self.assertEqual(payload["width"], 576)
+            self.assertEqual(payload["height"], 1024)
             self.assertEqual(payload["prompt"], "scene")
             return json.dumps({"success": True, "result": {"image": base64.b64encode(png()).decode()}}).encode()
         with patch.dict("os.environ", env, clear=True):
