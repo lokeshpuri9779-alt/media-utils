@@ -30,7 +30,7 @@ _UNSUPPORTED_ANIMAL = re.compile(
     r"\b(?:deer|elk|moose|bear|wolf|lion|tiger|elephant|giraffe|zebra|"
     r"seal|whale|dolphin|shark|crocodile|alligator|snake|turtle|"
     r"frog|hedgehog|badger|eagle|hawk|parrot|crow|raven|pigeon|"
-    r"duck|goose|swan|chicken|rooster|falcon|cow|bull|sheep|goat|pig|horse|"
+    r"duck|goose|swan|heron|chicken|rooster|falcon|cow|bull|sheep|goat|pig|horse|"
     r"donkey|camel|kangaroo|panda|monkey|gorilla|chimpanzee|bat|"
     r"butterfly|bee|ant|spider|crab|lobster|octopus)\b", re.IGNORECASE)
 
