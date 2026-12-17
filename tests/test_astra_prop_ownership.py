@@ -41,5 +41,45 @@ class PropOwnershipTests(unittest.TestCase):
         self.assertEqual(beat, {"story_prop": "box", "story_prop_owner": "fox"})
 
 
+    def test_condition_timeline_is_scoped_to_prop_instance(self):
+        result = assign_prop_states([
+            {"story_prop": "key", "story_prop_id": "glass-key", "speech": "The key broke."},
+            {"story_prop": "key", "story_prop_id": "spare-key", "speech": "The spare key is intact."},
+            {"story_prop": "key", "story_prop_id": "glass-key", "speech": "She carried the key."},
+            {"story_prop": "key", "story_prop_id": "spare-key", "speech": "She kept the spare."},
+        ])
+        self.assertEqual(result[0]["story_prop_state"], "damaged")
+        self.assertNotIn("story_prop_state", result[1])
+        self.assertEqual(result[2]["story_prop_state"], "damaged")
+        self.assertNotIn("story_prop_state", result[3])
+
+    def test_owner_and_condition_both_persist_across_consecutive_shots(self):
+        result = assign_prop_states([
+            {"story_prop": "glass key", "story_prop_id": "key-01",
+             "story_prop_owner": "mara", "story_prop_state": "intact"},
+            {"story_prop": "glass key", "story_prop_id": "key-01",
+             "speech": "Mara broke the key."},
+            {"story_prop": "glass key", "story_prop_id": "key-01",
+             "story_prop_owner": "timeline_double"},
+            {"story_prop": "glass key", "story_prop_id": "key-01"},
+        ])
+        self.assertEqual([shot["story_prop_owner"] for shot in result],
+                         ["mara", "mara", "timeline_double", "timeline_double"])
+        self.assertEqual([shot["story_prop_state"] for shot in result],
+                         ["intact", "damaged", "damaged", "damaged"])
+
+    def test_different_prop_instances_do_not_inherit_each_others_owner(self):
+        result = assign_prop_states([
+            {"story_prop": "radio", "story_prop_id": "radio-a",
+             "story_prop_owner": "mara"},
+            {"story_prop": "radio", "story_prop_id": "radio-b",
+             "story_prop_owner": "timeline_double"},
+            {"story_prop": "radio", "story_prop_id": "radio-a"},
+            {"story_prop": "radio", "story_prop_id": "radio-b"},
+        ])
+        self.assertEqual(result[2]["story_prop_owner"], "mara")
+        self.assertEqual(result[3]["story_prop_owner"], "timeline_double")
+
+
 if __name__ == "__main__":
     unittest.main()
