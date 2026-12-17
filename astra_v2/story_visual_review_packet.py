@@ -307,7 +307,10 @@ def build_packet(source, asset_receipt, contact_manifest):
                     or not isinstance(item.get(id_key), str)
                     or not isinstance(item.get("sha256"), str)):
                 raise ValueError(f"invalid_contact_sheet_{label}_reference_artwork")
-            observed[(item[id_key], item["sha256"])] = item
+            key = (item[id_key], item["sha256"])
+            if key in observed:
+                raise ValueError(f"duplicate_contact_sheet_{label}_reference_artwork")
+            observed[key] = item
         return observed
 
     expected_references = reference_set("character_reference_artwork", "character_bible_id")
