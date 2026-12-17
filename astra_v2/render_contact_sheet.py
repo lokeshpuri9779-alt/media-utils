@@ -179,6 +179,6 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
     return {"path": str(output), "manifest": str(output.with_suffix(".json")),
             "source_mp4_sha256": digest.hexdigest(), "contact_sheet_sha256": sheet_sha256,
             "sample_count": frame_count, "sample_strategy": strategy,
-            "reference_artwork": character_metadata or {"status": "not_configured"},
-            "wardrobe_reference_artwork": wardrobe_metadata or {"status": "not_configured"},
+            "reference_artwork": (character_metadata[0] if len(character_metadata) == 1 else character_metadata) or {"status": "not_configured"},
+            "wardrobe_reference_artwork": (wardrobe_metadata[0] if len(wardrobe_metadata) == 1 else wardrobe_metadata) or {"status": "not_configured"},
             "semantic_quality": "not_verified"}
