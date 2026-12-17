@@ -369,7 +369,7 @@ def build_packet(source, asset_receipt, contact_manifest):
         "story_sha256": source["story_sha256"],
         "source_mp4_sha256": digest,
         "contact_sheet_sha256": sheet_digest,
-        "reference_artwork": observed_reference,
+        "reference_artwork": list(observed_references.values()) or {"status": "not_configured"},
         "story_beat_count": len(rows),
         "rendered_shot_count": shot_count,
         "frame_sample_count": count,
