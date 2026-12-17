@@ -31,6 +31,12 @@ class ManualArtworkWorkflowTests(unittest.TestCase):
         self.assertIn("astra-review-only-artwork-", self.workflow)
         self.assertIn("retention-days: 14", self.workflow)
 
+    def test_unconfirmed_path_is_provider_free_queue_preview(self):
+        self.assertIn("queue-only-preview:", self.workflow)
+        self.assertIn("inputs.free_tier_confirmed != 'yes'", self.workflow)
+        self.assertIn("astra-artwork-queue-preview-", self.workflow)
+        self.assertIn('Image provider calls: **0**', self.workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
