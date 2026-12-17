@@ -320,13 +320,25 @@ def build_packet(source, asset_receipt, contact_manifest):
     )
     if strategy == "planned_beat_midpoints" and not aligned:
         raise ValueError("storybeat_frame_timestamps_mismatch")
+    # Bind receipt entries by their explicit shot number, never by list order.
+    # Missing, duplicate, or malformed shot numbers make scene evidence unaligned.
+    shot_map = {}
+    shot_map_valid = True
+    for item in shots:
+        number = item.get("shot") if isinstance(item, dict) else None
+        if type(number) is not int or not 1 <= number <= shot_count or number in shot_map:
+            shot_map_valid = False
+            continue
+        shot_map[number] = item
+    shot_map_valid = shot_map_valid and len(shot_map) == shot_count
+    aligned = aligned and shot_map_valid
     # A four-frame uniform sample is NOT guaranteed to align with four story
     # shots, even when both happen to have the same count.
     rows = []
     review_blockers = []
     for beat in source["beats"]:
         i = beat["beat"]
-        shot = shots[i-1] if len(source["beats"]) == shot_count else None
+        shot = shot_map.get(i) if shot_map_valid else None
         character_status = beat.get("character_contract_metadata_status")
         action_status = beat.get("human_action_metadata_status")
         has_character = bool(beat.get("authored_character_bible_id"))
