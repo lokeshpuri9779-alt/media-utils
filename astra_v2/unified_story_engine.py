@@ -22,6 +22,18 @@ from astra_v2.ensemble_scene import cast_for_shot, ensemble_frame
 # regression for the observed public visual mismatch, not semantic approval.
 _UNRENDERABLE_BADGER = re.compile(r"\bbadgers?\b", re.IGNORECASE)
 
+# Species absent from the puppet library must not fall through to generic
+# environmental icons. The observed deer story was marked production-ready
+# even though the frames contained no deer. Verified complete scene artwork
+# remains the only exception through the directed-scene contract.
+_UNSUPPORTED_ANIMAL = re.compile(
+    r"\b(?:deer|elk|moose|bear|wolf|lion|tiger|elephant|giraffe|zebra|"
+    r"penguin|seal|whale|dolphin|shark|crocodile|alligator|snake|turtle|"
+    r"frog|hedgehog|badger|beaver|eagle|hawk|parrot|crow|raven|pigeon|"
+    r"duck|goose|swan|chicken|rooster|cow|bull|sheep|goat|pig|horse|"
+    r"donkey|camel|kangaroo|koala|panda|monkey|gorilla|chimpanzee|bat|"
+    r"butterfly|bee|ant|spider|crab|lobster|octopus)\b", re.IGNORECASE)
+
 
 def _mentioned_animals(shot):
     text = " ".join(str(shot.get(k) or "") for k in
@@ -73,8 +85,12 @@ def validate_story_shot(shot):
         return validate_human_scene(shot)
     identity_text = " ".join(str(shot.get(k) or "") for k in
                              ("story_title", "visual_prompt", "speech", "action"))
-    if _UNRENDERABLE_BADGER.search(identity_text):
-        raise CreativeReject("Unified Studio: unsupported badger actor requires verified scene artwork")
+    unsupported_animal = _UNSUPPORTED_ANIMAL.search(identity_text)
+    if unsupported_animal:
+        raise CreativeReject(
+            "Unified Studio: unsupported animal actor requires verified scene artwork: "
+            + unsupported_animal.group(0).lower()
+        )
     cast = _resolved_cast(shot)
     if cast:
         # A supported animal in the same shot must not hide an unsupported
