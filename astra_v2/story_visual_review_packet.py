@@ -191,6 +191,21 @@ def build_packet(source, asset_receipt, contact_manifest):
     for beat in source["beats"]:
         i = beat["beat"]
         shot = shots[i-1] if len(source["beats"]) == shot_count else None
+        character_status = beat.get("character_contract_metadata_status")
+        action_status = beat.get("human_action_metadata_status")
+        has_character = bool(
+            beat.get("authored_character_bible_id") or beat.get("authored_wardrobe_id")
+        )
+        has_human_action = bool(beat.get("authored_human_action"))
+        identity_attention = (
+            "high" if character_status in (
+                "mismatch", "missing_in_plan", "invalid_authored_contract",
+                "invalid_planned_contract"
+            ) else ("required" if has_character else "not_applicable")
+        )
+        action_attention = (
+            "required" if has_human_action else "not_applicable"
+        )
         rows.append({
             **beat,
             "asset_shot_status": (
@@ -201,6 +216,30 @@ def build_packet(source, asset_receipt, contact_manifest):
             "narrated_action_visible": "not_verified",
             "visual_prompt_matches_video": "not_verified",
             "setting_and_prop_continuity": "not_verified",
+            # These are explicit human-review tasks, not computer-vision claims.
+            # A frame index exists only when the decoder sample is timestamp-aligned.
+            "visual_inspection": {
+                "character_identity": {
+                    "review_required": has_character,
+                    "priority": identity_attention,
+                    "status": "pending",
+                    "compare_against": beat.get("authored_character_bible_id") or None,
+                },
+                "wardrobe_consistency": {
+                    "review_required": bool(beat.get("authored_wardrobe_id")),
+                    "priority": identity_attention,
+                    "status": "pending",
+                    "compare_against": beat.get("authored_wardrobe_id") or None,
+                },
+                "narrated_human_action": {
+                    "review_required": has_human_action,
+                    "priority": action_attention,
+                    "status": "pending",
+                    "compare_against": beat.get("authored_human_action") or None,
+                },
+                "review_frame": i if aligned else None,
+                "frame_alignment": "timestamp_verified" if aligned else "not_established",
+            },
         })
     return {
         "schema_version": 1,
@@ -216,6 +255,14 @@ def build_packet(source, asset_receipt, contact_manifest):
         "sample_times_seconds": times,
         "sample_alignment": "planned_storybeat_midpoints" if aligned else "not_established",
         "review_status": "pending_independent_visual_inspection",
+        "visual_inspection_protocol": {
+            "mode": "human_review_required",
+            "character_identity": "Compare decoded frame with the approved character bible; metadata IDs alone are not visual proof.",
+            "wardrobe_consistency": "Compare visible clothing with the exact approved wardrobe; do not infer unseen details.",
+            "narrated_human_action": "Judge only what is visible in the timestamped frame; one frame cannot prove a full action sequence.",
+            "unmatched_frame_rule": "Do not assign an unaligned sample to a story beat.",
+            "automated_visual_verdict": False,
+        },
         "semantic_quality": "not_verified",
         "publication_approval": False,
         "publication_triggered": False,
