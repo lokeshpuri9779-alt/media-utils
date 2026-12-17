@@ -1,6 +1,9 @@
 import unittest
 
-from astra_v2.consolidated_artwork_gap_queue import build_consolidated_image_queue
+from astra_v2.consolidated_artwork_gap_queue import (
+    build_consolidated_image_queue,
+    build_consolidated_review_packet,
+)
 
 
 def lane_report(lane, content_id="story-1", shots=(1,)):
@@ -28,6 +31,34 @@ def lane_report(lane, content_id="story-1", shots=(1,)):
                 "story_beats": beats,
             },
         }],
+    }
+
+
+
+def review_packet(lane, content_id="story-1", shot=1):
+    task = {
+        "content_id": content_id,
+        "scene_id": f"{content_id}:shot:{shot}",
+        "shot": shot,
+        "scene_identity_status": "bound",
+        "scene_identity_source": "gap_report",
+        "archive_eligible": False,
+        "publication_approval": False,
+        "independent_review": {"approved": False},
+    }
+    return {
+        "schema_version": 1,
+        "kind": "astra_independent_scene_artwork_review_packet",
+        "source_report_lane": lane,
+        "task_count": 1,
+        "tasks": [task],
+        "instructions": "Review exact scene artwork and provenance.",
+        "review_status": "pending_human_artwork_and_provenance_review",
+        "semantic_quality": "not_verified",
+        "automatic_approval": False,
+        "automatic_image_generation": False,
+        "publication_approval": False,
+        "publication_triggered": False,
     }
 
 
@@ -78,6 +109,35 @@ class ConsolidatedArtworkGapQueueTests(unittest.TestCase):
             require_all_lanes=True)
         self.assertEqual(queue["source_lanes"], list(range(9)))
         self.assertEqual(queue["source_report_count"], 9)
+
+
+    def test_consolidates_scene_review_tasks_and_deduplicates_identity(self):
+        packet = build_consolidated_review_packet([
+            review_packet(0), review_packet(1)
+        ])
+        self.assertEqual(packet["task_count"], 1)
+        self.assertEqual(packet["tasks"][0]["source_lanes"], [0, 1])
+        self.assertFalse(packet["automatic_approval"])
+        self.assertFalse(packet["automatic_image_generation"])
+        self.assertFalse(packet["publication_approval"])
+        self.assertFalse(packet["publication_triggered"])
+
+    def test_rejects_review_task_that_claims_approval(self):
+        source = review_packet(0)
+        source["tasks"][0]["archive_eligible"] = True
+        with self.assertRaisesRegex(ValueError, "review_task_claims_approval"):
+            build_consolidated_review_packet([source])
+
+    def test_rejects_review_task_with_unbound_scene_identity(self):
+        source = review_packet(0)
+        source["tasks"][0]["scene_id"] = "other-story:shot:1"
+        with self.assertRaisesRegex(ValueError, "unbound_review_task_identity"):
+            build_consolidated_review_packet([source])
+
+    def test_requires_all_nine_review_packet_lanes(self):
+        with self.assertRaisesRegex(ValueError, "incomplete_review_packet_lane_set"):
+            build_consolidated_review_packet(
+                [review_packet(0)], require_all_lanes=True)
 
     def test_keeps_all_automation_and_publication_gates_closed(self):
         queue = build_consolidated_image_queue([lane_report(0)])
