@@ -362,6 +362,35 @@ def build_packet(source, asset_receipt, contact_manifest):
             ),
             "scene_asset_evidence": _shot_asset_evidence(shot),
             "contact_sheet_frame_index": i if aligned else None,
+            # Scene-specific pointer; only attach a decoded frame when its
+            # timestamp is proven to match this beat's shot midpoint.
+            "scene_visual_evidence": {
+                "story_beat_index": i,
+                "shot_index": i if isinstance(shot, dict) else None,
+                "story_beat_id": beat.get("story_beat") or None,
+                "decoded_frame": ({
+                    "contact_sheet_frame_index": i,
+                    "timestamp_seconds": times[i - 1],
+                    "alignment": "timestamp_verified",
+                } if aligned else {
+                    "contact_sheet_frame_index": None,
+                    "timestamp_seconds": None,
+                    "alignment": "not_established",
+                }),
+                "character_reference": {
+                    "expected_id": beat.get("authored_character_bible_id") or None,
+                    "reference_status": reference_status,
+                    "sha256": reference.get("sha256") if reference_verified else None,
+                },
+                "wardrobe_reference": {
+                    "expected_id": beat.get("authored_wardrobe_id") or None,
+                    "reference_status": wardrobe_reference_status,
+                    "sha256": wardrobe_reference.get("sha256") if wardrobe_reference_verified else None,
+                },
+                "environment_description": beat.get("planned_environment") or None,
+                "asset_compositor_evidence": _shot_asset_evidence(shot),
+                "human_visual_verdict": "pending",
+            },
             "character_visible": "not_verified",
             "narrated_action_visible": "not_verified",
             "visual_prompt_matches_video": "not_verified",
