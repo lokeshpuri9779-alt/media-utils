@@ -81,7 +81,7 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     temporary = output.with_suffix(output.suffix + ".tmp")
     try:
-        temporary.write_text(json.dumps(queue, indent=2, sort_keys=True) + "\\n",
+        temporary.write_text(json.dumps(queue, indent=2, sort_keys=True) + "\n",
                              encoding="utf-8")
         temporary.replace(output)
     finally:
