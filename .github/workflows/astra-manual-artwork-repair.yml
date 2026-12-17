@@ -127,9 +127,56 @@ jobs:
             echo "- Publishing triggered: **no**"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  confirmation-required:
+  queue-only-preview:
+    # A safe path for inspecting exact missing-scene intake without any provider.
     if: ${{ inputs.free_tier_confirmed != 'yes' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - run: |
-          echo "No image requests were made. Re-run manually only after confirming the configured endpoint/model is free-tier."
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Download selected lane artwork-gap report
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id }}
+          pattern: astra-artwork-gaps-${{ inputs.source_run_id }}-${{ inputs.lane }}
+          path: source-artifact
+
+      - name: Build queue without contacting an image provider
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t reports < <(find source-artifact -type f -path '*/artwork-gap-reports/lane-*.json' -name 'lane-${{ inputs.lane }}.json')
+          if [[ "${#reports[@]}" -ne 1 ]]; then
+            echo "Expected exactly one lane artwork-gap report; found ${#reports[@]}."
+            exit 1
+          fi
+          python -m astra_v2.artwork_gap_image_queue --report "${reports[0]}" --output repair-queue.json
+
+      - name: Archive queue-only preview
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-artwork-queue-preview-${{ github.run_id }}
+          path: repair-queue.json
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: Confirm provider was not contacted
+        if: always()
+        run: |
+          {
+            echo "## ASTRA artwork queue-only preview"
+            echo "- Image provider calls: **0**"
+            echo "- Automatic approval: **disabled**"
+            echo "- Publication approval: **disabled**"
+            echo "- Publishing triggered: **no**"
+          } >> "$GITHUB_STEP_SUMMARY"
