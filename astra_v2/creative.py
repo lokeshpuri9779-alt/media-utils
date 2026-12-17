@@ -177,10 +177,24 @@ def _bounded_story_art_context(story):
             row = {key: " ".join(beat[key].split())[:500]
                    for key in fields
                    if isinstance(beat.get(key), str) and beat[key].strip()}
+            _copy_authored_prop_context(beat, row)
             safe_beats.append(row)
         if safe_beats:
             context["story_beats"] = safe_beats
     return context
+
+
+def _copy_authored_prop_context(beat, target):
+    """Retain explicit prop continuity fields in bounded review evidence."""
+    if not isinstance(beat, dict):
+        return
+    for key in ("story_prop", "story_prop_id", "story_prop_owner", "story_prop_state"):
+        value = beat.get(key)
+        if isinstance(value, str) and value.strip():
+            target[key] = " ".join(value.split())[:160]
+    transition = beat.get("story_prop_repair_transition")
+    if isinstance(transition, bool):
+        target["story_prop_repair_transition"] = transition
 
 
 def authored_scene_repair_context(story, shot_number):
@@ -198,6 +212,7 @@ def authored_scene_repair_context(story, shot_number):
         value = beat.get(key)
         if isinstance(value, str) and value.strip():
             excerpts[key] = " ".join(value.split())[:500 if key == "speech" else 160]
+    _copy_authored_prop_context(beat, excerpts)
     top = story.get("story_environment")
     if isinstance(top, str) and top.strip():
         excerpts["story_level_environment"] = " ".join(top.split())[:160]
