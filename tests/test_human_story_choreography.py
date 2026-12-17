@@ -4,6 +4,9 @@ Independent deterministic scene-time sampling at four narrative quarters.
 No changes to publisher configuration, voice generation or fiction safety gates.
 """
 import unittest
+import json
+import tempfile
+from pathlib import Path
 
 from PIL import Image, ImageChops
 
@@ -187,6 +190,41 @@ class HumanStoryChoreographyTests(unittest.TestCase):
         ):
             with self.subTest(contract=replacement), self.assertRaises(CreativeReject):
                 validate_story_shot({**shot, "story_human_character": replacement})
+
+    def test_all_episode_beats_use_the_approved_registry_identity(self):
+        from astra_v2.series_character_approval import approved_character_metadata
+        for story in catalog(max_candidates=30):
+            if story.get("series_id") != "the-tomorrow-signal-s1":
+                continue
+            approved = approved_character_metadata(story)
+            self.assertTrue(approved["character_approved"])
+            self.assertEqual(approved["character_bible_id"], "tomorrow-signal-mara-v1")
+            self.assertEqual(approved["wardrobe_id"], "mara-teal-jacket-v1")
+            for beat in story["story_beats"]:
+                self.assertEqual(beat["story_human_character"], {
+                    "character_bible_id": approved["character_bible_id"],
+                    "wardrobe_id": approved["wardrobe_id"],
+                })
+
+    def test_approved_registry_rejects_missing_bible_or_wardrobe(self):
+        from astra_v2.series_character_approval import approved_character_metadata
+        story = {"series_id": "the-tomorrow-signal-s1",
+                 "protagonist_name": "Mara",
+                 "content_id": "rayvan-season-01-episode-01"}
+        for missing in ("character_bible_id", "wardrobe_id"):
+            registry = {"version": 1, "characters": {
+                "the-tomorrow-signal-s1": {
+                    "approved": True, "character_id": "tomorrow-signal-mara",
+                    "character_name": "Mara",
+                    "character_bible_id": "tomorrow-signal-mara-v1",
+                    "wardrobe_id": "mara-teal-jacket-v1",
+                }}}
+            del registry["characters"]["the-tomorrow-signal-s1"][missing]
+            with tempfile.TemporaryDirectory() as directory:
+                path = Path(directory) / "registry.json"
+                path.write_text(json.dumps(registry), encoding="utf-8")
+                with self.subTest(missing=missing), self.assertRaises(ValueError):
+                    approved_character_metadata(story, str(path))
 
     def test_authorized_action_contract_remains_fail_closed(self):
         record=next(records())
