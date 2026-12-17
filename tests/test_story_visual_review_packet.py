@@ -139,6 +139,17 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             packet["beats"][0]["scene_visual_evidence"]["props"]["status"],
             "invalid_metadata")
 
+        story["story_beats"][0]["story_props"] = ["brass-key"]
+        duplicate_plan = [{"story_props": ["brass-key", "brass-key"]}, {}]
+        planned_duplicates = snapshot(story, duplicate_plan)
+        self.assertEqual(planned_duplicates["beats"][0]["planned_props_status"],
+                         "invalid_metadata")
+        receipt, manifest = evidence(planned_duplicates)
+        packet = build_packet(planned_duplicates, receipt, manifest)
+        self.assertEqual(
+            packet["beats"][0]["scene_visual_evidence"]["props"]["status"],
+            "invalid_metadata")
+
         story["story_beats"][0]["story_props"] = [f"prop-{i}" for i in range(25)]
         oversized = snapshot(story, plan)
         self.assertEqual(len(oversized["beats"][0]["authored_props"]), 24)
