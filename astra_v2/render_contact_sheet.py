@@ -15,7 +15,8 @@ from PIL import Image, ImageDraw
 
 
 def create_contact_sheet(video_path, output_path, *, duration_seconds=None, frame_count=4,
-                         sample_times_seconds=None, reference_artwork=None):
+                         sample_times_seconds=None, reference_artwork=None,
+                         reference_root=None):
     """Sample a few actual decoded frames; fail rather than invent evidence."""
     video = Path(video_path)
     output = Path(output_path)
@@ -69,7 +70,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
                     or any(c not in "0123456789abcdef" for c in expected)
                     or not isinstance(bible_id, str) or not bible_id):
                 raise ValueError("invalid_reference_artwork")
-            base = Path.cwd().resolve()
+            base = Path(reference_root or Path.cwd()).resolve()
             ref_path = (base / relative).resolve()
             try:
                 ref_path.relative_to(base)
