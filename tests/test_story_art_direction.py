@@ -67,6 +67,36 @@ class StoryArtTests(unittest.TestCase):
             self.assertIn("portrait crop can retain them", row["prompt"])
             self.assertEqual(row["continuity_status"], "not_verified")
 
+    def test_scene_prompt_selects_exact_character_and_prop_references(self):
+        item = story()
+        item["visual_bible"] = {
+            "style": "bright stop-motion claymation",
+            "characters": {
+                "Barnaby": "wild gray hair, oil-stained brown overalls, brass goggles",
+                "Cora": "green apron, canvas trousers, wooden toolbox",
+            },
+            "objects": {
+                "Launcher": "massive steampunk pneumatic brass cylinder",
+                "Pressure valve": "large glowing red pressure valve",
+            },
+            "locations": {"Market square": "cobblestones and striped awnings"},
+        }
+        item["story_beats"] = [
+            {"speech": "Barnaby tests the launcher.",
+             "visual_prompt": "Barnaby stands beside the massive launcher in the market square."},
+            {"speech": "Cora adjusts the valve.",
+             "visual_prompt": "Cora holds the glowing red pressure valve."},
+        ]
+        prompts = [row["prompt"] for row in illustration_requests(item)]
+        self.assertIn("oil-stained brown overalls", prompts[0])
+        self.assertIn("massive steampunk pneumatic brass cylinder", prompts[0])
+        self.assertIn("cobblestones and striped awnings", prompts[0])
+        self.assertNotIn("green apron", prompts[0])
+        self.assertIn("green apron", prompts[1])
+        self.assertIn("large glowing red pressure valve", prompts[1])
+        self.assertNotIn("oil-stained brown overalls", prompts[1])
+        self.assertIn("bright stop-motion claymation", prompts[1])
+
     def test_selected_scene_is_not_lost_to_cloudflare_prompt_truncation(self):
         item = story()
         item["story_beats"] = [
