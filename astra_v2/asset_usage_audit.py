@@ -271,9 +271,7 @@ def finish(video_path, *, renderer, expected_shots=None):
                         "path": reference.get("path"),
                         "sha256": reference.get("sha256"),
                     }
-            reference_artwork = (
-                next(iter(reference_candidates.values()))
-                if len(reference_candidates) == 1 else None)
+            reference_artwork = list(reference_candidates.values()) or None
             wardrobe_candidates = {}
             for beat in (state.get("review_source", {}).get("beats", [])
                          if isinstance(state.get("review_source"), dict) else []):
@@ -287,9 +285,7 @@ def finish(video_path, *, renderer, expected_shots=None):
                         "path": reference.get("path"),
                         "sha256": reference.get("sha256"),
                     }
-            wardrobe_reference_artwork = (
-                next(iter(wardrobe_candidates.values()))
-                if len(wardrobe_candidates) == 1 else None)
+            wardrobe_reference_artwork = list(wardrobe_candidates.values()) or None
             evidence = create_contact_sheet(
                 path, review_dir / f"{safe}-{suffix}.jpg",
                 sample_times_seconds=beat_times,
