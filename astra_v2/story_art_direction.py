@@ -8,21 +8,24 @@ def canonical(value):
 
 
 def scene_continuity_anchors(visual_bible, visual_prompt):
-    """Select only authored bible entries explicitly referenced by this scene."""
+    """Select scene actors/props and retain the story's location/style anchors."""
     import re
     anchors = {}
-    for category in ("characters", "objects", "locations"):
+    for category in ("characters", "objects"):
         entries = visual_bible.get(category, {})
         if not isinstance(entries, dict):
             continue
         selected = {
             name: description for name, description in entries.items()
             if isinstance(name, str) and name.strip()
-            and re.search(r"(?<!\\w)" + re.escape(name) + r"(?!\\w)",
+            and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)",
                           visual_prompt, flags=re.IGNORECASE)
         }
         if selected:
             anchors[category] = selected
+    locations = visual_bible.get("locations")
+    if isinstance(locations, dict) and locations:
+        anchors["locations"] = locations
     style = visual_bible.get("style")
     if style:
         anchors["style"] = style
