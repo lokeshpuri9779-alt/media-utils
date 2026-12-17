@@ -102,7 +102,7 @@ def _resolve_reference_artwork(character_bible_id, manifest, *, root=None):
     }
 
 
-def snapshot(story, plan=None, *, character_reference_manifest=None, reference_root=None):
+def snapshot(story, plan=None, *, character_reference_manifest=None, wardrobe_reference_manifest=None, reference_root=None):
     """Capture an immutable, bounded visual checklist before video encoding."""
     if not isinstance(story, dict) or story.get("genre") != "fiction":
         return None
@@ -157,6 +157,10 @@ def snapshot(story, plan=None, *, character_reference_manifest=None, reference_r
                 _text((beat.get("story_human_character") or {}).get("character_bible_id"))
                 if isinstance(beat.get("story_human_character"), dict) else "",
                 character_reference_manifest, root=reference_root),
+            "wardrobe_reference_artwork": _resolve_reference_artwork(
+                _text((beat.get("story_human_character") or {}).get("wardrobe_id"))
+                if isinstance(beat.get("story_human_character"), dict) else "",
+                wardrobe_reference_manifest, root=reference_root),
             "planned_environment": _text(shot.get("story_environment")),
             "planned_midpoint_seconds": _midpoint(shot),
         })
@@ -269,6 +273,29 @@ def build_packet(source, asset_receipt, contact_manifest):
         action_attention = (
             "required" if has_human_action else "not_applicable"
         )
+        wardrobe_reference = beat.get("wardrobe_reference_artwork") or {}
+        wardrobe_reference_status = (wardrobe_reference.get("status", "not_configured")
+                                      if isinstance(wardrobe_reference, dict)
+                                      else "invalid_reference_manifest")
+        wardrobe_reference_verified = wardrobe_reference_status == "verified_reference_artwork"
+        wardrobe_reference_review = {
+            "review_required": bool(beat.get("authored_wardrobe_id")),
+            "status": ("reference_available_pending_human_comparison"
+                       if wardrobe_reference_verified else
+                       ("not_applicable" if not beat.get("authored_wardrobe_id")
+                        else "missing_or_unverified")),
+            "blocking": bool(beat.get("authored_wardrobe_id")
+                             and not wardrobe_reference_verified),
+            "source_status": wardrobe_reference_status,
+        }
+        if beat.get("authored_wardrobe_id") and not wardrobe_reference_verified:
+            review_blockers.append({
+                "code": "wardrobe_reference_artwork_missing_or_unverified",
+                "beat": i,
+                "wardrobe_id": beat.get("authored_wardrobe_id"),
+                "reference_status": wardrobe_reference_status,
+                "message": "Provide approved, hash-verified wardrobe reference artwork before completing clothing-continuity review.",
+            })
         reference = beat.get("character_reference_artwork") or {}
         reference_status = reference.get("status", "not_configured") if isinstance(reference, dict) else "invalid_reference_manifest"
         reference_verified = reference_status == "verified_reference_artwork"
@@ -320,6 +347,7 @@ def build_packet(source, asset_receipt, contact_manifest):
                     "compare_against": beat.get("authored_human_action") or None,
                 },
                 "character_reference_artwork": reference_review,
+                "wardrobe_reference_artwork": wardrobe_reference_review,
                 "review_frame": i if aligned else None,
                 "frame_alignment": "timestamp_verified" if aligned else "not_established",
             },
@@ -344,6 +372,7 @@ def build_packet(source, asset_receipt, contact_manifest):
         "visual_inspection_protocol": {
             "mode": "human_review_required",
             "character_identity": "Compare decoded frame with the approved character bible; metadata IDs alone are not visual proof.",
+            "wardrobe_reference_rule": "Compare visible clothing only with the approved, hash-verified wardrobe reference; missing reference blocks completion of clothing-continuity review.",
             "wardrobe_consistency": "Compare visible clothing with the exact approved wardrobe; do not infer unseen details.",
             "narrated_human_action": "Judge only what is visible in the timestamped frame; one frame cannot prove a full action sequence.",
             "unmatched_frame_rule": "Do not assign an unaligned sample to a story beat.",
