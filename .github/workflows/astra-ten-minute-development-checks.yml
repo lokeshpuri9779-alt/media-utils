@@ -12,6 +12,8 @@ on:
       - 'tests/test_omni_image_asset_cache_integrity.py'
       - 'tests/test_artwork_gap_image_queue.py'
       - 'tests/test_image_queue_scene_filter.py'
+      - 'tests/test_manual_artwork_repair_workflow.py'
+      - '.github/workflows/astra-manual-artwork-repair.yml'
       - '.github/workflows/astra-ten-minute-development-checks.yml'
   schedule:
     - cron: '*/10 * * * *'
@@ -54,3 +56,4 @@ jobs:
           python -m unittest discover -s tests -p 'test_omni_image_asset_cache_integrity.py' -q
           python -m unittest discover -s tests -p 'test_artwork_gap_image_queue.py' -q
           python -m unittest discover -s tests -p 'test_image_queue_scene_filter.py' -q
+          python -m unittest discover -s tests -p 'test_manual_artwork_repair_workflow.py' -q
