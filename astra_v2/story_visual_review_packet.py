@@ -31,8 +31,10 @@ def _scene_props(value):
         if not item or len(item) > 80 or any(ch.isspace() for ch in item):
             invalid = True
             continue
-        if item not in props:
-            props.append(item)
+        if item in props:
+            invalid = True
+            continue
+        props.append(item)
     if len(value) > MAX_SCENE_PROPS:
         invalid = True
     return props, ("invalid_metadata" if invalid else ("declared" if props else "not_declared"))
