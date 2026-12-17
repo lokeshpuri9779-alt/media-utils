@@ -133,12 +133,32 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                          "matched_in_metadata")
         self.assertEqual(reviewed["planned_wardrobe_id"], "mara-teal-jacket-v1")
         self.assertEqual(reviewed["character_visible"], "not_verified")
+        self.assertEqual(reviewed["visual_inspection"]["character_identity"]["status"],
+                         "pending")
+        self.assertEqual(reviewed["visual_inspection"]["wardrobe_consistency"]["status"],
+                         "pending")
+        self.assertEqual(reviewed["visual_inspection"]["narrated_human_action"]["status"],
+                         "pending")
+        self.assertEqual(reviewed["visual_inspection"]["frame_alignment"],
+                         "not_established")
+        self.assertIsNone(reviewed["visual_inspection"]["review_frame"])
+        self.assertEqual(packet["visual_inspection_protocol"]["mode"],
+                         "human_review_required")
+        self.assertFalse(packet["visual_inspection_protocol"]["automated_visual_verdict"])
         self.assertFalse(packet["publication_approval"])
 
         plan[0]["story_human_character"]["wardrobe_id"] = "unapproved-wardrobe"
         mismatch = snapshot(story, plan)
         self.assertEqual(mismatch["beats"][0]["character_contract_metadata_status"],
                          "mismatch")
+        mismatch_receipt, mismatch_manifest = evidence(mismatch)
+        mismatch_packet = build_packet(mismatch, mismatch_receipt, mismatch_manifest)
+        self.assertEqual(
+            mismatch_packet["beats"][0]["visual_inspection"]["character_identity"]["priority"],
+            "high")
+        self.assertEqual(
+            mismatch_packet["beats"][0]["visual_inspection"]["wardrobe_consistency"]["priority"],
+            "high")
         del plan[0]["story_human_character"]
         missing = snapshot(story, plan)
         self.assertEqual(missing["beats"][0]["character_contract_metadata_status"],
