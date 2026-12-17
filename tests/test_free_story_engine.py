@@ -1,5 +1,6 @@
 import unittest
 from astra_v2.free_story_engine import catalog
+from astra_v2.pillow_scene_direction import story_setting
 
 
 class FreeStoryTests(unittest.TestCase):
@@ -54,6 +55,21 @@ class FreeStoryTests(unittest.TestCase):
                         "story_cast": [beat["visual"]],
                     }
                     self.assertEqual(validate_story_shot(shot), "solo")
+
+
+    def test_animal_story_foreground_stage_matches_resolved_background_scene(self):
+        for story in (s for s in catalog() if s.get("production_ready")):
+            with self.subTest(title=story["title"]):
+                for beat in story["story_beats"]:
+                    shot = {
+                        **beat,
+                        "story_environment": story["story_environment"],
+                    }
+                    self.assertEqual(
+                        story_setting(shot),
+                        story["story_environment"],
+                        msg=f"foreground/background scene mismatch: {shot}",
+                    )
 
     def test_signal_seed_has_authored_scene_specific_visual_directions(self):
         import hashlib
