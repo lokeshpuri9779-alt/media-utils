@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 
 def create_contact_sheet(video_path, output_path, *, duration_seconds=None, frame_count=4,
                          sample_times_seconds=None, reference_artwork=None,
-                         reference_root=None):
+                         wardrobe_reference_artwork=None, reference_root=None):
     """Sample a few actual decoded frames; fail rather than invent evidence."""
     video = Path(video_path)
     output = Path(output_path)
@@ -58,6 +58,8 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
             strategy = "planned_beat_midpoints"
         reference_image = None
         reference_metadata = {"status": "not_configured"}
+        wardrobe_image = None
+        wardrobe_metadata = {"status": "not_configured"}
         if reference_artwork is not None:
             if not isinstance(reference_artwork, dict):
                 raise ValueError("invalid_reference_artwork")
@@ -92,6 +94,40 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
                 "character_bible_id": bible_id,
                 "sha256": reference_hash,
             }
+        if wardrobe_reference_artwork is not None:
+            if not isinstance(wardrobe_reference_artwork, dict):
+                raise ValueError("invalid_wardrobe_reference_artwork")
+            relative = wardrobe_reference_artwork.get("path")
+            expected = wardrobe_reference_artwork.get("sha256")
+            wardrobe_id = wardrobe_reference_artwork.get("wardrobe_id")
+            if (not isinstance(relative, str) or not relative
+                    or Path(relative).is_absolute()
+                    or not isinstance(expected, str) or len(expected) != 64
+                    or any(c not in "0123456789abcdef" for c in expected)
+                    or not isinstance(wardrobe_id, str) or not wardrobe_id):
+                raise ValueError("invalid_wardrobe_reference_artwork")
+            base = Path(reference_root or Path.cwd()).resolve()
+            ref_path = (base / relative).resolve()
+            try:
+                ref_path.relative_to(base)
+            except ValueError as exc:
+                raise ValueError("invalid_wardrobe_reference_artwork") from exc
+            if ref_path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+                raise ValueError("invalid_wardrobe_reference_artwork")
+            if not ref_path.is_file() or ref_path.stat().st_size == 0:
+                raise ValueError("wardrobe_reference_artwork_missing")
+            wardrobe_hash = hashlib.sha256(ref_path.read_bytes()).hexdigest()
+            if wardrobe_hash != expected:
+                raise ValueError("wardrobe_reference_artwork_hash_mismatch")
+            try:
+                wardrobe_image = Image.open(ref_path).convert("RGB")
+            except Exception as exc:
+                raise ValueError("wardrobe_reference_artwork_decode_failed") from exc
+            wardrobe_metadata = {
+                "status": "verified_reference_artwork",
+                "wardrobe_id": wardrobe_id,
+                "sha256": wardrobe_hash,
+            }
         sheet = Image.new("RGB", (1080 if reference_image is not None else 720, 1280),
                           (24, 24, 24))
         for i, timestamp in enumerate(times):
@@ -124,6 +160,13 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
             (360 - reference_image.width) // 2,
             (640 - reference_image.height) // 2))
         sheet.paste(reference_tile, (720, 0))
+    if wardrobe_image is not None:
+        wardrobe_image.thumbnail((360, 640), Image.Resampling.LANCZOS)
+        wardrobe_tile = Image.new("RGB", (360, 640), (0, 0, 0))
+        wardrobe_tile.paste(wardrobe_image, (
+            (360 - wardrobe_image.width) // 2,
+            (640 - wardrobe_image.height) // 2))
+        sheet.paste(wardrobe_tile, (720, 640))
     draw = ImageDraw.Draw(sheet)
     for i, timestamp in enumerate(times):
         x, y = (i % 2) * 360, (i // 2) * 640
@@ -132,6 +175,9 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
     if reference_image is not None:
         draw.rectangle((720, 0, 1079, 24), fill=(0, 0, 0))
         draw.text((728, 5), "Approved character reference", fill=(255, 255, 255))
+    if wardrobe_image is not None:
+        draw.rectangle((720, 640, 1079, 664), fill=(0, 0, 0))
+        draw.text((728, 645), "Approved wardrobe reference", fill=(255, 255, 255))
     output.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(output, format="JPEG", quality=78, optimize=True)
     # Bind the exact sampled JPEG as well as its source MP4. A replacement
@@ -149,6 +195,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         "sample_strategy": strategy,
         "sample_count": frame_count,
         "reference_artwork": reference_metadata,
+        "wardrobe_reference_artwork": wardrobe_metadata,
         "visual_review": "required",
         "semantic_quality": "not_verified",
         "publication_approval": False,
@@ -160,4 +207,5 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
             "source_mp4_sha256": digest.hexdigest(), "contact_sheet_sha256": sheet_sha256,
             "sample_count": frame_count, "sample_strategy": strategy,
             "reference_artwork": reference_metadata,
+            "wardrobe_reference_artwork": wardrobe_metadata,
             "semantic_quality": "not_verified"}
