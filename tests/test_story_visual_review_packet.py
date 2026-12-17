@@ -168,6 +168,56 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertEqual(invalid["beats"][0]["character_contract_metadata_status"],
                          "invalid_planned_contract")
 
+    def test_character_reference_artwork_requires_explicit_path_and_matching_hash(self):
+        story = original_story()
+        story["story_beats"][0]["story_human_character"] = {
+            "character_bible_id": "tomorrow-signal-mara-v1",
+            "wardrobe_id": "mara-teal-jacket-v1",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            artwork = root / "approved" / "mara-reference.png"
+            artwork.parent.mkdir()
+            artwork.write_bytes(b"approved-reference-image-bytes")
+            digest = hashlib.sha256(artwork.read_bytes()).hexdigest()
+            manifest = {
+                "tomorrow-signal-mara-v1": {
+                    "path": "approved/mara-reference.png",
+                    "sha256": digest,
+                }
+            }
+            source = snapshot(story, character_reference_manifest=manifest,
+                              reference_root=root)
+            reference = source["beats"][0]["character_reference_artwork"]
+            self.assertEqual(reference["status"], "verified_reference_artwork")
+            self.assertEqual(reference["sha256"], digest)
+            receipt, contact = evidence(source)
+            packet = build_packet(source, receipt, contact)
+            self.assertEqual(
+                packet["beats"][0]["character_reference_artwork"]["status"],
+                "verified_reference_artwork")
+            self.assertFalse(packet["publication_approval"])
+
+            artwork.write_bytes(b"changed-image")
+            changed = snapshot(story, character_reference_manifest=manifest,
+                               reference_root=root)
+            self.assertEqual(
+                changed["beats"][0]["character_reference_artwork"]["status"],
+                "reference_artwork_hash_mismatch")
+
+            traversal = snapshot(story, character_reference_manifest={
+                "tomorrow-signal-mara-v1": {
+                    "path": "../outside.png", "sha256": digest,
+                }}, reference_root=root)
+            self.assertEqual(
+                traversal["beats"][0]["character_reference_artwork"]["status"],
+                "invalid_reference_manifest")
+
+        unconfigured = snapshot(story)
+        self.assertEqual(
+            unconfigured["beats"][0]["character_reference_artwork"]["status"],
+            "not_configured")
+
     def test_four_beats_align_to_actual_narration_timestamps_without_semantic_approval(self):
         story = original_story()
         story["story_beats"] += [
