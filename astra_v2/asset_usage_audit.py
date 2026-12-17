@@ -274,10 +274,27 @@ def finish(video_path, *, renderer, expected_shots=None):
             reference_artwork = (
                 next(iter(reference_candidates.values()))
                 if len(reference_candidates) == 1 else None)
+            wardrobe_candidates = {}
+            for beat in (state.get("review_source", {}).get("beats", [])
+                         if isinstance(state.get("review_source"), dict) else []):
+                reference = beat.get("wardrobe_reference_artwork")
+                if (isinstance(reference, dict)
+                        and reference.get("status") == "verified_reference_artwork"):
+                    key = (reference.get("wardrobe_id"), reference.get("path"),
+                           reference.get("sha256"))
+                    wardrobe_candidates[key] = {
+                        "wardrobe_id": reference.get("wardrobe_id"),
+                        "path": reference.get("path"),
+                        "sha256": reference.get("sha256"),
+                    }
+            wardrobe_reference_artwork = (
+                next(iter(wardrobe_candidates.values()))
+                if len(wardrobe_candidates) == 1 else None)
             evidence = create_contact_sheet(
                 path, review_dir / f"{safe}-{suffix}.jpg",
                 sample_times_seconds=beat_times,
-                reference_artwork=reference_artwork)
+                reference_artwork=reference_artwork,
+                wardrobe_reference_artwork=wardrobe_reference_artwork)
             if evidence["source_mp4_sha256"] != result["video_sha256"]:
                 raise RuntimeError("review_frame_source_hash_mismatch")
             print("ASTRA_VISUAL_REVIEW_SHEET=" + json.dumps(
