@@ -20,6 +20,22 @@ def png(alpha=False, portrait=True):
     return buffer.getvalue()
 
 
+def make_reviewable_test_queue(queue):
+    """Give legacy test stories the explicit art direction required in production."""
+    for item in queue.get("rewrites", []):
+        story = item.get("story") or {}
+        story.setdefault("visual_bible", {
+            "style": "clear illustrated storybook scene",
+            "characters": {"Narrator": "A consistent illustrated narrator"},
+            "locations": {"Setting": "A simple story setting"},
+            "objects": {"Story object": "A clearly depicted story object"},
+        })
+        for index, beat in enumerate(story.get("story_beats", []), start=1):
+            beat.setdefault("scene_id", f"test-scene-{index}")
+            beat.setdefault("visual_prompt", beat.get("speech") or "A clear visual story event")
+    return queue
+
+
 class ImageAssetsTests(unittest.TestCase):
     def test_story_factory_accepts_suffixed_provider_settings(self):
         workflow = (Path(__file__).resolve().parents[1] /
@@ -122,7 +138,7 @@ class ImageAssetsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             def fail(prompt):
                 raise ValueError("Image provider HTTP 403 Cloudflare code=10000")
-            result = preproduce(queue, root, generator=fail)
+            result = preproduce(make_reviewable_test_queue(queue), root, generator=fail)
             failures = [asset for asset in result["assets"] if asset["status"] == "generation_failed"]
             self.assertEqual(failures[0]["error_detail"], "Image provider HTTP 403 Cloudflare code=10000")
 
