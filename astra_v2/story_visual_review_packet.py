@@ -162,7 +162,14 @@ def snapshot(story, plan=None, *, character_reference_manifest=None, wardrobe_re
                 if isinstance(beat.get("story_human_character"), dict) else "",
                 wardrobe_reference_manifest, root=reference_root,
                 identity_field="wardrobe_id"),
+            "authored_environment": _text(beat.get("story_environment")),
             "planned_environment": _text(shot.get("story_environment")),
+            "authored_props": ([_text(item) for item in beat.get("story_props", [])
+                                if isinstance(item, str) and _text(item)][:24]
+                               if isinstance(beat.get("story_props"), list) else []),
+            "planned_props": ([_text(item) for item in shot.get("story_props", [])
+                               if isinstance(item, str) and _text(item)][:24]
+                              if isinstance(shot.get("story_props"), list) else []),
             "planned_midpoint_seconds": _midpoint(shot),
         })
     # The four-frame review sheet can be aligned only when the encoded
@@ -386,6 +393,24 @@ def build_packet(source, asset_receipt, contact_manifest):
                     "expected_id": beat.get("authored_wardrobe_id") or None,
                     "reference_status": wardrobe_reference_status,
                     "sha256": wardrobe_reference.get("sha256") if wardrobe_reference_verified else None,
+                },
+                "environment": {
+                    "authored": beat.get("authored_environment") or None,
+                    "planned": beat.get("planned_environment") or None,
+                    "status": ("metadata_match" if beat.get("authored_environment")
+                               and beat.get("authored_environment") == beat.get("planned_environment")
+                               else ("not_declared" if not beat.get("authored_environment")
+                                     else "missing_or_mismatched")),
+                    "visual_match": "not_verified",
+                },
+                "props": {
+                    "authored": beat.get("authored_props", []),
+                    "planned": beat.get("planned_props", []),
+                    "status": ("metadata_match" if beat.get("authored_props")
+                               and beat.get("authored_props") == beat.get("planned_props")
+                               else ("not_declared" if not beat.get("authored_props")
+                                     else "missing_or_mismatched")),
+                    "visual_match": "not_verified",
                 },
                 "environment_description": beat.get("planned_environment") or None,
                 "asset_compositor_evidence": _shot_asset_evidence(shot),
