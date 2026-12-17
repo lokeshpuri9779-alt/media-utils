@@ -117,8 +117,15 @@ def build_consolidated_review_packet(packets, require_all_lanes=False):
                     or not task["scene_id"].strip()
                     or type(task.get("shot")) is not int
                     or task["shot"] < 1
+                    or task.get("scene_id") != str(task.get("content_id")) + ":shot:" + str(task.get("shot"))
                     or task.get("scene_identity_status") != "bound"):
                 raise ValueError("unbound_review_task_identity")
+            independent_review = task.get("independent_review")
+            if (task.get("archive_eligible") is not False
+                    or task.get("publication_approval") is not False
+                    or not isinstance(independent_review, dict)
+                    or independent_review.get("approved") is not False):
+                raise ValueError("review_task_claims_approval")
             identity = (task["content_id"], task["scene_id"])
             existing = tasks_by_identity.get(identity)
             if existing is None:
