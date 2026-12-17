@@ -106,6 +106,7 @@ jobs:
           python astra_v2/consolidated_artwork_gap_queue.py \
             --reports-dir reports/artwork-gap-reports \
             --output out/consolidated-artwork-review-queue.json \
+            --review-packets-dir reports/artwork-gap-review-packets \\
             --require-all-lanes
 
       - uses: actions/upload-artifact@v4
