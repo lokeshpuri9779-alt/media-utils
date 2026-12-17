@@ -78,7 +78,12 @@ def approved_character_reference_manifest(
     if not isinstance(entry, dict):
         raise ValueError("invalid approved reference artwork entry")
     relative, digest = entry.get("path"), entry.get("sha256")
-    if (not isinstance(relative, str) or not relative.strip()
+    relative_path = Path(relative) if isinstance(relative, str) else None
+    if (relative_path is None or not relative.strip()
+            or relative_path.is_absolute()
+            or any(part in ("", ".", "..") for part in relative_path.parts)
+            or relative_path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp")
+            or "\\\\" in relative
             or not isinstance(digest, str) or len(digest) != 64
             or any(char not in "0123456789abcdef" for char in digest)):
         raise ValueError("invalid approved reference artwork path or SHA256")
