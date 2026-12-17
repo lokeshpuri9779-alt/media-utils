@@ -54,8 +54,8 @@ class ReviewedArtBridgeTests(unittest.TestCase):
     def test_incomplete_multiscene_approval_never_exports_partial_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            story = {"content_id": "two-scenes", "story_beats": [
-                {"speech": "A fox searches."}, {"speech": "The fox finds a bell."}]}
+            story = {"content_id": "two-scenes", "visual_bible": {"characters": {"fox": "red fox"}, "objects": {"bell": "small brass bell"}}, "story_beats": [
+                {"speech": "A fox searches.", "visual_prompt": "A red fox searches beside a tree."}, {"speech": "The fox finds a bell.", "visual_prompt": "The red fox discovers a small brass bell."}]}
             queue, images, decisions = [root / x for x in ("queue.json", "images.json", "decisions.json")]
             queue.write_text(json.dumps({"rewrites": [{"status": "awaiting_independent_editorial_approval",
                 "story": story}]}))
