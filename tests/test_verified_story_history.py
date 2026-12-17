@@ -15,6 +15,27 @@ class VerifiedStoryHistoryTests(unittest.TestCase):
             self.assertEqual(json.loads(p.read_text())["stories"][0]["plot_key"], "unique-plot")
             self.assertEqual(len(json.loads(p.read_text())["stories"]), 1)
 
+    def test_confirmed_prop_condition_timeline_is_persisted(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "history.json"
+            item = {
+                "video_id": "verified-prop-story",
+                "confirmed_at": "2026-12-17T00:00:00Z",
+                "title": "The Repaired Parcel",
+                "story_beats": [
+                    {"story_prop_id": "parcel-1", "story_prop_state": "damaged",
+                     "story_prop_owner": None},
+                    {"story_prop_id": "parcel-1", "story_prop_state": "repaired",
+                     "story_prop_repair_transition": True, "story_prop_owner": "mara"},
+                ],
+            }
+            self.assertTrue(record_confirmed(p, "story-prop-1", item))
+            stored = json.loads(p.read_text())["stories"][0]
+            self.assertEqual(stored["story_beats"][0]["story_prop_state"], "damaged")
+            self.assertEqual(stored["story_beats"][1]["story_prop_state"], "repaired")
+            self.assertTrue(stored["story_beats"][1]["story_prop_repair_transition"])
+            self.assertEqual(stored["story_beats"][1]["story_prop_owner"], "mara")
+
     def test_unconfirmed_rejected_without_file(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "history.json"
