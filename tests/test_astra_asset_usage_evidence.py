@@ -252,6 +252,54 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertFalse(gap["publication_approval"])
         self.assertEqual(gap["semantic_quality"], "not_verified")
 
+    def test_artwork_review_context_preserves_approved_character_and_wardrobe(self):
+        story = {
+            "content_id": "rayvan-season-01-episode-01",
+            "character_id": "tomorrow-signal-mara",
+            "character_name": "Mara",
+            "character_approved": True,
+            "character_bible_id": "tomorrow-signal-mara-v1",
+            "wardrobe_id": "mara-teal-jacket-v1",
+            "character_episode": {"episode_id": "rayvan-season-01-episode-01"},
+            "story_cast": [{
+                "character_id": "tomorrow-signal-mara",
+                "name": "Mara",
+                "character_bible_id": "tomorrow-signal-mara-v1",
+                "wardrobe_id": "mara-teal-jacket-v1",
+            }],
+            "story_beats": [{
+                "speech": "Mara discovers the radio.",
+                "visual": "signal",
+                "story_human_actor": "mara",
+                "story_human_action": "discover_radio",
+                "story_visual_seed": "rayvan-season-01-episode-01",
+                "story_human_character": {
+                    "character_bible_id": "tomorrow-signal-mara-v1",
+                    "wardrobe_id": "mara-teal-jacket-v1",
+                },
+            }],
+        }
+        gap = record_background_preflight_gap(
+            {}, story, {"status": "blocked", "reason": "missing_backgrounds",
+                        "shot_count": 1, "missing_shots": [
+                            {"shot": 1, "reason": "scene_unresolved"}]})
+        archived = gap["story_context"]
+        self.assertEqual(archived["character_id"], "tomorrow-signal-mara")
+        self.assertEqual(archived["character_name"], "Mara")
+        self.assertTrue(archived["character_approved"])
+        self.assertEqual(archived["character_bible_id"], "tomorrow-signal-mara-v1")
+        self.assertEqual(archived["wardrobe_id"], "mara-teal-jacket-v1")
+        self.assertEqual(archived["character_episode"]["episode_id"],
+                         "rayvan-season-01-episode-01")
+        self.assertEqual(archived["story_cast"][0]["wardrobe_id"],
+                         "mara-teal-jacket-v1")
+        beat = archived["story_beats"][0]
+        self.assertEqual(beat["story_human_actor"], "mara")
+        self.assertEqual(beat["story_human_action"], "discover_radio")
+        self.assertEqual(beat["story_human_character"]["character_bible_id"],
+                         "tomorrow-signal-mara-v1")
+        self.assertFalse(gap["publication_approval"])
+
     def test_artwork_review_context_preserves_explicit_prop_continuity(self):
         story = {
             "content_id": "parcel-review",
