@@ -21,6 +21,21 @@ def png(alpha=False, portrait=True):
 
 
 class ImageAssetsTests(unittest.TestCase):
+    def test_story_factory_accepts_suffixed_provider_settings(self):
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github" / "workflows" / "astra-story-factory.yml").read_text()
+        for name in (
+            "ASTRA_OMNI_IMAGE_ENDPOINT",
+            "ASTRA_OMNI_IMAGE_MODEL",
+            "ASTRA_OMNI_IMAGE_FREE_CONFIRMED",
+            "ASTRA_OMNI_IMAGE_FALLBACK_ENDPOINT",
+            "ASTRA_OMNI_IMAGE_FALLBACK_MODEL",
+            "ASTRA_OMNI_IMAGE_FALLBACK_FREE_CONFIRMED",
+        ):
+            self.assertIn(f"vars.{name} || vars.{name}2", workflow)
+        for name in ("ASTRA_OMNI_IMAGE_API_KEY", "ASTRA_OMNI_IMAGE_FALLBACK_API_KEY"):
+            self.assertIn(f"secrets.{name} || secrets.{name}2", workflow)
+
     def test_unconfigured_does_not_call_paid_provider(self):
         with patch.dict("os.environ", {}, clear=True):
             self.assertIsNone(image_endpoint())
