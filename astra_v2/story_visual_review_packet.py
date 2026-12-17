@@ -14,6 +14,28 @@ from pathlib import Path
 MAX_BEATS = 24
 MAX_SHOTS = 48
 MAX_FIELD_CHARS = 600
+MAX_SCENE_PROPS = 24
+
+
+def _scene_props(value):
+    """Keep only a bounded list of authored prop identifiers for comparison."""
+    if not isinstance(value, list):
+        return [], "not_declared"
+    props = []
+    invalid = False
+    for item in value[:MAX_SCENE_PROPS]:
+        if not isinstance(item, str):
+            invalid = True
+            continue
+        item = item.strip()
+        if not item or len(item) > 80 or any(ch.isspace() for ch in item):
+            invalid = True
+            continue
+        if item not in props:
+            props.append(item)
+    if len(value) > MAX_SCENE_PROPS:
+        invalid = True
+    return props, ("invalid_metadata" if invalid else ("declared" if props else "not_declared"))
 
 
 def _text(value):
@@ -164,12 +186,10 @@ def snapshot(story, plan=None, *, character_reference_manifest=None, wardrobe_re
                 identity_field="wardrobe_id"),
             "authored_environment": _text(beat.get("story_environment")),
             "planned_environment": _text(shot.get("story_environment")),
-            "authored_props": ([_text(item) for item in beat.get("story_props", [])
-                                if isinstance(item, str) and _text(item)][:24]
-                               if isinstance(beat.get("story_props"), list) else []),
-            "planned_props": ([_text(item) for item in shot.get("story_props", [])
-                               if isinstance(item, str) and _text(item)][:24]
-                              if isinstance(shot.get("story_props"), list) else []),
+            "authored_props": _scene_props(beat.get("story_props"))[0],
+            "authored_props_status": _scene_props(beat.get("story_props"))[1],
+            "planned_props": _scene_props(shot.get("story_props"))[0],
+            "planned_props_status": _scene_props(shot.get("story_props"))[1],
             "planned_midpoint_seconds": _midpoint(shot),
         })
     # The four-frame review sheet can be aligned only when the encoded
@@ -406,10 +426,13 @@ def build_packet(source, asset_receipt, contact_manifest):
                 "props": {
                     "authored": beat.get("authored_props", []),
                     "planned": beat.get("planned_props", []),
-                    "status": ("metadata_match" if beat.get("authored_props")
-                               and beat.get("authored_props") == beat.get("planned_props")
-                               else ("not_declared" if not beat.get("authored_props")
-                                     else "missing_or_mismatched")),
+                    "status": ("invalid_metadata" if "invalid_metadata" in (
+                                   beat.get("authored_props_status"),
+                                   beat.get("planned_props_status"))
+                               else ("metadata_match" if beat.get("authored_props")
+                                     and beat.get("authored_props") == beat.get("planned_props")
+                                     else ("not_declared" if beat.get("authored_props_status") == "not_declared"
+                                           else "missing_or_mismatched"))),
                     "visual_match": "not_verified",
                 },
                 "environment_description": beat.get("planned_environment") or None,
