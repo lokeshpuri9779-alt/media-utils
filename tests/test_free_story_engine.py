@@ -71,6 +71,33 @@ class FreeStoryTests(unittest.TestCase):
                         msg=f"foreground/background scene mismatch: {shot}",
                     )
 
+
+    def test_unsupported_deer_story_cannot_fall_through_to_generic_icons(self):
+        from astra_errors import CreativeReject
+        from astra_v2.unified_story_engine import validate_story_shot
+
+        shot = {
+            "story_title": "The Deer and the Silent Telegraph",
+            "speech": "A deer at the mountain station discovered the telegraph had stopped.",
+            "visual_prompt": "A deer at a mountain station beside a telegraph.",
+            "story_cast": [],
+        }
+        with self.assertRaisesRegex(CreativeReject, "unsupported animal actor"):
+            validate_story_shot(shot)
+
+    def test_engineer_cannot_disappear_into_a_generic_signal_icon(self):
+        from astra_errors import CreativeReject
+        from astra_v2.unified_story_engine import validate_story_shot
+
+        shot = {
+            "story_title": "The Telegraph Repair",
+            "speech": "The station engineer repairs the loose connector.",
+            "visual_prompt": "A station engineer repairing a telegraph connector.",
+            "story_cast": [],
+        }
+        with self.assertRaisesRegex(CreativeReject, "human_actor_not_supported"):
+            validate_story_shot(shot)
+
     def test_signal_seed_has_authored_scene_specific_visual_directions(self):
         import hashlib
         stories = {story["content_id"]: story for story in catalog()}
