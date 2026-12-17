@@ -64,7 +64,7 @@ class StoryArtTests(unittest.TestCase):
             self.assertIn("small brass bell", row["prompt"])
             self.assertIn("9:16 vertical video", row["prompt"])
             self.assertIn("central 56 percent", row["prompt"])
-            self.assertIn("portrait crop can retain them", row["prompt"])
+            self.assertIn("portrait framing can retain them", row["prompt"])
             self.assertEqual(row["continuity_status"], "not_verified")
 
     def test_scene_prompt_selects_exact_character_and_prop_references(self):
