@@ -53,9 +53,16 @@ def build_image_queue(report):
             if not isinstance(row, dict):
                 continue
             scene_id = row.get("scene_id")
+            shot = row.get("shot")
             if (isinstance(scene_id, str) and len(scene_id) == 3
                     and scene_id.isdigit() and 1 <= int(scene_id) <= len(beats)):
                 gap_scene_ids.append(scene_id)
+            elif (type(shot) is int and 1 <= shot <= len(beats)
+                  and scene_id == f"{content_id}:shot:{shot}"):
+                # The trusted gap reporter uses content_id:shot:N. Bind it
+                # to the same zero-padded beat ID only when both identity and
+                # one-based ordinal match the original story context.
+                gap_scene_ids.append(f"{shot:03d}")
         # Never ask an image provider to guess which narration beat a gap
         # refers to. If the source report cannot prove exact scene identity,
         # leave the item in its original human-review packet only.
