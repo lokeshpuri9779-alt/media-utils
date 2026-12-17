@@ -757,6 +757,35 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertEqual(packet["sample_alignment"], "not_established")
         self.assertFalse(packet["publication_approval"])
 
+    def test_missing_malformed_and_out_of_range_shot_numbers_fail_closed(self):
+        source = snapshot(original_story(), [
+            {"start": 0.0, "duration": 0.4},
+            {"start": 0.4, "duration": 0.4},
+        ])
+        receipt, manifest = evidence(source)
+        invalid_receipts = [
+            [{"status": "missing-shot-id"}, {"shot": 2, "status": "valid"}],
+            [{"shot": 1.0, "status": "float-is-not-an-id"},
+             {"shot": 2, "status": "valid"}],
+            [{"shot": True, "status": "bool-is-not-an-id"},
+             {"shot": 2, "status": "valid"}],
+            [{"shot": 0, "status": "below-range"},
+             {"shot": 2, "status": "valid"}],
+            [{"shot": 1, "status": "valid"},
+             {"shot": 3, "status": "above-range"}],
+        ]
+        for shots in invalid_receipts:
+            with self.subTest(shots=shots):
+                packet = build_packet(source, {**receipt, "shots": shots}, manifest)
+                self.assertTrue(all(
+                    beat["asset_shot_status"] == "not_aligned"
+                    for beat in packet["beats"]))
+                self.assertTrue(all(
+                    beat["scene_visual_evidence"]["decoded_frame"]["alignment"]
+                    == "not_established" for beat in packet["beats"]))
+                self.assertEqual(packet["sample_alignment"], "not_established")
+                self.assertFalse(packet["publication_approval"])
+
     def test_swapped_contact_jpeg_cannot_generate_review_packet(self):
         source = snapshot(original_story())
         receipt, manifest = evidence(source)
