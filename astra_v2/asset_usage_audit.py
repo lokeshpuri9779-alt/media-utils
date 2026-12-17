@@ -30,12 +30,17 @@ def begin(story, shot_count, *, plan=None):
     if os.getenv("ASTRA_VISUAL_REVIEW_SHEET") == "1":
         try:
             from astra_v2.story_visual_review_packet import snapshot
-            from astra_v2.series_character_approval import approved_character_reference_manifest
+            from astra_v2.series_character_approval import (
+                approved_character_reference_manifest, approved_wardrobe_reference_manifest
+            )
             registry_path = Path("astra_v2/approved_series_characters.json")
             reference_manifest = approved_character_reference_manifest(
                 story, registry_path=registry_path)
+            wardrobe_manifest = approved_wardrobe_reference_manifest(
+                story, registry_path=registry_path)
             review_source = snapshot(
                 story, plan, character_reference_manifest=reference_manifest,
+                wardrobe_reference_manifest=wardrobe_manifest,
                 reference_root=Path.cwd())
         except (OSError, TypeError, ValueError, OverflowError):
             review_source = None
