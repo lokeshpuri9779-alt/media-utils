@@ -7,6 +7,27 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
 
+def scene_continuity_anchors(visual_bible, visual_prompt):
+    """Select only authored bible entries explicitly referenced by this scene."""
+    import re
+    anchors = {}
+    for category in ("characters", "objects", "locations"):
+        entries = visual_bible.get(category, {})
+        if not isinstance(entries, dict):
+            continue
+        selected = {
+            name: description for name, description in entries.items()
+            if isinstance(name, str) and name.strip()
+            and re.search(r"(?<!\\w)" + re.escape(name) + r"(?!\\w)",
+                          visual_prompt, flags=re.IGNORECASE)
+        }
+        if selected:
+            anchors[category] = selected
+    style = visual_bible.get("style")
+    if style:
+        anchors["style"] = style
+    return anchors
+
 def illustration_requests(story):
     """Keep narrative and supplied appearance bible identical across all shots.
 
@@ -58,7 +79,9 @@ def illustration_requests(story):
             + ". Scene " + scene_id + ": "
             + canonical({"action": beat.get("visual_prompt") or beat["speech"],
                          "narration": beat["speech"]})
-            + " Visual bible: " + canonical(bible)
+            + " Scene continuity anchors (use these exact designs): "
+            + canonical(scene_continuity_anchors(
+                bible, beat.get("visual_prompt") or beat["speech"]))
         )
         if len(prompt) > 2048:
             raise ValueError("Scene illustration prompt exceeds 2048 characters; "
