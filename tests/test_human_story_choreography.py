@@ -191,6 +191,39 @@ class HumanStoryChoreographyTests(unittest.TestCase):
             with self.subTest(hand=invalid_hand), self.assertRaises(CreativeReject):
                 key_half_positions(0.5, invalid_hand, double_hand)
 
+    def test_duplicate_scene_keeps_both_timeline_actors_visible_and_independently_animated(self):
+        shot = next(shot for shot in records()
+                    if shot["story_human_action"] == "face_duplicate_at_countdown")
+        snapshots = []
+        left_region = (155, 550, 485, 1330)
+        right_region = (620, 550, 950, 1330)
+        for progress in (.18, .42, .68, .91):
+            rendered = frame(shot, progress)
+            left = rendered.crop(left_region)
+            right = rendered.crop(right_region)
+            self.assertIsNotNone(ImageChops.difference(
+                left, Image.new("RGB", left.size, (13, 22, 37))).getbbox(),
+                "Protagonist disappeared from her side of the doorway")
+            self.assertIsNotNone(ImageChops.difference(
+                right, Image.new("RGB", right.size, (13, 22, 37))).getbbox(),
+                "Timeline double disappeared from her side of the doorway")
+            snapshots.append((left, right))
+        for previous, current in zip(snapshots, snapshots[1:]):
+            for actor_name, old, new in (
+                ("Mara", previous[0], current[0]),
+                ("timeline double", previous[1], current[1]),
+            ):
+                with self.subTest(actor=actor_name):
+                    changed = ImageChops.difference(old, new).convert("L")
+                    changed_pixels = sum(changed.point(
+                        lambda value: 1 if value > 18 else 0).getdata())
+                    self.assertGreater(changed_pixels, 500,
+                        actor_name + " froze while the other actor continued")
+        # The two timeline instances retain different authored expressions
+        # and gaze, rather than becoming duplicated identical frame crops.
+        self.assertIsNotNone(ImageChops.difference(
+            snapshots[2][0], snapshots[2][1]).getbbox())
+
     def test_underwater_door_is_a_final_reveal_not_onscreen_at_opening(self):
         beat = next(shot for shot in records()
                     if shot["story_human_action"] == "seal_and_reveal_sea_door")
