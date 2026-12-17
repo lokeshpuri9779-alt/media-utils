@@ -65,7 +65,44 @@ def _character_contract_status(beat, shot):
     ) else "mismatch"
 
 
-def snapshot(story, plan=None):
+def _resolve_reference_artwork(character_bible_id, manifest, *, root=None):
+    """Resolve only an explicitly approved, hash-pinned local reference image."""
+    if not character_bible_id:
+        return {"status": "not_applicable"}
+    if not isinstance(manifest, dict):
+        return {"status": "not_configured"}
+    entry = manifest.get(character_bible_id)
+    if not isinstance(entry, dict):
+        return {"status": "not_configured"}
+    relative = entry.get("path")
+    expected = entry.get("sha256")
+    if (not isinstance(relative, str) or not relative.strip()
+            or Path(relative).is_absolute()
+            or not isinstance(expected, str) or len(expected) != 64
+            or any(c not in "0123456789abcdef" for c in expected)):
+        return {"status": "invalid_reference_manifest"}
+    base = Path(root or Path.cwd()).resolve()
+    image = (base / relative).resolve()
+    try:
+        image.relative_to(base)
+    except ValueError:
+        return {"status": "invalid_reference_manifest"}
+    if image.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+        return {"status": "invalid_reference_manifest"}
+    if not image.is_file() or image.stat().st_size == 0:
+        return {"status": "reference_artwork_missing"}
+    digest = hashlib.sha256(image.read_bytes()).hexdigest()
+    if digest != expected:
+        return {"status": "reference_artwork_hash_mismatch"}
+    return {
+        "status": "verified_reference_artwork",
+        "path": relative,
+        "sha256": digest,
+        "character_bible_id": character_bible_id,
+    }
+
+
+def snapshot(story, plan=None, *, character_reference_manifest=None, reference_root=None):
     """Capture an immutable, bounded visual checklist before video encoding."""
     if not isinstance(story, dict) or story.get("genre") != "fiction":
         return None
@@ -116,6 +153,10 @@ def snapshot(story, plan=None):
                 (shot.get("story_human_character") or {}).get("wardrobe_id")
                 if isinstance(shot.get("story_human_character"), dict) else ""),
             "character_contract_metadata_status": _character_contract_status(beat, shot),
+            "character_reference_artwork": _resolve_reference_artwork(
+                _text((beat.get("story_human_character") or {}).get("character_bible_id"))
+                if isinstance(beat.get("story_human_character"), dict) else "",
+                character_reference_manifest, root=reference_root),
             "planned_environment": _text(shot.get("story_environment")),
             "planned_midpoint_seconds": _midpoint(shot),
         })
