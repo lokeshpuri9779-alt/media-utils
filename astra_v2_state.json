@@ -3,7 +3,7 @@
   "day": "2026-12-17",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 1,
-  "confirmed_today": 0,
+  "confirmed_today": 1,
   "last_attempt_at": "2026-12-16T23:26:58.659204+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17165,22 +17165,21 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "xyiCLRNofhI": {
-      "content_id": "trend-brief-2026-12-16-pm",
+    },
+    "trend-brief-2026-12-16-pm": {
+      "video_id": "xyiCLRNofhI",
+      "confirmed_at": "2026-12-17T00:01:39.429451+00:00",
       "title": "A closer look at walmart canned peaches recall | RAYVAN",
-      "day": "2026-12-17",
-      "uploaded_at": "2026-12-16T23:27:00.343884+00:00",
-      "genre": "current",
       "format": "long",
+      "uploaded_at": "2026-12-16T23:27:00.343884+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "",
       "story_beats": [],
-      "renderer": "studio-7.3.1"
+      "genre": "current"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-16T23:25:49.748326+00:00",
@@ -34738,6 +34737,6 @@
     "counters": {},
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-16T15:30:41.237476+00:00",
+  "last_reconciliation_at": "2026-12-17T00:01:39.059176+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
