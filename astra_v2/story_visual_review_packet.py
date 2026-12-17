@@ -250,6 +250,17 @@ def build_packet(source, asset_receipt, contact_manifest):
     """Validate evidence identities; the only review decision is unverified."""
     if not isinstance(source, dict) or source.get("status") != "captured":
         raise ValueError("storyboard_snapshot_unavailable")
+    source_beats = source.get("beats")
+    planned_shots = source.get("planned_shots")
+    if (not isinstance(source_beats, list)
+            or not 2 <= len(source_beats) <= MAX_BEATS
+            or type(planned_shots) is not int
+            or not 0 <= planned_shots <= MAX_SHOTS
+            or any(not isinstance(beat, dict)
+                   or type(beat.get("beat")) is not int
+                   or beat.get("beat") != index
+                   for index, beat in enumerate(source_beats, 1))):
+        raise ValueError("invalid_storyboard_beat_identity")
     if not isinstance(asset_receipt, dict) or not isinstance(contact_manifest, dict):
         raise ValueError("visual_evidence_missing")
     digest = asset_receipt.get("video_sha256")
