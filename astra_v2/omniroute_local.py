@@ -161,21 +161,23 @@ def catalog(excluded_ids=(), max_candidates=12, excluded_titles=()):
             ],
         }
         story_record["protagonist_name"] = name
+        approved_character = approved_character_metadata(story_record)
+        story_record.update(approved_character)
         if episode in (1, 2, 3, 4):
-            # Explicit actions keep the same actor design across episodes.
-            # Future installments without authored action choreography fail
-            # the directed scene quality gate rather than acquiring fake acting.
+            # Explicit actions and visual identity come from the same approved
+            # series registry; no per-beat character or wardrobe invention.
             from astra_v2.human_story_performance import EPISODE_ACTIONS
             actions = EPISODE_ACTIONS[cid]
             assert len(actions) == len(story_record["story_beats"])
+            if not approved_character.get("character_approved"):
+                raise ValueError("human episode requires an approved character registry entry")
             for beat, action in zip(story_record["story_beats"], actions):
                 beat["story_human_actor"] = "mara"
                 beat["story_human_action"] = action
                 beat["story_human_character"] = {
-                    "character_bible_id": "tomorrow-signal-mara-v1",
-                    "wardrobe_id": "mara-teal-jacket-v1",
+                    "character_bible_id": approved_character["character_bible_id"],
+                    "wardrobe_id": approved_character["wardrobe_id"],
                 }
-        story_record.update(approved_character_metadata(story_record))
         proposals.append(story_record)
         if len(proposals) >= max_candidates:
             break
