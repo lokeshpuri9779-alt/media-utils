@@ -302,15 +302,21 @@ def build_packet(source, asset_receipt, contact_manifest):
             return {}
         values = value if isinstance(value, list) else [value]
         observed = {}
+        observed_ids = set()
         for item in values:
+            reference_id = item.get(id_key) if isinstance(item, dict) else None
+            reference_hash = item.get("sha256") if isinstance(item, dict) else None
             if (not isinstance(item, dict)
                     or item.get("status") != "verified_reference_artwork"
-                    or not isinstance(item.get(id_key), str)
-                    or not isinstance(item.get("sha256"), str)):
+                    or not isinstance(reference_id, str) or not reference_id.strip()
+                    or not isinstance(reference_hash, str)
+                    or len(reference_hash) != 64
+                    or any(char not in "0123456789abcdef" for char in reference_hash)):
                 raise ValueError(f"invalid_contact_sheet_{label}_reference_artwork")
-            key = (item[id_key], item["sha256"])
-            if key in observed:
+            if reference_id in observed_ids:
                 raise ValueError(f"duplicate_contact_sheet_{label}_reference_artwork")
+            observed_ids.add(reference_id)
+            key = (reference_id, reference_hash)
             observed[key] = item
         return observed
 
