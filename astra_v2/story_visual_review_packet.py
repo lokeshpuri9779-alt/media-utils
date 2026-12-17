@@ -186,6 +186,36 @@ def snapshot(story, plan=None, *, character_reference_manifest=None, wardrobe_re
     }
 
 
+def _shot_asset_evidence(shot):
+    """Expose bounded, hash-pinned per-shot compositor facts for human review."""
+    if not isinstance(shot, dict):
+        return {"status": "not_aligned"}
+    asset = shot.get("asset")
+    if not isinstance(asset, dict):
+        asset = None
+    asset_hash = asset.get("sha256") if asset else None
+    hash_valid = (isinstance(asset_hash, str) and len(asset_hash) == 64
+                  and all(char in "0123456789abcdef" for char in asset_hash))
+    return {
+        "shot": shot.get("shot") if type(shot.get("shot")) is int else None,
+        "scene": _text(shot.get("scene")) or None,
+        "scene_source": _text(shot.get("scene_source")) or None,
+        "matched_term": _text(shot.get("matched_term")) or None,
+        "compositor_status": _text(shot.get("status")) or "unknown",
+        "pixel_changed": shot.get("pixel_changed") if type(shot.get("pixel_changed")) is bool else None,
+        "asset": ({
+            "id": _text(asset.get("id")) or None,
+            "path": _text(asset.get("path")) or None,
+            "sha256": asset_hash if hash_valid else None,
+            "hash_verified_format": hash_valid,
+            "license": _text(asset.get("license")) or None,
+            "source": _text(asset.get("source")) or None,
+            "artist": _text(asset.get("artist")) or None,
+        } if asset else None),
+        "evidence_scope": "Compositor receipt only; not proof of semantic scene match or decoded final-frame appearance.",
+    }
+
+
 def build_packet(source, asset_receipt, contact_manifest):
     """Validate evidence identities; the only review decision is unverified."""
     if not isinstance(source, dict) or source.get("status") != "captured":
@@ -330,6 +360,7 @@ def build_packet(source, asset_receipt, contact_manifest):
             "asset_shot_status": (
                 _text(shot.get("status")) if isinstance(shot, dict) else "not_aligned"
             ),
+            "scene_asset_evidence": _shot_asset_evidence(shot),
             "contact_sheet_frame_index": i if aligned else None,
             "character_visible": "not_verified",
             "narrated_action_visible": "not_verified",
