@@ -116,6 +116,54 @@ jobs:
             --input out/consolidated-artwork-review-packet.json \
             --output out/artwork-remediation-queue.json
 
+      - name: Create audit manifest and checksums
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_preload_run_id }}
+          REVIEW_RUN_ID: ${{ github.run_id }}
+          REVIEW_COMMIT: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          root = Path("out")
+          names = [
+              "consolidated-artwork-review-queue.json",
+              "consolidated-artwork-review-packet.json",
+              "artwork-remediation-queue.json",
+          ]
+          files = []
+          for name in names:
+              path = root / name
+              if not path.is_file():
+                  raise SystemExit(f"missing_review_output:{name}")
+              data = path.read_bytes()
+              files.append({
+                  "name": name,
+                  "size_bytes": len(data),
+                  "sha256": hashlib.sha256(data).hexdigest(),
+              })
+          manifest = {
+              "schema_version": 1,
+              "kind": "astra_artwork_review_audit_manifest",
+              "source_preload_run_id": os.environ["SOURCE_RUN_ID"],
+              "review_workflow_run_id": os.environ["REVIEW_RUN_ID"],
+              "review_commit": os.environ["REVIEW_COMMIT"],
+              "files": files,
+              "automatic_generation": False,
+              "automatic_approval": False,
+              "publication_approval": False,
+              "publication_triggered": False,
+          }
+          (root / "artwork-review-audit-manifest.json").write_text(
+              json.dumps(manifest, indent=2, sort_keys=True) + "\\n",
+              encoding="utf-8",
+          )
+          PY
+
       - uses: actions/upload-artifact@v4
         with:
           name: astra-consolidated-artwork-review-${{ inputs.source_preload_run_id }}
@@ -123,5 +171,6 @@ jobs:
             out/consolidated-artwork-review-queue.json
             out/consolidated-artwork-review-packet.json
             out/artwork-remediation-queue.json
+            out/artwork-review-audit-manifest.json
           if-no-files-found: error
           retention-days: 30
