@@ -85,6 +85,23 @@ class FreeStoryTests(unittest.TestCase):
         with self.assertRaisesRegex(CreativeReject, "unsupported animal actor"):
             validate_story_shot(shot)
 
+    def test_unsupported_heron_title_blocks_pronoun_only_followup_scenes(self):
+        from astra_errors import CreativeReject
+        from astra_v2.unified_story_engine import validate_story_shot
+
+        # The first frame may happen to contain a bird glyph, but that does
+        # not prove the same protagonist, envelope, stamp and delivery action
+        # are rendered across later pronoun-only beats.
+        shot = {
+            "story_title": "The Heron and the Moon Mail",
+            "speech": "She carried it through the village but the rain had erased the name and house number.",
+            "visual_prompt": "A quiet village doorway beneath the moon.",
+            "visual": "door",
+            "story_cast": [],
+        }
+        with self.assertRaisesRegex(CreativeReject, "unsupported animal actor"):
+            validate_story_shot(shot)
+
     def test_engineer_cannot_disappear_into_a_generic_signal_icon(self):
         from astra_errors import CreativeReject
         from astra_v2.unified_story_engine import validate_story_shot
