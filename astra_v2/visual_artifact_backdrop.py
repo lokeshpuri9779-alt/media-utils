@@ -33,7 +33,7 @@ SCENE_TERMS = {
     "lighthouse": ("lighthouse", "beacon tower"),
     "cave": ("cave", "cavern", "grotto", "underground cavern"),
     "city": ("city", "street", "downtown", "skyscraper", "metropolis",
-            "clock tower", "market square", "hotel room", "hotel lobby"),
+            "clock tower", "market square", "marketplace", "town square", "hotel room", "hotel lobby"),
     "workshop": ("workshop", "mechanic", "garage", "repair shop"),
     "castle": ("castle", "fortress", "citadel"),
     "snowfield": ("winter cabin", "snowy drift", "snowy", "snowfield", "snow", "winter", "ice", "blizzard", "glacier", "tundra"),
@@ -126,7 +126,25 @@ def infer_consistent_story_scene(story):
         for result in (analyze_story_scene(beat),)
         if result["scene"]
     }
-    return next(iter(scenes)) if len(scenes) == 1 else None
+    if len(scenes) == 1:
+        return next(iter(scenes))
+    if scenes:
+        return None
+    # If the authored beats contain no recognizable setting, a single
+    # taxonomy-backed visual-bible location may supply the shared backdrop.
+    # Multiple distinct or unresolved locations remain ambiguous and fail closed.
+    locations = (story.get("visual_bible") or {}).get("locations")
+    if isinstance(locations, dict):
+        bible_scenes = {
+            result["scene"]
+            for description in locations.values()
+            if isinstance(description, str)
+            for result in (analyze_story_scene({"visual_prompt": description}),)
+            if result["scene"]
+        }
+        if len(bible_scenes) == 1:
+            return next(iter(bible_scenes))
+    return None
 
 
 def choose_scene(shot):
