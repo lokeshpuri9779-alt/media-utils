@@ -9,7 +9,7 @@ from astra_errors import CreativeReject
 
 _HUMAN = re.compile(
     r"\b(?:stationmaster|courier|thief|thieves|man|woman|boy|girl|engineer|"
-    r"child|children|person|people|guard|passenger|driver|captain|rescuer|explorer|climber|"
+    r"child|children|person|people|mechanic|mechanics|guard|passenger|driver|captain|rescuer|explorer|climber|"
     r"doctor|dr|professor|researcher|scientist|"
     r"weaver|miller|loom\s+operator|seamstress|tailor|blacksmith|"
     r"carpenter|fisherman|fisherwoman|shopkeeper|innkeeper|"
