@@ -13,7 +13,7 @@ def report():
         "lane": 4,
         "items": [{
             "content_id": "story-1",
-            "missing_shots": [{"scene_id": "002"}],
+            "missing_shots": [{"shot": 2, "scene_id": "story-1:shot:2"}],
             "story_context": {
                 "content_id": "story-1",
                 "title": "A small story",
@@ -59,6 +59,14 @@ class ArtworkGapImageQueueTests(unittest.TestCase):
     def test_does_not_queue_gap_without_proven_scene_identity(self):
         source = report()
         source["items"][0]["missing_shots"] = [{"shot": 2}]
+        queue = build_image_queue(source)
+        self.assertEqual(queue["queued_stories"], 0)
+
+    def test_rejects_composite_scene_id_with_wrong_story_identity(self):
+        source = report()
+        source["items"][0]["missing_shots"] = [
+            {"shot": 2, "scene_id": "other-story:shot:2"}
+        ]
         queue = build_image_queue(source)
         self.assertEqual(queue["queued_stories"], 0)
 
