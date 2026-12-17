@@ -3,6 +3,7 @@ from pathlib import Path
 import math
 import subprocess
 import tempfile
+from imageio_ffmpeg import get_ffmpeg_exe
 from PIL import Image
 from astra_v2.story_visuals import draw_subject
 
@@ -23,7 +24,7 @@ def main():
             image.resize((360, 640), Image.Resampling.BILINEAR).save(
                 frames / f"{index:04d}.jpg", quality=75)
         subprocess.run([
-            "ffmpeg", "-hide_banner", "-loglevel", "error", "-y",
+            get_ffmpeg_exe(), "-hide_banner", "-loglevel", "error", "-y",
             "-framerate", str(fps), "-i", str(frames / "%04d.jpg"),
             "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
             "-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p",
