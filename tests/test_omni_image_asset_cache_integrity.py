@@ -36,7 +36,8 @@ class AssetCacheIntegrityTests(unittest.TestCase):
     def test_cache_does_not_inherit_untrusted_approval_or_prompt(self):
         data = picture()
         story = {"content_id": "ci-image-identity", "title": "An unusual bridge",
-                 "story_beats": [{"speech": "A fox crosses the bridge."}]}
+                 "visual_bible": {"style": "storybook illustration", "characters": {"Fox": "A small red fox"}, "locations": {"Bridge": "An old stone bridge"}, "objects": {"Bridge": "A stone bridge"}},
+                 "story_beats": [{"speech": "A fox crosses the bridge.", "visual_prompt": "A small red fox crosses an old stone bridge."}]}
         queue = {"rewrites": [{"status": "awaiting_independent_editorial_approval", "story": story}]}
         with tempfile.TemporaryDirectory() as temp:
             generated = preproduce(queue, temp, generator=lambda _: data, limit=1)
