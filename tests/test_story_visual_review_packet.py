@@ -544,6 +544,22 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                     ValueError, "storybeat_frame_timestamps_mismatch"):
                 build_packet(source, receipt, {**manifest, "sample_times_seconds": bad})
 
+    def test_shot_midpoints_reject_boolean_and_string_timestamps(self):
+        story = original_story()
+        valid = [{"start": 0, "duration": 1}, {"start": 1, "duration": 1}]
+        self.assertEqual(snapshot(story, valid)["beat_midpoint_times_seconds"],
+                         [0.5, 1.5])
+        invalid_plans = [
+            [{"start": True, "duration": 1}, valid[1]],
+            [{"start": "0", "duration": 1}, valid[1]],
+            [ {"start": 0, "duration": False}, valid[1]],
+            [{"start": 0, "duration": "1"}, valid[1]],
+        ]
+        for plan in invalid_plans:
+            with self.subTest(plan=plan):
+                self.assertIsNone(
+                    snapshot(story, plan)["beat_midpoint_times_seconds"])
+
     def test_missing_or_ambiguous_plan_does_not_invent_midpoint_alignment(self):
         story = original_story()
         story["story_beats"] += [
