@@ -154,7 +154,7 @@ class ImageAssetsTests(unittest.TestCase):
             calls.append(prompt)
             raise ValueError("Image provider HTTP 429 Cloudflare code=4006")
         with tempfile.TemporaryDirectory() as root:
-            result = preproduce(queue, root, generator=quota_limited, limit=10)
+            result = preproduce(make_reviewable_test_queue(queue), root, generator=quota_limited, limit=10)
         self.assertEqual(len(calls), 1)
         self.assertEqual(result["provider_calls"], 1)
         self.assertEqual(result["status"], "provider_quota_exhausted")
@@ -261,7 +261,7 @@ class ImageAssetsTests(unittest.TestCase):
                     return png()
                 mock_generate.side_effect = fake_generate
                 with tempfile.TemporaryDirectory() as root:
-                    result = preproduce(queue, root, limit=1)
+                    result = preproduce(make_reviewable_test_queue(queue), root, limit=1)
         self.assertEqual(result["provider_calls"], 1)
         self.assertEqual(attempts, ["https://primary.example/images"])
         self.assertTrue(all(not asset["production_ready"] for asset in result["assets"]))
@@ -287,7 +287,7 @@ class ImageAssetsTests(unittest.TestCase):
             with patch("astra_v2.omniroute_image_assets.generate_image",
                        side_effect=fake_generate):
                 with tempfile.TemporaryDirectory() as root:
-                    result = preproduce(queue, root, limit=2)
+                    result = preproduce(make_reviewable_test_queue(queue), root, limit=2)
         self.assertEqual(result["provider_calls"], 2)
         self.assertEqual(attempts, ["https://primary.example/images",
                                     "https://secondary.example/images"])
@@ -312,7 +312,7 @@ class ImageAssetsTests(unittest.TestCase):
                                         "story_beats": [{"speech": "A new visual event occurs."}]}}]}
         with patch.dict("os.environ", {"ASTRA_OMNI_IMAGE_SQUARE_REVIEW_PAD": "0"}):
             with tempfile.TemporaryDirectory() as root:
-                result = preproduce(queue, root, generator=lambda prompt: png(portrait=False), limit=1)
+                result = preproduce(make_reviewable_test_queue(queue), root, generator=lambda prompt: png(portrait=False), limit=1)
             rejected = [asset for asset in result["assets"]
                         if asset.get("error_detail") == "Scenes must be portrait"]
             self.assertTrue(rejected, result)
@@ -334,7 +334,7 @@ class ImageAssetsTests(unittest.TestCase):
             return source
         with patch.dict("os.environ", {"ASTRA_OMNI_IMAGE_SQUARE_REVIEW_PAD": "1"}):
             with tempfile.TemporaryDirectory() as root:
-                result = preproduce(queue, root, generator=generate, limit=1)
+                result = preproduce(make_reviewable_test_queue(queue), root, generator=generate, limit=1)
                 self.assertEqual(len(calls), 1)
                 self.assertEqual(result["provider_calls"], 1)
                 asset = result["assets"][0]
@@ -355,7 +355,7 @@ class ImageAssetsTests(unittest.TestCase):
                     with Image.open(io.BytesIO(source)) as original:
                         self.assertEqual(framed.crop((0, offset, 512, offset + 512)).convert("RGB").tobytes(),
                                          original.convert("RGB").tobytes())
-                cached = preproduce(queue, root, generator=generate, limit=1)
+                cached = preproduce(make_reviewable_test_queue(queue), root, generator=generate, limit=1)
                 self.assertEqual(len(calls), 1, "Cached adaptation must not call the provider")
                 self.assertEqual(cached["provider_calls"], 0)
                 self.assertEqual(cached["assets"][0]["status"], "cached_review_only")
@@ -368,12 +368,12 @@ class ImageAssetsTests(unittest.TestCase):
                             "story_beats": [{"speech": "A new visual event occurs."}]}}]}
         with patch.dict("os.environ", {"ASTRA_OMNI_IMAGE_SQUARE_REVIEW_PAD": "1"}):
             with tempfile.TemporaryDirectory() as root:
-                first = preproduce(queue, root, generator=lambda prompt: png(portrait=False), limit=1)
+                first = preproduce(make_reviewable_test_queue(queue), root, generator=lambda prompt: png(portrait=False), limit=1)
                 source = Path(root) / first["assets"][0]["source_path"]
                 source.write_bytes(b"tampered")
                 def no_provider_calls(prompt):
                     self.fail("Corrupt cached square source must not trigger a provider call")
-                second = preproduce(queue, root, generator=no_provider_calls, limit=1)
+                second = preproduce(make_reviewable_test_queue(queue), root, generator=no_provider_calls, limit=1)
                 self.assertEqual(second["provider_calls"], 0)
                 self.assertEqual(second["assets"][0]["status"], "generation_failed")
                 self.assertFalse(second["assets"][0]["production_ready"])
@@ -387,7 +387,7 @@ class ImageAssetsTests(unittest.TestCase):
         image.save(buffer, format="PNG")
         with patch.dict("os.environ", {"ASTRA_OMNI_IMAGE_SQUARE_REVIEW_PAD": "1"}):
             with tempfile.TemporaryDirectory() as root:
-                result = preproduce(queue, root, generator=lambda prompt: buffer.getvalue(), limit=1)
+                result = preproduce(make_reviewable_test_queue(queue), root, generator=lambda prompt: buffer.getvalue(), limit=1)
                 self.assertEqual(result["assets"][0]["error_detail"], "Scenes must be portrait")
                 self.assertFalse(result["assets"][0]["production_ready"])
 
@@ -404,7 +404,7 @@ class ImageAssetsTests(unittest.TestCase):
                   "story": {"title": "New story", "content_id": "abc",
                             "story_beats": [{"speech": "A new visual event occurs."}]}}]}
         with tempfile.TemporaryDirectory() as root:
-            result = preproduce(queue, root, generator=lambda prompt: png())
+            result = preproduce(make_reviewable_test_queue(queue), root, generator=lambda prompt: png())
             self.assertEqual(len(result["assets"]), 1)
             self.assertFalse(result["assets"][0]["production_ready"])
 
