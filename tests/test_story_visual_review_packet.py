@@ -291,6 +291,29 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             unconfigured["beats"][0]["character_reference_artwork"]["status"],
             "not_configured")
 
+    def test_duplicate_contact_sheet_reference_entries_are_rejected(self):
+        story = original_story()
+        story["story_beats"][0]["story_human_character"] = {
+            "character_bible_id": "mara-v1",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            artwork = root / "mara.png"
+            artwork.write_bytes(b"approved-reference")
+            digest = hashlib.sha256(artwork.read_bytes()).hexdigest()
+            source = snapshot(story, character_reference_manifest={
+                "mara-v1": {"path": "mara.png", "sha256": digest}
+            }, reference_root=root)
+            receipt, manifest = evidence(source)
+            reference = {
+                "status": "verified_reference_artwork",
+                "character_bible_id": "mara-v1", "sha256": digest,
+            }
+            manifest["reference_artwork"] = [dict(reference), dict(reference)]
+            with self.assertRaisesRegex(
+                    ValueError, "duplicate_contact_sheet_character_reference_artwork"):
+                build_packet(source, receipt, manifest)
+
     def test_missing_character_reference_is_an_explicit_blocking_review_item(self):
         story = original_story()
         story["story_beats"][0]["story_human_character"] = {
