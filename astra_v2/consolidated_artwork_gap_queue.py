@@ -205,7 +205,7 @@ def main():
         packet_temporary = packet_output.with_suffix(packet_output.suffix + ".tmp")
         try:
             packet_temporary.write_text(
-                json.dumps(review_packet, indent=2, sort_keys=True) + "\\n",
+                json.dumps(review_packet, indent=2, sort_keys=True) + "\n",
                 encoding="utf-8")
             packet_temporary.replace(packet_output)
         finally:
