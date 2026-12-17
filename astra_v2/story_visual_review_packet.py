@@ -65,13 +65,13 @@ def _character_contract_status(beat, shot):
     ) else "mismatch"
 
 
-def _resolve_reference_artwork(character_bible_id, manifest, *, root=None):
+def _resolve_reference_artwork(reference_id, manifest, *, root=None, identity_field="character_bible_id"):
     """Resolve only an explicitly approved, hash-pinned local reference image."""
-    if not character_bible_id:
+    if not reference_id:
         return {"status": "not_applicable"}
     if not isinstance(manifest, dict):
         return {"status": "not_configured"}
-    entry = manifest.get(character_bible_id)
+    entry = manifest.get(reference_id)
     if not isinstance(entry, dict):
         return {"status": "not_configured"}
     relative = entry.get("path")
@@ -98,7 +98,7 @@ def _resolve_reference_artwork(character_bible_id, manifest, *, root=None):
         "status": "verified_reference_artwork",
         "path": relative,
         "sha256": digest,
-        "character_bible_id": character_bible_id,
+        identity_field: reference_id,
     }
 
 
@@ -160,7 +160,8 @@ def snapshot(story, plan=None, *, character_reference_manifest=None, wardrobe_re
             "wardrobe_reference_artwork": _resolve_reference_artwork(
                 _text((beat.get("story_human_character") or {}).get("wardrobe_id"))
                 if isinstance(beat.get("story_human_character"), dict) else "",
-                wardrobe_reference_manifest, root=reference_root),
+                wardrobe_reference_manifest, root=reference_root,
+                identity_field="wardrobe_id"),
             "planned_environment": _text(shot.get("story_environment")),
             "planned_midpoint_seconds": _midpoint(shot),
         })
