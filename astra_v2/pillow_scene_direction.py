@@ -61,12 +61,11 @@ def story_setting(shot):
     direct = str(shot.get("story_environment") or "").lower().strip()
     text = " ".join(str(shot.get(k) or "") for k in
                     ("speech", "visual_prompt", "headline")).lower()
-    # Prefer the resolved scene when the narration itself contains that cue,
-    # even if another place is mentioned earlier. If it does not, preserve the
-    # established rule that an explicitly narrated location beats a fallback
-    # story environment (e.g. "in a library" beats a harbor opening setting).
-    direct_pattern = next((pattern for key, pattern in SCENE_CUES if key == direct), None)
-    if direct_pattern and re.search(direct_pattern, text):
+    # Studio's shared resolver has already made the authoritative per-shot
+    # scene choice. Do not rescan narration here: incidental water, moon,
+    # meadow or prop terms can otherwise replace a verified inherited setting
+    # and make the foreground stage contradict the background compositor.
+    if direct in {key for key, _ in SCENE_CUES}:
         return direct
     return _cached_scene_setting(text, direct)
 
