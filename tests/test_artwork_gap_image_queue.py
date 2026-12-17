@@ -56,6 +56,12 @@ class ArtworkGapImageQueueTests(unittest.TestCase):
         queue = build_image_queue(source)
         self.assertEqual(queue["queued_stories"], 0)
 
+    def test_does_not_queue_gap_without_proven_scene_identity(self):
+        source = report()
+        source["items"][0]["missing_shots"] = [{"shot": 2}]
+        queue = build_image_queue(source)
+        self.assertEqual(queue["queued_stories"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
