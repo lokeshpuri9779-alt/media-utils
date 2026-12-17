@@ -22,8 +22,11 @@ def story():
             "visual_bible": {"characters": {"otter": "brown fur, blue scarf"},
                              "locations": {"bridge": "old wooden footbridge"},
                              "objects": {"bell": "small brass bell"}},
-            "story_beats": [{"speech": "Otter finds the bell beside the bridge."},
-                            {"speech": "Otter ties the bell to the bridge railing."}]}
+            "story_beats": [
+                {"speech": "Otter finds the bell beside the bridge.",
+                 "visual_prompt": "A brown otter wearing a blue scarf discovers a small brass bell on the wooden bridge."},
+                {"speech": "Otter ties the bell to the bridge railing.",
+                 "visual_prompt": "The same brown otter in a blue scarf ties the small brass bell to the wooden bridge railing."}]}
 
 
 def queue(value):
@@ -95,6 +98,18 @@ class StoryArtTests(unittest.TestCase):
         changed["title"] = "A DIFFERENT HEADLINE"
         self.assertNotEqual(illustration_requests(item)[0]["story_visual_sha256"],
                             illustration_requests(changed)[0]["story_visual_sha256"])
+
+    def test_missing_visual_bible_is_rejected_before_generation(self):
+        item = story()
+        item["visual_bible"] = {}
+        with self.assertRaisesRegex(ValueError, "art_direction_missing_visual_bible"):
+            illustration_requests(item)
+
+    def test_missing_scene_visual_prompt_is_rejected_before_generation(self):
+        item = story()
+        del item["story_beats"][1]["visual_prompt"]
+        with self.assertRaisesRegex(ValueError, "art_direction_missing_scene_visual_prompt:002"):
+            illustration_requests(item)
 
     def test_oversized_scene_direction_fails_before_provider_request(self):
         item = story()
