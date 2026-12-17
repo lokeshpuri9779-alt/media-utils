@@ -583,6 +583,44 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                 self.assertIsNone(
                     snapshot(story, plan)["beat_midpoint_times_seconds"])
 
+    def test_contact_sheet_timestamps_must_be_bounded_and_strictly_increasing(self):
+        story = original_story()
+        story["story_beats"] += [
+            {"speech": "The key turns."},
+            {"speech": "The clock chimes."},
+        ]
+        plan = [{"start": i, "duration": 1} for i in range(4)]
+        source = snapshot(story, plan)
+        receipt, manifest = evidence(source)
+        receipt["shot_count"] = 4
+        receipt["shots"] = [
+            {"shot": i, "status": "composited"} for i in range(1, 5)
+        ]
+        valid_times = list(source["beat_midpoint_times_seconds"])
+        manifest.update({
+            "sample_strategy": "planned_beat_midpoints",
+            "sample_count": 4,
+            "sample_times_seconds": valid_times,
+        })
+        packet = build_packet(source, receipt, manifest)
+        self.assertEqual(packet["sample_alignment"], "planned_storybeat_midpoints")
+
+        for invalid_times in (
+                [-0.0005, 1.5, 2.5, 3.5],
+                [0.5, 1.5, 1.5, 3.5],
+                [0.5, 2.5, 1.5, 3.5],
+                [0.5, 1.5, 2.5, 3600.001]):
+            candidate = {**source, "beat_midpoint_times_seconds": invalid_times}
+            with self.subTest(invalid_times=invalid_times), self.assertRaisesRegex(
+                    ValueError, "storybeat_frame_timestamps_mismatch"):
+                build_packet(candidate, receipt, manifest)
+
+        out_of_range_samples = {
+            **manifest, "sample_times_seconds": [0.5, 1.5, 2.5, 3600.001],
+        }
+        with self.assertRaisesRegex(ValueError, "invalid_decoded_frame_samples"):
+            build_packet(source, receipt, out_of_range_samples)
+
     def test_missing_or_ambiguous_plan_does_not_invent_midpoint_alignment(self):
         story = original_story()
         story["story_beats"] += [
