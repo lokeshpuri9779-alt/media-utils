@@ -169,6 +169,25 @@ class HumanStoryChoreographyTests(unittest.TestCase):
         self.assertGreater(action_state("seal_and_reveal_sea_door",
                                         DURATION*.93,DURATION).aftermath,.9)
 
+    def test_character_bible_and_wardrobe_contract_are_required_and_stable(self):
+        shot = next(records())
+        self.assertEqual(shot["story_human_character"], {
+            "character_bible_id": "tomorrow-signal-mara-v1",
+            "wardrobe_id": "mara-teal-jacket-v1",
+        })
+        for replacement in (
+            None,
+            {},
+            {"character_bible_id": "unapproved-person",
+             "wardrobe_id": "mara-teal-jacket-v1"},
+            {"character_bible_id": "tomorrow-signal-mara-v1",
+             "wardrobe_id": "unapproved-costume"},
+            {"character_bible_id": "tomorrow-signal-mara-v1",
+             "wardrobe_id": "mara-teal-jacket-v1", "extra": "not-allowed"},
+        ):
+            with self.subTest(contract=replacement), self.assertRaises(CreativeReject):
+                validate_story_shot({**shot, "story_human_character": replacement})
+
     def test_authorized_action_contract_remains_fail_closed(self):
         record=next(records())
         for change in (
