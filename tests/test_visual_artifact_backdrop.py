@@ -185,6 +185,37 @@ class ArtifactBackdropTests(unittest.TestCase):
             apply_backdrop(Image.new("RGB", (540, 720)), {"speech": "forest"}, "id")
 
 
+    def test_single_visual_bible_location_can_resolve_shared_backdrop(self):
+        from astra_v2.visual_artifact_backdrop import infer_consistent_story_scene
+        story = {
+            "visual_bible": {
+                "locations": {
+                    "MarketSquare": "A bustling cobblestone town square lined with striped canvas awnings and wooden vendor stalls."
+                }
+            },
+            "story_beats": [
+                {"visual_prompt": "A brass launcher sits beside the inventor."},
+                {"visual_prompt": "Tomatoes fly above the crowd."},
+            ],
+        }
+        self.assertEqual(infer_consistent_story_scene(story), "city")
+
+    def test_conflicting_visual_bible_locations_do_not_guess_shared_scene(self):
+        from astra_v2.visual_artifact_backdrop import infer_consistent_story_scene
+        story = {
+            "visual_bible": {
+                "locations": {
+                    "ridge": "A steep alpine mountain ridge with deep snow.",
+                    "harbor": "A busy harbor with ships and a long wooden pier.",
+                }
+            },
+            "story_beats": [
+                {"visual_prompt": "A mysterious signal flashes in the distance."},
+                {"visual_prompt": "The rescuer checks a handheld device."},
+            ],
+        }
+        self.assertIsNone(infer_consistent_story_scene(story))
+
     def test_archive_story_resolves_to_verified_library_background(self):
         from astra_v2.visual_artifact_backdrop import (
             analyze_story_scene, infer_consistent_story_scene,
