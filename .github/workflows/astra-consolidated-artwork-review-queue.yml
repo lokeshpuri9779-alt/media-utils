@@ -1,0 +1,116 @@
+name: ASTRA Consolidated Artwork Review Queue
+
+# Manual, provider-free aggregation of all nine lane reports.
+on:
+  workflow_dispatch:
+    inputs:
+      source_preload_run_id:
+        description: Successful nine-lane ASTRA preload run ID
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: astra-artwork-review-${{ inputs.source_preload_run_id }}
+  cancel-in-progress: false
+
+jobs:
+  consolidate-review-queue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Validate source run ID and successful completion
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_preload_run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]
+          RUN_JSON="$(gh run view "$SOURCE_RUN_ID" --json status,conclusion)"
+          test "$(jq -r '.status' <<< "$RUN_JSON")" = "completed"
+          test "$(jq -r '.conclusion' <<< "$RUN_JSON")" = "success"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-0
+          path: reports
+          run-id: ${{ inputs.source_preload_run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-1
+          path: reports
+          run-id: ${{ inputs.source_preload_run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-2
+          path: reports
+          run-id: ${{ inputs.source_preload_run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-3
+          path: reports
+          run-id: ${{ inputs.source_preload_run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-4
+          path: reports
+          run-id: ${{ inputs.source_preload_run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-5
+          path: reports
+          run-id: ${{ inputs.source_preload_run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-6
+          path: reports
+          run-id: ${{ inputs.source_preload_run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-7
+          path: reports
+          run-id: ${{ inputs.source_preload_run_id }}
+          github-token: ${{ github.token }}
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-8
+          path: reports
+          run-id: ${{ inputs.source_preload_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Build consolidated review-only queue
+        run: |
+          set -euo pipefail
+          python astra_v2/consolidated_artwork_gap_queue.py \
+            --reports-dir reports/artwork-gap-reports \
+            --output out/consolidated-artwork-review-queue.json \
+            --require-all-lanes
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: astra-consolidated-artwork-review-${{ inputs.source_preload_run_id }}
+          path: out/consolidated-artwork-review-queue.json
+          if-no-files-found: error
+          retention-days: 30
