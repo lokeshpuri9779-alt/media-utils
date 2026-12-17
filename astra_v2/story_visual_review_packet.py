@@ -45,6 +45,26 @@ def _human_action_metadata_status(beat, shot):
     return "matched_in_metadata" if authored == rendered else "mismatch"
 
 
+def _character_contract_status(beat, shot):
+    """Compare approved identity/wardrobe IDs as metadata, never as visual proof."""
+    authored = beat.get("story_human_character")
+    planned = shot.get("story_human_character")
+    if not isinstance(authored, dict):
+        return "not_declared"
+    if not isinstance(planned, dict):
+        return "missing_in_plan"
+    keys = ("character_bible_id", "wardrobe_id")
+    if any(not isinstance(authored.get(key), str) or not authored.get(key).strip()
+           for key in keys):
+        return "invalid_authored_contract"
+    if any(not isinstance(planned.get(key), str) or not planned.get(key).strip()
+           for key in keys):
+        return "invalid_planned_contract"
+    return "matched_in_metadata" if all(
+        authored[key] == planned[key] for key in keys
+    ) else "mismatch"
+
+
 def snapshot(story, plan=None):
     """Capture an immutable, bounded visual checklist before video encoding."""
     if not isinstance(story, dict) or story.get("genre") != "fiction":
@@ -83,6 +103,19 @@ def snapshot(story, plan=None):
             "planned_human_actor": _text(shot.get("story_human_actor")),
             "planned_human_action": _text(shot.get("story_human_action")),
             "human_action_metadata_status": _human_action_metadata_status(beat, shot),
+            "authored_character_bible_id": _text(
+                (beat.get("story_human_character") or {}).get("character_bible_id")
+                if isinstance(beat.get("story_human_character"), dict) else ""),
+            "planned_character_bible_id": _text(
+                (shot.get("story_human_character") or {}).get("character_bible_id")
+                if isinstance(shot.get("story_human_character"), dict) else ""),
+            "authored_wardrobe_id": _text(
+                (beat.get("story_human_character") or {}).get("wardrobe_id")
+                if isinstance(beat.get("story_human_character"), dict) else ""),
+            "planned_wardrobe_id": _text(
+                (shot.get("story_human_character") or {}).get("wardrobe_id")
+                if isinstance(shot.get("story_human_character"), dict) else ""),
+            "character_contract_metadata_status": _character_contract_status(beat, shot),
             "planned_environment": _text(shot.get("story_environment")),
             "planned_midpoint_seconds": _midpoint(shot),
         })
