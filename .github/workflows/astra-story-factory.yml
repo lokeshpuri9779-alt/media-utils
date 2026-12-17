@@ -44,6 +44,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_story_factory_rewrite_queue.py'
           python -m unittest discover -s tests -p 'test_story_factory_text_review_guard.py'
           python -m unittest discover -s tests -p 'test_state_push_reconcile.py'
+          python -m unittest discover -s tests -p 'test_story_factory_workflow_config.py'
       - name: Check verified ready-video inventory
         id: inventory
         working-directory: code
