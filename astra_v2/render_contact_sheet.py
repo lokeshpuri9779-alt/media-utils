@@ -176,9 +176,13 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
     }
     output.with_suffix(".json").write_text(
         json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+    # Preserve the original singleton-dict API while exposing lists when
+    # multiple approved references are present.
+    character_result = (character_metadata[0] if len(character_metadata) == 1 else character_metadata) or {"status": "not_configured"}
+    wardrobe_result = (wardrobe_metadata[0] if len(wardrobe_metadata) == 1 else wardrobe_metadata) or {"status": "not_configured"}
     return {"path": str(output), "manifest": str(output.with_suffix(".json")),
             "source_mp4_sha256": digest.hexdigest(), "contact_sheet_sha256": sheet_sha256,
             "sample_count": frame_count, "sample_strategy": strategy,
-            "reference_artwork": (character_metadata[0] if len(character_metadata) == 1 else character_metadata) or {"status": "not_configured"},
-            "wardrobe_reference_artwork": (wardrobe_metadata[0] if len(wardrobe_metadata) == 1 else wardrobe_metadata) or {"status": "not_configured"},
+            "reference_artwork": character_result,
+            "wardrobe_reference_artwork": wardrobe_result,
             "semantic_quality": "not_verified"}
