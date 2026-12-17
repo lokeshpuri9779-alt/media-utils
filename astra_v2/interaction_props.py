@@ -75,7 +75,8 @@ def draw_interaction_prop(image, shot, t):
                   fill=(151,105,63),outline=(65,48,37))
         for yy in (post_top+175,post_top+390):
             d.line((gate_left+38,yy,panel_right-12,yy+35),fill=(93,65,43),width=22)
-        repaired = action == "repair"
+        state = shot.get("story_prop_state")
+        repaired = state == "repaired" if state is not None else action == "repair"
         hinge_x = gate_right if repaired else gate_right+34
         d.ellipse((hinge_x-22,post_bottom-125,hinge_x+22,post_bottom-81),
                   fill=(142,154,164),outline=(47,55,62),width=6)
@@ -99,4 +100,11 @@ def draw_interaction_prop(image, shot, t):
         d.line((x, y-35, x+28, y+42), fill=(111, 77, 54), width=16)
         d.rounded_rectangle((x-36, y-48, x+44, y-20),
                             radius=6, fill=(115, 132, 148))
+        state = shot.get("story_prop_state")
+        if state == "damaged":
+            d.line((x-2, y-38, x+5, y-25, x-5, y-12),
+                   fill=(55, 60, 68), width=5)
+        elif state == "repaired":
+            d.line((x-22, y-32, x+30, y-32),
+                   fill=(225, 190, 112), width=9)
     return True
