@@ -28,3 +28,6 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_story_art_direction.py' -v
       - run: python -m unittest discover -s tests -p 'test_reviewed_art_bridge.py' -v
       - run: python -m unittest discover -s tests -p 'test_story_factory_workflow_config.py' -v
+      - run: python -m unittest discover -s tests -p 'test_omniroute_image_assets.py' -v
+      - run: python -m unittest discover -s tests -p 'test_omniroute_image_http_errors.py' -v
+      - run: python -m unittest discover -s tests -p 'test_omni_image_asset_cache_integrity.py' -v
