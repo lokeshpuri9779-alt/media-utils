@@ -216,47 +216,38 @@ def build_packet(source, asset_receipt, contact_manifest):
             or len(set(times)) != count):
         raise ValueError("invalid_decoded_frame_samples")
 
-    verified_references = {}
-    for beat in source["beats"]:
-        reference = beat.get("character_reference_artwork")
-        if isinstance(reference, dict) and reference.get("status") == "verified_reference_artwork":
-            key = (reference.get("character_bible_id"), reference.get("sha256"))
-            verified_references[key] = reference
-    if len(verified_references) > 1:
-        raise ValueError("multiple_character_reference_artworks_not_supported")
-    expected_reference = (next(iter(verified_references.values()))
-                          if verified_references else None)
-    observed_reference = contact_manifest.get("reference_artwork", {
-        "status": "not_configured"})
-    if expected_reference is not None:
-        if (not isinstance(observed_reference, dict)
-                or observed_reference.get("status") != "verified_reference_artwork"
-                or observed_reference.get("character_bible_id")
-                   != expected_reference.get("character_bible_id")
-                or observed_reference.get("sha256") != expected_reference.get("sha256")):
-            raise ValueError("contact_sheet_reference_artwork_mismatch")
-    elif isinstance(observed_reference, dict) and observed_reference.get("status") == "verified_reference_artwork":
-        raise ValueError("unregistered_contact_sheet_reference_artwork")
-    verified_wardrobe_references = {}
-    for beat in source["beats"]:
-        reference = beat.get("wardrobe_reference_artwork")
-        if isinstance(reference, dict) and reference.get("status") == "verified_reference_artwork":
-            key = (reference.get("wardrobe_id"), reference.get("sha256"))
-            verified_wardrobe_references[key] = reference
-    if len(verified_wardrobe_references) > 1:
-        raise ValueError("multiple_wardrobe_reference_artworks_not_supported")
-    expected_wardrobe = (next(iter(verified_wardrobe_references.values()))
-                         if verified_wardrobe_references else None)
-    observed_wardrobe = contact_manifest.get("wardrobe_reference_artwork", {
-        "status": "not_configured"})
-    if expected_wardrobe is not None:
-        if (not isinstance(observed_wardrobe, dict)
-                or observed_wardrobe.get("status") != "verified_reference_artwork"
-                or observed_wardrobe.get("wardrobe_id") != expected_wardrobe.get("wardrobe_id")
-                or observed_wardrobe.get("sha256") != expected_wardrobe.get("sha256")):
-            raise ValueError("contact_sheet_wardrobe_reference_mismatch")
-    elif isinstance(observed_wardrobe, dict) and observed_wardrobe.get("status") == "verified_reference_artwork":
-        raise ValueError("unregistered_contact_sheet_wardrobe_reference_artwork")
+    def reference_set(field, id_key):
+        expected = {}
+        for beat in source["beats"]:
+            reference = beat.get(field)
+            if isinstance(reference, dict) and reference.get("status") == "verified_reference_artwork":
+                expected[(reference.get(id_key), reference.get("sha256"))] = reference
+        return expected
+
+    def observed_reference_set(value, id_key, label):
+        if value is None or value == {"status": "not_configured"}:
+            return {}
+        values = value if isinstance(value, list) else [value]
+        observed = {}
+        for item in values:
+            if (not isinstance(item, dict)
+                    or item.get("status") != "verified_reference_artwork"
+                    or not isinstance(item.get(id_key), str)
+                    or not isinstance(item.get("sha256"), str)):
+                raise ValueError(f"invalid_contact_sheet_{label}_reference_artwork")
+            observed[(item[id_key], item["sha256"])] = item
+        return observed
+
+    expected_references = reference_set("character_reference_artwork", "character_bible_id")
+    observed_references = observed_reference_set(
+        contact_manifest.get("reference_artwork"), "character_bible_id", "character")
+    if expected_references != observed_references:
+        raise ValueError("contact_sheet_reference_artwork_mismatch")
+    expected_wardrobes = reference_set("wardrobe_reference_artwork", "wardrobe_id")
+    observed_wardrobes = observed_reference_set(
+        contact_manifest.get("wardrobe_reference_artwork"), "wardrobe_id", "wardrobe")
+    if expected_wardrobes != observed_wardrobes:
+        raise ValueError("contact_sheet_wardrobe_reference_mismatch")
     # Only explicitly sampled narration midpoints may claim timestamp
     # alignment. This is NOT proof that the pixels depict the authored action.
     planned_times = source.get("beat_midpoint_times_seconds")
