@@ -21,6 +21,12 @@ class PendingRestartTests(unittest.TestCase):
                 "title": "A New Story",
                 "format": "short",
                 "uploaded_at": state["created_at"],
+                "story_beats": [
+                    {"story_prop_id": "parcel-1", "story_prop_state": "damaged",
+                     "story_prop_owner": None},
+                    {"story_prop_id": "parcel-1", "story_prop_state": "repaired",
+                     "story_prop_repair_transition": True, "story_prop_owner": "mara"},
+                ],
             }
             write_json(path, state)
 
@@ -41,11 +47,17 @@ class PendingRestartTests(unittest.TestCase):
                 "privacyStatus": "public", "uploadStatus": "processed"
             }
             legacy = SimpleNamespace(CONTENT_META={}, record_video=Mock())
-            with patch.dict("sys.modules", {"cloud_once": legacy}), patch(
-                "astra_v2.verified_story_history.record_confirmed",
-                return_value=True,
+            history_path = Path(directory) / "verified-story-history.json"
+            with patch.dict("sys.modules", {"cloud_once": legacy}), patch.dict(
+                "os.environ", {"ASTRA_STORY_HISTORY_PATH": str(history_path)}
             ):
                 self.assertEqual(reconcile(youtube, second), ["video-restart-1"])
+            history = read_json(history_path)
+            saved_story = history["stories"][0]
+            self.assertEqual(saved_story["story_beats"][0]["story_prop_state"], "damaged")
+            self.assertEqual(saved_story["story_beats"][1]["story_prop_state"], "repaired")
+            self.assertTrue(saved_story["story_beats"][1]["story_prop_repair_transition"])
+            self.assertEqual(saved_story["story_beats"][1]["story_prop_owner"], "mara")
             self.assertNotIn("video-restart-1", second["pending"])
             self.assertEqual(second["published"]["story-restart-1"]["video_id"],
                              "video-restart-1")
