@@ -192,6 +192,11 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             self.assertEqual(reference["status"], "verified_reference_artwork")
             self.assertEqual(reference["sha256"], digest)
             receipt, contact = evidence(source)
+            contact["reference_artwork"] = {
+                "status": "verified_reference_artwork",
+                "character_bible_id": "tomorrow-signal-mara-v1",
+                "sha256": digest,
+            }
             packet = build_packet(source, receipt, contact)
             self.assertEqual(
                 packet["beats"][0]["character_reference_artwork"]["status"],
@@ -258,7 +263,7 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                     reference_artwork={
                         "path": "mara.png", "sha256": digest,
                         "character_bible_id": "tomorrow-signal-mara-v1",
-                    })
+                    }, reference_root=root)
             with Image.open(output) as sheet:
                 self.assertEqual(sheet.size, (1080, 1280))
             self.assertEqual(result["reference_artwork"]["status"],
@@ -272,7 +277,7 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                         reference_artwork={
                             "path": "mara.png", "sha256": "0" * 64,
                             "character_bible_id": "tomorrow-signal-mara-v1",
-                        })
+                        }, reference_root=root)
 
     def test_four_beats_align_to_actual_narration_timestamps_without_semantic_approval(self):
         story = original_story()
