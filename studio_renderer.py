@@ -132,6 +132,10 @@ def _story_plan(ch):
         from astra_v2.performance_short_contract import renderer_outline_from_story, to_renderer_beats
         outline = renderer_outline_from_story(ch)
         beats = to_renderer_beats(outline)
+        # Carry explicit prop identity, condition and ownership across the
+        # authored shot sequence before any rendering decisions are made.
+        from astra_v2.prop_state_continuity import assign_prop_states
+        beats = assign_prop_states(beats)
         out = []
         for raw in beats:
             item = dict(raw)
@@ -149,8 +153,10 @@ def _story_plan(ch):
     # Reviewed beat sheets are authoritative; legacy Q/A is only required for
     # stories without an authored scene plan.
     if ch.get('story_beats'):
+        from astra_v2.prop_state_continuity import assign_prop_states
+        authored_beats = assign_prop_states(ch['story_beats'])
         out=[]
-        for index, raw in enumerate(ch['story_beats']):
+        for index, raw in enumerate(authored_beats):
             if not isinstance(raw, dict):
                 raise ValueError('Invalid authored story beat')
             item=dict(raw)
