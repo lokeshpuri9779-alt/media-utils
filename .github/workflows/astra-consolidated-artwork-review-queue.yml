@@ -109,11 +109,19 @@ jobs:
             --review-packets-dir reports/artwork-gap-review-packets \
             --require-all-lanes
 
+      - name: Build prioritized human remediation queue
+        run: |
+          set -euo pipefail
+          python astra_v2/artwork_remediation_queue.py \
+            --input out/consolidated-artwork-review-packet.json \
+            --output out/artwork-remediation-queue.json
+
       - uses: actions/upload-artifact@v4
         with:
           name: astra-consolidated-artwork-review-${{ inputs.source_preload_run_id }}
           path: |
             out/consolidated-artwork-review-queue.json
             out/consolidated-artwork-review-packet.json
+            out/artwork-remediation-queue.json
           if-no-files-found: error
           retention-days: 30
