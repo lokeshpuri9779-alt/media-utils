@@ -55,6 +55,19 @@ class DirectedPillowScenesTests(unittest.TestCase):
             "story_environment": "harbor",
         }), "harbor")
 
+
+    def test_resolved_snowfield_and_mountain_are_not_replaced_by_incidental_cues(self):
+        self.assertEqual(story_setting({
+            "story_environment": "snowfield",
+            "speech": "The rabbit follows a spring beneath the meadow.",
+            "visual_prompt": "The rabbit examines shoots beneath old tree roots.",
+        }), "snowfield")
+        self.assertEqual(story_setting({
+            "story_environment": "mountain",
+            "speech": "The owl watches the hill as stars disappear.",
+            "visual_prompt": "An owl watches a mountain valley beneath the stars.",
+        }), "mountain")
+
     def test_authored_location_is_not_replaced_by_handheld_props(self):
         self.assertEqual(story_setting({
             "speech":"The fox carried a book and a flower through the village.",
