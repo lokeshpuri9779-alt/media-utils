@@ -171,6 +171,10 @@ def catalog(excluded_ids=(), max_candidates=12, excluded_titles=()):
             for beat, action in zip(story_record["story_beats"], actions):
                 beat["story_human_actor"] = "mara"
                 beat["story_human_action"] = action
+                beat["story_human_character"] = {
+                    "character_bible_id": "tomorrow-signal-mara-v1",
+                    "wardrobe_id": "mara-teal-jacket-v1",
+                }
         story_record.update(approved_character_metadata(story_record))
         proposals.append(story_record)
         if len(proposals) >= max_candidates:
