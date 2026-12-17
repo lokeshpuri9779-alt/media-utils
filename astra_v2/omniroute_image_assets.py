@@ -45,7 +45,7 @@ def generate_image(prompt, *, requester=None, config=None, api_key=None):
             raise ValueError("Cloudflare endpoint/model mismatch or unsupported model")
         if len(prompt) > 2048:
             raise ValueError("Cloudflare image prompt exceeds 2048 characters; refusing silent truncation")
-        payload = json.dumps({"prompt": prompt, "steps": 4}).encode()
+        payload = json.dumps({"prompt": prompt, "steps": 4, "width": 576, "height": 1024}).encode()
     elif native_gemini:
         payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
                               "generationConfig": {"responseModalities": ["IMAGE"],
