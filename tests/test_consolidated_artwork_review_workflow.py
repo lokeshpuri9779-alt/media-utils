@@ -14,6 +14,8 @@ class ConsolidatedArtworkReviewWorkflowTests(unittest.TestCase):
                 workflow,
             )
         self.assertIn("--require-all-lanes", workflow)
+        self.assertIn("--review-packets-dir reports/artwork-gap-review-packets", workflow)
+        self.assertIn("out/consolidated-artwork-review-packet.json", workflow)
         self.assertIn("actions/upload-artifact@v4", workflow)
 
     def test_workflow_has_no_provider_or_publisher_action(self):
