@@ -22,9 +22,18 @@ def illustration_requests(story):
     if any(not isinstance(beat, dict) or not str(beat.get("speech", "")).strip()
            for beat in beats):
         raise ValueError("Every scene requires narrative action")
-    bible = story.get("visual_bible") or {}
-    if not isinstance(bible, dict):
-        raise ValueError("visual_bible must be an object")
+    bible = story.get("visual_bible")
+    if not isinstance(bible, dict) or not bible:
+        raise ValueError("art_direction_missing_visual_bible")
+    # A narration sentence is not sufficient visual direction. Require an
+    # authored, scene-specific action and a supplied continuity reference.
+    if not any(isinstance(value, (str, list, dict)) and value
+               for value in bible.values()):
+        raise ValueError("art_direction_empty_visual_bible")
+    for index, beat in enumerate(beats, start=1):
+        visual_prompt = beat.get("visual_prompt")
+        if not isinstance(visual_prompt, str) or not visual_prompt.strip():
+            raise ValueError(f"art_direction_missing_scene_visual_prompt:{index:03d}")
     context = {"content_id": identity, "title": story.get("title", ""),
                "visual_bible": bible,
                "story_cast": story.get("story_cast", []),
