@@ -250,6 +250,7 @@ def build_packet(source, asset_receipt, contact_manifest):
     # A four-frame uniform sample is NOT guaranteed to align with four story
     # shots, even when both happen to have the same count.
     rows = []
+    review_blockers = []
     for beat in source["beats"]:
         i = beat["beat"]
         shot = shots[i-1] if len(source["beats"]) == shot_count else None
@@ -268,6 +269,25 @@ def build_packet(source, asset_receipt, contact_manifest):
         action_attention = (
             "required" if has_human_action else "not_applicable"
         )
+        reference = beat.get("character_reference_artwork") or {}
+        reference_status = reference.get("status", "not_configured") if isinstance(reference, dict) else "invalid_reference_manifest"
+        reference_verified = reference_status == "verified_reference_artwork"
+        reference_review = {
+            "review_required": has_character,
+            "status": ("reference_available_pending_human_comparison"
+                       if reference_verified else
+                       ("not_applicable" if not has_character else "missing_or_unverified")),
+            "blocking": bool(has_character and not reference_verified),
+            "source_status": reference_status,
+        }
+        if has_character and not reference_verified:
+            review_blockers.append({
+                "code": "character_reference_artwork_missing_or_unverified",
+                "beat": i,
+                "character_bible_id": beat.get("authored_character_bible_id") or None,
+                "reference_status": reference_status,
+                "message": "Provide approved, hash-verified character reference artwork before completing character identity review.",
+            })
         rows.append({
             **beat,
             "asset_shot_status": (
@@ -299,6 +319,7 @@ def build_packet(source, asset_receipt, contact_manifest):
                     "status": "pending",
                     "compare_against": beat.get("authored_human_action") or None,
                 },
+                "character_reference_artwork": reference_review,
                 "review_frame": i if aligned else None,
                 "frame_alignment": "timestamp_verified" if aligned else "not_established",
             },
@@ -318,6 +339,8 @@ def build_packet(source, asset_receipt, contact_manifest):
         "sample_times_seconds": times,
         "sample_alignment": "planned_storybeat_midpoints" if aligned else "not_established",
         "review_status": "pending_independent_visual_inspection",
+        "review_blockers": review_blockers,
+        "review_blocker_count": len(review_blockers),
         "visual_inspection_protocol": {
             "mode": "human_review_required",
             "character_identity": "Compare decoded frame with the approved character bible; metadata IDs alone are not visual proof.",
@@ -363,5 +386,6 @@ def write_packet(source, asset_receipt, contact_manifest, output_path, *, contac
         "contact_sheet_sha256": packet["contact_sheet_sha256"],
         "story_beat_count": packet["story_beat_count"],
         "review_status": packet["review_status"],
+        "review_blocker_count": packet["review_blocker_count"],
         "publication_approval": False,
     }
