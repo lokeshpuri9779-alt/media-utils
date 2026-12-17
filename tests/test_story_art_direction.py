@@ -62,6 +62,9 @@ class StoryArtTests(unittest.TestCase):
         for row in requests:
             self.assertIn("blue scarf", row["prompt"])
             self.assertIn("small brass bell", row["prompt"])
+            self.assertIn("9:16 vertical video", row["prompt"])
+            self.assertIn("central 56 percent", row["prompt"])
+            self.assertIn("portrait crop can retain them", row["prompt"])
             self.assertEqual(row["continuity_status"], "not_verified")
 
     def test_selected_scene_is_not_lost_to_cloudflare_prompt_truncation(self):
