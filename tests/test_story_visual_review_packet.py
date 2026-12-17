@@ -218,6 +218,62 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             unconfigured["beats"][0]["character_reference_artwork"]["status"],
             "not_configured")
 
+    def test_contact_sheet_places_verified_character_reference_beside_decoded_frames(self):
+        from fractions import Fraction
+        from PIL import Image
+        class Frame:
+            pts = 10
+            def to_image(self):
+                return Image.new("RGB", (120, 180), (40, 80, 120))
+        class Stream:
+            duration = 20
+            time_base = Fraction(1, 1)
+        class Container:
+            streams = SimpleNamespace(video=[Stream()])
+            duration = None
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def seek(self, *args, **kwargs):
+                return None
+            def decode(self, stream):
+                return [Frame()]
+        class AV:
+            @staticmethod
+            def open(*args, **kwargs):
+                return Container()
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            video = root / "sample.mp4"
+            video.write_bytes(b"synthetic video fixture")
+            reference = root / "mara.png"
+            Image.new("RGB", (160, 220), (10, 180, 120)).save(reference)
+            digest = hashlib.sha256(reference.read_bytes()).hexdigest()
+            output = root / "review.jpg"
+            with patch.dict("sys.modules", {"av": AV}):
+                from astra_v2.render_contact_sheet import create_contact_sheet
+                result = create_contact_sheet(
+                    video, output,
+                    reference_artwork={
+                        "path": "mara.png", "sha256": digest,
+                        "character_bible_id": "tomorrow-signal-mara-v1",
+                    })
+            with Image.open(output) as sheet:
+                self.assertEqual(sheet.size, (1080, 1280))
+            self.assertEqual(result["reference_artwork"]["status"],
+                             "verified_reference_artwork")
+            manifest = json.loads(output.with_suffix(".json").read_text())
+            self.assertEqual(manifest["reference_artwork"]["sha256"], digest)
+            with self.assertRaisesRegex(ValueError, "reference_artwork_hash_mismatch"):
+                with patch.dict("sys.modules", {"av": AV}):
+                    create_contact_sheet(
+                        video, root / "tampered.jpg",
+                        reference_artwork={
+                            "path": "mara.png", "sha256": "0" * 64,
+                            "character_bible_id": "tomorrow-signal-mara-v1",
+                        })
+
     def test_four_beats_align_to_actual_narration_timestamps_without_semantic_approval(self):
         story = original_story()
         story["story_beats"] += [
