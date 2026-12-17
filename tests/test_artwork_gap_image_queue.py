@@ -70,6 +70,14 @@ class ArtworkGapImageQueueTests(unittest.TestCase):
         queue = build_image_queue(source)
         self.assertEqual(queue["queued_stories"], 0)
 
+    def test_rejects_numeric_scene_id_that_conflicts_with_shot(self):
+        source = report()
+        source["items"][0]["missing_shots"] = [
+            {"shot": 2, "scene_id": "001"}
+        ]
+        queue = build_image_queue(source)
+        self.assertEqual(queue["queued_stories"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
