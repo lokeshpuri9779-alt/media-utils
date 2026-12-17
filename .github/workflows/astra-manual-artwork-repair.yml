@@ -1,0 +1,135 @@
+name: ASTRA Manual Review-Only Artwork Repair
+
+# Manual only. This workflow never approves artwork or publishes videos.
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Completed ASTRA preload run ID containing artwork-gap artifacts
+        required: true
+        type: string
+      lane:
+        description: Existing preload lane (0-8)
+        required: true
+        type: choice
+        options: ['0','1','2','3','4','5','6','7','8']
+      free_tier_confirmed:
+        description: Confirm that the configured image endpoint/model is genuinely free-tier
+        required: true
+        type: choice
+        options: ['no','yes']
+        default: 'no'
+      image_limit:
+        description: Maximum provider calls (1-10)
+        required: true
+        type: choice
+        options: ['1','2','3','4','5','6','7','8','9','10']
+        default: '3'
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  review-only-repair:
+    if: ${{ inputs.free_tier_confirmed == 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ASTRA_OMNI_IMAGE_ENDPOINT: ${{ vars.ASTRA_OMNI_IMAGE_ENDPOINT }}
+      ASTRA_OMNI_IMAGE_MODEL: ${{ vars.ASTRA_OMNI_IMAGE_MODEL }}
+      ASTRA_OMNI_IMAGE_API_KEY: ${{ secrets.ASTRA_OMNI_IMAGE_API_KEY }}
+      ASTRA_OMNI_IMAGE_FREE_CONFIRMED: '1'
+      ASTRA_OMNI_IMAGE_ALLOW_PAID: '0'
+      ASTRA_OMNI_IMAGE_FALLBACK_ENDPOINT: ''
+      ASTRA_OMNI_IMAGE_FALLBACK_MODEL: ''
+      ASTRA_OMNI_IMAGE_FALLBACK_API_KEY: ''
+      ASTRA_OMNI_IMAGE_SQUARE_REVIEW_PAD: '0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate source run ID and configured free endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "${{ inputs.source_run_id }}" =~ ^[0-9]+$ ]]
+          test -n "$ASTRA_OMNI_IMAGE_ENDPOINT"
+          test -n "$ASTRA_OMNI_IMAGE_MODEL"
+          python - <<'PY'
+          from astra_v2.omniroute_image_assets import image_endpoint
+          assert image_endpoint() is not None
+          print("Explicit free-tier confirmation received; paid routes disabled.")
+          PY
+
+      - name: Download selected lane artwork-gap report
+        uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.source_run_id }}
+          pattern: astra-artwork-gaps-${{ inputs.source_run_id }}-${{ inputs.lane }}
+          path: source-artifact
+
+      - name: Build exact-scene repair queue
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t reports < <(find source-artifact -type f -path '*/artwork-gap-reports/lane-*.json' -name 'lane-${{ inputs.lane }}.json')
+          if [[ "${#reports[@]}" -ne 1 ]]; then
+            echo "Expected exactly one lane artwork-gap report; found ${#reports[@]}."
+            exit 1
+          fi
+          python -m astra_v2.artwork_gap_image_queue --report "${reports[0]}" --output repair-queue.json
+          python - <<'PY'
+          import json
+          queue=json.load(open("repair-queue.json", encoding="utf-8"))
+          print("Queued stories:", queue["queued_stories"])
+          if not queue["rewrites"]:
+              raise SystemExit("No valid missing-scene repair tasks; no image calls will be made.")
+          PY
+
+      - name: Generate bounded review-only images
+        run: |
+          python -m astra_v2.omniroute_image_assets \
+            --queue repair-queue.json \
+            --root artwork-review-assets \
+            --manifest artwork-review-assets/preproduction.json \
+            --limit "${{ inputs.image_limit }}"
+
+      - name: Archive unapproved review assets
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-review-only-artwork-${{ github.run_id }}
+          path: |
+            repair-queue.json
+            artwork-review-assets/
+          if-no-files-found: warn
+          retention-days: 14
+
+      - name: State approval and publishing remain disabled
+        if: always()
+        run: |
+          {
+            echo "## ASTRA review-only artwork repair"
+            echo "- Source run: ${{ inputs.source_run_id }}"
+            echo "- Lane: ${{ inputs.lane }}"
+            echo "- Provider calls capped at: ${{ inputs.image_limit }}"
+            echo "- Paid fallback: **disabled**"
+            echo "- Automatic approval: **disabled**"
+            echo "- Publication approval: **disabled**"
+            echo "- Publishing triggered: **no**"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  confirmation-required:
+    if: ${{ inputs.free_tier_confirmed != 'yes' }}
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "No image requests were made. Re-run manually only after confirming the configured endpoint/model is free-tier."
