@@ -97,6 +97,26 @@ class StoryArtTests(unittest.TestCase):
         self.assertNotIn("oil-stained brown overalls", prompts[1])
         self.assertIn("bright stop-motion claymation", prompts[1])
 
+    def test_compound_character_alias_matches_scene_reference(self):
+        item = story()
+        item["visual_bible"] = {
+            "style": "realistic cinematic winter photography",
+            "characters": {
+                "lead_rescuer": "weathered middle-aged face, grey beard, yellow waterproof parka",
+            },
+            "locations": {"mountain_ridge": "jagged alpine ridge and deep snow"},
+            "objects": {"gps_device": "rugged handheld GPS with amber screen"},
+        }
+        item["story_beats"] = [{
+            "speech": "The rescuer checks the route.",
+            "visual_prompt": "An experienced rescuer in a yellow parka checks a handheld GPS on the mountain ridge.",
+        }]
+        prompt = illustration_requests(item)[0]["prompt"]
+        self.assertIn("weathered middle-aged face", prompt)
+        self.assertIn("realistic cinematic winter photography", prompt)
+        self.assertIn("No text, logos, labels, signatures, watermarks, artist marks", prompt)
+        self.assertIn("exact medium and visual style", prompt)
+
     def test_selected_scene_is_not_lost_to_cloudflare_prompt_truncation(self):
         item = story()
         item["story_beats"] = [
