@@ -56,79 +56,56 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
             if any(a >= b for a, b in zip(times, times[1:])):
                 raise ValueError("overlapping_storybeat_sample_times")
             strategy = "planned_beat_midpoints"
-        reference_image = None
-        reference_metadata = {"status": "not_configured"}
-        wardrobe_image = None
-        wardrobe_metadata = {"status": "not_configured"}
-        if reference_artwork is not None:
-            if not isinstance(reference_artwork, dict):
-                raise ValueError("invalid_reference_artwork")
-            relative = reference_artwork.get("path")
-            expected = reference_artwork.get("sha256")
-            bible_id = reference_artwork.get("character_bible_id")
-            if (not isinstance(relative, str) or not relative
-                    or Path(relative).is_absolute()
-                    or not isinstance(expected, str) or len(expected) != 64
-                    or any(c not in "0123456789abcdef" for c in expected)
-                    or not isinstance(bible_id, str) or not bible_id):
-                raise ValueError("invalid_reference_artwork")
-            base = Path(reference_root or Path.cwd()).resolve()
-            ref_path = (base / relative).resolve()
-            try:
-                ref_path.relative_to(base)
-            except ValueError as exc:
-                raise ValueError("invalid_reference_artwork") from exc
-            if ref_path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
-                raise ValueError("invalid_reference_artwork")
-            if not ref_path.is_file() or ref_path.stat().st_size == 0:
-                raise ValueError("reference_artwork_missing")
-            reference_hash = hashlib.sha256(ref_path.read_bytes()).hexdigest()
-            if reference_hash != expected:
-                raise ValueError("reference_artwork_hash_mismatch")
-            try:
-                reference_image = Image.open(ref_path).convert("RGB")
-            except Exception as exc:
-                raise ValueError("reference_artwork_decode_failed") from exc
-            reference_metadata = {
-                "status": "verified_reference_artwork",
-                "character_bible_id": bible_id,
-                "sha256": reference_hash,
-            }
-        if wardrobe_reference_artwork is not None:
-            if not isinstance(wardrobe_reference_artwork, dict):
-                raise ValueError("invalid_wardrobe_reference_artwork")
-            relative = wardrobe_reference_artwork.get("path")
-            expected = wardrobe_reference_artwork.get("sha256")
-            wardrobe_id = wardrobe_reference_artwork.get("wardrobe_id")
-            if (not isinstance(relative, str) or not relative
-                    or Path(relative).is_absolute()
-                    or not isinstance(expected, str) or len(expected) != 64
-                    or any(c not in "0123456789abcdef" for c in expected)
-                    or not isinstance(wardrobe_id, str) or not wardrobe_id):
-                raise ValueError("invalid_wardrobe_reference_artwork")
-            base = Path(reference_root or Path.cwd()).resolve()
-            ref_path = (base / relative).resolve()
-            try:
-                ref_path.relative_to(base)
-            except ValueError as exc:
-                raise ValueError("invalid_wardrobe_reference_artwork") from exc
-            if ref_path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
-                raise ValueError("invalid_wardrobe_reference_artwork")
-            if not ref_path.is_file() or ref_path.stat().st_size == 0:
-                raise ValueError("wardrobe_reference_artwork_missing")
-            wardrobe_hash = hashlib.sha256(ref_path.read_bytes()).hexdigest()
-            if wardrobe_hash != expected:
-                raise ValueError("wardrobe_reference_artwork_hash_mismatch")
-            try:
-                wardrobe_image = Image.open(ref_path).convert("RGB")
-            except Exception as exc:
-                raise ValueError("wardrobe_reference_artwork_decode_failed") from exc
-            wardrobe_metadata = {
-                "status": "verified_reference_artwork",
-                "wardrobe_id": wardrobe_id,
-                "sha256": wardrobe_hash,
-            }
-        sheet = Image.new("RGB", (1080 if reference_image is not None else 720, 1280),
+        def load_reference_entries(value, id_key, label):
+            if value is None:
+                return [], []
+            entries = value if isinstance(value, list) else [value]
+            if not 1 <= len(entries) <= 4:
+                raise ValueError(f"invalid_{label}_reference_count")
+            images, metadata = [], []
+            seen = set()
+            for entry in entries:
+                if not isinstance(entry, dict):
+                    raise ValueError(f"invalid_{label}_reference_artwork")
+                relative, expected, identity = entry.get("path"), entry.get("sha256"), entry.get(id_key)
+                if (not isinstance(relative, str) or not relative
+                        or Path(relative).is_absolute() or "\\" in relative
+                        or not isinstance(expected, str) or len(expected) != 64
+                        or any(ch not in "0123456789abcdef" for ch in expected)
+                        or not isinstance(identity, str) or not identity):
+                    raise ValueError(f"invalid_{label}_reference_artwork")
+                key = (identity, expected)
+                if key in seen:
+                    raise ValueError(f"duplicate_{label}_reference_artwork")
+                seen.add(key)
+                base = Path(reference_root or Path.cwd()).resolve()
+                ref_path = (base / relative).resolve()
+                try:
+                    ref_path.relative_to(base)
+                except ValueError as exc:
+                    raise ValueError(f"invalid_{label}_reference_artwork") from exc
+                if ref_path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+                    raise ValueError(f"invalid_{label}_reference_artwork")
+                if not ref_path.is_file() or ref_path.stat().st_size == 0:
+                    raise ValueError(f"{label}_reference_artwork_missing")
+                actual = hashlib.sha256(ref_path.read_bytes()).hexdigest()
+                if actual != expected:
+                    raise ValueError(f"{label}_reference_artwork_hash_mismatch")
+                try:
+                    image = Image.open(ref_path).convert("RGB")
+                except Exception as exc:
+                    raise ValueError(f"{label}_reference_artwork_decode_failed") from exc
+                images.append(image)
+                metadata.append({"status": "verified_reference_artwork", id_key: identity, "sha256": actual})
+            return images, metadata
+
+        character_images, character_metadata = load_reference_entries(
+            reference_artwork, "character_bible_id", "character")
+        wardrobe_images, wardrobe_metadata = load_reference_entries(
+            wardrobe_reference_artwork, "wardrobe_id", "wardrobe")
+        panel_items_count = len(character_images) + len(wardrobe_images)
+        panel_height = max(1280, panel_items_count * 320)
+        sheet = Image.new("RGB", (1080 if panel_items_count else 720, panel_height),
                           (24, 24, 24))
         for i, timestamp in enumerate(times):
             try:
@@ -153,20 +130,22 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
                 if isinstance(exc, RuntimeError) and str(exc) == "missing_decoded_frame":
                     raise
                 raise RuntimeError("frame_decode_failed") from exc
-    if reference_image is not None:
-        reference_image.thumbnail((360, 640), Image.Resampling.LANCZOS)
-        reference_tile = Image.new("RGB", (360, 640), (0, 0, 0))
-        reference_tile.paste(reference_image, (
-            (360 - reference_image.width) // 2,
-            (640 - reference_image.height) // 2))
-        sheet.paste(reference_tile, (720, 0))
-    if wardrobe_image is not None:
-        wardrobe_image.thumbnail((360, 640), Image.Resampling.LANCZOS)
-        wardrobe_tile = Image.new("RGB", (360, 640), (0, 0, 0))
-        wardrobe_tile.paste(wardrobe_image, (
-            (360 - wardrobe_image.width) // 2,
-            (640 - wardrobe_image.height) // 2))
-        sheet.paste(wardrobe_tile, (720, 640))
+    panel_items = (
+        [("Character: " + item["character_bible_id"], img)
+         for item, img in zip(character_metadata, character_images)]
+        + [("Wardrobe: " + item["wardrobe_id"], img)
+           for item, img in zip(wardrobe_metadata, wardrobe_images)]
+    )
+    for index, (label, ref_image) in enumerate(panel_items):
+        ref_image.thumbnail((360, 296), Image.Resampling.LANCZOS)
+        tile = Image.new("RGB", (360, 320), (0, 0, 0))
+        tile.paste(ref_image, ((360 - ref_image.width) // 2,
+                               24 + (296 - ref_image.height) // 2))
+        y = index * 320
+        sheet.paste(tile, (720, y))
+        panel_draw = ImageDraw.Draw(sheet)
+        panel_draw.rectangle((720, y, 1079, y + 23), fill=(0, 0, 0))
+        panel_draw.text((728, y + 5), label[:54], fill=(255, 255, 255))
     draw = ImageDraw.Draw(sheet)
     for i, timestamp in enumerate(times):
         x, y = (i % 2) * 360, (i // 2) * 640
@@ -188,8 +167,8 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         "sample_times_seconds": times,
         "sample_strategy": strategy,
         "sample_count": frame_count,
-        "reference_artwork": reference_metadata,
-        "wardrobe_reference_artwork": wardrobe_metadata,
+        "reference_artwork": character_metadata or {"status": "not_configured"},
+        "wardrobe_reference_artwork": wardrobe_metadata or {"status": "not_configured"},
         "visual_review": "required",
         "semantic_quality": "not_verified",
         "publication_approval": False,
