@@ -69,8 +69,11 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
 
     def test_scene_asset_evidence_is_reported_per_beat_with_bounded_provenance(self):
         story = original_story()
+        story["story_beats"][0]["story_environment"] = "forest"
+        story["story_beats"][0]["story_props"] = ["brass-key", "stopped-clock"]
         plan = [
-            {"story_subject": "fox", "story_environment": "forest"},
+            {"story_subject": "fox", "story_environment": "forest",
+             "story_props": ["brass-key", "stopped-clock"]},
             {"story_subject": "fox", "story_environment": "cabin"},
         ]
         source = snapshot(story, plan)
@@ -94,6 +97,14 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertEqual(packet["beats"][1]["scene_asset_evidence"]["asset"], None)
         self.assertIn("not proof of semantic scene match",
                       evidence_row["evidence_scope"])
+        scene_review = packet["beats"][0]["scene_visual_evidence"]
+        self.assertEqual(scene_review["environment"]["status"], "metadata_match")
+        self.assertEqual(scene_review["environment"]["visual_match"], "not_verified")
+        self.assertEqual(scene_review["props"]["authored"], ["brass-key", "stopped-clock"])
+        self.assertEqual(scene_review["props"]["status"], "metadata_match")
+        self.assertEqual(scene_review["props"]["visual_match"], "not_verified")
+        self.assertEqual(packet["beats"][1]["scene_visual_evidence"]["props"]["status"],
+                         "not_declared")
         self.assertFalse(packet["publication_approval"])
 
     def test_human_action_context_is_not_confused_with_generic_studio_motion(self):
