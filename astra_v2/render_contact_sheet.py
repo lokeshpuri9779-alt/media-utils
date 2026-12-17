@@ -15,7 +15,7 @@ from PIL import Image, ImageDraw
 
 
 def create_contact_sheet(video_path, output_path, *, duration_seconds=None, frame_count=4,
-                         sample_times_seconds=None):
+                         sample_times_seconds=None, reference_artwork=None):
     """Sample a few actual decoded frames; fail rather than invent evidence."""
     video = Path(video_path)
     output = Path(output_path)
@@ -55,7 +55,44 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
             if any(a >= b for a, b in zip(times, times[1:])):
                 raise ValueError("overlapping_storybeat_sample_times")
             strategy = "planned_beat_midpoints"
-        sheet = Image.new("RGB", (720, 1280), (24, 24, 24))
+        reference_image = None
+        reference_metadata = {"status": "not_configured"}
+        if reference_artwork is not None:
+            if not isinstance(reference_artwork, dict):
+                raise ValueError("invalid_reference_artwork")
+            relative = reference_artwork.get("path")
+            expected = reference_artwork.get("sha256")
+            bible_id = reference_artwork.get("character_bible_id")
+            if (not isinstance(relative, str) or not relative
+                    or Path(relative).is_absolute()
+                    or not isinstance(expected, str) or len(expected) != 64
+                    or any(c not in "0123456789abcdef" for c in expected)
+                    or not isinstance(bible_id, str) or not bible_id):
+                raise ValueError("invalid_reference_artwork")
+            base = Path.cwd().resolve()
+            ref_path = (base / relative).resolve()
+            try:
+                ref_path.relative_to(base)
+            except ValueError as exc:
+                raise ValueError("invalid_reference_artwork") from exc
+            if ref_path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp"):
+                raise ValueError("invalid_reference_artwork")
+            if not ref_path.is_file() or ref_path.stat().st_size == 0:
+                raise ValueError("reference_artwork_missing")
+            reference_hash = hashlib.sha256(ref_path.read_bytes()).hexdigest()
+            if reference_hash != expected:
+                raise ValueError("reference_artwork_hash_mismatch")
+            try:
+                reference_image = Image.open(ref_path).convert("RGB")
+            except Exception as exc:
+                raise ValueError("reference_artwork_decode_failed") from exc
+            reference_metadata = {
+                "status": "verified_reference_artwork",
+                "character_bible_id": bible_id,
+                "sha256": reference_hash,
+            }
+        sheet = Image.new("RGB", (1080 if reference_image is not None else 720, 1280),
+                          (24, 24, 24))
         for i, timestamp in enumerate(times):
             try:
                 offset = int(timestamp / float(video_stream.time_base))
@@ -79,11 +116,21 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
                 if isinstance(exc, RuntimeError) and str(exc) == "missing_decoded_frame":
                     raise
                 raise RuntimeError("frame_decode_failed") from exc
+    if reference_image is not None:
+        reference_image.thumbnail((360, 640), Image.Resampling.LANCZOS)
+        reference_tile = Image.new("RGB", (360, 640), (0, 0, 0))
+        reference_tile.paste(reference_image, (
+            (360 - reference_image.width) // 2,
+            (640 - reference_image.height) // 2))
+        sheet.paste(reference_tile, (720, 0))
     draw = ImageDraw.Draw(sheet)
     for i, timestamp in enumerate(times):
         x, y = (i % 2) * 360, (i // 2) * 640
         draw.rectangle((x, y, x + 135, y + 24), fill=(0, 0, 0))
         draw.text((x + 8, y + 5), f"Sample {i + 1}  {timestamp:.1f}s", fill=(255, 255, 255))
+    if reference_image is not None:
+        draw.rectangle((720, 0, 1079, 24), fill=(0, 0, 0))
+        draw.text((728, 5), "Approved character reference", fill=(255, 255, 255))
     output.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(output, format="JPEG", quality=78, optimize=True)
     # Bind the exact sampled JPEG as well as its source MP4. A replacement
@@ -100,6 +147,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         "sample_times_seconds": times,
         "sample_strategy": strategy,
         "sample_count": frame_count,
+        "reference_artwork": reference_metadata,
         "visual_review": "required",
         "semantic_quality": "not_verified",
         "publication_approval": False,
@@ -110,4 +158,5 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
     return {"path": str(output), "manifest": str(output.with_suffix(".json")),
             "source_mp4_sha256": digest.hexdigest(), "contact_sheet_sha256": sheet_sha256,
             "sample_count": frame_count, "sample_strategy": strategy,
+            "reference_artwork": reference_metadata,
             "semantic_quality": "not_verified"}
