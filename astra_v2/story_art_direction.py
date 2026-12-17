@@ -18,8 +18,11 @@ def scene_continuity_anchors(visual_bible, visual_prompt):
         selected = {
             name: description for name, description in entries.items()
             if isinstance(name, str) and name.strip()
-            and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)",
+            and all(
+                re.search(r"(?<!\\w)" + re.escape(token) + r"(?!\\w)",
                           visual_prompt, flags=re.IGNORECASE)
+                for token in re.findall(r"[A-Za-z0-9]+", name)
+            )
         }
         if selected:
             anchors[category] = selected
