@@ -107,6 +107,34 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                          "not_declared")
         self.assertFalse(packet["publication_approval"])
 
+    def test_props_metadata_is_bounded_and_invalid_lists_never_match(self):
+        story = original_story()
+        story["story_beats"][0]["story_props"] = ["brass-key", "stopped-clock"]
+        plan = [{"story_props": ["brass-key", "stopped-clock"]}, {}]
+        source = snapshot(story, plan)
+        self.assertEqual(source["beats"][0]["authored_props_status"], "declared")
+        receipt, manifest = evidence(source)
+        packet = build_packet(source, receipt, manifest)
+        props = packet["beats"][0]["scene_visual_evidence"]["props"]
+        self.assertEqual(props["status"], "metadata_match")
+        self.assertEqual(props["visual_match"], "not_verified")
+        self.assertFalse(packet["publication_approval"])
+
+        story["story_beats"][0]["story_props"] = ["brass key", None]
+        invalid = snapshot(story, plan)
+        self.assertEqual(invalid["beats"][0]["authored_props_status"], "invalid_metadata")
+        receipt, manifest = evidence(invalid)
+        packet = build_packet(invalid, receipt, manifest)
+        self.assertEqual(packet["beats"][0]["scene_visual_evidence"]["props"]["status"],
+                         "invalid_metadata")
+        self.assertFalse(packet["publication_approval"])
+        self.assertFalse(packet["publication_triggered"])
+
+        story["story_beats"][0]["story_props"] = [f"prop-{i}" for i in range(25)]
+        oversized = snapshot(story, plan)
+        self.assertEqual(len(oversized["beats"][0]["authored_props"]), 24)
+        self.assertEqual(oversized["beats"][0]["authored_props_status"], "invalid_metadata")
+
     def test_human_action_context_is_not_confused_with_generic_studio_motion(self):
         story = original_story()
         story["story_beats"][0]["story_human_actor"] = "mara"
