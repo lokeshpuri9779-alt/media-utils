@@ -66,6 +66,19 @@ class ConsolidatedArtworkGapQueueTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid_source_lane"):
             build_consolidated_image_queue([lane_report(9)])
 
+    def test_require_all_lanes_rejects_incomplete_set(self):
+        with self.assertRaisesRegex(ValueError, "incomplete_lane_set"):
+            build_consolidated_image_queue(
+                [lane_report(0)], require_all_lanes=True)
+
+    def test_require_all_lanes_accepts_complete_set(self):
+        queue = build_consolidated_image_queue(
+            [lane_report(lane, content_id=f"story-{lane}")
+             for lane in range(9)],
+            require_all_lanes=True)
+        self.assertEqual(queue["source_lanes"], list(range(9)))
+        self.assertEqual(queue["source_report_count"], 9)
+
     def test_keeps_all_automation_and_publication_gates_closed(self):
         queue = build_consolidated_image_queue([lane_report(0)])
         self.assertFalse(queue["automatic_generation"])
