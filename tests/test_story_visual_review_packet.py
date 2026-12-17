@@ -487,6 +487,15 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertEqual(packet["sample_alignment"], "planned_storybeat_midpoints")
         self.assertEqual([beat["contact_sheet_frame_index"] for beat in packet["beats"]],
                          [1, 2, 3, 4])
+        scene_rows = [beat["scene_visual_evidence"] for beat in packet["beats"]]
+        self.assertEqual([row["story_beat_index"] for row in scene_rows], [1, 2, 3, 4])
+        self.assertEqual([row["shot_index"] for row in scene_rows], [1, 2, 3, 4])
+        self.assertEqual([row["decoded_frame"]["timestamp_seconds"] for row in scene_rows],
+                         [1.0, 3.5, 7.0, 9.5])
+        self.assertTrue(all(row["decoded_frame"]["alignment"] == "timestamp_verified"
+                            for row in scene_rows))
+        self.assertTrue(all(row["human_visual_verdict"] == "pending"
+                            for row in scene_rows))
         self.assertEqual(packet["semantic_quality"], "not_verified")
         self.assertFalse(packet["publication_approval"])
         self.assertTrue(all(b["narrated_action_visible"] == "not_verified"
