@@ -48,14 +48,24 @@ def build_image_queue(report):
         if any(not isinstance(beat, dict) or not isinstance(beat.get("speech"), str)
                or not beat["speech"].strip() for beat in beats):
             continue
+        gap_scene_ids = []
+        for row in gaps:
+            if not isinstance(row, dict):
+                continue
+            scene_id = row.get("scene_id")
+            if (isinstance(scene_id, str) and len(scene_id) == 3
+                    and scene_id.isdigit() and 1 <= int(scene_id) <= len(beats)):
+                gap_scene_ids.append(scene_id)
+        # Never ask an image provider to guess which narration beat a gap
+        # refers to. If the source report cannot prove exact scene identity,
+        # leave the item in its original human-review packet only.
+        gap_scene_ids = list(dict.fromkeys(gap_scene_ids))
+        if not gap_scene_ids:
+            continue
         rewrites.append({
             "status": "awaiting_independent_editorial_approval",
             "story": dict(context),
-            "gap_scene_ids": [
-                row["scene_id"] for row in gaps
-                if isinstance(row, dict) and isinstance(row.get("scene_id"), str)
-                and row["scene_id"]
-            ],
+            "gap_scene_ids": gap_scene_ids,
         })
     return {
         "schema_version": 1,
