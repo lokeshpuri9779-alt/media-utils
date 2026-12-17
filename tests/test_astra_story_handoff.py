@@ -28,6 +28,27 @@ class StoryHandoffTests(unittest.TestCase):
         return next(story for story in anthology_catalog()
                     if story["title"] == "The Otter's Floating Library")
 
+    def test_prop_condition_metadata_survives_handoff(self):
+        source = {
+            "story_beats": [
+                {"speech": "The parcel was broken.", "visual": "parcel",
+                 "story_prop": "parcel", "story_prop_id": "parcel-1",
+                 "story_prop_state": "damaged", "story_prop_owner": None,
+                 "story_prop_repair_transition": False},
+                {"speech": "Mara repaired the parcel.", "visual": "parcel",
+                 "story_prop": "parcel", "story_prop_id": "parcel-1",
+                 "story_prop_state": "repaired", "story_prop_owner": "mara",
+                 "story_prop_repair_transition": True},
+            ]
+        }
+        handoff = approved_story_context(source)
+        self.assertEqual(handoff["story_beats"], source["story_beats"])
+        self.assertEqual(handoff["story_beats"][0]["story_prop_state"], "damaged")
+        self.assertEqual(handoff["story_beats"][1]["story_prop_state"], "repaired")
+        self.assertTrue(handoff["story_beats"][1]["story_prop_repair_transition"])
+        handoff["story_beats"][1]["story_prop_state"] = "damaged"
+        self.assertEqual(source["story_beats"][1]["story_prop_state"], "repaired")
+
     def test_beats_preserved_without_inventing_a_visual(self):
         source = self._story()
         handoff = approved_story_context(source)
@@ -87,8 +108,6 @@ class StoryHandoffTests(unittest.TestCase):
             "content_id": source["content_id"], "title": source["title"],
             "genre": source["genre"], "description": "Original reviewed fictional story",
             "synthetic": True, "format": "short", "renderer": "studio-7.3.1",
-            # Mirror the renderer's complete burned-in caption receipt. This
-            # is test evidence only; production still derives it from render QA.
             "caption_qa": {
                 "status": "pass", "burned_in": True,
                 "scene_count": len(source["story_beats"]),
