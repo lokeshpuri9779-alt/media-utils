@@ -117,7 +117,13 @@ def build_consolidated_review_packet(packets, require_all_lanes=False):
                     or not task["scene_id"].strip()
                     or type(task.get("shot")) is not int
                     or task["shot"] < 1
-                    or task.get("scene_id") != str(task.get("content_id")) + ":shot:" + str(task.get("shot"))
+                    or not (
+                        task.get("scene_id") == str(task.get("content_id")) + ":shot:" + str(task.get("shot"))
+                        or (isinstance(task.get("scene_id"), str)
+                            and len(task["scene_id"]) == 3
+                            and task["scene_id"].isdigit()
+                            and int(task["scene_id"]) == task["shot"])
+                    )
                     or task.get("scene_identity_status") != "bound"):
                 raise ValueError("unbound_review_task_identity")
             independent_review = task.get("independent_review")
