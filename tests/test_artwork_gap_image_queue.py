@@ -38,6 +38,36 @@ class ArtworkGapImageQueueTests(unittest.TestCase):
         self.assertFalse(queue["publication_approval"])
         self.assertFalse(queue["publication_triggered"])
 
+    def test_merges_duplicate_rows_for_same_story_and_deduplicates_scenes(self):
+        source = report()
+        duplicate = {
+            "content_id": "story-1",
+            "missing_shots": [
+                {"shot": 1, "scene_id": "story-1:shot:1"},
+                {"shot": 2, "scene_id": "story-1:shot:2"},
+            ],
+            "story_context": source["items"][0]["story_context"],
+        }
+        source["items"].append(duplicate)
+        queue = build_image_queue(source)
+        self.assertEqual(queue["queued_stories"], 1)
+        self.assertEqual(queue["rewrites"][0]["gap_scene_ids"], ["002", "001"])
+
+    def test_rejects_duplicate_content_id_with_different_story_context(self):
+        source = report()
+        duplicate = {
+            "content_id": "story-1",
+            "missing_shots": [{"shot": 1, "scene_id": "story-1:shot:1"}],
+            "story_context": {
+                "content_id": "story-1",
+                "title": "A different story version",
+                "story_beats": [{"speech": "A different event."}],
+            },
+        }
+        source["items"].append(duplicate)
+        with self.assertRaisesRegex(ValueError, "duplicate_story_context_mismatch"):
+            build_image_queue(source)
+
     def test_rejects_report_that_claims_approval(self):
         source = report()
         source["publication_approval"] = True
