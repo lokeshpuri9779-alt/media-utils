@@ -252,6 +252,37 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertFalse(gap["publication_approval"])
         self.assertEqual(gap["semantic_quality"], "not_verified")
 
+    def test_artwork_review_context_preserves_explicit_prop_continuity(self):
+        story = {
+            "content_id": "parcel-review",
+            "story_beats": [
+                {"speech": "The parcel was damaged.", "story_prop": "parcel",
+                 "story_prop_id": "parcel-1", "story_prop_state": "damaged",
+                 "story_prop_owner": None},
+                {"speech": "Mara repaired the parcel.", "story_prop": "parcel",
+                 "story_prop_id": "parcel-1", "story_prop_state": "repaired",
+                 "story_prop_repair_transition": True, "story_prop_owner": "mara"},
+            ],
+        }
+        scene = authored_scene_repair_context(story, 2)["authored_fields"]
+        self.assertEqual(scene["story_prop_id"], "parcel-1")
+        self.assertEqual(scene["story_prop_state"], "repaired")
+        self.assertTrue(scene["story_prop_repair_transition"])
+        self.assertEqual(scene["story_prop_owner"], "mara")
+
+        selection = {}
+        report = {"status": "blocked", "reason": "missing_backgrounds",
+                  "shot_count": 2, "missing_shots": [
+                      {"shot": 1, "reason": "scene_unresolved"}]}
+        with patch("builtins.print"):
+            gap = record_background_preflight_gap(selection, story, report)
+        archived = gap["story_context"]["story_beats"]
+        self.assertEqual(archived[0]["story_prop_state"], "damaged")
+        self.assertEqual(archived[1]["story_prop_state"], "repaired")
+        self.assertTrue(archived[1]["story_prop_repair_transition"])
+        self.assertEqual(archived[1]["story_prop_owner"], "mara")
+        self.assertFalse(gap["publication_approval"])
+
     def test_authored_scene_repair_context_uses_only_original_beat(self):
         story = {"story_environment": "an old mountain village",
                  "story_beats": [
