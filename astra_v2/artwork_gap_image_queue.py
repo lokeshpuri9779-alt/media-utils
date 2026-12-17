@@ -22,8 +22,7 @@ def build_image_queue(report):
     if not isinstance(items, list) or len(items) > 24:
         raise ValueError("invalid_artwork_gap_items")
 
-    rewrites = []
-    seen = set()
+    rewrites_by_content = {}
     for item in items:
         if not isinstance(item, dict):
             raise ValueError("invalid_artwork_gap_item")
@@ -39,16 +38,24 @@ def build_image_queue(report):
             continue
         if not isinstance(gaps, list) or not gaps:
             continue
-        if content_id in seen:
-            raise ValueError("duplicate_story_identity")
-        seen.add(content_id)
-
-        # Keep the original complete beat sequence so illustration_requests
-        # retains exact zero-padded scene IDs and continuity context.
         if any(not isinstance(beat, dict) or not isinstance(beat.get("speech"), str)
                or not beat["speech"].strip() for beat in beats):
             continue
-        gap_scene_ids = []
+
+        existing = rewrites_by_content.get(content_id)
+        if existing is None:
+            existing = {
+                "status": "awaiting_independent_editorial_approval",
+                "story": dict(context),
+                "gap_scene_ids": [],
+            }
+            rewrites_by_content[content_id] = existing
+        elif existing["story"] != context:
+            # A content ID must never silently combine two different story versions.
+            raise ValueError("duplicate_story_context_mismatch")
+
+        # Merge issue rows for the same story, retaining only scene IDs whose
+        # one-based shot ordinal is proven by the exact source story identity.
         for row in gaps:
             if not isinstance(row, dict):
                 continue
@@ -57,24 +64,17 @@ def build_image_queue(report):
             if (type(shot) is int and 1 <= shot <= len(beats)
                     and isinstance(scene_id, str) and len(scene_id) == 3
                     and scene_id.isdigit() and int(scene_id) == shot):
-                gap_scene_ids.append(scene_id)
+                existing["gap_scene_ids"].append(scene_id)
             elif (type(shot) is int and 1 <= shot <= len(beats)
                   and scene_id == f"{content_id}:shot:{shot}"):
-                # The trusted gap reporter uses content_id:shot:N. Bind it
-                # to the same zero-padded beat ID only when both identity and
-                # one-based ordinal match the original story context.
-                gap_scene_ids.append(f"{shot:03d}")
-        # Never ask an image provider to guess which narration beat a gap
-        # refers to. If the source report cannot prove exact scene identity,
-        # leave the item in its original human-review packet only.
-        gap_scene_ids = list(dict.fromkeys(gap_scene_ids))
-        if not gap_scene_ids:
-            continue
-        rewrites.append({
-            "status": "awaiting_independent_editorial_approval",
-            "story": dict(context),
-            "gap_scene_ids": gap_scene_ids,
-        })
+                existing["gap_scene_ids"].append(f"{shot:03d}")
+
+    rewrites = []
+    for rewrite in rewrites_by_content.values():
+        rewrite["gap_scene_ids"] = list(dict.fromkeys(rewrite["gap_scene_ids"]))
+        if rewrite["gap_scene_ids"]:
+            rewrites.append(rewrite)
+
     return {
         "schema_version": 1,
         "kind": "astra_review_only_image_preproduction_queue",
