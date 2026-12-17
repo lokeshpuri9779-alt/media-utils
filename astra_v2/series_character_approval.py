@@ -88,3 +88,32 @@ def approved_character_reference_manifest(
             or any(char not in "0123456789abcdef" for char in digest)):
         raise ValueError("invalid approved reference artwork path or SHA256")
     return {bible_id: {"path": relative, "sha256": digest}}
+
+
+def approved_wardrobe_reference_manifest(
+        story, registry_path="astra_v2/approved_series_characters.json"):
+    """Return wardrobe reference art only for the exact approved wardrobe ID."""
+    metadata = approved_character_metadata(story, registry_path=registry_path)
+    if not metadata:
+        return None
+    path = Path(registry_path)
+    registry = json.loads(path.read_text(encoding="utf-8"))
+    series = registry["characters"].get(story.get("series_id"), {})
+    configured = series.get("wardrobe_reference_artwork", {})
+    if not isinstance(configured, dict):
+        raise ValueError("invalid approved wardrobe reference artwork registry")
+    wardrobe_id = metadata["wardrobe_id"]
+    entry = configured.get(wardrobe_id)
+    if entry is None:
+        return {}
+    if not isinstance(entry, dict):
+        raise ValueError("invalid approved wardrobe reference artwork entry")
+    relative, digest = entry.get("path"), entry.get("sha256")
+    relative_path = Path(relative) if isinstance(relative, str) else None
+    if (relative_path is None or not relative.strip() or relative_path.is_absolute()
+            or any(part in ("", ".", "..") for part in relative_path.parts)
+            or relative_path.suffix.lower() not in (".png", ".jpg", ".jpeg", ".webp")
+            or "\\" in relative or not isinstance(digest, str) or len(digest) != 64
+            or any(char not in "0123456789abcdef" for char in digest)):
+        raise ValueError("invalid approved wardrobe reference artwork path or SHA256")
+    return {wardrobe_id: {"path": relative, "sha256": digest}}
