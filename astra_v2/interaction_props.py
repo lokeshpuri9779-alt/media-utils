@@ -61,7 +61,7 @@ def draw_interaction_prop(image, shot, t):
         d.line((x-72, y-10, x+72, y-10), fill=(236, 204, 142), width=9)
         d.line((x, y-65, x, y+65), fill=(236, 204, 142), width=9)
     elif prop == "orchard_gate":
-        # Fixed orchard frame; only the hinged panel and narrated repair detail move.
+        # Fixed orchard frame; condition state changes both hinge and twine.
         gate_left, gate_right = 350, 820
         post_top, post_bottom = 650, 1240
         d.rectangle((gate_left-24,post_top,gate_left+24,post_bottom),
@@ -76,14 +76,20 @@ def draw_interaction_prop(image, shot, t):
         for yy in (post_top+175,post_top+390):
             d.line((gate_left+38,yy,panel_right-12,yy+35),fill=(93,65,43),width=22)
         state = shot.get("story_prop_state")
-        repaired = state == "repaired" if state is not None else action == "repair"
-        hinge_x = gate_right if repaired else gate_right+34
+        if state == "damaged":
+            hinge_x = gate_right + 34
+        elif state == "repaired":
+            hinge_x = gate_right
+        else:
+            hinge_x = gate_right + 16
         d.ellipse((hinge_x-22,post_bottom-125,hinge_x+22,post_bottom-81),
                   fill=(142,154,164),outline=(47,55,62),width=6)
         d.line((gate_right,post_bottom-102,hinge_x,post_bottom-102),
                fill=(142,154,164),width=15)
         if re.search(r"\b(?:twine|knot)\b", text):
-            snapped = bool(re.search(r"\b(?:snap|snapped|snaps|broken)\b", text))
+            snapped = (state == "damaged" or
+                       (state is None and bool(re.search(
+                           r"\b(?:snap|snapped|snaps|broken)\b", text))))
             y = post_top+110
             if snapped:
                 d.line((gate_left+35,y,gate_left+155,y-35),fill=(205,177,126),width=8)
