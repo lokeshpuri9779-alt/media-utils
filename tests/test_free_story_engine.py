@@ -39,6 +39,22 @@ class FreeStoryTests(unittest.TestCase):
                 self.assertIn(actor, beat["speech"].lower())
 
 
+    def test_production_ready_animal_stories_fit_unified_studio_actor_grammar(self):
+        from astra_v2.unified_story_engine import validate_story_shot
+
+        stories = [story for story in catalog() if story.get("production_ready")]
+        self.assertGreaterEqual(len(stories), 4)
+        for story in stories:
+            with self.subTest(title=story["title"]):
+                for beat in story["story_beats"]:
+                    shot = {
+                        **beat,
+                        "story_title": story["title"],
+                        "story_environment": story["story_environment"],
+                        "story_cast": [beat["visual"]],
+                    }
+                    self.assertEqual(validate_story_shot(shot), "solo")
+
     def test_signal_seed_has_authored_scene_specific_visual_directions(self):
         import hashlib
         stories = {story["content_id"]: story for story in catalog()}
