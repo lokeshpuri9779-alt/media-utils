@@ -46,9 +46,18 @@ def draw_interaction_prop(image, shot, t):
             x, y = 665 + dx, round(1060 - 200 * progress)
         else:
             x, y = 665 + dx, 860 + dy
+        state = shot.get("story_prop_state")
         d.rounded_rectangle((x-72, y-65, x+72, y+65),
                             radius=12, fill=(190, 137, 80),
                             outline=(70, 52, 40), width=7)
+        if state == "damaged":
+            # A visible split is shown only when the authored continuity state
+            # explicitly marks this specific parcel as damaged.
+            d.line((x-22, y-58, x+2, y-18, x-13, y+8, x+24, y+58),
+                   fill=(65, 43, 34), width=8)
+        elif state == "repaired":
+            # Repaired parcels retain their identity and show a clear tape seam.
+            d.rectangle((x-12, y-63, x+12, y+63), fill=(222, 194, 137))
         d.line((x-72, y-10, x+72, y-10), fill=(236, 204, 142), width=9)
         d.line((x, y-65, x, y+65), fill=(236, 204, 142), width=9)
     elif prop == "orchard_gate":
