@@ -18,10 +18,18 @@ def scene_continuity_anchors(visual_bible, visual_prompt):
         selected = {
             name: description for name, description in entries.items()
             if isinstance(name, str) and name.strip()
-            and all(
-                re.search(r"(?<!\\w)" + re.escape(token) + r"(?!\\w)",
-                          visual_prompt, flags=re.IGNORECASE)
-                for token in re.findall(r"[A-Za-z0-9]+", name)
+            and (
+                all(
+                    re.search(r"(?<!\\w)" + re.escape(token) + r"(?!\\w)",
+                              visual_prompt, flags=re.IGNORECASE)
+                    for token in re.findall(r"[A-Za-z0-9]+", name)
+                )
+                or bool(re.search(
+                    r"(?<!\\w)" + re.escape(
+                        re.findall(r"[A-Za-z0-9]+", name)[-1]
+                    ) + r"(?!\\w)",
+                    visual_prompt, flags=re.IGNORECASE
+                ))
             )
         }
         if selected:
@@ -78,9 +86,11 @@ def illustration_requests(story):
             "Compose the action vertically and keep every important face, character, "
             "prop and action inside the central 56 percent of the square image so a "
             "portrait framing can retain them. Show ONLY the selected scene action and "
-            "characters, not other story events. No text, logos, labels, speech bubbles "
-            "or panels. Keep faces, clothing, props and style consistent. Never duplicate "
-            "a named character or add a title card. "
+            "characters, not other story events. No text, logos, labels, signatures, "
+            "watermarks, artist marks, speech bubbles or panels. Render in the exact "
+            "medium and visual style specified by the style bible; do not switch styles. "
+            "Keep the same face, age, hair, clothing, proportions and props for each "
+            "recurring character. Never duplicate a named character or add a title card. "
             + "Context ID: " + version[:16]
             + ". Scene " + scene_id + ": "
             + canonical({"action": beat.get("visual_prompt") or beat["speech"],
