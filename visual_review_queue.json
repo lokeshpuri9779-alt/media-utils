@@ -3,7 +3,7 @@
   "max_rows": 500,
   "publication_approval": false,
   "read_only": true,
-  "renderer_art_request_count": 107,
+  "renderer_art_request_count": 110,
   "status": "review_required",
   "stories": [
     {
@@ -115,6 +115,28 @@
         "visual_prompt": "forest: A panda discovered the bamboo footbridge rattled whenever villagers carried baskets across the stream."
       },
       "title": "The Panda and the Missing Bridge Pin"
+    },
+    {
+      "content_id": "rayvan-forge-237baec88c7450c3",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Unified Studio: unsupported animal actor requires verified scene artwork: falcon"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Unified Studio: unsupported animal actor requires verified scene artwork: falcon",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A falcon noticed the farm windmill spinning dangerously fast after its water pump stopped working.",
+        "subject": "",
+        "visual": "forest",
+        "visual_prompt": "forest: A falcon noticed the farm windmill spinning dangerously fast after its water pump stopped working."
+      },
+      "title": "The Falcon and the Spinning Windmill"
     },
     {
       "content_id": "rayvan-forge-877255dd72fbb45f",
@@ -2075,6 +2097,28 @@
       "title": "The Fox and Squirrel's Lost Wish Train"
     },
     {
+      "content_id": "rayvan-forge-0702850ad9c338a8",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A mechanic wakes to find every bicycle floating above the streets",
+        "subject": "",
+        "visual": "planet",
+        "visual_prompt": "planet: A mechanic wakes to find every bicycle floating above the streets"
+      },
+      "title": "The City That Forgot Gravity"
+    },
+    {
       "content_id": "rayvan-forge-cf31e74cdfeeacb1",
       "issues": [
         "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
@@ -2317,6 +2361,28 @@
       "title": "The Octopus's Glass Maze"
     },
     {
+      "content_id": "rayvan-forge-d4340a1d50d266bc",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A mechanic builds a machine that gathers fog above the city",
+        "subject": "",
+        "visual": "planet",
+        "visual_prompt": "planet: A mechanic builds a machine that gathers fog above the city"
+      },
+      "title": "The Rooftop Cloud Collector"
+    },
+    {
       "content_id": "rayvan-forge-bf4ae688a068bcdd",
       "issues": [
         "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction"
@@ -2362,6 +2428,6 @@
     }
   ],
   "truncated": false,
-  "visual_review_count": 107,
+  "visual_review_count": 110,
   "visual_variety_review_count": 0
 }
