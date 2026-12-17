@@ -1,0 +1,61 @@
+import unittest
+
+from astra_v2.artwork_gap_image_queue import build_image_queue
+
+
+def report():
+    return {
+        "schema_version": 2,
+        "report_type": "fiction_scene_artwork_repair_queue",
+        "publication_approval": False,
+        "automatic_image_generation": False,
+        "semantic_quality": "not_verified",
+        "lane": 4,
+        "items": [{
+            "content_id": "story-1",
+            "missing_shots": [{"scene_id": "002"}],
+            "story_context": {
+                "content_id": "story-1",
+                "title": "A small story",
+                "story_beats": [
+                    {"speech": "The first event happens.", "visual_prompt": "First event"},
+                    {"speech": "The second event happens.", "visual_prompt": "Second event"},
+                ],
+            },
+        }],
+    }
+
+
+class ArtworkGapImageQueueTests(unittest.TestCase):
+    def test_converts_report_without_changing_story_scene_order(self):
+        queue = build_image_queue(report())
+        self.assertEqual(queue["queued_stories"], 1)
+        story = queue["rewrites"][0]["story"]
+        self.assertEqual([beat["speech"] for beat in story["story_beats"]],
+                         ["The first event happens.", "The second event happens."])
+        self.assertEqual(queue["rewrites"][0]["gap_scene_ids"], ["002"])
+        self.assertFalse(queue["automatic_approval"])
+        self.assertFalse(queue["publication_approval"])
+        self.assertFalse(queue["publication_triggered"])
+
+    def test_rejects_report_that_claims_approval(self):
+        source = report()
+        source["publication_approval"] = True
+        with self.assertRaisesRegex(ValueError, "untrusted_artwork_gap_report"):
+            build_image_queue(source)
+
+    def test_rejects_story_identity_mismatch(self):
+        source = report()
+        source["items"][0]["story_context"]["content_id"] = "other-story"
+        with self.assertRaisesRegex(ValueError, "story_identity_mismatch"):
+            build_image_queue(source)
+
+    def test_skips_incomplete_story_context(self):
+        source = report()
+        source["items"][0]["story_context"]["story_beats"][1]["speech"] = ""
+        queue = build_image_queue(source)
+        self.assertEqual(queue["queued_stories"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
