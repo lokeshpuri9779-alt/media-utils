@@ -330,7 +330,11 @@ def build_packet(source, asset_receipt, contact_manifest):
             shot_map_valid = False
             continue
         shot_map[number] = item
-    shot_map_valid = shot_map_valid and len(shot_map) == shot_count
+    shot_map_valid = (
+        shot_map_valid
+        and len(shot_map) == shot_count
+        and shot_count == len(source["beats"])
+    )
     aligned = aligned and shot_map_valid
     # A four-frame uniform sample is NOT guaranteed to align with four story
     # shots, even when both happen to have the same count.
