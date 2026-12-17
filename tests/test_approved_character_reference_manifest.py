@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from astra_v2.series_character_approval import (\n    approved_character_reference_manifest, approved_wardrobe_reference_manifest,\n)
+from astra_v2.series_character_approval import (
+    approved_character_reference_manifest, approved_wardrobe_reference_manifest,
+)
 
 
 class ApprovedCharacterReferenceManifestTests(unittest.TestCase):
