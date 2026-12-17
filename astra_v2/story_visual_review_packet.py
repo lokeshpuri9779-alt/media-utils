@@ -46,10 +46,13 @@ def _midpoint(shot):
     """Return a rounded, actual narration-shot midpoint or no alignment."""
     if not isinstance(shot, dict):
         return None
-    try:
-        start, duration = float(shot.get("start")), float(shot.get("duration"))
-    except (ValueError, TypeError, OverflowError):
+    raw_start, raw_duration = shot.get("start"), shot.get("duration")
+    # Reject booleans and numeric strings: only actual JSON numbers can
+    # establish timing evidence for a decoded frame.
+    if (type(raw_start) not in (int, float)
+            or type(raw_duration) not in (int, float)):
         return None
+    start, duration = float(raw_start), float(raw_duration)
     if (not math.isfinite(start) or not math.isfinite(duration)
             or start < 0 or duration <= 0 or start + duration > 3600):
         return None
