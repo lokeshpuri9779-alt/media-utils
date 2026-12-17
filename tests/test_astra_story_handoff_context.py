@@ -79,7 +79,7 @@ class PreloadPublisherPropHandoffTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             source_video = Path(tmp) / "source.mp4"
             source_video.write_bytes(video_bytes)
-            with patch("astra_v2.creative.inspect_video", return_value={"valid": True}), \\
+            with patch("astra_v2.creative.inspect_video", return_value={"valid": True}), \
                  patch("astra_v2.publication_quality.publication_rejection", return_value=None):
                 package = preload_queue.prepare(source_video, candidate)
 
@@ -98,18 +98,18 @@ class PreloadPublisherPropHandoffTests(unittest.TestCase):
                 "expired": False,
                 "workflow_run": {"id": 654, "head_branch": "main"},
             }
-            with patch.object(preload_queue, "artifacts", return_value=[artifact]), \\
+            with patch.object(preload_queue, "artifacts", return_value=[artifact]), \
                  patch.object(preload_queue, "_api", return_value={
                      "conclusion": "success", "head_branch": "main",
                      "name": "ASTRA V2 - Preload Approved Videos",
-                 }), \\
-                 patch.object(preload_queue.subprocess, "run", side_effect=fake_download), \\
-                 patch.object(preload_queue, "_review_preloaded_candidate", return_value=True), \\
-                 patch("astra_v2.creative.inspect_video", return_value={"valid": True}), \\
-                 patch("astra_v2.creative.publisher_history_ids", return_value=set()), \\
-                 patch("astra_v2.shorts_novelty.is_near_duplicate", return_value=False), \\
-                 patch("astra_v2.control.read_json", return_value={}), \\
-                 patch("astra_v2.control.state_for_day", return_value={"published": {}}), \\
+                 }), \
+                 patch.object(preload_queue.subprocess, "run", side_effect=fake_download), \
+                 patch.object(preload_queue, "_review_preloaded_candidate", return_value=True), \
+                 patch("astra_v2.creative.inspect_video", return_value={"valid": True}), \
+                 patch("astra_v2.creative.publisher_history_ids", return_value=set()), \
+                 patch("astra_v2.shorts_novelty.is_near_duplicate", return_value=False), \
+                 patch("astra_v2.control.read_json", return_value={}), \
+                 patch("astra_v2.control.state_for_day", return_value={"published": {}}), \
                  patch("astra_v2.publication_quality.publication_rejection", return_value=None):
                 selected = preload_queue.take(set(), set(), output, allow_long=False)
 
