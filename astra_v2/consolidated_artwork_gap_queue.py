@@ -11,7 +11,7 @@ from pathlib import Path
 from astra_v2.artwork_gap_image_queue import build_image_queue
 
 
-def build_consolidated_image_queue(reports):
+def build_consolidated_image_queue(reports, require_all_lanes=False):
     """Merge validated lane queues by exact content identity and scene identity."""
     stories = {}
     seen_lanes = set()
@@ -44,6 +44,9 @@ def build_consolidated_image_queue(reports):
             existing["gap_scene_ids"].update(entry["gap_scene_ids"])
             existing["source_lanes"].add(lane)
 
+    if require_all_lanes and seen_lanes != set(range(9)):
+        raise ValueError("incomplete_lane_set")
+
     rewrites = []
     for content_id in sorted(stories):
         entry = stories[content_id]
@@ -73,6 +76,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--reports-dir", required=True)
     parser.add_argument("--output", required=True)
+    parser.add_argument("--require-all-lanes", action="store_true")
     args = parser.parse_args()
 
     reports_dir = Path(args.reports_dir)
@@ -81,7 +85,8 @@ def main():
         raise SystemExit("no_lane_reports_found")
     reports = [json.loads(path.read_text(encoding="utf-8"))
                for path in report_paths]
-    queue = build_consolidated_image_queue(reports)
+    queue = build_consolidated_image_queue(
+        reports, require_all_lanes=args.require_all_lanes)
 
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
