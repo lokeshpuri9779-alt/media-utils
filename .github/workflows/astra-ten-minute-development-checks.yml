@@ -16,6 +16,7 @@ on:
       - 'tests/test_image_queue_scene_filter.py'
       - 'tests/test_manual_artwork_repair_workflow.py'
       - '.github/workflows/astra-manual-artwork-repair.yml'
+      - '.github/workflows/astra-consolidated-artwork-review-queue.yml'
       - '.github/workflows/astra-ten-minute-development-checks.yml'
   schedule:
     - cron: '*/10 * * * *'
