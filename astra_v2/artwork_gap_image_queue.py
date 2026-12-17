@@ -54,8 +54,9 @@ def build_image_queue(report):
                 continue
             scene_id = row.get("scene_id")
             shot = row.get("shot")
-            if (isinstance(scene_id, str) and len(scene_id) == 3
-                    and scene_id.isdigit() and 1 <= int(scene_id) <= len(beats)):
+            if (type(shot) is int and 1 <= shot <= len(beats)
+                    and isinstance(scene_id, str) and len(scene_id) == 3
+                    and scene_id.isdigit() and int(scene_id) == shot):
                 gap_scene_ids.append(scene_id)
             elif (type(shot) is int and 1 <= shot <= len(beats)
                   and scene_id == f"{content_id}:shot:{shot}"):
