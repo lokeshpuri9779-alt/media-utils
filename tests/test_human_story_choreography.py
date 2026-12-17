@@ -166,14 +166,15 @@ class HumanStoryChoreographyTests(unittest.TestCase):
         mara_hand = (318, 914)
         double_hand = (774, 903)
         samples = [key_half_positions(p, mara_hand, double_hand)
-                   for p in (0.0, 0.20, 0.45, 0.70, 1.0)]
+                   for p in (0.0, 0.15, 0.30, 0.45, 0.60)]
+        final = key_half_positions(1.0, mara_hand, double_hand)
         self.assertEqual(samples[0]["mara"], (510, 930))
         self.assertEqual(samples[0]["double"], (566, 930))
-        self.assertEqual(samples[-1]["mara"], mara_hand)
-        self.assertEqual(samples[-1]["double"], double_hand)
+        self.assertEqual(final["mara"], mara_hand)
+        self.assertEqual(final["double"], double_hand)
         self.assertFalse(samples[0]["attached"])
-        self.assertTrue(samples[-1]["attached"])
-        self.assertEqual(set(samples[-1]), {
+        self.assertTrue(final["attached"])
+        self.assertEqual(set(final), {
             "mara", "double", "attached", "transfer_progress"
         })
         for previous, current in zip(samples, samples[1:]):
@@ -184,6 +185,7 @@ class HumanStoryChoreographyTests(unittest.TestCase):
                             abs(previous["mara"][0] - mara_hand[0]))
             self.assertLess(abs(current["double"][0] - double_hand[0]),
                             abs(previous["double"][0] - double_hand[0]))
+        self.assertEqual(final["transfer_progress"], 1.0)
         for invalid in (-0.01, 1.01, float("nan"), "invalid"):
             with self.subTest(progress=invalid), self.assertRaises(CreativeReject):
                 key_half_positions(invalid, mara_hand, double_hand)
