@@ -28,10 +28,10 @@ _UNRENDERABLE_BADGER = re.compile(r"\bbadgers?\b", re.IGNORECASE)
 # remains the only exception through the directed-scene contract.
 _UNSUPPORTED_ANIMAL = re.compile(
     r"\b(?:deer|elk|moose|bear|wolf|lion|tiger|elephant|giraffe|zebra|"
-    r"penguin|seal|whale|dolphin|shark|crocodile|alligator|snake|turtle|"
-    r"frog|hedgehog|badger|beaver|eagle|hawk|parrot|crow|raven|pigeon|"
+    r"seal|whale|dolphin|shark|crocodile|alligator|snake|turtle|"
+    r"frog|hedgehog|badger|eagle|hawk|parrot|crow|raven|pigeon|"
     r"duck|goose|swan|chicken|rooster|cow|bull|sheep|goat|pig|horse|"
-    r"donkey|camel|kangaroo|koala|panda|monkey|gorilla|chimpanzee|bat|"
+    r"donkey|camel|kangaroo|panda|monkey|gorilla|chimpanzee|bat|"
     r"butterfly|bee|ant|spider|crab|lobster|octopus)\b", re.IGNORECASE)
 
 
