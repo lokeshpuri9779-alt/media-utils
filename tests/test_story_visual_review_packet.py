@@ -223,6 +223,55 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             unconfigured["beats"][0]["character_reference_artwork"]["status"],
             "not_configured")
 
+    def test_missing_character_reference_is_an_explicit_blocking_review_item(self):
+        story = original_story()
+        story["story_beats"][0]["story_human_character"] = {
+            "character_bible_id": "tomorrow-signal-mara-v1",
+            "wardrobe_id": "mara-teal-jacket-v1",
+        }
+        source = snapshot(story)
+        receipt, manifest = evidence(source)
+        packet = build_packet(source, receipt, manifest)
+        blocker = packet["beats"][0]["visual_inspection"]["character_reference_artwork"]
+        self.assertTrue(blocker["review_required"])
+        self.assertTrue(blocker["blocking"])
+        self.assertEqual(blocker["status"], "missing_or_unverified")
+        self.assertEqual(packet["review_blocker_count"], 1)
+        self.assertEqual(
+            packet["review_blockers"][0]["code"],
+            "character_reference_artwork_missing_or_unverified")
+        self.assertFalse(packet["publication_approval"])
+
+    def test_verified_character_reference_clears_only_artwork_blocker_not_human_review(self):
+        story = original_story()
+        story["story_beats"][0]["story_human_character"] = {
+            "character_bible_id": "tomorrow-signal-mara-v1",
+            "wardrobe_id": "mara-teal-jacket-v1",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            artwork = root / "mara.png"
+            artwork.write_bytes(b"approved-artwork")
+            digest = hashlib.sha256(artwork.read_bytes()).hexdigest()
+            source = snapshot(story, character_reference_manifest={
+                "tomorrow-signal-mara-v1": {"path": "mara.png", "sha256": digest}
+            }, reference_root=root)
+            receipt, manifest = evidence(source)
+            manifest["reference_artwork"] = {
+                "status": "verified_reference_artwork",
+                "character_bible_id": "tomorrow-signal-mara-v1",
+                "sha256": digest,
+            }
+            packet = build_packet(source, receipt, manifest)
+            review = packet["beats"][0]["visual_inspection"]["character_reference_artwork"]
+            self.assertFalse(review["blocking"])
+            self.assertEqual(review["status"], "reference_available_pending_human_comparison")
+            self.assertEqual(packet["review_blocker_count"], 0)
+            self.assertEqual(
+                packet["beats"][0]["visual_inspection"]["character_identity"]["status"],
+                "pending")
+            self.assertFalse(packet["publication_approval"])
+
     def test_contact_sheet_places_verified_character_reference_beside_decoded_frames(self):
         from fractions import Fraction
         from PIL import Image
