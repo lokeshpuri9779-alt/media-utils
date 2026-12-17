@@ -773,6 +773,27 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertEqual(packet["sample_alignment"], "not_established")
         self.assertFalse(packet["publication_approval"])
 
+    def test_malformed_storyboard_beat_identity_fails_closed(self):
+        source = snapshot(original_story())
+        receipt, manifest = evidence(source)
+        malformed = []
+        duplicate = {**source, "beats": [dict(x) for x in source["beats"]]}
+        duplicate["beats"][1]["beat"] = 1
+        malformed.append(duplicate)
+        out_of_order = {**source, "beats": [dict(x) for x in source["beats"]]}
+        out_of_order["beats"][0]["beat"] = 2
+        out_of_order["beats"][1]["beat"] = 1
+        malformed.append(out_of_order)
+        boolean_index = {**source, "beats": [dict(x) for x in source["beats"]]}
+        boolean_index["beats"][0]["beat"] = True
+        malformed.append(boolean_index)
+        invalid_plan_count = {**source, "planned_shots": -1}
+        malformed.append(invalid_plan_count)
+        for candidate in malformed:
+            with self.subTest(candidate=candidate), self.assertRaisesRegex(
+                    ValueError, "invalid_storyboard_beat_identity"):
+                build_packet(candidate, receipt, manifest)
+
     def test_missing_malformed_and_out_of_range_shot_numbers_fail_closed(self):
         source = snapshot(original_story(), [
             {"start": 0.0, "duration": 0.4},
