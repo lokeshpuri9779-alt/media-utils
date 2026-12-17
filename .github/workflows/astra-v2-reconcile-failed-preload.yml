@@ -7,7 +7,6 @@ on:
     workflows:
       - "ASTRA V2 - Preload Approved Videos"
       - "ASTRA V2 - Long-form Preload"
-      - "ASTRA V2 - Verified YouTube Publisher"
     types: [completed]
 
 concurrency:
