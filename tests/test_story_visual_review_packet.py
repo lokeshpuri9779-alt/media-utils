@@ -272,6 +272,49 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
                 "pending")
             self.assertFalse(packet["publication_approval"])
 
+    def test_missing_wardrobe_reference_is_an_explicit_blocking_review_item(self):
+        story = original_story()
+        story["story_beats"][0]["story_human_character"] = {
+            "character_bible_id": "mara-v1", "wardrobe_id": "mara-teal-v1",
+        }
+        source = snapshot(story)
+        receipt, manifest = evidence(source)
+        packet = build_packet(source, receipt, manifest)
+        review = packet["beats"][0]["visual_inspection"]["wardrobe_reference_artwork"]
+        self.assertTrue(review["review_required"])
+        self.assertTrue(review["blocking"])
+        self.assertEqual(review["status"], "missing_or_unverified")
+        self.assertIn("wardrobe_reference_artwork_missing_or_unverified",
+                      [item["code"] for item in packet["review_blockers"]])
+        self.assertFalse(packet["publication_approval"])
+
+    def test_verified_wardrobe_reference_is_hash_bound_but_still_requires_human_review(self):
+        story = original_story()
+        story["story_beats"][0]["story_human_character"] = {
+            "character_bible_id": "mara-v1", "wardrobe_id": "mara-teal-v1",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            artwork = root / "wardrobe.png"
+            artwork.write_bytes(b"approved-wardrobe")
+            digest = hashlib.sha256(artwork.read_bytes()).hexdigest()
+            source = snapshot(story, wardrobe_reference_manifest={
+                "mara-teal-v1": {"path": "wardrobe.png", "sha256": digest}
+            }, reference_root=root)
+            receipt, manifest = evidence(source)
+            manifest["wardrobe_reference_artwork"] = {
+                "status": "verified_reference_artwork",
+                "wardrobe_id": "mara-teal-v1", "sha256": digest,
+            }
+            packet = build_packet(source, receipt, manifest)
+            review = packet["beats"][0]["visual_inspection"]["wardrobe_reference_artwork"]
+            self.assertFalse(review["blocking"])
+            self.assertEqual(review["status"], "reference_available_pending_human_comparison")
+            self.assertFalse(packet["publication_approval"])
+            manifest["wardrobe_reference_artwork"]["sha256"] = "0" * 64
+            with self.assertRaisesRegex(ValueError, "contact_sheet_wardrobe_reference_mismatch"):
+                build_packet(source, receipt, manifest)
+
     def test_contact_sheet_places_verified_character_reference_beside_decoded_frames(self):
         from fractions import Fraction
         from PIL import Image
