@@ -1,6 +1,8 @@
 """Tests for conservative scene-to-scene prop condition metadata."""
 import unittest
+from PIL import Image
 from astra_v2.prop_state_continuity import assign_prop_states
+from astra_v2.interaction_props import draw_interaction_prop
 
 
 class PropStateContinuityTests(unittest.TestCase):
@@ -24,6 +26,25 @@ class PropStateContinuityTests(unittest.TestCase):
     def test_invalid_explicit_state_rejected(self):
         with self.assertRaises(ValueError):
             assign_prop_states([{"story_prop": "box", "story_prop_state": "magical"}])
+
+
+    def test_renderer_depicts_explicit_parcel_condition(self):
+        def render(state):
+            image = Image.new("RGB", (1080, 1920), (0, 0, 0))
+            shot = {
+                "visual_prompt": "A person carries a box",
+                "story_action": "carry",
+                "story_prop_state": state,
+            }
+            self.assertTrue(draw_interaction_prop(image, shot, 0.5))
+            return image.tobytes()
+
+        intact = render("intact")
+        damaged = render("damaged")
+        repaired = render("repaired")
+        self.assertNotEqual(intact, damaged)
+        self.assertNotEqual(intact, repaired)
+        self.assertNotEqual(damaged, repaired)
 
     def test_does_not_mutate_source(self):
         original = {"story_prop": "box", "speech": "The box cracked."}
