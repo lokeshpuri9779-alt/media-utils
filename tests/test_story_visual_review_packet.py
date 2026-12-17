@@ -737,6 +737,26 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             self.assertFalse(packet["publication_approval"])
             self.assertEqual(packet["semantic_quality"], "not_verified")
 
+    def test_receipt_shot_order_cannot_swap_scene_evidence(self):
+        source = snapshot(original_story(), [
+            {"start": 0.0, "duration": 0.4},
+            {"start": 0.4, "duration": 0.4},
+        ])
+        receipt, manifest = evidence(source)
+        receipt["shots"] = [
+            {"shot": 2, "status": "second-shot"},
+            {"shot": 1, "status": "first-shot"},
+        ]
+        packet = build_packet(source, receipt, manifest)
+        self.assertEqual(packet["beats"][0]["asset_shot_status"], "first-shot")
+        self.assertEqual(packet["beats"][1]["asset_shot_status"], "second-shot")
+
+        receipt["shots"][1]["shot"] = 2
+        packet = build_packet(source, receipt, manifest)
+        self.assertEqual(packet["beats"][0]["asset_shot_status"], "not_aligned")
+        self.assertEqual(packet["sample_alignment"], "not_established")
+        self.assertFalse(packet["publication_approval"])
+
     def test_swapped_contact_jpeg_cannot_generate_review_packet(self):
         source = snapshot(original_story())
         receipt, manifest = evidence(source)
