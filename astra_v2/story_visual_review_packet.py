@@ -283,7 +283,8 @@ def build_packet(source, asset_receipt, contact_manifest):
     times = contact_manifest.get("sample_times_seconds")
     if (type(count) is not int or count != 4 or not isinstance(times, list)
             or len(times) != count or any(
-                type(t) not in (float, int) or not math.isfinite(t) or t < 0
+                type(t) not in (float, int) or not math.isfinite(t)
+                or t < 0 or t > 3600
                 for t in times) or list(times) != sorted(times)
             or len(set(times)) != count):
         raise ValueError("invalid_decoded_frame_samples")
@@ -332,7 +333,9 @@ def build_packet(source, asset_receipt, contact_manifest):
         and isinstance(planned_times, list)
         and len(planned_times) == count
         and shot_count == len(source["beats"]) == count
-        and all(type(t) in (int, float) and math.isfinite(t) for t in planned_times)
+        and all(type(t) in (int, float) and math.isfinite(t)
+                and 0 <= t <= 3600 for t in planned_times)
+        and all(a < b for a, b in zip(planned_times, planned_times[1:]))
         and all(abs(a - b) <= 0.001 for a, b in zip(times, planned_times))
     )
     if strategy == "planned_beat_midpoints" and not aligned:
