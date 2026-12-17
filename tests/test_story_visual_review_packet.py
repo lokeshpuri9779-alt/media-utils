@@ -318,6 +318,59 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "contact_sheet_wardrobe_reference_mismatch"):
                 build_packet(source, receipt, manifest)
 
+    def test_multiple_character_and_wardrobe_references_are_bound_per_episode(self):
+        story = original_story()
+        story["story_beats"][0]["story_human_character"] = {
+            "character_bible_id": "mara-v1", "wardrobe_id": "mara-teal-v1",
+        }
+        story["story_beats"][1]["story_human_character"] = {
+            "character_bible_id": "eli-v1", "wardrobe_id": "eli-grey-v1",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifests = {}
+            wardrobe_manifests = {}
+            contact_characters = []
+            contact_wardrobes = []
+            for identity, filename in (("mara-v1", "mara.png"), ("eli-v1", "eli.png")):
+                image = root / filename
+                image.write_bytes((identity + "-approved").encode())
+                digest = hashlib.sha256(image.read_bytes()).hexdigest()
+                manifests[identity] = {"path": filename, "sha256": digest}
+                contact_characters.append({
+                    "status": "verified_reference_artwork",
+                    "character_bible_id": identity, "sha256": digest,
+                })
+            for identity, filename in (("mara-teal-v1", "mara-wardrobe.png"),
+                                       ("eli-grey-v1", "eli-wardrobe.png")):
+                image = root / filename
+                image.write_bytes((identity + "-approved").encode())
+                digest = hashlib.sha256(image.read_bytes()).hexdigest()
+                wardrobe_manifests[identity] = {"path": filename, "sha256": digest}
+                contact_wardrobes.append({
+                    "status": "verified_reference_artwork",
+                    "wardrobe_id": identity, "sha256": digest,
+                })
+            source = snapshot(story, character_reference_manifest=manifests,
+                              wardrobe_reference_manifest=wardrobe_manifests,
+                              reference_root=root)
+            receipt, contact = evidence(source)
+            contact["reference_artwork"] = contact_characters
+            contact["wardrobe_reference_artwork"] = contact_wardrobes
+            packet = build_packet(source, receipt, contact)
+            self.assertEqual(
+                [beat["visual_inspection"]["character_reference_artwork"]["status"]
+                 for beat in packet["beats"]],
+                ["reference_available_pending_human_comparison"] * 2)
+            self.assertEqual(
+                [beat["visual_inspection"]["wardrobe_reference_artwork"]["status"]
+                 for beat in packet["beats"]],
+                ["reference_available_pending_human_comparison"] * 2)
+            self.assertFalse(packet["publication_approval"])
+            contact["reference_artwork"].pop()
+            with self.assertRaisesRegex(ValueError, "contact_sheet_reference_artwork_mismatch"):
+                build_packet(source, receipt, contact)
+
     def test_contact_sheet_places_verified_character_reference_beside_decoded_frames(self):
         from fractions import Fraction
         from PIL import Image
