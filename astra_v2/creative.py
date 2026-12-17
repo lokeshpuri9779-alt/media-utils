@@ -132,10 +132,18 @@ def _bounded_story_art_context(story):
     if not isinstance(story, dict):
         return {}
     context = {}
-    for key in ("content_id", "title", "genre", "story_environment", "visual_style"):
+    for key in ("content_id", "title", "genre", "story_environment", "visual_style",
+                "character_id", "character_name", "character_bible_id", "wardrobe_id"):
         value = story.get(key)
         if isinstance(value, str) and value.strip():
             context[key] = " ".join(value.split())[:400]
+    if story.get("character_approved") is True:
+        context["character_approved"] = True
+    episode = story.get("character_episode")
+    if isinstance(episode, dict):
+        episode_id = episode.get("episode_id")
+        if isinstance(episode_id, str) and episode_id.strip():
+            context["character_episode"] = {"episode_id": episode_id[:160]}
     bible = story.get("visual_bible")
     if isinstance(bible, dict):
         safe_bible = {}
@@ -155,7 +163,8 @@ def _bounded_story_art_context(story):
     if isinstance(cast, list):
         safe_cast = []
         allowed = ("character_id", "name", "species", "appearance", "clothing",
-                   "personality", "role", "visual_description")
+                   "personality", "role", "visual_description",
+                   "character_bible_id", "wardrobe_id")
         for member in cast[:12]:
             if not isinstance(member, dict):
                 continue
@@ -168,7 +177,8 @@ def _bounded_story_art_context(story):
             context["story_cast"] = safe_cast
     beats = story.get("story_beats")
     fields = ("story_environment", "scene_environment", "scene_location",
-              "setting", "visual_prompt", "visual_intent", "visual", "speech")
+              "setting", "visual_prompt", "visual_intent", "visual", "speech",
+              "story_human_actor", "story_human_action", "story_visual_seed")
     if isinstance(beats, (list, tuple)):
         safe_beats = []
         for beat in beats[:24]:
@@ -195,6 +205,15 @@ def _copy_authored_prop_context(beat, target):
     transition = beat.get("story_prop_repair_transition")
     if isinstance(transition, bool):
         target["story_prop_repair_transition"] = transition
+    contract = beat.get("story_human_character")
+    if isinstance(contract, dict):
+        safe_contract = {}
+        for key in ("character_bible_id", "wardrobe_id"):
+            value = contract.get(key)
+            if isinstance(value, str) and value.strip():
+                safe_contract[key] = " ".join(value.split())[:160]
+        if safe_contract:
+            target["story_human_character"] = safe_contract
 
 
 def authored_scene_repair_context(story, shot_number):
