@@ -19,6 +19,10 @@ class ConsolidatedArtworkReviewWorkflowTests(unittest.TestCase):
         self.assertIn("astra_v2/artwork_remediation_queue.py", workflow)
         self.assertIn("out/artwork-remediation-queue.json", workflow)
         self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertIn("Create audit manifest and checksums", workflow)
+        self.assertIn("artwork-review-audit-manifest.json", workflow)
+        self.assertIn("\"sha256\"", workflow)
+        self.assertIn("review_workflow_run_id", workflow)
 
     def test_workflow_has_no_provider_or_publisher_action(self):
         workflow = Path(
