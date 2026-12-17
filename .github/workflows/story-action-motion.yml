@@ -27,3 +27,4 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_astra_pending_restart.py' -v
       - run: python -m unittest discover -s tests -p 'test_story_art_direction.py' -v
       - run: python -m unittest discover -s tests -p 'test_reviewed_art_bridge.py' -v
+      - run: python -m unittest discover -s tests -p 'test_story_factory_workflow_config.py' -v
