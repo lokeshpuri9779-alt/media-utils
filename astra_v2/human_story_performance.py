@@ -46,6 +46,26 @@ EPISODE_ACTIONS = {
     EPISODE_THREE_ID: EPISODE_THREE_ACTIONS,
     EPISODE_FOUR_ID: EPISODE_FOUR_ACTIONS,
 }
+
+# Stable serialized identity contract shared by all four approved episodes.
+# These IDs describe the existing hand-authored Mara design; they do not
+# authorize the renderer to invent new characters or wardrobe variants.
+CHARACTER_BIBLE_ID = "tomorrow-signal-mara-v1"
+WARDROBE_ID = "mara-teal-jacket-v1"
+
+
+def validate_human_character_contract(shot):
+    """Fail closed unless the authored actor references the approved design."""
+    contract = shot.get("story_human_character")
+    if not isinstance(contract, dict):
+        raise CreativeReject("Human scene is missing its serialized character contract")
+    if set(contract) != {"character_bible_id", "wardrobe_id"}:
+        raise CreativeReject("Human character contract has missing or unknown fields")
+    if contract.get("character_bible_id") != CHARACTER_BIBLE_ID:
+        raise CreativeReject("Human character bible is not approved for this renderer")
+    if contract.get("wardrobe_id") != WARDROBE_ID:
+        raise CreativeReject("Human wardrobe is not approved for this renderer")
+    return contract
 INK = (24, 34, 49)
 SKIN = (198, 142, 111)
 HAIR = (42, 37, 51)
@@ -85,6 +105,7 @@ def validate_human_scene(shot):
         raise CreativeReject("Human performer not approved for this story identity")
     if shot.get("story_human_actor") != "mara":
         raise CreativeReject("Unknown human actor; no procedural fallback")
+    validate_human_character_contract(shot)
     action = shot.get("story_human_action")
     if action not in allowed:
         raise CreativeReject("Unrenderable human action for this episode: " + str(action))
