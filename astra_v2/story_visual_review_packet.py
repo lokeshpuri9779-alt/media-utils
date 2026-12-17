@@ -280,9 +280,7 @@ def build_packet(source, asset_receipt, contact_manifest):
         shot = shots[i-1] if len(source["beats"]) == shot_count else None
         character_status = beat.get("character_contract_metadata_status")
         action_status = beat.get("human_action_metadata_status")
-        has_character = bool(
-            beat.get("authored_character_bible_id") or beat.get("authored_wardrobe_id")
-        )
+        has_character = bool(beat.get("authored_character_bible_id"))
         has_human_action = bool(beat.get("authored_human_action"))
         identity_attention = (
             "high" if character_status in (
