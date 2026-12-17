@@ -172,12 +172,6 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         x, y = (i % 2) * 360, (i // 2) * 640
         draw.rectangle((x, y, x + 135, y + 24), fill=(0, 0, 0))
         draw.text((x + 8, y + 5), f"Sample {i + 1}  {timestamp:.1f}s", fill=(255, 255, 255))
-    if reference_image is not None:
-        draw.rectangle((720, 0, 1079, 24), fill=(0, 0, 0))
-        draw.text((728, 5), "Approved character reference", fill=(255, 255, 255))
-    if wardrobe_image is not None:
-        draw.rectangle((720, 640, 1079, 664), fill=(0, 0, 0))
-        draw.text((728, 645), "Approved wardrobe reference", fill=(255, 255, 255))
     output.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(output, format="JPEG", quality=78, optimize=True)
     # Bind the exact sampled JPEG as well as its source MP4. A replacement
