@@ -41,6 +41,16 @@ class StoryInventoryTests(unittest.TestCase):
                         "human_actor_not_supported_by_directed_icons",
                         issues[0],
                     )
+                elif "hedgehog" in story["title"].casefold():
+                    # Hedgehogs are not in the supported puppet actor library;
+                    # require verified scene artwork rather than a substitute.
+                    self.assertEqual(len(issues), 1, issues)
+                    self.assertTrue(issues[0].startswith(
+                        "publication_renderer_incompatible: shot 1:"), issues)
+                    self.assertIn(
+                        "unsupported animal actor requires verified scene artwork: hedgehog",
+                        issues[0],
+                    )
                 elif story["title"] == "The Badger and the Midnight Sprinklers":
                     # Unsupported badger puppets must fail closed until a
                     # verified, scene-matched artwork path is available.
