@@ -95,6 +95,7 @@ def verify_caption_lane_platform_preflight(
         "history_complete", "matched_content_hashes", "matched_title_keys",
         "daily_limit", "uploads_today", "pending_uploads",
         "minimum_spacing_minutes", "last_public_upload_at",
+        "daily_limit_source", "pending_uploads_scope",
     }
     if not isinstance(record, dict) or set(record) != required:
         raise ValueError("platform_preflight_record_schema_invalid")
@@ -135,6 +136,10 @@ def verify_caption_lane_platform_preflight(
 
     if record.get("history_complete") is not True:
         raise ValueError("platform_preflight_history_incomplete")
+    if record.get("daily_limit_source") != "operator_confirmed_youtube_studio":
+        raise ValueError("platform_preflight_daily_limit_source_unverified")
+    if record.get("pending_uploads_scope") != "youtube_api_visible_processing_resources_plus_operator_session_check":
+        raise ValueError("platform_preflight_pending_upload_scope_unverified")
     for field in ("matched_content_hashes", "matched_title_keys"):
         values = record.get(field)
         if not isinstance(values, list) or values:
