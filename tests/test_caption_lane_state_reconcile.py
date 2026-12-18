@@ -161,6 +161,24 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 self.tearDown()
                 self.setUp()
 
+    def test_rejects_malformed_durable_state_counters_and_day(self):
+        cases = (
+            ({"attempts": -1}, "counter_invalid:attempts"),
+            ({"confirmed_today": "1"}, "counter_invalid:confirmed_today"),
+            ({"attempts": 0, "confirmed_today": 1}, "confirmed_exceeds_attempts"),
+            ({"day": "not-a-date"}, "day_invalid"),
+        )
+        for changes, expected in cases:
+            with self.subTest(changes=changes):
+                state = json.loads(self.state_path.read_text())
+                state.update(changes)
+                self.state_path.write_text(json.dumps(state))
+                with self.assertRaisesRegex(ValueError, expected):
+                    reconcile_confirmed_caption_upload(
+                        state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                        upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+                self.setUp()
+
     def test_rejects_existing_history_with_wrong_channel_or_lane(self):
         for changes in (
             {"channel_id": "UC" + "b" * 22},
