@@ -63,11 +63,15 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
 
     def test_idempotent_when_both_ledgers_already_match(self):
         self.test_updates_both_ledgers_and_daily_count()
+        state_before = self.state_path.read_bytes()
+        duplicate_before = self.duplicate_path.read_bytes()
         result = reconcile_confirmed_caption_upload(
             state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
             upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
             already_reconciled_only=True)
         self.assertEqual(result["status"], "already_reconciled")
+        self.assertEqual(self.state_path.read_bytes(), state_before)
+        self.assertEqual(self.duplicate_path.read_bytes(), duplicate_before)
 
     def test_already_reconciled_only_rejects_partial_or_missing_ledger_entry(self):
         with self.assertRaisesRegex(ValueError, "not_already_reconciled_in_both_ledgers"):
