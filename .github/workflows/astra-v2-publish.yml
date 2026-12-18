@@ -1,16 +1,8 @@
 name: ASTRA V2 - Verified YouTube Publisher
 
-# Publishing is awakened by successful preload OR by the lightweight five-minute
-# queue checker. The publisher's own preflight, daily cap, interval, and quality
-# gates remain authoritative; the queue checker never uploads media.
-on:
-  workflow_run:
-    workflows:
-      - "ASTRA V2 - Preload Approved Videos"
-      - "ASTRA V2 - Long-form Preload"
-    types: [completed]
-  repository_dispatch:
-    types: [astra-publish-due]
+# Temporarily disabled by owner authorization. Automatic publication triggers
+# are removed; this workflow is retained for review but cannot publish.
+on: workflow_dispatch
 
 concurrency:
   group: astra-v2-publishing
@@ -22,14 +14,8 @@ permissions:
 
 jobs:
   publish:
-    if: |
-      (github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.event != 'pull_request' &&
-        github.event.workflow_run.head_repository.full_name == github.repository) ||
-      (github.event_name == 'repository_dispatch' &&
-        github.event.action == 'astra-publish-due')
+    # Hard stop: manual dispatch is diagnostic-only; publishing is disabled.
+    if: false
     runs-on: ubuntu-24.04
     # Allow dependency fallback, verified render and YouTube upload to finish.
     # No extra runs are scheduled; concurrency remains unchanged.
