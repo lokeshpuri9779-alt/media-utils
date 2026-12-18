@@ -252,6 +252,44 @@ class CaptionLanePlatformObserverTests(unittest.TestCase):
             self.observe(client_factory=ProcessingClient)
         self.assertFalse(self.output.exists())
 
+    def test_blocks_when_operator_confirmed_rolling_24h_cap_is_reached(self):
+        class AtCapClient(FakeClient):
+            def get(self, url, params, headers=None):
+                if url.endswith("/videos"):
+                    return Response({"items": [{
+                        "id": "video-1",
+                        "snippet": {
+                            "title": "An older upload",
+                            "description": "ASTRA-ID:old-candidate",
+                            "publishedAt": "2026-12-18T08:00:00Z",
+                        },
+                        "status": {"privacyStatus": "public", "uploadStatus": "processed"},
+                        "processingDetails": {"processingStatus": "succeeded"},
+                    }]})
+                return super().get(url, params, headers)
+        with self.assertRaisesRegex(ValueError, "daily_publication_cap_reached"):
+            self.observe(daily_limit=1, client_factory=AtCapClient)
+        self.assertFalse(self.output.exists())
+
+    def test_blocks_when_minimum_spacing_has_not_elapsed(self):
+        class RecentClient(FakeClient):
+            def get(self, url, params, headers=None):
+                if url.endswith("/videos"):
+                    return Response({"items": [{
+                        "id": "video-1",
+                        "snippet": {
+                            "title": "An older upload",
+                            "description": "ASTRA-ID:old-candidate",
+                            "publishedAt": "2026-12-18T09:59:00Z",
+                        },
+                        "status": {"privacyStatus": "public", "uploadStatus": "processed"},
+                        "processingDetails": {"processingStatus": "succeeded"},
+                    }]})
+                return super().get(url, params, headers)
+        with self.assertRaisesRegex(ValueError, "minimum_publication_spacing_blocked"):
+            self.observe(client_factory=RecentClient)
+        self.assertFalse(self.output.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
