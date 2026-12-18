@@ -89,7 +89,7 @@ jobs:
             --attempt recovery-evidence/caption-lane-upload-attempt.json \
             --result recovery-evidence/caption-lane-upload-result.json \
             --bundle recovery-evidence \
-            --platform-receipt recovery-evidence/platform-preflight.json \\
+            --platform-receipt recovery-evidence/platform-preflight.json \
             --fresh-preflight recovery-evidence/caption-lane-fresh-preflight.json \
             --trusted-public-key "$RUNNER_TEMP/platform.pub" \
             --expected-channel-id UCc9fHSuRnqq_C2C0DpLyRRg
