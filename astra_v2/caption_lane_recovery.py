@@ -3,9 +3,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 import re
 from pathlib import Path
 from typing import Any, Mapping
+
+from astra_v2.caption_lane_platform_preflight import verify_caption_lane_platform_preflight
 
 _ATTEMPT_SCHEMA = "astra.caption.lane_upload_attempt.v1"
 _RESULT_SCHEMA = "astra.caption.lane_upload_result.v1"
@@ -67,13 +70,45 @@ def read_recovery_evidence(attempt_path: str | Path, result_path: str | Path) ->
     return validate_recovery_evidence(values[0], values[1])
 
 
+def validate_preflight_binding(identity, platform, bundle_dir):
+    root = Path(bundle_dir)
+    if platform.get("candidate_id") != identity["candidate_id"]:
+        raise ValueError("recovery_preflight_candidate_mismatch")
+    if platform.get("channel_id") != identity["channel_id"]:
+        raise ValueError("recovery_preflight_channel_mismatch")
+    if platform.get("video_sha256") != identity["video_sha256"]:
+        raise ValueError("recovery_preflight_video_digest_mismatch")
+    expected = {
+        "candidate_sha256": root / "candidate.json",
+        "video_sha256": root / "rayvan-short.mp4",
+        "captions_sha256": root / "rayvan-short.captions.json",
+    }
+    for field, path in expected.items():
+        if path.is_symlink() or not path.is_file():
+            raise ValueError("recovery_preflight_media_missing:" + field)
+        if hashlib.sha256(path.read_bytes()).hexdigest() != platform.get(field):
+            raise ValueError("recovery_preflight_media_digest_mismatch:" + field)
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--attempt", required=True)
     parser.add_argument("--result", required=True)
+    parser.add_argument("--bundle", required=True)
+    parser.add_argument("--platform-receipt", required=True)
+    parser.add_argument("--trusted-public-key", required=True)
+    parser.add_argument("--expected-channel-id", required=True)
     args = parser.parse_args()
-    read_recovery_evidence(args.attempt, args.result)
-    print("ASTRA_CAPTION_RECOVERY_EVIDENCE=confirmed")
+    identity = read_recovery_evidence(args.attempt, args.result)
+    key = Path(args.trusted_public_key).read_text(encoding="ascii").strip()
+    platform = verify_caption_lane_platform_preflight(
+        bundle_dir=args.bundle, receipt_path=args.platform_receipt,
+        trusted_public_key=key, expected_channel_id=args.expected_channel_id,
+        historical=True,
+    )
+    validate_preflight_binding(identity, platform, args.bundle)
+    print("ASTRA_CAPTION_RECOVERY_EVIDENCE=confirmed_and_bound_to_signed_preflight")
     return 0
 
 
