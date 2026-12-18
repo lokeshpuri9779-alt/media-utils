@@ -90,6 +90,8 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
             patch("astra_v2.caption_lane_publish_authorization.verify_caption_lane_platform_preflight",
                   return_value={"status": "caption_lane_platform_preflight_verified_read_only",
                                 "candidate_id": "candidate-1", "channel_id": CHANNEL,
+                                "candidate_sha256": "a"*64, "video_sha256": "b"*64,
+                                "captions_sha256": "c"*64,
                                 "evidence_expires_at": "2026-12-13T12:00:50+00:00"}),
         )
 
@@ -100,6 +102,18 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
         self.assertTrue(result["one_public_upload_authorized"])
         self.assertFalse(result["automatic_retry_authorized"])
         self.assertFalse(result["published"])
+
+    def test_rejects_queue_media_hashes_not_bound_to_platform_preflight(self):
+        p1, p2 = self.patch_upstream()
+        with p1, patch(
+            "astra_v2.caption_lane_publish_authorization.verify_caption_lane_platform_preflight",
+            return_value={"status": "caption_lane_platform_preflight_verified_read_only",
+                          "candidate_id": "candidate-1", "channel_id": CHANNEL,
+                          "candidate_sha256": "a"*64, "video_sha256": "d"*64,
+                          "captions_sha256": "c"*64,
+                          "evidence_expires_at": "2026-12-13T12:00:50+00:00"},
+        ), self.assertRaisesRegex(ValueError, "platform_media_digest_mismatch:video_sha256"):
+            self.call()
 
     def test_rejects_reviewer_identity_reuse(self):
         self.write_auth(authorized_by="qa-person")
