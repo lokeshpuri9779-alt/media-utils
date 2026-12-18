@@ -12,6 +12,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from astra_v2.caption_handoff_contract import verify_review_bundle, _canonical
 from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
+from astra_v2.caption_production_approval import _caption_qa_summary
 
 
 class CaptionHandoffContractTests(unittest.TestCase):
@@ -80,6 +81,26 @@ class CaptionHandoffContractTests(unittest.TestCase):
         self.assertFalse(result["production_approved"])
         self.assertFalse(result["publisher_eligible"])
         self.assertFalse(result["published"])
+
+    def test_authenticated_sidecar_projects_whole_video_caption_qa(self):
+        verified_review = verify_review_bundle(self.root, self.public)
+        summary = _caption_qa_summary(verified_review)
+        self.assertEqual(summary, {
+            "status": "pass",
+            "burned_in": True,
+            "coverage_scope": "whole_video_caption_track",
+            "caption_coverage_complete": True,
+            "caption_phrases": 2,
+            "covered_words": 4,
+            "failures": [],
+            "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
+        })
+
+    def test_caption_qa_summary_rejects_incomplete_authenticated_evidence(self):
+        verified_review = verify_review_bundle(self.root, self.public)
+        verified_review["caption_coverage_complete"] = False
+        with self.assertRaisesRegex(ValueError, "caption_render_qa_not_verified"):
+            _caption_qa_summary(verified_review)
 
     def test_publisher_profile_is_authenticated_and_remains_not_publishable(self):
         self.candidate["caption_duration_profile"] = PUBLISHER_SHORT
