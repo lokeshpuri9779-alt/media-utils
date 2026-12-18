@@ -65,10 +65,19 @@ def _review_brief(fields, story_context):
         for name, design in list(bible.items())[:12]:
             if isinstance(name, str) and isinstance(design, str) and design.strip():
                 character_designs[_text(name, 64)] = _text(design, 240)
+    beat_environment = _text(fields.get("scene_environment")
+                                 or fields.get("story_environment")
+                                 or fields.get("setting"))
+    story_level_environment = _text(story_context.get("story_environment"))
     known = {
-        "scene_environment": bool(_text(fields.get("scene_environment")
-                                        or fields.get("story_environment")
-                                        or fields.get("setting"))),
+        # A story-level environment is explicit authored context, but it is
+        # only a default for review; it does not assert every shot's exact set.
+        "scene_environment": bool(beat_environment or story_level_environment),
+        "scene_environment_source": (
+            "beat_authored" if beat_environment else
+            "story_level_default" if story_level_environment else "missing"
+        ),
+        "story_level_environment": story_level_environment,
         "scene_location": bool(_text(fields.get("scene_location"))),
         "visible_action": bool(_text(fields.get("action") or fields.get("story_action"))),
         "foreground_prop": bool(_text(fields.get("story_prop"))),
