@@ -1,10 +1,11 @@
 """Tests for strict, upload-free caption lane recovery evidence validation."""
 import json
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
 
-from astra_v2.caption_lane_recovery import read_recovery_evidence, validate_recovery_evidence
+from astra_v2.caption_lane_recovery import (read_recovery_evidence, validate_recovery_evidence, validate_preflight_binding)
 
 
 class CaptionLaneRecoveryTests(unittest.TestCase):
@@ -124,6 +125,42 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing_or_invalid"):
                 read_recovery_evidence(link, result)
 
+
+    def test_binds_recovery_to_signed_preflight_identity_and_actual_media(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            files = {
+                'candidate.json': b'{"candidate":"x"}',
+                'rayvan-short.mp4': b'verified-video-bytes',
+                'rayvan-short.captions.json': b'{"captions":[]}',
+            }
+            for name, payload in files.items():
+                (root / name).write_bytes(payload)
+            digests = {
+                field: hashlib.sha256((root / name).read_bytes()).hexdigest()
+                for field, name in (
+                    ('candidate_sha256', 'candidate.json'),
+                    ('video_sha256', 'rayvan-short.mp4'),
+                    ('captions_sha256', 'rayvan-short.captions.json'),
+                )
+            }
+            platform = {'candidate_id': self.attempt['candidate_id'], 'channel_id': self.attempt['channel_id'], **digests}
+            identity = validate_recovery_evidence(self.attempt, self.result)
+            self.assertTrue(validate_preflight_binding(identity, platform, root))
+            with self.assertRaisesRegex(ValueError, 'video_digest_mismatch'):
+                validate_preflight_binding(identity, dict(platform, video_sha256='b' * 64), root)
+            with self.assertRaisesRegex(ValueError, 'candidate_mismatch'):
+                validate_preflight_binding(identity, dict(platform, candidate_id='other'), root)
+
+    def test_rejects_missing_preflight_media(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            identity = validate_recovery_evidence(self.attempt, self.result)
+            platform = {'candidate_id': identity['candidate_id'], 'channel_id': identity['channel_id'],
+                        'video_sha256': identity['video_sha256'], 'candidate_sha256': 'a' * 64,
+                        'captions_sha256': 'b' * 64}
+            with self.assertRaisesRegex(ValueError, 'media_missing'):
+                validate_preflight_binding(identity, platform, root)
 
 if __name__ == "__main__":
     unittest.main()
