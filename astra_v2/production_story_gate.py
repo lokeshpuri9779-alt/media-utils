@@ -23,25 +23,24 @@ def candidate_issues(story, history=()):
     # Reuse the renderer's known scene-capability contract before expensive
     # narration/render work. A matching, verified complete scene-art asset may
     # satisfy a limitation; a generic icon or a prop alone may not.
-    if not rejection:
-        beats = story.get("story_beats")
-        if isinstance(beats, list):
-            for index, beat in enumerate(beats, 1):
-                if not isinstance(beat, dict):
-                    issues.append("invalid_story_beat_%d" % index)
-                    continue
-                scene = dict(beat)
-                scene.setdefault("story_title", story.get("title", ""))
-                scene.setdefault("story_content_id", story.get("content_id", ""))
-                scene.setdefault("story_subject", story.get("subject", ""))
-                scene.setdefault("story_cast", story.get("cast", []))
-                issue = directed_scene_issue(scene)
-                if not issue:
-                    continue
-                try:
-                    validate_directed_scene(scene)
-                except CreativeReject:
-                    issues.append("scene_%d_%s" % (index, issue))
+    beats = story.get("story_beats")
+    if isinstance(beats, list):
+        for index, beat in enumerate(beats, 1):
+            if not isinstance(beat, dict):
+                issues.append("invalid_story_beat_%d" % index)
+                continue
+            scene = dict(beat)
+            scene.setdefault("story_title", story.get("title", ""))
+            scene.setdefault("story_content_id", story.get("content_id", ""))
+            scene.setdefault("story_subject", story.get("subject", ""))
+            scene.setdefault("story_cast", story.get("cast", []))
+            issue = directed_scene_issue(scene)
+            if not issue:
+                continue
+            try:
+                validate_directed_scene(scene)
+            except CreativeReject:
+                issues.append("scene_%d_%s" % (index, issue))
     if rejection:
         issues.append("publication_" + rejection)
     issues.extend(editorial_issues(story, history))
