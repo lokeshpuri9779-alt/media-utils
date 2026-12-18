@@ -119,6 +119,7 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_platform_preflight.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_release_authorization.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_publish_authorization.py" -v
+          python -m unittest discover -s tests -p "test_caption_lane_publish_signer.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_single_upload.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_state_reconcile.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_recovery.py" -v
