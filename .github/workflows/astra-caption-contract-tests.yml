@@ -58,6 +58,7 @@ on:
       - ".github/workflows/astra-caption-contract-tests.yml"
       - ".github/workflows/astra-caption-lane-publish.yml"
       - ".github/workflows/astra-caption-lane-recover.yml"
+      - ".github/workflows/astra-caption-release-bundle.yml"
       - "astra_v2/caption_lane_platform_preflight.py"
       - "astra_v2/caption_lane_release_authorization.py"
       - "astra_v2/caption_lane_publish_authorization.py"
