@@ -207,6 +207,51 @@ class CaptionLanePlatformObserverTests(unittest.TestCase):
             self.observe()
         self.assertEqual(self.output.read_text(), "keep")
 
+    def test_rejects_oauth_scope_with_write_permissions(self):
+        class BroadScopeClient(FakeClient):
+            def get(self, url, params, headers=None):
+                if url.endswith("/tokeninfo"):
+                    return Response({"scope": (
+                        "https://www.googleapis.com/auth/youtube.readonly "
+                        "https://www.googleapis.com/auth/youtube.upload"
+                    )})
+                return super().get(url, params, headers)
+        with self.assertRaisesRegex(ValueError, "read_only_scope_only"):
+            self.observe(client_factory=BroadScopeClient)
+        self.assertFalse(self.output.exists())
+
+    def test_rejects_authenticated_channel_mismatch(self):
+        class WrongChannelClient(FakeClient):
+            def get(self, url, params, headers=None):
+                if url.endswith("/channels"):
+                    return Response({"items": [{
+                        "id": "UC" + "z" * 22,
+                        "contentDetails": {"relatedPlaylists": {"uploads": "UUuploads"}},
+                    }]})
+                return super().get(url, params, headers)
+        with self.assertRaisesRegex(ValueError, "channel_mismatch"):
+            self.observe(client_factory=WrongChannelClient)
+        self.assertFalse(self.output.exists())
+
+    def test_blocks_visible_upload_still_processing(self):
+        class ProcessingClient(FakeClient):
+            def get(self, url, params, headers=None):
+                if url.endswith("/videos"):
+                    return Response({"items": [{
+                        "id": "video-1",
+                        "snippet": {
+                            "title": "An older upload",
+                            "description": "ASTRA-ID:old-candidate",
+                            "publishedAt": "2026-12-18T08:00:00Z",
+                        },
+                        "status": {"privacyStatus": "private", "uploadStatus": "uploaded"},
+                        "processingDetails": {"processingStatus": "processing"},
+                    }]})
+                return super().get(url, params, headers)
+        with self.assertRaisesRegex(ValueError, "processing_pending"):
+            self.observe(client_factory=ProcessingClient)
+        self.assertFalse(self.output.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
