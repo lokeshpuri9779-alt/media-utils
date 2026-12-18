@@ -47,7 +47,7 @@ def _atomic_write(path: Path, value: dict) -> None:
 
 
 def reconcile_confirmed_caption_upload(
-    *, state_path, duplicate_protection_path, upload_result_path, now=None,
+    *, state_path, duplicate_protection_path, upload_result_path, upload_attempt_path, now=None,
 ):
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None or now.utcoffset() is None:
@@ -55,6 +55,18 @@ def reconcile_confirmed_caption_upload(
     now = now.astimezone(timezone.utc)
 
     result = _load(Path(upload_result_path), "caption_upload_result")
+    attempt = _load(Path(upload_attempt_path), "caption_upload_attempt")
+    if (attempt.get("schema") != "astra.caption.lane_upload_attempt.v1"
+            or attempt.get("status") != "attempt_consumed_before_upload_call"
+            or attempt.get("automatic_retry") is not False):
+        raise ValueError("caption_upload_attempt_not_consumed_or_retryable")
+    for field in ("attempt_id", "candidate_id", "channel_id"):
+        if not isinstance(attempt.get(field), str) or not attempt.get(field).strip():
+            raise ValueError("caption_upload_attempt_identity_incomplete")
+        if attempt.get(field) != result.get(field):
+            raise ValueError("caption_upload_attempt_result_mismatch:" + field)
+    if not isinstance(attempt.get("video_sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", attempt["video_sha256"]):
+        raise ValueError("caption_upload_attempt_video_digest_invalid")
     if (result.get("schema") != "astra.caption.lane_upload_result.v1"
             or result.get("status") != "public_upload_confirmed"
             or result.get("published") is not True
@@ -172,11 +184,13 @@ def main(argv=None):
     parser.add_argument("--state", required=True)
     parser.add_argument("--duplicate-protection", required=True)
     parser.add_argument("--upload-result", required=True)
+    parser.add_argument("--upload-attempt", required=True)
     args = parser.parse_args(argv)
     result = reconcile_confirmed_caption_upload(
         state_path=args.state,
         duplicate_protection_path=args.duplicate_protection,
         upload_result_path=args.upload_result,
+        upload_attempt_path=args.upload_attempt,
     )
     print("ASTRA_CAPTION_LANE_STATE_RECONCILE=" + json.dumps(result, sort_keys=True))
 
