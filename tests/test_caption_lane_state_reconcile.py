@@ -17,6 +17,16 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.state_path = self.root / "astra_v2_state.json"
         self.duplicate_path = self.root / "astra_duplicate_protection.json"
         self.result_path = self.root / "upload-result.json"
+        self.attempt_path = self.root / "upload-attempt.json"
+        self.attempt_path.write_text(json.dumps({
+            "schema": "astra.caption.lane_upload_attempt.v1",
+            "status": "attempt_consumed_before_upload_call",
+            "automatic_retry": False,
+            "attempt_id": "attempt-1",
+            "candidate_id": "candidate-1",
+            "channel_id": "UC" + "a"*22,
+            "video_sha256": "a" * 64,
+        }))
         self.state_path.write_text(json.dumps({
             "version": 2, "day": "2026-12-12", "attempts": 1,
             "confirmed_today": 1, "published": {}, "pending": {},
@@ -41,7 +51,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
     def test_updates_both_ledgers_and_daily_count(self):
         result = reconcile_confirmed_caption_upload(
             state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-            upload_result_path=self.result_path, now=NOW)
+            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
         self.assertEqual(result["status"], "caption_lane_publication_reconciled")
         state = json.loads(self.state_path.read_text())
         duplicate = json.loads(self.duplicate_path.read_text())
@@ -55,7 +65,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.test_updates_both_ledgers_and_daily_count()
         result = reconcile_confirmed_caption_upload(
             state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-            upload_result_path=self.result_path, now=NOW)
+            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
         self.assertEqual(result["status"], "already_reconciled")
 
     def test_repairs_partial_duplicate_ledger_write_without_double_counting(self):
@@ -68,7 +78,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.duplicate_path.write_text(json.dumps(duplicate))
         result = reconcile_confirmed_caption_upload(
             state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-            upload_result_path=self.result_path, now=NOW)
+            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
         state = json.loads(self.state_path.read_text())
         self.assertEqual(result["status"], "caption_lane_publication_reconciled")
         self.assertEqual(state["confirmed_today"], 1)
@@ -87,10 +97,30 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.state_path.write_text(json.dumps(state))
         result = reconcile_confirmed_caption_upload(
             state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-            upload_result_path=self.result_path, now=NOW)
+            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
         duplicate = json.loads(self.duplicate_path.read_text())
         self.assertEqual(result["status"], "caption_lane_publication_reconciled")
         self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "abcdefghijk")
+
+    def test_rejects_missing_or_mismatched_consumed_attempt_evidence(self):
+        with self.assertRaisesRegex(ValueError, "caption_upload_attempt_missing_or_invalid"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.root / "missing.json", now=NOW)
+        attempt = json.loads(self.attempt_path.read_text())
+        attempt["candidate_id"] = "another-candidate"
+        self.attempt_path.write_text(json.dumps(attempt))
+        with self.assertRaisesRegex(ValueError, "attempt_result_mismatch:candidate_id"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+        attempt["candidate_id"] = "candidate-1"
+        attempt["automatic_retry"] = True
+        self.attempt_path.write_text(json.dumps(attempt))
+        with self.assertRaisesRegex(ValueError, "attempt_not_consumed_or_retryable"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
 
     def test_rejects_non_public_or_unconfirmed_upload(self):
         data = json.loads(self.result_path.read_text())
@@ -99,7 +129,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not_confirmed_public"):
             reconcile_confirmed_caption_upload(
                 state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-                upload_result_path=self.result_path, now=NOW)
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
 
     def test_rejects_public_but_unprocessed_upload(self):
         data = json.loads(self.result_path.read_text())
@@ -108,7 +138,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not_confirmed_public"):
             reconcile_confirmed_caption_upload(
                 state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-                upload_result_path=self.result_path, now=NOW)
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
 
     def test_rejects_retry_enabled_or_malformed_channel_identity(self):
         for changes, expected in (
@@ -123,7 +153,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, expected):
                     reconcile_confirmed_caption_upload(
                         state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-                        upload_result_path=self.result_path, now=NOW)
+                        upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
                 self.tearDown()
                 self.setUp()
 
@@ -144,7 +174,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "conflicting_history"):
                     reconcile_confirmed_caption_upload(
                         state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-                        upload_result_path=self.result_path, now=NOW)
+                        upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
                 self.setUp()
 
     def test_rejects_existing_candidate_conflict(self):
@@ -154,7 +184,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conflicting_history"):
             reconcile_confirmed_caption_upload(
                 state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-                upload_result_path=self.result_path, now=NOW)
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
 
     def test_rejects_duplicate_video_id(self):
         duplicate = json.loads(self.duplicate_path.read_text())
@@ -163,7 +193,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "video_id_already"):
             reconcile_confirmed_caption_upload(
                 state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-                upload_result_path=self.result_path, now=NOW)
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
 
 
 if __name__ == "__main__":
