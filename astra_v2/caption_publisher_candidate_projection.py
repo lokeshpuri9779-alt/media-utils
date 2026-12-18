@@ -139,12 +139,12 @@ def build_caption_publisher_candidate_projection(
             "one_upload_authorization_required": True,
             "blockers": [
                 "independent_burned_in_caption_qa_and_scene_word_coverage_must_be_verified",
-                "persistent_queue_writer_or_explicit_one_shot_release_path_not_implemented",
+                "persistent_queue_writer_not_implemented; current_supported_route_is_signed_one_shot_release",
                 "trusted_reviewer_keys_and_human_signatures_required",
                 "fresh_channel_locked_platform_preflight_and_single_upload_authorization_required",
             ],
         },
-        "next_action": "complete_independent_caption_qa_then_decide_explicit_one_shot_release_or_build_persistent_queue_writer",
+        "next_action": "complete_independent_caption_qa_then_assemble_signed_bundle_and_run_caption_lane_dry_run_before_any_separately_authorized_one_shot_upload",
     }
     output = Path(output_path) if output_path else root / "publisher-candidate-projection.json"
     if output.resolve() != (root / "publisher-candidate-projection.json").resolve():
