@@ -47,7 +47,7 @@ class CaptionProductionProjectionIntegrationTests(unittest.TestCase):
             candidate = {
                 "content_id": "caption-e2e-001",
                 "title": "A short science explanation",
-                "content_type": "science_explained",
+                "content_type": "brain_puzzle",
                 "premise": "A concise explanation of a familiar scientific effect with a clear example.",
                 "question": "Would you have expected this result?",
                 "research_sources": [],
