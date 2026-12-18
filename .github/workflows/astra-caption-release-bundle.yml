@@ -71,6 +71,28 @@ jobs:
           github-token: ${{ github.token }}
           path: incoming
 
+      - name: Require fresh durable state snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin astra-state
+          current="$(git rev-parse origin/astra-state)"
+          expected="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("incoming/caption-lane-fresh-preflight.json").read_text())
+          snapshot = report.get("snapshot")
+          if not isinstance(snapshot, dict) or not isinstance(snapshot.get("source_commit"), str):
+              raise SystemExit("Fresh preflight snapshot source commit is missing")
+          print(snapshot["source_commit"])
+          PY
+          )"
+          if [ "$current" != "$expected" ]; then
+            echo "::error::Durable state changed after signed fresh preflight; regenerate fresh platform evidence and approvals."
+            exit 1
+          fi
+          echo "ASTRA_CAPTION_STATE_SNAPSHOT=current"
+
       - name: Require trusted verification keys and complete bundle
         shell: bash
         run: |
