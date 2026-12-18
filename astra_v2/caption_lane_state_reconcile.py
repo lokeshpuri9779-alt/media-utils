@@ -6,7 +6,7 @@ the existing v2 state and protected duplicate ledger; it never uploads media.
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import json
 import os
 import re
@@ -95,6 +95,18 @@ def reconcile_confirmed_caption_upload(
     duplicate_raw = _load(duplicate_file, "duplicate_protection")
     if state_raw.get("version") != 2 or not isinstance(state_raw.get("published"), dict) or not isinstance(state_raw.get("pending"), dict):
         raise ValueError("astra_v2_state_schema_invalid")
+    for field in ("attempts", "confirmed_today"):
+        value = state_raw.get(field)
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError("astra_v2_state_counter_invalid:" + field)
+    if state_raw["confirmed_today"] > state_raw["attempts"]:
+        raise ValueError("astra_v2_state_confirmed_exceeds_attempts")
+    day = state_raw.get("day")
+    try:
+        if not isinstance(day, str) or date.fromisoformat(day).isoformat() != day:
+            raise ValueError
+    except ValueError:
+        raise ValueError("astra_v2_state_day_invalid") from None
     if duplicate_raw.get("schema_version") != 1 or not isinstance(duplicate_raw.get("published"), dict) or not isinstance(duplicate_raw.get("stories"), list):
         raise ValueError("duplicate_protection_schema_invalid")
 
