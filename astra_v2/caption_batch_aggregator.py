@@ -151,7 +151,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         try:
             candidate, package = validate_rendered_package(path)
             verified.append(candidate)
-            package_checks.append({**package, "lane": path.parent.name})
+            package_checks.append({**package, "lane": candidate["content_type"]})
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             rejected.append({"candidate": str(path), "reason": str(exc)})
 
