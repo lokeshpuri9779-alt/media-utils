@@ -257,12 +257,23 @@ there is no fixed 50–60 second requirement. Caption duration profiles still
 apply to generation, rendering and signed review handoff, but duration alone
 does not grant publisher eligibility.
 
-The remaining integration blockers are substantive: the caption-only review
-bundle must provide independently verified burned-in caption QA (including
-scene and word coverage), and the caption lane needs a trusted non-fiction
-queue path that does not depend on Studio fiction/story context. The existing
-Studio preload and publisher independent-review routes must not be weakened or
-relabelled to admit caption-only media. A separate caption route must preserve
-signed reviewer evidence, production approval, one-upload authorization,
-fresh duplicate-history and YouTube-ID checks, quota and spacing checks, and
-confirmed-upload reconciliation.
+The non-fiction caption route is already implemented as a separate, fail-closed
+one-shot release path: it has a queue preview, fresh durable-state admission,
+signed platform preflight, a queue-write preview, separate release and
+single-upload authorizations, and a one-upload executor. The queue-write
+preview is not a persistent queue write; a persistent queue writer remains
+unimplemented. The existing Studio preload and fiction-only publisher review
+routes must not be weakened or relabelled to admit caption-only media.
+
+The remaining blockers are in the evidence-to-projection handoff. The caption
+renderer writes a sidecar asserting that captions are burned in and that all
+narration words are covered, and the signed independent audiovisual QA review
+binds its approval to the exact MP4 hash. However, the caption renderer merges
+all source scenes into one narration stream and does not record per-scene
+caption coverage. Also, the production-approval verifier currently returns
+candidate and media hashes but no caption_qa summary, while the publisher
+projection expects that summary. Its existing unit test mocks the missing
+field, so it does not exercise the real verifier contract. This mismatch must
+be resolved with truthful whole-video coverage evidence (or genuine scene
+mapping) before the projection can pass. No sidecar claim alone substitutes
+for independent review of the rendered MP4.
