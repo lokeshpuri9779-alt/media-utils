@@ -80,41 +80,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          root = Path("recovery-evidence")
-          attempt_path = root / "caption-lane-upload-attempt.json"
-          result_path = root / "caption-lane-upload-result.json"
-          for path in (attempt_path, result_path):
-              if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
-                  raise SystemExit("Required retained upload evidence missing or invalid")
-          attempt = json.loads(attempt_path.read_text())
-          result = json.loads(result_path.read_text())
-          if attempt.get("schema") != "astra.caption.lane_upload_attempt.v1":
-              raise SystemExit("Attempt marker schema invalid")
-          if attempt.get("status") != "attempt_consumed_before_upload_call" or attempt.get("automatic_retry") is not False:
-              raise SystemExit("Attempt marker does not prove one consumed non-retryable attempt")
-          if result.get("schema") != "astra.caption.lane_upload_result.v1":
-              raise SystemExit("Upload result schema invalid")
-          if (result.get("status") != "public_upload_confirmed"
-                  or result.get("published") is not True
-                  or result.get("privacy_status") != "public"
-                  or result.get("upload_status") != "processed"
-                  or result.get("automatic_retry") is not False):
-              raise SystemExit("Retained result does not prove public and processed upload")
-          for field in ("attempt_id", "candidate_id", "channel_id"):
-              if not isinstance(attempt.get(field), str) or not attempt.get(field) or attempt.get(field) != result.get(field):
-                  raise SystemExit("Attempt/result identity mismatch: " + field)
-          if not isinstance(result.get("video_id"), str) or not result.get("video_id"):
-              raise SystemExit("Confirmed video identity missing")
-          import re
-          if not isinstance(attempt.get("video_sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", attempt["video_sha256"]):
-              raise SystemExit("Attempt marker media digest missing or malformed")
-          if result.get("url") != "https://www.youtube.com/watch?v=" + result["video_id"]:
-              raise SystemExit("Confirmed video URL does not match video identity")
-          print("ASTRA_CAPTION_RECOVERY_EVIDENCE=confirmed")
-          PY
+          python -m astra_v2.caption_lane_recovery \
+            --attempt recovery-evidence/caption-lane-upload-attempt.json \
+            --result recovery-evidence/caption-lane-upload-result.json
 
       - name: Reconcile confirmed upload to latest durable state
         shell: bash
