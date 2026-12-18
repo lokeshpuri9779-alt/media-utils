@@ -17,7 +17,6 @@ from astra_v2.github_local_story_generator import (
     LANES,
     accepted_unique_candidates,
     validate_candidate,
-    _words,
 )
 
 REQUIRED_FALSE_FLAGS = ("approved", "production_ready", "published")
@@ -87,7 +86,7 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     if captions.get("burned_in") is not True or captions.get("caption_coverage_complete") is not True:
         raise ValueError("caption sidecar does not verify complete burned-in caption coverage")
     narration_text = " ".join(scene["speech"] for scene in validated["performance_scenes"])
-    expected_captioned_words = len(_words(narration_text))
+    expected_captioned_words = len(narration_text.split())
     captioned_words = captions.get("captioned_words")
     if (isinstance(captioned_words, bool) or not isinstance(captioned_words, int)
             or captioned_words != expected_captioned_words):
