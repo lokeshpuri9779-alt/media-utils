@@ -238,12 +238,19 @@ def publish_caption_lane_once(
             _write_once(result_path, result)
             return result
         status = {}
-        for poll_index in range(processing_poll_attempts):
-            status = youtube.status(video_id)
-            upload_status = status.get("uploadStatus") if isinstance(status, dict) else None
-            if upload_status != "uploaded" or poll_index + 1 >= processing_poll_attempts:
-                break
-            time.sleep(processing_poll_interval_seconds)
+        status_check_error = None
+        try:
+            for poll_index in range(processing_poll_attempts):
+                status = youtube.status(video_id)
+                upload_status = status.get("uploadStatus") if isinstance(status, dict) else None
+                if upload_status != "uploaded" or poll_index + 1 >= processing_poll_attempts:
+                    break
+                time.sleep(processing_poll_interval_seconds)
+        except Exception as exc:
+            # The upload ID is already known. Preserve it for manual readback;
+            # never turn a status-check failure into another upload attempt.
+            status_check_error = type(exc).__name__
+            status = {}
         privacy = status.get("privacyStatus") if isinstance(status, dict) else None
         upload_status = status.get("uploadStatus") if isinstance(status, dict) else None
         published = privacy == "public" and upload_status == "processed"
@@ -254,8 +261,11 @@ def publish_caption_lane_once(
             "title": title,
             "uploaded_at": datetime.now(timezone.utc).isoformat(),
             "url": "https://www.youtube.com/watch?v=" + video_id,
-            "status": "public_upload_confirmed" if published else "upload_created_public_status_unconfirmed",
+            "status": ("public_upload_confirmed" if published else
+                       "upload_status_check_indeterminate" if status_check_error else
+                       "upload_created_public_status_unconfirmed"),
             "privacy_status": privacy, "upload_status": upload_status,
+            "status_check_error": status_check_error,
             "automatic_retry": False, "published": published,
             "recorded_at": datetime.now(timezone.utc).isoformat(),
         }
