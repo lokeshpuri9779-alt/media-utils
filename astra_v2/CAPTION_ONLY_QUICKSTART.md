@@ -252,10 +252,17 @@ reviewed local invocation with the same trusted keys used by the verifier.
 The audit is intentionally non-publishable: it reports the actual publisher
 contract gaps without creating a publisher candidate or touching queue/history.
 
-The existing publisher requires Shorts to be strictly longer than 50 and shorter
-than 60 seconds, and requires burned-in caption QA with complete scene coverage
-and at least one covered word. The caption-only review handoff currently checks
-a 28–40 second video plus a caption sidecar. Those are not equivalent contracts.
-The audit records this mismatch rather than stretching, padding, or promoting a
-caption video. It also leaves fresh duplicate-history, YouTube-ID, quota, and
-five-minute spacing checks for the final live release preflight.
+The current publisher contract accepts any positive, finite media duration;
+there is no fixed 50–60 second requirement. Caption duration profiles still
+apply to generation, rendering and signed review handoff, but duration alone
+does not grant publisher eligibility.
+
+The remaining integration blockers are substantive: the caption-only review
+bundle must provide independently verified burned-in caption QA (including
+scene and word coverage), and the caption lane needs a trusted non-fiction
+queue path that does not depend on Studio fiction/story context. The existing
+Studio preload and publisher independent-review routes must not be weakened or
+relabelled to admit caption-only media. A separate caption route must preserve
+signed reviewer evidence, production approval, one-upload authorization,
+fresh duplicate-history and YouTube-ID checks, quota and spacing checks, and
+confirmed-upload reconciliation.
