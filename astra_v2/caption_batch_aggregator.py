@@ -90,7 +90,13 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     if captions.get("burned_in") is not True or captions.get("caption_coverage_complete") is not True:
         raise ValueError("caption sidecar does not verify complete burned-in caption coverage")
     narration_text = " ".join(scene["speech"] for scene in validated["performance_scenes"])
-    expected_captioned_words = len(narration_text.split())
+    narration_tokens = narration_text.split()
+    caption_tokens = " ".join(
+        str(row.get("caption") or "") for row in caption_rows
+    ).split()
+    if caption_tokens != narration_tokens:
+        raise ValueError("caption text does not exactly cover the rendered narration")
+    expected_captioned_words = len(narration_tokens)
     captioned_words = captions.get("captioned_words")
     if (isinstance(captioned_words, bool) or not isinstance(captioned_words, int)
             or captioned_words != expected_captioned_words):
