@@ -26,6 +26,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: astra-caption-publication
+    env:
+      ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
     steps:
       - name: Check out ASTRA
         uses: actions/checkout@v4
@@ -80,9 +82,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test -n "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" || { echo "::error::Missing trusted platform public key"; exit 1; }
+          printf '%s\n' "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" > "$RUNNER_TEMP/platform.pub"
+          python -m pip install --disable-pip-version-check 'cryptography==46.0.1'
           python -m astra_v2.caption_lane_recovery \
             --attempt recovery-evidence/caption-lane-upload-attempt.json \
-            --result recovery-evidence/caption-lane-upload-result.json
+            --result recovery-evidence/caption-lane-upload-result.json \
+            --bundle recovery-evidence \
+            --platform-receipt recovery-evidence/platform-preflight.json \
+            --trusted-public-key "$RUNNER_TEMP/platform.pub" \
+            --expected-channel-id UCc9fHSuRnqq_C2C0DpLyRRg
 
       - name: Reconcile confirmed upload to latest durable state
         shell: bash
@@ -90,6 +99,20 @@ jobs:
           set -euo pipefail
           git fetch --no-tags origin astra-state
           state_sha="$(git rev-parse origin/astra-state)"
+          expected_state_sha="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("recovery-evidence/caption-lane-fresh-preflight.json").read_text())
+          snapshot = report.get("snapshot")
+          if not isinstance(snapshot, dict) or not isinstance(snapshot.get("source_commit"), str):
+              raise SystemExit("Original fresh-preflight state binding is missing")
+          print(snapshot["source_commit"])
+          PY
+          )"
+          if [ "$state_sha" != "$expected_state_sha" ]; then
+            echo "::error::Durable state no longer matches the original signed admission snapshot. No state was changed; manual review is required."
+            exit 1
+          fi
           git worktree add --detach "$RUNNER_TEMP/astra-state" "$state_sha"
           python -m astra_v2.caption_lane_state_reconcile \
             --state "$RUNNER_TEMP/astra-state/astra_v2_state.json" \
@@ -113,5 +136,11 @@ jobs:
           path: |
             recovery-evidence/caption-lane-upload-attempt.json
             recovery-evidence/caption-lane-upload-result.json
+            recovery-evidence/candidate.json
+            recovery-evidence/rayvan-short.mp4
+            recovery-evidence/rayvan-short.captions.json
+            recovery-evidence/caption-lane-queue-preview.json
+            recovery-evidence/caption-lane-fresh-preflight.json
+            recovery-evidence/platform-preflight.json
           if-no-files-found: ignore
           retention-days: 30
