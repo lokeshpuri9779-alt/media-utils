@@ -150,6 +150,10 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 data = json.loads(self.result_path.read_text())
                 data.update(changes)
                 self.result_path.write_text(json.dumps(data))
+                attempt = json.loads(self.attempt_path.read_text())
+                if "channel_id" in changes:
+                    attempt["channel_id"] = changes["channel_id"]
+                    self.attempt_path.write_text(json.dumps(attempt))
                 with self.assertRaisesRegex(ValueError, expected):
                     reconcile_confirmed_caption_upload(
                         state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
