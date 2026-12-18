@@ -1,0 +1,140 @@
+name: ASTRA Caption Lane - Recover Confirmed Upload State
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Original caption publication workflow run containing the retained upload evidence
+        required: true
+        type: string
+      artifact_name:
+        description: Exact retained artifact name from that run
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: astra-v2-publishing
+  cancel-in-progress: false
+
+jobs:
+  recover-confirmed-upload:
+    name: Reconcile one already-confirmed upload without uploading
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: astra-caption-publication
+    steps:
+      - name: Check out ASTRA
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify source run and exact retained artifact
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          ARTIFACT_NAME: ${{ inputs.artifact_name }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Invalid source run ID"; exit 1; }
+          test -n "$ARTIFACT_NAME" || { echo "::error::Artifact name is required"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts" > "$RUNNER_TEMP/source-artifacts.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          run = json.loads(Path(os.environ["RUNNER_TEMP"] + "/source-run.json").read_text())
+          artifacts = json.loads(Path(os.environ["RUNNER_TEMP"] + "/source-artifacts.json").read_text())
+          if run.get("workflow_id") != 378774812:
+              raise SystemExit("Source run is not the ASTRA one-upload publication workflow")
+          if run.get("head_branch") != "main":
+              raise SystemExit("Source publication run must originate from main")
+          if (run.get("head_repository") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
+              raise SystemExit("Source publication run belongs to another repository")
+          matches = [a for a in artifacts.get("artifacts", [])
+                     if a.get("name") == os.environ["ARTIFACT_NAME"]]
+          if len(matches) != 1 or matches[0].get("expired") is not False:
+              raise SystemExit("Exact source artifact is missing, expired, or ambiguous")
+          print("ASTRA_CAPTION_RECOVERY_SOURCE=verified")
+          PY
+
+      - name: Download retained upload evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          path: recovery-evidence
+
+      - name: Validate one-time attempt and confirmed public result
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("recovery-evidence")
+          attempt_path = root / "caption-lane-upload-attempt.json"
+          result_path = root / "caption-lane-upload-result.json"
+          for path in (attempt_path, result_path):
+              if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
+                  raise SystemExit("Required retained upload evidence missing or invalid")
+          attempt = json.loads(attempt_path.read_text())
+          result = json.loads(result_path.read_text())
+          if attempt.get("schema") != "astra.caption.lane_upload_attempt.v1":
+              raise SystemExit("Attempt marker schema invalid")
+          if attempt.get("status") != "attempt_consumed_before_upload_call" or attempt.get("automatic_retry") is not False:
+              raise SystemExit("Attempt marker does not prove one consumed non-retryable attempt")
+          if result.get("schema") != "astra.caption.lane_upload_result.v1":
+              raise SystemExit("Upload result schema invalid")
+          if (result.get("status") != "public_upload_confirmed"
+                  or result.get("published") is not True
+                  or result.get("privacy_status") != "public"
+                  or result.get("upload_status") != "processed"
+                  or result.get("automatic_retry") is not False):
+              raise SystemExit("Retained result does not prove public and processed upload")
+          for field in ("attempt_id", "candidate_id", "channel_id"):
+              if not isinstance(attempt.get(field), str) or not attempt.get(field) or attempt.get(field) != result.get(field):
+                  raise SystemExit("Attempt/result identity mismatch: " + field)
+          if not isinstance(result.get("video_id"), str) or not result.get("video_id"):
+              raise SystemExit("Confirmed video identity missing")
+          if attempt.get("video_sha256") is None:
+              raise SystemExit("Attempt marker media digest missing")
+          print("ASTRA_CAPTION_RECOVERY_EVIDENCE=confirmed")
+          PY
+
+      - name: Reconcile confirmed upload to latest durable state
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin astra-state
+          state_sha="$(git rev-parse origin/astra-state)"
+          git worktree add --detach "$RUNNER_TEMP/astra-state" "$state_sha"
+          python -m astra_v2.caption_lane_state_reconcile \
+            --state "$RUNNER_TEMP/astra-state/astra_v2_state.json" \
+            --duplicate-protection "$RUNNER_TEMP/astra-state/astra_duplicate_protection.json" \
+            --upload-result "$GITHUB_WORKSPACE/recovery-evidence/caption-lane-upload-result.json"
+          if ! git -C "$RUNNER_TEMP/astra-state" diff --quiet; then
+            git -C "$RUNNER_TEMP/astra-state" config user.name "github-actions[bot]"
+            git -C "$RUNNER_TEMP/astra-state" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git -C "$RUNNER_TEMP/astra-state" add astra_v2_state.json astra_duplicate_protection.json
+            git -C "$RUNNER_TEMP/astra-state" commit -m "Recover confirmed caption-only publication state"
+            git -C "$RUNNER_TEMP/astra-state" push origin HEAD:refs/heads/astra-state
+          else
+            echo "ASTRA_CAPTION_RECOVERY=already_reconciled"
+          fi
+
+      - name: Preserve recovery evidence and result
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-recovery-${{ github.run_id }}
+          path: |
+            recovery-evidence/caption-lane-upload-attempt.json
+            recovery-evidence/caption-lane-upload-result.json
+          if-no-files-found: ignore
+          retention-days: 30
