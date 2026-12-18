@@ -40,7 +40,7 @@ class FakeClient:
     def post(self, url, data):
         return Response({"access_token": "read-only-token"})
 
-    def get(self, url, params, headers):
+    def get(self, url, params, headers=None):
         self.get_calls.append((url, params))
         if url.endswith("/tokeninfo"):
             return Response({"scope": "https://www.googleapis.com/auth/youtube.readonly"})
