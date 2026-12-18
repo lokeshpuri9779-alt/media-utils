@@ -35,6 +35,47 @@ class ProductionStoryGateTests(unittest.TestCase):
                             for issue in issues), issues)
         self.assertEqual(approved_authored_candidates([story]), [])
 
+    def test_mismatched_signal_and_human_scenes_are_blocked_pre_render(self):
+        base = {
+            "kind": "authored_causal_story",
+            "production_ready": True,
+            "plot_fingerprint": "scene-contract-regression",
+            "title": "A Story",
+            "content_id": "scene-contract-regression",
+        }
+        cases = (
+            ({"visual": "signal",
+              "speech": "A child watched a stranger arrive before dawn.",
+              "visual_prompt": "signal: A child watched a stranger arrive."},
+             "signal_graphic_does_not_depict_narrated_event"),
+            ({"visual": "forest",
+              "speech": "The stationmaster carried the missing papers.",
+              "visual_prompt": "forest: The stationmaster carries the papers."},
+             "human_actor_not_supported_by_directed_icons"),
+        )
+        for beat, expected in cases:
+            story = {**base, "story_beats": [beat]}
+            with self.subTest(expected=expected):
+                issues = candidate_issues(story)
+                self.assertTrue(any(expected in issue for issue in issues), issues)
+                self.assertEqual(approved_authored_candidates([story]), [])
+
+    def test_truthful_signal_scene_is_not_blanket_rejected(self):
+        story = {
+            "kind": "authored_causal_story",
+            "production_ready": True,
+            "plot_fingerprint": "valid-signal-regression",
+            "title": "The Owl and the Radio",
+            "content_id": "valid-signal-regression",
+            "story_beats": [{
+                "visual": "signal",
+                "speech": "The owl heard the radio signal grow stronger as the storm cleared.",
+                "visual_prompt": "signal: The owl hears a radio signal.",
+            }],
+        }
+        self.assertFalse(any("signal_graphic_does_not_depict_narrated_event" in issue
+                             for issue in candidate_issues(story)))
+
     def test_novelty_excludes_published_fingerprint(self):
         approved = approved_authored_candidates(catalog(limit=256))
         if not approved:
