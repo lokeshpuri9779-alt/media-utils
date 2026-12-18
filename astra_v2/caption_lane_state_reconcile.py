@@ -6,7 +6,7 @@ the existing v2 state and protected duplicate ledger; it never uploads media.
 from __future__ import annotations
 
 import argparse
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import json
 import os
 import re
@@ -154,6 +154,8 @@ def reconcile_confirmed_caption_upload(
             raise ValueError
     except (ValueError, TypeError, OverflowError):
         raise ValueError("caption_upload_timestamp_invalid") from None
+    if parsed_upload.astimezone(timezone.utc) > now + timedelta(minutes=5):
+        raise ValueError("caption_upload_timestamp_in_future")
 
     state = state_for_day(state_raw, now=now)
     duplicate = duplicate_raw
