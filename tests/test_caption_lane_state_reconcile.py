@@ -61,6 +61,23 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.assertEqual(state["published"]["candidate-1"]["video_id"], "abcdefghijk")
         self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "abcdefghijk")
 
+    def test_historical_recovery_does_not_consume_current_day_quota(self):
+        data = json.loads(self.result_path.read_text())
+        data["uploaded_at"] = "2026-12-12T12:00:00+00:00"
+        self.result_path.write_text(json.dumps(data))
+        result = reconcile_confirmed_caption_upload(
+            state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+        state = json.loads(self.state_path.read_text())
+        self.assertEqual(result["status"], "caption_lane_publication_reconciled")
+        self.assertEqual(state["day"], "2026-12-13")
+        self.assertEqual(state["attempts"], 0)
+        self.assertEqual(state["confirmed_today"], 0)
+        self.assertEqual(state["last_outcome"], "caption_lane_historical_publication_reconciled")
+        self.assertFalse(state["last_workflow_result"]["fresh_upload_attempted"])
+        self.assertTrue(state["last_workflow_result"]["historical_publication_confirmed"])
+        self.assertEqual(state["published"]["candidate-1"]["uploaded_at"], "2026-12-12T12:00:00+00:00")
+
     def test_idempotent_when_both_ledgers_already_match(self):
         self.test_updates_both_ledgers_and_daily_count()
         state_before = self.state_path.read_bytes()
