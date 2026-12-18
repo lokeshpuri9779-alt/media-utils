@@ -262,5 +262,28 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 validate_rendered_package(candidate_path)
 
 
+    def test_only_complete_nine_lane_successful_batch_enters_history(self):
+        required = (
+            "brain_puzzle", "science_explained", "india_gk", "money_business",
+            "mystery", "geography_gk", "psychology", "what_if", "trending_topics",
+        )
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            batch = root / "batch"
+            for index, lane in enumerate(required):
+                write_package(
+                    batch, lane,
+                    premise=f"An original mystery premise for lane {lane} reveals a logically supported explanation number {index}.",
+                )
+            history = root / "history.jsonl"
+            report = aggregate_batch(history, batch, 789, "success")
+            self.assertTrue(report["batch_complete"])
+            self.assertFalse(report["history_merge_blocked"])
+            self.assertEqual(report["rendered_packages_verified"], 9)
+            self.assertEqual(report["new_history_records"], 9)
+            self.assertEqual(set(report["verified_lanes"]), set(required))
+            self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 9)
+
+
 if __name__ == "__main__":
     unittest.main()
