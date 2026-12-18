@@ -145,7 +145,8 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
                 )
             }
             platform = {'candidate_id': self.attempt['candidate_id'], 'channel_id': self.attempt['channel_id'], **digests}
-            identity = validate_recovery_evidence(self.attempt, self.result)
+            result = dict(self.result, video_sha256=digests["video_sha256"])
+            identity = validate_recovery_evidence(self.attempt, result)
             self.assertTrue(validate_preflight_binding(identity, platform, root))
             with self.assertRaisesRegex(ValueError, 'video_digest_mismatch'):
                 validate_preflight_binding(identity, dict(platform, video_sha256='b' * 64), root)
@@ -193,8 +194,11 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
                 path.write_text(json.dumps(bad))
                 with self.assertRaises(ValueError):
                     validate_fresh_snapshot_binding(identity, path, root, platform)
-            (root / "publisher-candidate-projection.json").write_text(json.dumps(dict(projection, video_sha256="f" * 64)))
-            path.write_text(json.dumps(report))
+            altered_projection = dict(projection, video_sha256="f" * 64)
+            altered_raw = json.dumps(altered_projection).encode("utf-8")
+            (root / "publisher-candidate-projection.json").write_bytes(altered_raw)
+            altered_report = dict(report, projection_sha256=hashlib.sha256(altered_raw).hexdigest())
+            path.write_text(json.dumps(altered_report))
             with self.assertRaisesRegex(ValueError, "projection_platform_digest_mismatch:video_sha256"):
                 validate_fresh_snapshot_binding(identity, path, root, platform)
 
