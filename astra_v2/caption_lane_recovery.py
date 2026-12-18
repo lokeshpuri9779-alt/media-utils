@@ -86,7 +86,9 @@ def validate_preflight_binding(identity, platform, bundle_dir):
     for field, path in expected.items():
         if path.is_symlink() or not path.is_file():
             raise ValueError("recovery_preflight_media_missing:" + field)
-        if hashlib.sha256(path.read_bytes()).hexdigest() != platform.get(field):
+        with path.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        if digest != platform.get(field):
             raise ValueError("recovery_preflight_media_digest_mismatch:" + field)
     return True
 
