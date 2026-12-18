@@ -56,7 +56,7 @@ def _instant(value, label):
 
 def verify_caption_lane_platform_preflight(
     *, bundle_dir, receipt_path, trusted_public_key, expected_channel_id,
-    now=None,
+    now=None, historical=False,
 ):
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None or now.utcoffset() is None:
@@ -123,12 +123,15 @@ def verify_caption_lane_platform_preflight(
 
     checked = _instant(record.get("checked_at"), "platform_preflight_checked_at")
     expires = _instant(record.get("expires_at"), "platform_preflight_expires_at")
-    if checked > now + timedelta(seconds=5):
-        raise ValueError("platform_preflight_checked_at_from_future")
-    if now - checked > MAX_EVIDENCE_AGE:
-        raise ValueError("platform_preflight_evidence_stale")
-    if expires <= now or expires <= checked or expires - checked > MAX_EVIDENCE_LIFETIME:
+    if expires <= checked or expires - checked > MAX_EVIDENCE_LIFETIME:
         raise ValueError("platform_preflight_evidence_expired_or_overlong")
+    if not historical:
+        if checked > now + timedelta(seconds=5):
+            raise ValueError("platform_preflight_checked_at_from_future")
+        if now - checked > MAX_EVIDENCE_AGE:
+            raise ValueError("platform_preflight_evidence_stale")
+        if expires <= now:
+            raise ValueError("platform_preflight_evidence_expired_or_overlong")
 
     if record.get("history_complete") is not True:
         raise ValueError("platform_preflight_history_incomplete")
@@ -153,7 +156,7 @@ def verify_caption_lane_platform_preflight(
     last = record.get("last_public_upload_at")
     if last is not None:
         last_at = _instant(last, "platform_preflight_last_public_upload_at")
-        if last_at > now or now - last_at < timedelta(minutes=MIN_SPACING_MINUTES):
+        if not historical and (last_at > now or now - last_at < timedelta(minutes=MIN_SPACING_MINUTES)):
             raise ValueError("platform_preflight_minimum_spacing_blocked")
 
     try:
