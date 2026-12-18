@@ -185,7 +185,7 @@ def observe_and_sign_caption_lane_platform_preflight(
     target_title = _normalize_title(title)
     duplicate_ids, duplicate_titles = [], []
     public_today, last_public = 0, None
-    utc_midnight = datetime.combine(now.date(), time.min, tzinfo=timezone.utc)
+    rolling_day_start = now - timedelta(hours=24)
     pending_visible = 0
     for video in videos:
         snippet = video.get("snippet") or {}
@@ -211,7 +211,7 @@ def observe_and_sign_caption_lane_platform_preflight(
             if published_at.tzinfo is None:
                 raise ValueError("youtube_public_upload_timestamp_timezone_missing")
             published_at = published_at.astimezone(timezone.utc)
-            if published_at >= utc_midnight:
+            if published_at >= rolling_day_start:
                 public_today += 1
             if last_public is None or published_at > last_public:
                 last_public = published_at
