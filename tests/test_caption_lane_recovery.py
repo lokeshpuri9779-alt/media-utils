@@ -165,10 +165,13 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
     def test_validates_retained_fresh_snapshot_identity_and_state_binding(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "fresh.json"
+            projection = {"candidate_id": self.attempt["candidate_id"]}
+            projection_raw = json.dumps(projection).encode("utf-8")
+            (Path(directory) / "publisher-candidate-projection.json").write_bytes(projection_raw)
             report = {
                 "schema": "astra.caption.lane_fresh_preflight.v1",
                 "candidate_id": self.attempt["candidate_id"],
-                "projection_sha256": "c" * 64,
+                "projection_sha256": hashlib.sha256(projection_raw).hexdigest(),
                 "snapshot": {
                     "source_branch": "astra-state",
                     "source_commit": "d" * 40,
@@ -177,12 +180,13 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
             }
             path.write_text(json.dumps(report))
             identity = validate_recovery_evidence(self.attempt, self.result)
-            self.assertEqual(validate_fresh_snapshot_binding(identity, path)["source_commit"], "d" * 40)
+            self.assertEqual(validate_fresh_snapshot_binding(identity, path, root)["source_commit"], "d" * 40)
             for bad in (
                 dict(report, candidate_id="other"),
                 dict(report, snapshot=dict(report["snapshot"], source_branch="main")),
                 dict(report, snapshot=dict(report["snapshot"], sha256="invalid")),
                 dict(report, snapshot=dict(report["snapshot"], source_commit="invalid")),
+                dict(report, projection_sha256="c" * 64),
             ):
                 path.write_text(json.dumps(bad))
                 with self.assertRaises(ValueError):
