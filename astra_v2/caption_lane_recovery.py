@@ -94,7 +94,7 @@ def validate_preflight_binding(identity, platform, bundle_dir):
 
 
 
-def validate_fresh_snapshot_binding(identity, report_path, bundle_dir):
+def validate_fresh_snapshot_binding(identity, report_path, bundle_dir, platform):
     """Validate retained fresh-admission metadata before recovery reconciliation."""
     path = Path(report_path)
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
@@ -126,8 +126,13 @@ def validate_fresh_snapshot_binding(identity, report_path, bundle_dir):
         projection = json.loads(projection_raw.decode("utf-8"))
     except (UnicodeError, json.JSONDecodeError) as exc:
         raise ValueError("recovery_projection_unreadable") from exc
-    if not isinstance(projection, dict) or projection.get("candidate_id") != identity["candidate_id"]:
+    if (not isinstance(projection, dict)
+            or projection.get("schema") != "astra.caption.publisher_candidate_projection.v1"
+            or projection.get("candidate_id") != identity["candidate_id"]):
         raise ValueError("recovery_projection_candidate_mismatch")
+    for field in ("candidate_sha256", "video_sha256", "captions_sha256"):
+        if projection.get(field) != platform.get(field):
+            raise ValueError("recovery_projection_platform_digest_mismatch:" + field)
     return {"source_commit": snapshot["source_commit"], "state_sha256": snapshot["sha256"]}
 
 def main() -> int:
@@ -148,7 +153,7 @@ def main() -> int:
         historical=True,
     )
     validate_preflight_binding(identity, platform, args.bundle)
-    validate_fresh_snapshot_binding(identity, args.fresh_preflight, args.bundle)
+    validate_fresh_snapshot_binding(identity, args.fresh_preflight, args.bundle, platform)
     print("ASTRA_CAPTION_RECOVERY_EVIDENCE=confirmed_and_bound_to_signed_preflight")
     return 0
 
