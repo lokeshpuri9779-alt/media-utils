@@ -33,7 +33,9 @@ MAX_DAILY_UPLOADS = 100
 
 def _normalize_title(value):
     value = unicodedata.normalize("NFKC", str(value or "")).casefold()
-    return re.sub(r"[^a-z0-9]+", " ", value).strip()
+    # Preserve Unicode letters and digits; ASCII-only filtering collapses many
+    # non-Latin titles to the same empty key and creates false duplicate blocks.
+    return " ".join("".join(char if char.isalnum() else " " for char in value).split())
 
 
 def _private_key(private_path, public_path):
