@@ -47,7 +47,7 @@ def _atomic_write(path: Path, value: dict) -> None:
 
 
 def reconcile_confirmed_caption_upload(
-    *, state_path, duplicate_protection_path, upload_result_path, upload_attempt_path, now=None,
+    *, state_path, duplicate_protection_path, upload_result_path, upload_attempt_path, now=None, already_reconciled_only=False,
 ):
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None or now.utcoffset() is None:
@@ -132,6 +132,8 @@ def reconcile_confirmed_caption_upload(
             "video_id": video_id,
             "state_written": False,
         }
+    if already_reconciled_only:
+        raise ValueError("caption_upload_not_already_reconciled_in_both_ledgers")
 
     all_video_ids = {
         str(item.get("video_id"))
@@ -197,12 +199,14 @@ def main(argv=None):
     parser.add_argument("--duplicate-protection", required=True)
     parser.add_argument("--upload-result", required=True)
     parser.add_argument("--upload-attempt", required=True)
+    parser.add_argument("--already-reconciled-only", action="store_true")
     args = parser.parse_args(argv)
     result = reconcile_confirmed_caption_upload(
         state_path=args.state,
         duplicate_protection_path=args.duplicate_protection,
         upload_result_path=args.upload_result,
         upload_attempt_path=args.upload_attempt,
+        already_reconciled_only=args.already_reconciled_only,
     )
     print("ASTRA_CAPTION_LANE_STATE_RECONCILE=" + json.dumps(result, sort_keys=True))
 
