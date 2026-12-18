@@ -12,7 +12,7 @@ def write_package(root: Path, name: str, premise: str = (
     "without electricity. Old star charts reveal the flashes track an approaching asteroid, "
     "not distant stars. She restores the forgotten warning system and gives the village time "
     "to prepare before impact."
-)) -> Path:
+), content_type: str = "mystery") -> Path:
     folder = root / name
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
@@ -28,7 +28,7 @@ def write_package(root: Path, name: str, premise: str = (
     question = "Would you have understood the signal before the final flash?"
     candidate = {
         "content_id": "rayvan-" + fingerprint[:20],
-        "content_type": "mystery",
+        "content_type": content_type,
         "title": "The Observatory Signal",
         "premise": premise,
         "premise_fingerprint": fingerprint,
@@ -274,6 +274,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 write_package(
                     batch, lane,
                     premise=f"An original mystery premise for lane {lane} reveals a logically supported explanation number {index}.",
+                    content_type=lane,
                 )
             history = root / "history.jsonl"
             report = aggregate_batch(history, batch, 789, "success")
