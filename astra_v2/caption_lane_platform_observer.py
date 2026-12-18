@@ -126,6 +126,13 @@ def observe_and_sign_caption_lane_platform_preflight(
         token = token_response.json().get("access_token")
         if not isinstance(token, str) or not token:
             raise ValueError("youtube_read_only_access_token_missing")
+        token_info = client.get("https://oauth2.googleapis.com/tokeninfo", params={"access_token": token})
+        if token_info.status_code >= 400:
+            raise ValueError("youtube_oauth_scope_verification_failed")
+        scopes = set(str(token_info.json().get("scope") or "").split())
+        youtube_scopes = {scope for scope in scopes if "youtube" in scope.casefold()}
+        if youtube_scopes != {"https://www.googleapis.com/auth/youtube.readonly"}:
+            raise ValueError("youtube_oauth_must_be_read_only_scope_only")
 
         channel_data = _api_get(client, "channels", token, {
             "part": "contentDetails", "mine": "true", "maxResults": 2,
