@@ -58,8 +58,8 @@ jobs:
               raise SystemExit("Input artifact must originate from main")
           if (run.get("head_repository") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
               raise SystemExit("Input artifact must originate from this repository")
-          if run.get("workflow_id") == int(os.environ["GITHUB_WORKFLOW_REF"].split("@")[0].rsplit("/", 1)[-1]) if os.environ["GITHUB_WORKFLOW_REF"].split("@")[0].rsplit("/", 1)[-1].isdigit() else False:
-              raise SystemExit("A release-bundle run cannot recursively consume its own artifact")
+          if str(run.get("id")) == os.environ["GITHUB_RUN_ID"]:
+              raise SystemExit("A release-bundle run cannot consume its own in-progress artifact")
           print("Source run identity verified; cryptographic bundle validation follows.")
           PY
 
