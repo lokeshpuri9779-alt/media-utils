@@ -129,6 +129,14 @@ def reconcile_confirmed_caption_upload(
     uploaded_at = result.get("uploaded_at")
     if not isinstance(uploaded_at, str) or not uploaded_at.strip():
         raise ValueError("caption_upload_timestamp_missing")
+    # Require an RFC 3339 timestamp with an explicit UTC designator or
+    # numeric offset. datetime.fromisoformat alone accepts date-only values,
+    # naive local times, and several non-RFC3339 forms.
+    if not re.fullmatch(
+        r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})",
+        uploaded_at,
+    ):
+        raise ValueError("caption_upload_timestamp_invalid")
     try:
         parsed_upload = datetime.fromisoformat(uploaded_at.replace("Z", "+00:00"))
         if parsed_upload.tzinfo is None or parsed_upload.utcoffset() is None:
