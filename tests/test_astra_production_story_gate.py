@@ -46,8 +46,8 @@ class ProductionStoryGateTests(unittest.TestCase):
         }
         cases = (
             ({"visual": "signal",
-              "speech": "A child watched a stranger arrive before dawn.",
-              "visual_prompt": "signal: A child watched a stranger arrive."},
+              "speech": "An owl watched a stranger arrive before dawn.",
+              "visual_prompt": "signal: An owl watched a stranger arrive."},
              "signal_graphic_does_not_depict_narrated_event"),
             ({"visual": "forest",
               "speech": "The stationmaster carried the missing papers.",
