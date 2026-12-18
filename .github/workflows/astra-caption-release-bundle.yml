@@ -1,0 +1,127 @@
+name: ASTRA Caption Release Bundle - Verify and Seal
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful main-branch run containing the complete signed caption bundle
+        required: true
+        type: string
+      source_artifact_name:
+        description: Exact artifact name containing the complete signed bundle
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: astra-caption-release-bundle
+  cancel-in-progress: false
+
+jobs:
+  verify-and-seal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTRA_CAPTION_PUBLISH_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PUBLISH_PUBLIC_KEY }}
+      ASTRA_CAPTION_RELEASE_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_RELEASE_PUBLIC_KEY }}
+      ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY }}
+      ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY }}
+      ASTRA_CAPTION_QA_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_QA_PUBLIC_KEY }}
+      ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY }}
+      ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
+      ASTRA_EXPECTED_CHANNEL_ID: UCc9fHSuRnqq_C2C0DpLyRRg
+    steps:
+      - name: Check out verifier
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Verify source run identity
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Invalid source run ID"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          run = json.loads(Path(os.environ["RUNNER_TEMP"] + "/source-run.json").read_text())
+          if run.get("status") != "completed" or run.get("conclusion") != "success":
+              raise SystemExit("Input artifact source run must be completed successfully")
+          if run.get("head_branch") != "main":
+              raise SystemExit("Input artifact must originate from main")
+          if (run.get("head_repository") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
+              raise SystemExit("Input artifact must originate from this repository")
+          if run.get("workflow_id") == int(os.environ["GITHUB_WORKFLOW_REF"].split("@")[0].rsplit("/", 1)[-1]) if os.environ["GITHUB_WORKFLOW_REF"].split("@")[0].rsplit("/", 1)[-1].isdigit() else False:
+              raise SystemExit("A release-bundle run cannot recursively consume its own artifact")
+          print("Source run identity verified; cryptographic bundle validation follows.")
+          PY
+
+      - name: Download exact source artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.source_artifact_name }}
+          run-id: ${{ inputs.source_run_id }}
+          github-token: ${{ github.token }}
+          path: incoming
+
+      - name: Require trusted verification keys and complete bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          for name in ASTRA_CAPTION_PUBLISH_PUBLIC_KEY ASTRA_CAPTION_RELEASE_PUBLIC_KEY ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY ASTRA_CAPTION_QA_PUBLIC_KEY ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY ASTRA_CAPTION_PLATFORM_PUBLIC_KEY; do
+            test -n "${!name}" || { echo "::error::Missing trusted key secret: $name"; exit 1; }
+          done
+          for file in candidate.json rayvan-short.mp4 rayvan-short.captions.json \
+            caption-lane-queue-preview.json caption-lane-fresh-preflight.json \
+            caption-lane-queue-write-preview.json caption-lane-release-authorization.json \
+            caption-lane-publish-authorization.json platform-preflight.json \
+            production-approval.json publisher-candidate-projection.json trusted-qa-registry.json; do
+            test -s "incoming/$file" || { echo "::error::Missing signed bundle member: $file"; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/astra-caption-keys" "$RUNNER_TEMP/astra-caption-trusted"
+          printf '%s\\n' "$ASTRA_CAPTION_PUBLISH_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/publish.pub"
+          printf '%s\\n' "$ASTRA_CAPTION_RELEASE_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/release.pub"
+          printf '%s\\n' "$ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/independent.pub"
+          printf '%s\\n' "$ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/editorial.pub"
+          printf '%s\\n' "$ASTRA_CAPTION_QA_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/qa.pub"
+          printf '%s\\n' "$ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/production.pub"
+          printf '%s\\n' "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/platform.pub"
+          cp incoming/trusted-qa-registry.json "$RUNNER_TEMP/astra-caption-trusted/qa-registry.json"
+
+      - name: Install pinned verification dependencies
+        run: python -m pip install --disable-pip-version-check 'httpx==0.28.1' 'cryptography==46.0.1'
+
+      - name: Verify the complete signed bundle with the no-upload path
+        shell: bash
+        run: |
+          set -euo pipefail
+          keys="$RUNNER_TEMP/astra-caption-keys"
+          python -m astra_v2.caption_lane_single_upload \
+            --bundle incoming \
+            --authorization incoming/caption-lane-publish-authorization.json \
+            --publish-public-key "$keys/publish.pub" \
+            --queue-authorization incoming/caption-lane-release-authorization.json \
+            --release-public-key "$keys/release.pub" \
+            --independent-public-key "$keys/independent.pub" \
+            --editorial-public-key "$keys/editorial.pub" \
+            --qa-registry "$RUNNER_TEMP/astra-caption-trusted/qa-registry.json" \
+            --qa-public-key "$keys/qa.pub" \
+            --production-public-key "$keys/production.pub" \
+            --platform-receipt incoming/platform-preflight.json \
+            --platform-public-key "$keys/platform.pub" \
+            --expected-channel-id "$ASTRA_EXPECTED_CHANNEL_ID"
+
+      - name: Seal verified release bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-release-bundle-${{ github.run_id }}
+          path: incoming/
+          if-no-files-found: error
+          retention-days: 14
