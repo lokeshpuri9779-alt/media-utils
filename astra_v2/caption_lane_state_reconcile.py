@@ -135,6 +135,14 @@ def reconcile_confirmed_caption_upload(
         raise ValueError("caption_upload_candidate_already_has_conflicting_history")
     if duplicate_existing and not history_matches(duplicate_existing):
         raise ValueError("caption_upload_candidate_already_has_conflicting_history")
+    # A video ID must belong to exactly one candidate across both durable
+    # ledgers, including the already-reconciled fast path.
+    for ledger_name, ledger in (("state", state_raw["published"]), ("duplicate", duplicate_raw["published"])):
+        for existing_candidate, item in ledger.items():
+            if (existing_candidate != candidate_id and isinstance(item, dict)
+                    and item.get("video_id") == video_id):
+                raise ValueError("caption_upload_video_id_already_in_" + ledger_name + "_ledger")
+
     if state_existing and duplicate_existing:
         return {
             "status": "already_reconciled",
@@ -144,14 +152,6 @@ def reconcile_confirmed_caption_upload(
         }
     if already_reconciled_only:
         raise ValueError("caption_upload_not_already_reconciled_in_both_ledgers")
-
-    all_video_ids = {
-        str(item.get("video_id"))
-        for item in duplicate_raw["published"].values()
-        if isinstance(item, dict) and item.get("video_id")
-    }
-    if video_id in all_video_ids and not duplicate_existing:
-        raise ValueError("caption_upload_video_id_already_in_duplicate_ledger")
 
     confirmed_at = now.isoformat()
     try:
