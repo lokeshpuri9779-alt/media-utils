@@ -145,8 +145,9 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
                 )
             }
             platform = {'candidate_id': self.attempt['candidate_id'], 'channel_id': self.attempt['channel_id'], **digests}
+            attempt = dict(self.attempt, video_sha256=digests["video_sha256"])
             result = dict(self.result, video_sha256=digests["video_sha256"])
-            identity = validate_recovery_evidence(self.attempt, result)
+            identity = validate_recovery_evidence(attempt, result)
             self.assertTrue(validate_preflight_binding(identity, platform, root))
             with self.assertRaisesRegex(ValueError, 'video_digest_mismatch'):
                 validate_preflight_binding(identity, dict(platform, video_sha256='b' * 64), root)
