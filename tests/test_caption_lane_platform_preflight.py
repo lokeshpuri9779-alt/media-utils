@@ -66,6 +66,8 @@ class CaptionLanePlatformPreflightTests(unittest.TestCase):
             "matched_title_keys": [], "daily_limit": 9, "uploads_today": 2,
             "pending_uploads": 0, "minimum_spacing_minutes": 5,
             "last_public_upload_at": (NOW - timedelta(minutes=8)).isoformat(),
+            "daily_limit_source": "operator_confirmed_youtube_studio",
+            "pending_uploads_scope": "youtube_api_visible_processing_resources_plus_operator_session_check",
         }
         record.update(changes)
         document = {"record": record, "signature_ed25519": base64.b64encode(
