@@ -87,8 +87,12 @@ class CaptionLanePlatformPreflightTests(unittest.TestCase):
         self.assertFalse(result["published"])
 
     def test_rejects_stale_evidence(self):
+        checked = NOW - timedelta(minutes=2)
         with self.assertRaisesRegex(ValueError, "evidence_stale"):
-            self.verify(checked_at=(NOW - timedelta(minutes=2)).isoformat())
+            self.verify(
+                checked_at=checked.isoformat(),
+                expires_at=(checked + timedelta(seconds=50)).isoformat(),
+            )
 
     def test_rejects_duplicate_history_match(self):
         with self.assertRaisesRegex(ValueError, "duplicate_detected"):
