@@ -233,7 +233,8 @@ def publish_caption_lane_once(
             return result
         status = youtube.status(video_id)
         privacy = status.get("privacyStatus") if isinstance(status, dict) else None
-        published = privacy == "public"
+        upload_status = status.get("uploadStatus") if isinstance(status, dict) else None
+        published = privacy == "public" and upload_status == "processed"
         result = {
             "schema": "astra.caption.lane_upload_result.v1",
             "attempt_id": attempt_id, "candidate_id": candidate_id,
@@ -242,7 +243,7 @@ def publish_caption_lane_once(
             "uploaded_at": datetime.now(timezone.utc).isoformat(),
             "url": "https://www.youtube.com/watch?v=" + video_id,
             "status": "public_upload_confirmed" if published else "upload_created_public_status_unconfirmed",
-            "privacy_status": privacy,
+            "privacy_status": privacy, "upload_status": upload_status,
             "automatic_retry": False, "published": published,
             "recorded_at": datetime.now(timezone.utc).isoformat(),
         }
