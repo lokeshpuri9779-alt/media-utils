@@ -163,16 +163,26 @@ def reconcile_confirmed_caption_upload(
         "channel_id": channel_id, "content_lane": "caption_only_nonfiction",
     }
     if not state_existing:
-        state["attempts"] = int(state.get("attempts", 0)) + 1
-        state["confirmed_today"] = int(state.get("confirmed_today", 0)) + 1
-        state["last_attempt_at"] = confirmed_at
-        state["last_outcome"] = "caption_lane_publication_confirmed"
+        uploaded_local_day = parsed_upload.astimezone(IST).date()
+        reconciliation_local_day = now.astimezone(IST).date()
+        same_day_upload = uploaded_local_day == reconciliation_local_day
+        if same_day_upload:
+            state["attempts"] = int(state.get("attempts", 0)) + 1
+            state["confirmed_today"] = int(state.get("confirmed_today", 0)) + 1
+            state["last_attempt_at"] = parsed_upload.astimezone(timezone.utc).isoformat()
+            state["last_outcome"] = "caption_lane_publication_confirmed"
+        else:
+            # A delayed recovery must not consume today's quota or create a false cooldown.
+            state["last_outcome"] = "caption_lane_historical_publication_reconciled"
         state["last_error"] = ""
         state["published"][candidate_id] = entry
         state["last_workflow_result"] = {
-            "at": confirmed_at, "outcome": "caption_lane_publication_confirmed",
+            "at": confirmed_at,
+            "outcome": "caption_lane_publication_confirmed" if same_day_upload else "caption_lane_historical_publication_reconciled",
             "candidate_id": candidate_id, "video_id": video_id,
-            "fresh_upload_attempted": True, "fresh_publication_confirmed": True,
+            "fresh_upload_attempted": same_day_upload,
+            "fresh_publication_confirmed": same_day_upload,
+            "historical_publication_confirmed": not same_day_upload,
             "channel_id": channel_id, "attempt_id": result["attempt_id"],
         }
     if not duplicate_existing:
