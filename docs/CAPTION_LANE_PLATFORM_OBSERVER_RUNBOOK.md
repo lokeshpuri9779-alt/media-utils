@@ -44,7 +44,9 @@ key = serialization.load_pem_private_key(
 raw = key.public_key().public_bytes(
     serialization.Encoding.Raw, serialization.PublicFormat.Raw
 )
-print(base64.b64encode(raw).decode("ascii"))
+Path.home().joinpath("astra-caption-observer-public-key.base64").write_text(
+    base64.b64encode(raw).decode("ascii") + "\\n", encoding="ascii"
+)
 PY
 ```
 
