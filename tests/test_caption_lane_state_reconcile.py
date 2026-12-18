@@ -65,8 +65,25 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.test_updates_both_ledgers_and_daily_count()
         result = reconcile_confirmed_caption_upload(
             state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
-            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
+            already_reconciled_only=True)
         self.assertEqual(result["status"], "already_reconciled")
+
+    def test_already_reconciled_only_rejects_partial_or_missing_ledger_entry(self):
+        with self.assertRaisesRegex(ValueError, "not_already_reconciled_in_both_ledgers"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
+                already_reconciled_only=True)
+        self.test_updates_both_ledgers_and_daily_count()
+        duplicate = json.loads(self.duplicate_path.read_text())
+        duplicate["published"].clear()
+        self.duplicate_path.write_text(json.dumps(duplicate))
+        with self.assertRaisesRegex(ValueError, "not_already_reconciled_in_both_ledgers"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
+                already_reconciled_only=True)
 
     def test_repairs_partial_duplicate_ledger_write_without_double_counting(self):
         duplicate = json.loads(self.duplicate_path.read_text())
