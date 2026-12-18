@@ -280,6 +280,24 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
                 upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
 
+    def test_already_reconciled_fast_path_still_validates_upload_timestamp(self):
+        self.test_updates_both_ledgers_and_daily_count()
+        data = json.loads(self.result_path.read_text())
+        data["uploaded_at"] = "not-a-timestamp"
+        self.result_path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "timestamp_invalid"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
+                already_reconciled_only=True)
+        data["uploaded_at"] = "2026-12-14T12:06:00+00:00"
+        self.result_path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "timestamp_in_future"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
+                already_reconciled_only=True)
+
     def test_already_reconciled_fast_path_rejects_video_id_owned_by_another_candidate(self):
         self.test_updates_both_ledgers_and_daily_count()
         state = json.loads(self.state_path.read_text())
