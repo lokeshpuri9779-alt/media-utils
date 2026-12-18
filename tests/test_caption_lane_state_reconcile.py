@@ -280,6 +280,23 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
                 upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
 
+    def test_already_reconciled_fast_path_rejects_video_id_owned_by_another_candidate(self):
+        self.test_updates_both_ledgers_and_daily_count()
+        state = json.loads(self.state_path.read_text())
+        duplicate = json.loads(self.duplicate_path.read_text())
+        state["published"]["other-candidate"] = {
+            "video_id": "abcdefghijk", "channel_id": "UC" + "a"*22,
+            "content_lane": "caption_only_nonfiction", "title": "Other",
+            "format": "short", "uploaded_at": "2026-12-13T12:00:00+00:00",
+        }
+        state["day"] = "2026-12-13"
+        self.state_path.write_text(json.dumps(state))
+        with self.assertRaisesRegex(ValueError, "video_id_already_in_state_ledger"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
+                already_reconciled_only=True)
+
     def test_rejects_duplicate_video_id(self):
         duplicate = json.loads(self.duplicate_path.read_text())
         duplicate["published"]["old"] = {"video_id": "abcdefghijk"}
