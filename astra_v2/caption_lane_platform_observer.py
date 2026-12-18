@@ -95,6 +95,11 @@ def observe_and_sign_caption_lane_platform_preflight(
         raise ValueError("youtube_read_only_oauth_credentials_missing")
 
     root = Path(bundle_dir).resolve()
+    output = Path(output_path)
+    if output.resolve() != (root / "platform-preflight.json").resolve():
+        raise ValueError("platform_receipt_output_must_be_bundle_platform_preflight")
+    if output.is_symlink() or output.exists():
+        raise ValueError("platform_receipt_output_already_exists")
     preview, preview_raw = _read_json(root / "caption-lane-queue-preview.json", "caption_lane_preview")
     fresh, fresh_raw = _read_json(root / "caption-lane-fresh-preflight.json", "caption_lane_fresh_preflight")
     record_preview = preview.get("queue_record_preview")
@@ -255,11 +260,6 @@ def observe_and_sign_caption_lane_platform_preflight(
         "record": record,
         "signature_ed25519": base64.b64encode(private.sign(_canonical(record))).decode("ascii"),
     }
-    output = Path(output_path)
-    if output.resolve() != (root / "platform-preflight.json").resolve():
-        raise ValueError("platform_receipt_output_must_be_bundle_platform_preflight")
-    if output.is_symlink() or output.exists():
-        raise ValueError("platform_receipt_output_already_exists")
     descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
