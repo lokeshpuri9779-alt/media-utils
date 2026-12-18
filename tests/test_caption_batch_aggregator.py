@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import aggregate_batch, validate_rendered_package, main
-from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, _fingerprint
+from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
 
 
 def write_package(root: Path, name: str, premise: str = (
@@ -26,6 +26,8 @@ def write_package(root: Path, name: str, premise: str = (
         "She restored the signal, giving the town time to prepare.",
     ]
     question = "Would you have understood the signal before the final flash?"
+    roles = STRUCTURES.get(content_type, ROLES)
+    narration_lines = lines[:len(roles)]
     candidate = {
         "content_id": "rayvan-" + fingerprint[:20],
         "content_type": content_type,
@@ -34,9 +36,9 @@ def write_package(root: Path, name: str, premise: str = (
         "premise_fingerprint": fingerprint,
         "question": question,
         "performance_scenes": [
-            {"role": role, "speech": speech} for role, speech in zip(ROLES, lines)
+            {"role": role, "speech": speech} for role, speech in zip(roles, narration_lines)
         ],
-        "word_count": sum(len(line.split()) for line in lines) + len(question.split()),
+        "word_count": sum(len(line.split()) for line in narration_lines) + len(question.split()),
         "approved": False,
         "production_ready": False,
         "published": False,
@@ -63,10 +65,10 @@ def write_package(root: Path, name: str, premise: str = (
         "schema_version": 1,
         "fps": 30,
         "duration_seconds": 33.0,
-        "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
+        "captions": [{"caption": " ".join(narration_lines), "start": 0.0, "end": 1.0}],
         "burned_in": True,
         "caption_coverage_complete": True,
-        "captioned_words": len(" ".join(line for line in lines).split()),
+        "captioned_words": len(" ".join(narration_lines).split()),
     }
     (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
     return candidate_path
@@ -208,7 +210,9 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             ])
             report = json.loads((batch / "batch-report.json").read_text(encoding="utf-8"))
             self.assertEqual(report["run_id"], "456")
-            self.assertEqual(report["new_history_records"], 1)
+            self.assertEqual(report["new_history_records"], 0)
+            self.assertFalse(report["batch_complete"])
+            self.assertTrue(report["history_merge_blocked"])
 
     def test_review_package_rejects_wrong_portrait_resolution(self):
         with tempfile.TemporaryDirectory() as temp:
