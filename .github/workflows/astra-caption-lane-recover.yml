@@ -99,18 +99,29 @@ jobs:
           set -euo pipefail
           git fetch --no-tags origin astra-state
           state_sha="$(git rev-parse origin/astra-state)"
-          expected_state_sha="$(python - <<'PY'
-          import json
+          read -r expected_state_sha expected_state_digest < <(python - <<'PY'
+          import json, re
           from pathlib import Path
           report = json.loads(Path("recovery-evidence/caption-lane-fresh-preflight.json").read_text())
           snapshot = report.get("snapshot")
-          if not isinstance(snapshot, dict) or not isinstance(snapshot.get("source_commit"), str):
-              raise SystemExit("Original fresh-preflight state binding is missing")
-          print(snapshot["source_commit"])
+          if not isinstance(snapshot, dict) or snapshot.get("source_branch") != "astra-state":
+              raise SystemExit("Original fresh-preflight state branch binding is missing or invalid")
+          commit = snapshot.get("source_commit")
+          digest = snapshot.get("sha256")
+          if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+              raise SystemExit("Original fresh-preflight source commit is invalid")
+          if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+              raise SystemExit("Original fresh-preflight state digest is invalid")
+          print(commit, digest)
           PY
-          )"
+          )
           if [ "$state_sha" != "$expected_state_sha" ]; then
-            echo "::error::Durable state no longer matches the original signed admission snapshot. No state was changed; manual review is required."
+            echo "::error::Durable state commit no longer matches the original admission snapshot. No state was changed; manual review is required."
+            exit 1
+          fi
+          actual_state_digest="$(git show "$state_sha:astra_v2_state.json" | sha256sum | cut -d ' ' -f 1)"
+          if [ "$actual_state_digest" != "$expected_state_digest" ]; then
+            echo "::error::Durable state bytes do not match the original admission snapshot digest. No state was changed; manual review is required."
             exit 1
           fi
           git worktree add --detach "$RUNNER_TEMP/astra-state" "$state_sha"
