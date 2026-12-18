@@ -133,7 +133,10 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         calls = []
         self.fake.status = lambda video_id: (calls.append(video_id) or next(statuses))
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
-            with mock_patch("astra_v2.caption_lane_single_upload.time.sleep") as sleep:
+            with mock_patch("astra_v2.caption_lane_single_upload.time.sleep") as sleep, patch(
+                "astra_v2.caption_lane_single_upload.verify_caption_lane_publish_authorization",
+                return_value=self.auth,
+            ):
                 result = publish_caption_lane_once(
                     bundle_dir=self.root, authorization_path=self.root/"publish-auth.json",
                     publish_public_key="key", queue_authorization_path=self.root/"queue-auth.json",
@@ -153,7 +156,10 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
     def test_does_not_confirm_public_until_upload_is_processed(self):
         self.fake.status = lambda video_id: {"privacyStatus": "public", "uploadStatus": "uploaded"}
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
-            with mock_patch("astra_v2.caption_lane_single_upload.time.sleep"):
+            with mock_patch("astra_v2.caption_lane_single_upload.time.sleep"), patch(
+                "astra_v2.caption_lane_single_upload.verify_caption_lane_publish_authorization",
+                return_value=self.auth,
+            ):
                 result = publish_caption_lane_once(
                     bundle_dir=self.root, authorization_path=self.root/"publish-auth.json",
                     publish_public_key="key", queue_authorization_path=self.root/"queue-auth.json",
