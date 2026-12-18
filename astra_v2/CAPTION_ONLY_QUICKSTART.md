@@ -210,6 +210,15 @@ for a future integration review. It deliberately keeps `production_approved`,
 A separate signature-verification and publisher integration stage is still required;
 this tool does not enqueue or upload anything.
 
+The verified production-integration receipt derives a caption-QA summary from
+the authenticated caption sidecar and independently verified full-video and
+audiovisual QA evidence. Its scope is explicitly `whole_video_caption_track`:
+it records phrase and word counts plus the sidecar's complete-coverage
+assertion. It does not claim per-scene coverage, because this renderer
+concatenates narration into one continuous track and does not preserve
+source-scene caption mapping. Studio's scene-level caption QA contract remains
+unchanged.
+
 
 ### Signing the audiovisual QA registry
 
