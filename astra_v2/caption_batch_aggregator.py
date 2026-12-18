@@ -21,6 +21,10 @@ from astra_v2.github_local_story_generator import (
 
 REQUIRED_FALSE_FLAGS = ("approved", "production_ready", "published")
 MIN_VIDEO_BYTES = 1024
+REQUIRED_BATCH_LANES = (
+    "brain_puzzle", "science_explained", "india_gk", "money_business",
+    "mystery", "geography_gk", "psychology", "what_if", "trending_topics",
+)
 
 
 def _read_json(path: Path) -> dict:
@@ -151,7 +155,22 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             rejected.append({"candidate": str(path), "reason": str(exc)})
 
-    accepted, duplicates = accepted_unique_candidates(verified, history_rows)
+    verified_lanes = [Path(package["candidate"]).parent.name for package in package_checks]
+    lane_counts = {lane: verified_lanes.count(lane) for lane in set(verified_lanes)}
+    missing_lanes = sorted(set(REQUIRED_BATCH_LANES) - set(verified_lanes))
+    unexpected_lanes = sorted(set(verified_lanes) - set(REQUIRED_BATCH_LANES))
+    duplicate_lanes = sorted(lane for lane, count in lane_counts.items() if count > 1)
+    batch_complete = (
+        batch_result == "success"
+        and len(candidate_paths) == len(REQUIRED_BATCH_LANES)
+        and len(verified) == len(REQUIRED_BATCH_LANES)
+        and not missing_lanes
+        and not unexpected_lanes
+        and not duplicate_lanes
+    )
+    accepted, duplicates = accepted_unique_candidates(
+        verified if batch_complete else [], history_rows
+    )
     added = [
         {
             "title": candidate.get("title", ""),
@@ -170,6 +189,12 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "batch_result": batch_result,
         "candidate_files_found": len(candidate_paths),
         "rendered_packages_verified": len(verified),
+        "required_lanes": list(REQUIRED_BATCH_LANES),
+        "verified_lanes": sorted(verified_lanes),
+        "missing_lanes": missing_lanes,
+        "unexpected_lanes": unexpected_lanes,
+        "duplicate_lanes": duplicate_lanes,
+        "batch_complete": batch_complete,
         "rejected_packages": rejected,
         "accepted_unique_candidates": len(accepted),
         "duplicate_candidates": duplicates,
@@ -177,6 +202,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "verified_packages": package_checks,
         "review_only": True,
         "published": False,
+        "history_merge_blocked": not batch_complete,
     }
     (batch_dir / "batch-report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
