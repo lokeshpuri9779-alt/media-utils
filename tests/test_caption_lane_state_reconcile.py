@@ -106,6 +106,21 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 self.assertEqual(json.loads(self.duplicate_path.read_text())["published"], {})
                 self.tearDown()
 
+    def test_uses_ist_calendar_day_for_upload_quota_across_utc_boundary(self):
+        data = json.loads(self.result_path.read_text())
+        # This is the previous UTC date but already the current IST date.
+        data["uploaded_at"] = "2026-12-12T20:00:00Z"
+        self.result_path.write_text(json.dumps(data))
+        result = reconcile_confirmed_caption_upload(
+            state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+        state = json.loads(self.state_path.read_text())
+        self.assertEqual(result["status"], "caption_lane_publication_reconciled")
+        self.assertEqual(state["day"], "2026-12-13")
+        self.assertEqual(state["attempts"], 1)
+        self.assertEqual(state["confirmed_today"], 1)
+        self.assertEqual(state["last_outcome"], "caption_lane_publication_confirmed")
+
     def test_accepts_rfc3339_utc_designator(self):
         data = json.loads(self.result_path.read_text())
         data["uploaded_at"] = "2026-12-13T12:00:00Z"
