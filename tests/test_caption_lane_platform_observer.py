@@ -42,6 +42,8 @@ class FakeClient:
 
     def get(self, url, params, headers):
         self.get_calls.append((url, params))
+        if url.endswith("/tokeninfo"):
+            return Response({"scope": "https://www.googleapis.com/auth/youtube.readonly"})
         if url.endswith("/channels"):
             return Response({"items": [{
                 "id": CHANNEL,
