@@ -27,7 +27,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.result_path.write_text(json.dumps({
             "schema": "astra.caption.lane_upload_result.v1",
             "status": "public_upload_confirmed", "published": True,
-            "privacy_status": "public", "attempt_id": "attempt-1",
+            "privacy_status": "public", "upload_status": "processed", "attempt_id": "attempt-1",
             "candidate_id": "candidate-1", "video_id": "video_123456",
             "channel_id": "UC" + "a"*22,
             "url": "https://www.youtube.com/watch?v=video_123456",
@@ -93,6 +93,15 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
     def test_rejects_non_public_or_unconfirmed_upload(self):
         data = json.loads(self.result_path.read_text())
         data["privacy_status"] = "private"
+        self.result_path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "not_confirmed_public"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, now=NOW)
+
+    def test_rejects_public_but_unprocessed_upload(self):
+        data = json.loads(self.result_path.read_text())
+        data["upload_status"] = "uploaded"
         self.result_path.write_text(json.dumps(data))
         with self.assertRaisesRegex(ValueError, "not_confirmed_public"):
             reconcile_confirmed_caption_upload(
