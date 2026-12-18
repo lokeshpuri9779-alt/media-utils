@@ -14,6 +14,7 @@ import json
 import os
 from pathlib import Path
 import re
+import time
 
 from astra_v2.caption_lane_publish_authorization import (
     verify_caption_lane_publish_authorization,
@@ -49,8 +50,13 @@ def publish_caption_lane_once(
     editorial_public_key, qa_registry_path, qa_public_key,
     production_public_key, platform_receipt_path, platform_public_key,
     expected_channel_id, execute=False, now=None, youtube_factory=Youtube,
+    processing_poll_attempts=20, processing_poll_interval_seconds=15,
 ):
     now = now or datetime.now(timezone.utc)
+    if (type(processing_poll_attempts) is not int or not 1 <= processing_poll_attempts <= 40
+            or type(processing_poll_interval_seconds) is not int
+            or not 1 <= processing_poll_interval_seconds <= 60):
+        raise ValueError("caption_lane_processing_poll_bounds_invalid")
     if now.tzinfo is None or now.utcoffset() is None:
         raise ValueError("caption_lane_publish_now_must_be_timezone_aware")
     now = now.astimezone(timezone.utc)
@@ -231,7 +237,13 @@ def publish_caption_lane_once(
             }
             _write_once(result_path, result)
             return result
-        status = youtube.status(video_id)
+        status = {}
+        for poll_index in range(processing_poll_attempts):
+            status = youtube.status(video_id)
+            upload_status = status.get("uploadStatus") if isinstance(status, dict) else None
+            if upload_status != "uploaded" or poll_index + 1 >= processing_poll_attempts:
+                break
+            time.sleep(processing_poll_interval_seconds)
         privacy = status.get("privacyStatus") if isinstance(status, dict) else None
         upload_status = status.get("uploadStatus") if isinstance(status, dict) else None
         published = privacy == "public" and upload_status == "processed"
