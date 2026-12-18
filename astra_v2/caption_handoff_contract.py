@@ -177,6 +177,7 @@ def verify_review_bundle(bundle_dir: str | Path, public_key_b64: str) -> dict:
         "duration_seconds": round(float(duration), 3),
         "caption_duration_profile": duration_profile,
         "burned_in_caption_evidence": True,
+        "caption_coverage_complete": captions.get("caption_coverage_complete") is True,
         "captioned_words": captioned_words,
         "eligible_for_production_review": True,
         "production_approved": False,
