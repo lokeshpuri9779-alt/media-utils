@@ -41,6 +41,14 @@ def _atomic_write(path: Path, value: dict) -> None:
             stream.flush()
             os.fsync(stream.fileno())
         os.replace(temporary, path)
+        # Persist the directory entry as well as the file contents. Without
+        # this, a sudden host crash can lose the rename after fsync(file).
+        directory_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+        directory_descriptor = os.open(path.parent, directory_flags)
+        try:
+            os.fsync(directory_descriptor)
+        finally:
+            os.close(directory_descriptor)
     except BaseException:
         temporary.unlink(missing_ok=True)
         raise
