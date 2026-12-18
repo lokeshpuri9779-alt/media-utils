@@ -83,6 +83,12 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     caption_rows = captions.get("captions")
     if captions.get("fps") != 30 or not isinstance(caption_rows, list) or not caption_rows:
         raise ValueError("caption sidecar is missing valid 30fps caption timings")
+    if captions.get("burned_in") is not True or captions.get("caption_coverage_complete") is not True:
+        raise ValueError("caption sidecar does not verify complete burned-in caption coverage")
+    captioned_words = captions.get("captioned_words")
+    if (isinstance(captioned_words, bool) or not isinstance(captioned_words, int)
+            or captioned_words != validated["word_count"]):
+        raise ValueError("captioned word count does not match validated narration")
     validate_duration_profile(candidate, duration)
     if (isinstance(render_duration, bool) or not isinstance(render_duration, (int, float))
             or not math.isfinite(float(render_duration))):
