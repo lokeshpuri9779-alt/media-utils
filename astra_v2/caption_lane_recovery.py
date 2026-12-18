@@ -93,12 +93,38 @@ def validate_preflight_binding(identity, platform, bundle_dir):
     return True
 
 
+
+def validate_fresh_snapshot_binding(identity, report_path):
+    """Validate retained fresh-admission metadata before recovery reconciliation."""
+    path = Path(report_path)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
+        raise ValueError("recovery_fresh_preflight_missing_or_invalid")
+    try:
+        report = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError("recovery_fresh_preflight_unreadable") from exc
+    if not isinstance(report, dict) or report.get("schema") != "astra.caption.lane_fresh_preflight.v1":
+        raise ValueError("recovery_fresh_preflight_schema_invalid")
+    if report.get("candidate_id") != identity["candidate_id"]:
+        raise ValueError("recovery_fresh_preflight_candidate_mismatch")
+    snapshot = report.get("snapshot")
+    if not isinstance(snapshot, dict) or snapshot.get("source_branch") != "astra-state":
+        raise ValueError("recovery_fresh_preflight_state_branch_invalid")
+    if not isinstance(snapshot.get("source_commit"), str) or not re.fullmatch(r"[0-9a-f]{40}", snapshot["source_commit"]):
+        raise ValueError("recovery_fresh_preflight_state_commit_invalid")
+    if not isinstance(snapshot.get("sha256"), str) or not _SHA256.fullmatch(snapshot["sha256"]):
+        raise ValueError("recovery_fresh_preflight_state_digest_invalid")
+    if not isinstance(report.get("projection_sha256"), str) or not _SHA256.fullmatch(report["projection_sha256"]):
+        raise ValueError("recovery_fresh_preflight_projection_digest_invalid")
+    return {"source_commit": snapshot["source_commit"], "state_sha256": snapshot["sha256"]}
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--attempt", required=True)
     parser.add_argument("--result", required=True)
     parser.add_argument("--bundle", required=True)
     parser.add_argument("--platform-receipt", required=True)
+    parser.add_argument("--fresh-preflight", required=True)
     parser.add_argument("--trusted-public-key", required=True)
     parser.add_argument("--expected-channel-id", required=True)
     args = parser.parse_args()
@@ -110,6 +136,7 @@ def main() -> int:
         historical=True,
     )
     validate_preflight_binding(identity, platform, args.bundle)
+    validate_fresh_snapshot_binding(identity, args.fresh_preflight)
     print("ASTRA_CAPTION_RECOVERY_EVIDENCE=confirmed_and_bound_to_signed_preflight")
     return 0
 
