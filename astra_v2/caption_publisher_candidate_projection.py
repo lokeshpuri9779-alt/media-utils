@@ -74,8 +74,13 @@ def build_caption_publisher_candidate_projection(
     caption_qa = verified.get("caption_qa")
     if (not isinstance(caption_qa, dict) or caption_qa.get("status") != "pass"
             or caption_qa.get("burned_in") is not True
-            or caption_qa.get("covered_scenes") != caption_qa.get("scene_count")
-            or int(caption_qa.get("covered_words") or 0) < 1):
+            or caption_qa.get("coverage_scope") != "whole_video_caption_track"
+            or caption_qa.get("caption_coverage_complete") is not True
+            or type(caption_qa.get("caption_phrases")) is not int
+            or caption_qa.get("caption_phrases") < 1
+            or type(caption_qa.get("covered_words")) is not int
+            or caption_qa.get("covered_words") < 1
+            or caption_qa.get("failures") != []):
         raise ValueError("caption_render_qa_not_verified")
 
     # "nonfiction" is an internal ASTRA genre marker, not a YouTube category ID.
