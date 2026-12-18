@@ -59,7 +59,7 @@ class CaptionProductionProjectionIntegrationTests(unittest.TestCase):
             captions = {
                 "fps": 30, "duration_seconds": 30, "burned_in": True,
                 "overlay_method": "ffmpeg_video_overlay",
-                "caption_coverage_complete": True, "captioned_words": 5,
+                "caption_coverage_complete": True, "captioned_words": 4,
                 "captions": [{"caption": "A readable caption phrase", "start": 0, "end": 4}],
             }
             captions_path = root / "rayvan-short.captions.json"
