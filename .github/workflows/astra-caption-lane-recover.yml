@@ -153,6 +153,7 @@ jobs:
             recovery-evidence/rayvan-short.captions.json
             recovery-evidence/caption-lane-queue-preview.json
             recovery-evidence/caption-lane-fresh-preflight.json
+            recovery-evidence/publisher-candidate-projection.json
             recovery-evidence/platform-preflight.json
           if-no-files-found: ignore
           retention-days: 30
