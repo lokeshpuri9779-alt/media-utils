@@ -29,6 +29,7 @@ on:
       - "tests/test_caption_editorial_signoff.py"
       - "tests/test_warehouse_qa_evidence.py"
       - ".github/workflows/astra-caption-contract-tests.yml"
+      - ".github/workflows/astra-caption-lane-publish.yml"
   pull_request:
     paths:
       - "astra_v2/caption_handoff_contract.py"
