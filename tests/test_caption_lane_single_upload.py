@@ -2,6 +2,7 @@
 import json
 import os
 import tempfile
+from unittest.mock import patch as mock_patch
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -124,10 +125,46 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                 self.call(execute=True)
         self.assertEqual(self.fake.upload_calls, 1)
 
+    def test_polls_until_public_upload_is_processed(self):
+        statuses = iter([
+            {"privacyStatus": "public", "uploadStatus": "uploaded"},
+            {"privacyStatus": "public", "uploadStatus": "processed"},
+        ])
+        calls = []
+        self.fake.status = lambda video_id: (calls.append(video_id) or next(statuses))
+        with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
+            with mock_patch("astra_v2.caption_lane_single_upload.time.sleep") as sleep:
+                result = publish_caption_lane_once(
+                    bundle_dir=self.root, authorization_path=self.root/"publish-auth.json",
+                    publish_public_key="key", queue_authorization_path=self.root/"queue-auth.json",
+                    release_public_key="key", independent_public_key="key",
+                    editorial_public_key="key", qa_registry_path=self.root/"qa.json",
+                    qa_public_key="key", production_public_key="key",
+                    platform_receipt_path=self.root/"platform.json", platform_public_key="key",
+                    expected_channel_id=CHANNEL, execute=True, now=NOW,
+                    youtube_factory=lambda expected: self.fake,
+                )
+        self.assertEqual(result["status"], "public_upload_confirmed")
+        self.assertEqual(result["upload_status"], "processed")
+        self.assertEqual(len(calls), 2)
+        sleep.assert_called_once_with(15)
+        self.assertEqual(self.fake.upload_calls, 1)
+
     def test_does_not_confirm_public_until_upload_is_processed(self):
         self.fake.status = lambda video_id: {"privacyStatus": "public", "uploadStatus": "uploaded"}
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
-            result = self.call(execute=True)
+            with mock_patch("astra_v2.caption_lane_single_upload.time.sleep"):
+                result = publish_caption_lane_once(
+                    bundle_dir=self.root, authorization_path=self.root/"publish-auth.json",
+                    publish_public_key="key", queue_authorization_path=self.root/"queue-auth.json",
+                    release_public_key="key", independent_public_key="key",
+                    editorial_public_key="key", qa_registry_path=self.root/"qa.json",
+                    qa_public_key="key", production_public_key="key",
+                    platform_receipt_path=self.root/"platform.json", platform_public_key="key",
+                    expected_channel_id=CHANNEL, execute=True, now=NOW,
+                    youtube_factory=lambda expected: self.fake,
+                    processing_poll_attempts=1,
+                )
         self.assertEqual(result["status"], "upload_created_public_status_unconfirmed")
         self.assertFalse(result["published"])
         self.assertEqual(result["privacy_status"], "public")
