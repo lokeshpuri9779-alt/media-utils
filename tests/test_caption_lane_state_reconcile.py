@@ -84,6 +84,37 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
                 already_reconciled_only=True)
 
+    def test_rejects_non_rfc3339_or_timezone_naive_upload_timestamps(self):
+        invalid_values = (
+            "2026-12-13",
+            "2026-12-13T12:00:00",
+            "2026-12-13 12:00:00+00:00",
+            "2026-12-13T12:00:00z",
+            "2026-12-13T12:00+00:00",
+        )
+        for uploaded_at in invalid_values:
+            with self.subTest(uploaded_at=uploaded_at):
+                self.setUp()
+                data = json.loads(self.result_path.read_text())
+                data["uploaded_at"] = uploaded_at
+                self.result_path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, "timestamp_invalid"):
+                    reconcile_confirmed_caption_upload(
+                        state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                        upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+                self.assertEqual(json.loads(self.state_path.read_text())["published"], {})
+                self.assertEqual(json.loads(self.duplicate_path.read_text())["published"], {})
+                self.tearDown()
+
+    def test_accepts_rfc3339_utc_designator(self):
+        data = json.loads(self.result_path.read_text())
+        data["uploaded_at"] = "2026-12-13T12:00:00Z"
+        self.result_path.write_text(json.dumps(data))
+        result = reconcile_confirmed_caption_upload(
+            state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+        self.assertEqual(result["status"], "caption_lane_publication_reconciled")
+
     def test_rejects_future_dated_upload_evidence(self):
         data = json.loads(self.result_path.read_text())
         data["uploaded_at"] = "2026-12-14T12:06:00+00:00"
