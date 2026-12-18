@@ -9,6 +9,7 @@ import argparse
 from datetime import datetime, timezone
 import json
 import os
+import re
 from pathlib import Path
 
 from astra_v2.control import IST, state_for_day
@@ -58,7 +59,8 @@ def reconcile_confirmed_caption_upload(
             or result.get("status") != "public_upload_confirmed"
             or result.get("published") is not True
             or result.get("privacy_status") != "public"
-            or result.get("upload_status") != "processed"):
+            or result.get("upload_status") != "processed"
+            or result.get("automatic_retry") is not False):
         raise ValueError("caption_upload_not_confirmed_public")
     candidate_id = result.get("candidate_id")
     video_id = result.get("video_id")
@@ -68,6 +70,10 @@ def reconcile_confirmed_caption_upload(
         candidate_id, video_id, channel_id, url, result.get("attempt_id")
     )):
         raise ValueError("caption_upload_identity_incomplete")
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+        raise ValueError("caption_upload_video_id_invalid")
+    if not re.fullmatch(r"UC[A-Za-z0-9_-]{22}", channel_id):
+        raise ValueError("caption_upload_channel_id_invalid")
     if url != "https://www.youtube.com/watch?v=" + video_id:
         raise ValueError("caption_upload_url_mismatch")
 
@@ -82,13 +88,18 @@ def reconcile_confirmed_caption_upload(
 
     state_existing = state_raw["published"].get(candidate_id)
     duplicate_existing = duplicate_raw["published"].get(candidate_id)
-    if state_existing and (
-        not isinstance(state_existing, dict) or state_existing.get("video_id") != video_id
-    ):
+
+    def history_matches(existing):
+        return (
+            isinstance(existing, dict)
+            and existing.get("video_id") == video_id
+            and existing.get("channel_id") == channel_id
+            and existing.get("content_lane") == "caption_only_nonfiction"
+        )
+
+    if state_existing and not history_matches(state_existing):
         raise ValueError("caption_upload_candidate_already_has_conflicting_history")
-    if duplicate_existing and (
-        not isinstance(duplicate_existing, dict) or duplicate_existing.get("video_id") != video_id
-    ):
+    if duplicate_existing and not history_matches(duplicate_existing):
         raise ValueError("caption_upload_candidate_already_has_conflicting_history")
     if state_existing and duplicate_existing:
         return {
