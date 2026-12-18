@@ -152,7 +152,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
                 "burned_in": True,
                 "caption_coverage_complete": True,
-                "captioned_words": len(_words(" ".join(line for line in lines))),
+                "captioned_words": len(" ".join(line for line in lines).split()),
             }
             (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
 
