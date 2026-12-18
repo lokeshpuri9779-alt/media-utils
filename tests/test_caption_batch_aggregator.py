@@ -86,9 +86,11 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
 
             self.assertEqual(report["candidate_files_found"], 2)
             self.assertEqual(report["rendered_packages_verified"], 1)
-            self.assertEqual(report["new_history_records"], 1)
+            self.assertEqual(report["new_history_records"], 0)
+            self.assertFalse(report["batch_complete"])
+            self.assertTrue(report["history_merge_blocked"])
             self.assertEqual(len(report["rejected_packages"]), 1)
-            self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 1)
+            self.assertFalse(history.exists())
             self.assertTrue((batch / "batch-report.json").is_file())
 
     def test_entertainment_factual_lane_package_needs_no_source_pack(self):
