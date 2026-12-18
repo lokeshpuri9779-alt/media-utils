@@ -164,7 +164,8 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
 
     def test_validates_retained_fresh_snapshot_identity_and_state_binding(self):
         with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "fresh.json"
+            root = Path(directory)
+            path = root / "fresh.json"
             projection = {"candidate_id": self.attempt["candidate_id"]}
             projection_raw = json.dumps(projection).encode("utf-8")
             (Path(directory) / "publisher-candidate-projection.json").write_bytes(projection_raw)
@@ -190,7 +191,7 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
             ):
                 path.write_text(json.dumps(bad))
                 with self.assertRaises(ValueError):
-                    validate_fresh_snapshot_binding(identity, path)
+                    validate_fresh_snapshot_binding(identity, path, root)
 
 if __name__ == "__main__":
     unittest.main()
