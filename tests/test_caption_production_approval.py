@@ -155,6 +155,16 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         )
         self.assertTrue(verified["verified"])
         self.assertEqual(verified["caption_duration_profile"], "legacy_review_28_40_v1")
+        self.assertEqual(verified["caption_qa"], {
+            "status": "pass",
+            "burned_in": True,
+            "coverage_scope": "whole_video_caption_track",
+            "caption_coverage_complete": True,
+            "caption_phrases": 3,
+            "covered_words": 14,
+            "failures": [],
+            "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
+        })
         self.assertFalse(verified["production_ready"])
         self.assertFalse(verified["publisher_eligible"])
         qa_verify.assert_called()
