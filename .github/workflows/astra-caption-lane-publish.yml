@@ -63,6 +63,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Caption publication workflow must run from the protected main branch."
+            exit 1
+          fi
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Invalid source run ID"; exit 1; }
           if [ "$MODE" = "publish_one_public_short" ] && [ "$ASTRA_CAPTION_LANE_EXECUTE" != "1" ]; then
             echo "::error::Live publishing is disabled. ASTRA_CAPTION_LANE_EXECUTE must be explicitly set to 1 in the protected environment."
