@@ -315,6 +315,22 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
                 already_reconciled_only=True)
 
+    def test_rejects_malformed_existing_ledger_rows(self):
+        for ledger_name, ledger_path in (
+            ("state", self.state_path), ("duplicate", self.duplicate_path),
+        ):
+            for malformed in ({}, "not-an-object", {"title": "missing video id"}):
+                with self.subTest(ledger=ledger_name, malformed=malformed):
+                    ledger = json.loads(ledger_path.read_text())
+                    ledger["published"]["corrupt-row"] = malformed
+                    ledger_path.write_text(json.dumps(ledger))
+                    expected = "caption_upload_" + ledger_name + "_ledger_entry_invalid"
+                    with self.assertRaisesRegex(ValueError, expected):
+                        reconcile_confirmed_caption_upload(
+                            state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+                    self.setUp()
+
     def test_rejects_duplicate_video_id(self):
         duplicate = json.loads(self.duplicate_path.read_text())
         duplicate["published"]["old"] = {"video_id": "abcdefghijk"}
