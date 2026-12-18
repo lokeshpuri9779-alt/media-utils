@@ -17,6 +17,7 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install Pillow==11.3.0 httpx==0.28.1
       - run: python -m unittest discover -s tests -p 'test_story_action_motion.py' -v
+      - run: python -m unittest discover -s tests -p 'test_astra_production_story_gate.py' -v
       - run: python -m unittest discover -s tests -p 'test_free_story_engine.py' -v
       - run: python -m unittest discover -s tests -p 'test_visual_artifact_backdrop.py' -v
       - run: python -m unittest discover -s tests -p 'test_pillow_scene_direction.py' -v
