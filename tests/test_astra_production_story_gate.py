@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from astra_v2.autonomous_story_proposals import proposal
 from astra_v2.production_story_gate import candidate_issues, approved_authored_candidates
 from astra_v2.story_forge import catalog
@@ -59,6 +60,29 @@ class ProductionStoryGateTests(unittest.TestCase):
                 issues = candidate_issues(story)
                 self.assertTrue(any(expected in issue for issue in issues), issues)
                 self.assertEqual(approved_authored_candidates([story]), [])
+
+    def test_scene_preflight_collects_all_issues_even_after_publication_rejection(self):
+        story = {
+            "kind": "authored_causal_story",
+            "production_ready": True,
+            "plot_fingerprint": "multi-scene-preflight-regression",
+            "title": "A Story",
+            "content_id": "multi-scene-preflight-regression",
+            "story_beats": [
+                {"visual": "signal", "speech": "A child watched a stranger arrive.",
+                 "visual_prompt": "signal: A child watched a stranger arrive."},
+                {"visual": "forest", "speech": "The stationmaster carried the papers.",
+                 "visual_prompt": "forest: The stationmaster carries the papers."},
+            ],
+        }
+        with patch("astra_v2.production_story_gate.publication_rejection",
+                   return_value="forced_regression"):
+            issues = candidate_issues(story)
+        self.assertIn("publication_forced_regression", issues)
+        self.assertTrue(any("scene_1_signal_graphic_does_not_depict_narrated_event" in issue
+                            for issue in issues), issues)
+        self.assertTrue(any("scene_2_human_actor_not_supported_by_directed_icons" in issue
+                            for issue in issues), issues)
 
     def test_truthful_signal_scene_is_not_blanket_rejected(self):
         story = {
