@@ -32,17 +32,17 @@ def _keypair(root, stem):
         serialization.Encoding.Raw, serialization.PublicFormat.Raw)).decode("ascii")
     public_path = root / (stem + ".pub")
     public_path.write_text(public, encoding="ascii")
-    return private_path, public_path, public
+    return private_path, public_path, public, private
 
 
 class CaptionProductionProjectionIntegrationTests(unittest.TestCase):
     def test_real_signed_review_and_production_receipts_reach_nonpublishable_projection(self):
         with tempfile.TemporaryDirectory() as directory, tempfile.TemporaryDirectory() as qa_directory:
             root, qa_root = Path(directory), Path(qa_directory)
-            independent_private, _, independent_public = _keypair(root, "independent")
-            editorial_private, editorial_public_path, editorial_public = _keypair(root, "editorial")
-            production_private, production_public_path, production_public = _keypair(root, "production")
-            qa_private, _, qa_public = _keypair(qa_root, "qa-custodian")
+            _, _, independent_public, independent_private = _keypair(root, "independent")
+            editorial_private_path, editorial_public_path, editorial_public, _ = _keypair(root, "editorial")
+            production_private_path, production_public_path, production_public, _ = _keypair(root, "production")
+            qa_private_path, _, qa_public, _ = _keypair(qa_root, "qa-custodian")
 
             candidate = {
                 "content_id": "caption-e2e-001",
@@ -100,7 +100,7 @@ class CaptionProductionProjectionIntegrationTests(unittest.TestCase):
             }
             sign_caption_editorial_approval(
                 bundle_dir=root, independent_public_key=independent_public,
-                editorial_private_key=editorial_private,
+                editorial_private_key=editorial_private_path,
                 editorial_public_key=editorial_public_path,
                 reviewer_id="editor-reviewer-01", checklist=editorial_checklist)
 
@@ -117,7 +117,7 @@ class CaptionProductionProjectionIntegrationTests(unittest.TestCase):
             unsigned_qa_path.write_text(json.dumps(qa_registry_record), encoding="utf-8")
             signed_qa_path = qa_root / "qa-signed.json"
             signed_qa_path.write_text(json.dumps(
-                sign_qa_registry(qa_registry_record, qa_private, qa_public)), encoding="utf-8")
+                sign_qa_registry(qa_registry_record, qa_private_path, qa_public)), encoding="utf-8")
 
             # The admission and production paths both execute the real hash,
             # signature and QA-claim validators. Only media decoding is isolated.
@@ -152,7 +152,7 @@ class CaptionProductionProjectionIntegrationTests(unittest.TestCase):
                     bundle_dir=root, independent_public_key=independent_public,
                     editorial_public_key=editorial_public,
                     qa_registry_path=signed_qa_path, qa_public_key=qa_public,
-                    production_private_key=production_private,
+                    production_private_key=production_private_path,
                     production_public_key=production_public_path,
                     production_reviewer_id="production-reviewer-01",
                     checklist=production_checklist)
