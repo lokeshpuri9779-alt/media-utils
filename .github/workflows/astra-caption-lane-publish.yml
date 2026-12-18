@@ -58,6 +58,7 @@ jobs:
       - name: Validate source run identity and publication mode
         env:
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          BUNDLE_ARTIFACT_NAME: ${{ inputs.bundle_artifact_name }}
           MODE: ${{ inputs.mode }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -79,6 +80,9 @@ jobs:
           import json, os
           from pathlib import Path
           run = json.loads(Path(os.environ["RUNNER_TEMP"] + "/source-run.json").read_text())
+          expected_artifact = "astra-caption-release-bundle-" + os.environ["SOURCE_RUN_ID"]
+          if os.environ.get("BUNDLE_ARTIFACT_NAME") != expected_artifact:
+              raise SystemExit("Bundle artifact name must match the immutable release artifact produced by the selected source run")
           ids = [int(x) for x in Path(os.environ["RUNNER_TEMP"] + "/release-workflow-ids.txt").read_text().splitlines() if x.strip()]
           if len(ids) != 1:
               raise SystemExit("Dedicated ASTRA caption release-bundle producer is missing or ambiguous; publication remains blocked")
