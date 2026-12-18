@@ -119,6 +119,14 @@ def reconcile_confirmed_caption_upload(
     uploaded_at = result.get("uploaded_at")
     if not isinstance(uploaded_at, str) or not uploaded_at.strip():
         raise ValueError("caption_upload_timestamp_missing")
+    try:
+        parsed_upload = datetime.fromisoformat(uploaded_at.replace("Z", "+00:00"))
+        if parsed_upload.tzinfo is None or parsed_upload.utcoffset() is None:
+            raise ValueError
+    except (ValueError, TypeError, OverflowError):
+        raise ValueError("caption_upload_timestamp_invalid") from None
+    if parsed_upload.astimezone(timezone.utc) > now + timedelta(minutes=5):
+        raise ValueError("caption_upload_timestamp_in_future")
 
     def history_matches(existing):
         return (
@@ -154,15 +162,6 @@ def reconcile_confirmed_caption_upload(
         raise ValueError("caption_upload_not_already_reconciled_in_both_ledgers")
 
     confirmed_at = now.isoformat()
-    try:
-        parsed_upload = datetime.fromisoformat(str(uploaded_at).replace("Z", "+00:00"))
-        if parsed_upload.tzinfo is None or parsed_upload.utcoffset() is None:
-            raise ValueError
-    except (ValueError, TypeError, OverflowError):
-        raise ValueError("caption_upload_timestamp_invalid") from None
-    if parsed_upload.astimezone(timezone.utc) > now + timedelta(minutes=5):
-        raise ValueError("caption_upload_timestamp_in_future")
-
     state = state_for_day(state_raw, now=now)
     duplicate = duplicate_raw
     entry = {
