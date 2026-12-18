@@ -62,6 +62,24 @@ class ArtworkGapQueueTests(unittest.TestCase):
         self.assertFalse(result["publication_approval"])
         self.assertEqual(result["semantic_quality"], "not_verified")
 
+    def test_story_level_environment_is_exposed_as_review_default_not_shot_fact(self):
+        story = {
+            "content_id": "story-harbor",
+            "story_environment": "harbor",
+            "story_beats": [{"speech": "The fox finds a lantern beside the dock."}],
+        }
+        result = build_repair_queue({"background_review_gaps": [{
+            "content_id": "story-harbor", "story_context": story,
+            "missing_shots": [{"shot": 1, "reason": "scene_unresolved"}],
+        }]}, lane=0)
+        brief = result["items"][0]["missing_shots"][0]["review_brief"]
+        fields = brief["authored_visual_fields_present"]
+        self.assertTrue(fields["scene_environment"])
+        self.assertEqual(fields["scene_environment_source"], "story_level_default")
+        self.assertEqual(fields["story_level_environment"], "harbor")
+        self.assertFalse(brief["publication_approval"])
+        self.assertEqual(result["semantic_quality"], "not_verified")
+
     def test_resolves_scene_id_only_from_exact_original_story_beat(self):
         story = {
             "content_id": "story-exact",
