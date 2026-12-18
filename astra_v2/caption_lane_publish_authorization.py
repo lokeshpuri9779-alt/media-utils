@@ -117,6 +117,8 @@ def verify_caption_lane_publish_authorization(
         digest = evidence.get(field)
         if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
             raise ValueError("caption_lane_publish_digest_invalid:" + field)
+        if platform.get(field) != digest:
+            raise ValueError("caption_lane_platform_media_digest_mismatch:" + field)
     if record.get("content_id") != candidate_id or record.get("renderer") != "caption_only":
         raise ValueError("caption_lane_publish_record_invalid")
     if evidence.get("platform_preflight_status") != platform.get("status"):
