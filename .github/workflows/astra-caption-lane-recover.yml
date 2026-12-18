@@ -59,6 +59,11 @@ jobs:
           expected_ids = [int(x) for x in Path(os.environ["RUNNER_TEMP"] + "/publisher-workflow-ids.txt").read_text().splitlines() if x.strip()]
           if len(expected_ids) != 1 or run.get("workflow_id") != expected_ids[0]:
               raise SystemExit("Source run is not the ASTRA one-upload publication workflow")
+          if run.get("status") != "completed":
+              raise SystemExit("Source publication run must be completed before recovery")
+          expected_artifact = "astra-caption-publish-result-" + os.environ["SOURCE_RUN_ID"]
+          if os.environ.get("ARTIFACT_NAME") != expected_artifact:
+              raise SystemExit("Recovery artifact name must match the immutable publisher result artifact for the selected source run")
           if run.get("head_branch") != "main":
               raise SystemExit("Source publication run must originate from main")
           if (run.get("head_repository") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
