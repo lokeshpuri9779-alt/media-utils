@@ -38,6 +38,7 @@ on:
       - ".github/workflows/astra-caption-contract-tests.yml"
       - ".github/workflows/astra-caption-lane-publish.yml"
       - ".github/workflows/astra-caption-lane-recover.yml"
+      - ".github/workflows/astra-caption-release-bundle.yml"
   pull_request:
     paths:
       - "astra_v2/caption_handoff_contract.py"
