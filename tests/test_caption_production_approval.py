@@ -54,6 +54,10 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "video_sha256": "video-digest", "captions_sha256": "captions-digest",
             "reviewer_id": "video-01",
             "caption_duration_profile": "legacy_review_28_40_v1",
+            "caption_count": 3,
+            "captioned_words": 14,
+            "burned_in_caption_evidence": True,
+            "caption_coverage_complete": True,
         }
         self.qa_record = {"content_id": self.review["candidate_id"], "reviewer": "qa-01"}
         self.qa_path = Path(self.qa_tmp.name) / "qa.json"
