@@ -92,7 +92,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
             with self.subTest(workflow=workflow):
                 source = (workflow_root / workflow).read_text(encoding="utf-8")
                 match = re.search(
-                    r"(?ms)^concurrency:\\s*\\n\\s+group:\\s*([^\\n]+)\\n\\s+cancel-in-progress:\\s*(true|false)",
+                    r"(?ms)^concurrency:\s*\n\s+group:\s*([^\n]+)\n\s+cancel-in-progress:\s*(true|false)",
                     source,
                 )
                 self.assertIsNotNone(match, "workflow must declare explicit concurrency")
