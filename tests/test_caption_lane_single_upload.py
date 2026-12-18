@@ -39,7 +39,7 @@ class FakeYoutube:
         return "video_123456"
 
     def status(self, video_id):
-        return {"privacyStatus": "public"}
+        return {"privacyStatus": "public", "uploadStatus": "processed"}
 
 
 class CaptionLaneSingleUploadTests(unittest.TestCase):
@@ -122,6 +122,16 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
             with self.assertRaisesRegex(ValueError, "attempt_already_consumed"):
                 self.call(execute=True)
+        self.assertEqual(self.fake.upload_calls, 1)
+
+    def test_does_not_confirm_public_until_upload_is_processed(self):
+        self.fake.status = lambda video_id: {"privacyStatus": "public", "uploadStatus": "uploaded"}
+        with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
+            result = self.call(execute=True)
+        self.assertEqual(result["status"], "upload_created_public_status_unconfirmed")
+        self.assertFalse(result["published"])
+        self.assertEqual(result["privacy_status"], "public")
+        self.assertEqual(result["upload_status"], "uploaded")
         self.assertEqual(self.fake.upload_calls, 1)
 
     def test_rejects_tampered_media_before_upload(self):
