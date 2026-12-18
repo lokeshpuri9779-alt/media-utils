@@ -260,7 +260,9 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             candidate_path = write_package(Path(temp), "lane-one")
             captions_path = candidate_path.with_name("rayvan-short.captions.json")
             captions = json.loads(captions_path.read_text(encoding="utf-8"))
-            captions["captions"][0]["caption"] = "A replacement caption with same token count"
+            words = captions["captions"][0]["caption"].split()
+            words[0] = "Substituted"
+            captions["captions"][0]["caption"] = " ".join(words)
             captions["captioned_words"] = sum(
                 len(row["caption"].split()) for row in captions["captions"]
             )
