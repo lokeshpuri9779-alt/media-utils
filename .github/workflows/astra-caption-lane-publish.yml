@@ -73,10 +73,18 @@ jobs:
             exit 1
           fi
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          # Only the dedicated release-bundle workflow may supply publication input.
+          # Until that producer exists and is enabled, publication is intentionally blocked.
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows" --paginate --jq '.workflows[] | select(.path == ".github/workflows/astra-caption-release-bundle.yml") | .id' > "$RUNNER_TEMP/release-workflow-ids.txt"
           python - <<'PY'
           import json, os
           from pathlib import Path
           run = json.loads(Path(os.environ["RUNNER_TEMP"] + "/source-run.json").read_text())
+          ids = [int(x) for x in Path(os.environ["RUNNER_TEMP"] + "/release-workflow-ids.txt").read_text().splitlines() if x.strip()]
+          if len(ids) != 1:
+              raise SystemExit("Dedicated ASTRA caption release-bundle producer is missing or ambiguous; publication remains blocked")
+          if run.get("workflow_id") != ids[0]:
+              raise SystemExit("Source artifact must originate from the dedicated ASTRA caption release-bundle workflow")
           if run.get("status") != "completed" or run.get("conclusion") != "success":
               raise SystemExit("Source run must be completed successfully")
           if run.get("head_branch") != "main":
@@ -84,7 +92,7 @@ jobs:
           repo = (run.get("head_repository") or {}).get("full_name")
           if repo != os.environ["GITHUB_REPOSITORY"]:
               raise SystemExit("Source artifact must originate from this repository")
-          print("ASTRA_CAPTION_SOURCE_RUN=verified")
+          print("ASTRA_CAPTION_SOURCE_RUN=verified_dedicated_release_bundle_producer")
           PY
 
       - name: Download exact signed caption release bundle
