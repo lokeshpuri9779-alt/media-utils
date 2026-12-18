@@ -57,7 +57,8 @@ def reconcile_confirmed_caption_upload(
     if (result.get("schema") != "astra.caption.lane_upload_result.v1"
             or result.get("status") != "public_upload_confirmed"
             or result.get("published") is not True
-            or result.get("privacy_status") != "public"):
+            or result.get("privacy_status") != "public"
+            or result.get("upload_status") != "processed"):
         raise ValueError("caption_upload_not_confirmed_public")
     candidate_id = result.get("candidate_id")
     video_id = result.get("video_id")
