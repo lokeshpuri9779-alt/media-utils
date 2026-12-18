@@ -28,9 +28,9 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
             "schema": "astra.caption.lane_upload_result.v1",
             "status": "public_upload_confirmed", "published": True,
             "privacy_status": "public", "upload_status": "processed", "automatic_retry": False, "attempt_id": "attempt-1",
-            "candidate_id": "candidate-1", "video_id": "video_123456",
+            "candidate_id": "candidate-1", "video_id": "abc_1234567",
             "channel_id": "UC" + "a"*22,
-            "url": "https://www.youtube.com/watch?v=video_123456",
+            "url": "https://www.youtube.com/watch?v=abc_1234567",
             "title": "A Science Short",
             "recorded_at": "2026-12-13T12:00:00+00:00",
         }))
@@ -48,8 +48,8 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.assertEqual(state["day"], "2026-12-13")
         self.assertEqual(state["attempts"], 1)
         self.assertEqual(state["confirmed_today"], 1)
-        self.assertEqual(state["published"]["candidate-1"]["video_id"], "video_123456")
-        self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "video_123456")
+        self.assertEqual(state["published"]["candidate-1"]["video_id"], "abc_1234567")
+        self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "abc_1234567")
 
     def test_idempotent_when_both_ledgers_already_match(self):
         self.test_updates_both_ledgers_and_daily_count()
@@ -61,7 +61,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
     def test_repairs_partial_duplicate_ledger_write_without_double_counting(self):
         duplicate = json.loads(self.duplicate_path.read_text())
         duplicate["published"]["candidate-1"] = {
-            "video_id": "video_123456", "title": "A Science Short",
+            "video_id": "abc_1234567", "title": "A Science Short",
             "format": "short", "uploaded_at": "2026-12-13T12:00:00+00:00",
         }
         self.duplicate_path.write_text(json.dumps(duplicate))
@@ -71,12 +71,12 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         state = json.loads(self.state_path.read_text())
         self.assertEqual(result["status"], "caption_lane_publication_reconciled")
         self.assertEqual(state["confirmed_today"], 1)
-        self.assertEqual(state["published"]["candidate-1"]["video_id"], "video_123456")
+        self.assertEqual(state["published"]["candidate-1"]["video_id"], "abc_1234567")
 
     def test_repairs_partial_state_write_without_rewriting_duplicate_history(self):
         state = json.loads(self.state_path.read_text())
         state["published"]["candidate-1"] = {
-            "video_id": "video_123456", "title": "A Science Short",
+            "video_id": "abc_1234567", "title": "A Science Short",
             "format": "short", "uploaded_at": "2026-12-13T12:00:00+00:00",
         }
         state["day"] = "2026-12-13"
@@ -88,7 +88,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
             upload_result_path=self.result_path, now=NOW)
         duplicate = json.loads(self.duplicate_path.read_text())
         self.assertEqual(result["status"], "caption_lane_publication_reconciled")
-        self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "video_123456")
+        self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "abc_1234567")
 
     def test_rejects_non_public_or_unconfirmed_upload(self):
         data = json.loads(self.result_path.read_text())
@@ -132,7 +132,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 duplicate = json.loads(self.duplicate_path.read_text())
                 duplicate["published"]["candidate-1"] = {
-                    "video_id": "video_123456",
+                    "video_id": "abc_1234567",
                     "channel_id": "UC" + "a" * 22,
                     "content_lane": "caption_only_nonfiction",
                 }
@@ -155,7 +155,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
 
     def test_rejects_duplicate_video_id(self):
         duplicate = json.loads(self.duplicate_path.read_text())
-        duplicate["published"]["old"] = {"video_id": "video_123456"}
+        duplicate["published"]["old"] = {"video_id": "abc_1234567"}
         self.duplicate_path.write_text(json.dumps(duplicate))
         with self.assertRaisesRegex(ValueError, "video_id_already"):
             reconcile_confirmed_caption_upload(
