@@ -90,6 +90,28 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "missing_or_invalid"):
                 read_recovery_evidence(attempt_path, result_path)
 
+
+    def test_rejects_missing_and_malformed_evidence_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            attempt_path = root / "attempt.json"
+            result_path = root / "result.json"
+            attempt_path.write_text(json.dumps(self.attempt))
+            with self.assertRaisesRegex(ValueError, "missing_or_invalid"):
+                read_recovery_evidence(attempt_path, result_path)
+            result_path.write_text("{not-json")
+            with self.assertRaisesRegex(ValueError, "unreadable"):
+                read_recovery_evidence(attempt_path, result_path)
+
+    def test_rejects_non_object_json_evidence(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            attempt_path, result_path = root / "attempt.json", root / "result.json"
+            attempt_path.write_text("[]")
+            result_path.write_text(json.dumps(self.result))
+            with self.assertRaisesRegex(ValueError, "must_be_objects"):
+                read_recovery_evidence(attempt_path, result_path)
+
     def test_rejects_symlinked_evidence(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
