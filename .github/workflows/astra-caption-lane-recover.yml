@@ -117,7 +117,18 @@ jobs:
           PY
           )
           if [ "$state_sha" != "$expected_state_sha" ]; then
-            echo "::error::Durable state commit no longer matches the original admission snapshot. No state was changed; manual review is required."
+            echo "ASTRA_CAPTION_RECOVERY=checking_existing_reconciliation_only"
+            git worktree add --detach "$RUNNER_TEMP/astra-state" "$state_sha"
+            if python -m astra_v2.caption_lane_state_reconcile \
+              --state "$RUNNER_TEMP/astra-state/astra_v2_state.json" \
+              --duplicate-protection "$RUNNER_TEMP/astra-state/astra_duplicate_protection.json" \
+              --upload-result "$GITHUB_WORKSPACE/recovery-evidence/caption-lane-upload-result.json" \
+              --upload-attempt "$GITHUB_WORKSPACE/recovery-evidence/caption-lane-upload-attempt.json" \
+              --already-reconciled-only; then
+              echo "ASTRA_CAPTION_RECOVERY=already_reconciled_on_newer_state"
+              exit 0
+            fi
+            echo "::error::Durable state advanced and does not already contain this exact publication in both ledgers. No state was changed; manual review is required."
             exit 1
           fi
           actual_state_digest="$(git show "$state_sha:astra_v2_state.json" | sha256sum | cut -d ' ' -f 1)"
