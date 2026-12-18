@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from astra_v2.caption_lane_platform_observer import (
+    _normalize_title,
     observe_and_sign_caption_lane_platform_preflight,
 )
 from astra_v2.caption_lane_platform_preflight import verify_caption_lane_platform_preflight
@@ -122,6 +123,11 @@ class CaptionLanePlatformObserverTests(unittest.TestCase):
         }
         args.update(changes)
         return observe_and_sign_caption_lane_platform_preflight(**args)
+
+    def test_title_normalization_preserves_unicode_and_nfkc_equivalence(self):
+        self.assertEqual(_normalize_title("東京の未来！"), "東京の未来")
+        self.assertNotEqual(_normalize_title("東京の未来"), _normalize_title("大阪の未来"))
+        self.assertEqual(_normalize_title("Ｃａｆé — UPDATE"), _normalize_title("Café update"))
 
     def test_observes_read_only_history_signs_and_verifies_receipt(self):
         result = self.observe()
