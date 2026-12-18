@@ -94,7 +94,7 @@ def validate_preflight_binding(identity, platform, bundle_dir):
 
 
 
-def validate_fresh_snapshot_binding(identity, report_path):
+def validate_fresh_snapshot_binding(identity, report_path, bundle_dir):
     """Validate retained fresh-admission metadata before recovery reconciliation."""
     path = Path(report_path)
     if path.is_symlink() or not path.is_file() or path.stat().st_size > 1024 * 1024:
@@ -114,8 +114,20 @@ def validate_fresh_snapshot_binding(identity, report_path):
         raise ValueError("recovery_fresh_preflight_state_commit_invalid")
     if not isinstance(snapshot.get("sha256"), str) or not _SHA256.fullmatch(snapshot["sha256"]):
         raise ValueError("recovery_fresh_preflight_state_digest_invalid")
+    projection_path = Path(bundle_dir) / "publisher-candidate-projection.json"
+    if projection_path.is_symlink() or not projection_path.is_file() or projection_path.stat().st_size > 8 * 1024 * 1024:
+        raise ValueError("recovery_projection_missing_or_invalid")
+    projection_raw = projection_path.read_bytes()
     if not isinstance(report.get("projection_sha256"), str) or not _SHA256.fullmatch(report["projection_sha256"]):
         raise ValueError("recovery_fresh_preflight_projection_digest_invalid")
+    if hashlib.sha256(projection_raw).hexdigest() != report["projection_sha256"]:
+        raise ValueError("recovery_fresh_preflight_projection_digest_mismatch")
+    try:
+        projection = json.loads(projection_raw.decode("utf-8"))
+    except (UnicodeError, json.JSONDecodeError) as exc:
+        raise ValueError("recovery_projection_unreadable") from exc
+    if not isinstance(projection, dict) or projection.get("candidate_id") != identity["candidate_id"]:
+        raise ValueError("recovery_projection_candidate_mismatch")
     return {"source_commit": snapshot["source_commit"], "state_sha256": snapshot["sha256"]}
 
 def main() -> int:
@@ -136,7 +148,7 @@ def main() -> int:
         historical=True,
     )
     validate_preflight_binding(identity, platform, args.bundle)
-    validate_fresh_snapshot_binding(identity, args.fresh_preflight)
+    validate_fresh_snapshot_binding(identity, args.fresh_preflight, args.bundle)
     print("ASTRA_CAPTION_RECOVERY_EVIDENCE=confirmed_and_bound_to_signed_preflight")
     return 0
 
