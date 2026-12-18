@@ -20,10 +20,9 @@ def candidate_issues(story, history=()):
     if story.get("production_ready") is not True:
         issues.append("not_production_ready")
     rejection = publication_rejection(story)
-    # Add a targeted pre-render guard for mechanical rocket repairs that the
-    # current generic rocket icon cannot depict. Other renderer limitations
-    # remain owned by publication_rejection to avoid duplicate or broader
-    # rejections in the authored inventory.
+    # Reuse the renderer's known scene-capability contract before expensive
+    # narration/render work. A matching, verified complete scene-art asset may
+    # satisfy a limitation; a generic icon or a prop alone may not.
     if not rejection:
         beats = story.get("story_beats")
         if isinstance(beats, list):
@@ -36,13 +35,13 @@ def candidate_issues(story, history=()):
                 scene.setdefault("story_content_id", story.get("content_id", ""))
                 scene.setdefault("story_subject", story.get("subject", ""))
                 scene.setdefault("story_cast", story.get("cast", []))
-                if directed_scene_issue(scene) != "unsupported_mechanical_rig_action_requires_scene_art":
+                issue = directed_scene_issue(scene)
+                if not issue:
                     continue
                 try:
                     validate_directed_scene(scene)
-                except CreativeReject as exc:
-                    detail = str(exc).split(":")[-1].strip().replace(" ", "_")
-                    issues.append("scene_%d_%s" % (index, detail))
+                except CreativeReject:
+                    issues.append("scene_%d_%s" % (index, issue))
     if rejection:
         issues.append("publication_" + rejection)
     issues.extend(editorial_issues(story, history))
