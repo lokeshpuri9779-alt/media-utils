@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from astra_v2.caption_lane_recovery import (read_recovery_evidence, validate_recovery_evidence, validate_preflight_binding)
+from astra_v2.caption_lane_recovery import (read_recovery_evidence, validate_recovery_evidence, validate_preflight_binding, validate_fresh_snapshot_binding)
 
 
 class CaptionLaneRecoveryTests(unittest.TestCase):
@@ -161,6 +161,32 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
                         'captions_sha256': 'b' * 64}
             with self.assertRaisesRegex(ValueError, 'media_missing'):
                 validate_preflight_binding(identity, platform, root)
+
+    def test_validates_retained_fresh_snapshot_identity_and_state_binding(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "fresh.json"
+            report = {
+                "schema": "astra.caption.lane_fresh_preflight.v1",
+                "candidate_id": self.attempt["candidate_id"],
+                "projection_sha256": "c" * 64,
+                "snapshot": {
+                    "source_branch": "astra-state",
+                    "source_commit": "d" * 40,
+                    "sha256": "e" * 64,
+                },
+            }
+            path.write_text(json.dumps(report))
+            identity = validate_recovery_evidence(self.attempt, self.result)
+            self.assertEqual(validate_fresh_snapshot_binding(identity, path)["source_commit"], "d" * 40)
+            for bad in (
+                dict(report, candidate_id="other"),
+                dict(report, snapshot=dict(report["snapshot"], source_branch="main")),
+                dict(report, snapshot=dict(report["snapshot"], sha256="invalid")),
+                dict(report, snapshot=dict(report["snapshot"], source_commit="invalid")),
+            ):
+                path.write_text(json.dumps(bad))
+                with self.assertRaises(ValueError):
+                    validate_fresh_snapshot_binding(identity, path)
 
 if __name__ == "__main__":
     unittest.main()
