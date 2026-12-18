@@ -49,6 +49,36 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
     def tearDown(self):
         self.tmp.cleanup()
 
+    def test_atomic_write_persists_file_and_leaves_no_temporary_file(self):
+        from astra_v2.caption_lane_state_reconcile import _atomic_write
+
+        target = self.root / "atomic.json"
+        _atomic_write(target, {"value": "durable"})
+        self.assertEqual(json.loads(target.read_text()), {"value": "durable"})
+        self.assertFalse((self.root / "atomic.json.caption-lane.tmp").exists())
+
+    def test_atomic_write_rejects_preexisting_temporary_file(self):
+        from astra_v2.caption_lane_state_reconcile import _atomic_write
+
+        target = self.root / "atomic.json"
+        temporary = self.root / "atomic.json.caption-lane.tmp"
+        temporary.write_text("preserve")
+        with self.assertRaisesRegex(ValueError, "temporary_file_already_exists"):
+            _atomic_write(target, {"value": "blocked"})
+        self.assertEqual(temporary.read_text(), "preserve")
+        self.assertFalse(target.exists())
+
+    def test_atomic_write_rejects_symlink_target(self):
+        from astra_v2.caption_lane_state_reconcile import _atomic_write
+
+        real_target = self.root / "real.json"
+        real_target.write_text('{"value":"original"}')
+        link_target = self.root / "linked.json"
+        link_target.symlink_to(real_target)
+        with self.assertRaisesRegex(ValueError, "target_must_not_be_symlink"):
+            _atomic_write(link_target, {"value": "changed"})
+        self.assertEqual(json.loads(real_target.read_text()), {"value": "original"})
+
     def test_updates_both_ledgers_and_daily_count(self):
         result = reconcile_confirmed_caption_upload(
             state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
