@@ -113,12 +113,22 @@ def reconcile_confirmed_caption_upload(
     state_existing = state_raw["published"].get(candidate_id)
     duplicate_existing = duplicate_raw["published"].get(candidate_id)
 
+    title = str(result.get("title") or "").strip()
+    if not title:
+        raise ValueError("caption_upload_title_missing")
+    uploaded_at = result.get("uploaded_at")
+    if not isinstance(uploaded_at, str) or not uploaded_at.strip():
+        raise ValueError("caption_upload_timestamp_missing")
+
     def history_matches(existing):
         return (
             isinstance(existing, dict)
             and existing.get("video_id") == video_id
             and existing.get("channel_id") == channel_id
             and existing.get("content_lane") == "caption_only_nonfiction"
+            and existing.get("title") == title
+            and existing.get("format") == "short"
+            and existing.get("uploaded_at") == uploaded_at
         )
 
     if state_existing and not history_matches(state_existing):
@@ -143,11 +153,7 @@ def reconcile_confirmed_caption_upload(
     if video_id in all_video_ids and not duplicate_existing:
         raise ValueError("caption_upload_video_id_already_in_duplicate_ledger")
 
-    title = str(result.get("title") or "").strip()
-    if not title:
-        raise ValueError("caption_upload_title_missing")
     confirmed_at = now.isoformat()
-    uploaded_at = result.get("uploaded_at") or confirmed_at
     try:
         parsed_upload = datetime.fromisoformat(str(uploaded_at).replace("Z", "+00:00"))
         if parsed_upload.tzinfo is None or parsed_upload.utcoffset() is None:
