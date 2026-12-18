@@ -64,6 +64,9 @@ def write_package(root: Path, name: str, premise: str = (
         "fps": 30,
         "duration_seconds": 33.0,
         "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
+        "burned_in": True,
+        "caption_coverage_complete": True,
+        "captioned_words": candidate["word_count"],
     }
     (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
     return candidate_path
@@ -147,6 +150,9 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "duration_seconds": 53.0,
                 "caption_duration_profile": "publisher_short_50_60_v1",
                 "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
+                "burned_in": True,
+                "caption_coverage_complete": True,
+                "captioned_words": candidate["word_count"],
             }
             (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
 
@@ -220,6 +226,27 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             review["render"]["caption_count"] = 2
             review_path.write_text(json.dumps(review), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "counts do not match"):
+                validate_rendered_package(candidate_path)
+
+
+    def test_review_package_rejects_incomplete_caption_coverage(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["caption_coverage_complete"] = False
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "complete burned-in caption coverage"):
+                validate_rendered_package(candidate_path)
+
+    def test_review_package_rejects_caption_word_count_mismatch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["captioned_words"] -= 1
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "word count"):
                 validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_caption_duration_mismatch(self):
