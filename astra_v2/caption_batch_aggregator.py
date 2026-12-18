@@ -151,11 +151,11 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         try:
             candidate, package = validate_rendered_package(path)
             verified.append(candidate)
-            package_checks.append(package)
+            package_checks.append({**package, "lane": path.parent.name})
         except (OSError, ValueError, json.JSONDecodeError) as exc:
             rejected.append({"candidate": str(path), "reason": str(exc)})
 
-    verified_lanes = [Path(package["candidate"]).parent.name for package in package_checks]
+    verified_lanes = [package["lane"] for package in package_checks]
     lane_counts = {lane: verified_lanes.count(lane) for lane in set(verified_lanes)}
     missing_lanes = sorted(set(REQUIRED_BATCH_LANES) - set(verified_lanes))
     unexpected_lanes = sorted(set(verified_lanes) - set(REQUIRED_BATCH_LANES))
