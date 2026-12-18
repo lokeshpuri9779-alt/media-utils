@@ -43,6 +43,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
             "url": "https://www.youtube.com/watch?v=abcdefghijk",
             "title": "A Science Short",
             "recorded_at": "2026-12-13T12:00:00+00:00",
+            "uploaded_at": "2026-12-13T12:00:00+00:00",
         }))
 
     def tearDown(self):
@@ -60,6 +61,28 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.assertEqual(state["confirmed_today"], 1)
         self.assertEqual(state["published"]["candidate-1"]["video_id"], "abcdefghijk")
         self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "abcdefghijk")
+
+    def test_rejects_missing_upload_timestamp(self):
+        data = json.loads(self.result_path.read_text())
+        data.pop("uploaded_at")
+        self.result_path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "timestamp_missing"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+        self.assertEqual(json.loads(self.state_path.read_text())["published"], {})
+        self.assertEqual(json.loads(self.duplicate_path.read_text())["published"], {})
+
+    def test_rejects_weak_existing_history_match(self):
+        self.test_updates_both_ledgers_and_daily_count()
+        duplicate = json.loads(self.duplicate_path.read_text())
+        duplicate["published"]["candidate-1"]["title"] = "Different title"
+        self.duplicate_path.write_text(json.dumps(duplicate))
+        with self.assertRaisesRegex(ValueError, "conflicting_history"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
+                already_reconciled_only=True)
 
     def test_rejects_future_dated_upload_evidence(self):
         data = json.loads(self.result_path.read_text())
