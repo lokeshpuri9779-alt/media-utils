@@ -166,7 +166,7 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             path = root / "fresh.json"
-            projection = {"candidate_id": self.attempt["candidate_id"]}
+            projection = {"schema": "astra.caption.publisher_candidate_projection.v1", "candidate_id": self.attempt["candidate_id"], "candidate_sha256": "1" * 64, "video_sha256": "a" * 64, "captions_sha256": "2" * 64}
             projection_raw = json.dumps(projection).encode("utf-8")
             (Path(directory) / "publisher-candidate-projection.json").write_bytes(projection_raw)
             report = {
@@ -181,7 +181,8 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
             }
             path.write_text(json.dumps(report))
             identity = validate_recovery_evidence(self.attempt, self.result)
-            self.assertEqual(validate_fresh_snapshot_binding(identity, path, root)["source_commit"], "d" * 40)
+            platform = {"candidate_sha256": "1" * 64, "video_sha256": "a" * 64, "captions_sha256": "2" * 64}
+            self.assertEqual(validate_fresh_snapshot_binding(identity, path, root, platform)["source_commit"], "d" * 40)
             for bad in (
                 dict(report, candidate_id="other"),
                 dict(report, snapshot=dict(report["snapshot"], source_branch="main")),
@@ -191,7 +192,11 @@ class CaptionLaneRecoveryTests(unittest.TestCase):
             ):
                 path.write_text(json.dumps(bad))
                 with self.assertRaises(ValueError):
-                    validate_fresh_snapshot_binding(identity, path, root)
+                    validate_fresh_snapshot_binding(identity, path, root, platform)
+            (root / "publisher-candidate-projection.json").write_text(json.dumps(dict(projection, video_sha256="f" * 64)))
+            path.write_text(json.dumps(report))
+            with self.assertRaisesRegex(ValueError, "projection_platform_digest_mismatch:video_sha256"):
+                validate_fresh_snapshot_binding(identity, path, root, platform)
 
 if __name__ == "__main__":
     unittest.main()
