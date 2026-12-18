@@ -31,9 +31,12 @@ class CaptionPublisherCandidateProjectionTests(unittest.TestCase):
         (self.root / "candidate.json").write_text(json.dumps(self.candidate))
         (self.root / "rayvan-short.mp4").write_bytes(b"v" * 4096)
         self.caption_qa = {
-            "status": "pass", "burned_in": True, "scene_count": 3,
-            "covered_scenes": 3, "caption_phrases": 3,
-            "covered_words": 14, "failures": [],
+            "status": "pass", "burned_in": True,
+            "coverage_scope": "whole_video_caption_track",
+            "caption_coverage_complete": True,
+            "caption_phrases": 3, "covered_words": 14,
+            "failures": [],
+            "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
         }
         self.verified = {
             "verified": True,
