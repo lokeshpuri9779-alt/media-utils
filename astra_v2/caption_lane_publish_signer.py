@@ -170,7 +170,7 @@ def sign_caption_lane_publish_authorization(
     descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            stream.write(json.dumps(document, sort_keys=True, indent=2) + "\\n")
+            stream.write(json.dumps(document, sort_keys=True, indent=2) + "\n")
         verified = verify_caption_lane_publish_authorization(
             bundle_dir=root, authorization_path=output,
             publish_public_key=trusted_public,
