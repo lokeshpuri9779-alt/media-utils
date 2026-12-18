@@ -61,6 +61,41 @@ def _midpoint(shot):
     return round(start + duration / 2, 3)
 
 
+def _actor_actions(value):
+    """Bound an explicit actor-to-motion map for review; never infer pixels."""
+    if not isinstance(value, dict):
+        return {}, "not_declared"
+    result = {}
+    invalid = False
+    for actor, action in list(value.items())[:12]:
+        if (not isinstance(actor, str) or not isinstance(action, str)
+                or not actor.strip() or not action.strip()
+                or len(actor.strip()) > 40 or len(action.strip()) > 40):
+            invalid = True
+            continue
+        key, cue = actor.strip().lower(), action.strip().lower()
+        if key in result:
+            invalid = True
+            continue
+        result[key] = cue
+    if len(value) > 12:
+        invalid = True
+    return result, ("invalid_metadata" if invalid else
+                    ("declared" if result else "not_declared"))
+
+
+def _actor_action_metadata_status(beat, shot):
+    authored, authored_status = _actor_actions(beat.get("story_actor_actions"))
+    planned, planned_status = _actor_actions(shot.get("story_actor_actions"))
+    if authored_status == "invalid_metadata" or planned_status == "invalid_metadata":
+        return "invalid_metadata"
+    if authored_status == "not_declared":
+        return "not_declared"
+    if planned_status == "not_declared":
+        return "missing_in_plan"
+    return "matched_in_metadata" if authored == planned else "mismatch"
+
+
 def _human_action_metadata_status(beat, shot):
     """Compare action IDENTIFIERS only; never infer action visible in MP4."""
     authored = _text(beat.get("story_human_action"))
@@ -162,6 +197,11 @@ def snapshot(story, plan=None, *, character_reference_manifest=None, wardrobe_re
             # performance cue are different fields. Preserve BOTH for a
             # reviewer; never silently present idle as the narrated action.
             "planned_action": _text(shot.get("story_action")),
+            "authored_actor_actions": _actor_actions(
+                beat.get("story_actor_actions"))[0],
+            "planned_actor_actions": _actor_actions(
+                shot.get("story_actor_actions"))[0],
+            "actor_action_metadata_status": _actor_action_metadata_status(beat, shot),
             "authored_human_actor": _text(beat.get("story_human_actor")),
             "authored_human_action": _text(beat.get("story_human_action")),
             "planned_human_actor": _text(shot.get("story_human_actor")),
