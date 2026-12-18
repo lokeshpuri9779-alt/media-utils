@@ -189,8 +189,11 @@ jobs:
             import json
             from pathlib import Path
             result = json.loads(Path("caption-bundle/caption-lane-upload-result.json").read_text())
-            if result.get("status") != "public_upload_confirmed" or result.get("published") is not True:
-                raise SystemExit("Upload was not confirmed public; do not retry automatically")
+            if (result.get("status") != "public_upload_confirmed"
+                    or result.get("published") is not True
+                    or result.get("privacy_status") != "public"
+                    or result.get("upload_status") != "processed"):
+                raise SystemExit("Upload was not confirmed public and processed; do not retry automatically")
             PY
           fi
 
