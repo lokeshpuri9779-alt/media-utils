@@ -86,13 +86,13 @@ jobs:
             test -s "incoming/$file" || { echo "::error::Missing signed bundle member: $file"; exit 1; }
           done
           mkdir -p "$RUNNER_TEMP/astra-caption-keys" "$RUNNER_TEMP/astra-caption-trusted"
-          printf '%s\\n' "$ASTRA_CAPTION_PUBLISH_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/publish.pub"
-          printf '%s\\n' "$ASTRA_CAPTION_RELEASE_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/release.pub"
-          printf '%s\\n' "$ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/independent.pub"
-          printf '%s\\n' "$ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/editorial.pub"
-          printf '%s\\n' "$ASTRA_CAPTION_QA_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/qa.pub"
-          printf '%s\\n' "$ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/production.pub"
-          printf '%s\\n' "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/platform.pub"
+          printf '%s\n' "$ASTRA_CAPTION_PUBLISH_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/publish.pub"
+          printf '%s\n' "$ASTRA_CAPTION_RELEASE_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/release.pub"
+          printf '%s\n' "$ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/independent.pub"
+          printf '%s\n' "$ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/editorial.pub"
+          printf '%s\n' "$ASTRA_CAPTION_QA_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/qa.pub"
+          printf '%s\n' "$ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/production.pub"
+          printf '%s\n' "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/platform.pub"
           cp incoming/trusted-qa-registry.json "$RUNNER_TEMP/astra-caption-trusted/qa-registry.json"
 
       - name: Install pinned verification dependencies
