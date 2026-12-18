@@ -27,7 +27,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.result_path.write_text(json.dumps({
             "schema": "astra.caption.lane_upload_result.v1",
             "status": "public_upload_confirmed", "published": True,
-            "privacy_status": "public", "upload_status": "processed", "attempt_id": "attempt-1",
+            "privacy_status": "public", "upload_status": "processed", "automatic_retry": False, "attempt_id": "attempt-1",
             "candidate_id": "candidate-1", "video_id": "video_123456",
             "channel_id": "UC" + "a"*22,
             "url": "https://www.youtube.com/watch?v=video_123456",
@@ -107,6 +107,42 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
             reconcile_confirmed_caption_upload(
                 state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
                 upload_result_path=self.result_path, now=NOW)
+
+    def test_rejects_retry_enabled_or_malformed_channel_identity(self):
+        for changes, expected in (
+            ({"automatic_retry": True}, "not_confirmed_public"),
+            ({"channel_id": "wrong"}, "channel_id_invalid"),
+            ({"video_id": "bad"}, "video_id_invalid"),
+        ):
+            with self.subTest(changes=changes):
+                data = json.loads(self.result_path.read_text())
+                data.update(changes)
+                self.result_path.write_text(json.dumps(data))
+                with self.assertRaisesRegex(ValueError, expected):
+                    reconcile_confirmed_caption_upload(
+                        state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                        upload_result_path=self.result_path, now=NOW)
+                self.setUp()
+
+    def test_rejects_existing_history_with_wrong_channel_or_lane(self):
+        for changes in (
+            {"channel_id": "UC" + "b" * 22},
+            {"content_lane": "studio_fiction"},
+        ):
+            with self.subTest(changes=changes):
+                duplicate = json.loads(self.duplicate_path.read_text())
+                duplicate["published"]["candidate-1"] = {
+                    "video_id": "video_123456",
+                    "channel_id": "UC" + "a" * 22,
+                    "content_lane": "caption_only_nonfiction",
+                }
+                duplicate["published"]["candidate-1"].update(changes)
+                self.duplicate_path.write_text(json.dumps(duplicate))
+                with self.assertRaisesRegex(ValueError, "conflicting_history"):
+                    reconcile_confirmed_caption_upload(
+                        state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                        upload_result_path=self.result_path, now=NOW)
+                self.setUp()
 
     def test_rejects_existing_candidate_conflict(self):
         state = json.loads(self.state_path.read_text())
