@@ -240,5 +240,11 @@ jobs:
             caption-bundle/caption-lane-upload-attempt.json
             caption-bundle/caption-lane-upload-result.json
             caption-bundle/caption-lane-queue-write-preview.json
+            caption-bundle/candidate.json
+            caption-bundle/rayvan-short.mp4
+            caption-bundle/rayvan-short.captions.json
+            caption-bundle/caption-lane-queue-preview.json
+            caption-bundle/caption-lane-fresh-preflight.json
+            caption-bundle/platform-preflight.json
           if-no-files-found: ignore
           retention-days: 30
