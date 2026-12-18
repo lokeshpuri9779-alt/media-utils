@@ -79,6 +79,26 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
             _atomic_write(link_target, {"value": "changed"})
         self.assertEqual(json.loads(real_target.read_text()), {"value": "original"})
 
+    def test_state_writers_share_non_cancelling_workflow_concurrency_group(self):
+        import re
+
+        workflow_root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+        workflows = (
+            "astra-caption-lane-publish.yml",
+            "astra-caption-lane-recover.yml",
+            "astra-v2-publish.yml",
+        )
+        for workflow in workflows:
+            with self.subTest(workflow=workflow):
+                source = (workflow_root / workflow).read_text(encoding="utf-8")
+                match = re.search(
+                    r"(?ms)^concurrency:\\s*\\n\\s+group:\\s*([^\\n]+)\\n\\s+cancel-in-progress:\\s*(true|false)",
+                    source,
+                )
+                self.assertIsNotNone(match, "workflow must declare explicit concurrency")
+                self.assertEqual(match.group(1).strip(), "astra-v2-publishing")
+                self.assertEqual(match.group(2).strip(), "false")
+
     def test_updates_both_ledgers_and_daily_count(self):
         result = reconcile_confirmed_caption_upload(
             state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
