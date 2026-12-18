@@ -17,6 +17,7 @@ on:
       - "tests/test_caption_lane_publish_authorization.py"
       - "tests/test_caption_lane_single_upload.py"
       - "tests/test_caption_handoff_contract.py"
+      - "tests/test_caption_production_projection_integration.py"
       - "tests/test_caption_production_approval.py"
       - "tests/test_caption_publisher_candidate_projection.py"
       - "tests/test_caption_admission_contract.py"
@@ -72,6 +73,7 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_editorial_signoff.py" -v
           python -m unittest discover -s tests -p "test_warehouse_qa_evidence.py" -v
           python -m unittest discover -s tests -p "test_caption_publisher_candidate_projection.py" -v
+          python -m unittest discover -s tests -p "test_caption_production_projection_integration.py" -v
           python -m unittest discover -s tests -p "test_caption_admission_contract.py" -v
           python -m unittest discover -s tests -p "test_caption_admission_preflight.py" -v
           python -m unittest discover -s tests -p "test_caption_projection_admission_bridge.py" -v
