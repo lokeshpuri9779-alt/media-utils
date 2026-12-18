@@ -129,7 +129,8 @@ jobs:
           python -m astra_v2.caption_lane_state_reconcile \
             --state "$RUNNER_TEMP/astra-state/astra_v2_state.json" \
             --duplicate-protection "$RUNNER_TEMP/astra-state/astra_duplicate_protection.json" \
-            --upload-result "$GITHUB_WORKSPACE/recovery-evidence/caption-lane-upload-result.json"
+            --upload-result "$GITHUB_WORKSPACE/recovery-evidence/caption-lane-upload-result.json" \\
+            --upload-attempt "$GITHUB_WORKSPACE/recovery-evidence/caption-lane-upload-attempt.json"
           if ! git -C "$RUNNER_TEMP/astra-state" diff --quiet; then
             git -C "$RUNNER_TEMP/astra-state" config user.name "github-actions[bot]"
             git -C "$RUNNER_TEMP/astra-state" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
