@@ -153,7 +153,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "fps": 30,
                 "duration_seconds": 53.0,
                 "caption_duration_profile": "publisher_short_50_60_v1",
-                "captions": [{"caption": "A caption", "start": 0.0, "end": 1.0}],
+                "captions": [{"caption": " ".join(lines), "start": 0.0, "end": 1.0}],
                 "burned_in": True,
                 "caption_coverage_complete": True,
                 "captioned_words": len(" ".join(line for line in lines).split()),
