@@ -92,7 +92,8 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     narration_text = " ".join(scene["speech"] for scene in validated["performance_scenes"])
     narration_tokens = narration_text.split()
     caption_tokens = " ".join(
-        str(row.get("caption") or "") for row in caption_rows
+        str(row.get("caption") or "") if isinstance(row, dict) else ""
+        for row in caption_rows
     ).split()
     if caption_tokens != narration_tokens:
         raise ValueError("caption text does not exactly cover the rendered narration")
