@@ -59,6 +59,8 @@ on:
       - "astra_v2/caption_lane_single_upload.py"
       - "astra_v2/caption_lane_state_reconcile.py"
       - "astra_v2/caption_lane_fresh_preflight.py"
+      - "astra_v2/caption_lane_recovery.py"
+      - "tests/test_caption_lane_recovery.py"
       - "tests/test_caption_lane_platform_preflight.py"
       - "tests/test_caption_lane_release_authorization.py"
       - "tests/test_caption_lane_publish_authorization.py"
