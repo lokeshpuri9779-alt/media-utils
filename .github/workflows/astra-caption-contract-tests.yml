@@ -20,6 +20,7 @@ on:
       - "astra_v2/caption_lane_queue_write_preview.py"
       - "tests/test_caption_lane_fresh_preflight.py"
       - "tests/test_caption_lane_queue_write_preview.py"
+      - "tests/test_caption_lane_queue_preview.py"
       - "astra_v2/caption_lane_recovery.py"
       - "tests/test_caption_lane_recovery.py"
       - "tests/test_caption_lane_platform_preflight.py"
