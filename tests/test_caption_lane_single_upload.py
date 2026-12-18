@@ -171,6 +171,17 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         self.assertEqual(result["upload_status"], "uploaded")
         self.assertEqual(self.fake.upload_calls, 1)
 
+    def test_preserves_video_id_when_status_readback_fails(self):
+        self.fake.status = lambda video_id: (_ for _ in ()).throw(RuntimeError("readback unavailable"))
+        with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
+            result = self.call(execute=True)
+        self.assertEqual(result["status"], "upload_status_check_indeterminate")
+        self.assertEqual(result["video_id"], "video_123456")
+        self.assertEqual(result["url"], "https://www.youtube.com/watch?v=video_123456")
+        self.assertEqual(result["status_check_error"], "RuntimeError")
+        self.assertFalse(result["published"])
+        self.assertEqual(self.fake.upload_calls, 1)
+
     def test_rejects_tampered_media_before_upload(self):
         (self.root / "rayvan-short.mp4").write_bytes(b"tampered")
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
