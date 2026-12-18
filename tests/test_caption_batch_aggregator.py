@@ -251,6 +251,20 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "word count"):
                 validate_rendered_package(candidate_path)
 
+    def test_review_package_rejects_missing_caption_word_even_when_count_matches(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["captions"][0]["caption"] = "A replacement caption with same token count"
+            captions["captioned_words"] = sum(
+                len(row["caption"].split()) for row in captions["captions"]
+            )
+            captions["caption_coverage_complete"] = True
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "exactly cover"):
+                validate_rendered_package(candidate_path)
+
     def test_review_package_rejects_caption_duration_mismatch(self):
         with tempfile.TemporaryDirectory() as temp:
             candidate_path = write_package(Path(temp), "lane-one")
