@@ -48,7 +48,7 @@ class StoryInventoryTests(unittest.TestCase):
                     self.assertTrue(issues[0].startswith(
                         "publication_renderer_incompatible: shot 1:"), issues)
                     self.assertIn(
-                        "unsupported badger actor requires verified scene artwork",
+                        "unsupported animal actor requires verified scene artwork: badger",
                         issues[0],
                     )
                 else:
@@ -62,6 +62,7 @@ class StoryInventoryTests(unittest.TestCase):
         missing_scene_art = {
             "The Hedgehog and the Clocktower Echo",
             "The Beaver and the Bridge Lanterns",
+            "The Hedgehog and the Clocktower Echo",
         }
         for story in records:
             with self.subTest(title=story["title"]):
@@ -69,7 +70,15 @@ class StoryInventoryTests(unittest.TestCase):
                 # regardless of CI runner environment defaults.
                 with patch.dict("os.environ", {"ASTRA_UNIFIED_STORY_ENGINE": "1"}):
                     issues = candidate_issues(story)
-                if story["title"] in missing_scene_art:
+                if story["title"] == "The Hedgehog and the Clocktower Echo":
+                    self.assertEqual(len(issues), 1, issues)
+                    self.assertTrue(issues[0].startswith(
+                        "publication_renderer_incompatible: shot 1:"), issues)
+                    self.assertIn(
+                        "unsupported animal actor requires verified scene artwork: hedgehog",
+                        issues[0],
+                    )
+                elif story["title"] in missing_scene_art:
                     self.assertTrue(not issues or (
                         len(issues) == 1 and
                         issues[0].startswith("publication_renderer_incompatible:") and
