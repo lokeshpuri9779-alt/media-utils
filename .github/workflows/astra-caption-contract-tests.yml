@@ -56,3 +56,7 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_editorial_signoff.py" -v
           python -m unittest discover -s tests -p "test_warehouse_qa_evidence.py" -v
           python -m unittest discover -s tests -p "test_caption_publisher_candidate_projection.py" -v
+          python -m unittest discover -s tests -p "test_caption_admission_contract.py" -v
+          python -m unittest discover -s tests -p "test_caption_admission_preflight.py" -v
+          python -m unittest discover -s tests -p "test_caption_projection_admission_bridge.py" -v
+          python -m unittest discover -s tests -p "test_caption_lane_queue_preview.py" -v
