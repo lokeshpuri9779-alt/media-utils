@@ -145,7 +145,7 @@ class CaptionLanePlatformObserverTests(unittest.TestCase):
 
     def test_rejects_duplicate_candidate_id_and_title(self):
         class DuplicateClient(FakeClient):
-            def get(self, url, params, headers):
+            def get(self, url, params, headers=None):
                 if url.endswith("/videos"):
                     return Response({"items": [{
                         "id": "video-1",
