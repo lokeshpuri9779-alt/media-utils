@@ -132,6 +132,20 @@ class ArtifactBackdropTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertEqual(choose_scene({"visual": phrase}), expected)
 
+    def test_authored_story_settings_cover_common_stage_river_and_hillside_phrases(self):
+        cases = (
+            ("At the riverside festival, the rabbit saw a paper moon float away.", "harbor"),
+            ("The otter entered the river race with a paper boat.", "harbor"),
+            ("The mouse entered the hillside tunnel carrying a lantern.", "mountain"),
+            ("The dog challenged the fox on the hillside running track.", "city"),
+            ("The cat opened the costume box at the concert hall.", "city"),
+            ("The rabbit opened a music box on the festival stage.", "village"),
+            ("The cat took the trays from the bakery.", "village"),
+        )
+        for prompt, expected in cases:
+            with self.subTest(prompt=prompt):
+                self.assertEqual(choose_scene({"speech": prompt}), expected)
+
     def test_scene_words_require_word_boundaries(self):
         self.assertIsNone(choose_scene({"visual": "the stationmaster"}))
         self.assertIsNone(choose_scene({"visual": "the icebreaker" }))
