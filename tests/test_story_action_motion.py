@@ -44,6 +44,20 @@ class StoryActionMotionTests(unittest.TestCase):
         self.assertEqual(choose_action({"action":"Fox jumps over the fence"}),"jump")
         self.assertEqual(choose_action({"visual_prompt":"The owl runs home"}),"run")
         self.assertEqual(choose_action({"speech":"The room is quiet"}),"idle")
+    def test_river_and_delivery_actions_have_explicit_motion_cues(self):
+        self.assertEqual(choose_action({"speech": "The otter drifted downriver."}), "drift")
+        self.assertEqual(choose_action({"visual_prompt": "The squirrel climbs the steep bank."}), "climb")
+        self.assertEqual(choose_action({"speech": "The otter delivered the gift uphill."}), "deliver")
+        self.assertEqual(infer_actor_actions(
+            "The otter drifted downriver, then the squirrel climbed the bank."
+        ), {"otter": "drift", "squirrel": "climb"})
+        self.assertEqual(infer_actor_actions(
+            "The otter delivered the gift to the village."
+        ), {"otter": "deliver"})
+        for action in ("drift", "climb", "deliver"):
+            self.assertEqual(len(offset(action, 1.25)), 2)
+            self.assertEqual(offset(action, 1.25), offset(action, 1.25))
+
     def test_past_tense_story_dialogue(self):
         self.assertEqual(choose_action({"speech":"The fox repaired carefully."}),"repair")
         self.assertEqual(choose_action({"speech":"The fox carried carefully."}),"carry")
