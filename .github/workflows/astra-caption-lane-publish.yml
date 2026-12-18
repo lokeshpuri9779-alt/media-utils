@@ -73,8 +73,7 @@ jobs:
             exit 1
           fi
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
-          # Only the dedicated release-bundle workflow may supply publication input.
-          # Until that producer exists and is enabled, publication is intentionally blocked.
+          # Only the dedicated, successful release-bundle workflow may supply publication input.
           gh api "repos/$GITHUB_REPOSITORY/actions/workflows" --paginate --jq '.workflows[] | select(.path == ".github/workflows/astra-caption-release-bundle.yml") | .id' > "$RUNNER_TEMP/release-workflow-ids.txt"
           python - <<'PY'
           import json, os
