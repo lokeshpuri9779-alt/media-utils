@@ -40,6 +40,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if [ "$GITHUB_REF" != "refs/heads/main" ]; then
+            echo "::error::Recovery workflow must run from main."
+            exit 1
+          fi
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Invalid source run ID"; exit 1; }
           test -n "$ARTIFACT_NAME" || { echo "::error::Artifact name is required"; exit 1; }
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
@@ -102,8 +106,11 @@ jobs:
                   raise SystemExit("Attempt/result identity mismatch: " + field)
           if not isinstance(result.get("video_id"), str) or not result.get("video_id"):
               raise SystemExit("Confirmed video identity missing")
-          if attempt.get("video_sha256") is None:
-              raise SystemExit("Attempt marker media digest missing")
+          import re
+          if not isinstance(attempt.get("video_sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", attempt["video_sha256"]):
+              raise SystemExit("Attempt marker media digest missing or malformed")
+          if result.get("url") != "https://www.youtube.com/watch?v=" + result["video_id"]:
+              raise SystemExit("Confirmed video URL does not match video identity")
           print("ASTRA_CAPTION_RECOVERY_EVIDENCE=confirmed")
           PY
 
