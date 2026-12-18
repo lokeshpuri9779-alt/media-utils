@@ -47,13 +47,17 @@ jobs:
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Invalid source run ID"; exit 1; }
           test -n "$ARTIFACT_NAME" || { echo "::error::Artifact name is required"; exit 1; }
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows" --paginate > "$RUNNER_TEMP/workflows.json"
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts" > "$RUNNER_TEMP/source-artifacts.json"
           python - <<'PY'
           import json, os
           from pathlib import Path
           run = json.loads(Path(os.environ["RUNNER_TEMP"] + "/source-run.json").read_text())
+          workflows = json.loads(Path(os.environ["RUNNER_TEMP"] + "/workflows.json").read_text())
           artifacts = json.loads(Path(os.environ["RUNNER_TEMP"] + "/source-artifacts.json").read_text())
-          if run.get("workflow_id") != 378774812:
+          expected = [w for w in workflows.get("workflows", [])
+                      if w.get("path") == ".github/workflows/astra-caption-lane-publish.yml"]
+          if len(expected) != 1 or run.get("workflow_id") != expected[0].get("id"):
               raise SystemExit("Source run is not the ASTRA one-upload publication workflow")
           if run.get("head_branch") != "main":
               raise SystemExit("Source publication run must originate from main")
