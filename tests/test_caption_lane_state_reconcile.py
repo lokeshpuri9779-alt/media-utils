@@ -63,6 +63,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         duplicate["published"]["candidate-1"] = {
             "video_id": "abc_1234567", "title": "A Science Short",
             "format": "short", "uploaded_at": "2026-12-13T12:00:00+00:00",
+            "channel_id": "UC" + "a"*22, "content_lane": "caption_only_nonfiction",
         }
         self.duplicate_path.write_text(json.dumps(duplicate))
         result = reconcile_confirmed_caption_upload(
@@ -78,6 +79,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         state["published"]["candidate-1"] = {
             "video_id": "abc_1234567", "title": "A Science Short",
             "format": "short", "uploaded_at": "2026-12-13T12:00:00+00:00",
+            "channel_id": "UC" + "a"*22, "content_lane": "caption_only_nonfiction",
         }
         state["day"] = "2026-12-13"
         state["attempts"] = 1
@@ -122,6 +124,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                     reconcile_confirmed_caption_upload(
                         state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
                         upload_result_path=self.result_path, now=NOW)
+                self.tearDown()
                 self.setUp()
 
     def test_rejects_existing_history_with_wrong_channel_or_lane(self):
