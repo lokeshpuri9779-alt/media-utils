@@ -81,6 +81,7 @@ class CaptionLaneQueuePreviewTests(unittest.TestCase):
         self.assertEqual(result["status"], "caption_lane_queue_preview_created_not_enqueued")
         self.assertEqual(preview["lane"], "caption_only_nonfiction")
         self.assertEqual(preview["queue_record_preview"]["renderer"], "caption_only")
+        self.assertTrue(preview["queue_record_preview"]["description"].endswith("ASTRA-ID:caption-preview-01"))
         self.assertTrue(preview["release_authorization_required"])
         self.assertFalse(preview["release_authorized"])
         for key in ("production_approved", "production_ready", "publisher_eligible",
