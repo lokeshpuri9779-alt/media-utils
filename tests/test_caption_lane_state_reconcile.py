@@ -216,6 +216,37 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                 upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW,
                 already_reconciled_only=True)
 
+    def test_repairs_after_second_atomic_ledger_write_fails(self):
+        from unittest.mock import patch
+        import astra_v2.caption_lane_state_reconcile as reconcile_module
+
+        original_write = reconcile_module._atomic_write
+        calls = []
+
+        def fail_state_write(target, value):
+            calls.append(Path(target))
+            if Path(target) == self.state_path:
+                raise OSError("simulated_state_write_failure")
+            return original_write(target, value)
+
+        with patch.object(reconcile_module, "_atomic_write", side_effect=fail_state_write):
+            with self.assertRaisesRegex(OSError, "simulated_state_write_failure"):
+                reconcile_module.reconcile_confirmed_caption_upload(
+                    state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                    upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+
+        self.assertEqual(calls, [self.duplicate_path, self.state_path])
+        self.assertIn("candidate-1", json.loads(self.duplicate_path.read_text())["published"])
+        self.assertNotIn("candidate-1", json.loads(self.state_path.read_text())["published"])
+
+        repaired = reconcile_module.reconcile_confirmed_caption_upload(
+            state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+            upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+        state = json.loads(self.state_path.read_text())
+        self.assertEqual(repaired["status"], "caption_lane_publication_reconciled")
+        self.assertEqual(state["confirmed_today"], 1)
+        self.assertEqual(state["published"]["candidate-1"]["video_id"], "abcdefghijk")
+
     def test_repairs_partial_duplicate_ledger_write_without_double_counting(self):
         duplicate = json.loads(self.duplicate_path.read_text())
         duplicate["published"]["candidate-1"] = {
