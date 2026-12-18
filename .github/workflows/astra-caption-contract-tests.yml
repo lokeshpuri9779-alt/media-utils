@@ -81,7 +81,7 @@ permissions:
 
 concurrency:
   group: astra-caption-contract-tests-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   caption-contracts:
