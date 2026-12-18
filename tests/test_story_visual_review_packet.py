@@ -185,6 +185,42 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertFalse(packet["publication_approval"])
         self.assertFalse(packet["publication_triggered"])
 
+    def test_per_character_motion_cues_are_preserved_as_unverified_metadata(self):
+        story = original_story()
+        authored = {"owl": "run", "otter": "run"}
+        story["story_beats"][0]["story_actor_actions"] = authored
+        plan = [
+            {"story_action": "run", "story_actor_actions": dict(authored)},
+            {"story_action": "pick"},
+        ]
+        source = snapshot(story, plan)
+        row = source["beats"][0]
+        self.assertEqual(row["authored_actor_actions"], authored)
+        self.assertEqual(row["planned_actor_actions"], authored)
+        self.assertEqual(row["actor_action_metadata_status"], "matched_in_metadata")
+        self.assertEqual(source["beats"][1]["actor_action_metadata_status"], "not_declared")
+
+        receipt, manifest = evidence(source)
+        packet = build_packet(source, receipt, manifest)
+        reviewed = packet["beats"][0]
+        self.assertEqual(reviewed["authored_actor_actions"], authored)
+        self.assertEqual(reviewed["planned_actor_actions"], authored)
+        self.assertEqual(reviewed["actor_action_metadata_status"], "matched_in_metadata")
+        self.assertEqual(reviewed["narrated_action_visible"], "not_verified")
+        self.assertEqual(packet["semantic_quality"], "not_verified")
+        self.assertFalse(packet["publication_approval"])
+        self.assertFalse(packet["publication_triggered"])
+
+        plan[0]["story_actor_actions"]["otter"] = "drift"
+        mismatch = snapshot(story, plan)
+        self.assertEqual(mismatch["beats"][0]["actor_action_metadata_status"], "mismatch")
+        del plan[0]["story_actor_actions"]
+        missing = snapshot(story, plan)
+        self.assertEqual(missing["beats"][0]["actor_action_metadata_status"], "missing_in_plan")
+        plan[0]["story_actor_actions"] = {"owl": "run", "otter": None}
+        invalid = snapshot(story, plan)
+        self.assertEqual(invalid["beats"][0]["actor_action_metadata_status"], "invalid_metadata")
+
     def test_approved_character_and_wardrobe_ids_reach_mp4_review_packet(self):
         story = original_story()
         contract = {
