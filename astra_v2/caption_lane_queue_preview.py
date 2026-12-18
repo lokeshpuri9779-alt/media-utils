@@ -97,13 +97,23 @@ def build_caption_lane_queue_preview(
     if bridge.get("admission_preflight", {}).get("admission_preflight") != "pass":
         raise ValueError("caption_bridge_preflight_not_passed")
 
+    candidate_id = candidate.get("content_id")
+    if not isinstance(candidate_id, str) or not candidate_id.strip():
+        raise ValueError("caption_candidate_content_id_missing")
+    description_lines = [
+        line for line in str(candidate.get("description") or "").splitlines()
+        if not line.startswith("ASTRA-ID:")
+    ]
+    description = "\n".join(line for line in description_lines if line.strip()).rstrip()
+    description = "\n".join(part for part in (description, "ASTRA-ID:" + candidate_id) if part)
+
     preview = {
         "schema": SCHEMA,
-        "candidate_id": candidate["content_id"],
+        "candidate_id": candidate_id,
         "queue_record_preview": {
-            "content_id": candidate["content_id"],
+            "content_id": candidate_id,
             "title": candidate["title"],
-            "description": candidate["description"],
+            "description": description,
             "genre": "nonfiction",
             "format": "short",
             "renderer": "caption_only",
