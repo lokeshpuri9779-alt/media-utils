@@ -9,6 +9,7 @@ import re
 ACTION_PATTERNS=(
     ("repair",r"\b(?:repair|repairs|repaired|repairing|fix|fixes|fixed|fixing|mend|mends|mended|mending|tie|ties|tied|tying|straighten|straightens|straightened|straightening)\b"),
     ("carry",r"\b(?:carry|carries|carried|carrying|lift|lifts|lifted|lifting|hold|holds|held|holding)\b"),
+    ("deliver",r"\b(?:deliver|delivers|delivered|delivering|drop off|drops off|dropped off)\b"),
     ("throw",r"\b(?:throw|throws|threw|thrown|throwing|toss|tosses|tossed|tossing)\b"),
     ("pick",r"\b(?:pick up|picks up|picked up|picking up|grab|grabs|grabbed|grabbing)\b"),
     ("wave",r"\b(?:wave|waves|waved|waving|greet|greets|greeted|greeting)\b"),
@@ -21,6 +22,8 @@ ACTION_PATTERNS=(
     ("catch",r"\b(?:catch|catches|caught|catching|intercept|intercepts|intercepted)\b"),
     ("chase",r"\b(?:chase|chases|chased|chasing|pursue|pursues|pursued|pursuing)\b"),
     ("swim",r"\b(?:swim|swims|swam|swimming|paddle|paddles|paddled|paddling)\b"),
+    ("drift",r"\b(?:drift|drifts|drifted|drifting|float|floats|floated|floating)\b"),
+    ("climb",r"\b(?:climb|climbs|climbed|climbing|scale|scales|scaled|scaling)\b"),
     ("sneak",r"\b(?:sneak|sneaks|sneaked|sneaking|tiptoe|tiptoes|tiptoed|tiptoeing|creep|creeps|crept|creeping)\b"),
     ("run",r"\b(?:run|runs|ran|running|sprint|sprints|sprinted)\b"),
     ("jump",r"\b(?:jump|jumps|jumped|jumping|leap|leaps|leapt|leaped|hops|hopped|hop)\b"),
@@ -194,8 +197,12 @@ def offset(action,t,scale=1.0):
         return 0,round(9*math.sin(t*7)*scale)
     if action=="repair":
         return round(9*math.sin(phase*2.1)*scale),round(15*math.sin(phase*2.1)*scale)
-    if action=="carry":
+    if action=="carry" or action=="deliver":
         return round(12*math.sin(t*1.3)*scale),round(4*abs(math.sin(phase))*scale)
+    if action=="drift":
+        return round(22*_ease_progress(t, 2.0)*scale),round(5*math.sin(phase*.6)*scale)
+    if action=="climb":
+        return round(7*math.sin(t*1.8)*scale),round(-34*_ease_progress(t, 2.0)*scale)
     if action=="throw":
         return round(24*math.sin(phase*.55)*scale),round(-38*max(0,math.sin(phase*.55))*scale)
     if action=="pick":
