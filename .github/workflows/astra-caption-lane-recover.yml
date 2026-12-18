@@ -95,6 +95,7 @@ jobs:
             --expected-channel-id UCc9fHSuRnqq_C2C0DpLyRRg
 
       - name: Reconcile confirmed upload to latest durable state
+        # A newer state is accepted only when both ledgers already contain this exact publication.
         shell: bash
         run: |
           set -euo pipefail
