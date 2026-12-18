@@ -89,7 +89,7 @@ class CaptionPublisherCandidateProjectionTests(unittest.TestCase):
         self.assertTrue(queue["single_upload_authorization_supported"])
         self.assertFalse(queue["persistent_queue_writer_implemented"])
         self.assertIn(
-            "persistent_queue_writer_or_explicit_one_shot_release_path_not_implemented",
+            "persistent_queue_writer_not_implemented; current_supported_route_is_signed_one_shot_release",
             queue["blockers"],
         )
         self.assertFalse(result["production_ready"])
