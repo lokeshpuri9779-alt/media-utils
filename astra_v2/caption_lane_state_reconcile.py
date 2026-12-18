@@ -110,6 +110,16 @@ def reconcile_confirmed_caption_upload(
     if duplicate_raw.get("schema_version") != 1 or not isinstance(duplicate_raw.get("published"), dict) or not isinstance(duplicate_raw.get("stories"), list):
         raise ValueError("duplicate_protection_schema_invalid")
 
+    # Fail closed on malformed durable ledger rows. Silently skipping an
+    # empty/non-object row could allow a duplicate video to be reconciled.
+    for ledger_name, ledger in (("state", state_raw["published"]), ("duplicate", duplicate_raw["published"])):
+        for existing_candidate, item in ledger.items():
+            if (not isinstance(existing_candidate, str) or not existing_candidate.strip()
+                    or not isinstance(item, dict)
+                    or not isinstance(item.get("video_id"), str)
+                    or not item.get("video_id").strip()):
+                raise ValueError("caption_upload_" + ledger_name + "_ledger_entry_invalid")
+
     state_existing = state_raw["published"].get(candidate_id)
     duplicate_existing = duplicate_raw["published"].get(candidate_id)
 
