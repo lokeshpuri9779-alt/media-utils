@@ -162,6 +162,45 @@ class CaptionLanePlatformObserverTests(unittest.TestCase):
             self.observe(client_factory=DuplicateClient)
         self.assertFalse(self.output.exists())
 
+    def test_paginates_complete_upload_history_before_signing(self):
+        class PaginatedClient(FakeClient):
+            def get(self, url, params, headers=None):
+                if url.endswith("/playlistItems"):
+                    if not params.get("pageToken"):
+                        return Response({
+                            "items": [{"contentDetails": {"videoId": "video-1"}}],
+                            "nextPageToken": "page-2",
+                        })
+                    return Response({
+                        "items": [{"contentDetails": {"videoId": "video-2"}}],
+                    })
+                if url.endswith("/videos"):
+                    ids = params["id"].split(",")
+                    return Response({"items": [{
+                        "id": video_id,
+                        "snippet": {
+                            "title": "An unrelated older upload " + video_id,
+                            "description": "ASTRA-ID:unrelated-" + video_id,
+                            "publishedAt": "2026-12-17T08:00:00Z",
+                        },
+                        "status": {"privacyStatus": "private", "uploadStatus": "processed"},
+                        "processingDetails": {"processingStatus": "succeeded"},
+                    } for video_id in ids]})
+                return super().get(url, params, headers)
+        result = self.observe(client_factory=PaginatedClient)
+        self.assertTrue(result["history_complete"])
+        self.assertTrue(self.output.exists())
+
+    def test_fails_closed_when_video_details_are_missing(self):
+        class IncompleteClient(FakeClient):
+            def get(self, url, params, headers=None):
+                if url.endswith("/videos"):
+                    return Response({"items": []})
+                return super().get(url, params, headers)
+        with self.assertRaisesRegex(ValueError, "video_details_incomplete"):
+            self.observe(client_factory=IncompleteClient)
+        self.assertFalse(self.output.exists())
+
     def test_refuses_existing_receipt(self):
         self.output.write_text("keep")
         with self.assertRaisesRegex(ValueError, "already_exists"):
