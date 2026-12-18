@@ -57,6 +57,28 @@ def _external_registry(path, bundle_root):
     return registry
 
 
+def _caption_qa_summary(review: dict) -> dict:
+    """Project only authenticated whole-video caption evidence; never infer scene coverage."""
+    summary = {
+        "status": "pass",
+        "burned_in": review.get("burned_in_caption_evidence") is True,
+        "coverage_scope": "whole_video_caption_track",
+        "caption_coverage_complete": review.get("caption_coverage_complete") is True,
+        "caption_phrases": review.get("caption_count"),
+        "covered_words": review.get("captioned_words"),
+        "failures": [],
+        "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
+    }
+    if (summary["burned_in"] is not True
+            or summary["caption_coverage_complete"] is not True
+            or type(summary["caption_phrases"]) is not int
+            or summary["caption_phrases"] < 1
+            or type(summary["covered_words"]) is not int
+            or summary["covered_words"] < 1):
+        raise ValueError("caption_render_qa_not_verified")
+    return summary
+
+
 def sign_caption_production_approval(
     *, bundle_dir, independent_public_key, editorial_public_key,
     qa_registry_path, qa_public_key, production_private_key, production_public_key,
@@ -366,23 +388,7 @@ def verify_caption_production_approval(
         Ed25519PublicKey.from_public_bytes(raw_key).verify(signature, _canonical(record))
     except (ValueError, TypeError, InvalidSignature) as exc:
         raise ValueError("production_approval_signature_invalid") from exc
-    caption_qa = {
-        "status": "pass",
-        "burned_in": review.get("burned_in_caption_evidence") is True,
-        "coverage_scope": "whole_video_caption_track",
-        "caption_coverage_complete": review.get("caption_coverage_complete") is True,
-        "caption_phrases": review.get("caption_count"),
-        "covered_words": review.get("captioned_words"),
-        "failures": [],
-        "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
-    }
-    if (caption_qa["burned_in"] is not True
-            or caption_qa["caption_coverage_complete"] is not True
-            or type(caption_qa["caption_phrases"]) is not int
-            or caption_qa["caption_phrases"] < 1
-            or type(caption_qa["covered_words"]) is not int
-            or caption_qa["covered_words"] < 1):
-        raise ValueError("caption_render_qa_not_verified")
+    caption_qa = _caption_qa_summary(review)
 
     return {
         "status": "production_approval_signature_verified_for_integration_review",
