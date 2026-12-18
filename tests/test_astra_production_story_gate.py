@@ -46,8 +46,8 @@ class ProductionStoryGateTests(unittest.TestCase):
         }
         cases = (
             ({"visual": "signal",
-              "speech": "An owl watched a stranger arrive before dawn.",
-              "visual_prompt": "signal: An owl watched a stranger arrive."},
+              "speech": "An owl watched storm clouds gather before dawn.",
+              "visual_prompt": "signal: An owl watched storm clouds gather."},
              "signal_graphic_does_not_depict_narrated_event"),
             ({"visual": "forest",
               "speech": "The stationmaster carried the missing papers.",
@@ -55,7 +55,7 @@ class ProductionStoryGateTests(unittest.TestCase):
              "human_actor_not_supported_by_directed_icons"),
         )
         for beat, expected in cases:
-            story = {**base, "story_beats": [beat]}
+            story = {**base, "story_beats": [beat, {"visual": "forest", "speech": "The rabbit waited beneath the old oak.", "visual_prompt": "forest: A rabbit waits beneath an oak."}]}
             with self.subTest(expected=expected):
                 issues = candidate_issues(story)
                 self.assertTrue(any(expected in issue for issue in issues), issues)
@@ -69,8 +69,8 @@ class ProductionStoryGateTests(unittest.TestCase):
             "title": "A Story",
             "content_id": "multi-scene-preflight-regression",
             "story_beats": [
-                {"visual": "signal", "speech": "A child watched a stranger arrive.",
-                 "visual_prompt": "signal: A child watched a stranger arrive."},
+                {"visual": "signal", "speech": "An owl watched storm clouds gather.",
+                 "visual_prompt": "signal: An owl watched storm clouds gather."},
                 {"visual": "forest", "speech": "The stationmaster carried the papers.",
                  "visual_prompt": "forest: The stationmaster carries the papers."},
             ],
