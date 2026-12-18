@@ -166,6 +166,12 @@ def sign_caption_lane_publish_authorization(
     output = Path(output_path)
     if output.is_symlink() or output.exists():
         raise ValueError("publish_authorization_output_already_exists")
+    try:
+        output.resolve().relative_to(root)
+    except ValueError:
+        pass
+    else:
+        raise ValueError("publish_authorization_output_must_be_outside_sealed_bundle")
     output.parent.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     try:
