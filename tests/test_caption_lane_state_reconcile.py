@@ -61,6 +61,17 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.assertEqual(state["published"]["candidate-1"]["video_id"], "abcdefghijk")
         self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "abcdefghijk")
 
+    def test_rejects_future_dated_upload_evidence(self):
+        data = json.loads(self.result_path.read_text())
+        data["uploaded_at"] = "2026-12-14T12:06:00+00:00"
+        self.result_path.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "timestamp_in_future"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path, duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path, upload_attempt_path=self.attempt_path, now=NOW)
+        self.assertEqual(json.loads(self.state_path.read_text())["published"], {})
+        self.assertEqual(json.loads(self.duplicate_path.read_text())["published"], {})
+
     def test_historical_recovery_does_not_consume_current_day_quota(self):
         data = json.loads(self.result_path.read_text())
         data["uploaded_at"] = "2026-12-12T12:00:00+00:00"
