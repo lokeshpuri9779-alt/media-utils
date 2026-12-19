@@ -248,3 +248,21 @@ calls, protect the journal branch, require the exact repository and branch,
 verify every API response, and preserve immutable commits. It must never write
 to `astra-state` through this journal backend. Until that integration and its
 end-to-end race tests exist, cross-run journal persistence remains pending.
+
+### GitHub CLI adapter implementation
+
+`GitHubCLIAdapter` now implements the Git Database API contract through the
+authenticated `gh api` client. It pins the repository, journal branch and
+journal path; validates response shapes and Git object SHAs; reads the journal
+at the observed commit; creates a blob, replacement tree and single-parent
+commit; and PATCHes the branch ref with `force: false`. The adapter rejects
+other repositories, branches, paths, and forced updates.
+
+The adapter and CAS orchestration are unit-tested with mocked API responses.
+They have **not** yet been run against a live journal branch. The branch has
+not been created or protected, and no workflow currently receives
+`contents: write` for this purpose. Before production integration, create and
+protect the dedicated journal branch, validate repository rules, use a
+least-privilege workflow token, and perform a controlled non-production
+read/write/readback test. Keep the write token out of video-generation and
+upload jobs.
