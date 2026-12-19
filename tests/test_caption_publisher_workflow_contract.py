@@ -37,9 +37,9 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
 
 
     def test_generation_job_is_read_only_and_aggregator_write_is_scoped(self):
-        self.assertIn("permissions:\\n  contents: read", BATCH)
+        self.assertIn("permissions:\n  contents: read", BATCH)
         aggregate = BATCH.split("  aggregate-history:", 1)[1]
-        self.assertIn("permissions:\\n      contents: write", aggregate)
+        self.assertIn("permissions:\n      contents: write", aggregate)
         generation = BATCH.split("  generate-and-render:", 1)[1].split("  aggregate-history:", 1)[0]
         self.assertNotIn("contents: write", generation)
         self.assertNotIn("YOUTUBE_CLIENT_ID", generation)
