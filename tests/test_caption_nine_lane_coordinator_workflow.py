@@ -24,6 +24,13 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertIn('run.get("conclusion") != "success"', WORKFLOW)
         self.assertIn('run.get("head_branch") != "main"', WORKFLOW)
 
+    def test_all_nine_preflight_snapshots_must_match_current_durable_state(self):
+        self.assertIn("Require all nine fresh-preflight snapshots to match current durable state", WORKFLOW)
+        self.assertIn('git fetch --no-tags origin astra-state', WORKFLOW)
+        self.assertIn('snapshot.get("source_commit")', WORKFLOW)
+        self.assertIn('commit != current', WORKFLOW)
+        self.assertIn("Nine lane approvals were not based on one identical durable-state snapshot", WORKFLOW)
+
     def test_each_bundle_lane_is_bound_to_manifest_and_full_signed_verifier(self):
         self.assertIn('candidate.get("content_type") != lane', WORKFLOW)
         self.assertIn("astra_v2.caption_lane_single_upload", WORKFLOW)
