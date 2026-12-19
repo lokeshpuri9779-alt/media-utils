@@ -189,6 +189,11 @@ class GitHubCLIAdapter:
         sha = value.get("sha")
         if not isinstance(sha, str) or not _COMMIT.fullmatch(sha):
             raise ValueError("github_cas_commit_response_invalid")
+        parents = value.get("parents")
+        if (not isinstance(parents, list) or len(parents) != 1
+                or not isinstance(parents[0], dict)
+                or parents[0].get("sha") != parent_sha):
+            raise ValueError("github_cas_commit_parent_response_mismatch")
         return sha
 
     def update_ref(self, branch: str, commit_sha: str, *, force: bool) -> str:
