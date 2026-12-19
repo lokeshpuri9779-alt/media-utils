@@ -131,6 +131,26 @@ require each later reconciliation's starting commit to equal the previous
 reconciliation's resulting commit. These checks prevent parallel lane
 acceptance and broken durable-state histories in a resumed journal.
 
+
+## Immutable journal handoff contract
+
+`astra_v2.caption_lane_serial_handoff` validates the envelope required for a
+future resumable artifact handoff. It binds the journal to a successful
+same-repository run on `main`, the dedicated coordinator workflow path, a
+run-specific artifact name, a numeric artifact ID, the source head commit, and
+a SHA-256 artifact digest. It also validates the embedded journal and its
+canonical digest. The result explicitly remains non-authorizing and reports
+`upload_called: false`.
+
+This validator checks metadata consistency; it does **not** prove that the
+metadata came from GitHub or that the supplied artifact bytes match the
+declared digest. A workflow integration must fetch run and artifact metadata
+directly from the GitHub API, download the exact artifact ID, verify its
+GitHub-provided digest against the downloaded archive, validate the journal
+inside it, and reject expired, deleted, or mismatched artifacts. Never trust
+caller-supplied run status, artifact IDs, or digests without that independent
+API readback. The handoff contract tests are included in Caption Contract CI.
+
 ## Deliberately not enabled
 
 The per-release `workflow_run` publisher trigger has now been removed. The
