@@ -93,6 +93,8 @@ on:
       - "tests/test_caption_lane_serial_artifact.py"
       - "tests/test_caption_serial_journal_resume_workflow.py"
       - ".github/workflows/astra-caption-serial-journal-resume.yml"
+      - "tests/test_caption_batch_history_workflow.py"
+      - ".github/workflows/astra-parallel-caption-batch.yml"
   pull_request:
     paths:
       - "astra_v2/caption_lane_github_journal_pr.py"
