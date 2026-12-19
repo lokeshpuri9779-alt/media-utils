@@ -1,11 +1,8 @@
 name: ASTRA V2 - Preload Approved Videos
 
 on:
+  # Legacy video-generation pipeline is manual-only while public publishing is disabled.
   workflow_dispatch:
-  schedule:
-    # Refill approved inventory every six hours; publisher runs only after a successful preload.
-    # The 10-minute cadence caused nine-lane runner churn while publication is disabled.
-    - cron: '0 */6 * * *'
 
 # Keep one coherent nine-lane render batch active at a time.
 # Scheduled triggers that arrive during a batch must not cancel its jobs.
