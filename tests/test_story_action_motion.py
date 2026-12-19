@@ -14,6 +14,14 @@ class StoryActionMotionTests(unittest.TestCase):
             "Together the fox and rabbit carried the glowing lantern."
         ), {"fox": "carry", "rabbit": "carry"})
 
+    def test_discovery_and_following_verbs_drive_visible_character_actions(self):
+        self.assertEqual(infer_actor_actions(
+            "The mouse and squirrel found an empty flowerpot."
+        ), {"mouse": "look", "squirrel": "look"})
+        self.assertEqual(infer_actor_actions(
+            "The squirrel spotted a line of soil while the mouse followed it."
+        ), {"squirrel": "look", "mouse": "walk"})
+
     def test_actor_action_inference_ignores_ambiguous_or_unknown_subjects(self):
         self.assertEqual(infer_actor_actions("The lantern was repaired carefully."), {})
         self.assertEqual(infer_actor_actions("The fox and rabbit saw the storm."), {})
