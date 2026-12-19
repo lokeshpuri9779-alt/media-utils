@@ -112,6 +112,7 @@ def _content_tokens(premise: str) -> set[str]:
 
 
 ENGAGEMENT_FORMATS = {
+    "mystery": ["clue_by_clue", "suspect_elimination", "evidence_reveal"],
     "brain_puzzle": ["timed_challenge", "predict_then_reveal", "spot_the_flaw", "memory_test"],
     "logic_puzzle": ["timed_challenge", "predict_then_reveal", "elimination_game"],
     "riddle": ["mystery_question", "clue_by_clue", "predict_then_reveal"],
