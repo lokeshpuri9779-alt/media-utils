@@ -133,4 +133,6 @@ def append_journal_event(journal: dict[str, Any], *, event: str, lane: str, cand
         "candidate_id": candidate_id,
     }
     entry = {**body, "event_hash": _canonical_hash(body)}
-    return {**journal, "events": [*journal["events"], entry]}
+    updated = {**journal, "events": [*journal["events"], entry]}
+    validate_serial_journal(updated)
+    return updated
