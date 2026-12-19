@@ -49,6 +49,8 @@ on:
       - ".github/workflows/astra-caption-lane-publish.yml"
       - ".github/workflows/astra-caption-lane-recover.yml"
       - ".github/workflows/astra-caption-release-bundle.yml"
+      - ".github/workflows/astra-caption-nine-lane-coordinator.yml"
+      - "tests/test_caption_nine_lane_coordinator_workflow.py"
   pull_request:
     paths:
       - "astra_v2/caption_handoff_contract.py"
@@ -70,6 +72,8 @@ on:
       - ".github/workflows/astra-caption-lane-publish.yml"
       - ".github/workflows/astra-caption-lane-recover.yml"
       - ".github/workflows/astra-caption-release-bundle.yml"
+      - ".github/workflows/astra-caption-nine-lane-coordinator.yml"
+      - "tests/test_caption_nine_lane_coordinator_workflow.py"
       - "astra_v2/caption_lane_platform_preflight.py"
       - "astra_v2/caption_lane_platform_observer.py"
       - "astra_v2/caption_lane_release_authorization.py"
@@ -137,4 +141,5 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_single_upload.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_state_reconcile.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_batch_manifest.py" -v
+          python -m unittest discover -s tests -p "test_caption_nine_lane_coordinator_workflow.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_recovery.py" -v
