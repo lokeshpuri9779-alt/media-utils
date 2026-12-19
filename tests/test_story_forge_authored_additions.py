@@ -19,6 +19,11 @@ EXPECTED = {
     "The Mouse and the Market Bell",
     "The Copper Fin Rescue",
     "The Chest Blocking Fernwood Path",
+    "The Fox and the Frosted Fern",
+    "The Otter and the Round Stone",
+    "The Owl and the Dawn Dew",
+    "The Rabbit and the Willow Seeds",
+    "The Squirrel and the Pine Cone",
 }
 
 class AuthoredAdditionsTests(unittest.TestCase):
