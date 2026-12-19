@@ -347,3 +347,42 @@ evidence. This is a local plan only: no journal branch update, state-ledger
 mutation, YouTube credential, or upload occurs. The next live-system step
 remains gated on branch protection, signed per-item approvals, and explicit
 publication authorization.
+
+
+## Critical journal protection / writer compatibility blocker
+
+The current `GitHubCLIAdapter` appends by creating a commit and moving
+`refs/heads/astra-caption-journal` directly with a non-forced GitHub ref
+update. The runtime policy guard also requires pull-request reviews and the
+`caption-contracts` status check. A branch rule that requires PR review
+normally rejects direct ref updates, including this CAS writer. Therefore the
+current adapter and the proposed PR-required branch policy are not yet
+compatible. Do not configure the branch with required PR reviews and then
+assume the direct CAS writer will work; do not weaken protections or add a
+broad Actions bypass to make it work.
+
+Before granting any workflow write permission, choose and implement one
+explicit architecture:
+
+1. **Review-gated journal PRs (safest default):** the writer creates a
+   short-lived journal branch and a PR against `astra-caption-journal`.
+   Contract CI validates the journal transition; a human reviewer approves
+   and merges it. The coordinator must pause and resume after merge readback.
+   This preserves review requirements but adds human approval latency and
+   means the current direct-ref CAS append path must be replaced by a PR
+   transaction.
+
+2. **Dedicated journal-writer GitHub App:** only if the repository owner
+   explicitly accepts a narrowly scoped bot exception. Configure a ruleset
+   bypass for that exact App identity, while retaining force-push and deletion
+   restrictions and all applicable status checks. The App must have only the
+   minimum contents permission on this repository; generation and upload jobs
+   must never receive its token. This requires owner-side administration and
+   an end-to-end protected-branch test. A general `GITHUB_TOKEN` or broad
+   Actions bypass is not an acceptable substitute.
+
+Until one architecture is selected, implemented, and tested against the real
+protected branch, keep the coordinator `contents: read`, the append command
+dry-run-only, and all publication gates disabled. Unit tests of mocked CAS
+responses do not establish that GitHub will accept the update under the
+configured branch rules.
