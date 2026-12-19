@@ -162,3 +162,32 @@ alone is not a FIFO queue and is not sufficient to coordinate nine workflows.
 
 The live execution switch remains protected and off. This design change does
 not create approvals, enable uploads, or publish videos.
+
+## GitHub-verified serial journal resume workflow
+
+`.github/workflows/astra-caption-serial-journal-resume.yml` adds a manual-only,
+read-only dry-run path for inspecting a prior coordinator journal artifact. The
+operator supplies a source run ID and exact artifact ID; neither value is
+trusted without independent GitHub API lookup. The workflow verifies the
+source run's exact coordinator workflow path, successful conclusion, same
+repository, protected `main` branch, and commit identity. It then finds the
+artifact by ID within that run, checks its exact run-specific name and expiry
+status, downloads the ZIP by artifact ID, and compares the downloaded archive
+bytes against GitHub's `sha256:<hex>` artifact digest.
+
+`astra_v2.caption_lane_serial_artifact` performs the local archive checks:
+bounded archive and expanded sizes, ZIP path traversal rejection, symlink and
+encrypted-entry rejection, exactly one journal JSON file, strict JSON parsing,
+and full serial-journal validation. Its regression tests cover digest mismatch,
+missing/ambiguous journal files, unsafe paths, and malformed journal content.
+The workflow then constructs a handoff envelope only from API-read metadata and
+validated archive contents, runs the handoff validator, and preserves the
+journal and verification evidence in a new 30-day artifact.
+
+This resume workflow has only `actions: read` and `contents: read` permissions.
+It does not write repository state, dispatch another workflow, create
+signatures or approvals, access YouTube credentials, or call an upload API.
+The journal's hash chain establishes internal continuity only; it is not
+author authentication or proof of independent approval. Caption Contract CI
+covers the archive validator tests. End-to-end execution against a real
+coordinator artifact is still required before relying on the workflow.
