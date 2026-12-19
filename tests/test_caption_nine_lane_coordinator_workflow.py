@@ -62,7 +62,7 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
     def test_coordinator_plans_one_next_item_from_verified_journal_snapshot(self):
         readback = WORKFLOW.index("Verify durable serial journal branch before batch validation")
         planner = WORKFLOW.index("Plan next serial journal acceptance without writing")
-        journal_artifact = WORKFLOW.index("Create initial dry-run serial journal artifact")
+        journal_artifact = WORKFLOW.index("Preserve verified serial journal snapshot artifact")
         self.assertLess(readback, planner)
         self.assertLess(planner, journal_artifact)
         self.assertIn('readback["journal"]', WORKFLOW)
