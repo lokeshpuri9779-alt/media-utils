@@ -47,6 +47,10 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN", generation)
         self.assertIn("Upload this lane's review package", generation)
 
+    def test_aggregator_has_a_bounded_runtime(self):
+        aggregate = BATCH.split("  aggregate-history:", 1)[1]
+        self.assertIn("timeout-minutes: 10", aggregate)
+
     def test_nine_lane_outputs_are_separate_review_artifacts(self):
         for lane in (
             "brain_puzzle", "science_explained", "india_gk",
