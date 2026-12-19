@@ -17,7 +17,9 @@ on:
       - "astra_v2/caption_lane_single_upload.py"
       - "astra_v2/caption_lane_state_reconcile.py"
       - "astra_v2/caption_lane_batch_manifest.py"
+      - "astra_v2/caption_lane_batch_state.py"
       - "tests/test_caption_lane_batch_manifest.py"
+      - "tests/test_caption_lane_batch_state.py"
       - "astra_v2/caption_lane_fresh_preflight.py"
       - "astra_v2/caption_lane_queue_preview.py"
       - "astra_v2/caption_lane_queue_write_preview.py"
@@ -141,5 +143,6 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_single_upload.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_state_reconcile.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_batch_manifest.py" -v
+          python -m unittest discover -s tests -p "test_caption_lane_batch_state.py" -v
           python -m unittest discover -s tests -p "test_caption_nine_lane_coordinator_workflow.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_recovery.py" -v
