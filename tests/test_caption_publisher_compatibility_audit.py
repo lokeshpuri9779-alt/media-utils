@@ -44,6 +44,16 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
             "verified": True,
             "candidate_id": self.candidate["content_id"],
             "caption_duration_profile": "legacy_review_28_40_v1",
+            "caption_qa": {
+                "status": "pass",
+                "burned_in": True,
+                "coverage_scope": "whole_video_caption_track",
+                "caption_coverage_complete": True,
+                "caption_phrases": 4,
+                "covered_words": 42,
+                "failures": [],
+                "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
+            },
             "production_approved": False,
             "production_ready": False,
             "publisher_eligible": False,
@@ -75,10 +85,16 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
         self.assertEqual(report["caption_duration_profile"], "legacy_review_28_40_v1")
         self.assertEqual(report["duration_contracts"]["caption_renderer_seconds"]["minimum"], 28.0)
         self.assertEqual(report["duration_contracts"]["batch_aggregator_seconds"]["maximum"], 40.0)
-        self.assertIn(
-            "caption_sidecar_presence_does_not_prove_burned_in_caption_qa",
-            report["blockers"],
+        self.assertTrue(report["publisher_required_fields_present"]["caption_qa.status_pass"])
+        self.assertTrue(report["publisher_required_fields_present"]["caption_qa.burned_in_true"])
+        self.assertTrue(report["publisher_required_fields_present"]["caption_qa.words_covered"])
+        self.assertFalse(report["publisher_required_fields_present"]["caption_qa.scene_coverage_complete"])
+        self.assertEqual(
+            report["proposed_mapping_only"]["caption_qa"]["coverage_scope"],
+            "whole_video_caption_track",
         )
+        self.assertIn("caption_renderer_has_no_per_scene_caption_mapping", report["blockers"])
+        self.assertNotIn("caption_sidecar_presence_does_not_prove_burned_in_caption_qa", report["blockers"])
         self.assertTrue((self.root / "publisher-compatibility-audit.json").is_file())
         verify.assert_called_once()
 
