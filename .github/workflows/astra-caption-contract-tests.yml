@@ -21,6 +21,8 @@ on:
       - "astra_v2/caption_lane_serial_gate.py"
       - "astra_v2/caption_lane_serial_journal.py"
       - "tests/test_caption_lane_serial_journal.py"
+      - "astra_v2/caption_lane_serial_handoff.py"
+      - "tests/test_caption_lane_serial_handoff.py"
       - "tests/test_caption_lane_batch_manifest.py"
       - "tests/test_caption_lane_batch_state.py"
       - "tests/test_caption_lane_serial_gate.py"
@@ -152,5 +154,6 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_batch_state.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_gate.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_journal.py" -v
+          python -m unittest discover -s tests -p "test_caption_lane_serial_handoff.py" -v
           python -m unittest discover -s tests -p "test_caption_nine_lane_coordinator_workflow.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_recovery.py" -v
