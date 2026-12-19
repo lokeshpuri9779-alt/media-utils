@@ -960,6 +960,11 @@ STORY_ENVIRONMENTS = {
     "fox-warm-spring": "forest",
     "otter-still-pool": "forest",
     "owl-moon-shadow": "forest",
+    "fox-frosted-fern": "forest",
+    "otter-round-stone": "forest",
+    "owl-dawn-dew": "forest",
+    "rabbit-willow-seeds": "forest",
+    "squirrel-pine-cone": "forest",
 }
 
 
