@@ -14,6 +14,7 @@ class FakeGitHub:
         self.updated_force = None
         self.commit_parent = None
         self.commit = "d" * 40
+        self.pending_journal = None
     def read_ref(self, branch):
         assert branch == BRANCH
         return self.ref
@@ -25,7 +26,7 @@ class FakeGitHub:
         return self.journal
     def create_blob(self, content):
         import json
-        self.journal = json.loads(content)
+        self.pending_journal = json.loads(content)
         return "e" * 40
     def create_tree(self, base_tree_sha, path, blob_sha):
         assert base_tree_sha == self.tree and path == JOURNAL_PATH
@@ -38,6 +39,7 @@ class FakeGitHub:
         if self.ref != self.commit_parent:
             raise RuntimeError("non-fast-forward")
         self.ref = commit_sha
+        self.journal = self.pending_journal
         return commit_sha
 
 class CaptionLaneGitHubCASTests(unittest.TestCase):
