@@ -1,0 +1,130 @@
+name: ASTRA Caption - Nine-Lane Coordinator (Dry Run)
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_json:
+        description: Exact nine-entry signed release-bundle manifest JSON
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: astra-caption-nine-lane-coordinator
+  cancel-in-progress: false
+
+jobs:
+  validate-all-nine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      ASTRA_CAPTION_PUBLISH_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PUBLISH_PUBLIC_KEY }}
+      ASTRA_CAPTION_RELEASE_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_RELEASE_PUBLIC_KEY }}
+      ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY }}
+      ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY }}
+      ASTRA_CAPTION_QA_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_QA_PUBLIC_KEY }}
+      ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY }}
+      ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
+      ASTRA_EXPECTED_CHANNEL_ID: UCc9fHSuRnqq_C2C0DpLyRRg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Validate nine-lane manifest
+        env:
+          MANIFEST_JSON: ${{ inputs.manifest_json }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/astra-caption-coordinator"
+          printf '%s' "$MANIFEST_JSON" > "$RUNNER_TEMP/astra-caption-coordinator/manifest.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from astra_v2.caption_lane_batch_manifest import validate_manifest
+          p = Path(os.environ["RUNNER_TEMP"]) / "astra-caption-coordinator/manifest.json"
+          value = validate_manifest(json.loads(p.read_text(encoding="utf-8")))
+          p.write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
+          PY
+
+      - name: Verify source run identities and download all nine artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p caption-coordinator/bundles
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "astra-caption-coordinator"
+          manifest = json.loads((root / "manifest.json").read_text())
+          repo = os.environ["GITHUB_REPOSITORY"]
+          workflows = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/workflows","--paginate"],text=True))
+          ids = [w["id"] for w in workflows.get("workflows",[]) if w.get("path")==".github/workflows/astra-caption-release-bundle.yml"]
+          if len(ids) != 1: raise SystemExit("Dedicated release workflow ID missing or ambiguous")
+          verified = []
+          for e in manifest["entries"]:
+              run = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs/{e['source_run_id']}"],text=True))
+              if run.get("workflow_id") != ids[0] or run.get("status") != "completed" or run.get("conclusion") != "success":
+                  raise SystemExit("Source run is not a successful dedicated release-bundle run: "+e["source_run_id"])
+              if run.get("head_branch") != "main" or (run.get("head_repository") or {}).get("full_name") != repo:
+                  raise SystemExit("Source run repository or branch mismatch: "+e["source_run_id"])
+              target = Path("caption-coordinator/bundles") / e["lane"]
+              target.mkdir(parents=True, exist_ok=True)
+              subprocess.run(["gh","run","download",e["source_run_id"],"--repo",repo,"--name",e["artifact_name"],"--dir",str(target)],check=True)
+              verified.append({"lane":e["lane"],"source_run_id":e["source_run_id"],"artifact_name":e["artifact_name"],"url":run.get("html_url")})
+          (root/"source-run-verification.json").write_text(json.dumps({"verified":verified},indent=2)+"\n")
+          PY
+
+      - name: Verify every signed bundle in dry-run mode
+        run: |
+          set -euo pipefail
+          for name in ASTRA_CAPTION_PUBLISH_PUBLIC_KEY ASTRA_CAPTION_RELEASE_PUBLIC_KEY ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY ASTRA_CAPTION_QA_PUBLIC_KEY ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY ASTRA_CAPTION_PLATFORM_PUBLIC_KEY; do
+            test -n "${!name}" || { echo "::error::Missing trusted key: $name"; exit 1; }
+          done
+          mkdir -p "$RUNNER_TEMP/astra-caption-keys" "$RUNNER_TEMP/astra-caption-trusted"
+          printf '%s\n' "$ASTRA_CAPTION_PUBLISH_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/publish.pub"
+          printf '%s\n' "$ASTRA_CAPTION_RELEASE_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/release.pub"
+          printf '%s\n' "$ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/independent.pub"
+          printf '%s\n' "$ASTRA_CAPTION_EDITORIAL_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/editorial.pub"
+          printf '%s\n' "$ASTRA_CAPTION_QA_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/qa.pub"
+          printf '%s\n' "$ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/production.pub"
+          printf '%s\n' "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/platform.pub"
+          python -m pip install --disable-pip-version-check 'httpx==0.28.1' 'cryptography==46.0.1'
+          python - <<'PY'
+          import json, os, shutil, subprocess
+          from pathlib import Path
+          lanes=("brain_puzzle","science_explained","india_gk","money_business","mystery","geography_gk","psychology","what_if","trending_topics")
+          base=Path("caption-coordinator/bundles")
+          keys=Path(os.environ["RUNNER_TEMP"])/"astra-caption-keys"
+          trusted=Path(os.environ["RUNNER_TEMP"])/"astra-caption-trusted"
+          reports=[]
+          for lane in lanes:
+              bundle=base/lane
+              required=("candidate.json","rayvan-short.mp4","rayvan-short.captions.json","caption-lane-queue-preview.json","caption-lane-fresh-preflight.json","caption-lane-queue-write-preview.json","caption-lane-release-authorization.json","caption-lane-publish-authorization.json","platform-preflight.json","production-approval.json","publisher-candidate-projection.json","trusted-qa-registry.json")
+              missing=[x for x in required if not (bundle/x).is_file() or (bundle/x).stat().st_size==0]
+              if missing: raise SystemExit(f"{lane}: missing bundle files: {missing}")
+              candidate=json.loads((bundle/"candidate.json").read_text())
+              if candidate.get("content_type") != lane: raise SystemExit(f"{lane}: candidate lane mismatch")
+              registry=trusted/f"{lane}-qa-registry.json"
+              shutil.copy2(bundle/"trusted-qa-registry.json",registry)
+              args=["python","-m","astra_v2.caption_lane_single_upload","--bundle",str(bundle),"--authorization",str(bundle/"caption-lane-publish-authorization.json"),"--publish-public-key",str(keys/"publish.pub"),"--queue-authorization",str(bundle/"caption-lane-release-authorization.json"),"--release-public-key",str(keys/"release.pub"),"--independent-public-key",str(keys/"independent.pub"),"--editorial-public-key",str(keys/"editorial.pub"),"--qa-registry",str(registry),"--qa-public-key",str(keys/"qa.pub"),"--production-public-key",str(keys/"production.pub"),"--platform-receipt",str(bundle/"platform-preflight.json"),"--platform-public-key",str(keys/"platform.pub"),"--expected-channel-id",os.environ["ASTRA_EXPECTED_CHANNEL_ID"]]
+              result=subprocess.run(args,check=True,capture_output=True,text=True)
+              reports.append({"lane":lane,"status":"verified_no_upload","stdout":result.stdout.strip()})
+              print("Verified "+lane+"; upload not invoked.")
+          Path("caption-coordinator/dry-run-report.json").write_text(json.dumps({"schema":"astra.caption.nine_lane_dry_run_report.v1","execution_mode":"dry_run","upload_called":False,"verified_count":len(reports),"entries":reports},indent=2)+"\n")
+          PY
+
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-nine-lane-dry-run-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/astra-caption-coordinator/
+            caption-coordinator/
+          if-no-files-found: warn
+          retention-days: 30
