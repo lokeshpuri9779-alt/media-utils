@@ -141,6 +141,8 @@ class GitHubCLIAdapter:
         if not _COMMIT.fullmatch(commit_sha):
             raise ValueError("github_cas_commit_sha_invalid")
         value = self._api("repos/" + self.repository + "/git/commits/" + commit_sha)
+        if value.get("sha") != commit_sha:
+            raise ValueError("github_cas_commit_identity_mismatch")
         tree_sha = value.get("tree", {}).get("sha")
         if not isinstance(tree_sha, str) or not _COMMIT.fullmatch(tree_sha):
             raise ValueError("github_cas_commit_tree_invalid")
@@ -179,6 +181,14 @@ class GitHubCLIAdapter:
         sha = value.get("sha")
         if not isinstance(sha, str) or not _COMMIT.fullmatch(sha):
             raise ValueError("github_cas_tree_response_invalid")
+        entries = value.get("tree")
+        if (not isinstance(entries, list) or len(entries) != 1
+                or not isinstance(entries[0], dict)
+                or entries[0].get("path") != path
+                or entries[0].get("mode") != "100644"
+                or entries[0].get("type") != "blob"
+                or entries[0].get("sha") != blob_sha):
+            raise ValueError("github_cas_tree_entry_response_mismatch")
         return sha
 
     def create_commit(self, message: str, tree_sha: str, parent_sha: str) -> str:
