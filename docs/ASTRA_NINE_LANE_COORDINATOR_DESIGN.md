@@ -28,7 +28,9 @@ for every entry before any live upload.
 ## Required coordinator sequence
 
 1. Validate the manifest and all nine source-run identities/artifacts.
-2. Verify all nine signed bundles and confirm each lane matches its manifest row.
+2. Verify all nine signed bundles and confirm `candidate.json.content_type`
+   matches its manifest lane; also validate the sealed queue preview and its
+   `caption_only_nonfiction` publisher content lane without conflating the two.
 3. In dry-run mode, report readiness without contacting YouTube upload APIs.
 4. If separately authorized for live execution, process entries in deterministic
    lane order, one at a time.
@@ -41,10 +43,12 @@ for every entry before any live upload.
 
 ## Deliberately not enabled
 
-The per-release `workflow_run` publisher trigger must be adapted/removed as
-part of coordinator integration to prevent duplicate publication attempts.
-GitHub concurrency alone is not a FIFO queue and is not sufficient to coordinate
-nine independent workflow runs.
+The per-release `workflow_run` publisher trigger has now been removed. The
+single-item publisher remains available only through explicit `workflow_dispatch`;
+this prevents nine independent release completions from racing to publish. The
+coordinator must replace this manual-only interim state only after its complete
+serial validation and reconciliation path is implemented. GitHub concurrency
+alone is not a FIFO queue and is not sufficient to coordinate nine workflows.
 
 The live execution switch remains protected and off. This design change does
 not create approvals, enable uploads, or publish videos.
