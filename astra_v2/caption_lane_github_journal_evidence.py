@@ -7,6 +7,33 @@ from astra_v2.caption_lane_github_journal_merge import verify_merged_journal_pr
 _SHA = re.compile(r"[0-9a-f]{40}")
 
 
+
+def validate_journal_branch_protection(branch_protected: bool,
+                                       protection: dict[str, Any] | None) -> dict[str, Any]:
+    """Fail closed unless PR approval and strict caption CI are required."""
+    if branch_protected is not True or not isinstance(protection, dict):
+        raise ValueError("journal_branch_protection_missing")
+    reviews = protection.get("required_pull_request_reviews")
+    if not isinstance(reviews, dict):
+        raise ValueError("journal_branch_required_reviews_missing")
+    approvals = reviews.get("required_approving_review_count")
+    if (isinstance(approvals, bool) or not isinstance(approvals, int)
+            or approvals < 1 or reviews.get("dismiss_stale_reviews") is not True):
+        raise ValueError("journal_branch_review_policy_weak")
+    checks = protection.get("required_status_checks")
+    if not isinstance(checks, dict) or checks.get("strict") is not True:
+        raise ValueError("journal_branch_strict_status_checks_missing")
+    contexts = checks.get("contexts")
+    if not isinstance(contexts, list) or "caption-contracts" not in contexts:
+        raise ValueError("journal_branch_caption_contract_check_missing")
+    return {
+        "branch_protected": True,
+        "required_approving_review_count": approvals,
+        "dismiss_stale_reviews": True,
+        "strict_status_checks": True,
+        "required_status_checks": sorted(set(contexts)),
+    }
+
 def verify_journal_pr_evidence(
     pull_request: dict[str, Any],
     reviews: list[dict[str, Any]],
@@ -18,6 +45,8 @@ def verify_journal_pr_evidence(
     expected_head_sha: str,
     expected_proposed_digest: str,
     observed_base_ref_sha: str,
+    branch_protected: bool = False,
+    branch_protection: dict[str, Any] | None = None,
     required_check_name: str = "caption-contracts",
 ) -> dict[str, Any]:
     """Require independent approval and a successful check on the exact PR head."""
@@ -73,6 +102,9 @@ def verify_journal_pr_evidence(
                   and latest_required_check.get("conclusion") == "success")
     if not successful:
         raise ValueError("journal_pr_required_check_not_successful_on_head")
+    protection_receipt = validate_journal_branch_protection(
+        branch_protected, branch_protection
+    )
     receipt = verify_merged_journal_pr(
         pull_request, post_merge_journal,
         expected_head_sha=expected_head_sha,
@@ -85,6 +117,7 @@ def verify_journal_pr_evidence(
         "required_check": required_check_name,
         "required_check_head_sha": expected_head_sha,
         "review_and_ci_evidence_confirmed": True,
+        "branch_protection_confirmed": protection_receipt,
         "publication_authorized": False,
         "upload_called": False,
     })
