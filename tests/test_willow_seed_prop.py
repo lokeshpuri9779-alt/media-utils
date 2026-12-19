@@ -21,6 +21,13 @@ class WillowSeedPropTests(unittest.TestCase):
         ]}
         self.assertEqual(infer_story_prop(story), "seeds")
 
+    def test_scattering_and_germination_render_distinct_frames(self):
+        scattered = Image.new("RGB", (400, 400), (255, 255, 255))
+        growing = Image.new("RGB", (400, 400), (255, 255, 255))
+        _prop(ImageDraw.Draw(scattered), "seeds", 200, 200, 0.8, action="scatter")
+        _prop(ImageDraw.Draw(growing), "seeds", 200, 200, 0.8, action="germinate")
+        self.assertIsNotNone(ImageChops.difference(scattered, growing).getbbox())
+
     def test_seed_prop_draws_visible_artwork(self):
         image = Image.new("RGB", (400, 400), (255, 255, 255))
         _prop(ImageDraw.Draw(image), "seeds", 200, 200, 0.5, action="plant")
