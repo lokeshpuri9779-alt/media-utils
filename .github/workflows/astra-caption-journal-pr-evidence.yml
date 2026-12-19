@@ -7,6 +7,10 @@ on:
         description: "Merged journal PR number"
         required: true
         type: string
+      expected_author_login:
+        description: "Expected PR author login"
+        required: true
+        type: string
       expected_head_sha:
         description: "Exact proposal head commit SHA"
         required: true
@@ -42,6 +46,7 @@ jobs:
         uses: actions/github-script@v7
         env:
           PR_NUMBER: ${{ inputs.pr_number }}
+          EXPECTED_AUTHOR_LOGIN: ${{ inputs.expected_author_login }}
           EXPECTED_HEAD_SHA: ${{ inputs.expected_head_sha }}
           EXPECTED_PROPOSED_DIGEST: ${{ inputs.expected_proposed_digest }}
         with:
@@ -50,6 +55,10 @@ jobs:
             const prNumber = Number(process.env.PR_NUMBER);
             if (!Number.isSafeInteger(prNumber) || prNumber < 1) {
               throw new Error('pr_number_invalid');
+            }
+            const expectedAuthorLogin = process.env.EXPECTED_AUTHOR_LOGIN;
+            if (!expectedAuthorLogin || !expectedAuthorLogin.trim()) {
+              throw new Error("expected_author_login_invalid");
             }
             const expectedHeadSha = process.env.EXPECTED_HEAD_SHA;
             const expectedDigest = process.env.EXPECTED_PROPOSED_DIGEST;
@@ -70,7 +79,7 @@ jobs:
             const reviews = await github.paginate(github.rest.pulls.listReviews, {
               owner, repo, pull_number: prNumber, per_page: 100
             });
-            const checkResponse = await github.rest.checks.listForRef({
+            const checkRuns = await github.paginate(github.rest.checks.listForRef, {
               owner, repo, ref: expectedHeadSha, per_page: 100
             });
             const baseRef = await github.rest.git.getRef({
@@ -98,20 +107,21 @@ jobs:
               reviews: reviews.map(r => ({
                 state: r.state,
                 user_login: r.user && r.user.login,
-                commit_id: r.commit_id
+                commit_id: r.commit_id,
+                submitted_at: r.submitted_at
               })),
-              check_runs: checkResponse.data.check_runs.map(c => ({
+              check_runs: checkRuns.map(c => ({
                 name: c.name, head_sha: c.head_sha, conclusion: c.conclusion
               })),
               post_merge_journal: journal,
-              expected_author_login: pr.user.login,
+              expected_author_login: expectedAuthorLogin,
               expected_head_repo: `${owner}/${repo}`,
               expected_head_sha: expectedHeadSha,
               expected_proposed_digest: expectedDigest,
               observed_base_ref_sha: baseRef.data.object.sha
             };
             fs.writeFileSync('journal-pr-evidence-input.json', JSON.stringify(payload, null, 2));
-            core.info(`Collected ${reviews.length} review records and ${checkResponse.data.check_runs.length} check runs.`);
+            core.info(`Collected ${reviews.length} review records and ${checkRuns.length} check runs.`);
       - name: Verify independent approval, exact-head CI and merged journal
         run: |
           python - <<'PY'
@@ -132,7 +142,7 @@ jobs:
               observed_base_ref_sha=payload["observed_base_ref_sha"],
           )
           Path("journal-pr-evidence-receipt.json").write_text(
-              json.dumps(receipt, indent=2, sort_keys=True) + "\\n"
+              json.dumps(receipt, indent=2, sort_keys=True) + "\n"
           )
           print(json.dumps(receipt, indent=2, sort_keys=True))
           PY
