@@ -43,6 +43,13 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertIn("--platform-public-key", WORKFLOW)
         self.assertIn("verified_count", WORKFLOW)
 
+    def test_serial_journal_artifact_is_created_with_valid_json_newline(self):
+        self.assertIn("Create initial dry-run serial journal artifact", WORKFLOW)
+        self.assertIn("validate_serial_journal(journal)", WORKFLOW)
+        self.assertIn("astra-caption-serial-journal-${{ github.run_id }}", WORKFLOW)
+        self.assertIn("json.dumps(journal, sort_keys=True, indent=2) + chr(10)", WORKFLOW)
+        self.assertIn("json.dumps(result,sort_keys=True,indent=2)+chr(10)", WORKFLOW)
+
     def test_preserves_evidence_even_on_failure(self):
         self.assertIn("if: always()", WORKFLOW)
         self.assertIn("astra-caption-nine-lane-dry-run-", WORKFLOW)
