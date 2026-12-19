@@ -77,6 +77,27 @@ or perform state reconciliation. A failed or ambiguous bundle stops the job.
    reconciliation error, missing artifact, or identity mismatch. Preserve
    attempt/result evidence and require manual YouTube Studio inspection.
 
+## Serial per-item protocol gate added
+
+`astra_v2.caption_lane_serial_gate` is a pure, fail-closed protocol validator
+for the future serial coordinator. It accepts a completed lane prefix, the
+next independently approved item's fresh-preflight report, the original
+starting state commit, and the currently observed state commit.
+
+It requires:
+- Completed lanes to form the exact configured prefix in deterministic order.
+- Every previous upload to have public + processed readback and successful
+  durable-state reconciliation.
+- Each reconciliation to advance the state commit and form an unbroken commit
+  chain from the initial snapshot.
+- The next item's preflight candidate and state commit to match the next lane
+  and the current state exactly.
+- Candidate and video identities not to be reused.
+
+The returned decision explicitly sets `publication_authorized: false` and
+`upload_called: false`. It is a protocol guard, not a publisher or signer.
+The serial gate and its failure-path tests are included in Caption Contract CI.
+
 ## Deliberately not enabled
 
 The per-release `workflow_run` publisher trigger has now been removed. The
