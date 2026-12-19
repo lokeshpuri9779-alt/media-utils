@@ -487,3 +487,18 @@ for the exact expected head SHA. A later failed or cancelled rerun therefore
 overrides an earlier successful run; historical success cannot mask a
 subsequent failure. The collector records check-run start timestamps for this
 ordering.
+
+
+Before accepting the evidence receipt, the collector now reads the dedicated
+journal branch's actual GitHub branch-protection settings. It fails closed
+unless at least one PR approval is required, stale approvals are dismissed,
+the required status checks are strict and include `caption-contracts`, and
+force pushes and branch deletion are disabled. The workflow requires
+read-only administration permission for this API call; if GitHub does not
+grant that permission, the run fails rather than assuming protection exists.
+
+The current repository observation still reports
+`astra-caption-journal` as unprotected and no rulesets. No real journal PR
+exists yet. Therefore the collector cannot currently produce a valid
+evidence receipt, and this must be resolved by a repository administrator
+before any PR-based journal write workflow is considered.
