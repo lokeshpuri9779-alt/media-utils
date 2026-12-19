@@ -1,0 +1,155 @@
+name: ASTRA Caption - Serial Journal Resume Verification (Dry Run)
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful nine-lane coordinator run ID
+        required: true
+        type: string
+      source_artifact_id:
+        description: Exact GitHub artifact ID containing serial-journal.json
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: astra-caption-serial-journal-resume
+  cancel-in-progress: false
+
+jobs:
+  verify-source-artifact:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify GitHub provenance, artifact bytes, and journal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_ARTIFACT_ID: ${{ inputs.source_artifact_id }}
+          CURRENT_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p serial-journal-resume
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from datetime import datetime
+          from pathlib import Path
+          from astra_v2.caption_lane_serial_artifact import validate_artifact_zip
+          from astra_v2.caption_lane_serial_handoff import (
+              SCHEMA, validate_handoff, canonical_journal_digest,
+          )
+
+          repo = os.environ["CURRENT_REPOSITORY"]
+          if repo != "lokeshpuri9779-alt/media-utils":
+              raise SystemExit("Unexpected repository context")
+          for key in ("SOURCE_RUN_ID", "SOURCE_ARTIFACT_ID"):
+              if not re.fullmatch(r"[1-9][0-9]{0,19}", os.environ[key]):
+                  raise SystemExit(f"{key} must be a positive numeric ID")
+          run_id = int(os.environ["SOURCE_RUN_ID"])
+          artifact_id = int(os.environ["SOURCE_ARTIFACT_ID"])
+
+          def gh_json(endpoint):
+              raw = subprocess.check_output(["gh", "api", endpoint], text=True)
+              return json.loads(raw)
+
+          run = gh_json(f"repos/{repo}/actions/runs/{run_id}")
+          workflow = gh_json(f"repos/{repo}/actions/workflows/{run['workflow_id']}")
+          expected_path = ".github/workflows/astra-caption-nine-lane-coordinator.yml"
+          if workflow.get("path") != expected_path or run.get("path") != expected_path:
+              raise SystemExit("Source run is not from the exact nine-lane coordinator workflow")
+          if run.get("status") != "completed" or run.get("conclusion") != "success":
+              raise SystemExit("Source coordinator run is not completed successfully")
+          if run.get("head_branch") != "main" or (run.get("head_repository") or {}).get("full_name") != repo:
+              raise SystemExit("Source run repository or protected branch mismatch")
+          if not re.fullmatch(r"[0-9a-f]{40}", run.get("head_sha", "")):
+              raise SystemExit("Source run head SHA invalid")
+
+          artifacts_response = gh_json(f"repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100")
+          matches = [a for a in artifacts_response.get("artifacts", []) if a.get("id") == artifact_id]
+          if len(matches) != 1:
+              raise SystemExit("Exact artifact ID not present in source run")
+          artifact = matches[0]
+          expected_name = f"astra-caption-serial-journal-{run_id}"
+          if artifact.get("name") != expected_name or artifact.get("expired") is not False:
+              raise SystemExit("Artifact name mismatch or artifact expired")
+          api_digest = artifact.get("digest")
+          if not isinstance(api_digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", api_digest):
+              raise SystemExit("GitHub did not provide a supported SHA-256 artifact digest")
+
+          archive_path = Path("serial-journal-resume/source-artifact.zip")
+          subprocess.run([
+              "gh", "api",
+              f"repos/{repo}/actions/artifacts/{artifact_id}/zip",
+              "--output", str(archive_path),
+          ], check=True)
+          verified = validate_artifact_zip(archive_path.read_bytes(), expected_digest=api_digest)
+          journal = verified["journal"]
+
+          handoff = {
+              "schema": SCHEMA,
+              "execution_mode": "dry_run",
+              "source": {
+                  "repository": repo,
+                  "branch": run["head_branch"],
+                  "workflow_path": workflow["path"],
+                  "run_id": run_id,
+                  "run_status": run["status"],
+                  "run_conclusion": run["conclusion"],
+                  "head_sha": run["head_sha"],
+                  "artifact_id": artifact_id,
+                  "artifact_name": artifact["name"],
+                  "artifact_digest": hashlib.sha256(archive_path.read_bytes()).hexdigest(),
+              },
+              "journal": journal,
+              "journal_digest": canonical_journal_digest(journal),
+          }
+          result = validate_handoff(handoff)
+          evidence = {
+              "schema": "astra.caption.serial_journal_resume_verification.v1",
+              "execution_mode": "dry_run",
+              "source_run": {
+                  "id": run_id, "workflow_id": run["workflow_id"],
+                  "workflow_path": workflow["path"], "head_sha": run["head_sha"],
+                  "branch": run["head_branch"], "status": run["status"],
+                  "conclusion": run["conclusion"], "html_url": run.get("html_url"),
+              },
+              "source_artifact": {
+                  "id": artifact_id, "name": artifact["name"],
+                  "api_digest": api_digest, "computed_digest": verified["archive_digest"],
+                  "journal_path": verified["journal_path"],
+              },
+              "handoff_validation": result,
+              "publication_authorized": False,
+              "upload_called": False,
+              "note": "Hash-chain integrity is continuity evidence, not author authentication or proof of approval."
+          }
+          Path("serial-journal-resume/verified-handoff.json").write_text(
+              json.dumps(handoff, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          Path("serial-journal-resume/verification-evidence.json").write_text(
+              json.dumps(evidence, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          Path("serial-journal-resume/validated-journal.json").write_text(
+              json.dumps(journal, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          print("Verified exact GitHub run, artifact ID, archive digest, and journal.")
+          print("Dry-run only; no upload, signing, approval, dispatch, or state mutation.")
+          PY
+
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-serial-journal-resume-${{ github.run_id }}
+          path: serial-journal-resume/
+          if-no-files-found: warn
+          retention-days: 30
