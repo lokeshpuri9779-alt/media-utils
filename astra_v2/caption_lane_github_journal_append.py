@@ -80,6 +80,77 @@ def prepare_append(
     }
 
 
+
+from astra_v2.caption_lane_batch_state import LANES
+
+
+def plan_next_batch_item(
+    journal: dict[str, Any],
+    candidates: list[dict[str, str]],
+) -> dict[str, Any]:
+    """Plan at most the next serial acceptance; never persist or authorize upload."""
+    state = validate_serial_journal(journal)
+    if not isinstance(candidates, list) or len(candidates) != len(LANES):
+        raise ValueError("serial_journal_batch_candidates_must_cover_nine_lanes")
+    by_lane: dict[str, str] = {}
+    seen_ids: set[str] = set()
+    for item in candidates:
+        if not isinstance(item, dict):
+            raise ValueError("serial_journal_batch_candidate_invalid")
+        lane, candidate_id = item.get("lane"), item.get("candidate_id")
+        if lane not in LANES or not isinstance(candidate_id, str) or not candidate_id.strip():
+            raise ValueError("serial_journal_batch_candidate_identity_invalid")
+        if lane in by_lane or candidate_id in seen_ids:
+            raise ValueError("serial_journal_batch_candidate_duplicate")
+        by_lane[lane] = candidate_id
+        seen_ids.add(candidate_id)
+    if set(by_lane) != set(LANES):
+        raise ValueError("serial_journal_batch_lane_set_invalid")
+    if state["stopped_items"]:
+        return {
+            "schema": "astra.caption.serial_journal_next_item_plan.v1",
+            "status": "blocked_stopped_item",
+            "event_count": state["event_count"],
+            "planned_event": None,
+            "write_performed": False,
+            "publication_authorized": False,
+            "upload_called": False,
+        }
+    if state["active_items"]:
+        return {
+            "schema": "astra.caption.serial_journal_next_item_plan.v1",
+            "status": "resume_active_item_only",
+            "event_count": state["event_count"],
+            "active_items": state["active_items"],
+            "planned_event": None,
+            "write_performed": False,
+            "publication_authorized": False,
+            "upload_called": False,
+        }
+    index = len(state["completed_lanes"])
+    if index >= len(LANES):
+        status = "all_lanes_reconciled"
+        proposed = journal
+    else:
+        lane = LANES[index]
+        proposed = append_journal_event(
+            journal, event="item_accepted", lane=lane,
+            candidate_id=by_lane[lane],
+        )
+        status = "next_item_acceptance_planned"
+    return {
+        "schema": "astra.caption.serial_journal_next_item_plan.v1",
+        "status": status,
+        "next_lane": LANES[index] if index < len(LANES) else None,
+        "event_count": validate_serial_journal(proposed)["event_count"],
+        "before_digest": canonical_journal_digest(journal),
+        "proposed_digest": canonical_journal_digest(proposed),
+        "planned_event": proposed["events"][-1] if len(proposed["events"]) > len(journal["events"]) else None,
+        "write_performed": False,
+        "publication_authorized": False,
+        "upload_called": False,
+    }
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--event", required=True)
