@@ -29,7 +29,7 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertIn('git fetch --no-tags origin astra-state', WORKFLOW)
         self.assertIn("validate_shared_state_snapshot", WORKFLOW)
         self.assertIn("caption_lane_batch_state", WORKFLOW)
-        self.assertIn("Nine lane approvals were not based on one identical durable-state snapshot", WORKFLOW)
+        self.assertIn("state-snapshot-verification.json", WORKFLOW)
 
     def test_each_bundle_lane_is_bound_to_manifest_and_full_signed_verifier(self):
         self.assertIn('candidate.get("content_type") != lane', WORKFLOW)
