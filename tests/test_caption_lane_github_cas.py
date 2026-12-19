@@ -108,9 +108,9 @@ class GitHubCLIAdapterTests(unittest.TestCase):
             {"object": {"sha": "b" * 40}},
             {"encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(genesis()).encode()).decode()},
-            {"tree": {"sha": "c" * 40}},
+            {"sha": "b" * 40, "tree": {"sha": "c" * 40}},
             {"sha": "e" * 40},
-            {"sha": "f" * 40},
+            {"sha": "f" * 40, "tree": [{"path": "serial-journal.json", "mode": "100644", "type": "blob", "sha": "e" * 40}]},
             {"sha": "d" * 40, "parents": [{"sha": "b" * 40}]},
             {"object": {"sha": "d" * 40}},
             {"object": {"sha": "d" * 40}},
@@ -135,6 +135,36 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         self.assertIs(payload["force"], False)
         self.assertEqual(payload["sha"], "d" * 40)
 
+
+
+    def test_adapter_rejects_commit_response_identity_mismatch(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from astra_v2.caption_lane_github_cas import GitHubCLIAdapter
+        api = GitHubCLIAdapter()
+        def fake_run(command, **kwargs):
+            import json
+            return SimpleNamespace(returncode=0,
+                stdout=json.dumps({"sha": "9" * 40, "tree": {"sha": "c" * 40}}), stderr="")
+        with patch("subprocess.run", side_effect=fake_run):
+            with self.assertRaisesRegex(ValueError, "commit_identity_mismatch"):
+                api.read_commit("b" * 40)
+
+    def test_adapter_rejects_tree_entry_response_mismatch(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from astra_v2.caption_lane_github_cas import GitHubCLIAdapter, JOURNAL_PATH
+        api = GitHubCLIAdapter()
+        def fake_run(command, **kwargs):
+            import json
+            return SimpleNamespace(returncode=0, stdout=json.dumps({
+                "sha": "f" * 40,
+                "tree": [{"path": "other.json", "mode": "100644",
+                          "type": "blob", "sha": "e" * 40}],
+            }), stderr="")
+        with patch("subprocess.run", side_effect=fake_run):
+            with self.assertRaisesRegex(ValueError, "tree_entry_response_mismatch"):
+                api.create_tree("c" * 40, JOURNAL_PATH, "e" * 40)
 
     def test_adapter_rejects_created_commit_with_wrong_parent(self):
         from unittest.mock import patch
