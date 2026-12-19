@@ -41,7 +41,7 @@ class CaptionLaneSerialArtifactTests(unittest.TestCase):
                 validate_artifact_zip(archive, expected_digest=digest)
 
     def test_rejects_traversal_and_backslash_paths(self):
-        for name in ("../serial-journal.json", "folder\\serial-journal.json"):
+        for name in ("../serial-journal.json", "folder" + chr(92) + "serial-journal.json", "folder" + chr(92) * 2 + "serial-journal.json"):
             archive = make_zip({name: b"{}"})
             digest = "sha256:" + hashlib.sha256(archive).hexdigest()
             with self.assertRaises(ValueError):
