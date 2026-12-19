@@ -113,6 +113,7 @@ class GitHubCLIAdapterTests(unittest.TestCase):
             {"sha": "f" * 40},
             {"sha": "d" * 40},
             {"object": {"sha": "d" * 40}},
+            {"object": {"sha": "d" * 40}},
             {"encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(append_journal_event(
                     genesis(), event="item_accepted", lane="brain_puzzle", candidate_id="c1"
@@ -128,7 +129,7 @@ class GitHubCLIAdapterTests(unittest.TestCase):
                 expected_journal_digest=canonical_journal_digest(genesis()),
                 event="item_accepted", lane="brain_puzzle", candidate_id="c1")
         self.assertEqual(result["new_ref_sha"], "d" * 40)
-        patch_call = calls[-1]
+        patch_call = next(call for call in calls if "PATCH" in call[0])
         self.assertIn("PATCH", patch_call[0])
         payload = __import__("json").loads(patch_call[1]["input"])
         self.assertIs(payload["force"], False)
