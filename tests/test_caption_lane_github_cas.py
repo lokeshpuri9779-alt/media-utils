@@ -106,7 +106,7 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         api = GitHubCLIAdapter()
         responses = [
             {"object": {"sha": "b" * 40}},
-            {"encoding": "base64", "content": __import__("base64").b64encode(
+            {"path": "serial-journal.json", "type": "file", "encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(genesis()).encode()).decode()},
             {"sha": "b" * 40, "tree": {"sha": "c" * 40}},
             {"sha": "e" * 40},
@@ -136,6 +136,22 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         self.assertEqual(payload["sha"], "d" * 40)
 
 
+
+
+    def test_adapter_rejects_journal_path_mismatch(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from astra_v2.caption_lane_github_cas import GitHubCLIAdapter, JOURNAL_PATH
+        api = GitHubCLIAdapter()
+        def fake_run(command, **kwargs):
+            import json
+            return SimpleNamespace(returncode=0, stdout=json.dumps({
+                "path": "other.json", "type": "file", "encoding": "base64",
+                "content": __import__("base64").b64encode(b'{}').decode(),
+            }), stderr="")
+        with patch("subprocess.run", side_effect=fake_run):
+            with self.assertRaisesRegex(ValueError, "journal_content_invalid"):
+                api.read_journal("b" * 40, JOURNAL_PATH)
 
     def test_adapter_rejects_commit_response_identity_mismatch(self):
         from unittest.mock import patch
