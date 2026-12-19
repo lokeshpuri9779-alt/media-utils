@@ -79,6 +79,34 @@ jobs:
           (root/"source-run-verification.json").write_text(json.dumps({"verified":verified},indent=2)+"\n")
           PY
 
+      - name: Require all nine fresh-preflight snapshots to match current durable state
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin astra-state
+          current="$(git rev-parse origin/astra-state)"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          lanes=("brain_puzzle","science_explained","india_gk","money_business","mystery","geography_gk","psychology","what_if","trending_topics")
+          current=__import__("subprocess").check_output(["git","rev-parse","origin/astra-state"],text=True).strip()
+          observed={}
+          for lane in lanes:
+              path=Path("caption-coordinator/bundles")/lane/"caption-lane-fresh-preflight.json"
+              report=json.loads(path.read_text(encoding="utf-8"))
+              snapshot=report.get("snapshot")
+              commit=snapshot.get("source_commit") if isinstance(snapshot,dict) else None
+              if not isinstance(commit,str) or commit != current:
+                  raise SystemExit(f"{lane}: fresh preflight is stale or has no durable-state source commit")
+              observed[lane]=commit
+          if len(set(observed.values())) != 1:
+              raise SystemExit("Nine lane approvals were not based on one identical durable-state snapshot")
+          Path("caption-coordinator/state-snapshot-verification.json").write_text(
+              json.dumps({"current_astra_state_commit":current,"lane_snapshots":observed},sort_keys=True,indent=2)+"\\n",
+              encoding="utf-8")
+          print("All nine signed preflight snapshots match current astra-state.")
+          PY
+
       - name: Verify every signed bundle in dry-run mode
         run: |
           set -euo pipefail
