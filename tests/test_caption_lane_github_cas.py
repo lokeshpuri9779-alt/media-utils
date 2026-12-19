@@ -89,3 +89,50 @@ class CaptionLaneGitHubCASTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class GitHubCLIAdapterTests(unittest.TestCase):
+    def test_adapter_rejects_other_repository_and_branch(self):
+        from astra_v2.caption_lane_github_cas import GitHubCLIAdapter
+        with self.assertRaisesRegex(ValueError, "repository_not_allowed"):
+            GitHubCLIAdapter("someone/else")
+        api = GitHubCLIAdapter()
+        with self.assertRaisesRegex(ValueError, "branch_not_allowed"):
+            api.read_ref("main")
+
+    def test_adapter_posts_only_non_forced_ref_update(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from astra_v2.caption_lane_github_cas import GitHubCLIAdapter
+        api = GitHubCLIAdapter()
+        responses = [
+            {"object": {"sha": "b" * 40}},
+            {"tree": {"sha": "c" * 40}},
+            {"encoding": "base64", "content": __import__("base64").b64encode(
+                __import__("json").dumps(genesis()).encode()).decode()},
+            {"sha": "e" * 40},
+            {"sha": "f" * 40},
+            {"sha": "d" * 40},
+            {"object": {"sha": "d" * 40}},
+        ]
+        calls = []
+        def fake_run(command, **kwargs):
+            calls.append((command, kwargs))
+            import json
+            return SimpleNamespace(returncode=0, stdout=json.dumps(responses.pop(0)), stderr="")
+        with patch("subprocess.run", side_effect=fake_run):
+            result = append_event_github_cas(api, expected_ref_sha="b" * 40,
+                expected_journal_digest=canonical_journal_digest(genesis()),
+                event="item_accepted", lane="brain_puzzle", candidate_id="c1")
+        self.assertEqual(result["new_ref_sha"], "d" * 40)
+        patch_call = calls[-1]
+        self.assertIn("PATCH", patch_call[0])
+        payload = __import__("json").loads(patch_call[1]["input"])
+        self.assertIs(payload["force"], False)
+        self.assertEqual(payload["sha"], "d" * 40)
+
+    def test_adapter_rejects_force_true(self):
+        from astra_v2.caption_lane_github_cas import GitHubCLIAdapter, BRANCH
+        api = GitHubCLIAdapter()
+        with self.assertRaisesRegex(ValueError, "arguments_invalid"):
+            api.update_ref(BRANCH, "d" * 40, force=True)
+
