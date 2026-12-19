@@ -53,6 +53,10 @@ class CaptionLaneSerialJournalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "event_hash_invalid"):
             validate_serial_journal(j)
 
+    def test_rejects_reserved_field_override(self):
+        with self.assertRaisesRegex(ValueError, "reserved_field_override"):
+            add(empty(), "item_accepted", sequence=9)
+
     def test_rejects_wrong_lane_order(self):
         with self.assertRaisesRegex(ValueError, "acceptance_invalid"):
             add(empty(), "item_accepted", lane=LANES[1])
