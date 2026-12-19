@@ -148,6 +148,35 @@ jobs:
           Path("caption-coordinator/dry-run-report.json").write_text(json.dumps({"schema":"astra.caption.nine_lane_dry_run_report.v1","execution_mode":"dry_run","upload_called":False,"verified_count":len(reports),"entries":reports},indent=2)+"\n")
           PY
 
+      - name: Plan next serial journal acceptance without writing
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from astra_v2.caption_lane_github_journal_append import plan_next_batch_item
+          readback=json.loads(Path("caption-coordinator/journal-readback.json").read_text(encoding="utf-8"))
+          if readback.get("write_performed") is not False or readback.get("upload_called") is not False:
+              raise SystemExit("Journal readback is not explicitly read-only")
+          if readback.get("branch") != "astra-caption-journal" or readback.get("path") != "serial-journal.json":
+              raise SystemExit("Journal readback identity mismatch")
+          lanes=("brain_puzzle","science_explained","india_gk","money_business","mystery","geography_gk","psychology","what_if","trending_topics")
+          candidates=[]
+          for lane in lanes:
+              candidate=json.loads((Path("caption-coordinator/bundles")/lane/"candidate.json").read_text(encoding="utf-8"))
+              candidates.append({"lane":lane,"candidate_id":candidate.get("candidate_id")})
+          plan=plan_next_batch_item(readback["journal"],candidates)
+          plan.update({
+              "source_ref_sha":readback["ref_sha"],
+              "source_journal_digest":readback["journal_digest"],
+              "execution_mode":"dry_run",
+              "coordinator_run_id":os.environ["GITHUB_RUN_ID"],
+          })
+          Path("caption-coordinator/serial-next-item-plan.json").write_text(
+              json.dumps(plan,sort_keys=True,indent=2)+chr(10),encoding="utf-8")
+          print("Serial next-item plan generated; no journal write or upload performed.")
+          PY
+
       - name: Create initial dry-run serial journal artifact
         shell: bash
         run: |
