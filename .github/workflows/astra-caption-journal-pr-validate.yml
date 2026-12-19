@@ -1,0 +1,118 @@
+name: ASTRA Journal PR Diff Validation
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Open journal proposal PR number"
+        required: true
+        type: string
+      expected_base_sha:
+        description: "Exact journal base commit SHA used to build the proposal"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: astra-journal-pr-validate-${{ inputs.pr_number }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Collect exact PR base and head journal snapshots
+        uses: actions/github-script@v7
+        env:
+          PR_NUMBER: ${{ inputs.pr_number }}
+          EXPECTED_BASE_SHA: ${{ inputs.expected_base_sha }}
+        with:
+          script: |
+            const fs = require('fs');
+            const prNumber = Number(process.env.PR_NUMBER);
+            const expectedBaseSha = process.env.EXPECTED_BASE_SHA;
+            if (!Number.isSafeInteger(prNumber) || prNumber < 1) {
+              throw new Error('pr_number_invalid');
+            }
+            if (!/^[0-9a-f]{40}$/.test(expectedBaseSha || '')) {
+              throw new Error('expected_base_sha_invalid');
+            }
+            const {owner, repo} = context.repo;
+            const pr = (await github.rest.pulls.get({
+              owner, repo, pull_number: prNumber
+            })).data;
+            if (pr.state !== 'open' || pr.merged) {
+              throw new Error('journal_pr_not_open');
+            }
+            if (!pr.base || pr.base.ref !== 'astra-caption-journal' ||
+                !pr.head || !pr.head.repo ||
+                pr.head.repo.full_name !== `${owner}/${repo}`) {
+              throw new Error('journal_pr_repository_or_base_mismatch');
+            }
+            if (pr.base.sha !== expectedBaseSha) {
+              throw new Error('journal_pr_base_sha_changed');
+            }
+            const files = await github.paginate(github.rest.pulls.listFiles, {
+              owner, repo, pull_number: prNumber, per_page: 100
+            });
+            const changedPaths = files.map(f => f.filename).sort();
+            const getJournal = async (sha, label) => {
+              const response = await github.rest.repos.getContent({
+                owner, repo, path: 'serial-journal.json', ref: sha
+              });
+              if (Array.isArray(response.data) || response.data.type !== 'file') {
+                throw new Error(`${label}_journal_file_missing`);
+              }
+              return Buffer.from(response.data.content, 'base64').toString('utf8');
+            };
+            const baseJournal = await getJournal(pr.base.sha, 'base');
+            const proposedJournal = await getJournal(pr.head.sha, 'head');
+            fs.writeFileSync('journal-pr-validation-input.json', JSON.stringify({
+              expected_base_sha: expectedBaseSha,
+              actual_base_sha: pr.base.sha,
+              head_ref: pr.head.ref,
+              changed_paths: changedPaths,
+              base_journal: JSON.parse(baseJournal),
+              proposed_journal: JSON.parse(proposedJournal),
+              pr_head_sha: pr.head.sha
+            }, null, 2));
+            core.info(`Collected PR #${prNumber}: ${changedPaths.length} changed path(s).`);
+      - name: Validate exact one-event journal append
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from astra_v2.caption_lane_github_journal_pr_validate import validate_journal_pr_change
+
+          payload = json.loads(Path("journal-pr-validation-input.json").read_text())
+          receipt = validate_journal_pr_change(
+              payload["base_journal"],
+              payload["proposed_journal"],
+              expected_base_sha=payload["expected_base_sha"],
+              actual_base_sha=payload["actual_base_sha"],
+              head_ref=payload["head_ref"],
+              changed_paths=payload["changed_paths"],
+          )
+          receipt["pr_head_sha"] = payload["pr_head_sha"]
+          Path("journal-pr-validation-receipt.json").write_text(
+              json.dumps(receipt, indent=2, sort_keys=True) + "\\n"
+          )
+          print(json.dumps(receipt, indent=2, sort_keys=True))
+          PY
+      - name: Upload read-only validation receipt
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-journal-pr-validation-${{ inputs.pr_number }}-${{ github.run_id }}
+          path: journal-pr-validation-receipt.json
+          if-no-files-found: error
+          retention-days: 30
