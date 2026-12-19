@@ -5,6 +5,24 @@ from studio_renderer import _attach_authored_actor_actions
 
 
 class AuthoredActorActionHandoffTests(unittest.TestCase):
+    def test_single_subject_renderer_uses_authored_actor_action(self):
+        from studio_renderer import _resolve_single_subject_action
+        shot = {
+            "story_subject": "rabbit",
+            "story_action": "idle",
+            "story_actor_actions": {"rabbit": "carry", "fox": "repair"},
+        }
+        self.assertEqual(_resolve_single_subject_action(shot), "carry")
+
+    def test_single_subject_renderer_rejects_unsupported_authored_action(self):
+        from studio_renderer import _resolve_single_subject_action
+        shot = {
+            "story_subject": "rabbit",
+            "story_action": "walk",
+            "story_actor_actions": {"rabbit": "teleport"},
+        }
+        self.assertEqual(_resolve_single_subject_action(shot), "walk")
+
     def test_matching_narration_preserves_per_character_actions(self):
         formatted = [
             {"speech": "Pip carried the seeds beneath a low willow branch."},
