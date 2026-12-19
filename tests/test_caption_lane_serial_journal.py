@@ -53,6 +53,12 @@ class CaptionLaneSerialJournalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "event_hash_invalid"):
             validate_serial_journal(j)
 
+    def test_stopped_item_blocks_entire_batch(self):
+        j = add(empty(), "item_accepted")
+        j = add(j, "item_stopped")
+        with self.assertRaisesRegex(ValueError, "acceptance_invalid"):
+            add(j, "item_accepted", candidate="replacement")
+
     def test_rejects_second_active_item_before_reconciliation(self):
         j = add(empty(), "item_accepted")
         with self.assertRaisesRegex(ValueError, "acceptance_invalid"):
