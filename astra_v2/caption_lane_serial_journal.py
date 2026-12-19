@@ -71,7 +71,8 @@ def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
         if kind == "item_accepted":
             expected_lane = LANES[len(completed_lanes)] if len(completed_lanes) < len(LANES) else None
             active_exists = any(state not in ("reconciled", "stopped") for state in item_state.values())
-            if active_exists or current != "not_started" or lane != expected_lane or candidate in item_candidate.values():
+            stopped_exists = any(state == "stopped" for state in item_state.values())
+            if active_exists or stopped_exists or current != "not_started" or lane != expected_lane or candidate in item_candidate.values():
                 raise ValueError("serial_journal_item_acceptance_invalid")
             item_lane[key] = lane
             item_candidate[key] = candidate
