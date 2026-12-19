@@ -158,7 +158,18 @@ def _draw_solo(image, shot, t):
            hand_target=position if grip else None, hand_strength=grip,
            visual_recipe=recipe)
     if prop:
-        _prop(draw, prop, *position, t, action=action)
+        prop_action = action
+        # Seed motion belongs to the narrated event, not necessarily the
+        # rabbit's body pose: wind scatters the seeds while Pip watches,
+        # and the final beat visibly germinates them into shoots.
+        if prop == "seeds":
+            narration = " ".join(str(shot.get(key) or "")
+                                 for key in ("action", "visual_prompt", "speech")).lower()
+            if re.search(r"\\b(?:scatter|scatters|scattered|scattering)\\b", narration):
+                prop_action = "scatter"
+            elif re.search(r"\\b(?:shoots?|sprouts?|germinates?|germinated|sprouted|grow|grows|grew|growing)\\b", narration):
+                prop_action = "germinate"
+        _prop(draw, prop, *position, t, action=prop_action)
     return True
 
 
