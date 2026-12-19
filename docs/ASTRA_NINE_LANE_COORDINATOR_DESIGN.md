@@ -227,3 +227,24 @@ The workflow integration must still obtain trusted post-reconciliation
 snapshots and commit IDs before calling it. Caption Contract CI covers
 missing-ledger, private-upload, identity-mismatch and non-advancing-commit
 failure cases.
+
+## GitHub ref compare-and-swap journal backend contract
+
+`astra_v2.caption_lane_github_cas` defines the cross-run persistence transaction
+against a dedicated `astra-caption-journal` branch and a single
+`serial-journal.json` document. A writer must read the current branch ref,
+verify the caller's expected ref SHA and canonical journal digest, create a
+new blob/tree/commit whose **only parent is the observed ref commit**, and
+advance the branch with a non-forced ref update. GitHub's fast-forward check
+is the compare-and-swap: if another run advances the ref first, the stale
+writer's update must fail. The operation must not retry by rebasing or force
+pushing; it must reread and revalidate the full journal before a new attempt.
+
+The module is an adapter contract with mocked concurrency tests, not yet a
+GitHub API client or an enabled workflow. It deliberately does not grant
+`contents: write`, create the branch, or run against GitHub. A future
+integration must implement the adapter with narrowly scoped Git Database API
+calls, protect the journal branch, require the exact repository and branch,
+verify every API response, and preserve immutable commits. It must never write
+to `astra-state` through this journal backend. Until that integration and its
+end-to-end race tests exist, cross-run journal persistence remains pending.
