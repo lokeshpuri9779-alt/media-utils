@@ -36,5 +36,28 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("automatic_retry_authorized", (ROOT / "astra_v2/caption_lane_single_upload.py").read_text())
 
 
+    def test_generation_job_is_read_only_and_aggregator_write_is_scoped(self):
+        self.assertIn("permissions:\\n  contents: read", BATCH)
+        aggregate = BATCH.split("  aggregate-history:", 1)[1]
+        self.assertIn("permissions:\\n      contents: write", aggregate)
+        generation = BATCH.split("  generate-and-render:", 1)[1].split("  aggregate-history:", 1)[0]
+        self.assertNotIn("contents: write", generation)
+        self.assertNotIn("YOUTUBE_CLIENT_ID", generation)
+        self.assertNotIn("YOUTUBE_CLIENT_SECRET", generation)
+        self.assertNotIn("YOUTUBE_REFRESH_TOKEN", generation)
+        self.assertIn("Upload this lane's review package", generation)
+
+    def test_nine_lane_outputs_are_separate_review_artifacts(self):
+        for lane in (
+            "brain_puzzle", "science_explained", "india_gk",
+            "money_business", "mystery", "geography_gk",
+            "psychology", "what_if", "trending_topics",
+        ):
+            self.assertIn("lane: " + lane, BATCH)
+            self.assertIn("output/${{ matrix.lane }}/", BATCH)
+        self.assertIn("name: astra-short-${{ matrix.lane }}-${{ github.run_id }}", BATCH)
+        self.assertIn("retention-days: 7", BATCH)
+
+
 if __name__ == "__main__":
     unittest.main()
