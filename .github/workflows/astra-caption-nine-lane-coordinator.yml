@@ -62,13 +62,14 @@ jobs:
           root = Path(os.environ["RUNNER_TEMP"]) / "astra-caption-coordinator"
           manifest = json.loads((root / "manifest.json").read_text())
           repo = os.environ["GITHUB_REPOSITORY"]
-          workflows = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/workflows","--paginate"],text=True))
-          ids = [w["id"] for w in workflows.get("workflows",[]) if w.get("path")==".github/workflows/astra-caption-release-bundle.yml"]
-          if len(ids) != 1: raise SystemExit("Dedicated release workflow ID missing or ambiguous")
+          release_workflow = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/workflows/astra-caption-release-bundle.yml"],text=True))
+          if release_workflow.get("path") != ".github/workflows/astra-caption-release-bundle.yml" or not isinstance(release_workflow.get("id"), int):
+              raise SystemExit("Dedicated release workflow identity missing or invalid")
+          release_workflow_id = release_workflow["id"]
           verified = []
           for e in manifest["entries"]:
               run = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs/{e['source_run_id']}"],text=True))
-              if run.get("workflow_id") != ids[0] or run.get("status") != "completed" or run.get("conclusion") != "success":
+              if run.get("workflow_id") != release_workflow_id or run.get("status") != "completed" or run.get("conclusion") != "success":
                   raise SystemExit("Source run is not a successful dedicated release-bundle run: "+e["source_run_id"])
               if run.get("head_branch") != "main" or (run.get("head_repository") or {}).get("full_name") != repo:
                   raise SystemExit("Source run repository or branch mismatch: "+e["source_run_id"])
