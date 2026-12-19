@@ -255,8 +255,10 @@ end-to-end race tests exist, cross-run journal persistence remains pending.
 authenticated `gh api` client. It pins the repository, journal branch and
 journal path; validates response shapes and Git object SHAs; reads the journal
 at the observed commit; creates a blob, replacement tree and single-parent
-commit; and PATCHes the branch ref with `force: false`. The adapter rejects
-other repositories, branches, paths, and forced updates.
+commit; and PATCHes the branch ref with `force: false`. It also verifies the GitHub
+create-commit response contains exactly one parent and that the parent is the
+observed ref SHA; malformed or unexpected parent metadata fails closed. The
+adapter rejects other repositories, branches, paths, and forced updates.
 
 The adapter and CAS orchestration are unit-tested with mocked API responses.
 They have **not** yet been run against a live journal branch. The branch has
