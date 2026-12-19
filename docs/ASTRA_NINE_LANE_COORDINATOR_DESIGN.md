@@ -210,3 +210,20 @@ exclusive. A future coordinator still needs a protected durable backend with
 atomic compare-and-swap semantics before it can safely resume across runs.
 The module never invokes YouTube, changes ASTRA state, signs evidence, or
 authorizes publication. Caption Contract CI covers its success and failure paths.
+
+## Serial reconciliation proof gate
+
+`astra_v2.caption_lane_serial_reconciliation` validates the handoff from the
+existing one-video reconciliation command to the serial journal. It requires
+the consumed one-time attempt record, a confirmed public + processed upload
+result, matching attempt/candidate/channel identities, and matching video
+history in both the v2 state snapshot and duplicate-protection snapshot. It
+also requires a real state commit advance and returns only the fields needed
+for a `state_reconciliation_confirmed` journal event.
+
+This is a pure proof gate: it does not read files, create Git commits, mutate
+either ledger, append journal events, upload videos, or authorize publication.
+The workflow integration must still obtain trusted post-reconciliation
+snapshots and commit IDs before calling it. Caption Contract CI covers
+missing-ledger, private-upload, identity-mismatch and non-advancing-commit
+failure cases.
