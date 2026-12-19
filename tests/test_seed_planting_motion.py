@@ -45,9 +45,9 @@ class SeedPlantingMotionTests(unittest.TestCase):
             "story_actor_actions": {"rabbit": actor_action},
             "story_action": "look",
         }
-        with patch("astra_v2.unified_story_engine.scene_prop", return_value="seeds"), \\
-             patch("astra_v2.pillow_duo_scene.prop_position", return_value=(540, 1100)), \\
-             patch("astra_v2.pillow_duo_scene._actor"), \\
+        with patch("astra_v2.unified_story_engine.scene_prop", return_value="seeds"), \
+             patch("astra_v2.pillow_duo_scene.prop_position", return_value=(540, 1100)), \
+             patch("astra_v2.pillow_duo_scene._actor"), \
              patch("astra_v2.pillow_duo_scene._prop", side_effect=prop):
             _draw_solo(image, shot, 0.5)
         return captured.get("action")
