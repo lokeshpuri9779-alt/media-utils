@@ -42,6 +42,8 @@ def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
     item_candidate: dict[str, str] = {}
     attempt_consumed: set[str] = set()
     completed_lanes: list[str] = []
+    seen_video_ids: set[str] = set()
+    last_reconciled_commit: str | None = None
 
     for index, event in enumerate(events):
         if not isinstance(event, dict):
@@ -68,7 +70,8 @@ def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
             raise ValueError("serial_journal_lane_already_completed")
         if kind == "item_accepted":
             expected_lane = LANES[len(completed_lanes)] if len(completed_lanes) < len(LANES) else None
-            if current != "not_started" or lane != expected_lane or candidate in item_candidate.values():
+            active_exists = any(state not in ("reconciled", "stopped") for state in item_state.values())
+            if active_exists or current != "not_started" or lane != expected_lane or candidate in item_candidate.values():
                 raise ValueError("serial_journal_item_acceptance_invalid")
             item_lane[key] = lane
             item_candidate[key] = candidate
@@ -88,8 +91,14 @@ def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
                     raise ValueError("serial_journal_indeterminate_transition_invalid")
                 item_state[key] = "stopped"
             elif kind == "public_processed_confirmed":
-                if current != "attempt_consumed" or not event.get("video_id") or event.get("privacy_status") != "public" or event.get("processing_status") != "processed":
+                video_id = event.get("video_id")
+                if (current != "attempt_consumed" or not isinstance(video_id, str)
+                        or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id)
+                        or video_id in seen_video_ids
+                        or event.get("privacy_status") != "public"
+                        or event.get("processing_status") != "processed"):
                     raise ValueError("serial_journal_public_confirmation_invalid")
+                seen_video_ids.add(video_id)
                 item_state[key] = "public_processed"
             elif kind == "state_reconciliation_confirmed":
                 if current != "public_processed" or event.get("state_commit_before") == event.get("state_commit_after"):
@@ -97,7 +106,10 @@ def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
                 before, after = event.get("state_commit_before"), event.get("state_commit_after")
                 if not isinstance(before, str) or not re.fullmatch(r"[0-9a-f]{40}", before) or not isinstance(after, str) or not re.fullmatch(r"[0-9a-f]{40}", after):
                     raise ValueError("serial_journal_reconciliation_commit_invalid")
+                if last_reconciled_commit is not None and before != last_reconciled_commit:
+                    raise ValueError("serial_journal_state_commit_chain_broken")
                 item_state[key] = "reconciled"
+                last_reconciled_commit = after
                 completed_lanes.append(lane)
             elif kind == "item_stopped":
                 if current not in ("accepted", "attempt_consumed", "public_processed"):
