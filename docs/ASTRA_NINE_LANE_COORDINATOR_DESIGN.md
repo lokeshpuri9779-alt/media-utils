@@ -191,3 +191,22 @@ The journal's hash chain establishes internal continuity only; it is not
 author authentication or proof of independent approval. Caption Contract CI
 covers the archive validator tests. End-to-end execution against a real
 coordinator artifact is still required before relying on the workflow.
+
+## Atomic local journal persistence primitive
+
+`astra_v2.caption_lane_serial_store` adds a local-filesystem compare-and-swap
+append primitive for the hash-chained journal. It acquires an exclusive
+sibling lock, verifies the caller's expected canonical journal digest, validates
+the requested next event, writes a same-directory temporary file, fsyncs the
+file, atomically replaces the journal, and fsyncs the containing directory.
+A stale digest or existing lock fails closed without changing journal history.
+A lock left by a crashed process is not automatically removed.
+
+This is deliberately **not** a distributed lock or durable cross-run GitHub
+store. It is suitable only for cooperating writers in one trusted workspace.
+GitHub Actions artifacts are immutable snapshots, not a shared transactional
+database; this primitive does not make separate workflow runs mutually
+exclusive. A future coordinator still needs a protected durable backend with
+atomic compare-and-swap semantics before it can safely resume across runs.
+The module never invokes YouTube, changes ASTRA state, signs evidence, or
+authorizes publication. Caption Contract CI covers its success and failure paths.
