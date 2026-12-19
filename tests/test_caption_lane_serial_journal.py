@@ -24,6 +24,8 @@ class CaptionLaneSerialJournalTests(unittest.TestCase):
                 state_commit_before="a" * 40, state_commit_after="b" * 40)
         result = validate_serial_journal(j)
         self.assertEqual(result["completed_lanes"], [LANES[0]])
+        self.assertEqual(result["initial_state_commit"], "a" * 40)
+        self.assertEqual(result["current_state_commit"], "b" * 40)
         self.assertFalse(result["publication_authorized"])
         self.assertFalse(result["upload_called"])
 
