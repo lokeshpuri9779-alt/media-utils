@@ -50,6 +50,14 @@ jobs:
           p.write_text(json.dumps(value, sort_keys=True, indent=2) + "\n")
           PY
 
+      - name: Verify durable serial journal branch before batch validation
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p caption-coordinator
+          python -m astra_v2.caption_lane_github_journal_check --output caption-coordinator/journal-readback.json
+
       - name: Verify source run identities and download all nine artifacts
         env:
           GH_TOKEN: ${{ github.token }}
