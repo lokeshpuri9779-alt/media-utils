@@ -437,3 +437,23 @@ calculated before PR creation. A mismatch is a hard failure. This receipt
 confirms only the journal merge/readback; it does not prove review quality,
 branch protection configuration, or publication authorization, and it never
 calls the upload path.
+
+
+## Journal PR review and CI evidence gate
+
+`astra_v2.caption_lane_github_journal_evidence` adds a pure, read-only
+evidence gate layered over the post-merge verifier. It requires the expected
+PR author and head repository, at least one non-bot reviewer distinct from the
+author whose `APPROVED` review names the exact current head SHA, and a
+successful `caption-contracts` check run tied to that same SHA. It then
+reuses the post-merge journal digest verifier. Self-approvals, bot approvals,
+stale approvals, wrong-repository heads, and checks from another commit are
+rejected.
+
+The module consumes snapshots; it does not fetch them from GitHub or prove
+that the snapshots are authentic. A future read-only workflow must collect
+PR metadata, review records, check-run records, and post-merge base content
+from GitHub's API with narrowly scoped read permissions, then pass those
+snapshots into this gate. The gate confirms review/CI evidence and journal
+readback only. It does not create or merge PRs, change branch protection,
+authorize publication, or call the uploader.
