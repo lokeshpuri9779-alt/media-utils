@@ -105,7 +105,7 @@ jobs:
           )
           receipt["pr_head_sha"] = payload["pr_head_sha"]
           Path("journal-pr-validation-receipt.json").write_text(
-              json.dumps(receipt, indent=2, sort_keys=True) + "\\n"
+              json.dumps(receipt, indent=2, sort_keys=True) + "\n"
           )
           print(json.dumps(receipt, indent=2, sort_keys=True))
           PY
