@@ -22,6 +22,8 @@ on:
       - "astra_v2/caption_lane_serial_journal.py"
       - "astra_v2/caption_lane_serial_store.py"
       - "astra_v2/caption_lane_serial_reconciliation.py"
+      - "astra_v2/caption_lane_github_cas.py"
+      - "tests/test_caption_lane_github_cas.py"
       - "tests/test_caption_lane_serial_reconciliation.py"
       - "tests/test_caption_lane_serial_store.py"
       - "tests/test_caption_lane_serial_journal.py"
@@ -170,6 +172,7 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_serial_journal.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_store.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_reconciliation.py" -v
+          python -m unittest discover -s tests -p "test_caption_lane_github_cas.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_handoff.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_artifact.py" -v
           python -m unittest discover -s tests -p "test_caption_serial_journal_resume_workflow.py" -v
