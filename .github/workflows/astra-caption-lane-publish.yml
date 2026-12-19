@@ -58,6 +58,7 @@ jobs:
       ASTRA_CAPTION_QA_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_QA_PUBLIC_KEY }}
       ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY }}
       ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
+      ASTRA_CAPTION_PUBLISH_MODE: ${{ github.event_name == 'workflow_run' && 'publish_one_public_short' || inputs.mode }}
     steps:
       - name: Check out ASTRA
         uses: actions/checkout@v4
@@ -176,7 +177,7 @@ jobs:
       - name: Validate or publish one caption-only Short
         id: publish
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ env.ASTRA_CAPTION_PUBLISH_MODE }}
         shell: bash
         run: |
           set -euo pipefail
@@ -222,7 +223,7 @@ jobs:
           fi
 
       - name: Reconcile confirmed publication to durable ASTRA history
-        if: inputs.mode == 'publish_one_public_short'
+        if: env.ASTRA_CAPTION_PUBLISH_MODE == 'publish_one_public_short'
         shell: bash
         run: |
           set -euo pipefail
