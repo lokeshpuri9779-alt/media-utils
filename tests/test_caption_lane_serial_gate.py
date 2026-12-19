@@ -62,7 +62,7 @@ class CaptionLaneSerialGateTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, error):
                 validate_next_serial_item(
                     completed=[record], next_item=next_item(LANES[1], "candidate-1", COMMIT_B),
-                    current_state_commit=COMMIT_B)
+                    current_state_commit=COMMIT_B, initial_state_commit=COMMIT_A)
 
     def test_requires_strict_lane_order_and_state_commit_chain(self):
         record = completed_first()[0]
@@ -70,13 +70,13 @@ class CaptionLaneSerialGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "lane_order"):
             validate_next_serial_item(
                 completed=[record], next_item=next_item(LANES[1], "candidate-1", COMMIT_B),
-                current_state_commit=COMMIT_B)
+                current_state_commit=COMMIT_B, initial_state_commit=COMMIT_A)
         record = completed_first()[0]
         record["state_commit_before"] = "c" * 40
         with self.assertRaisesRegex(ValueError, "state_commit_chain_broken"):
             validate_next_serial_item(
                 completed=[record], next_item=next_item(LANES[1], "candidate-1", COMMIT_B),
-                current_state_commit=COMMIT_B)
+                current_state_commit=COMMIT_B, initial_state_commit=COMMIT_A)
 
     def test_rejects_duplicate_candidate_or_video_identity(self):
         records = completed_first()
@@ -84,7 +84,7 @@ class CaptionLaneSerialGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "candidate_duplicate"):
             validate_next_serial_item(
                 completed=records, next_item=next_item(LANES[1], "candidate-1", COMMIT_B),
-                current_state_commit=COMMIT_B)
+                current_state_commit=COMMIT_B, initial_state_commit=COMMIT_A)
 
     def test_rejects_missing_preflight_or_candidate_mismatch(self):
         item = next_item()
@@ -95,7 +95,7 @@ class CaptionLaneSerialGateTests(unittest.TestCase):
     def test_rejects_out_of_order_next_lane(self):
         with self.assertRaisesRegex(ValueError, "next_lane_order"):
             validate_next_serial_item(
-                completed=[], next_item=next_item(LANES[1]), current_state_commit=COMMIT_A)
+                completed=[], next_item=next_item(LANES[1]), current_state_commit=COMMIT_A, initial_state_commit=COMMIT_A)
 
 
 if __name__ == "__main__":
