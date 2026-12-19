@@ -33,6 +33,8 @@ def verify(**overrides):
         expected_head_repo="lokeshpuri9779-alt/media-utils", expected_head_sha="b" * 40,
         expected_proposed_digest=canonical_journal_digest(j), observed_base_ref_sha="d" * 40,
         branch_protected=True, branch_protection={
+            "allow_force_pushes": {"enabled": False},
+            "allow_deletions": {"enabled": False},
             "required_pull_request_reviews": {
                 "required_approving_review_count": 1, "dismiss_stale_reviews": True
             },
@@ -110,6 +112,28 @@ class JournalPREvidenceTests(unittest.TestCase):
             verify(pull_request=snapshot)
 
 
+    def test_rejects_force_push_permission(self):
+        with self.assertRaisesRegex(ValueError, "mutation_policy_weak"):
+            validate_journal_branch_protection(True, {
+                "allow_force_pushes": {"enabled": True},
+                "allow_deletions": {"enabled": False},
+                "required_pull_request_reviews": {
+                    "required_approving_review_count": 1, "dismiss_stale_reviews": True
+                },
+                "required_status_checks": {"strict": True, "contexts": ["caption-contracts"]}
+            })
+
+    def test_rejects_branch_deletion_permission(self):
+        with self.assertRaisesRegex(ValueError, "mutation_policy_weak"):
+            validate_journal_branch_protection(True, {
+                "allow_force_pushes": {"enabled": False},
+                "allow_deletions": {"enabled": True},
+                "required_pull_request_reviews": {
+                    "required_approving_review_count": 1, "dismiss_stale_reviews": True
+                },
+                "required_status_checks": {"strict": True, "contexts": ["caption-contracts"]}
+            })
+
     def test_rejects_unprotected_journal_branch(self):
         with self.assertRaisesRegex(ValueError, "protection_missing"):
             validate_journal_branch_protection(False, {})
@@ -123,7 +147,9 @@ class JournalPREvidenceTests(unittest.TestCase):
     def test_rejects_zero_required_approvals(self):
         with self.assertRaisesRegex(ValueError, "review_policy_weak"):
             validate_journal_branch_protection(True, {
-                "required_pull_request_reviews": {
+                "allow_force_pushes": {"enabled": False},
+            "allow_deletions": {"enabled": False},
+            "required_pull_request_reviews": {
                     "required_approving_review_count": 0, "dismiss_stale_reviews": True
                 },
                 "required_status_checks": {"strict": True, "contexts": ["caption-contracts"]}
@@ -132,7 +158,9 @@ class JournalPREvidenceTests(unittest.TestCase):
     def test_rejects_stale_reviews_not_dismissed(self):
         with self.assertRaisesRegex(ValueError, "review_policy_weak"):
             validate_journal_branch_protection(True, {
-                "required_pull_request_reviews": {
+                "allow_force_pushes": {"enabled": False},
+            "allow_deletions": {"enabled": False},
+            "required_pull_request_reviews": {
                     "required_approving_review_count": 1, "dismiss_stale_reviews": False
                 },
                 "required_status_checks": {"strict": True, "contexts": ["caption-contracts"]}
@@ -141,7 +169,9 @@ class JournalPREvidenceTests(unittest.TestCase):
     def test_rejects_non_strict_status_checks(self):
         with self.assertRaisesRegex(ValueError, "strict_status_checks_missing"):
             validate_journal_branch_protection(True, {
-                "required_pull_request_reviews": {
+                "allow_force_pushes": {"enabled": False},
+            "allow_deletions": {"enabled": False},
+            "required_pull_request_reviews": {
                     "required_approving_review_count": 1, "dismiss_stale_reviews": True
                 },
                 "required_status_checks": {"strict": False, "contexts": ["caption-contracts"]}
@@ -149,6 +179,8 @@ class JournalPREvidenceTests(unittest.TestCase):
 
     def test_accepts_modern_required_status_check_objects(self):
         receipt = validate_journal_branch_protection(True, {
+            "allow_force_pushes": {"enabled": False},
+            "allow_deletions": {"enabled": False},
             "required_pull_request_reviews": {
                 "required_approving_review_count": 1, "dismiss_stale_reviews": True
             },
@@ -162,7 +194,9 @@ class JournalPREvidenceTests(unittest.TestCase):
     def test_rejects_malformed_modern_required_status_checks(self):
         with self.assertRaisesRegex(ValueError, "caption_contract_check_missing"):
             validate_journal_branch_protection(True, {
-                "required_pull_request_reviews": {
+                "allow_force_pushes": {"enabled": False},
+            "allow_deletions": {"enabled": False},
+            "required_pull_request_reviews": {
                     "required_approving_review_count": 1, "dismiss_stale_reviews": True
                 },
                 "required_status_checks": {
@@ -174,7 +208,9 @@ class JournalPREvidenceTests(unittest.TestCase):
     def test_rejects_missing_caption_contract_status_check(self):
         with self.assertRaisesRegex(ValueError, "caption_contract_check_missing"):
             validate_journal_branch_protection(True, {
-                "required_pull_request_reviews": {
+                "allow_force_pushes": {"enabled": False},
+            "allow_deletions": {"enabled": False},
+            "required_pull_request_reviews": {
                     "required_approving_review_count": 1, "dismiss_stale_reviews": True
                 },
                 "required_status_checks": {"strict": True, "contexts": ["build"]}
