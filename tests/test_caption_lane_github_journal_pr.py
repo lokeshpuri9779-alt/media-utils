@@ -21,7 +21,7 @@ class JournalPRProposalTests(unittest.TestCase):
         self.assertFalse(result["publication_authorized"])
         self.assertFalse(result["upload_called"])
 
-    def test_deterministic_branch_for_same_base_and_event(self):
+    def test_body_uses_real_line_breaks(self):\n        result = build_journal_pr_proposal(genesis(), expected_base_sha="b" * 40,\n            event="item_accepted", lane="brain_puzzle", candidate_id="candidate-1")\n        self.assertGreater(len(result["body"].splitlines()), 5)\n        self.assertNotIn("\\\\n", result["body"])\n\n    def test_deterministic_branch_for_same_base_and_event(self):
         args = dict(expected_base_sha="b" * 40, event="item_accepted",
                     lane="brain_puzzle", candidate_id="candidate-1")
         a = build_journal_pr_proposal(genesis(), **args)
