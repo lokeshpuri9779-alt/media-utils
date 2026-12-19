@@ -107,6 +107,13 @@ tampered history, out-of-order lanes, duplicate upload-attempt consumption,
 reconciliation before public/processed readback, and any mutation after an
 item enters a stopped or reconciled terminal state.
 
+The journal requires an explicit 40-character lowercase Git commit as
+`initial_state_commit`. Its first reconciliation must start at that exact
+commit; every later reconciliation must start at the prior reconciliation's
+resulting commit. Validation reports both the original anchor and the latest
+reconciled commit. This prevents a hash-valid journal from silently choosing an
+unrelated starting state.
+
 The event sequence models item acceptance, one-time attempt consumption,
 indeterminate outcomes, public/processed confirmation, durable-state
 reconciliation, and explicit stop. An indeterminate upload is terminal: the
