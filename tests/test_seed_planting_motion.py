@@ -33,9 +33,9 @@ class SeedPlantingMotionTests(unittest.TestCase):
             "story_action": "look",
         }
         with patch("astra_v2.unified_story_engine.scene_prop", return_value="seeds"), \
-             patch("astra_v2.unified_story_engine.prop_position", return_value=(540, 1100)), \
-             patch("astra_v2.unified_story_engine._actor", side_effect=actor), \
-             patch("astra_v2.unified_story_engine._prop"):
+             patch("astra_v2.pillow_duo_scene.prop_position", return_value=(540, 1100)), \
+             patch("astra_v2.pillow_duo_scene._actor", side_effect=actor), \
+             patch("astra_v2.pillow_duo_scene._prop"):
             _draw_solo(image, shot, 0.5)
         self.assertEqual(captured["action"], "plant")
         self.assertEqual(captured["hand_target"], (540, 1100))
