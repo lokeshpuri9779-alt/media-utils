@@ -386,3 +386,22 @@ protected branch, keep the coordinator `contents: read`, the append command
 dry-run-only, and all publication gates disabled. Unit tests of mocked CAS
 responses do not establish that GitHub will accept the update under the
 configured branch rules.
+
+
+## Review-gated journal PR proposal foundation
+
+`astra_v2.caption_lane_github_journal_pr` now validates one journal event
+against the current journal and produces deterministic PR proposal material:
+the expected protected-base SHA, short-lived head branch name, title/body,
+canonical before/after digests, and exact serialized journal content. It is
+pure and performs no GitHub writes, branch creation, or PR creation.
+
+Caption Contract CI tests valid proposals, deterministic identity, invalid
+base SHA, malformed fields, and illegal journal transitions. This is only the
+proposal builder. A future workflow still needs to create the head branch and
+commit, open the PR, wait for required review and CI, and after merge verify
+the protected base branch contains the exact proposed journal digest. It must
+stop on stale base, conflicting PR, changed head, failed checks, or mismatch;
+it must never bypass branch protection. Until that workflow and real protected
+branch test exist, the direct-ref CAS writer remains incompatible with
+PR-required protection and must not be enabled.
