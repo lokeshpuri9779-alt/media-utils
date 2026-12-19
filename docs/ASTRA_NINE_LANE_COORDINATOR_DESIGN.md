@@ -308,3 +308,25 @@ The CAS writer now independently calls the GitHub branch-protection endpoint bef
 journal integrity and branch stability; it does not append events or change
 branch permissions. This protection prerequisite is independent of the
 per-video signed approvals and does not authorize public uploads.
+
+
+## Disabled-by-default journal append command
+
+`astra_v2.caption_lane_github_journal_append` provides a controlled entry
+point for a future serial coordinator. It reads the current journal and
+validates the proposed next event. Its default mode is `dry_run`: it emits
+the proposed event count and digest without creating Git objects or moving a
+branch ref.
+
+Persistence requires both the explicit `--write` command-line switch and
+`ASTRA_SERIAL_JOURNAL_WRITE=1`. The write path then delegates to the GitHub
+CAS adapter, which independently fetches and validates branch protection,
+checks the expected ref and journal digest, creates a single-parent commit,
+advances the ref with `force=false`, and verifies exact readback. Any missing
+permission, absent protection, stale ref, or mismatch fails closed.
+
+The command is not yet invoked by the nine-lane coordinator workflow. The
+workflow retains read-only permissions; no workflow secret enables the write
+gate. This wrapper records protocol events only and never authorizes or
+performs a YouTube upload. Public publishing still requires the independent
+per-video signed approvals and the separately controlled publisher gate.
