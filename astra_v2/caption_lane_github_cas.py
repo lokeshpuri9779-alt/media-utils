@@ -153,10 +153,13 @@ class GitHubCLIAdapter:
         if not _COMMIT.fullmatch(commit_sha) or path != JOURNAL_PATH:
             raise ValueError("github_cas_journal_locator_invalid")
         value = self._api("repos/" + self.repository + "/contents/" + JOURNAL_PATH + "?ref=" + commit_sha)
-        if value.get("encoding") != "base64" or not isinstance(value.get("content"), str):
+        if (value.get("path") != JOURNAL_PATH or value.get("type") != "file"
+                or value.get("encoding") != "base64"
+                or not isinstance(value.get("content"), str)):
             raise ValueError("github_cas_journal_content_invalid")
         try:
-            raw = base64.b64decode(value["content"], validate=True)
+            encoded = "".join(value["content"].split())
+            raw = base64.b64decode(encoded, validate=True)
             journal = json.loads(raw.decode("utf-8"))
         except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ValueError("github_cas_journal_decode_failed") from exc
