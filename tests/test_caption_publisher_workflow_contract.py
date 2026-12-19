@@ -17,7 +17,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
             "psychology", "what_if", "trending_topics",
         ):
             self.assertIn("lane: " + lane, BATCH)
-        self.assertIn("max-parallel: 9", BATCH)
+        self.assertIn("max-parallel: 3", BATCH)
         self.assertIn("This workflow never uploads to YouTube.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
 
