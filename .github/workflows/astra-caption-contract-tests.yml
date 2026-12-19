@@ -79,6 +79,10 @@ on:
       - ".github/workflows/astra-caption-serial-journal-resume.yml"
   pull_request:
     paths:
+      - "astra_v2/caption_lane_github_journal_append.py"
+      - "tests/test_caption_lane_github_journal_append.py"
+      - "astra_v2/caption_lane_github_journal_check.py"
+      - "tests/test_caption_lane_github_journal_check.py"
       - "astra_v2/caption_handoff_contract.py"
       - "astra_v2/caption_production_approval.py"
       - "astra_v2/caption_publisher_candidate_projection.py"
