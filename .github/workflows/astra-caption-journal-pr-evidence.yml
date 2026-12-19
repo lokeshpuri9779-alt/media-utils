@@ -113,7 +113,8 @@ jobs:
                 submitted_at: r.submitted_at
               })),
               check_runs: checkRuns.map(c => ({
-                name: c.name, head_sha: c.head_sha, conclusion: c.conclusion
+                name: c.name, head_sha: c.head_sha, conclusion: c.conclusion,
+                started_at: c.started_at
               })),
               post_merge_journal: journal,
               expected_author_login: expectedAuthorLogin,
