@@ -175,9 +175,9 @@ class GitHubCLIAdapterTests(unittest.TestCase):
             {"object": {"sha": "b" * 40}},
             {"encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(genesis()).encode()).decode()},
-            {"tree": {"sha": "c" * 40}},
+            {"sha": "b" * 40, "tree": {"sha": "c" * 40}},
             {"sha": "e" * 40},
-            {"sha": "f" * 40},
+            {"sha": "f" * 40, "tree": [{"path": "serial-journal.json", "mode": "100644", "type": "blob", "sha": "e" * 40}]},
             {"sha": "d" * 40, "parents": [{"sha": "9" * 40}]},
         ]
         def fake_run(command, **kwargs):
