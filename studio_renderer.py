@@ -560,6 +560,15 @@ def make_plan(ch):
                 shot.setdefault('story_prop_owner', ch['story_prop_owner'])
             shot['story_subject'] = select_subject(ch, shot)
             shot['story_action'] = choose_action(shot)
+            # The single-subject Studio path consumes story_action directly;
+            # resolve the authored actor-specific cue before draw_subject.
+            # The duo renderer independently resolves the complete cast.
+            if shot.get('story_subject') and isinstance(shot.get('story_actor_actions'), dict):
+                from astra_v2.story_action_motion import actor_action_tracks
+                subject = str(shot['story_subject']).strip().lower()
+                shot['story_action'] = actor_action_tracks(
+                    shot, (subject,)
+                ).get(subject, shot['story_action'])
             # Wardrobe, colors and accessories are selected once per story.
             # A fresh narration beat must not silently change a character.
             shot['story_visual_seed'] = visual_seed
