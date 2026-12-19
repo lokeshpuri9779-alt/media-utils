@@ -640,7 +640,8 @@ def validate_source_pack(sources: list[dict], lane: str) -> list[dict]:
         normalized_publisher = re.sub(r"[^a-z0-9]+", "", publisher.lower())
         publisher_domain = str(item.get("publisher_domain") or "").strip().lower()
         publisher_domain = publisher_domain.removeprefix("www.")
-        publisher_key = publisher_domain or normalized_publisher
+        article_domain = (parsed_url.hostname or "").lower().removeprefix("www.")
+        publisher_key = publisher_domain or article_domain or normalized_publisher
         normalized_url = url.lower().rstrip("/")
         if not publisher_key or publisher_key in {"rssfeed", "googletrends"}:
             continue
