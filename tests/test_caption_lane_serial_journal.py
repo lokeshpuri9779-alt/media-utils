@@ -7,7 +7,7 @@ from astra_v2.caption_lane_serial_journal import (
 
 
 def empty():
-    return {"schema": SCHEMA, "events": []}
+    return {"schema": SCHEMA, "initial_state_commit": "a" * 40, "events": []}
 
 
 def add(journal, event, lane=LANES[0], candidate="c0", **fields):
@@ -91,6 +91,26 @@ class CaptionLaneSerialJournalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "state_commit_chain_broken"):
             add(j, "state_reconciliation_confirmed", lane=LANES[1], candidate="c1",
                 state_commit_before="c" * 40, state_commit_after="d" * 40)
+
+
+    def test_rejects_missing_or_malformed_initial_state_anchor(self):
+        j = empty()
+        j.pop("initial_state_commit")
+        with self.assertRaisesRegex(ValueError, "initial_state_commit_invalid"):
+            validate_serial_journal(j)
+        j = empty()
+        j["initial_state_commit"] = "not-a-commit"
+        with self.assertRaisesRegex(ValueError, "initial_state_commit_invalid"):
+            validate_serial_journal(j)
+
+    def test_first_reconciliation_must_start_at_initial_state_anchor(self):
+        j = add(empty(), "item_accepted")
+        j = add(j, "upload_attempt_consumed")
+        j = add(j, "public_processed_confirmed", video_id="abcdefghijk",
+                privacy_status="public", processing_status="processed")
+        with self.assertRaisesRegex(ValueError, "state_commit_chain_broken"):
+            add(j, "state_reconciliation_confirmed",
+                state_commit_before="c" * 40, state_commit_after="b" * 40)
 
     def test_rejects_reserved_field_override(self):
         with self.assertRaisesRegex(ValueError, "reserved_field_override"):
