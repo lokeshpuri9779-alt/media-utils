@@ -18,9 +18,12 @@ def validate_next_serial_item(
     completed: list[dict[str, Any]],
     next_item: dict[str, Any],
     current_state_commit: str,
+    initial_state_commit: str,
 ) -> dict[str, Any]:
     if not isinstance(current_state_commit, str) or not _COMMIT.fullmatch(current_state_commit):
         raise ValueError("serial_current_state_commit_invalid")
+    if not isinstance(initial_state_commit, str) or not _COMMIT.fullmatch(initial_state_commit):
+        raise ValueError("serial_initial_state_commit_invalid")
     if not isinstance(completed, list) or len(completed) >= len(LANES):
         raise ValueError("serial_completed_prefix_invalid")
     if not isinstance(next_item, dict):
@@ -44,7 +47,8 @@ def validate_next_serial_item(
             raise ValueError("serial_previous_state_commit_before_invalid")
         if not isinstance(after, str) or not _COMMIT.fullmatch(after):
             raise ValueError("serial_previous_state_commit_after_invalid")
-        if previous_commit is not None and before != previous_commit:
+        expected_before = previous_commit if previous_commit is not None else initial_state_commit
+        if before != expected_before:
             raise ValueError("serial_state_commit_chain_broken")
         if after == before:
             raise ValueError("serial_reconciliation_did_not_advance_state")
@@ -59,7 +63,8 @@ def validate_next_serial_item(
         candidate_ids.add(candidate_id)
         video_ids.add(video_id)
 
-    if previous_commit is not None and previous_commit != current_state_commit:
+    expected_current = previous_commit if previous_commit is not None else initial_state_commit
+    if expected_current != current_state_commit:
         raise ValueError("serial_current_state_does_not_match_last_reconciliation")
 
     index = len(completed)
