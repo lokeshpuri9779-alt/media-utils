@@ -21,17 +21,15 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("This workflow never uploads to YouTube.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
 
-    def test_only_successful_sealed_release_bundle_can_trigger_publisher(self):
-        self.assertIn("workflow_run:", PUBLISH)
-        self.assertIn('"ASTRA Caption Release Bundle - Verify and Seal"', PUBLISH)
-        self.assertIn("types:\n      - completed", PUBLISH)
-        self.assertIn("github.event.workflow_run.conclusion == 'success'", PUBLISH)
+    def test_per_bundle_auto_trigger_is_disabled_until_serial_coordinator_exists(self):
+        self.assertNotIn("workflow_run:", PUBLISH)
+        self.assertIn("workflow_dispatch:", PUBLISH)
         self.assertIn("workflow_dispatch:", RELEASE)
         self.assertIn("Seal verified release bundle", RELEASE)
 
-    def test_automatic_mode_uses_event_run_and_protected_execution_switch(self):
-        self.assertIn("github.event.workflow_run.id", PUBLISH)
-        self.assertIn("ASTRA_CAPTION_PUBLISH_MODE:", PUBLISH)
+    def test_manual_single_item_mode_remains_protected_and_one_shot(self):
+        self.assertIn("ASTRA_CAPTION_PUBLISH_MODE: ${{ inputs.mode }}", PUBLISH)
+        self.assertIn("MODE: ${{ inputs.mode }}", PUBLISH)
         self.assertIn("publish_one_public_short", PUBLISH)
         self.assertIn("ASTRA_CAPTION_LANE_EXECUTE", PUBLISH)
         self.assertIn("if: env.ASTRA_CAPTION_PUBLISH_MODE == 'publish_one_public_short'", PUBLISH)
