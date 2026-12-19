@@ -106,9 +106,9 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         api = GitHubCLIAdapter()
         responses = [
             {"object": {"sha": "b" * 40}},
-            {"tree": {"sha": "c" * 40}},
             {"encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(genesis()).encode()).decode()},
+            {"tree": {"sha": "c" * 40}},
             {"sha": "e" * 40},
             {"sha": "f" * 40},
             {"sha": "d" * 40},
