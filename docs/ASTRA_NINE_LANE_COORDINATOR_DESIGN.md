@@ -277,3 +277,34 @@ then fetches the journal at that commit and compares its canonical digest with
 the intended journal. A moved ref or mismatched journal is a hard failure;
 the caller must inspect current state and must not retry the same event
 automatically. Unit tests cover both readback failure modes.
+
+
+## Journal branch protection prerequisite
+
+The dedicated `astra-caption-journal` branch has been initialized with an
+empty, validated genesis journal. The GitHub API currently reports
+`protected: false`, and the connected GitHub App cannot read the branch
+protection endpoint. Do not grant any workflow `contents: write` permission
+until a repository owner configures and verifies protection.
+
+In GitHub repository Settings → Branches (or Rules → Rulesets), create a rule
+targeting only `astra-caption-journal` with these minimum protections:
+
+- Block force pushes.
+- Block branch deletion.
+- Require a pull request before merging, with at least one approval if another
+  reviewer is available.
+- Require the ASTRA Caption Contract Tests status check before merging.
+- Do not allow bypass for GitHub Actions or ordinary maintainers; keep any
+  administrator bypass explicit and tightly controlled.
+
+After saving, verify the branch protection/ruleset API reports the intended
+rules and verify a normal non-forced compare-and-swap update is still allowed
+for the authorized journal writer. The current connected GitHub integration
+does not expose repository administration writes, so this configuration must
+be completed by an authorized owner in GitHub's UI.
+
+Until verified, the coordinator remains read-only. The dry-run workflow checks
+journal integrity and branch stability; it does not append events or change
+branch permissions. This protection prerequisite is independent of the
+per-video signed approvals and does not authorize public uploads.
