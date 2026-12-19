@@ -25,6 +25,29 @@ valid signatures. The coordinator must independently verify those properties
 against GitHub run metadata and run the existing full signed-bundle verifier
 for every entry before any live upload.
 
+## Dry-run coordinator implemented
+
+`.github/workflows/astra-caption-nine-lane-coordinator.yml` now accepts the
+strict manifest through manual workflow dispatch and performs a serial
+validation pass only:
+
+- Resolves every source run individually through the GitHub API and requires
+  the dedicated release-bundle workflow, successful completion, the same
+  repository, and the protected `main` branch.
+- Downloads each exact immutable release artifact into its lane-specific
+  directory.
+- Requires the complete signed bundle and checks
+  `candidate.json.content_type` against the manifest lane.
+- Invokes the existing `caption_lane_single_upload` verifier in its default
+  no-upload mode for every bundle. It does not pass `--execute`, does not load
+  YouTube OAuth credentials, and does not call the upload API.
+- Preserves source-run identity evidence, all downloaded bundles, and the
+  dry-run report as a 30-day artifact, including on failure where possible.
+
+This is a validation coordinator, not yet a live publishing coordinator. It
+does not rebase or refresh approvals, create signatures, authorize publication,
+or perform state reconciliation. A failed or ambiguous bundle stops the job.
+
 ## Required coordinator sequence
 
 1. Validate the manifest and all nine source-run identities/artifacts.
