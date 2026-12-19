@@ -24,6 +24,7 @@ permissions:
   contents: read
   pull-requests: read
   checks: read
+  administration: read
 
 concurrency:
   group: astra-journal-pr-evidence-${{ inputs.pr_number }}
@@ -84,6 +85,24 @@ jobs:
               { owner, repo, ref: expectedHeadSha, per_page: 100 },
               response => response.data.check_runs
             );
+            const protection = (await github.rest.repos.getBranchProtection({
+              owner, repo, branch: 'astra-caption-journal'
+            })).data;
+            const reviewPolicy = protection.required_pull_request_reviews;
+            const statusPolicy = protection.required_status_checks;
+            if (!reviewPolicy || reviewPolicy.required_approving_review_count < 1
+                || reviewPolicy.dismiss_stale_reviews !== true) {
+              throw new Error('journal_branch_review_protection_policy_invalid');
+            }
+            if (!statusPolicy || statusPolicy.strict !== true
+                || !Array.isArray(statusPolicy.contexts)
+                || !statusPolicy.contexts.includes('caption-contracts')) {
+              throw new Error('journal_branch_required_status_policy_invalid');
+            }
+            if (protection.allow_force_pushes?.enabled !== false
+                || protection.allow_deletions?.enabled !== false) {
+              throw new Error('journal_branch_force_push_or_deletion_not_disabled');
+            }
             const baseRef = await github.rest.git.getRef({
               owner, repo, ref: 'heads/astra-caption-journal'
             });
