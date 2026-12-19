@@ -32,6 +32,9 @@ def _canonical_hash(record: dict[str, Any]) -> str:
 def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
     if not isinstance(journal, dict) or journal.get("schema") != SCHEMA:
         raise ValueError("serial_journal_schema_invalid")
+    initial_state_commit = journal.get("initial_state_commit")
+    if not isinstance(initial_state_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", initial_state_commit):
+        raise ValueError("serial_journal_initial_state_commit_invalid")
     events = journal.get("events")
     if not isinstance(events, list):
         raise ValueError("serial_journal_events_invalid")
@@ -43,7 +46,7 @@ def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
     attempt_consumed: set[str] = set()
     completed_lanes: list[str] = []
     seen_video_ids: set[str] = set()
-    last_reconciled_commit: str | None = None
+    last_reconciled_commit: str = initial_state_commit
 
     for index, event in enumerate(events):
         if not isinstance(event, dict):
@@ -107,7 +110,7 @@ def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
                 before, after = event.get("state_commit_before"), event.get("state_commit_after")
                 if not isinstance(before, str) or not re.fullmatch(r"[0-9a-f]{40}", before) or not isinstance(after, str) or not re.fullmatch(r"[0-9a-f]{40}", after):
                     raise ValueError("serial_journal_reconciliation_commit_invalid")
-                if last_reconciled_commit is not None and before != last_reconciled_commit:
+                if before != last_reconciled_commit:
                     raise ValueError("serial_journal_state_commit_chain_broken")
                 item_state[key] = "reconciled"
                 last_reconciled_commit = after
@@ -121,6 +124,8 @@ def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
 
     return {
         "schema": SCHEMA,
+        "initial_state_commit": initial_state_commit,
+        "current_state_commit": last_reconciled_commit,
         "event_count": len(events),
         "last_event_hash": previous_hash,
         "completed_lanes": completed_lanes,
