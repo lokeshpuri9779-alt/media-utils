@@ -21,6 +21,7 @@ def verify() -> dict:
         "path": JOURNAL_PATH,
         "ref_sha": ref_before,
         "journal_digest": canonical_journal_digest(journal),
+        "journal": journal,
         "event_count": report["event_count"],
         "completed_lanes": report["completed_lanes"],
         "publication_authorized": False,
