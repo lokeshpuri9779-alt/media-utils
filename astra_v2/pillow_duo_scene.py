@@ -582,8 +582,9 @@ def _prop(d, name, x, y, t, *, symbol_id=None, action="idle", condition=None, re
         # during scatter beats; planting transitions to a small green shoot.
         scatter = (min(1.0, max(0.0, float(t))) if action in
                    ("scatter", "scatter_seeds", "blow", "gust") else 0.0)
-        planted = (min(1.0, max(0.0, (float(t) - .55) / .45))
-                   if action in ("plant", "planting", "bury") else 0.0)
+        planted = (min(1.0, max(0.0, (float(t) - .18) / .82))
+                   if action in ("plant", "planting", "bury", "germinate",
+                                 "sprout", "grow") else 0.0)
         d.ellipse((x-83,y+43,x+83,y+75),fill=(112,83,57))
         for j, (ox, oy) in enumerate(((-52,-18),(-25,-37),(4,-25),(34,-42),(57,-12),(-4,2))):
             drift = int(scatter * (j-2) * 27)
