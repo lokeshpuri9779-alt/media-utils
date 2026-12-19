@@ -25,6 +25,8 @@ on:
       - "astra_v2/caption_lane_github_cas.py"
       - "astra_v2/caption_lane_github_journal_append.py"
       - "astra_v2/caption_lane_github_journal_pr.py"
+      - "astra_v2/caption_lane_github_journal_pr_validate.py"
+      - "tests/test_caption_lane_github_journal_pr_validate.py"
       - "tests/test_caption_lane_github_journal_pr.py"
       - "tests/test_caption_lane_github_journal_append.py"
       - "tests/test_caption_lane_github_journal_check.py"
@@ -82,6 +84,8 @@ on:
   pull_request:
     paths:
       - "astra_v2/caption_lane_github_journal_pr.py"
+      - "astra_v2/caption_lane_github_journal_pr_validate.py"
+      - "tests/test_caption_lane_github_journal_pr_validate.py"
       - "tests/test_caption_lane_github_journal_pr.py"
       - "astra_v2/caption_lane_github_journal_append.py"
       - "tests/test_caption_lane_github_journal_append.py"
@@ -189,6 +193,7 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_github_cas.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_github_journal_append.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_github_journal_pr.py" -v
+          python -m unittest discover -s tests -p "test_caption_lane_github_journal_pr_validate.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_handoff.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_artifact.py" -v
           python -m unittest discover -s tests -p "test_caption_serial_journal_resume_workflow.py" -v
