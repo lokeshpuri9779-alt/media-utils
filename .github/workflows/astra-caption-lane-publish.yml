@@ -36,7 +36,8 @@ concurrency:
 
 jobs:
   publish-caption-short:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Automatic trigger is inert until the protected execution switch is enabled.
+    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'workflow_run' || vars.ASTRA_CAPTION_LANE_EXECUTE == '1')
     name: Verify and optionally publish one caption-only Short
     runs-on: ubuntu-24.04
     timeout-minutes: 15
