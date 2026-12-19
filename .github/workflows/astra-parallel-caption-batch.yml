@@ -120,7 +120,9 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      max-parallel: 9
+      # Keep CPU-heavy local-model jobs within a modest runner burst.
+      # All nine lanes still run; they are scheduled in three waves.
+      max-parallel: 3
       matrix:
         include:
           - lane: brain_puzzle
