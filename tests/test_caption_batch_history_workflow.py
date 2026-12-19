@@ -51,5 +51,15 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
                 self.assertIn(f"lane: {lane}", matrix)
 
 
+    def test_batch_report_upload_survives_history_push_failure(self):
+        workflow = Path(
+            ".github/workflows/astra-parallel-caption-batch.yml"
+        ).read_text(encoding="utf-8")
+        report_step = workflow.split(
+            "- name: Upload batch report", 1
+        )[1].split("with:", 1)[0]
+        self.assertIn("if: always()", report_step)
+
+
 if __name__ == "__main__":
     unittest.main()
