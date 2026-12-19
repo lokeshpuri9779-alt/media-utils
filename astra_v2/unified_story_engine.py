@@ -139,7 +139,11 @@ def _draw_solo(image, shot, t):
     from astra_v2.pillow_duo_scene import draw_market_bell_scene
     draw_market_bell_scene(draw, shot, t)
     name = cast[0]
-    action = str(shot.get("story_action") or "look").lower()
+    # Solo scenes must consume the same authored per-character action track
+    # as duo/ensemble scenes; otherwise normalized metadata is silently
+    # ignored and the puppet falls back to a generic look/idle pose.
+    from astra_v2.story_action_motion import actor_action_tracks
+    action = actor_action_tracks(shot, cast).get(name, "look")
     prop = scene_prop(shot)
     position = prop_position(action, t)
     from astra_v2.story_motion import smoothstep
