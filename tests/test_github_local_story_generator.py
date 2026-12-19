@@ -611,6 +611,18 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "distinct publishers"):
             validate_source_pack(rows, "india_gk")
 
+    def test_factual_source_pack_uses_article_domain_when_publisher_domain_is_missing(self):
+        rows = [
+            {"title": "Report A", "url": "https://www.shared.example/one",
+             "published": "2026-12-14", "publisher": "Shared News",
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
+            {"title": "Report B", "url": "https://shared.example/two",
+             "published": "2026-12-14", "publisher": "Shared Media",
+             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
+        ]
+        with self.assertRaisesRegex(ValueError, "distinct publishers"):
+            validate_source_pack(rows, "india_gk")
+
     def test_factual_source_pack_rejects_same_publisher_twice(self):
         rows = [
             {"title": "Report A", "url": "https://a.example/one",
