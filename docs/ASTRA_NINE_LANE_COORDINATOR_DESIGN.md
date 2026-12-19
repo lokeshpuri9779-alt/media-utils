@@ -502,3 +502,13 @@ The current repository observation still reports
 exists yet. Therefore the collector cannot currently produce a valid
 evidence receipt, and this must be resolved by a repository administrator
 before any PR-based journal write workflow is considered.
+
+
+The evidence collector verifies the dedicated branch's live
+`protected` flag using the read-only branch endpoint. GitHub's
+`GITHUB_TOKEN` does not expose the repository Administration permission
+needed to read detailed branch-protection settings, so the collector does
+not claim to validate the exact review-count, stale-review, force-push,
+deletion, or required-check configuration. Those detailed settings must be
+confirmed by a repository administrator in GitHub's branch protection UI.
+The collector fails closed if the branch is not marked protected.
