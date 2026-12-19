@@ -330,3 +330,20 @@ workflow retains read-only permissions; no workflow secret enables the write
 gate. This wrapper records protocol events only and never authorizes or
 performs a YouTube upload. Public publishing still requires the independent
 per-video signed approvals and the separately controlled publisher gate.
+
+
+## Coordinator next-item planning
+
+After all nine source runs, signed bundles, and fresh state snapshots pass
+validation, the dry-run coordinator now reads the journal snapshot captured by
+the read-only journal verifier and builds a deterministic next-item plan from
+the nine candidate IDs. The planner may propose only the first uncompleted
+lane. If an item is already active, it reports that the item must be resumed;
+if an item is stopped, it blocks; if all nine lanes are reconciled, it reports
+completion. It never queues nine simultaneous acceptances.
+
+The resulting `serial-next-item-plan.json` is preserved with coordinator
+evidence. This is a local plan only: no journal branch update, state-ledger
+mutation, YouTube credential, or upload occurs. The next live-system step
+remains gated on branch protection, signed per-item approvals, and explicit
+publication authorization.
