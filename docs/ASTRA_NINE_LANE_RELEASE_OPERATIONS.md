@@ -1,0 +1,64 @@
+# ASTRA nine-lane caption release operations
+
+## Daily generation
+
+The scheduled `ASTRA Parallel Caption Shorts Batch` workflow runs at 01:00 UTC
+(06:30 India Standard Time). It generates one review package for each lane:
+
+1. `brain_puzzle`
+2. `science_explained`
+3. `india_gk`
+4. `money_business`
+5. `mystery`
+6. `geography_gk`
+7. `psychology`
+8. `what_if`
+9. `trending_topics`
+
+Generation is not publication. The batch workflow does not receive YouTube
+OAuth credentials and does not upload videos.
+
+## Release and publication boundary
+
+Each Short must independently pass editorial, independent, audiovisual QA,
+production, platform preflight, duplicate, quota, and spacing checks. Each
+candidate needs its own signed release and one-time publication authorization.
+A signature or authorization for one candidate must never be reused for another.
+
+The dedicated `ASTRA Caption Release Bundle - Verify and Seal` workflow accepts
+one complete signed candidate bundle, verifies the source run and trusted
+signatures, checks the durable state snapshot, and emits one immutable artifact
+named `astra-caption-release-bundle-<run-id>`.
+
+A successful sealed bundle triggers the caption publisher. The publisher
+rechecks source workflow identity, exact artifact name, signatures, fresh
+state, channel identity, recent-upload duplicates, and one-time authorization.
+It makes at most one upload attempt and reconciles only a confirmed public,
+processed upload to the durable state and duplicate ledgers.
+
+## Live execution gate
+
+Automatic publication is intentionally blocked unless
+`ASTRA_CAPTION_LANE_EXECUTE=1` is explicitly configured in the protected
+`astra-caption-publication` GitHub environment. The default is off. YouTube
+OAuth credentials and all trusted public-key secrets must also be configured
+there. Do not put credentials or private signing keys in the repository.
+
+## Nine-lane operating rule
+
+The current publisher handles **one approved Short per sealed release bundle**.
+To release a nine-lane batch, prepare and seal nine independent signed bundles.
+Do not treat the generation matrix as nine publication approvals, and do not
+reuse one candidate's authorization for the other eight.
+
+Do not fan out nine live publisher runs concurrently. Keep the existing
+single-upload attempt, durable-state freshness, quota, spacing, and duplicate
+protections intact. A serial nine-item coordinator must wait for each confirmed
+upload and durable reconciliation before starting the next item; an uncertain
+upload outcome stops the queue and requires YouTube Studio readback.
+
+## CI contract coverage
+
+`tests/test_caption_publisher_workflow_contract.py` checks the nine-lane
+schedule, release-bundle trigger identity, protected execution switch, and
+single-upload retry prohibition.
