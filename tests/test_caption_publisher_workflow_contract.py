@@ -47,6 +47,15 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN", generation)
         self.assertIn("Upload this lane's review package", generation)
 
+    def test_generation_jobs_have_bounded_runtime_and_cancellation_policy(self):
+        self.assertIn("cancel-in-progress: false", BATCH)
+        self.assertIn("max-parallel: 3", BATCH)
+        self.assertIn("timeout-minutes: 55", BATCH)
+        self.assertIn("20m", BATCH)
+        self.assertIn("8m", BATCH)
+        self.assertIn("timeout-minutes: 35", BATCH)
+        self.assertIn("timeout-minutes: 10", BATCH)
+
     def test_aggregator_has_a_bounded_runtime(self):
         aggregate = BATCH.split("  aggregate-history:", 1)[1]
         self.assertIn("timeout-minutes: 10", aggregate)
