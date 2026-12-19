@@ -177,28 +177,24 @@ jobs:
           print("Serial next-item plan generated; no journal write or upload performed.")
           PY
 
-      - name: Create initial dry-run serial journal artifact
+      - name: Preserve verified serial journal snapshot artifact
         shell: bash
         run: |
           set -euo pipefail
-          git fetch --no-tags origin astra-state
-          initial_commit="$(git rev-parse origin/astra-state)"
           mkdir -p serial-journal
-          INITIAL_STATE_COMMIT="$initial_commit" python - <<'PY'
-          import json, os
+          python - <<'PY'
+          import json
           from pathlib import Path
-          from astra_v2.caption_lane_serial_journal import SCHEMA, validate_serial_journal
-          journal = {
-              "schema": SCHEMA,
-              "initial_state_commit": os.environ["INITIAL_STATE_COMMIT"],
-              "events": [],
-          }
-          validate_serial_journal(journal)
+          from astra_v2.caption_lane_serial_journal import validate_serial_journal
+          from astra_v2.caption_lane_serial_handoff import canonical_journal_digest
+          readback=json.loads(Path("caption-coordinator/journal-readback.json").read_text(encoding="utf-8"))
+          journal=readback.get("journal")
+          report=validate_serial_journal(journal)
+          if canonical_journal_digest(journal) != readback.get("journal_digest"):
+              raise SystemExit("Readback journal digest mismatch")
           Path("serial-journal/serial-journal.json").write_text(
-              json.dumps(journal, sort_keys=True, indent=2) + chr(10),
-              encoding="utf-8",
-          )
-          print("Created empty dry-run journal anchored to current astra-state commit.")
+              json.dumps(journal,sort_keys=True,indent=2)+chr(10),encoding="utf-8")
+          print("Preserved exact verified journal snapshot; events="+str(report["event_count"]))
           PY
 
       - name: Preserve immutable serial journal artifact
