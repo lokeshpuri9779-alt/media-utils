@@ -1,6 +1,9 @@
 from pathlib import Path
 import unittest
 
+from astra_v2.caption_batch_aggregator import REQUIRED_BATCH_LANES
+from astra_v2.github_local_story_generator import LANES
+
 
 ROOT = Path(__file__).resolve().parents[1]
 BATCH = (ROOT / ".github/workflows/astra-parallel-caption-batch.yml").read_text()
@@ -20,6 +23,15 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("max-parallel: 3", BATCH)
         self.assertIn("This workflow never uploads to YouTube.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
+
+    def test_batch_lane_registry_matches_generator_and_aggregator(self):
+        expected = {
+            "brain_puzzle", "science_explained", "india_gk",
+            "money_business", "mystery", "geography_gk",
+            "psychology", "what_if", "trending_topics",
+        }
+        self.assertEqual(set(REQUIRED_BATCH_LANES), expected)
+        self.assertTrue(expected.issubset(set(LANES)))
 
     def test_per_bundle_auto_trigger_is_disabled_until_serial_coordinator_exists(self):
         self.assertNotIn("workflow_run:", PUBLISH)
