@@ -8,6 +8,7 @@ import re
 
 ACTION_PATTERNS=(
     ("repair",r"\b(?:repair|repairs|repaired|repairing|fix|fixes|fixed|fixing|mend|mends|mended|mending|tie|ties|tied|tying|straighten|straightens|straightened|straightening)\b"),
+    ("plant",r"\b(?:plant|plants|planted|planting|sow|sows|sowed|sown|bury|buries|buried|burying)\b"),
     ("carry",r"\b(?:carry|carries|carried|carrying|lift|lifts|lifted|lifting|hold|holds|held|holding)\b"),
     ("deliver",r"\b(?:deliver|delivers|delivered|delivering|drop off|drops off|dropped off)\b"),
     ("throw",r"\b(?:throw|throws|threw|thrown|throwing|toss|tosses|tossed|tossing)\b"),
