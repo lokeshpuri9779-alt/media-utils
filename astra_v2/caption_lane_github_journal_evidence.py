@@ -33,14 +33,25 @@ def verify_journal_pr_evidence(
         raise ValueError("journal_pr_head_repository_mismatch")
     if not isinstance(reviews, list):
         raise ValueError("journal_pr_reviews_invalid")
-    approvals = []
+    latest_reviews: dict[str, dict[str, Any]] = {}
     for review in reviews:
-        if not isinstance(review, dict) or review.get("state") != "APPROVED":
+        if not isinstance(review, dict):
             continue
         reviewer = review.get("user_login")
-        if (isinstance(reviewer, str) and reviewer.strip()
-                and reviewer.casefold() != expected_author_login.casefold()
-                and not reviewer.casefold().endswith("[bot]")
+        submitted_at = review.get("submitted_at")
+        if not isinstance(reviewer, str) or not reviewer.strip():
+            continue
+        if not isinstance(submitted_at, str) or not submitted_at:
+            continue
+        previous = latest_reviews.get(reviewer.casefold())
+        if previous is None or submitted_at > previous["submitted_at"]:
+            latest_reviews[reviewer.casefold()] = review
+    approvals = []
+    for reviewer_key, review in latest_reviews.items():
+        reviewer = review.get("user_login")
+        if (review.get("state") == "APPROVED"
+                and reviewer_key != expected_author_login.casefold()
+                and not reviewer_key.endswith("[bot]")
                 and review.get("commit_id") == expected_head_sha):
             approvals.append(reviewer)
     if not approvals:
