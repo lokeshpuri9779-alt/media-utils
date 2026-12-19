@@ -41,7 +41,7 @@ def validate_artifact_zip(archive_bytes: bytes, *, expected_digest: str) -> dict
     total_size = 0
     for info in infos:
         name = info.filename
-        if (not name or name.startswith(("/", "\\\\")) or "\\\\" in name
+        if (not name or name.startswith("/") or chr(92) in name
                 or any(part in ("", ".", "..") for part in name.rstrip("/").split("/"))):
             raise ValueError("serial_artifact_zip_path_invalid")
         if name in names:
