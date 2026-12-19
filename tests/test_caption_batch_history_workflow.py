@@ -26,5 +26,30 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         self.assertNotIn("for attempt in 1 2 3", push_step)
 
 
+    def test_full_batch_runs_are_serialized_at_workflow_level(self):
+        workflow = Path(
+            ".github/workflows/astra-parallel-caption-batch.yml"
+        ).read_text(encoding="utf-8")
+        concurrency = workflow.split("concurrency:", 1)[1].split("jobs:", 1)[0]
+        self.assertIn("group: astra-caption-production", concurrency)
+        self.assertIn("cancel-in-progress: false", concurrency)
+
+    def test_nine_lane_matrix_keeps_runner_parallelism_bounded(self):
+        workflow = Path(
+            ".github/workflows/astra-parallel-caption-batch.yml"
+        ).read_text(encoding="utf-8")
+        matrix = workflow.split("generate-and-render:", 1)[1].split(
+            "steps:", 1
+        )[0]
+        self.assertIn("max-parallel: 3", matrix)
+        for lane in (
+            "brain_puzzle", "science_explained", "india_gk",
+            "money_business", "mystery", "geography_gk",
+            "psychology", "what_if", "trending_topics",
+        ):
+            with self.subTest(lane=lane):
+                self.assertIn(f"lane: {lane}", matrix)
+
+
 if __name__ == "__main__":
     unittest.main()
