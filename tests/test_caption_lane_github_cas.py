@@ -114,7 +114,7 @@ class GitHubCLIAdapterTests(unittest.TestCase):
             {"sha": "d" * 40, "parents": [{"sha": "b" * 40}]},
             {"object": {"sha": "d" * 40}},
             {"object": {"sha": "d" * 40}},
-            {"encoding": "base64", "content": __import__("base64").b64encode(
+            {"path": "serial-journal.json", "type": "file", "encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(append_journal_event(
                     genesis(), event="item_accepted", lane="brain_puzzle", candidate_id="c1"
                 )).encode()).decode()},
@@ -189,7 +189,7 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         api = GitHubCLIAdapter()
         responses = [
             {"object": {"sha": "b" * 40}},
-            {"encoding": "base64", "content": __import__("base64").b64encode(
+            {"path": "serial-journal.json", "type": "file", "encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(genesis()).encode()).decode()},
             {"sha": "b" * 40, "tree": {"sha": "c" * 40}},
             {"sha": "e" * 40},
