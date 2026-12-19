@@ -49,7 +49,7 @@ class CaptionLaneSerialGateTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "stale_after_reconciliation"):
             validate_next_serial_item(
                 completed=completed_first(), next_item=next_item(LANES[1], "candidate-1", COMMIT_A),
-                current_state_commit=COMMIT_B)
+                current_state_commit=COMMIT_B, initial_state_commit=COMMIT_A)
 
     def test_stops_if_previous_upload_is_not_confirmed_or_reconciled(self):
         for changes, error in (
@@ -90,7 +90,7 @@ class CaptionLaneSerialGateTests(unittest.TestCase):
         item = next_item()
         item["fresh_preflight"]["candidate_id"] = "other"
         with self.assertRaisesRegex(ValueError, "preflight_candidate_mismatch"):
-            validate_next_serial_item(completed=[], next_item=item, current_state_commit=COMMIT_A)
+            validate_next_serial_item(completed=[], next_item=item, current_state_commit=COMMIT_A, initial_state_commit=COMMIT_A)
 
     def test_rejects_out_of_order_next_lane(self):
         with self.assertRaisesRegex(ValueError, "next_lane_order"):
