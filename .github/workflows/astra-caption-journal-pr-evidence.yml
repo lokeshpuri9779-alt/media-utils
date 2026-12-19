@@ -127,7 +127,9 @@ jobs:
               expected_head_repo: `${owner}/${repo}`,
               expected_head_sha: expectedHeadSha,
               expected_proposed_digest: expectedDigest,
-              observed_base_ref_sha: baseRef.data.object.sha
+              observed_base_ref_sha: baseRef.data.object.sha,
+              branch_protected: journalBranch.protected === true,
+              branch_protection: journalBranch.protection || null
             };
             fs.writeFileSync('journal-pr-evidence-input.json', JSON.stringify(payload, null, 2));
             core.info(`Collected ${reviews.length} review records and ${checkRuns.length} check runs.`);
@@ -149,6 +151,8 @@ jobs:
               expected_head_sha=payload["expected_head_sha"],
               expected_proposed_digest=payload["expected_proposed_digest"],
               observed_base_ref_sha=payload["observed_base_ref_sha"],
+              branch_protected=payload["branch_protected"],
+              branch_protection=payload["branch_protection"],
           )
           Path("journal-pr-evidence-receipt.json").write_text(
               json.dumps(receipt, indent=2, sort_keys=True) + "\n"
