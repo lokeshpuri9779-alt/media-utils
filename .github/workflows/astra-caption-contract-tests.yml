@@ -16,6 +16,8 @@ on:
       - "astra_v2/caption_lane_publish_signer.py"
       - "astra_v2/caption_lane_single_upload.py"
       - "astra_v2/caption_lane_state_reconcile.py"
+      - "astra_v2/caption_lane_batch_manifest.py"
+      - "tests/test_caption_lane_batch_manifest.py"
       - "astra_v2/caption_lane_fresh_preflight.py"
       - "astra_v2/caption_lane_queue_preview.py"
       - "astra_v2/caption_lane_queue_write_preview.py"
@@ -134,4 +136,5 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_publish_signer.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_single_upload.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_state_reconcile.py" -v
+          python -m unittest discover -s tests -p "test_caption_lane_batch_manifest.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_recovery.py" -v
