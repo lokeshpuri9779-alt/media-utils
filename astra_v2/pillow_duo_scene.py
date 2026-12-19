@@ -54,6 +54,7 @@ PROPS = {
     "latch": r"\b(?:latch|metal catch)\b",
     "hinge": r"\bhinge\b",
     "twine": r"\b(?:twine|knot|string)\b",
+    "seeds": r"\b(?:willow\s+seeds?|seeds?)\b",
 }
 
 
@@ -576,6 +577,27 @@ def _prop(d, name, x, y, t, *, symbol_id=None, action="idle", condition=None, re
             d.arc((x-70,y-55,x+70,y+70),180,520,fill=color,width=9)
             d.arc((x-40,y-42,x+40,y+52),0,360,fill=color,width=7)
             d.ellipse((x-10,y-10,x+10,y+10),fill=color)
+    elif name=="seeds":
+        # Distinct, legible willow seed cluster. Loose seeds scatter outward
+        # during scatter beats; planting transitions to a small green shoot.
+        scatter = (min(1.0, max(0.0, float(t))) if action in
+                   ("scatter", "scatter_seeds", "blow", "gust") else 0.0)
+        planted = (min(1.0, max(0.0, (float(t) - .55) / .45))
+                   if action in ("plant", "planting", "bury") else 0.0)
+        d.ellipse((x-83,y+43,x+83,y+75),fill=(112,83,57))
+        for j, (ox, oy) in enumerate(((-52,-18),(-25,-37),(4,-25),(34,-42),(57,-12),(-4,2))):
+            drift = int(scatter * (j-2) * 27)
+            sy = int(oy - scatter * (18 + (j % 3) * 13))
+            if planted < .92:
+                d.ellipse((x+ox+drift-10,y+sy-6,x+ox+drift+10,y+sy+6),
+                          fill=(191,145,76),outline=(91,68,48),width=2)
+        if planted > .12:
+            growth = planted
+            d.line((x,y+42,x,y-48*growth),fill=(71,139,75),width=7)
+            d.ellipse((x-29,y-44*growth-8,x-2,y-20*growth+5),
+                      fill=(92,169,91),outline=(48,111,65),width=2)
+            d.ellipse((x+1,y-54*growth-5,x+31,y-29*growth+8),
+                      fill=(104,180,97),outline=(48,111,65),width=2)
     elif name=="feather":
         # A clearly legible, authored story prop—not a generic icon.
         # Gray state is used only when the storyboard explicitly declares it.
