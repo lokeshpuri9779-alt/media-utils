@@ -424,3 +424,16 @@ reviewer is independent. A future PR workflow must run this validator using
 the actual GitHub base SHA, fetch base and head journal content from Git,
 and require human review plus the protected-branch status check. It must
 re-read the base branch after merge and compare the exact proposed digest.
+
+
+## Post-merge journal verification
+
+`astra_v2.caption_lane_github_journal_merge` is a pure verifier for the
+readback stage after a journal PR is merged. It requires a closed-and-merged
+PR targeting the dedicated journal branch, the exact expected proposal head
+SHA, a valid merge commit SHA, and a valid observed base ref SHA. It validates
+the post-merge journal and compares its canonical digest to the digest
+calculated before PR creation. A mismatch is a hard failure. This receipt
+confirms only the journal merge/readback; it does not prove review quality,
+branch protection configuration, or publication authorization, and it never
+calls the upload path.
