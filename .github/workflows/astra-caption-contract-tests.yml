@@ -61,6 +61,10 @@ on:
       - ".github/workflows/astra-caption-release-bundle.yml"
       - ".github/workflows/astra-caption-nine-lane-coordinator.yml"
       - "tests/test_caption_nine_lane_coordinator_workflow.py"
+      - "astra_v2/caption_lane_serial_artifact.py"
+      - "tests/test_caption_lane_serial_artifact.py"
+      - "tests/test_caption_serial_journal_resume_workflow.py"
+      - ".github/workflows/astra-caption-serial-journal-resume.yml"
   pull_request:
     paths:
       - "astra_v2/caption_handoff_contract.py"
@@ -84,6 +88,10 @@ on:
       - ".github/workflows/astra-caption-release-bundle.yml"
       - ".github/workflows/astra-caption-nine-lane-coordinator.yml"
       - "tests/test_caption_nine_lane_coordinator_workflow.py"
+      - "astra_v2/caption_lane_serial_artifact.py"
+      - "tests/test_caption_lane_serial_artifact.py"
+      - "tests/test_caption_serial_journal_resume_workflow.py"
+      - ".github/workflows/astra-caption-serial-journal-resume.yml"
       - "astra_v2/caption_lane_platform_preflight.py"
       - "astra_v2/caption_lane_platform_observer.py"
       - "astra_v2/caption_lane_release_authorization.py"
