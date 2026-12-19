@@ -480,3 +480,10 @@ This collector has not been run against a real merged journal PR. Its
 successful CI tests validate the workflow contract and pure logic, not
 actual branch protection, PR approval configuration, or publication. The
 collector only emits evidence; it does not authorize or trigger uploads.
+
+
+The evidence gate also evaluates only the latest `caption-contracts` run
+for the exact expected head SHA. A later failed or cancelled rerun therefore
+overrides an earlier successful run; historical success cannot mask a
+subsequent failure. The collector records check-run start timestamps for this
+ordering.
