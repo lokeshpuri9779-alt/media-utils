@@ -33,6 +33,9 @@ class AuthoredAdditionsTests(unittest.TestCase):
         self.assertEqual({s["title"] for s in selected}, EXPECTED)
         for story in selected:
             self.assertEqual(story["kind"], "authored_causal_story")
+            if story["title"] in {"The Fox and the Frosted Fern", "The Otter and the Round Stone", "The Owl and the Dawn Dew", "The Rabbit and the Willow Seeds", "The Squirrel and the Pine Cone"}:
+                self.assertEqual(story["story_environment"], "forest")
+                self.assertTrue(all(beat["visual"] == "forest" for beat in story["story_beats"]))
             self.assertEqual(len(story["story_beats"]), 4)
             self.assertEqual([b["story_beat"] for b in story["story_beats"]],
                              ["reveal", "build", "twist", "payoff"])
