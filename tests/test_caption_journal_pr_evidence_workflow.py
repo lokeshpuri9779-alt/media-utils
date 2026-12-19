@@ -20,6 +20,7 @@ class JournalPREvidenceWorkflowTests(unittest.TestCase):
         self.assertIn("ref: expectedHeadSha", source)
         self.assertIn("commit_id: r.commit_id", source)
         self.assertIn("head_sha: c.head_sha", source)
+        self.assertIn("started_at: c.started_at", source)
         self.assertIn("expected_author_login: expectedAuthorLogin", source)
 
 
