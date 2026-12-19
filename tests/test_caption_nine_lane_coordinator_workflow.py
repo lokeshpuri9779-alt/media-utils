@@ -24,6 +24,12 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertIn('run.get("conclusion") != "success"', WORKFLOW)
         self.assertIn('run.get("head_branch") != "main"', WORKFLOW)
 
+    def test_source_release_workflow_is_resolved_by_exact_path(self):
+        self.assertIn("actions/workflows/astra-caption-release-bundle.yml", WORKFLOW)
+        self.assertIn("release_workflow_id = release_workflow[\"id\"]", WORKFLOW)
+        self.assertIn("run.get(\"workflow_id\") != release_workflow_id", WORKFLOW)
+        self.assertNotIn("actions/workflows\",\"--paginate", WORKFLOW)
+
     def test_all_nine_preflight_snapshots_must_match_current_durable_state(self):
         self.assertIn("Require all nine fresh-preflight snapshots to match current durable state", WORKFLOW)
         self.assertIn('git fetch --no-tags origin astra-state', WORKFLOW)
