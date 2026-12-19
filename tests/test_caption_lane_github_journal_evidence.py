@@ -21,7 +21,7 @@ def reviews():
 
 
 def checks():
-    return [{"name": "caption-contracts", "head_sha": "b" * 40, "conclusion": "success"}]
+    return [{"name": "caption-contracts", "head_sha": "b" * 40, "conclusion": "success", "started_at": "2026-12-19T10:00:00Z"}]
 
 
 def verify(**overrides):
@@ -71,11 +71,21 @@ class JournalPREvidenceTests(unittest.TestCase):
 
     def test_rejects_ci_success_for_wrong_sha(self):
         with self.assertRaisesRegex(ValueError, "check_not_successful"):
-            verify(check_runs=[{"name": "caption-contracts", "head_sha": "e" * 40, "conclusion": "success"}])
+            verify(check_runs=[{"name": "caption-contracts", "head_sha": "e" * 40, "conclusion": "success", "started_at": "2026-12-19T10:00:00Z"}])
+
+    def test_latest_failed_rerun_overrides_older_success(self):
+        runs = [
+            {"name": "caption-contracts", "head_sha": "b" * 40,
+             "conclusion": "success", "started_at": "2026-12-19T10:00:00Z"},
+            {"name": "caption-contracts", "head_sha": "b" * 40,
+             "conclusion": "failure", "started_at": "2026-12-19T10:01:00Z"},
+        ]
+        with self.assertRaisesRegex(ValueError, "check_not_successful"):
+            verify(check_runs=runs)
 
     def test_rejects_failed_ci(self):
         with self.assertRaisesRegex(ValueError, "check_not_successful"):
-            verify(check_runs=[{"name": "caption-contracts", "head_sha": "b" * 40, "conclusion": "failure"}])
+            verify(check_runs=[{"name": "caption-contracts", "head_sha": "b" * 40, "conclusion": "failure", "started_at": "2026-12-19T10:00:00Z"}])
 
     def test_rejects_wrong_head_repository(self):
         snapshot = pr()
