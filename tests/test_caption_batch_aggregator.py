@@ -3,7 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from astra_v2.caption_batch_aggregator import aggregate_batch, validate_rendered_package, main
+from astra_v2.caption_batch_aggregator import (
+    aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics, main,
+)
 from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
 
 
@@ -304,6 +306,52 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(report["new_history_records"], 9)
             self.assertEqual(set(report["verified_lanes"]), set(required))
             self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 9)
+
+
+    def test_cross_lane_similarity_is_reported_as_advisory_only(self):
+        candidates = [
+            {
+                "content_type": "science_explained",
+                "content_id": "science-1",
+                "title": "The Silent Observatory",
+                "premise": "An abandoned observatory telescope tracks an approaching asteroid and warns a nearby village before impact.",
+            },
+            {
+                "content_type": "what_if",
+                "content_id": "whatif-1",
+                "title": "The Telescope Warning",
+                "premise": "An abandoned observatory telescope tracks an approaching asteroid and warns a nearby village before impact.",
+            },
+            {
+                "content_type": "mystery",
+                "content_id": "mystery-1",
+                "title": "The Missing Recipe",
+                "premise": "A baker discovers a handwritten recipe hidden beneath an old kitchen floor and solves a family mystery.",
+            },
+        ]
+
+        findings = cross_lane_similarity_diagnostics(candidates)
+
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(
+            {findings[0]["lane_a"], findings[0]["lane_b"]},
+            {"science_explained", "what_if"},
+        )
+        self.assertEqual(findings[0]["classification"], "advisory_cross_lane_overlap")
+        self.assertTrue(findings[0]["human_review_recommended"])
+        self.assertFalse(findings[0]["publication_blocked"])
+
+    def test_cross_lane_similarity_ignores_same_lane_and_unrelated_topics(self):
+        candidates = [
+            {"content_type": "science_explained", "premise": "A telescope tracks an approaching asteroid near a village"},
+            {"content_type": "science_explained", "premise": "A telescope tracks an approaching asteroid near a village"},
+            {"content_type": "money_business", "premise": "A baker discovers a handwritten recipe beneath an old kitchen floor"},
+        ]
+        self.assertEqual(cross_lane_similarity_diagnostics(candidates), [])
+
+    def test_cross_lane_similarity_threshold_must_be_valid(self):
+        with self.assertRaisesRegex(ValueError, "threshold"):
+            cross_lane_similarity_diagnostics([], threshold=0)
 
 
 if __name__ == "__main__":
