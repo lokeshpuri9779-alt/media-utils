@@ -543,3 +543,18 @@ No real journal PR has been created or exercised. The dedicated journal branch
 remains unprotected, so no journal PR write workflow should be used until a
 repository administrator configures and independently verifies the required
 branch protections described above.
+
+
+## Cross-lane topic-overlap diagnostics
+
+The caption batch aggregator now computes an advisory Jaccard similarity
+comparison across verified candidate premises from different required lanes.
+Pairs at or above the current 0.55 token-overlap threshold are listed in
+`cross_lane_similarity_diagnostics` in the batch report, with both lane IDs,
+candidate IDs, titles, score, and an explicit human-review recommendation.
+Same-lane pairs are excluded. The diagnostic is not a semantic model and may
+miss paraphrases or flag broad shared vocabulary; it is a triage aid only.
+It never rejects candidates, changes originality history, changes approval or
+production flags, or authorizes publication. Exact duplicate/history checks
+remain separate. Tests cover cross-lane matches, same-lane exclusion, unrelated
+premises, and invalid thresholds.
