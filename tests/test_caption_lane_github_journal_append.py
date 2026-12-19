@@ -1,7 +1,8 @@
 import unittest
 
 from astra_v2.caption_lane_serial_journal import SCHEMA
-from astra_v2.caption_lane_github_journal_append import prepare_append
+from astra_v2.caption_lane_github_journal_append import prepare_append, plan_next_batch_item
+from astra_v2.caption_lane_batch_state import LANES
 
 
 def genesis():
@@ -86,6 +87,40 @@ class CaptionLaneGitHubJournalAppendTests(unittest.TestCase):
         self.assertEqual(adapter.protection_checks, 1)
         self.assertFalse(result["publication_authorized"])
         self.assertFalse(result["upload_called"])
+
+
+    def test_batch_planner_accepts_only_first_uncompleted_lane(self):
+        journal = genesis()
+        candidates = [{"lane": lane, "candidate_id": "id-" + lane} for lane in LANES]
+        result = plan_next_batch_item(journal, candidates)
+        self.assertEqual(result["status"], "next_item_acceptance_planned")
+        self.assertEqual(result["next_lane"], LANES[0])
+        self.assertEqual(result["planned_event"]["lane"], LANES[0])
+        self.assertEqual(result["event_count"], 1)
+        self.assertFalse(result["write_performed"])
+        self.assertFalse(result["publication_authorized"])
+        self.assertFalse(result["upload_called"])
+
+    def test_batch_planner_refuses_to_skip_an_active_item(self):
+        journal = genesis()
+        journal = __import__("astra_v2.caption_lane_serial_journal", fromlist=["append_journal_event"]).append_journal_event(
+            journal, event="item_accepted", lane=LANES[0], candidate_id="existing"
+        )
+        candidates = [{"lane": lane, "candidate_id": "id-" + lane} for lane in LANES]
+        result = plan_next_batch_item(journal, candidates)
+        self.assertEqual(result["status"], "resume_active_item_only")
+        self.assertIsNone(result["planned_event"])
+        self.assertFalse(result["write_performed"])
+
+    def test_batch_planner_rejects_duplicate_candidate_ids(self):
+        candidates = [{"lane": lane, "candidate_id": "same" if lane in LANES[:2] else "id-" + lane} for lane in LANES]
+        with self.assertRaisesRegex(ValueError, "candidate_duplicate"):
+            plan_next_batch_item(genesis(), candidates)
+
+    def test_batch_planner_rejects_incomplete_lane_set(self):
+        candidates = [{"lane": lane, "candidate_id": "id-" + lane} for lane in LANES[:-1]]
+        with self.assertRaisesRegex(ValueError, "cover_nine_lanes"):
+            plan_next_batch_item(genesis(), candidates)
 
     def test_invalid_transition_is_rejected_without_writing(self):
         adapter = FakeAdapter()
