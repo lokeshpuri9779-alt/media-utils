@@ -46,6 +46,17 @@ def build_caption_publisher_compatibility_audit(
         "queue_written", "published",
     )):
         raise ValueError("caption_integration_receipt_must_remain_non_publishable")
+    caption_qa = verified.get("caption_qa")
+    if (not isinstance(caption_qa, dict)
+            or caption_qa.get("status") != "pass"
+            or caption_qa.get("burned_in") is not True
+            or caption_qa.get("coverage_scope") != "whole_video_caption_track"
+            or caption_qa.get("caption_coverage_complete") is not True
+            or type(caption_qa.get("caption_phrases")) is not int
+            or caption_qa["caption_phrases"] < 1
+            or type(caption_qa.get("covered_words")) is not int
+            or caption_qa["covered_words"] < 1):
+        raise ValueError("verified_caption_qa_missing_or_invalid")
 
     candidate = _read(root / "candidate.json")
     review = _read(root / "rayvan-short.review.json")
@@ -70,10 +81,12 @@ def build_caption_publisher_compatibility_audit(
         "synthetic": type(candidate.get("synthetic")) is bool,
         "media": (root / "rayvan-short.mp4").is_file(),
         "production_ready": candidate.get("production_ready") is True,
-        "caption_qa.status_pass": False,
-        "caption_qa.burned_in_true": False,
+        "caption_qa.status_pass": caption_qa["status"] == "pass",
+        "caption_qa.burned_in_true": caption_qa["burned_in"] is True,
+        # The continuous narration track has no source-scene mapping. Do not
+        # infer scene coverage from whole-video word coverage.
         "caption_qa.scene_coverage_complete": False,
-        "caption_qa.words_covered": False,
+        "caption_qa.words_covered": caption_qa["covered_words"] > 0,
     }
     caption_rows = sidecar.get("captions")
     sidecar_nonempty = isinstance(caption_rows, list) and bool(caption_rows)
@@ -114,7 +127,7 @@ def build_caption_publisher_compatibility_audit(
         "signed_decision_is_for_production_integration_not_release_authorization",
         "candidate_production_ready_is_not_true",
          "publisher_requires_burned_in_caption_qa_and_complete_scene_and_word_coverage",
-        "caption_sidecar_presence_does_not_prove_burned_in_caption_qa",
+        "caption_renderer_has_no_per_scene_caption_mapping",
         "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
         "daily_quota_and_minimum_upload_spacing_must_be_rechecked_at_release_time",
     ]
@@ -152,7 +165,7 @@ def build_caption_publisher_compatibility_audit(
             "renderer": "caption_only",
             "synthetic": candidate.get("synthetic"),
             "media": "rayvan-short.mp4",
-            "caption_qa": None,
+            "caption_qa": caption_qa,
         },
         "blockers": blockers,
         "publisher_compatible": False,
