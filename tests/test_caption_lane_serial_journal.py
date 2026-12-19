@@ -53,6 +53,39 @@ class CaptionLaneSerialJournalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "event_hash_invalid"):
             validate_serial_journal(j)
 
+    def test_rejects_second_active_item_before_reconciliation(self):
+        j = add(empty(), "item_accepted")
+        with self.assertRaisesRegex(ValueError, "acceptance_invalid"):
+            add(j, "item_accepted", candidate="c1")
+
+    def test_rejects_duplicate_video_id(self):
+        j = add(empty(), "item_accepted")
+        j = add(j, "upload_attempt_consumed")
+        j = add(j, "public_processed_confirmed", video_id="abcdefghijk",
+                privacy_status="public", processing_status="processed")
+        j = add(j, "state_reconciliation_confirmed",
+                state_commit_before="a" * 40, state_commit_after="b" * 40)
+        j = add(j, "item_accepted", lane=LANES[1], candidate="c1")
+        j = add(j, "upload_attempt_consumed", lane=LANES[1], candidate="c1")
+        with self.assertRaisesRegex(ValueError, "public_confirmation_invalid"):
+            add(j, "public_processed_confirmed", lane=LANES[1], candidate="c1",
+                video_id="abcdefghijk", privacy_status="public", processing_status="processed")
+
+    def test_rejects_broken_state_commit_chain(self):
+        j = add(empty(), "item_accepted")
+        j = add(j, "upload_attempt_consumed")
+        j = add(j, "public_processed_confirmed", video_id="abcdefghijk",
+                privacy_status="public", processing_status="processed")
+        j = add(j, "state_reconciliation_confirmed",
+                state_commit_before="a" * 40, state_commit_after="b" * 40)
+        j = add(j, "item_accepted", lane=LANES[1], candidate="c1")
+        j = add(j, "upload_attempt_consumed", lane=LANES[1], candidate="c1")
+        j = add(j, "public_processed_confirmed", lane=LANES[1], candidate="c1",
+                video_id="12345678901", privacy_status="public", processing_status="processed")
+        with self.assertRaisesRegex(ValueError, "state_commit_chain_broken"):
+            add(j, "state_reconciliation_confirmed", lane=LANES[1], candidate="c1",
+                state_commit_before="c" * 40, state_commit_after="d" * 40)
+
     def test_rejects_reserved_field_override(self):
         with self.assertRaisesRegex(ValueError, "reserved_field_override"):
             add(empty(), "item_accepted", sequence=9)
