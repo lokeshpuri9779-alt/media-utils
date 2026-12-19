@@ -304,7 +304,7 @@ for the authorized journal writer. The current connected GitHub integration
 does not expose repository administration writes, so this configuration must
 be completed by an authorized owner in GitHub's UI.
 
-Until verified, the coordinator remains read-only. The dry-run workflow checks
+The CAS writer now independently calls the GitHub branch-protection endpoint before reading the journal or constructing Git objects. It requires pull-request reviews, force-push disabled, deletion disabled, and the `caption-contracts` required status check. A 403/404/API error or incomplete policy blocks the append before any write operation. This runtime check is defense in depth; it does not replace owner-side configuration and verification.\n\nUntil verified, the coordinator remains read-only. The dry-run workflow checks
 journal integrity and branch stability; it does not append events or change
 branch permissions. This protection prerequisite is independent of the
 per-video signed approvals and does not authorize public uploads.
