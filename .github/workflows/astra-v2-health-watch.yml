@@ -4,7 +4,8 @@ name: ASTRA V2 - Publisher Health Watch
 on:
   workflow_dispatch:
   schedule:
-    - cron: '*/5 * * * *'
+    # Hourly is sufficient while publication is disabled; avoid 288 runner starts/day.
+    - cron: '0 * * * *'
 
 permissions:
   contents: read
