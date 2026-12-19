@@ -254,6 +254,11 @@ jobs:
           pattern: astra-short-*-${{ github.run_id }}
           path: batch-output
 
+      - name: Refresh history snapshot from latest main before deduplication
+        run: |
+          git fetch origin main
+          git reset --hard origin/main
+
       - name: Verify rendered packages and merge originality history
         run: |
           python -m astra_v2.caption_batch_aggregator \
@@ -262,7 +267,7 @@ jobs:
             --run-id "${{ github.run_id }}" \
             --batch-result "${{ needs.generate-and-render.result }}"
 
-      - name: Commit shared originality history once
+      - name: Commit shared originality history without rebasing stale proposals
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -270,15 +275,9 @@ jobs:
             git add data/story_history.jsonl
             if ! git diff --cached --quiet; then
               git commit -m "Record ASTRA parallel batch story fingerprints"
-              for attempt in 1 2 3; do
-                git fetch origin main
-                git rebase origin/main
-                if git push origin HEAD:main; then
-                  break
-                fi
-                if [ "$attempt" -eq 3 ]; then exit 1; fi
-                sleep 2
-              done
+              # A concurrent main update must fail this non-forced push. Never
+              # rebase an already-deduplicated history proposal onto newer history.
+              git push origin HEAD:main
             fi
           else
             echo "No successful candidates; originality history unchanged."
