@@ -16,6 +16,16 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN", WORKFLOW)
         self.assertIn('"upload_called":False', WORKFLOW)
 
+    def test_dry_run_requires_read_only_github_journal_readback_first(self):
+        readback = WORKFLOW.index("Verify durable serial journal branch before batch validation")
+        source_runs = WORKFLOW.index("Verify source run identities and download all nine artifacts")
+        self.assertLess(readback, source_runs)
+        self.assertIn("GH_TOKEN: ${{ github.token }}", WORKFLOW)
+        self.assertIn("caption_lane_github_journal_check", WORKFLOW)
+        self.assertIn("journal-readback.json", WORKFLOW)
+        self.assertIn("contents: read", WORKFLOW)
+        self.assertNotIn("contents: write", WORKFLOW)
+
     def test_validates_all_nine_source_run_identities_before_download(self):
         identity = WORKFLOW.index("Verify source run identities and download all nine artifacts")
         verification = WORKFLOW.index("Verify every signed bundle in dry-run mode")
