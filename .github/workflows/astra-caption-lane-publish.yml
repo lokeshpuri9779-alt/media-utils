@@ -1,6 +1,13 @@
 name: ASTRA Caption Lane - One Approved YouTube Upload
 
 on:
+  # A successfully sealed, independently signed release bundle can enter
+  # the publisher automatically. Live execution remains separately gated.
+  workflow_run:
+    workflows:
+      - "ASTRA Caption Release Bundle - Verify and Seal"
+    types:
+      - completed
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -29,6 +36,7 @@ concurrency:
 
 jobs:
   publish-caption-short:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     name: Verify and optionally publish one caption-only Short
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -57,9 +65,9 @@ jobs:
 
       - name: Validate source run identity and publication mode
         env:
-          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
-          BUNDLE_ARTIFACT_NAME: ${{ inputs.bundle_artifact_name }}
-          MODE: ${{ inputs.mode }}
+          SOURCE_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.source_run_id }}
+          BUNDLE_ARTIFACT_NAME: ${{ github.event_name == 'workflow_run' && format('astra-caption-release-bundle-{0}', github.event.workflow_run.id) || inputs.bundle_artifact_name }}
+          MODE: ${{ github.event_name == 'workflow_run' && 'publish_one_public_short' || inputs.mode }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
@@ -101,8 +109,8 @@ jobs:
       - name: Download exact signed caption release bundle
         uses: actions/download-artifact@v4
         with:
-          name: ${{ inputs.bundle_artifact_name }}
-          run-id: ${{ inputs.source_run_id }}
+          name: ${{ github.event_name == 'workflow_run' && format('astra-caption-release-bundle-{0}', github.event.workflow_run.id) || inputs.bundle_artifact_name }}
+          run-id: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.source_run_id }}
           github-token: ${{ github.token }}
           path: caption-bundle
 
