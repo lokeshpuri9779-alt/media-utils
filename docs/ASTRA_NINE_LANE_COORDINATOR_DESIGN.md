@@ -118,6 +118,12 @@ This module does not sign evidence, verify external approvals, invoke the
 publisher, write `astra-state`, or authorize publication. It is a resumability
 and audit-integrity primitive only. Caption Contract CI now includes its tests.
 
+Additional fail-closed checks enforce one active item at a time, halt the
+entire batch after any stopped item, reject duplicate YouTube video IDs, and
+require each later reconciliation's starting commit to equal the previous
+reconciliation's resulting commit. These checks prevent parallel lane
+acceptance and broken durable-state histories in a resumed journal.
+
 ## Deliberately not enabled
 
 The per-release `workflow_run` publisher trigger has now been removed. The
