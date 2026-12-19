@@ -224,6 +224,9 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         from astra_v2.caption_lane_github_cas import GitHubCLIAdapter
         api = GitHubCLIAdapter()
         responses = [
+            {"required_pull_request_reviews": {}, "allow_force_pushes": {"enabled": False},
+             "allow_deletions": {"enabled": False},
+             "required_status_checks": {"contexts": ["caption-contracts"]}},
             {"object": {"sha": "b" * 40}},
             {"path": "serial-journal.json", "type": "file", "encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(genesis()).encode()).decode()},
