@@ -17,7 +17,7 @@ def pr():
 
 
 def reviews():
-    return [{"state": "APPROVED", "user_login": "independent-reviewer", "commit_id": "b" * 40}]
+    return [{"state": "APPROVED", "user_login": "independent-reviewer", "commit_id": "b" * 40, "submitted_at": "2026-12-19T10:00:00Z"}]
 
 
 def checks():
@@ -49,15 +49,25 @@ class JournalPREvidenceTests(unittest.TestCase):
 
     def test_rejects_self_approval(self):
         with self.assertRaisesRegex(ValueError, "approval_missing"):
-            verify(reviews=[{"state": "APPROVED", "user_login": "creator", "commit_id": "b" * 40}])
+            verify(reviews=[{"state": "APPROVED", "user_login": "creator", "commit_id": "b" * 40, "submitted_at": "2026-12-19T10:00:00Z"}])
 
     def test_rejects_bot_approval(self):
         with self.assertRaisesRegex(ValueError, "approval_missing"):
-            verify(reviews=[{"state": "APPROVED", "user_login": "github-actions[bot]", "commit_id": "b" * 40}])
+            verify(reviews=[{"state": "APPROVED", "user_login": "github-actions[bot]", "commit_id": "b" * 40, "submitted_at": "2026-12-19T10:00:00Z"}])
 
     def test_rejects_approval_for_old_commit(self):
         with self.assertRaisesRegex(ValueError, "approval_missing"):
-            verify(reviews=[{"state": "APPROVED", "user_login": "reviewer", "commit_id": "e" * 40}])
+            verify(reviews=[{"state": "APPROVED", "user_login": "reviewer", "commit_id": "e" * 40, "submitted_at": "2026-12-19T10:00:00Z"}])
+
+    def test_latest_changes_requested_overrides_earlier_approval(self):
+        records = [
+            {"state": "APPROVED", "user_login": "independent-reviewer",
+             "commit_id": "b" * 40, "submitted_at": "2026-12-19T10:00:00Z"},
+            {"state": "CHANGES_REQUESTED", "user_login": "independent-reviewer",
+             "commit_id": "b" * 40, "submitted_at": "2026-12-19T10:01:00Z"},
+        ]
+        with self.assertRaisesRegex(ValueError, "approval_missing"):
+            verify(reviews=records)
 
     def test_rejects_ci_success_for_wrong_sha(self):
         with self.assertRaisesRegex(ValueError, "check_not_successful"):
