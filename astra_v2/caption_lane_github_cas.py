@@ -67,7 +67,17 @@ def append_event_github_cas(
         raise ValueError("github_cas_ref_update_conflict") from exc
     if advanced_to != commit_sha:
         raise ValueError("github_cas_ref_update_unconfirmed")
-    result = validate_serial_journal(updated)
+    # Confirm both the branch head and the exact persisted journal bytes.
+    # If another writer advances the branch before this readback, fail closed;
+    # the caller must inspect the branch rather than retrying this event.
+    confirmed_ref = adapter.read_ref(BRANCH)
+    if confirmed_ref != commit_sha:
+        raise ValueError("github_cas_post_update_ref_readback_mismatch")
+    persisted = adapter.read_journal(commit_sha, JOURNAL_PATH)
+    validate_serial_journal(persisted)
+    if canonical_journal_digest(persisted) != canonical_journal_digest(updated):
+        raise ValueError("github_cas_post_update_journal_readback_mismatch")
+    result = validate_serial_journal(persisted)
     return {
         "repository": REPOSITORY,
         "branch": BRANCH,
