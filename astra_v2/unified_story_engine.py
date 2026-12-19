@@ -149,7 +149,8 @@ def _draw_solo(image, shot, t):
     from astra_v2.story_motion import smoothstep
     grip = (smoothstep((max(0.0, float(t)) - .06) / .86)
             if prop and action in {"pick", "pickup", "carry", "repair",
-                                   "hold", "open", "push", "pull", "catch"}
+                                   "hold", "open", "push", "pull", "catch",
+                                   "plant", "sow", "bury"}
             else 0.0)
     seed = str(shot.get("story_visual_seed") or name)
     recipe = character_recipe(visual_identity(seed, name, 0))
