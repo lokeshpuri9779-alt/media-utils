@@ -24,7 +24,8 @@ def build_journal_pr_proposal(journal: dict[str, Any], *, expected_base_sha: str
         raise ValueError("journal_pr_event_invalid")
     if not isinstance(lane, str) or not _LANE.fullmatch(lane):
         raise ValueError("journal_pr_lane_invalid")
-    if (not isinstance(candidate_id, str) or not candidate_id.strip()\n            or len(candidate_id) > 256 or any(ord(ch) < 32 for ch in candidate_id)):
+    if (not isinstance(candidate_id, str) or not candidate_id.strip()
+            or len(candidate_id) > 256 or any(ord(ch) < 32 for ch in candidate_id)):
         raise ValueError("journal_pr_candidate_id_invalid")
     if fields is not None and not isinstance(fields, dict):
         raise ValueError("journal_pr_fields_must_be_object")
@@ -36,7 +37,7 @@ def build_journal_pr_proposal(journal: dict[str, Any], *, expected_base_sha: str
     after = validate_serial_journal(proposed)
     after_digest = canonical_journal_digest(proposed)
     branch = "astra-journal-proposal/" + before_digest[:12] + "-" + after_digest[:16]
-    body = "\\n".join((
+    body = chr(10).join((
         "## Proposed serial journal transition", "",
         f"- Repository: {REPOSITORY}",
         f"- Base branch: {BASE_BRANCH}",
