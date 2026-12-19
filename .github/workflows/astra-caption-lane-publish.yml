@@ -1,13 +1,8 @@
 name: ASTRA Caption Lane - One Approved YouTube Upload
 
 on:
-  # A successfully sealed, independently signed release bundle can enter
-  # the publisher automatically. Live execution remains separately gated.
-  workflow_run:
-    workflows:
-      - "ASTRA Caption Release Bundle - Verify and Seal"
-    types:
-      - completed
+  # Manual single-item path only. Batch coordinator will own serial dispatch;
+  # keeping this manual prevents competing per-bundle workflow_run publishers.
   workflow_dispatch:
     inputs:
       source_run_id:
@@ -37,7 +32,6 @@ concurrency:
 jobs:
   publish-caption-short:
     # Automatic trigger is inert until the protected execution switch is enabled.
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     name: Verify and optionally publish one caption-only Short
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -58,7 +52,7 @@ jobs:
       ASTRA_CAPTION_QA_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_QA_PUBLIC_KEY }}
       ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY }}
       ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
-      ASTRA_CAPTION_PUBLISH_MODE: ${{ github.event_name == 'workflow_run' && 'publish_one_public_short' || inputs.mode }}
+      ASTRA_CAPTION_PUBLISH_MODE: ${{ inputs.mode }}
     steps:
       - name: Check out ASTRA
         uses: actions/checkout@v4
@@ -67,9 +61,9 @@ jobs:
 
       - name: Validate source run identity and publication mode
         env:
-          SOURCE_RUN_ID: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.source_run_id }}
-          BUNDLE_ARTIFACT_NAME: ${{ github.event_name == 'workflow_run' && format('astra-caption-release-bundle-{0}', github.event.workflow_run.id) || inputs.bundle_artifact_name }}
-          MODE: ${{ github.event_name == 'workflow_run' && 'publish_one_public_short' || inputs.mode }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          BUNDLE_ARTIFACT_NAME: ${{ inputs.bundle_artifact_name }}
+          MODE: ${{ inputs.mode }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
@@ -111,8 +105,8 @@ jobs:
       - name: Download exact signed caption release bundle
         uses: actions/download-artifact@v4
         with:
-          name: ${{ github.event_name == 'workflow_run' && format('astra-caption-release-bundle-{0}', github.event.workflow_run.id) || inputs.bundle_artifact_name }}
-          run-id: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.id || inputs.source_run_id }}
+          name: ${{ inputs.bundle_artifact_name }}
+          run-id: ${{ inputs.source_run_id }}
           github-token: ${{ github.token }}
           path: caption-bundle
 
