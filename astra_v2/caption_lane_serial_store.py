@@ -54,7 +54,7 @@ def append_event_atomic(
         raise ValueError("serial_store_lock_already_exists") from exc
     lock_stat = os.fstat(lock_fd)
     try:
-        os.write(lock_fd, f"pid={os.getpid()}\\n".encode("ascii"))
+        os.write(lock_fd, ("pid=" + str(os.getpid()) + chr(10)).encode("ascii"))
         os.fsync(lock_fd)
         current = _read_journal(path)
         if canonical_journal_digest(current) != expected_journal_digest:
@@ -62,7 +62,7 @@ def append_event_atomic(
         updated = append_journal_event(
             current, event=event, lane=lane, candidate_id=candidate_id, **fields
         )
-        payload = json.dumps(updated, sort_keys=True, indent=2, ensure_ascii=False) + "\\n"
+        payload = json.dumps(updated, sort_keys=True, indent=2, ensure_ascii=False) + chr(10)
         if len(payload.encode("utf-8")) > MAX_JOURNAL_BYTES:
             raise ValueError("serial_store_journal_size_limit")
         descriptor, temporary_name = tempfile.mkstemp(prefix=path.name + ".tmp.", dir=str(path.parent))
