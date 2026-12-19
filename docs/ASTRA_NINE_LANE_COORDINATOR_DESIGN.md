@@ -255,9 +255,10 @@ end-to-end race tests exist, cross-run journal persistence remains pending.
 authenticated `gh api` client. It pins the repository, journal branch and
 journal path; validates response shapes and Git object SHAs; reads the journal
 at the observed commit; creates a blob, replacement tree and single-parent
-commit; and PATCHes the branch ref with `force: false`. It verifies that commit reads return the requested commit SHA, tree creation
-returns exactly the intended journal path/blob/mode/type, and commit creation
-returns exactly one parent equal to the observed ref SHA. Malformed or
+commit; and PATCHes the branch ref with `force: false`. It verifies journal content responses identify the exact `serial-journal.json`
+file and are base64-encoded file content; commit reads return the requested
+commit SHA, tree creation returns exactly the intended journal path/blob/mode/type,
+and commit creation returns exactly one parent equal to the observed ref SHA. Malformed or
 unexpected API response metadata fails closed. The adapter rejects other
 repositories, branches, paths, and forced updates.
 
