@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   publish-caption-short:
-    # Automatic trigger is inert until the protected execution switch is enabled.
+    # Manual single-item publisher; serial batch coordinator is not enabled yet.
     name: Verify and optionally publish one caption-only Short
     runs-on: ubuntu-24.04
     timeout-minutes: 15
