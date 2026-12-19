@@ -403,12 +403,6 @@ def direct_story(ch, plan):
                         'editorial-illustration' if 'person' in semantics else
                         'kinetic-type'
                     ))
-        # Fiction uses a locked camera. Character limbs, expressions and
-        # story props may animate inside the frame; the camera never pushes,
-        # tracks, drifts, reveals or applies parallax between story beats.
-        if ch.get('genre') == 'fiction':
-            shot['director_camera'] = 'still'
-            shot['director_motion'] = 'none'
         if ch.get('genre')=='current':
             story_text=' '.join(str(ch.get(k) or '') for k in ('topic','news_title','question','answer')).lower()
             sports_news=bool(re.search(r'wnba|nba|nhl|nfl|mlb|cricket|football|soccer|tennis|match|playoff|score|player|team|\bvs\b|game preview',story_text))
@@ -1341,6 +1335,48 @@ def caption_qa_report(plan):
     }
 
 
+def _apply_story_camera(im, shot, local_time, duration):
+    """Animate the visual stage with a restrained, beat-directed 2D camera.
+
+    Camera movement reframes existing scene art; it never substitutes for a
+    new action, prop, pose, environment or story beat. Typography margins are
+    left untouched so captions and headlines remain stable and readable.
+    """
+    if im.size != (W, H) or not math.isfinite(local_time) or not math.isfinite(duration) or duration <= 0:
+        raise ValueError("Invalid story-camera frame or clock")
+    camera = str(shot.get("director_camera") or "push")
+    layout = str(shot.get("director_layout") or "center")
+    profiles = {
+        "push": (1.025, 1.085),
+        "drift": (1.018, 1.055),
+        "reveal": (1.015, 1.065),
+        "track": (1.020, 1.075),
+    }
+    if camera not in profiles:
+        return im
+    progress = ease(local_time / duration)
+    start_zoom, end_zoom = profiles[camera]
+    zoom = start_zoom + (end_zoom - start_zoom) * progress
+    stage_top, stage_bottom = 470, 1370
+    stage_height = stage_bottom - stage_top
+    crop_w = max(1, round(W / zoom))
+    crop_h = max(1, round(stage_height / zoom))
+    focus_x = {"focus-left": 430, "focus-right": 650, "center": 540, "split": 540}.get(layout, 540)
+    # A gentle lateral move is reserved for track/reveal shots; push shots
+    # remain centered so the crop does not invent action or lose the subject.
+    travel = (focus_x - 540) * progress if camera in {"track", "reveal", "drift"} else 0
+    center_x = 540 + travel
+    left = max(0, min(W - crop_w, round(center_x - crop_w / 2)))
+    center_y = stage_top + stage_height / 2
+    top = max(stage_top, min(stage_bottom - crop_h, round(center_y - crop_h / 2)))
+    region = im.crop((left, top, left + crop_w, top + crop_h)).resize(
+        (W, stage_height), Image.Resampling.LANCZOS
+    )
+    result = im.copy()
+    result.paste(region, (0, stage_top))
+    return result
+
+
 def render_frame(plan,t,genre,total):
     index=next((i for i,s in enumerate(plan) if t<s['end']),len(plan)-1)
     s=plan[index];u=t-s['start']; accent=THEMES[genre][2]
@@ -1423,6 +1459,10 @@ def render_frame(plan,t,genre,total):
     # Fiction Shorts keep a locked camera in every production path.
     # Experimental camera transforms are intentionally not invoked here;
     # acting, expressions and prop states remain animated within the frame.
+    # Apply authored fiction camera after scene art is composed and before
+    # text layers are drawn, keeping typography stable while the scene moves.
+    if genre == 'fiction':
+        im = _apply_story_camera(im, s, u, float(s.get('duration') or 0))
     d=ImageDraw.Draw(im)
     comparison_labels=s.get('comparison_labels') or []
     if len(comparison_labels)==2:
