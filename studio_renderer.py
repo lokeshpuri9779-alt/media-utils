@@ -460,6 +460,43 @@ def direct_story(ch, plan):
         directed.append(shot)
     return directed
 
+def _attach_authored_actor_actions(formatted, story_beats):
+    """Carry explicit per-character motion cues into normalized render shots.
+
+    Match by exact normalized narration, not list position: creative formats
+    may expand or reorder shots. Ambiguous duplicate narration is ignored.
+    These cues are instructions only, never proof of visible motion.
+    """
+    if not isinstance(formatted, list) or not isinstance(story_beats, list):
+        return formatted
+    by_speech = {}
+    ambiguous = set()
+    for beat in story_beats:
+        if not isinstance(beat, dict):
+            continue
+        speech = beat.get("speech")
+        actions = beat.get("story_actor_actions")
+        if not isinstance(speech, str) or not isinstance(actions, dict) or not actions:
+            continue
+        key = " ".join(speech.split()).casefold()
+        if key in by_speech:
+            ambiguous.add(key)
+        else:
+            by_speech[key] = dict(actions)
+    for key in ambiguous:
+        by_speech.pop(key, None)
+    for shot in formatted:
+        if not isinstance(shot, dict):
+            continue
+        speech = shot.get("speech")
+        if not isinstance(speech, str):
+            continue
+        actions = by_speech.get(" ".join(speech.split()).casefold())
+        if actions:
+            shot["story_actor_actions"] = dict(actions)
+    return formatted
+
+
 def make_plan(ch):
     # Studio 7 routes each story into a distinct visual grammar instead of
     # forcing every Short through one recurring composition.
@@ -468,6 +505,8 @@ def make_plan(ch):
     fmt = choose_format(ch, recent_formats=ch.get("recent_formats") or [])
     ch["creative_format"] = fmt["name"]
     formatted = apply_format(plan, fmt)
+    if ch.get('genre') == 'fiction':
+        _attach_authored_actor_actions(formatted, ch.get('story_beats'))
     if ch.get('genre') == 'fiction':
         from astra_v2.pillow_duo_scene import scene_pair
         # Keep the explicitly named cast across narration beats, rather than
