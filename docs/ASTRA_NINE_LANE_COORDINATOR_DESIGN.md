@@ -266,3 +266,10 @@ protect the dedicated journal branch, validate repository rules, use a
 least-privilege workflow token, and perform a controlled non-production
 read/write/readback test. Keep the write token out of video-generation and
 upload jobs.
+
+The GitHub CAS append now performs a post-write readback: after the non-forced
+ref update it re-reads the branch head, requires it to equal the new commit,
+then fetches the journal at that commit and compares its canonical digest with
+the intended journal. A moved ref or mismatched journal is a hard failure;
+the caller must inspect current state and must not retry the same event
+automatically. Unit tests cover both readback failure modes.
