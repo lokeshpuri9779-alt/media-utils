@@ -35,7 +35,9 @@ class JournalPREvidenceWorkflowTests(unittest.TestCase):
         self.assertIn("required_approving_review_count", source)
         self.assertIn("dismiss_stale_reviews", source)
         self.assertIn('checks.get("strict") is not True', source)
-        self.assertIn('"caption-contracts" not in contexts', source)
+        self.assertIn('required_checks = set(contexts) | check_names', source)
+        self.assertIn('"caption-contracts" not in required_checks', source)
+        self.assertIn('item.get("context")', source)
         self.assertIn("validate_journal_branch_protection", source)
 
 
