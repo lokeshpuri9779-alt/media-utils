@@ -1,6 +1,6 @@
 import unittest
 from astra_v2.caption_lane_serial_handoff import canonical_journal_digest
-from astra_v2.caption_lane_serial_journal import SCHEMA
+from astra_v2.caption_lane_serial_journal import SCHEMA, append_journal_event
 from astra_v2.caption_lane_github_cas import append_event_github_cas, BRANCH, JOURNAL_PATH
 
 def genesis():
@@ -113,6 +113,10 @@ class GitHubCLIAdapterTests(unittest.TestCase):
             {"sha": "f" * 40},
             {"sha": "d" * 40},
             {"object": {"sha": "d" * 40}},
+            {"encoding": "base64", "content": __import__("base64").b64encode(
+                __import__("json").dumps(append_journal_event(
+                    genesis(), event="item_accepted", lane="brain_puzzle", candidate_id="c1"
+                )).encode()).decode()},
         ]
         calls = []
         def fake_run(command, **kwargs):
@@ -135,4 +139,33 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         api = GitHubCLIAdapter()
         with self.assertRaisesRegex(ValueError, "arguments_invalid"):
             api.update_ref(BRANCH, "d" * 40, force=True)
+
+    def test_post_update_ref_mismatch_fails_closed(self):
+        class MovingRef(FakeGitHub):
+            def __init__(self):
+                super().__init__()
+                self.reads = 0
+            def read_ref(self, branch):
+                self.reads += 1
+                if self.reads >= 2:
+                    return "9" * 40
+                return super().read_ref(branch)
+        api = MovingRef()
+        with self.assertRaisesRegex(ValueError, "post_update_ref_readback_mismatch"):
+            append_event_github_cas(api, expected_ref_sha=api.ref,
+                expected_journal_digest=canonical_journal_digest(api.journal),
+                event="item_accepted", lane="brain_puzzle", candidate_id="c1")
+
+    def test_post_update_journal_mismatch_fails_closed(self):
+        class WrongJournal(FakeGitHub):
+            def read_journal(self, sha, path):
+                journal = super().read_journal(sha, path)
+                if sha == self.commit:
+                    return genesis()
+                return journal
+        api = WrongJournal()
+        with self.assertRaisesRegex(ValueError, "post_update_journal_readback_mismatch"):
+            append_event_github_cas(api, expected_ref_sha=api.ref,
+                expected_journal_digest=canonical_journal_digest(api.journal),
+                event="item_accepted", lane="brain_puzzle", candidate_id="c1")
 
