@@ -9,6 +9,17 @@ it consumes an attempt marker before upload, confirms YouTube reports the video
 as public and processed, and then reconciles the durable state and duplicate
 ledger. An uncertain outcome must never be retried automatically.
 
+## Generation batch operating limits
+
+The scheduled review-package generator runs daily at 06:30 IST. Its nine-lane
+matrix is capped at three concurrent CPU-heavy jobs (max-parallel: 3), so
+all nine lanes are retained but execute in three waves. Each lane has a
+55-minute job ceiling, with separate 20-minute generation and 8-minute render
+timeouts. The batch is review-only; it does not publish to YouTube. The
+aggregator admits originality-history updates only after all nine distinct
+rendered packages pass validation and the matrix reports success. A partial or
+failed batch produces a report but does not update shared originality history.
+
 ## Manifest contract added
 
 `astra_v2.caption_lane_batch_manifest` validates a coordinator manifest with:
