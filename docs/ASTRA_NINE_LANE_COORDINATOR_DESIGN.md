@@ -405,3 +405,22 @@ stop on stale base, conflicting PR, changed head, failed checks, or mismatch;
 it must never bypass branch protection. Until that workflow and real protected
 branch test exist, the direct-ref CAS writer remains incompatible with
 PR-required protection and must not be enabled.
+
+
+## Journal PR diff validation gate
+
+`astra_v2.caption_lane_github_journal_pr_validate` adds a read-only validator
+for a proposed journal PR. It requires the exact expected base commit to still
+match, the exact proposal branch naming format, only
+`serial-journal.json` to change, the genesis anchor to remain unchanged, and
+the proposed event list to preserve every base event byte-for-byte in parsed
+form with exactly one valid hash-chained event appended. It returns before
+and after canonical digests and the appended event, while explicitly keeping
+publication and upload flags false.
+
+This is a pure validator and CI test, not an actual GitHub PR workflow. It
+does not create branches or PRs, approve or merge PRs, or verify that a
+reviewer is independent. A future PR workflow must run this validator using
+the actual GitHub base SHA, fetch base and head journal content from Git,
+and require human review plus the protected-branch status check. It must
+re-read the base branch after merge and compare the exact proposed digest.
