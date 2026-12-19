@@ -121,13 +121,16 @@ def validate_serial_journal(journal: dict[str, Any]) -> dict[str, Any]:
 def append_journal_event(journal: dict[str, Any], *, event: str, lane: str, candidate_id: str, **fields: Any) -> dict[str, Any]:
     """Return a new journal with one hash-chained event; caller must persist safely."""
     validated = validate_serial_journal(journal)
+    reserved = {"sequence", "previous_hash", "event", "lane", "candidate_id", "event_hash"}
+    if reserved.intersection(fields):
+        raise ValueError("serial_journal_reserved_field_override")
     body = {
+        **fields,
         "sequence": validated["event_count"],
         "previous_hash": validated["last_event_hash"],
         "event": event,
         "lane": lane,
         "candidate_id": candidate_id,
-        **fields,
     }
     entry = {**body, "event_hash": _canonical_hash(body)}
     return {**journal, "events": [*journal["events"], entry]}
