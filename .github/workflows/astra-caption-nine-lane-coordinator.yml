@@ -139,6 +139,39 @@ jobs:
           Path("caption-coordinator/dry-run-report.json").write_text(json.dumps({"schema":"astra.caption.nine_lane_dry_run_report.v1","execution_mode":"dry_run","upload_called":False,"verified_count":len(reports),"entries":reports},indent=2)+"\n")
           PY
 
+      - name: Create initial dry-run serial journal artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin astra-state
+          initial_commit="$(git rev-parse origin/astra-state)"
+          mkdir -p serial-journal
+          INITIAL_STATE_COMMIT="$initial_commit" python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from astra_v2.caption_lane_serial_journal import SCHEMA, validate_serial_journal
+          journal = {
+              "schema": SCHEMA,
+              "initial_state_commit": os.environ["INITIAL_STATE_COMMIT"],
+              "events": [],
+          }
+          validate_serial_journal(journal)
+          Path("serial-journal/serial-journal.json").write_text(
+              json.dumps(journal, sort_keys=True, indent=2) + "\\n",
+              encoding="utf-8",
+          )
+          print("Created empty dry-run journal anchored to current astra-state commit.")
+          PY
+
+      - name: Preserve immutable serial journal artifact
+        if: always() && hashFiles('serial-journal/serial-journal.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-serial-journal-${{ github.run_id }}
+          path: serial-journal/serial-journal.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Preserve verification evidence
         if: always()
         uses: actions/upload-artifact@v4
