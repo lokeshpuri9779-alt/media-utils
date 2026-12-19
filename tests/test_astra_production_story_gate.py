@@ -47,7 +47,7 @@ class ProductionStoryGateTests(unittest.TestCase):
         cases = (
             ({"visual": "signal",
               "speech": "An owl watched storm clouds gather before dawn.",
-              "visual_prompt": "signal: An owl watched storm clouds gather."},
+              "visual_prompt": "An owl watches storm clouds gather beneath a darkening sky."},
              "signal_graphic_does_not_depict_narrated_event"),
             ({"visual": "forest",
               "speech": "The stationmaster carried the missing papers.",
@@ -70,7 +70,7 @@ class ProductionStoryGateTests(unittest.TestCase):
             "content_id": "multi-scene-preflight-regression",
             "story_beats": [
                 {"visual": "signal", "speech": "An owl watched storm clouds gather.",
-                 "visual_prompt": "signal: An owl watched storm clouds gather."},
+                 "visual_prompt": "An owl watches storm clouds gather beneath a darkening sky."},
                 {"visual": "forest", "speech": "The stationmaster carried the papers.",
                  "visual_prompt": "forest: The stationmaster carries the papers."},
             ],
