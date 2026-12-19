@@ -13,11 +13,6 @@ def validate_journal_branch_protection(branch_protected: bool,
     """Fail closed unless PR approval and strict caption CI are required."""
     if branch_protected is not True or not isinstance(protection, dict):
         raise ValueError("journal_branch_protection_missing")
-    force_pushes = protection.get("allow_force_pushes")
-    deletions = protection.get("allow_deletions")
-    if (not isinstance(force_pushes, dict) or force_pushes.get("enabled") is not False
-            or not isinstance(deletions, dict) or deletions.get("enabled") is not False):
-        raise ValueError("journal_branch_mutation_policy_weak")
     reviews = protection.get("required_pull_request_reviews")
     if not isinstance(reviews, dict):
         raise ValueError("journal_branch_required_reviews_missing")
@@ -41,6 +36,11 @@ def validate_journal_branch_protection(branch_protected: bool,
     required_checks = set(contexts) | check_names
     if "caption-contracts" not in required_checks:
         raise ValueError("journal_branch_caption_contract_check_missing")
+    force_pushes = protection.get("allow_force_pushes")
+    deletions = protection.get("allow_deletions")
+    if (not isinstance(force_pushes, dict) or force_pushes.get("enabled") is not False
+            or not isinstance(deletions, dict) or deletions.get("enabled") is not False):
+        raise ValueError("journal_branch_mutation_policy_weak")
     return {
         "branch_protected": True,
         "required_approving_review_count": approvals,
