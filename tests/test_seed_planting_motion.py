@@ -21,6 +21,37 @@ class SeedPlantingMotionTests(unittest.TestCase):
     def test_plant_verb_is_recognized_as_action(self):
         self.assertEqual(choose_action({"action": "Pip plants the seeds"}), "plant")
 
+    def test_seed_prop_scatter_follows_wind_narration_even_when_rabbit_watches(self):
+        self.assertEqual(self._rendered_seed_prop_action(
+            "A new breeze scattered the loose seeds across the muddy bank.",
+            "look",
+        ), "scatter")
+
+    def test_seed_prop_germination_follows_shoots_narration(self):
+        self.assertEqual(self._rendered_seed_prop_action(
+            "Small green shoots appeared beside the pond.",
+            "look",
+        ), "germinate")
+
+    @staticmethod
+    def _rendered_seed_prop_action(speech, actor_action):
+        image = Image.new("RGB", (1080, 1920), "white")
+        captured = {}
+        def prop(*args, **kwargs):
+            captured["action"] = kwargs.get("action")
+        shot = {
+            "story_cast": ["rabbit"],
+            "speech": speech,
+            "story_actor_actions": {"rabbit": actor_action},
+            "story_action": "look",
+        }
+        with patch("astra_v2.unified_story_engine.scene_prop", return_value="seeds"), \\
+             patch("astra_v2.pillow_duo_scene.prop_position", return_value=(540, 1100)), \\
+             patch("astra_v2.pillow_duo_scene._actor"), \\
+             patch("astra_v2.pillow_duo_scene._prop", side_effect=prop):
+            _draw_solo(image, shot, 0.5)
+        return captured.get("action")
+
     def test_planting_action_reaches_seed_prop_with_hand_target(self):
         image = Image.new("RGB", (1080, 1920), "white")
         captured = {}
