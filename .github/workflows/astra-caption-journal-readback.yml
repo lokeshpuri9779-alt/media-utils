@@ -1,0 +1,31 @@
+name: ASTRA Serial Journal Readback
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: astra-caption-journal-readback
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verify authenticated journal branch readback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python -m astra_v2.caption_lane_github_journal_check --output journal-readback.json
+      - name: Preserve readback evidence
+        if: always() && hashFiles('journal-readback.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-journal-readback-${{ github.run_id }}
+          path: journal-readback.json
+          retention-days: 30
