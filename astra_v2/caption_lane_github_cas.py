@@ -80,3 +80,113 @@ def append_event_github_cas(
         "publication_authorized": False,
         "upload_called": False,
     }
+
+class GitHubCLIAdapter:
+    """GitHub REST adapter using the authenticated GitHub CLI.
+
+    The caller supplies a verified GitHub CLI environment (for example a
+    workflow token). API responses are parsed strictly; no shell is involved.
+    """
+
+    def __init__(self, repository: str = REPOSITORY) -> None:
+        if repository != REPOSITORY:
+            raise ValueError("github_cas_repository_not_allowed")
+        self.repository = repository
+
+    def _api(self, endpoint: str, *, method: str = "GET", payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        import subprocess
+        import json as _json
+        if not endpoint.startswith("repos/" + self.repository + "/"):
+            raise ValueError("github_cas_endpoint_outside_repository")
+        command = ["gh", "api", endpoint, "--method", method,
+                   "-H", "Accept: application/vnd.github+json",
+                   "-H", "X-GitHub-Api-Version: 2022-11-28"]
+        data = None
+        if payload is not None:
+            command.extend(["--input", "-"])
+            data = _json.dumps(payload, separators=(",", ":"))
+        completed = subprocess.run(
+            command, input=data, text=True, capture_output=True, check=False
+        )
+        if completed.returncode != 0:
+            raise RuntimeError("github_api_request_failed:" + str(completed.returncode))
+        try:
+            value = _json.loads(completed.stdout)
+        except _json.JSONDecodeError as exc:
+            raise ValueError("github_api_response_invalid_json") from exc
+        if not isinstance(value, dict):
+            raise ValueError("github_api_response_not_object")
+        return value
+
+    def read_ref(self, branch: str) -> str:
+        if branch != BRANCH:
+            raise ValueError("github_cas_branch_not_allowed")
+        value = self._api("repos/" + self.repository + "/git/ref/heads/" + BRANCH)
+        sha = value.get("object", {}).get("sha")
+        if not isinstance(sha, str) or not _COMMIT.fullmatch(sha):
+            raise ValueError("github_cas_ref_response_invalid")
+        return sha
+
+    def read_commit(self, commit_sha: str) -> dict[str, Any]:
+        if not _COMMIT.fullmatch(commit_sha):
+            raise ValueError("github_cas_commit_sha_invalid")
+        value = self._api("repos/" + self.repository + "/git/commits/" + commit_sha)
+        tree_sha = value.get("tree", {}).get("sha")
+        if not isinstance(tree_sha, str) or not _COMMIT.fullmatch(tree_sha):
+            raise ValueError("github_cas_commit_tree_invalid")
+        return {"tree_sha": tree_sha}
+
+    def read_journal(self, commit_sha: str, path: str) -> dict[str, Any]:
+        import base64
+        if not _COMMIT.fullmatch(commit_sha) or path != JOURNAL_PATH:
+            raise ValueError("github_cas_journal_locator_invalid")
+        value = self._api("repos/" + self.repository + "/contents/" + JOURNAL_PATH + "?ref=" + commit_sha)
+        if value.get("encoding") != "base64" or not isinstance(value.get("content"), str):
+            raise ValueError("github_cas_journal_content_invalid")
+        try:
+            raw = base64.b64decode(value["content"], validate=True)
+            journal = json.loads(raw.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise ValueError("github_cas_journal_decode_failed") from exc
+        if not isinstance(journal, dict):
+            raise ValueError("github_cas_journal_not_object")
+        return journal
+
+    def create_blob(self, content: str) -> str:
+        value = self._api("repos/" + self.repository + "/git/blobs", method="POST",
+                          payload={"content": content, "encoding": "utf-8"})
+        sha = value.get("sha")
+        if not isinstance(sha, str) or not _COMMIT.fullmatch(sha):
+            raise ValueError("github_cas_blob_response_invalid")
+        return sha
+
+    def create_tree(self, base_tree_sha: str, path: str, blob_sha: str) -> str:
+        if path != JOURNAL_PATH or not _COMMIT.fullmatch(base_tree_sha) or not _COMMIT.fullmatch(blob_sha):
+            raise ValueError("github_cas_tree_input_invalid")
+        value = self._api("repos/" + self.repository + "/git/trees", method="POST",
+                          payload={"base_tree": base_tree_sha,
+                                   "tree": [{"path": path, "mode": "100644", "type": "blob", "sha": blob_sha}]})
+        sha = value.get("sha")
+        if not isinstance(sha, str) or not _COMMIT.fullmatch(sha):
+            raise ValueError("github_cas_tree_response_invalid")
+        return sha
+
+    def create_commit(self, message: str, tree_sha: str, parent_sha: str) -> str:
+        if not _COMMIT.fullmatch(tree_sha) or not _COMMIT.fullmatch(parent_sha):
+            raise ValueError("github_cas_commit_input_invalid")
+        value = self._api("repos/" + self.repository + "/git/commits", method="POST",
+                          payload={"message": message, "tree": tree_sha, "parents": [parent_sha]})
+        sha = value.get("sha")
+        if not isinstance(sha, str) or not _COMMIT.fullmatch(sha):
+            raise ValueError("github_cas_commit_response_invalid")
+        return sha
+
+    def update_ref(self, branch: str, commit_sha: str, *, force: bool) -> str:
+        if branch != BRANCH or force is not False or not _COMMIT.fullmatch(commit_sha):
+            raise ValueError("github_cas_ref_update_arguments_invalid")
+        value = self._api("repos/" + self.repository + "/git/refs/heads/" + BRANCH,
+                          method="PATCH", payload={"sha": commit_sha, "force": False})
+        sha = value.get("object", {}).get("sha")
+        if not isinstance(sha, str) or not _COMMIT.fullmatch(sha):
+            raise ValueError("github_cas_ref_update_response_invalid")
+        return sha
