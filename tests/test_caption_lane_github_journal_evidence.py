@@ -1,7 +1,9 @@
 import unittest
 from astra_v2.caption_lane_serial_journal import SCHEMA, append_journal_event
 from astra_v2.caption_lane_serial_handoff import canonical_journal_digest
-from astra_v2.caption_lane_github_journal_evidence import (\n    verify_journal_pr_evidence, validate_journal_branch_protection,\n)
+from astra_v2.caption_lane_github_journal_evidence import (
+    verify_journal_pr_evidence, validate_journal_branch_protection,
+)
 
 
 def journal():
