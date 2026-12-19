@@ -84,6 +84,27 @@ class ProductionStoryGateTests(unittest.TestCase):
         self.assertTrue(any("scene_2_human_actor_not_supported_by_directed_icons" in issue
                             for issue in issues), issues)
 
+    def test_additional_human_roles_are_blocked_in_generic_scenes(self):
+        base = {
+            "kind": "authored_causal_story",
+            "production_ready": True,
+            "plot_fingerprint": "human-role-regression",
+            "title": "A Story",
+            "content_id": "human-role-regression",
+        }
+        for role in ("night clerk", "young historian", "inventor", "astronaut",
+                     "pilot", "coach", "apprentice", "runner"):
+            story = {**base, "story_beats": [
+                {"visual": "forest",
+                 "speech": f"The {role} carried the missing map through the forest.",
+                 "visual_prompt": f"forest: The {role} carries a map."},
+                {"visual": "forest", "speech": "The rabbit waited beneath the old oak.",
+                 "visual_prompt": "forest: A rabbit waits beneath an oak."},
+            ]}
+            with self.subTest(role=role):
+                self.assertTrue(any("human_actor_not_supported_by_directed_icons" in issue
+                                    for issue in candidate_issues(story)), candidate_issues(story))
+
     def test_truthful_signal_scene_is_not_blanket_rejected(self):
         story = {
             "kind": "authored_causal_story",
