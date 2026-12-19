@@ -98,6 +98,26 @@ The returned decision explicitly sets `publication_authorized: false` and
 `upload_called: false`. It is a protocol guard, not a publisher or signer.
 The serial gate and its failure-path tests are included in Caption Contract CI.
 
+## Hash-chained resumable journal
+
+`astra_v2.caption_lane_serial_journal` adds a pure append-only journal
+validator and event appender for future coordinator persistence. Each event
+is sequenced and linked to the prior event hash. The validator rejects
+tampered history, out-of-order lanes, duplicate upload-attempt consumption,
+reconciliation before public/processed readback, and any mutation after an
+item enters a stopped or reconciled terminal state.
+
+The event sequence models item acceptance, one-time attempt consumption,
+indeterminate outcomes, public/processed confirmation, durable-state
+reconciliation, and explicit stop. An indeterminate upload is terminal: the
+journal cannot authorize a retry. The append helper returns a new journal
+value; the caller remains responsible for secure durable persistence and
+concurrency control.
+
+This module does not sign evidence, verify external approvals, invoke the
+publisher, write `astra-state`, or authorize publication. It is a resumability
+and audit-integrity primitive only. Caption Contract CI now includes its tests.
+
 ## Deliberately not enabled
 
 The per-release `workflow_run` publisher trigger has now been removed. The
