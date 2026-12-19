@@ -129,6 +129,58 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     }
 
 
+
+_SIMILARITY_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "been", "but", "by",
+    "for", "from", "had", "has", "have", "he", "her", "his", "in",
+    "into", "is", "it", "its", "of", "on", "or", "our", "she", "that",
+    "the", "their", "them", "then", "there", "they", "this", "to", "was",
+    "were", "when", "where", "which", "while", "who", "with", "would",
+    "you", "your", "story", "short", "video", "discovers", "discovered",
+}
+
+
+def _premise_terms(value: str) -> set[str]:
+    import re
+    return {
+        token for token in re.findall(r"[a-z0-9]+", str(value or "").casefold())
+        if len(token) > 2 and token not in _SIMILARITY_STOPWORDS
+    }
+
+
+def cross_lane_similarity_diagnostics(candidates: list[dict], threshold: float = 0.55) -> list[dict]:
+    """Report cross-lane premise overlap for human review; never reject a candidate."""
+    if not 0.0 < threshold <= 1.0:
+        raise ValueError("similarity threshold must be greater than zero and at most one")
+    prepared = []
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            continue
+        terms = _premise_terms(candidate.get("premise", ""))
+        if len(terms) >= 5:
+            prepared.append((str(candidate.get("content_type") or ""),
+                             str(candidate.get("content_id") or ""),
+                             str(candidate.get("title") or ""), terms))
+    findings = []
+    for index, left in enumerate(prepared):
+        for right in prepared[index + 1:]:
+            if not left[0] or not right[0] or left[0] == right[0]:
+                continue
+            union = left[3] | right[3]
+            similarity = len(left[3] & right[3]) / len(union) if union else 0.0
+            if similarity >= threshold:
+                findings.append({
+                    "lane_a": left[0], "candidate_a": left[1], "title_a": left[2],
+                    "lane_b": right[0], "candidate_b": right[1], "title_b": right[2],
+                    "jaccard_similarity": round(similarity, 4),
+                    "threshold": threshold,
+                    "classification": "advisory_cross_lane_overlap",
+                    "human_review_recommended": True,
+                    "publication_blocked": False,
+                })
+    return sorted(findings, key=lambda item: (-item["jaccard_similarity"], item["lane_a"], item["lane_b"]))
+
+
 def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
                     run_id: str | int, batch_result: str) -> dict:
     history_path = Path(history_path)
@@ -178,6 +230,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     accepted, duplicates = accepted_unique_candidates(
         verified if batch_complete else [], history_rows
     )
+    cross_lane_similarity = cross_lane_similarity_diagnostics(verified)
     added = [
         {
             "title": candidate.get("title", ""),
@@ -205,6 +258,8 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "rejected_packages": rejected,
         "accepted_unique_candidates": len(accepted),
         "duplicate_candidates": duplicates,
+        "cross_lane_similarity_diagnostics": cross_lane_similarity,
+        "cross_lane_similarity_is_advisory": True,
         "new_history_records": len(added),
         "verified_packages": package_checks,
         "review_only": True,
