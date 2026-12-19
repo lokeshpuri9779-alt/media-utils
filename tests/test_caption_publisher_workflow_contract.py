@@ -2,7 +2,7 @@ from pathlib import Path
 import unittest
 
 from astra_v2.caption_batch_aggregator import REQUIRED_BATCH_LANES
-from astra_v2.github_local_story_generator import LANES
+from astra_v2.github_local_story_generator import LANES, ENGAGEMENT_FORMATS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,6 +82,17 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
             self.assertIn("output/${{ matrix.lane }}/", BATCH)
         self.assertIn("name: astra-short-${{ matrix.lane }}-${{ github.run_id }}", BATCH)
         self.assertIn("retention-days: 7", BATCH)
+
+
+    def test_all_nine_production_lanes_have_explicit_engagement_formats(self):
+        required = {
+            "brain_puzzle", "science_explained", "india_gk",
+            "money_business", "mystery", "geography_gk",
+            "psychology", "what_if", "trending_topics",
+        }
+        self.assertTrue(required.issubset(ENGAGEMENT_FORMATS))
+        for lane in required:
+            self.assertTrue(ENGAGEMENT_FORMATS[lane], lane)
 
 
 if __name__ == "__main__":
