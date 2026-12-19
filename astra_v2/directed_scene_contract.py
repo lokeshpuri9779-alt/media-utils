@@ -8,7 +8,7 @@ import re
 from astra_errors import CreativeReject
 
 _HUMAN = re.compile(
-    r"\b(?:stationmaster|courier|thief|thieves|man|woman|boy|girl|engineer|"
+    r"\b(?:stationmaster|courier|thief|thieves|man|woman|boy|girl|engineer|clerk|historian|inventor|astronaut|pilot|coach|witch|apprentice|runner|"
     r"child|children|person|people|mechanic|mechanics|guard|passenger|driver|captain|rescuer|explorer|climber|"
     r"doctor|dr|professor|researcher|scientist|"
     r"weaver|miller|loom\s+operator|seamstress|tailor|blacksmith|"
@@ -66,7 +66,7 @@ _STRUCTURE_CHANGED = re.compile(
 
 _BIOLOGICAL_HUMAN = re.compile(
     r"\b(?:human|person|child|boy|girl|man|woman|teenager|adult|male|female|"
-    r"student|pilot|officer|engineer|botanist|researcher|meteorologist|rescuer|"
+    r"student|pilot|officer|engineer|botanist|researcher|meteorologist|rescuer|clerk|historian|inventor|astronaut|coach|witch|apprentice|runner|"
     r"weaver|miller|loom\s+operator|seamstress|tailor|blacksmith|"
     r"carpenter|fisherman|fisherwoman|shopkeeper|innkeeper|"
     r"potter|baker|farmhand|woodcutter)\b", re.I)
