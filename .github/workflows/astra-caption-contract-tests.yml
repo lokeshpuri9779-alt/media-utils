@@ -34,6 +34,8 @@ on:
       - "tests/test_caption_journal_pr_evidence_workflow.py"
       - ".github/workflows/astra-caption-journal-pr-evidence.yml"
       - ".github/workflows/astra-caption-journal-pr-validate.yml"
+      - ".github/workflows/astra-caption-journal-pr-guard.yml"
+      - "tests/test_caption_journal_pr_guard_workflow.py"
       - "tests/test_caption_journal_pr_validation_workflow.py"
       - "astra_v2/caption_lane_github_journal_evidence.py"
       - "tests/test_caption_lane_github_journal_evidence.py"
@@ -210,6 +212,7 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_github_journal_evidence.py" -v
           python -m unittest discover -s tests -p "test_caption_journal_pr_evidence_workflow.py" -v
           python -m unittest discover -s tests -p "test_caption_journal_pr_validation_workflow.py" -v
+          python -m unittest discover -s tests -p "test_caption_journal_pr_guard_workflow.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_handoff.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_artifact.py" -v
           python -m unittest discover -s tests -p "test_caption_serial_journal_resume_workflow.py" -v
