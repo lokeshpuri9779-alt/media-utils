@@ -111,7 +111,7 @@ class GitHubCLIAdapterTests(unittest.TestCase):
             {"tree": {"sha": "c" * 40}},
             {"sha": "e" * 40},
             {"sha": "f" * 40},
-            {"sha": "d" * 40},
+            {"sha": "d" * 40, "parents": [{"sha": "b" * 40}]},
             {"object": {"sha": "d" * 40}},
             {"object": {"sha": "d" * 40}},
             {"encoding": "base64", "content": __import__("base64").b64encode(
@@ -134,6 +134,30 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         payload = __import__("json").loads(patch_call[1]["input"])
         self.assertIs(payload["force"], False)
         self.assertEqual(payload["sha"], "d" * 40)
+
+
+    def test_adapter_rejects_created_commit_with_wrong_parent(self):
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from astra_v2.caption_lane_github_cas import GitHubCLIAdapter
+        api = GitHubCLIAdapter()
+        responses = [
+            {"object": {"sha": "b" * 40}},
+            {"encoding": "base64", "content": __import__("base64").b64encode(
+                __import__("json").dumps(genesis()).encode()).decode()},
+            {"tree": {"sha": "c" * 40}},
+            {"sha": "e" * 40},
+            {"sha": "f" * 40},
+            {"sha": "d" * 40, "parents": [{"sha": "9" * 40}]},
+        ]
+        def fake_run(command, **kwargs):
+            import json
+            return SimpleNamespace(returncode=0, stdout=json.dumps(responses.pop(0)), stderr="")
+        with patch("subprocess.run", side_effect=fake_run):
+            with self.assertRaisesRegex(ValueError, "commit_parent_response_mismatch"):
+                append_event_github_cas(api, expected_ref_sha="b" * 40,
+                    expected_journal_digest=canonical_journal_digest(genesis()),
+                    event="item_accepted", lane="brain_puzzle", candidate_id="c1")
 
     def test_adapter_rejects_force_true(self):
         from astra_v2.caption_lane_github_cas import GitHubCLIAdapter, BRANCH
