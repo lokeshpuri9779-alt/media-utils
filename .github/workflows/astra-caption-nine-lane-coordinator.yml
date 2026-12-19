@@ -96,7 +96,7 @@ jobs:
               reports[lane]=json.loads(path.read_text(encoding="utf-8"))
           result=validate_shared_state_snapshot(reports,current_state_commit=current)
           Path("caption-coordinator/state-snapshot-verification.json").write_text(
-              json.dumps(result,sort_keys=True,indent=2)+"\\n",encoding="utf-8")
+              json.dumps(result,sort_keys=True,indent=2)+chr(10),encoding="utf-8")
           print("All nine signed preflight snapshots match current astra-state.")
           PY
 
@@ -157,7 +157,7 @@ jobs:
           }
           validate_serial_journal(journal)
           Path("serial-journal/serial-journal.json").write_text(
-              json.dumps(journal, sort_keys=True, indent=2) + "\\n",
+              json.dumps(journal, sort_keys=True, indent=2) + chr(10),
               encoding="utf-8",
           )
           print("Created empty dry-run journal anchored to current astra-state commit.")
