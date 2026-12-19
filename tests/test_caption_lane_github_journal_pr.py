@@ -3,8 +3,10 @@ import unittest
 from astra_v2.caption_lane_serial_journal import SCHEMA
 from astra_v2.caption_lane_github_journal_pr import build_journal_pr_proposal
 
+
 def genesis():
     return {"schema": SCHEMA, "initial_state_commit": "a" * 40, "events": []}
+
 
 class JournalPRProposalTests(unittest.TestCase):
     def test_builds_one_review_gated_proposal_without_writes(self):
@@ -21,7 +23,13 @@ class JournalPRProposalTests(unittest.TestCase):
         self.assertFalse(result["publication_authorized"])
         self.assertFalse(result["upload_called"])
 
-    def test_body_uses_real_line_breaks(self):\n        result = build_journal_pr_proposal(genesis(), expected_base_sha="b" * 40,\n            event="item_accepted", lane="brain_puzzle", candidate_id="candidate-1")\n        self.assertGreater(len(result["body"].splitlines()), 5)\n        self.assertNotIn("\\\\n", result["body"])\n\n    def test_deterministic_branch_for_same_base_and_event(self):
+    def test_body_uses_real_line_breaks(self):
+        result = build_journal_pr_proposal(genesis(), expected_base_sha="b" * 40,
+            event="item_accepted", lane="brain_puzzle", candidate_id="candidate-1")
+        self.assertGreater(len(result["body"].splitlines()), 5)
+        self.assertNotIn(chr(92) + "n", result["body"])
+
+    def test_deterministic_branch_for_same_base_and_event(self):
         args = dict(expected_base_sha="b" * 40, event="item_accepted",
                     lane="brain_puzzle", candidate_id="candidate-1")
         a = build_journal_pr_proposal(genesis(), **args)
@@ -43,6 +51,7 @@ class JournalPRProposalTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_journal_pr_proposal(genesis(), expected_base_sha="b" * 40,
                 event="upload_attempt_consumed", lane="brain_puzzle", candidate_id="x")
+
 
 if __name__ == "__main__":
     unittest.main()
