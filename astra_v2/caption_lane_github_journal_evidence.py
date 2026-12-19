@@ -24,14 +24,24 @@ def validate_journal_branch_protection(branch_protected: bool,
     if not isinstance(checks, dict) or checks.get("strict") is not True:
         raise ValueError("journal_branch_strict_status_checks_missing")
     contexts = checks.get("contexts")
-    if not isinstance(contexts, list) or "caption-contracts" not in contexts:
+    if not isinstance(contexts, list):
+        contexts = []
+    modern_checks = checks.get("checks")
+    if not isinstance(modern_checks, list):
+        modern_checks = []
+    check_names = {
+        item.get("context") for item in modern_checks
+        if isinstance(item, dict) and isinstance(item.get("context"), str)
+    }
+    required_checks = set(contexts) | check_names
+    if "caption-contracts" not in required_checks:
         raise ValueError("journal_branch_caption_contract_check_missing")
     return {
         "branch_protected": True,
         "required_approving_review_count": approvals,
         "dismiss_stale_reviews": True,
         "strict_status_checks": True,
-        "required_status_checks": sorted(set(contexts)),
+        "required_status_checks": sorted(required_checks),
     }
 
 def verify_journal_pr_evidence(
