@@ -147,6 +147,30 @@ class JournalPREvidenceTests(unittest.TestCase):
                 "required_status_checks": {"strict": False, "contexts": ["caption-contracts"]}
             })
 
+    def test_accepts_modern_required_status_check_objects(self):
+        receipt = validate_journal_branch_protection(True, {
+            "required_pull_request_reviews": {
+                "required_approving_review_count": 1, "dismiss_stale_reviews": True
+            },
+            "required_status_checks": {
+                "strict": True, "contexts": [],
+                "checks": [{"context": "caption-contracts", "app_id": 123}]
+            }
+        })
+        self.assertEqual(receipt["required_status_checks"], ["caption-contracts"])
+
+    def test_rejects_malformed_modern_required_status_checks(self):
+        with self.assertRaisesRegex(ValueError, "caption_contract_check_missing"):
+            validate_journal_branch_protection(True, {
+                "required_pull_request_reviews": {
+                    "required_approving_review_count": 1, "dismiss_stale_reviews": True
+                },
+                "required_status_checks": {
+                    "strict": True, "contexts": [],
+                    "checks": [{"name": "caption-contracts"}]
+                }
+            })
+
     def test_rejects_missing_caption_contract_status_check(self):
         with self.assertRaisesRegex(ValueError, "caption_contract_check_missing"):
             validate_journal_branch_protection(True, {
