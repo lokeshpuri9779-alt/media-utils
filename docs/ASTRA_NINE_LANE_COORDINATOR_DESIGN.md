@@ -489,26 +489,18 @@ subsequent failure. The collector records check-run start timestamps for this
 ordering.
 
 
-Before accepting the evidence receipt, the collector now reads the dedicated
-journal branch's actual GitHub branch-protection settings. It fails closed
-unless at least one PR approval is required, stale approvals are dismissed,
-the required status checks are strict and include `caption-contracts`, and
-force pushes and branch deletion are disabled. The workflow requires
-read-only administration permission for this API call; if GitHub does not
-grant that permission, the run fails rather than assuming protection exists.
-
-The current repository observation still reports
-`astra-caption-journal` as unprotected and no rulesets. No real journal PR
-exists yet. Therefore the collector cannot currently produce a valid
-evidence receipt, and this must be resolved by a repository administrator
-before any PR-based journal write workflow is considered.
-
-
 The evidence collector verifies the dedicated branch's live
-`protected` flag using the read-only branch endpoint. GitHub's
-`GITHUB_TOKEN` does not expose the repository Administration permission
-needed to read detailed branch-protection settings, so the collector does
-not claim to validate the exact review-count, stale-review, force-push,
-deletion, or required-check configuration. Those detailed settings must be
-confirmed by a repository administrator in GitHub's branch protection UI.
-The collector fails closed if the branch is not marked protected.
+`protected` flag using the read-only branch endpoint and fails closed if
+the branch is not marked protected. Its workflow token has no repository
+Administration permission, so it cannot inspect the detailed protection
+configuration. It does not claim to verify the required approval count,
+stale-review dismissal, strict required checks, force-push restriction, or
+branch-deletion restriction.
+
+The current repository observation reports
+`astra-caption-journal` as unprotected, with no rulesets, and no real
+journal PR exists. A repository administrator must configure and independently
+verify the detailed protections in GitHub's branch/ruleset settings before
+any PR-based journal write workflow is considered. The read-only evidence
+collector must then be exercised against a real merged PR; passing unit and
+workflow-contract tests alone is not an operational evidence receipt.
