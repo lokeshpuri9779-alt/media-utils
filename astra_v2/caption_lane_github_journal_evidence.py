@@ -58,13 +58,19 @@ def verify_journal_pr_evidence(
         raise ValueError("journal_pr_independent_current_head_approval_missing")
     if not isinstance(check_runs, list):
         raise ValueError("journal_pr_check_runs_invalid")
-    successful = [
-        run for run in check_runs
-        if isinstance(run, dict)
-        and run.get("name") == required_check_name
-        and run.get("head_sha") == expected_head_sha
-        and run.get("conclusion") == "success"
-    ]
+    latest_required_check = None
+    for run in check_runs:
+        if (not isinstance(run, dict) or run.get("name") != required_check_name
+                or run.get("head_sha") != expected_head_sha):
+            continue
+        started_at = run.get("started_at")
+        if not isinstance(started_at, str) or not started_at:
+            continue
+        if (latest_required_check is None
+                or started_at > latest_required_check["started_at"]):
+            latest_required_check = run
+    successful = (latest_required_check is not None
+                  and latest_required_check.get("conclusion") == "success")
     if not successful:
         raise ValueError("journal_pr_required_check_not_successful_on_head")
     receipt = verify_merged_journal_pr(
