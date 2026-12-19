@@ -74,10 +74,12 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertNotIn("ASTRA_SERIAL_JOURNAL_WRITE", WORKFLOW)
 
     def test_serial_journal_artifact_is_created_with_valid_json_newline(self):
-        self.assertIn("Create initial dry-run serial journal artifact", WORKFLOW)
+        self.assertIn("Preserve verified serial journal snapshot artifact", WORKFLOW)
         self.assertIn("validate_serial_journal(journal)", WORKFLOW)
+        self.assertIn('readback.get("journal")', WORKFLOW)
+        self.assertIn("canonical_journal_digest(journal)", WORKFLOW)
         self.assertIn("astra-caption-serial-journal-${{ github.run_id }}", WORKFLOW)
-        self.assertIn("json.dumps(journal, sort_keys=True, indent=2) + chr(10)", WORKFLOW)
+        self.assertIn("json.dumps(journal,sort_keys=True,indent=2)+chr(10)", WORKFLOW)
         self.assertIn("json.dumps(result,sort_keys=True,indent=2)+chr(10)", WORKFLOW)
 
     def test_preserves_evidence_even_on_failure(self):
