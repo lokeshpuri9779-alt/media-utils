@@ -1,0 +1,45 @@
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+WORKFLOW = (ROOT / ".github/workflows/astra-caption-nine-lane-coordinator.yml").read_text()
+
+
+class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
+    def test_workflow_is_manual_dry_run_only(self):
+        self.assertIn("workflow_dispatch:", WORKFLOW)
+        self.assertIn("manifest_json:", WORKFLOW)
+        self.assertIn("execution_mode", WORKFLOW)
+        self.assertNotIn("workflow_run:", WORKFLOW)
+        self.assertNotIn("--execute", WORKFLOW)
+        self.assertNotIn("YOUTUBE_REFRESH_TOKEN", WORKFLOW)
+        self.assertIn('"upload_called":False', WORKFLOW)
+
+    def test_validates_all_nine_source_run_identities_before_download(self):
+        identity = WORKFLOW.index("Verify source run identities and download all nine artifacts")
+        verification = WORKFLOW.index("Verify every signed bundle in dry-run mode")
+        self.assertLess(identity, verification)
+        self.assertIn(".github/workflows/astra-caption-release-bundle.yml", WORKFLOW)
+        self.assertIn('run.get("conclusion") != "success"', WORKFLOW)
+        self.assertIn('run.get("head_branch") != "main"', WORKFLOW)
+
+    def test_each_bundle_lane_is_bound_to_manifest_and_full_signed_verifier(self):
+        self.assertIn('candidate.get("content_type") != lane', WORKFLOW)
+        self.assertIn("astra_v2.caption_lane_single_upload", WORKFLOW)
+        self.assertIn("--publish-public-key", WORKFLOW)
+        self.assertIn("--release-public-key", WORKFLOW)
+        self.assertIn("--independent-public-key", WORKFLOW)
+        self.assertIn("--editorial-public-key", WORKFLOW)
+        self.assertIn("--qa-public-key", WORKFLOW)
+        self.assertIn("--production-public-key", WORKFLOW)
+        self.assertIn("--platform-public-key", WORKFLOW)
+        self.assertIn("verified_count", WORKFLOW)
+
+    def test_preserves_evidence_even_on_failure(self):
+        self.assertIn("if: always()", WORKFLOW)
+        self.assertIn("astra-caption-nine-lane-dry-run-", WORKFLOW)
+
+
+if __name__ == "__main__":
+    unittest.main()
