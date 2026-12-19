@@ -165,9 +165,9 @@ def _draw_solo(image, shot, t):
         if prop == "seeds":
             narration = " ".join(str(shot.get(key) or "")
                                  for key in ("action", "visual_prompt", "speech")).lower()
-            if re.search(r"\\b(?:scatter|scatters|scattered|scattering)\\b", narration):
+            if re.search(r"\b(?:scatter|scatters|scattered|scattering)\b", narration):
                 prop_action = "scatter"
-            elif re.search(r"\\b(?:shoots?|sprouts?|germinates?|germinated|sprouted|grow|grows|grew|growing)\\b", narration):
+            elif re.search(r"\b(?:shoots?|sprouts?|germinates?|germinated|sprouted|grow|grows|grew|growing)\b", narration):
                 prop_action = "germinate"
         _prop(draw, prop, *position, t, action=prop_action)
     return True
