@@ -36,7 +36,7 @@ def completed_first(before=COMMIT_A, after=COMMIT_B):
 class CaptionLaneSerialGateTests(unittest.TestCase):
     def test_accepts_first_item_only_with_current_signed_preflight_metadata(self):
         result = validate_next_serial_item(
-            completed=[], next_item=next_item(), current_state_commit=COMMIT_A)
+            completed=[], next_item=next_item(), current_state_commit=COMMIT_A, initial_state_commit=COMMIT_A)
         self.assertEqual(result["decision"], "next_item_protocol_valid")
         self.assertFalse(result["publication_authorized"])
         self.assertFalse(result["upload_called"])
@@ -44,7 +44,7 @@ class CaptionLaneSerialGateTests(unittest.TestCase):
     def test_requires_next_preflight_to_follow_reconciled_state(self):
         result = validate_next_serial_item(
             completed=completed_first(), next_item=next_item(LANES[1], "candidate-1", COMMIT_B),
-            current_state_commit=COMMIT_B)
+            current_state_commit=COMMIT_B, initial_state_commit=COMMIT_A)
         self.assertEqual(result["lane"], LANES[1])
         with self.assertRaisesRegex(ValueError, "stale_after_reconciliation"):
             validate_next_serial_item(
@@ -73,7 +73,7 @@ class CaptionLaneSerialGateTests(unittest.TestCase):
                 current_state_commit=COMMIT_B)
         record = completed_first()[0]
         record["state_commit_before"] = "c" * 40
-        with self.assertRaisesRegex(ValueError, "current_state"):
+        with self.assertRaisesRegex(ValueError, "state_commit_chain_broken"):
             validate_next_serial_item(
                 completed=[record], next_item=next_item(LANES[1], "candidate-1", COMMIT_B),
                 current_state_commit=COMMIT_B)
