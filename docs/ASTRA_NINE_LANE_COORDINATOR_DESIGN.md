@@ -44,6 +44,19 @@ validation pass only:
 - Preserves source-run identity evidence, all downloaded bundles, and the
   dry-run report as a 30-day artifact, including on failure where possible.
 
+The dry-run coordinator additionally requires all nine signed
+`caption-lane-fresh-preflight.json` snapshots to match the current
+`astra-state` branch commit and each other. This catches stale evidence before
+a batch is considered valid.
+
+Important live-mode constraint: reconciling the first confirmed upload changes
+durable state. The other eight bundles' original fresh-preflight evidence may
+therefore become stale immediately. A future live coordinator must not blindly
+publish all nine from one static manifest. It must obtain a newly signed,
+independently approved fresh bundle for each next item after the preceding
+reconciliation, or stop and require re-approval. It must never refresh or
+manufacture signatures itself.
+
 This is a validation coordinator, not yet a live publishing coordinator. It
 does not rebase or refresh approvals, create signatures, authorize publication,
 or perform state reconciliation. A failed or ambiguous bundle stops the job.
