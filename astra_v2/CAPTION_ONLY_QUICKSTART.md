@@ -274,15 +274,18 @@ preview is not a persistent queue write; a persistent queue writer remains
 unimplemented. The existing Studio preload and fiction-only publisher review
 routes must not be weakened or relabelled to admit caption-only media.
 
-The remaining blockers are in the evidence-to-projection handoff. The caption
-renderer writes a sidecar asserting that captions are burned in and that all
-narration words are covered, and the signed independent audiovisual QA review
-binds its approval to the exact MP4 hash. However, the caption renderer merges
-all source scenes into one narration stream and does not record per-scene
-caption coverage. Also, the production-approval verifier currently returns
-candidate and media hashes but no caption_qa summary, while the publisher
-projection expects that summary. Its existing unit test mocks the missing
-field, so it does not exercise the real verifier contract. This mismatch must
-be resolved with truthful whole-video coverage evidence (or genuine scene
-mapping) before the projection can pass. No sidecar claim alone substitutes
-for independent review of the rendered MP4.
+The evidence-to-projection handoff now returns a caption_qa summary from the
+verified production-approval receipt. The summary is explicitly scoped to
+whole_video_caption_track and is backed by the signed caption sidecar plus
+independent full-video and audiovisual QA. The compatibility audit maps that
+verified evidence into the proposed publisher projection without treating it
+as scene-level proof.
+
+The renderer still merges source scenes into one continuous narration stream
+and does not preserve per-scene caption mapping. Therefore the audit keeps
+caption_qa.scene_coverage_complete false and reports
+caption_renderer_has_no_per_scene_caption_mapping as a blocker. Do not infer
+scene coverage from whole-video word coverage or weaken Studio's scene-level
+caption QA contract. The caption path remains non-publishable until genuine
+scene mapping or an independently accepted publisher contract is implemented.
+No sidecar claim alone substitutes for independent review of the rendered MP4.
