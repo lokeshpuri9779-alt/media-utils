@@ -1,6 +1,10 @@
 name: ASTRA Parallel Caption Shorts Batch
 
 on:
+  # Generate one nine-lane review batch each day (06:30 India time).
+  # This workflow never uploads to YouTube.
+  schedule:
+    - cron: "0 1 * * *"
   workflow_dispatch:
 
 permissions:
