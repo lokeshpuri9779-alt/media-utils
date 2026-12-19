@@ -59,6 +59,20 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertIn("--platform-public-key", WORKFLOW)
         self.assertIn("verified_count", WORKFLOW)
 
+    def test_coordinator_plans_one_next_item_from_verified_journal_snapshot(self):
+        readback = WORKFLOW.index("Verify durable serial journal branch before batch validation")
+        planner = WORKFLOW.index("Plan next serial journal acceptance without writing")
+        journal_artifact = WORKFLOW.index("Create initial dry-run serial journal artifact")
+        self.assertLess(readback, planner)
+        self.assertLess(planner, journal_artifact)
+        self.assertIn('readback["journal"]', WORKFLOW)
+        self.assertIn("plan_next_batch_item", WORKFLOW)
+        self.assertIn('candidate.get("candidate_id")', WORKFLOW)
+        self.assertIn("serial-next-item-plan.json", WORKFLOW)
+        self.assertIn("write_performed", WORKFLOW)
+        self.assertIn("execution_mode", WORKFLOW)
+        self.assertNotIn("ASTRA_SERIAL_JOURNAL_WRITE", WORKFLOW)
+
     def test_serial_journal_artifact_is_created_with_valid_json_newline(self):
         self.assertIn("Create initial dry-run serial journal artifact", WORKFLOW)
         self.assertIn("validate_serial_journal(journal)", WORKFLOW)
