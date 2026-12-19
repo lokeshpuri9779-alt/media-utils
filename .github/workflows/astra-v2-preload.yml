@@ -1,11 +1,6 @@
 name: ASTRA V2 - Preload Approved Videos
 
 on:
-  # Every production change on main re-enters the autonomous pipeline.
-  # A successful push-triggered preload wakes the publisher to reconcile pending YouTube processing before selecting new content.
-  # No path filter: code, workflow, editorial, and recovery changes all trigger it.
-  push:
-    branches: [main]
   workflow_dispatch:
   schedule:
     # Refill approved inventory every 10 minutes; publisher runs only after a successful preload.
