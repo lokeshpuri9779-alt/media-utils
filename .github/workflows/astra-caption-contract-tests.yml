@@ -20,6 +20,8 @@ on:
       - "astra_v2/caption_lane_batch_state.py"
       - "astra_v2/caption_lane_serial_gate.py"
       - "astra_v2/caption_lane_serial_journal.py"
+      - "astra_v2/caption_lane_serial_store.py"
+      - "tests/test_caption_lane_serial_store.py"
       - "tests/test_caption_lane_serial_journal.py"
       - "astra_v2/caption_lane_serial_handoff.py"
       - "tests/test_caption_lane_serial_handoff.py"
@@ -62,6 +64,8 @@ on:
       - ".github/workflows/astra-caption-nine-lane-coordinator.yml"
       - "tests/test_caption_nine_lane_coordinator_workflow.py"
       - "astra_v2/caption_lane_serial_artifact.py"
+      - "astra_v2/caption_lane_serial_store.py"
+      - "tests/test_caption_lane_serial_store.py"
       - "tests/test_caption_lane_serial_artifact.py"
       - "tests/test_caption_serial_journal_resume_workflow.py"
       - ".github/workflows/astra-caption-serial-journal-resume.yml"
@@ -162,6 +166,7 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_batch_state.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_gate.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_journal.py" -v
+          python -m unittest discover -s tests -p "test_caption_lane_serial_store.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_handoff.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_serial_artifact.py" -v
           python -m unittest discover -s tests -p "test_caption_serial_journal_resume_workflow.py" -v
