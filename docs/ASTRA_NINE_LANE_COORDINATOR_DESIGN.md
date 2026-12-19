@@ -457,3 +457,26 @@ from GitHub's API with narrowly scoped read permissions, then pass those
 snapshots into this gate. The gate confirms review/CI evidence and journal
 readback only. It does not create or merge PRs, change branch protection,
 authorize publication, or call the uploader.
+
+
+## Read-only journal PR evidence collector
+
+`.github/workflows/astra-caption-journal-pr-evidence.yml` is a manual-only,
+read-only collector. The operator supplies the merged PR number, expected
+author login, exact proposal head SHA, and expected proposed journal digest.
+The workflow fetches the PR snapshot, complete review history, check runs for
+the exact head SHA, and the current protected journal branch plus journal
+file. It then invokes the pure evidence gate and stores a receipt artifact.
+
+The workflow token is limited to `contents: read`, `pull-requests: read`,
+and `checks: read`. It has no branch, PR, review, merge, or publishing write
+permissions. The validator uses the latest review decision per reviewer;
+a later changes-requested or dismissed review supersedes an earlier approval.
+The reviewer must be independent of the PR author, non-bot, and approve the
+exact expected head commit. A successful `caption-contracts` check must also
+refer to that exact SHA.
+
+This collector has not been run against a real merged journal PR. Its
+successful CI tests validate the workflow contract and pure logic, not
+actual branch protection, PR approval configuration, or publication. The
+collector only emits evidence; it does not authorize or trigger uploads.
