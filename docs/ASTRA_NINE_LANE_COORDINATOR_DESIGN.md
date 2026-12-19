@@ -504,3 +504,31 @@ verify the detailed protections in GitHub's branch/ruleset settings before
 any PR-based journal write workflow is considered. The read-only evidence
 collector must then be exercised against a real merged PR; passing unit and
 workflow-contract tests alone is not an operational evidence receipt.
+
+## Journal PR diff validation workflows
+
+`.github/workflows/astra-caption-journal-pr-validate.yml` is a manual,
+read-only operator workflow for an open journal proposal PR. It requires the
+PR number and the exact expected base commit SHA, fetches the actual base and
+head journal snapshots plus the complete changed-file list, and invokes
+`validate_journal_pr_change`. It emits a receipt only when the proposal is
+exactly one valid hash-chained event appended to the unchanged base history.
+The workflow has read-only repository and pull-request permissions; it does
+not create, approve, merge, or publish.
+
+`.github/workflows/astra-caption-journal-pr-guard.yml` performs the same
+validation automatically for pull requests targeting
+`astra-caption-journal` that modify the journal file. It checks the expected
+base SHA recorded in the proposal body against the live PR base, fetches
+journal content at the exact base and head SHAs, and rejects extra changed
+paths, rewritten history, stale bases, or more than one appended event.
+It stores a validation receipt as a workflow artifact. It also has read-only
+permissions and cannot merge or publish.
+
+Both workflows are protected by static workflow-contract tests in the
+caption-contract CI suite. Their CI success validates the workflow definitions
+and local validator tests; it does not constitute a real PR validation receipt.
+No real journal PR has been created or exercised. The dedicated journal branch
+remains unprotected, so no journal PR write workflow should be used until a
+repository administrator configures and independently verifies the required
+branch protections described above.
