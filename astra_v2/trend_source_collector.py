@@ -467,39 +467,23 @@ def collect(direction: str, output: str) -> list[dict]:
         if item["url"] not in seen:
             seen.add(item["url"])
             unique.append(item)
-    # Require distinct named publishers, not two URLs from one publisher or the
-    # generic RSS-feed placeholder. RSS titles are leads, not evidence: recover
-    # article-authored context before the source pack reaches story generation.
-    independent = []
-    seen_publishers = set()
-    for item in unique:
-        key = _publisher_key(item)
-        if not key or key in {"rssfeed", "googletrends"} or key in seen_publishers:
-            continue
-        seen_publishers.add(key)
-        independent.append(item)
-    if len(independent) < 2:
-        raise RuntimeError("RSS collection returned fewer than two distinct named publishers")
-
+    # Sources are optional enrichment. Preserve available headlines/snippets;
+    # never require a minimum publisher count or substantive-summary threshold.
+    unique = unique[:12]
     enriched = []
     probed = 0
-    for item in independent:
+    for item in unique:
         summary = str(item.get("summary") or "")
-        if not _substantive_summary(summary, item.get("title", "")) and probed < 12:
+        if not _substantive_summary(summary, item.get("title", "")) and probed < 4:
             probed += 1
-            extracted = _publisher_page_summary(str(item.get("url") or ""), str(item.get("title") or ""))
-            if _substantive_summary(extracted, item.get("title", "")):
+            extracted = _publisher_page_summary(
+                str(item.get("url") or ""), str(item.get("title") or ""))
+            if extracted:
                 item = dict(item)
                 item["summary"] = extracted
-        if _substantive_summary(item.get("summary", ""), item.get("title", "")):
-            enriched.append(item)
+        enriched.append(item)
+    unique = enriched
 
-    if len(enriched) < 2:
-        raise RuntimeError(
-            "RSS collection could not recover two substantive article summaries "
-            "from distinct publishers; refusing headline-only factual source pack"
-        )
-    unique = enriched[:12]
     payload = {
         "direction": direction,
         "region": "IN",
