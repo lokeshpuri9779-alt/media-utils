@@ -79,6 +79,16 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertIn("contents: write", workflow)
         self.assertIn("pull-requests: write", workflow)
 
+    def test_daily_writer_is_not_silently_cut_over_or_mixed_with_pr_builder(self):
+        batch = Path(".github/workflows/astra-parallel-caption-batch.yml").read_text()
+        proposal = Path(".github/workflows/astra-caption-history-pr.yml").read_text()
+        self.assertIn("git push origin HEAD:main", batch)
+        self.assertIn("contents: write", batch)
+        self.assertIn("workflow_dispatch:", proposal)
+        self.assertNotIn("\\n  schedule:", proposal)
+        self.assertNotIn("\\n  push:", proposal)
+        self.assertIn("default: false", proposal)
+        self.assertIn("inputs.create_pr == true", proposal)
     def test_binds_proposal_to_exact_source_commit(self):
         item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
         sha = "a" * 40
