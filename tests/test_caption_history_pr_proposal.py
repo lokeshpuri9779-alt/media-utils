@@ -165,14 +165,37 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
     def test_daily_writer_is_not_silently_cut_over_or_mixed_with_pr_builder(self):
         batch = Path(".github/workflows/astra-parallel-caption-batch.yml").read_text()
         proposal = Path(".github/workflows/astra-caption-history-pr.yml").read_text()
+        manifest_source = Path("astra_v2/caption_lane_batch_manifest.py").read_text()
         self.assertIn("git push origin HEAD:main", batch)
         self.assertIn("contents: write", batch)
         self.assertIn("workflow_dispatch:", proposal)
         self.assertNotIn("schedule:", proposal)
-        self.assertNotIn("\n  push:", proposal)
-        self.assertNotIn("\n  pull_request:", proposal)
+        self.assertNotIn("\\n  push:", proposal)
+        self.assertNotIn("\\n  pull_request:", proposal)
         self.assertIn("default: false", proposal)
         self.assertIn("inputs.create_pr == true", proposal)
+
+        # Keep the scheduled review batch and serial-publisher contract aligned.
+        matrix = batch.split("      matrix:\\n", 1)[1].split("    steps:", 1)[0]
+        workflow_lanes = [
+            line.split(": ", 1)[1]
+            for line in matrix.splitlines()
+            if line.startswith("          - lane: ")
+        ]
+        manifest_block = manifest_source.split("LANES = (", 1)[1].split(")", 1)[0]
+        manifest_lanes = [
+            line.strip().strip('",')
+            for line in manifest_block.splitlines()
+            if line.strip().startswith('"')
+        ]
+        self.assertEqual(len(workflow_lanes), 9)
+        self.assertEqual(len(set(workflow_lanes)), 9)
+        self.assertEqual(workflow_lanes, manifest_lanes)
+        self.assertIn('cron: "0 1 * * *"', batch)
+        self.assertIn("max-parallel: 3", batch)
+        self.assertIn("cancel-in-progress: false", batch)
+        self.assertIn("This workflow never uploads to YouTube.", batch)
+
     def test_cutover_plan_preserves_security_and_migration_blockers(self):
         plan = Path("docs/ASTRA_CAPTION_HISTORY_PR_CUTOVER.md").read_text()
         self.assertIn("still writes originality history directly to `main`", plan)
