@@ -28,9 +28,9 @@ def draw_broken_bridge(image, shot):
     """Render the explicitly narrated missing-plank hazard behind story actors."""
     text = " ".join(str(shot.get(k) or "") for k in
                     ("visual_intent", "visual_prompt", "speech", "action")).lower()
-    if not (re.search(r"\\briver\\b", text)
-            and re.search(r"\\bbridge\\b", text)
-            and re.search(r"\\bbroken plank\\b", text)):
+    if not (re.search(r"\briver\b", text)
+            and re.search(r"\bbridge\b", text)
+            and re.search(r"\bbroken plank\b", text)):
         return False
     d = ImageDraw.Draw(image)
     wood, edge = (174, 125, 83), (97, 72, 62)
