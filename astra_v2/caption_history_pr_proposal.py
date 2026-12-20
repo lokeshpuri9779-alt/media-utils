@@ -84,12 +84,18 @@ def build_history_pr_proposal(base_text: str, proposed_text: str,
     if batch_report.get("new_history_records") != len(additions):
         raise ValueError("batch report new-history count does not match the proposal")
 
-    canonical = "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
-                        for row in proposed_rows)
+    if base_text and not base_text.endswith("\n"):
+        raise ValueError("base history must end at a complete JSONL record")
+    # Preserve every existing byte. The aggregator appends json.dumps() rows
+    # using its default separators, so validate only the appended suffix against
+    # that exact serialization instead of rewriting historical records.
+    canonical = base_text + "".join(
+        json.dumps(row, ensure_ascii=False) + "\n" for row in additions
+    )
     base_digest = hashlib.sha256(base_text.encode("utf-8")).hexdigest()
     proposed_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
     if canonical != proposed_text:
-        raise ValueError("proposed history must use canonical JSONL serialization")
+        raise ValueError("proposed history must preserve the base bytes and use canonical appended JSONL")
     branch = f"astra/history-batch-{expected_run_id}-{proposed_digest[:10]}"
     return {
         "schema": "astra.caption.history_pr_proposal.v1",
