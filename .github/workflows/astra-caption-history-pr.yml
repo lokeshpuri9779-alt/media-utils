@@ -164,6 +164,42 @@ jobs:
             exit 1
           }
 
+      - name: Require verified main branch protection
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/branches/main/protection" > main-protection.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          policy = json.loads(Path("main-protection.json").read_text())
+          reviews = policy.get("required_pull_request_reviews") or {}
+          checks = policy.get("required_status_checks") or {}
+          contexts = set(checks.get("contexts") or [])
+          contexts.update(
+              item.get("context")
+              for item in (checks.get("checks") or [])
+              if isinstance(item, dict) and item.get("context")
+          )
+          failures = []
+          if reviews.get("required_approving_review_count", 0) < 1:
+              failures.append("at least one approving review is not required")
+          if reviews.get("dismiss_stale_reviews") is not True:
+              failures.append("stale approvals are not dismissed")
+          if checks.get("strict") is not True:
+              failures.append("required status checks are not strict")
+          if "caption-contracts" not in contexts:
+              failures.append("caption-contracts is not a required status check")
+          if (policy.get("allow_force_pushes") or {}).get("enabled") is not False:
+              failures.append("force pushes are not explicitly disabled")
+          if (policy.get("allow_deletions") or {}).get("enabled") is not False:
+              failures.append("branch deletion is not explicitly disabled")
+          if failures:
+              raise SystemExit("Branch protection gate failed: " + "; ".join(failures))
+          print("Verified main protection: review, stale-review dismissal, strict caption-contracts, no force pushes, no deletion.")
+          PY
+
       - name: Check out exact proposal base
         uses: actions/checkout@v4
         with:
