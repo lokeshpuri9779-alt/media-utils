@@ -301,6 +301,21 @@ class WatchdogTests(unittest.TestCase):
         state["published"]["old"] = {"confirmed_at": (now - timedelta(hours=26)).isoformat()}
         self.assertEqual(assess(state, now)[0], "unhealthy")
 
+    def test_watchdog_does_not_flag_stale_video_when_publication_disabled(self):
+        from astra_v2.health import assess
+        now = datetime(2026, 10, 9, 12, 0, tzinfo=timezone.utc)
+        state = state_for_day(None, now)
+        state["published"]["old"] = {"confirmed_at": (now - timedelta(hours=30)).isoformat()}
+        self.assertEqual(assess(state, now, publication_enabled=False),
+                         ("paused", "publication_disabled_by_owner"))
+
+    def test_watchdog_still_flags_unresolved_upload_when_publication_disabled(self):
+        from astra_v2.health import assess
+        now = datetime(2026, 10, 9, 12, 0, tzinfo=timezone.utc)
+        state = state_for_day(None, now)
+        state["pending"]["video"] = {"uploaded_at": (now - timedelta(hours=5)).isoformat()}
+        self.assertEqual(assess(state, now, publication_enabled=False)[0], "unhealthy")
+
     def test_watchdog_respects_initial_grace(self):
         from astra_v2.health import assess
         now = datetime(2026, 10, 9, 12, 0, tzinfo=timezone.utc)
