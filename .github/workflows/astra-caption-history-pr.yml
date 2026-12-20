@@ -36,6 +36,15 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       SOURCE_RUN_ID: ${{ inputs.source_run_id }}
     steps:
+      - name: Require trusted workflow ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/heads/main" ]] || {
+            echo "This privileged workflow must be dispatched from main."
+            exit 1
+          }
+
       - name: Check out exact source revision
         uses: actions/checkout@v4
         with:
@@ -146,6 +155,15 @@ jobs:
       PROPOSAL_BRANCH: ${{ needs.prepare-proposal.outputs.branch }}
       SOURCE_RUN_ID: ${{ inputs.source_run_id }}
     steps:
+      - name: Require trusted workflow ref
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" == "refs/heads/main" ]] || {
+            echo "This privileged workflow must be dispatched from main."
+            exit 1
+          }
+
       - name: Check out exact proposal base
         uses: actions/checkout@v4
         with:
