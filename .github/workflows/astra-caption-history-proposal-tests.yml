@@ -5,6 +5,7 @@ on:
     paths:
       - "astra_v2/caption_history_pr_proposal.py"
       - "astra_v2/caption_history_pr_artifact.py"
+      - "astra_v2/branch_protection_policy.py"
       - "tests/test_caption_history_pr_proposal.py"
       - ".github/workflows/astra-caption-history-proposal-tests.yml"
       - ".github/workflows/astra-caption-history-pr.yml"
@@ -12,6 +13,7 @@ on:
     paths:
       - "astra_v2/caption_history_pr_proposal.py"
       - "astra_v2/caption_history_pr_artifact.py"
+      - "astra_v2/branch_protection_policy.py"
       - "tests/test_caption_history_pr_proposal.py"
       - ".github/workflows/astra-caption-history-proposal-tests.yml"
       - ".github/workflows/astra-caption-history-pr.yml"
@@ -33,6 +35,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile proposal modules
-        run: python -m py_compile astra_v2/caption_history_pr_proposal.py astra_v2/caption_history_pr_artifact.py
+        run: python -m py_compile astra_v2/caption_history_pr_proposal.py astra_v2/caption_history_pr_artifact.py astra_v2/branch_protection_policy.py
       - name: Test append-only PR proposal contract
         run: python -m unittest discover -s tests -p "test_caption_history_pr_proposal.py" -v
