@@ -380,6 +380,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Never invent real-world proof: no fabricated studies, researchers, journals, experts, experiments, "
         "discoveries, historical quotations, named institutions, news events, viral statistics or market data. "
         "If a real-world claim is uncertain, qualify it, keep it general, or frame the scenario as hypothetical. "
+        "Do not use run IDs, hashes, timestamps or arbitrary long numbers as story facts. "
         "Avoid generic AI defaults and repeated tropes. Give each candidate a distinct central object, setting, "
         "conflict and reveal; do not reuse one plot skeleton across content lanes. "
         "When a premise is speculative or invented, identify it as a fictional thought experiment or what-if "
