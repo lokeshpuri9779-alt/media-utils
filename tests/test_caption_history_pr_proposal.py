@@ -50,6 +50,7 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         added = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
         proposal = build_history_pr_proposal(jsonl(base), jsonl(base + added), report(), "789")
         self.assertEqual(proposal["added_records"], 1)
+        self.assertEqual(proposal["run_id"], "789")
         self.assertIsNone(proposal["base_commit_sha"])
         self.assertTrue(proposal["append_only"])
         self.assertFalse(proposal["branch_created"])
