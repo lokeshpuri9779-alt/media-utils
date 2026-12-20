@@ -181,60 +181,18 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import hashlib, json, os
+          import json, os
           from pathlib import Path
-          from astra_v2.caption_history_pr_proposal import _parse_history
-          p = json.loads(Path("proposal-in/proposal.json").read_text())
-          if p.get("schema") != "astra.caption.history_pr_proposal.v1":
-              raise SystemExit("Unsupported proposal schema")
-          if p.get("review_only") is not True:
-              raise SystemExit("Proposal must be marked review-only")
-          for field in ("branch_created", "commit_created", "pull_request_created", "publication_authorized"):
-              if p.get(field) is not False:
-                  raise SystemExit(f"Proposal side-effect flag must remain false: {field}")
-          if p.get("base_commit_sha") != os.environ["BASE_SHA"]:
-              raise SystemExit("Proposal base SHA mismatch")
-          if p.get("run_id") != os.environ["SOURCE_RUN_ID"]:
-              raise SystemExit("Proposal source run mismatch")
-          if p.get("changed_path") != "data/story_history.jsonl" or p.get("append_only") is not True:
-              raise SystemExit("Proposal is not an append-only history change")
-          if p.get("published") is not False or p.get("publication_authorized") is not False:
-              raise SystemExit("Proposal must remain unpublished and unauthorized")
-          history = p.get("history_jsonl")
-          if not isinstance(history, str) or hashlib.sha256(history.encode()).hexdigest() != p.get("proposed_sha256"):
-              raise SystemExit("Proposal content digest mismatch")
+          from astra_v2.caption_history_pr_artifact import validate_proposal_artifact
+          proposal = json.loads(Path("proposal-in/proposal.json").read_text(encoding="utf-8"))
           base_history = Path("data/story_history.jsonl").read_bytes()
-          if hashlib.sha256(base_history).hexdigest() != p.get("base_sha256"):
-              raise SystemExit("Proposal base-history digest mismatch")
-          proposed_bytes = history.encode("utf-8")
-          if not proposed_bytes.startswith(base_history):
-              raise SystemExit("Proposal rewrites or reorders existing history")
-          base_text = base_history.decode("utf-8")
-          base_rows = _parse_history(base_text, "base history")
-          proposed_rows = _parse_history(history, "proposal history")
-          if proposed_rows[:len(base_rows)] != base_rows:
-              raise SystemExit("Proposal history is not an unchanged parsed prefix")
-          added_records = p.get("added_records")
-          base_records = p.get("base_records")
-          total_records = p.get("total_records")
-          if any(isinstance(value, bool) or not isinstance(value, int)
-                 for value in (added_records, base_records, total_records)):
-              raise SystemExit("Proposal record counts must be integers")
-          if added_records <= 0 or added_records != len(proposed_rows) - len(base_rows):
-              raise SystemExit("Proposal added-record count does not match validated JSONL")
-          if base_records != len(base_rows) or total_records != len(proposed_rows):
-              raise SystemExit("Proposal base/total record counts do not match validated JSONL")
-          if total_records != base_records + added_records:
-              raise SystemExit("Proposal record counts are inconsistent")
-          if p.get("branch") != os.environ["PROPOSAL_BRANCH"]:
-              raise SystemExit("Proposal branch mismatch")
-          expected_branch = f"astra/history-batch-{os.environ['SOURCE_RUN_ID']}-{p['proposed_sha256'][:10]}"
-          if p.get("branch") != expected_branch:
-              raise SystemExit("Proposal branch is not derived from the proposal digest")
-          if p.get("review_only") is not True or p.get("published") is not False:
-              raise SystemExit("Proposal is not an unpublished review-only artifact")
-          if p.get("total_records") != p.get("base_records", 0) + p.get("added_records", 0):
-              raise SystemExit("Proposal record counts are inconsistent")
+          validate_proposal_artifact(
+              proposal,
+              base_history,
+              os.environ["BASE_SHA"],
+              os.environ["SOURCE_RUN_ID"],
+              os.environ["PROPOSAL_BRANCH"],
+          )
           PY
           current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
           if [[ "$current_main" != "$BASE_SHA" ]]; then
