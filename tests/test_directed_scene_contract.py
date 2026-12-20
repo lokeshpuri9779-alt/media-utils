@@ -96,7 +96,15 @@ class DirectedSceneContractTests(unittest.TestCase):
         review = build_story("astra/fixtures/artwork_storyboard_review.json")
         for beat in review["story_beats"]:
             with self.subTest(beat=beat["headline"]):
-                self.assertEqual(validate_story_shot(beat), "directed")
+                if beat["headline"] == "SOMEONE FOLLOWED IT":
+                    # This beat depicts a human inventor in a forest, not a
+                    # beacon/signal icon. Without verified scene artwork it
+                    # must remain rejected rather than being treated as a
+                    # valid signal-only scene.
+                    with self.assertRaises(CreativeReject):
+                        validate_story_shot(beat)
+                else:
+                    self.assertEqual(validate_story_shot(beat), "directed")
 
     def test_named_child_from_visual_bible_cannot_be_replaced_by_forest_icon(self):
         from astra_v2.directed_scene_contract import named_human_characters
