@@ -183,6 +183,7 @@ jobs:
           python - <<'PY'
           import hashlib, json, os
           from pathlib import Path
+          from astra_v2.caption_history_pr_proposal import _parse_history
           p = json.loads(Path("proposal-in/proposal.json").read_text())
           if p.get("schema") != "astra.caption.history_pr_proposal.v1":
               raise SystemExit("Unsupported proposal schema")
@@ -205,9 +206,25 @@ jobs:
           base_history = Path("data/story_history.jsonl").read_bytes()
           if hashlib.sha256(base_history).hexdigest() != p.get("base_sha256"):
               raise SystemExit("Proposal base-history digest mismatch")
-          if not history.encode("utf-8").startswith(base_history):
+          proposed_bytes = history.encode("utf-8")
+          if not proposed_bytes.startswith(base_history):
               raise SystemExit("Proposal rewrites or reorders existing history")
-          if p.get("added_records", 0) <= 0 or p.get("total_records") != p.get("base_records", 0) + p.get("added_records", 0):
+          base_text = base_history.decode("utf-8")
+          base_rows = _parse_history(base_text, "base history")
+          proposed_rows = _parse_history(history, "proposal history")
+          if proposed_rows[:len(base_rows)] != base_rows:
+              raise SystemExit("Proposal history is not an unchanged parsed prefix")
+          added_records = p.get("added_records")
+          base_records = p.get("base_records")
+          total_records = p.get("total_records")
+          if any(isinstance(value, bool) or not isinstance(value, int)
+                 for value in (added_records, base_records, total_records)):
+              raise SystemExit("Proposal record counts must be integers")
+          if added_records <= 0 or added_records != len(proposed_rows) - len(base_rows):
+              raise SystemExit("Proposal added-record count does not match validated JSONL")
+          if base_records != len(base_rows) or total_records != len(proposed_rows):
+              raise SystemExit("Proposal base/total record counts do not match validated JSONL")
+          if total_records != base_records + added_records:
               raise SystemExit("Proposal record counts are inconsistent")
           if p.get("branch") != os.environ["PROPOSAL_BRANCH"]:
               raise SystemExit("Proposal branch mismatch")
