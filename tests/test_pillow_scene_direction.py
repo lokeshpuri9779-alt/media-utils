@@ -51,7 +51,7 @@ class DirectedPillowScenesTests(unittest.TestCase):
         # stage must honor it even when incidental narration cues mention
         # another setting.
         self.assertEqual(story_setting({
-            "speech": "The fox is in a library.",
+            "speech": "The fox carried a library book along the pier.",
             "story_environment": "harbor",
         }), "harbor")
 
