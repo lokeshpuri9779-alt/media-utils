@@ -177,9 +177,9 @@ jobs:
         run: python -m pip install --disable-pip-version-check "cryptography==46.0.1" "httpx==0.28.1"
       - name: Compile caption contract modules
         run: python -m compileall -q astra_v2
-      - name: Verify bounded public source query collection
+      - name: Verify optional source enrichment behavior
         run: python -m unittest discover -s tests -p "test_trend_source_collector_queries.py" -v
-      - name: Verify source-pack publisher identity and redirect regression
+      - name: Verify source-free generation and optional-source regressions
         run: python -m unittest discover -s tests -p "test_github_local_story_generator.py" -v
       - name: Verify authenticated serial journal readback
         run: python -m unittest discover -s tests -p "test_caption_lane_github_journal_check.py" -v
