@@ -69,8 +69,6 @@ def build_history_pr_proposal(base_text: str, proposed_text: str,
     additions = proposed_rows[len(base_rows):]
     if not additions:
         raise ValueError("proposal contains no new history records")
-    if batch_report.get("new_history_records") != len(additions):
-        raise ValueError("batch report new-history count does not match the proposal")
     known = {row["fingerprint"] for row in base_rows}
     added_seen = set()
     for row in additions:
@@ -78,6 +76,8 @@ def build_history_pr_proposal(base_text: str, proposed_text: str,
         if fingerprint in known or fingerprint in added_seen:
             raise ValueError("proposal contains a duplicate premise fingerprint")
         added_seen.add(fingerprint)
+    if batch_report.get("new_history_records") != len(additions):
+        raise ValueError("batch report new-history count does not match the proposal")
 
     canonical = "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
                         for row in proposed_rows)
