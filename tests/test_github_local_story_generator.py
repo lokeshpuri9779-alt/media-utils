@@ -234,7 +234,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("Each speech line must contain", prompt)
         self.assertIn("Never invent real-world proof", prompt)
         self.assertIn("Never invent real-world studies, surveys, statistics", prompt)
-        self.assertIn("source-free does not mean fabricated facts", prompt)
+        self.assertIn("Never invent real-world facts, studies, statistics, events, or proof", prompt)
         self.assertIn("explicitly say 'imagine', 'what if', or 'in this fictional scenario'", prompt)
         self.assertIn("arbitrary long numbers", prompt)
         self.assertIn("Avoid generic AI defaults and repeated tropes", prompt)
