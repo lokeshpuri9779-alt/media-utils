@@ -155,6 +155,13 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertIn("pull-requests: write", create_job)
         self.assertTrue(create_job.lstrip().startswith("name: Create review-only pull request\n    needs: prepare-proposal\n    if: ${{ inputs.create_pr == true }}"))
 
+    def test_artifact_validator_is_in_both_proposal_ci_path_filters(self):
+        workflow = Path(".github/workflows/astra-caption-history-proposal-tests.yml").read_text()
+        push_paths, pull_paths = workflow.split("  pull_request:", 1)
+        self.assertIn('"astra_v2/caption_history_pr_artifact.py"', push_paths)
+        self.assertIn('"astra_v2/caption_history_pr_artifact.py"', pull_paths)
+        self.assertIn("astra_v2/caption_history_pr_artifact.py", workflow)
+
     def test_daily_writer_is_not_silently_cut_over_or_mixed_with_pr_builder(self):
         batch = Path(".github/workflows/astra-parallel-caption-batch.yml").read_text()
         proposal = Path(".github/workflows/astra-caption-history-pr.yml").read_text()
