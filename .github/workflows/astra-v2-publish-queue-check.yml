@@ -53,8 +53,7 @@ jobs:
               allowed, reason = False, "invalid_durable_state"
           else:
               state = state_for_day(raw)
-              last_run = raw.get("last_workflow_result") or {}
-              if state.get("pending"):
+                            if state.get("pending"):
                   allowed, reason = False, "pending_upload_processing"
               else:
                   limit = min(100, max(1, int(os.getenv("ASTRA_MAX_DAILY_UPLOADS", "100"))))
@@ -63,5 +62,5 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
               out.write("eligible=" + str(bool(allowed)).lower() + "\n")
               out.write("reason=" + reason + "\n")
-          print("ASTRA_QUEUE_CHECK=" + ("dispatch" if allowed else "skip") + ":" + reason)
+          print("ASTRA_QUEUE_CHECK=" + ("eligible" if allowed else "skip") + ":" + reason)
           PY
