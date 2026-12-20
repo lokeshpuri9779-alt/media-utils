@@ -202,6 +202,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_auto_art_candidate_selection.py' -v
       - name: Verify publishing and renderer boundaries
         run: |
+          python -m unittest discover -s tests -p 'test_astra_queue_diagnostic_workflow.py' -v
           python -m unittest discover -s tests -p 'test_caption_lane_queue_preview.py' -v
           python -m unittest discover -s tests -p 'test_caption_lane_release_authorization.py' -v
           python -m unittest discover -s tests -p 'test_caption_lane_fresh_preflight.py' -v
