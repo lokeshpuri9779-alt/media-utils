@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 
 
@@ -18,7 +19,7 @@ def _write_once(path: Path, payload: dict) -> None:
     descriptor = os.open(str(path), flags, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
         json.dump(payload, stream, sort_keys=True)
-        stream.write("\\n")
+        stream.write("\n")
         stream.flush()
         os.fsync(stream.fileno())
 try:
@@ -99,7 +100,7 @@ def upload(handoff: Path, token: Path | None = None, execute: bool = False, priv
         })
         raise RuntimeError("YouTube upload outcome is indeterminate; inspect Studio. Automatic retry blocked.") from None
     video_id = response.get("id") if isinstance(response, dict) else None
-    if not isinstance(video_id, str) or not __import__("re").fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+    if not isinstance(video_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
         _write_once(result_path, {
             "schema": "astra.meta.youtube_upload_result.v1",
             "status": "upload_response_unverified",
