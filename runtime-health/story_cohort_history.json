@@ -2,15 +2,6 @@
   "runs": [
     {
       "attempt": "1",
-      "commit": "232e2abb43c7b5eb67335f7645b2fa4415686537",
-      "duplicate_rate": 0.0,
-      "narrative_duplicates": 0,
-      "new_proposals": 74,
-      "publication_enabled": false,
-      "run_id": "47496336038"
-    },
-    {
-      "attempt": "1",
       "commit": "bf0a220d70bc680c5772b76aead630437e9025c7",
       "duplicate_rate": 0.0,
       "narrative_duplicates": 0,
@@ -269,6 +260,15 @@
       "new_proposals": 0,
       "publication_enabled": false,
       "run_id": "50624881583"
+    },
+    {
+      "attempt": "1",
+      "commit": "bb5e870c91b74c3d56d197d04d8854250ed288c0",
+      "duplicate_rate": null,
+      "narrative_duplicates": 0,
+      "new_proposals": 0,
+      "publication_enabled": false,
+      "run_id": "50683480264"
     }
   ],
   "schema_version": 1
