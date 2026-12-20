@@ -8,6 +8,19 @@ import argparse
 import json
 import os
 from pathlib import Path
+
+
+def _write_once(path: Path, payload: dict) -> None:
+    """Create an exclusive, durable local record; never overwrite an attempt."""
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(str(path), flags, 0o600)
+    with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+        json.dump(payload, stream, sort_keys=True)
+        stream.write("\\n")
+        stream.flush()
+        os.fsync(stream.fileno())
 try:
     from integrations.meta_verify_handoff import verify
 except ModuleNotFoundError:
@@ -22,6 +35,11 @@ def upload(handoff: Path, token: Path | None = None, execute: bool = False, priv
     payload = json.loads(handoff.read_text(encoding="utf-8"))
     if not execute:
         return {"uploaded": False, "ready": True, "mode": "dry-run", "video": checked["video"], "title": checked["title"], "privacy": privacy}
+    attempt_path = handoff.with_name(handoff.name + ".youtube-upload-attempt.json")
+    result_path = handoff.with_name(handoff.name + ".youtube-upload-result.json")
+    if (attempt_path.exists() or attempt_path.is_symlink()
+            or result_path.exists() or result_path.is_symlink()):
+        raise ValueError("YouTube upload attempt already consumed; inspect YouTube Studio before any retry")
     if token is None or not token.is_file():
         raise ValueError("Existing OAuth token JSON required for --execute")
     # Import only on explicit execution: local validation works without packages.
@@ -58,13 +76,46 @@ def upload(handoff: Path, token: Path | None = None, execute: bool = False, priv
               "status": {"privacyStatus": privacy}},
         media_body=MediaFileUpload(checked["video"], mimetype="video/mp4", resumable=True),
     )
+    # Consume the handoff before the first network transfer. If the process or
+    # connection fails, a rerun must inspect Studio instead of risking a duplicate.
+    _write_once(attempt_path, {
+        "schema": "astra.meta.youtube_upload_attempt.v1",
+        "handoff": str(handoff.resolve()),
+        "video_sha256": checked["sha256"],
+        "privacy": privacy,
+        "automatic_retry": False,
+        "status": "attempt_consumed_before_upload_call",
+    })
     response = None
-    while response is None:
-        _, response = request.next_chunk()
-    video_id = response.get("id")
-    if not video_id:
-        raise RuntimeError("YouTube did not return a video ID")
-    return {"uploaded": True, "video_id": video_id, "url": f"https://www.youtube.com/watch?v={video_id}", "privacy": privacy}
+    try:
+        while response is None:
+            _, response = request.next_chunk()
+    except Exception as exc:
+        _write_once(result_path, {
+            "schema": "astra.meta.youtube_upload_result.v1",
+            "status": "upload_outcome_indeterminate_or_failed",
+            "automatic_retry": False,
+            "error_type": type(exc).__name__,
+        })
+        raise RuntimeError("YouTube upload outcome is indeterminate; inspect Studio. Automatic retry blocked.") from None
+    video_id = response.get("id") if isinstance(response, dict) else None
+    if not isinstance(video_id, str) or not __import__("re").fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+        _write_once(result_path, {
+            "schema": "astra.meta.youtube_upload_result.v1",
+            "status": "upload_response_unverified",
+            "automatic_retry": False,
+        })
+        raise RuntimeError("YouTube response did not contain a valid video ID; inspect Studio before retrying")
+    result = {"uploaded": True, "video_id": video_id, "url": f"https://www.youtube.com/watch?v={video_id}", "privacy": privacy, "automatic_retry": False}
+    _write_once(result_path, {
+        "schema": "astra.meta.youtube_upload_result.v1",
+        "status": "upload_response_received",
+        "video_id": video_id,
+        "url": result["url"],
+        "privacy": privacy,
+        "automatic_retry": False,
+    })
+    return result
 
 def main() -> None:
     parser = argparse.ArgumentParser()

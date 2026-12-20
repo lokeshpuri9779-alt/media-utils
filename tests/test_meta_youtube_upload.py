@@ -38,6 +38,18 @@ class YouTubeUploaderTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "OAuth token"):
                     upload(receipt, execute=True)
 
+    def test_execute_rejects_a_consumed_attempt_before_credentials(self):
+        with tempfile.TemporaryDirectory() as d:
+            receipt = Path(d) / "handoff.json"
+            receipt.write_text('{"title":"Demo"}')
+            marker = Path(str(receipt) + ".youtube-upload-attempt.json")
+            marker.write_text('{"status":"attempt_consumed_before_upload_call"}')
+            with patch("integrations.meta_youtube_upload.verify", return_value={
+                "verified": True, "video": "/tmp/test.mp4", "title": "Demo"
+            }):
+                with self.assertRaisesRegex(ValueError, "attempt already consumed"):
+                    upload(receipt, execute=True)
+
     def test_invalid_privacy_rejected(self):
         with self.assertRaisesRegex(ValueError, "privacy"):
             upload(Path("missing.json"), privacy="everyone")
