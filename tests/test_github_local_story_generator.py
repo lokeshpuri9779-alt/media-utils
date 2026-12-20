@@ -888,5 +888,34 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 self.assertEqual(validate_source_pack([], lane), [])
 
 
+    def test_http_bing_redirects_pass_distinct_publisher_evidence_gate(self):
+        feed = b"""<?xml version="1.0"?>
+        <rss><channel>
+          <item>
+            <title>Independent climate measurements</title>
+            <link>http://www.bing.com/news/apiclick.aspx?url=https%3A%2F%2Fpublisher-a.example%2Fclimate</link>
+            <pubDate>Fri, 18 Dec 2026 10:00:00 GMT</pubDate>
+            <source>Publisher A</source>
+            <description>Researchers measured regional climate patterns across multiple decades. Their analysis compares temperature records, satellite observations, and physical processes that influence long-term environmental change.</description>
+          </item>
+          <item>
+            <title>Separate research confirms regional trends</title>
+            <link>http://www.bing.com/news/apiclick.aspx?url=https%3A%2F%2Fpublisher-b.example%2Fresearch</link>
+            <pubDate>Fri, 18 Dec 2026 11:00:00 GMT</pubDate>
+            <source>Publisher B</source>
+            <description>A separate research group examined independent observations and historical measurements. The report explains regional differences, methodological limits, and evidence supporting the observed environmental trends.</description>
+          </item>
+        </channel></rss>"""
+        with patch("astra_v2.trend_source_collector._fetch", return_value=feed):
+            rows = _parse_feed("https://example.test/feed", 5)
+        accepted = validate_source_pack(rows, "science_explained")
+        self.assertEqual(len(accepted), 2)
+        self.assertEqual(
+            {__import__("urllib.parse", fromlist=["urlsplit"]).urlsplit(row["url"]).hostname
+             for row in accepted},
+            {"publisher-a.example", "publisher-b.example"},
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
