@@ -184,21 +184,6 @@ jobs:
           python -m unittest tests.test_github_local_story_generator -v
           python -m unittest tests.test_caption_batch_aggregator -v
 
-      - name: Collect independent source evidence for factual lanes
-        shell: bash
-        run: |
-          set -euo pipefail
-          case "${{ matrix.lane }}" in
-            weird_facts|science_explained|history_gk|geography_gk|world_gk|myth_vs_fact|psychology|money_business|tech_explained|india_gk|space_facts|nature_facts|human_body|inventions|mini_case_study|ranked_countdown|guess_the_number|quick_quiz|spot_the_lie|two_truths_one_lie|what_if|current_news|trending_topics)
-              python -m astra_v2.trend_source_collector \
-                --direction "${{ matrix.lane }}" \
-                --output "output/${{ matrix.lane }}/sources.json"
-              ;;
-            *)
-              echo "Lane is explicitly source-independent: ${{ matrix.lane }}"
-              ;;
-          esac
-
       - name: Generate original Short on this runner
         env:
           HF_HOME: /home/runner/.cache/huggingface
@@ -212,9 +197,6 @@ jobs:
             --duration-profile publisher_any_duration_v1
             --seed "${{ github.run_id }}${{ matrix.seed_suffix }}"
           )
-          if [ -s "output/${{ matrix.lane }}/sources.json" ]; then
-            args+=(--sources-file "output/${{ matrix.lane }}/sources.json")
-          fi
           timeout --verbose --signal=TERM --kill-after=30s 20m \
             python -m astra_v2.github_local_story_generator "${args[@]}"
 
