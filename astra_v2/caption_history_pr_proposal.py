@@ -46,6 +46,19 @@ def build_history_pr_proposal(base_text: str, proposed_text: str,
         raise ValueError("only a complete successful nine-lane batch can propose history")
     if batch_report.get("history_merge_blocked") is not False:
         raise ValueError("batch report marks history merge as blocked")
+    required_lanes = {
+        "brain_puzzle", "science_explained", "india_gk", "money_business",
+        "mystery", "geography_gk", "psychology", "what_if", "trending_topics",
+    }
+    if batch_report.get("candidate_files_found") != 9 or batch_report.get("rendered_packages_verified") != 9:
+        raise ValueError("batch report must verify exactly nine rendered packages")
+    if set(batch_report.get("required_lanes") or []) != required_lanes:
+        raise ValueError("batch report required lanes do not match the nine-lane contract")
+    if set(batch_report.get("verified_lanes") or []) != required_lanes:
+        raise ValueError("batch report does not verify every required lane")
+    for field in ("missing_lanes", "unexpected_lanes", "duplicate_lanes", "rejected_packages"):
+        if batch_report.get(field):
+            raise ValueError(f"batch report contains {field}")
     if batch_report.get("review_only") is not True or batch_report.get("published") is not False:
         raise ValueError("batch report must remain review-only and unpublished")
 
@@ -56,6 +69,8 @@ def build_history_pr_proposal(base_text: str, proposed_text: str,
     additions = proposed_rows[len(base_rows):]
     if not additions:
         raise ValueError("proposal contains no new history records")
+    if batch_report.get("new_history_records") != len(additions):
+        raise ValueError("batch report new-history count does not match the proposal")
     known = {row["fingerprint"] for row in base_rows}
     added_seen = set()
     for row in additions:
