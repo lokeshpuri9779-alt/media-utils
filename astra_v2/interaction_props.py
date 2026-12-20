@@ -24,6 +24,36 @@ def prop_for_shot(shot):
     return None
 
 
+def draw_broken_bridge(image, shot):
+    """Render the explicitly narrated missing-plank hazard behind story actors."""
+    text = " ".join(str(shot.get(k) or "") for k in
+                    ("visual_intent", "visual_prompt", "speech", "action")).lower()
+    if not (re.search(r"\\briver\\b", text)
+            and re.search(r"\\bbridge\\b", text)
+            and re.search(r"\\bbroken plank\\b", text)):
+        return False
+    d = ImageDraw.Draw(image)
+    wood, edge = (174, 125, 83), (97, 72, 62)
+    for x0, x1 in ((90, 510), (700, 990)):
+        d.rectangle((x0, 1140, x1, 1194), fill=wood, outline=edge, width=7)
+        for x in range(x0 + 66, x1, 68):
+            d.line((x, 1143, x, 1191), fill=edge, width=5)
+    d.polygon(((489, 1142), (520, 1154), (503, 1175), (514, 1191),
+               (488, 1191)), fill=(127, 91, 67))
+    d.polygon(((717, 1142), (684, 1151), (701, 1173), (686, 1191),
+               (720, 1191)), fill=(127, 91, 67))
+    shard = ((588, 1137), (631, 1149), (686, 1260),
+             (646, 1282), (611, 1215), (592, 1194))
+    d.polygon(shard, fill=(194, 137, 83))
+    d.line(shard + (shard[0],), fill=edge, width=7)
+    d.line((611, 1170, 644, 1222), fill=(241, 178, 115), width=6)
+    for x in (125, 930):
+        d.rectangle((x, 1025, x + 19, 1140), fill=edge)
+    d.line((135, 1055, 498, 1055), fill=(196, 157, 108), width=11)
+    d.line((709, 1055, 940, 1055), fill=(196, 157, 108), width=11)
+    return True
+
+
 def draw_interaction_prop(image, shot, t):
     """Draw a prop near the moving character; return False when unsupported."""
     prop = prop_for_shot(shot)
