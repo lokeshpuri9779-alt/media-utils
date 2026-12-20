@@ -24,4 +24,6 @@ jobs:
         with:
           python-version: '3.12'
       - name: Flag authentication or stalled public uploads
+        env:
+          ASTRA_PUBLICATION_ENABLED: 'false'
         run: python -m astra_v2.health
