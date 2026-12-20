@@ -1,0 +1,83 @@
+import json
+import unittest
+
+from astra_v2.caption_history_pr_proposal import build_history_pr_proposal
+from astra_v2.github_local_story_generator import _fingerprint
+
+
+def row(title, premise):
+    return {"title": title, "premise": premise, "fingerprint": _fingerprint(premise)}
+
+
+def jsonl(rows):
+    return "".join(json.dumps(item, ensure_ascii=False, separators=(",", ":")) + "\n"
+                   for item in rows)
+
+
+def report(run_id="789"):
+    return {
+        "run_id": run_id,
+        "batch_result": "success",
+        "batch_complete": True,
+        "history_merge_blocked": False,
+        "review_only": True,
+        "published": False,
+    }
+
+
+class CaptionHistoryPRProposalTests(unittest.TestCase):
+    def test_builds_deterministic_append_only_proposal_without_side_effect_claims(self):
+        base = [row("Existing", "A telescope observes a distant comet crossing the night sky.")]
+        added = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
+        proposal = build_history_pr_proposal(jsonl(base), jsonl(base + added), report(), "789")
+        self.assertEqual(proposal["added_records"], 1)
+        self.assertTrue(proposal["append_only"])
+        self.assertFalse(proposal["branch_created"])
+        self.assertFalse(proposal["commit_created"])
+        self.assertFalse(proposal["pull_request_created"])
+        self.assertFalse(proposal["publication_authorized"])
+        self.assertEqual(proposal["history_jsonl"], jsonl(base + added))
+
+    def test_rejects_incomplete_or_unsuccessful_batch(self):
+        added = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
+        for field, value in (("batch_result", "failure"), ("batch_complete", False),
+                             ("history_merge_blocked", True)):
+            bad = report()
+            bad[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                build_history_pr_proposal("", jsonl(added), bad, "789")
+
+    def test_rejects_wrong_run_id_and_published_report(self):
+        added = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
+        with self.assertRaisesRegex(ValueError, "run ID"):
+            build_history_pr_proposal("", jsonl(added), report("999"), "789")
+        bad = report()
+        bad["published"] = True
+        with self.assertRaisesRegex(ValueError, "unpublished"):
+            build_history_pr_proposal("", jsonl(added), bad, "789")
+
+    def test_rejects_rewrite_or_reordering_of_existing_history(self):
+        first = row("First", "A telescope observes a distant comet crossing the night sky.")
+        second = row("Second", "A hidden archive reveals an unusual map beneath an old city library.")
+        third = row("Third", "An old bridge hides a forgotten mechanism beneath its stone foundation.")
+        with self.assertRaisesRegex(ValueError, "unchanged prefix"):
+            build_history_pr_proposal(jsonl([first, second]), jsonl([second, first, third]), report(), "789")
+
+    def test_rejects_duplicate_fingerprints_and_invalid_fingerprint(self):
+        item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            build_history_pr_proposal("", jsonl([item, item]), report(), "789")
+        invalid = dict(item, fingerprint="0" * 64)
+        with self.assertRaisesRegex(ValueError, "invalid premise fingerprint"):
+            build_history_pr_proposal("", jsonl([invalid]), report(), "789")
+
+    def test_rejects_noncanonical_jsonl_and_empty_proposal(self):
+        item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
+        with self.assertRaisesRegex(ValueError, "canonical"):
+            build_history_pr_proposal("", json.dumps(item) + "\n", report(), "789")
+        with self.assertRaisesRegex(ValueError, "no new"):
+            build_history_pr_proposal(jsonl([item]), jsonl([item]), report(), "789")
+
+
+if __name__ == "__main__":
+    unittest.main()
