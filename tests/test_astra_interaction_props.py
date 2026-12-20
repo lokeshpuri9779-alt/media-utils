@@ -1,6 +1,6 @@
 import unittest
 from PIL import Image, ImageChops
-from astra_v2.interaction_props import prop_for_shot, draw_interaction_prop
+from astra_v2.interaction_props import prop_for_shot, draw_interaction_prop, draw_broken_bridge
 
 
 class InteractionPropsTests(unittest.TestCase):
@@ -31,6 +31,20 @@ class InteractionPropsTests(unittest.TestCase):
                 self.assertTrue(draw_interaction_prop(image, shot, .5))
                 self.assertIsNotNone(ImageChops.difference(
                     image, Image.new("RGB", image.size, "white")).getbbox())
+
+    def test_explicit_broken_river_bridge_draws_gap_and_fallen_plank(self):
+        image = Image.new("RGB", (1080, 1920), (48, 128, 154))
+        shot = {"speech": "The fox ran toward the river bridge, but the rabbit spotted a broken plank and waved a warning."}
+        self.assertTrue(draw_broken_bridge(image, shot))
+        self.assertEqual(image.getpixel((200, 1160)), (174, 125, 83))
+        self.assertEqual(image.getpixel((940, 1160)), (174, 125, 83))
+        self.assertEqual(image.getpixel((550, 1150)), (48, 128, 154))
+        self.assertEqual(image.getpixel((640, 1205)), (194, 137, 83))
+
+    def test_bridge_without_explicit_broken_plank_does_not_draw_hazard(self):
+        image = Image.new("RGB", (1080, 1920), (48, 128, 154))
+        self.assertFalse(draw_broken_bridge(image, {"speech": "They crossed the river bridge."}))
+        self.assertEqual(image.getpixel((200, 1160)), (48, 128, 154))
 
     def test_repair_tool(self):
         shot = {"story_action": "repair", "speech": "The beaver fixed the bridge."}
