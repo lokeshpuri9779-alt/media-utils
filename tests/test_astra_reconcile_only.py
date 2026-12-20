@@ -53,6 +53,20 @@ class ReconcileOnlyTests(unittest.TestCase):
                     workflow,
                 )
 
+    def test_legacy_upload_workflows_are_hard_disabled(self):
+        root = Path(__file__).resolve().parents[1] / ".github" / "workflows"
+        for filename in (
+            "astra-run11-upload.yml",
+            "astra-paper-bridge-publish.yml",
+            "astra-manual-caption-publish.yml",
+            "astra-whistling-window-publish.yml",
+        ):
+            with self.subTest(workflow=filename):
+                workflow = (root / filename).read_text(encoding="utf-8")
+                self.assertIn("    if: false", workflow)
+                self.assertIn("uses: actions/checkout@v4", workflow)
+                self.assertIn("ASTRA_CHANNEL: rayvan", workflow)
+
     def test_invalid_journal_fails_closed_before_youtube(self):
         with tempfile.TemporaryDirectory() as tmp:
             old = Path.cwd()
