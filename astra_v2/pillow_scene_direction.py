@@ -70,7 +70,7 @@ def story_setting(shot):
             explicit_location = (
                 r"\b(?:arrived|went|travelled|traveled|entered|walked|"
                 r"stepped|ran|moved|headed|returned)\s+"
-                r"(?:back\s+)?(?:to|into|inside|through|across|along|at)\s+"
+                r"(?:back\s+)?(?:to|into|inside|through|across|along|at|toward|towards)\s+"
                 r"(?:(?:the|a|an)\s+)?(?:" + pattern + r")"
             )
             if re.search(explicit_location, text):
