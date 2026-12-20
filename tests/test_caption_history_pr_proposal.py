@@ -44,12 +44,23 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         added = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
         proposal = build_history_pr_proposal(jsonl(base), jsonl(base + added), report(), "789")
         self.assertEqual(proposal["added_records"], 1)
+        self.assertIsNone(proposal["base_commit_sha"])
         self.assertTrue(proposal["append_only"])
         self.assertFalse(proposal["branch_created"])
         self.assertFalse(proposal["commit_created"])
         self.assertFalse(proposal["pull_request_created"])
         self.assertFalse(proposal["publication_authorized"])
         self.assertEqual(proposal["history_jsonl"], jsonl(base + added))
+
+    def test_binds_proposal_to_exact_source_commit(self):
+        item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
+        sha = "a" * 40
+        proposal = build_history_pr_proposal("", jsonl([item]), report(), "789", sha)
+        self.assertEqual(proposal["base_commit_sha"], sha)
+        with self.assertRaisesRegex(ValueError, "lowercase 40-character"):
+            build_history_pr_proposal("", jsonl([item]), report(), "789", "A" * 40)
+        with self.assertRaisesRegex(ValueError, "digits"):
+            build_history_pr_proposal("", jsonl([item]), report(), "run-789")
 
     def test_rejects_incomplete_or_unsuccessful_batch(self):
         added = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
