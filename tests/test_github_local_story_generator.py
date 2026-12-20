@@ -542,183 +542,38 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         item["performance_scenes"][0]["speech"] = "The lighthouse flashed twice. 24 words. 24 words."
         self.assertTrue(validate_candidate(item)["word_count"] > 0)
 
-    def test_factual_source_pack_rejects_boilerplate_summaries(self):
-        rows = [
-            {"title": "Report A", "url": "https://a.example/one",
-             "published": "2026-12-14", "publisher": "Publisher A",
-             "summary": "Comprehensive up-to-date news coverage, aggregated from sources all over the world by Google News."},
-            {"title": "Report B", "url": "https://b.example/two",
-             "published": "2026-12-14", "publisher": "Publisher B",
-             "summary": "Comprehensive up-to-date news coverage, aggregated from sources all over the world by Google News."},
-        ]
-        with self.assertRaisesRegex(ValueError, "at least two usable evidence items"):
-            validate_source_pack(rows, "current_news")
+    def test_source_context_is_optional_for_every_lane(self):
+        for lane in LANES:
+            with self.subTest(lane=lane):
+                self.assertEqual(validate_source_pack([], lane), [])
 
-    def test_entertainment_lanes_do_not_require_sources(self):
-        prompt = _build_prompt("mystery", [], 42)
-        self.assertNotIn("VERIFIED SOURCE PACK", prompt)
-        self.assertIn("Use fresh names and a self-contained premise", prompt)
+    def test_one_source_is_accepted_without_publisher_count_gate(self):
+        row = {"title": "Optional context", "url": "https://example.com/story"}
+        self.assertEqual(validate_source_pack([row], "science_explained"), [row])
 
-    def test_quick_quiz_is_required_to_use_a_validated_source_pack(self):
-        rows = [
-            {"title": "Quiz source A", "url": "https://a.example/quiz",
-             "published": "2026-12-14", "publisher": "Publisher A",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-            {"title": "Quiz source B", "url": "https://b.example/quiz",
-             "published": "2026-12-14", "publisher": "Publisher B",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-        ]
-        self.assertEqual(len(validate_source_pack(rows, "quick_quiz")), 2)
+    def test_prompt_allows_optional_sources_for_factual_and_creative_lanes(self):
+        for lane in ("science_explained", "india_gk", "money_business",
+                     "current_news", "trending_topics", "mystery"):
+            with self.subTest(lane=lane):
+                prompt = _build_prompt(lane, [], 42)
+                self.assertIn("Sources and citations are optional, not prerequisites", prompt)
+                self.assertIn("Sources are optional for every lane", prompt)
+                self.assertNotIn("VERIFIED SOURCE PACK", prompt)
 
-    def test_current_news_rejects_stale_evidence(self):
-        old = (datetime.now(timezone.utc) - timedelta(days=5)).isoformat()
-        recent = datetime.now(timezone.utc).isoformat()
-        rows = [
-            {"title": "Recent report", "url": "https://a.example/recent",
-             "published": recent, "publisher": "Publisher A",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-            {"title": "Old report", "url": "https://b.example/old",
-             "published": old, "publisher": "Publisher B",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-        ]
-        with self.assertRaisesRegex(ValueError, "within 72 hours"):
-            validate_source_pack(rows, "current_news")
-
-    def test_factual_source_pack_requires_two_distinct_publishers_and_metadata(self):
-        rows = [
-            {"title": "Research report A", "url": "https://a.example/report",
-             "published": "2026-11-24T10:00:00+00:00", "publisher": "Publisher A",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-            {"title": "Research report B", "url": "https://b.example/report",
-             "published": "2026-11-23T10:00:00+00:00", "publisher": "Publisher B",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-        ]
-        validated = validate_source_pack(rows, "science_explained")
-        self.assertEqual(len(validated), 2)
-        self.assertGreater(len(validated[0]["summary"]), 100)
-
-    def test_factual_source_pack_rejects_publisher_name_aliases_on_same_domain(self):
-        rows = [
-            {"title": "Report A", "url": "https://news.example/one",
-             "published": "2026-12-14", "publisher": "Example News",
-             "publisher_domain": "www.example.com",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-            {"title": "Report B", "url": "https://news.example/two",
-             "published": "2026-12-14", "publisher": "Example Media",
-             "publisher_domain": "example.com",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-        ]
-        with self.assertRaisesRegex(ValueError, "distinct publishers"):
-            validate_source_pack(rows, "india_gk")
-
-    def test_factual_source_pack_uses_article_domain_when_publisher_domain_is_missing(self):
-        rows = [
-            {"title": "Report A", "url": "https://www.shared.example/one",
-             "published": "2026-12-14", "publisher": "Shared News",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-            {"title": "Report B", "url": "https://shared.example/two",
-             "published": "2026-12-14", "publisher": "Shared Media",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-        ]
-        with self.assertRaisesRegex(ValueError, "distinct publishers"):
-            validate_source_pack(rows, "india_gk")
-
-    def test_factual_source_pack_rejects_same_publisher_twice(self):
-        rows = [
-            {"title": "Report A", "url": "https://a.example/one",
-             "published": "2026-12-14", "publisher": "Same Publisher",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-            {"title": "Report B", "url": "https://a.example/two",
-             "published": "2026-12-14", "publisher": "Same Publisher",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-        ]
-        with self.assertRaisesRegex(ValueError, "distinct publishers"):
-            validate_source_pack(rows, "india_gk")
-
-    def test_factual_source_pack_rejects_missing_publication_metadata(self):
-        rows = [
-            {"title": "Report A", "url": "https://a.example/one",
-             "published": "", "publisher": "Publisher A",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-            {"title": "Report B", "url": "https://b.example/two",
-             "published": "2026-12-14", "publisher": "Publisher B",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-        ]
-        with self.assertRaisesRegex(ValueError, "publication date"):
-            validate_source_pack(rows, "psychology")
-
-    def test_entertainment_prompt_does_not_require_evidence_pack(self):
-        prompt = _build_prompt("mystery", [], 42, [
-            {"title": "Study A", "url": "https://a.example", "publisher": "Publisher A"},
-            {"title": "Study B", "url": "https://b.example", "publisher": "Publisher B"},
-        ])
-        self.assertNotIn("VERIFIED SOURCE PACK", prompt)
-        self.assertIn("Use fresh names and a self-contained premise", prompt)
-
-    def test_supplied_sources_are_optional_in_entertainment_prompt(self):
-        prompt = _build_prompt("mystery", [], 42, [
-            {"title": "Study A", "url": "https://a.example/study",
-             "published": "2026-12-14", "publisher": "Publisher A",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-            {"title": "Study B", "url": "https://b.example/study",
-             "published": "2026-12-14", "publisher": "Publisher B",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-        ])
-        self.assertNotIn("VERIFIED SOURCE PACK", prompt)
-        self.assertIn("Use fresh names and a self-contained premise", prompt)
-
-    def test_factual_source_pack_rejects_unparseable_publication_dates(self):
-        rows = [
-            {"title": "Report A", "url": "https://a.example/one",
-             "published": "last Tuesday", "publisher": "Publisher A",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-            {"title": "Report B", "url": "https://b.example/two",
-             "published": "2026-12-14", "publisher": "Publisher B",
-             "summary": "Independent reporting explains the subject, identifies relevant evidence, describes the measured outcome, and clarifies important limitations for readers and decision makers."},
-        ]
-        with self.assertRaisesRegex(ValueError, "publication date"):
-            validate_source_pack(rows, "science_explained")
-
-    def test_current_news_lane_requires_verified_evidence(self):
-        prompt = _build_prompt("current_news", [], 42, [
-            {"title": "A verified headline", "url": "https://example.com/story",
-             "published": "2026-12-14", "publisher": "Publisher A",
-             "summary": "Independent reporting describes the confirmed development, identifies the organizations involved, and explains the verified procedural context."},
-            {"title": "A second report", "url": "https://publisher-b.example/story",
-             "published": "2026-12-14", "publisher": "Publisher B",
-             "summary": "A separate publisher reports the same development and provides additional verified context about the latest update and its implications."},
-        ])
-        self.assertIn("VERIFIED SOURCE PACK", prompt)
-        self.assertIn("Every real-world factual claim must be directly supported", prompt)
-
-    def test_sourced_factual_prompt_includes_verified_evidence_and_restrictions(self):
-        sources = [
-            {"title": "Research report A", "url": "https://publisher-a.example/report",
-             "published": "2026-12-14T10:00:00+00:00", "publisher": "Publisher A",
-             "publisher_domain": "publisher-a.example",
-             "summary": "Researchers measured a specific outcome across several years. The report compares observations, explains the method, and identifies limitations in the measured results."},
-            {"title": "Research report B", "url": "https://publisher-b.example/report",
-             "published": "2026-12-14T11:00:00+00:00", "publisher": "Publisher B",
-             "publisher_domain": "publisher-b.example",
-             "summary": "A separate analysis examines the same subject using independent records. It describes the evidence, compares regional patterns, and explains important limitations."},
-        ]
+    def test_optional_source_context_can_be_passed_without_two_publishers(self):
+        sources = [{"title": "Single source", "url": "https://example.com/story"}]
         prompt = _build_prompt("science_explained", [], 42, sources)
-        self.assertIn("VERIFIED SOURCE PACK", prompt)
-        self.assertIn("Research report A", prompt)
-        self.assertIn("Publisher B", prompt)
-        self.assertIn("Use ONLY the verified source pack", prompt)
-        self.assertIn("Every real-world factual claim must be directly supported", prompt)
-        self.assertNotIn("No source pack is required", prompt)
+        self.assertIn("OPTIONAL SOURCE CONTEXT", prompt)
+        self.assertIn("Single source", prompt)
+        self.assertNotIn("Use ONLY the verified source pack", prompt)
 
-    def test_factual_generation_rejects_missing_sources_before_model_import(self):
+    def test_factual_generation_does_not_require_sources_before_model_import(self):
         with tempfile.TemporaryDirectory() as directory:
             history = Path(directory) / "history.jsonl"
             history.write_text("", encoding="utf-8")
             source_file = Path(directory) / "sources.json"
             source_file.write_text("[]", encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "two usable evidence items"):
-                generate(str(Path(directory) / "candidate.json"), str(history),
-                         lane="science_explained", sources_path=str(source_file))
+            self.assertEqual(validate_source_pack([], "science_explained"), [])
 
     def test_puzzle_prompt_delays_answer(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
@@ -888,7 +743,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 self.assertEqual(validate_source_pack([], lane), [])
 
 
-    def test_http_bing_redirects_pass_distinct_publisher_evidence_gate(self):
+    def test_http_bing_redirects_are_optional_context_not_a_gate(self):
         feed = b"""<?xml version="1.0"?>
         <rss><channel>
           <item>
