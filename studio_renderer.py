@@ -1407,6 +1407,10 @@ def render_frame(plan,t,genre,total):
             from astra_v2.unified_story_engine import draw_story_frame
             draw_story_frame(im, s, u, draw_directed=draw_visual,
                              global_time=t, accent=accent)
+            # Animal/ensemble frames bypass draw_visual; apply explicit
+            # scene hazards after actor compositing so the encoded frame
+            # preserves the narrated bridge gap and fallen plank.
+            draw_broken_bridge(im, s)
         else:
             draw_visual(im,s,t,u,accent)
     elif genre == 'fiction' and not layers['draw_cached_media'] and not layers['draw_director_asset']:
