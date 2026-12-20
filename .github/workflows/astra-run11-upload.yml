@@ -17,6 +17,8 @@ concurrency:
 
 jobs:
   publish-run11:
+    # Legacy multi-upload path is retired; route publication through the gated serial publisher.
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     env:
