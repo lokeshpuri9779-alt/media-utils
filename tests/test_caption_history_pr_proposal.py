@@ -11,7 +11,7 @@ def row(title, premise):
 
 
 def jsonl(rows):
-    return "".join(json.dumps(item, ensure_ascii=False, separators=(",", ":")) + "\n"
+    return "".join(json.dumps(item, ensure_ascii=False) + "\n"
                    for item in rows)
 
 
@@ -123,10 +123,20 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid premise fingerprint"):
             build_history_pr_proposal("", jsonl([invalid]), report(), "789")
 
+    def test_preserves_exact_base_history_bytes(self):
+        item = row("Existing", "A telescope observes a distant comet crossing the night sky.")
+        base = json.dumps(item, ensure_ascii=False, indent=0) + "\\n"
+        added = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
+        proposed = base + json.dumps(added, ensure_ascii=False) + "\\n"
+        result = build_history_pr_proposal(base, proposed, report(), "789")
+        self.assertTrue(result["history_jsonl"].startswith(base))
+        with self.assertRaisesRegex(ValueError, "complete JSONL record"):
+            build_history_pr_proposal(base.rstrip("\\n"), proposed, report(), "789")
+
     def test_rejects_noncanonical_jsonl_and_empty_proposal(self):
         item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
         with self.assertRaisesRegex(ValueError, "canonical"):
-            build_history_pr_proposal("", json.dumps(item) + "\n", report(), "789")
+            build_history_pr_proposal("", json.dumps(item, separators=(",", ":")) + "\n", report(), "789")
         with self.assertRaisesRegex(ValueError, "no new"):
             build_history_pr_proposal(jsonl([item]), jsonl([item]), report(), "789")
 
