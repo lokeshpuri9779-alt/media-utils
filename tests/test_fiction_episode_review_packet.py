@@ -33,9 +33,7 @@ def fixture(root):
     video.write_bytes(b"test-encoded-mp4-bytes")
     sheet.write_bytes(b"test-contact-sheet-bytes")
     receipt = {"content_id": "episode-1", "shot_count": 4,
-               # Explicit shot identities are required to bind frame samples
-               # to their actual rendered shots; list order is not evidence.
-               "shots": [{"shot": i, "status": "composited"} for i in range(1, 5)],
+               "shots": [{"status": "composited"} for _ in range(4)],
                "video_sha256": hashlib.sha256(video.read_bytes()).hexdigest()}
     # Tests must use REAL portrait PNGs, not renamed arbitrary byte strings.
     out = BytesIO()
@@ -67,7 +65,8 @@ class FictionEpisodeReviewPacketTests(unittest.TestCase):
         packet = json.loads(self.dest.read_text())
         index = json.loads((self.root / "review-frame-index.json").read_text())
         self.assertEqual(result["review_status"], "pending_independent_visual_inspection")
-        self.assertEqual(packet["sample_alignment"], "planned_storybeat_midpoints")
+        self.assertEqual(packet["sample_alignment"], "not_established")
+        # Planned timestamps alone are not enough to claim frame-to-beat alignment.
         self.assertEqual(packet["source_mp4_sha256"], self.receipt["video_sha256"])
         self.assertEqual(packet["sample_times_seconds"], [1., 3., 5., 7.])
         self.assertEqual(len(index["scenes"]), 4)
