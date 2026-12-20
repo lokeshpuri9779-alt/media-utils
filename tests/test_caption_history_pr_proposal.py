@@ -1,5 +1,6 @@
 import json
 import unittest
+from pathlib import Path
 
 from astra_v2.caption_history_pr_proposal import build_history_pr_proposal
 from astra_v2.github_local_story_generator import _fingerprint
@@ -51,6 +52,22 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertFalse(proposal["pull_request_created"])
         self.assertFalse(proposal["publication_authorized"])
         self.assertEqual(proposal["history_jsonl"], jsonl(base + added))
+
+    def test_pr_workflow_is_manual_stale_checked_and_never_auto_merges(self):
+        workflow = Path(".github/workflows/astra-caption-history-pr.yml").read_text()
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("schedule:", workflow)
+        self.assertNotIn("pull_request:", workflow)
+        self.assertNotIn("\\n  push:", workflow)
+        self.assertIn("default: false", workflow)
+        self.assertIn("if: \${{ inputs.create_pr == true }}", workflow)
+        self.assertGreaterEqual(workflow.count("git ls-remote origin refs/heads/main"), 2)
+        self.assertIn("gh pr create", workflow)
+        self.assertNotIn("gh pr merge", workflow)
+        self.assertNotIn("--auto", workflow)
+        self.assertIn("contents: read", workflow)
+        self.assertIn("contents: write", workflow)
+        self.assertIn("pull-requests: write", workflow)
 
     def test_binds_proposal_to_exact_source_commit(self):
         item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
