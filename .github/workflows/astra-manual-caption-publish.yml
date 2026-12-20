@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   publish:
+    # Legacy push-triggered publisher is retired; use the gated serial publisher.
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
