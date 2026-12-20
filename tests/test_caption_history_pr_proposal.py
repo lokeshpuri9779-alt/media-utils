@@ -2,7 +2,7 @@ import json
 import unittest
 from pathlib import Path
 
-from astra_v2.caption_history_pr_proposal import build_history_pr_proposal
+from astra_v2.caption_history_pr_proposal import _parse_history, build_history_pr_proposal
 from astra_v2.github_local_story_generator import _fingerprint
 
 
@@ -40,6 +40,11 @@ def report(run_id="789"):
 
 
 class CaptionHistoryPRProposalTests(unittest.TestCase):
+    def test_existing_repository_history_is_accepted_without_rewriting(self):
+        history = Path("data/story_history.jsonl").read_text(encoding="utf-8")
+        rows = _parse_history(history, "repository history")
+        self.assertGreater(len(rows), 0)
+
     def test_builds_deterministic_append_only_proposal_without_side_effect_claims(self):
         base = [row("Existing", "A telescope observes a distant comet crossing the night sky.")]
         added = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
