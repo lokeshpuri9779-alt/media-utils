@@ -96,7 +96,15 @@ class DirectedSceneContractTests(unittest.TestCase):
         review = build_story("astra/fixtures/artwork_storyboard_review.json")
         for beat in review["story_beats"]:
             with self.subTest(beat=beat["headline"]):
-                self.assertEqual(validate_story_shot(beat), "directed")
+                if beat["headline"] == "SOMEONE FOLLOWED IT":
+                    # This beat explicitly introduces a young inventor. A
+                    # generic forest background cannot prove the human actor
+                    # was depicted, so preserve the fail-closed scene-art gate.
+                    with self.assertRaisesRegex(
+                            CreativeReject, "human_actor_not_supported_by_directed_icons"):
+                        validate_story_shot(beat)
+                else:
+                    self.assertEqual(validate_story_shot(beat), "directed")
 
     def test_named_child_from_visual_bible_cannot_be_replaced_by_forest_icon(self):
         from astra_v2.directed_scene_contract import named_human_characters
