@@ -116,7 +116,7 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
         bad = report()
         bad["verified_lanes"] = bad["verified_lanes"][:-1]
-        with self.assertRaisesRegex(ValueError, "every required lane"):
+        with self.assertRaisesRegex(ValueError, "exact nine-lane"):
             build_history_pr_proposal("", jsonl([item]), bad, "789")
         bad = report()
         bad["new_history_records"] = 2
