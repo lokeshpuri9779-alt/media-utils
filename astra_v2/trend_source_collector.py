@@ -76,6 +76,18 @@ TOPIC_QUERIES = {
 }
 
 
+def _publisher_key(item: dict) -> str:
+    """Canonicalize publisher identity for cross-feed deduplication."""
+    domain = str(item.get("publisher_domain") or "").strip().lower().rstrip(".")
+    if not domain:
+        domain = urllib.parse.urlsplit(str(item.get("url") or "")).hostname or ""
+    domain = domain.lower().removeprefix("www.").rstrip(".")
+    if domain:
+        return domain
+    publisher = str(item.get("publisher") or "").strip()
+    return "".join(ch.lower() for ch in publisher if ch.isalnum())
+
+
 def _source_error_label(exc: Exception) -> str:
     """Return a safe, compact public-source failure diagnostic."""
     if isinstance(exc, urllib.error.HTTPError):
@@ -354,7 +366,11 @@ def enrich_trends(trends: list[dict], max_topics: int = 4) -> list[dict]:
         for source in item["news"]:
             if not isinstance(source, dict):
                 continue
-            publisher = str(source.get("publisher_domain") or source.get("source") or "").lower()
+            publisher = _publisher_key({
+                "publisher_domain": source.get("publisher_domain") or "",
+                "publisher": source.get("source") or source.get("publisher") or "",
+                "url": source.get("url") or "",
+            })
             if not publisher or publisher in probed_publishers:
                 continue
             probed_publishers.add(publisher)
@@ -454,9 +470,7 @@ def collect(direction: str, output: str) -> list[dict]:
     independent = []
     seen_publishers = set()
     for item in unique:
-        publisher = str(item.get("publisher") or "").strip()
-        normalized_name = "".join(ch.lower() for ch in publisher if ch.isalnum())
-        key = item.get("publisher_domain") or normalized_name
+        key = _publisher_key(item)
         if not key or key in {"rssfeed", "googletrends"} or key in seen_publishers:
             continue
         seen_publishers.add(key)
