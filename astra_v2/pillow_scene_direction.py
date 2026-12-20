@@ -61,11 +61,18 @@ def story_setting(shot):
     direct = str(shot.get("story_environment") or "").lower().strip()
     text = " ".join(str(shot.get(k) or "") for k in
                     ("speech", "visual_prompt", "headline")).lower()
-    # Studio's shared resolver has already made the authoritative per-shot
-    # scene choice. Do not rescan narration here: incidental water, moon,
-    # meadow or prop terms can otherwise replace a verified inherited setting
-    # and make the foreground stage contradict the background compositor.
-    if direct in {key for key, _ in SCENE_CUES}:
+    # Keep the inherited setting unless the narration explicitly locates the
+    # action somewhere else. A handheld prop ("carried a book") is not a
+    # location; phrases such as "arrived at the library" are.
+    valid_settings = {key for key, _ in SCENE_CUES}
+    if direct in valid_settings:
+        for name, pattern in SCENE_CUES:
+            explicit_location = (
+                r"\\b(?:in|inside|into|at|near|beside|along|across|through)\\s+"
+                r"(?:(?:the|a|an)\\s+)?(?:" + pattern + r")"
+            )
+            if re.search(explicit_location, text):
+                return name
         return direct
     return _cached_scene_setting(text, direct)
 
