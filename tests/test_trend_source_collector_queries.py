@@ -48,6 +48,26 @@ class TrendSourceCollectorQueryTests(unittest.TestCase):
         self.assertEqual(len(bing_calls), 3)
         self.assertGreaterEqual(len(rows), 2)
 
+    def test_publisher_identity_normalizes_alias_domains(self):
+        self.assertEqual(
+            collector._publisher_key({
+                "publisher_domain": "WWW.Example.COM.",
+                "publisher": "Example",
+                "url": "https://example.com/story",
+            }),
+            "example.com",
+        )
+
+    def test_publisher_identity_falls_back_to_article_host(self):
+        self.assertEqual(
+            collector._publisher_key({
+                "publisher_domain": "",
+                "publisher": "Publisher Name",
+                "url": "https://www.publisher.example/article",
+            }),
+            "publisher.example",
+        )
+
     def test_query_variants_have_a_hard_maximum_of_three(self):
         self.assertLessEqual(len(collector._query_variants("psychology")), 3)
 
