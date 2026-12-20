@@ -330,8 +330,11 @@ class StoryArtTests(unittest.TestCase):
             tree = ast.parse(Path('studio_renderer.py').read_text())
             func = next(x for x in tree.body if isinstance(x, ast.FunctionDef) and x.name == 'draw_visual')
             from PIL import ImageDraw
+            from astra_v2.interaction_props import draw_broken_bridge
             scope = dict(ImageDraw=ImageDraw, ease=lambda x: x,
-                         draw_asset_for_scene=draw_asset_for_scene, CreativeReject=RuntimeError)
+                         draw_asset_for_scene=draw_asset_for_scene,
+                         draw_broken_bridge=draw_broken_bridge,
+                         CreativeReject=RuntimeError)
             exec(compile(ast.Module(body=[func], type_ignores=[]), 'studio_renderer.py', 'exec'), scope)
             frame = Image.new('RGB', (540, 960))
             scope['draw_visual'](frame, {**shot, 'visual': 'bell', 'artwork_manifest_path': str(manifest)}, 0, 0, (0, 0, 0))
