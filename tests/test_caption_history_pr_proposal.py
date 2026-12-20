@@ -4,6 +4,7 @@ from pathlib import Path
 
 from astra_v2.caption_history_pr_proposal import _parse_history, build_history_pr_proposal
 from astra_v2.caption_history_pr_artifact import validate_proposal_artifact
+from astra_v2.branch_protection_policy import validate_branch_protection
 from astra_v2.github_local_story_generator import _fingerprint
 
 
@@ -38,6 +39,50 @@ def report(run_id="789"):
         "rejected_packages": [],
         "new_history_records": 1,
     }
+
+
+class BranchProtectionPolicyTests(unittest.TestCase):
+    def valid_policy(self):
+        return {
+            "required_pull_request_reviews": {
+                "required_approving_review_count": 1,
+                "dismiss_stale_reviews": True,
+            },
+            "required_status_checks": {
+                "strict": True,
+                "contexts": [],
+                "checks": [{"context": "caption-contracts"}],
+            },
+            "allow_force_pushes": {"enabled": False},
+            "allow_deletions": {"enabled": False},
+        }
+
+    def test_accepts_complete_policy_with_modern_check_context(self):
+        validate_branch_protection(self.valid_policy())
+
+    def test_rejects_missing_or_weak_protections(self):
+        cases = [
+            ("reviews", lambda p: p.update(required_pull_request_reviews=None)),
+            ("approval_count", lambda p: p["required_pull_request_reviews"].update(required_approving_review_count=0)),
+            ("stale_reviews", lambda p: p["required_pull_request_reviews"].update(dismiss_stale_reviews=False)),
+            ("strict", lambda p: p["required_status_checks"].update(strict=False)),
+            ("required_check", lambda p: p["required_status_checks"].update(checks=[])),
+            ("force_push", lambda p: p.update(allow_force_pushes={"enabled": True})),
+            ("deletion", lambda p: p.update(allow_deletions={"enabled": True})),
+        ]
+        for name, mutate in cases:
+            policy = self.valid_policy()
+            mutate(policy)
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                validate_branch_protection(policy)
+
+    def test_rejects_boolean_approval_count_and_empty_policy(self):
+        policy = self.valid_policy()
+        policy["required_pull_request_reviews"]["required_approving_review_count"] = True
+        with self.assertRaisesRegex(ValueError, "approving review"):
+            validate_branch_protection(policy)
+        with self.assertRaises(ValueError):
+            validate_branch_protection({})
 
 
 class CaptionHistoryPRProposalTests(unittest.TestCase):
@@ -140,12 +185,7 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertIn("validate_proposal_artifact(", workflow)
         self.assertIn("Require verified main branch protection", workflow)
         self.assertIn('gh api "repos/$GITHUB_REPOSITORY/branches/main/protection"', workflow)
-        self.assertIn('reviews.get("required_approving_review_count", 0) < 1', workflow)
-        self.assertIn('reviews.get("dismiss_stale_reviews") is not True', workflow)
-        self.assertIn('checks.get("strict") is not True', workflow)
-        self.assertIn('"caption-contracts" not in contexts', workflow)
-        self.assertIn('policy.get("allow_force_pushes")', workflow)
-        self.assertIn('policy.get("allow_deletions")', workflow)
+        self.assertIn("python -m astra_v2.branch_protection_policy main-protection.json", workflow)
         self.assertIn("gh pr create", workflow)
         self.assertNotIn("gh pr merge", workflow)
         self.assertNotIn("--auto", workflow)
