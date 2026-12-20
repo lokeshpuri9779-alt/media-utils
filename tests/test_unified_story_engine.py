@@ -152,19 +152,20 @@ class UnifiedEngineTests(unittest.TestCase):
     def test_newly_introduced_characters_persist_without_cast_reset(self):
         from astra_v2.story_forge import catalog
         from studio_renderer import make_plan
-        stories = catalog(limit=256)
-        for lead in ("owl", "cat"):
-            # Catalog titles evolve as authored batches are replenished; select
-            # an existing authored lead rather than pinning a retired title.
-            story = next(s for s in stories if lead in s["title"].casefold())
-            with self.subTest(lead=lead):
-                with patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"}):
-                    plan = make_plan(dict(story))
-                casts = [tuple(shot.get("story_cast") or ()) for shot in plan]
-                self.assertTrue(all(lead in cast for cast in casts))
-                self.assertTrue(any(len(cast) > 1 for cast in casts))
-                self.assertTrue(all(set(a).issubset(b)
-                                    for a, b in zip(casts, casts[1:])))
+        # This authored plot has an owl from its opening beat, then introduces
+        # a mouse and rabbit together in beat three. Keep the fixture exact so
+        # catalog ordering or unrelated solo stories cannot change the contract.
+        story = next(s for s in catalog(limit=256)
+                     if s.get("content_id") == "owl-library-light"
+                     or s.get("id") == "owl-library-light")
+        with patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"}):
+            plan = make_plan(dict(story))
+        casts = [tuple(shot.get("story_cast") or ()) for shot in plan]
+        self.assertTrue(all("owl" in cast for cast in casts))
+        self.assertIn("mouse", casts[2])
+        self.assertIn("rabbit", casts[2])
+        self.assertTrue(all(set(a).issubset(b)
+                            for a, b in zip(casts, casts[1:])))
 
     def test_real_studio_plan_keeps_duo_cast(self):
         from astra_v2.story_forge import catalog
