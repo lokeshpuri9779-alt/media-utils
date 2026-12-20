@@ -176,10 +176,19 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertIn("inputs.create_pr == true", proposal)
 
         # Keep the scheduled review batch and serial-publisher contract aligned.
-        matrix = batch.split("      matrix:\\n", 1)[1].split("    steps:", 1)[0]
+        batch_lines = batch.splitlines()
+        matrix_start = next(
+            index for index, line in enumerate(batch_lines)
+            if line == "      matrix:"
+        )
+        matrix_lines = []
+        for line in batch_lines[matrix_start + 1:]:
+            if line == "    steps:":
+                break
+            matrix_lines.append(line)
         workflow_lanes = [
             line.split(": ", 1)[1]
-            for line in matrix.splitlines()
+            for line in matrix_lines
             if line.startswith("          - lane: ")
         ]
         manifest_block = manifest_source.split("LANES = (", 1)[1].split(")", 1)[0]
