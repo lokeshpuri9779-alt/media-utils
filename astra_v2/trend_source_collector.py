@@ -24,6 +24,31 @@ TRENDS_URL = "https://trends.google.com/trending/rss?geo=IN"
 BING_NEWS_URL = "https://www.bing.com/news/search"
 HEADERS = {"User-Agent": "ASTRA-RAYVAN-RSS-Reader/1.0 (+https://github.com/lokeshpuri9779-alt/media-utils)"}
 
+# Bounded lane-specific query expansion improves coverage without weakening
+# the independent-publisher or source-authored-summary requirements.
+TOPIC_QUERY_VARIANTS = {
+    "science_explained": ("science research discovery", "physics biology scientific study"),
+    "india_gk": ("India history geography constitution", "Indian culture states rivers heritage"),
+    "money_business": ("India business economics markets", "company earnings industry trade India"),
+    "geography_gk": ("geography climate earth science", "world borders rivers oceans population"),
+    "psychology": ("psychology behavioural science study", "cognition decision making social psychology research"),
+    "what_if": ("physics engineering climate research", "scientific models hypothetical scenarios evidence"),
+    "trending_topics": ("India trending topics latest news", "India viral topics current affairs"),
+}
+
+def _query_variants(direction: str) -> tuple[str, ...]:
+    configured = TOPIC_QUERY_VARIANTS.get(direction, ())
+    base = TOPIC_QUERIES.get(direction, "")
+    values = (base, *configured) if base else configured
+    result, seen = [], set()
+    for value in values:
+        clean = " ".join(str(value or "").split())
+        if clean and clean.casefold() not in seen:
+            seen.add(clean.casefold())
+            result.append(clean)
+    return tuple(result[:3])
+
+
 TOPIC_QUERIES = {
     "science_explained": "science research discovery physics biology",
     "india_gk": "India history geography constitution culture facts",
@@ -378,43 +403,43 @@ def collect(direction: str, output: str) -> list[dict]:
             except Exception as exc:  # Keep other independently retrieved feeds usable.
                 print(f"Skipping one trend news lookup: {type(exc).__name__}")
     else:
-        query = urllib.parse.urlencode({
-            "q": TOPIC_QUERIES[direction], "hl": "en-IN", "gl": "IN", "ceid": "IN:en"
-        })
-        try:
-            sources = _parse_feed("https://news.google.com/rss/search?" + query, 20)
-        except Exception as exc:
-            # Google News frequently throttles parallel GitHub runners. Treat it
-            # as an optional lead source so the independent Bing RSS fallback
-            # below still gets a chance to supply publisher-authored evidence.
-            print(f"Skipping Google News RSS source lookup: {_source_error_label(exc)}")
-            sources = []
+        sources = []
+        for query_text in _query_variants(direction):
+            query = urllib.parse.urlencode({
+                "q": query_text, "hl": "en-IN", "gl": "IN", "ceid": "IN:en"
+            })
+            try:
+                sources.extend(_parse_feed(
+                    "https://news.google.com/rss/search?" + query, 12))
+            except Exception as exc:
+                print(f"Skipping Google News RSS variant: {_source_error_label(exc)}")
     # Supplement Google RSS with Bing's public RSS search before probing publisher
     # pages. Hosted runners can be throttled by publisher sites or have the text
     # reader blocked; Bing snippets are still source-provided leads and must pass
     # the same substantive-summary and distinct-publisher gates below.
-    bing_query_text = TOPIC_QUERIES[direction] or {
-        "current_news": "India latest news",
-        "trending_topics": "India trending topics latest news",
-    }.get(direction, direction.replace("_", " "))
-    bing_query = urllib.parse.urlencode({
-        "q": bing_query_text, "format": "rss", "setmkt": "en-IN", "setlang": "en-IN"
-    })
-    try:
-        bing_sources = _parse_feed(BING_NEWS_URL + "?" + bing_query, 20)
-        sources.extend(
-            row for row in bing_sources
-            if len(str(row.get("summary") or "").strip()) >= 55
-        )
-        print("ASTRA_BING_RSS_FALLBACK=" + json.dumps({
-            "direction": direction,
-            "items_with_snippets": sum(
-                1 for row in bing_sources
+    bing_queries = _query_variants(direction) or ({
+        "current_news": ("India latest news",),
+        "trending_topics": ("India trending topics latest news",),
+    }.get(direction, (direction.replace("_", " "),)))
+    bing_sources = []
+    for query_text in bing_queries:
+        bing_query = urllib.parse.urlencode({
+            "q": query_text, "format": "rss", "setmkt": "en-IN", "setlang": "en-IN"
+        })
+        try:
+            rows = _parse_feed(BING_NEWS_URL + "?" + bing_query, 12)
+            bing_sources.extend(
+                row for row in rows
                 if len(str(row.get("summary") or "").strip()) >= 55
-            ),
-        }, sort_keys=True))
-    except Exception as exc:
-        print(f"Skipping Bing RSS source fallback: {_source_error_label(exc)}")
+            )
+        except Exception as exc:
+            print(f"Skipping Bing RSS source variant: {_source_error_label(exc)}")
+    sources.extend(bing_sources)
+    print("ASTRA_BING_RSS_FALLBACK=" + json.dumps({
+        "direction": direction,
+        "query_variants": len(bing_queries),
+        "items_with_snippets": len(bing_sources),
+    }, sort_keys=True))
 
     # Deduplicate by canonical feed URL while preserving order.
     unique = []
@@ -443,7 +468,7 @@ def collect(direction: str, output: str) -> list[dict]:
     probed = 0
     for item in independent:
         summary = str(item.get("summary") or "")
-        if not _substantive_summary(summary, item.get("title", "")) and probed < 8:
+        if not _substantive_summary(summary, item.get("title", "")) and probed < 12:
             probed += 1
             extracted = _publisher_page_summary(str(item.get("url") or ""), str(item.get("title") or ""))
             if _substantive_summary(extracted, item.get("title", "")):
