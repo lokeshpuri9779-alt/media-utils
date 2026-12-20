@@ -760,6 +760,22 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "www.publisher.example",
         )
 
+    def test_rss_parser_unwraps_http_bing_redirects(self):
+        feed = b"""<?xml version="1.0"?>
+        <rss><channel><item>
+          <title>Independent report</title>
+          <link>http://www.bing.com/news/apiclick.aspx?url=https%3a%2f%2fwww.publisher.example%2fstory</link>
+          <pubDate>Tue, 24 Nov 2026 10:00:00 GMT</pubDate>
+          <description>Publisher-authored report summary.</description>
+        </item></channel></rss>"""
+        with patch("astra_v2.trend_source_collector._fetch", return_value=feed):
+            rows = _parse_feed("https://example.test/feed", 5)
+        self.assertEqual(rows[0]["url"], "https://www.publisher.example/story")
+        self.assertEqual(
+            __import__("urllib.parse", fromlist=["urlsplit"]).urlsplit(rows[0]["url"]).hostname,
+            "www.publisher.example",
+        )
+
     def test_headline_only_rss_descriptions_are_not_substantive(self):
         self.assertFalse(_substantive_summary(
             "<a>Arctic warming accelerates</a> <font>Publisher</font>",
