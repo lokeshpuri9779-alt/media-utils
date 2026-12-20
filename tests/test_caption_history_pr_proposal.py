@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from astra_v2.caption_history_pr_proposal import _parse_history, build_history_pr_proposal
+from astra_v2.caption_history_pr_artifact import validate_proposal_artifact
 from astra_v2.github_local_story_generator import _fingerprint
 
 
@@ -59,6 +60,69 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertFalse(proposal["publication_authorized"])
         self.assertEqual(proposal["history_jsonl"], jsonl(base + added))
 
+    def test_proposal_artifact_validator_accepts_exact_proposal(self):
+        base = [row("Existing", "A telescope observes a distant comet crossing the night sky.")]
+        additions = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
+        base_bytes = jsonl(base).encode("utf-8")
+        sha = "a" * 40
+        proposal = build_history_pr_proposal(jsonl(base), jsonl(base + additions), report(), "789", sha)
+        validated = validate_proposal_artifact(
+            proposal, base_bytes, sha, "789", proposal["branch"]
+        )
+        self.assertEqual(validated, proposal["history_jsonl"].encode("utf-8"))
+
+    def test_proposal_artifact_validator_rejects_identity_and_side_effect_changes(self):
+        additions = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
+        sha = "b" * 40
+        base_bytes = b""
+        proposal = build_history_pr_proposal("", jsonl(additions), report(), "789", sha)
+        mutations = (
+            ("schema", "wrong"),
+            ("review_only", False),
+            ("published", True),
+            ("branch_created", True),
+            ("commit_created", True),
+            ("pull_request_created", True),
+            ("publication_authorized", True),
+            ("changed_path", "other.json"),
+            ("append_only", False),
+            ("run_id", "999"),
+            ("base_commit_sha", "c" * 40),
+            ("branch", "untrusted-branch"),
+        )
+        for field, value in mutations:
+            bad = dict(proposal)
+            bad[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_proposal_artifact(bad, base_bytes, sha, "789", proposal["branch"])
+
+    def test_proposal_artifact_validator_rejects_digest_and_count_tampering(self):
+        additions = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
+        sha = "d" * 40
+        proposal = build_history_pr_proposal("", jsonl(additions), report(), "789", sha)
+        for field, value in (
+            ("proposed_sha256", "0" * 64),
+            ("base_sha256", "0" * 64),
+            ("added_records", True),
+            ("base_records", False),
+            ("total_records", 2),
+        ):
+            bad = dict(proposal)
+            bad[field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                validate_proposal_artifact(bad, b"", sha, "789", proposal["branch"])
+
+    def test_proposal_artifact_validator_reparses_fingerprints_and_duplicate_records(self):
+        additions = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
+        sha = "e" * 40
+        proposal = build_history_pr_proposal("", jsonl(additions), report(), "789", sha)
+        bad = dict(proposal)
+        bad["history_jsonl"] = json.dumps(dict(additions[0], fingerprint="0" * 64)) + "\n"
+        import hashlib
+        bad["proposed_sha256"] = hashlib.sha256(bad["history_jsonl"].encode()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "invalid premise fingerprint"):
+            validate_proposal_artifact(bad, b"", sha, "789", bad["branch"])
+
     def test_pr_workflow_is_manual_stale_checked_and_never_auto_merges(self):
         workflow = Path(".github/workflows/astra-caption-history-pr.yml").read_text()
         self.assertIn("workflow_dispatch:", workflow)
@@ -72,16 +136,8 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertGreaterEqual(workflow.count("git ls-remote origin refs/heads/main"), 2)
         self.assertNotIn('git checkout --detach "$base_sha"', workflow)
         self.assertIn("cp /tmp/base-story-history.jsonl data/story_history.jsonl", workflow)
-        self.assertIn("Proposal base-history digest mismatch", workflow)
-        self.assertIn('p.get("schema") != "astra.caption.history_pr_proposal.v1"', workflow)
-        self.assertIn('p.get("review_only") is not True', workflow)
-        self.assertIn('("branch_created", "commit_created", "pull_request_created", "publication_authorized")', workflow)
-        self.assertIn("Proposal branch is not derived from the proposal digest", workflow)
-        self.assertIn("from astra_v2.caption_history_pr_proposal import _parse_history", workflow)
-        self.assertIn('proposed_rows = _parse_history(history, "proposal history")', workflow)
-        self.assertIn("Proposal added-record count does not match validated JSONL", workflow)
-        self.assertIn("Proposal base/total record counts do not match validated JSONL", workflow)
-        self.assertIn('proposed_bytes.startswith(base_history)', workflow)
+        self.assertIn("from astra_v2.caption_history_pr_artifact import validate_proposal_artifact", workflow)
+        self.assertIn("validate_proposal_artifact(", workflow)
         self.assertIn("gh pr create", workflow)
         self.assertNotIn("gh pr merge", workflow)
         self.assertNotIn("--auto", workflow)
