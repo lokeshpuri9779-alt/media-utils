@@ -184,6 +184,13 @@ jobs:
           import hashlib, json, os
           from pathlib import Path
           p = json.loads(Path("proposal-in/proposal.json").read_text())
+          if p.get("schema") != "astra.caption.history_pr_proposal.v1":
+              raise SystemExit("Unsupported proposal schema")
+          if p.get("review_only") is not True:
+              raise SystemExit("Proposal must be marked review-only")
+          for field in ("branch_created", "commit_created", "pull_request_created", "publication_authorized"):
+              if p.get(field) is not False:
+                  raise SystemExit(f"Proposal side-effect flag must remain false: {field}")
           if p.get("base_commit_sha") != os.environ["BASE_SHA"]:
               raise SystemExit("Proposal base SHA mismatch")
           if p.get("run_id") != os.environ["SOURCE_RUN_ID"]:
@@ -204,6 +211,13 @@ jobs:
               raise SystemExit("Proposal record counts are inconsistent")
           if p.get("branch") != os.environ["PROPOSAL_BRANCH"]:
               raise SystemExit("Proposal branch mismatch")
+          expected_branch = f"astra/history-batch-{os.environ['SOURCE_RUN_ID']}-{p['proposed_sha256'][:10]}"
+          if p.get("branch") != expected_branch:
+              raise SystemExit("Proposal branch is not derived from the proposal digest")
+          if p.get("review_only") is not True or p.get("published") is not False:
+              raise SystemExit("Proposal is not an unpublished review-only artifact")
+          if p.get("total_records") != p.get("base_records", 0) + p.get("added_records", 0):
+              raise SystemExit("Proposal record counts are inconsistent")
           PY
           current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
           if [[ "$current_main" != "$BASE_SHA" ]]; then
