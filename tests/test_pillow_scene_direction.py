@@ -84,7 +84,7 @@ class DirectedPillowScenesTests(unittest.TestCase):
 
     def test_broken_river_bridge_has_visible_missing_plank(self):
         from PIL import ImageDraw
-        broken = {"speech": "The fox ran toward the river bridge, but the rabbit spotted a broken plank and waved a warning."}
+        broken = {"speech": "The fox ran toward the river bridge, but the rabbit spotted a broken plank and waved a warning.", "story_environment": "harbor"}
         intact = {"speech": "The fox and rabbit walked beside the river bridge."}
         images = []
         for shot in (broken, intact):
