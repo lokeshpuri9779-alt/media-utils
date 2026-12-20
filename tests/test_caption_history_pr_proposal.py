@@ -97,6 +97,21 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
             with self.subTest(field=field), self.assertRaises(ValueError):
                 build_history_pr_proposal("", jsonl(added), bad, "789")
 
+    def test_rejects_duplicate_lane_entries_and_boolean_counts(self):
+        item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
+        bad = report()
+        bad["verified_lanes"] = bad["verified_lanes"] + [bad["verified_lanes"][0]]
+        with self.assertRaisesRegex(ValueError, "exact nine-lane"):
+            build_history_pr_proposal("", jsonl([item]), bad, "789")
+        bad = report()
+        bad["candidate_files_found"] = True
+        with self.assertRaisesRegex(ValueError, "exactly nine"):
+            build_history_pr_proposal("", jsonl([item]), bad, "789")
+        bad = report()
+        bad["new_history_records"] = True
+        with self.assertRaisesRegex(ValueError, "count does not match"):
+            build_history_pr_proposal("", jsonl([item]), bad, "789")
+
     def test_rejects_incomplete_lane_evidence_and_wrong_addition_count(self):
         item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
         bad = report()
