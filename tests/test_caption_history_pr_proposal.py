@@ -125,13 +125,13 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
 
     def test_preserves_exact_base_history_bytes(self):
         item = row("Existing", "A telescope observes a distant comet crossing the night sky.")
-        base = json.dumps(item, ensure_ascii=False, indent=0) + "\\n"
+        base = json.dumps(item, ensure_ascii=False, separators=(",", ": ")) + "\n"
         added = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
-        proposed = base + json.dumps(added, ensure_ascii=False) + "\\n"
+        proposed = base + json.dumps(added, ensure_ascii=False) + "\n"
         result = build_history_pr_proposal(base, proposed, report(), "789")
         self.assertTrue(result["history_jsonl"].startswith(base))
         with self.assertRaisesRegex(ValueError, "complete JSONL record"):
-            build_history_pr_proposal(base.rstrip("\\n"), proposed, report(), "789")
+            build_history_pr_proposal(base.rstrip("\n"), proposed, report(), "789")
 
     def test_rejects_noncanonical_jsonl_and_empty_proposal(self):
         item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
