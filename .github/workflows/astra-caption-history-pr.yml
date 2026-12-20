@@ -177,6 +177,13 @@ jobs:
           history = p.get("history_jsonl")
           if not isinstance(history, str) or hashlib.sha256(history.encode()).hexdigest() != p.get("proposed_sha256"):
               raise SystemExit("Proposal content digest mismatch")
+          base_history = Path("data/story_history.jsonl").read_bytes()
+          if hashlib.sha256(base_history).hexdigest() != p.get("base_sha256"):
+              raise SystemExit("Proposal base-history digest mismatch")
+          if not history.encode("utf-8").startswith(base_history):
+              raise SystemExit("Proposal rewrites or reorders existing history")
+          if p.get("added_records", 0) <= 0 or p.get("total_records") != p.get("base_records", 0) + p.get("added_records", 0):
+              raise SystemExit("Proposal record counts are inconsistent")
           if p.get("branch") != os.environ["PROPOSAL_BRANCH"]:
               raise SystemExit("Proposal branch mismatch")
           PY
