@@ -152,10 +152,13 @@ def _parse_feed(url: str, limit: int = 10) -> list[dict]:
             published_iso = dt.astimezone(timezone.utc).isoformat()
         except (TypeError, ValueError, OverflowError):
             published_iso = published
-        if link.startswith("https://www.bing.com/news/apiclick.aspx"):
-            destination = urllib.parse.parse_qs(urllib.parse.urlsplit(link).query).get("url", [])
-            if destination and destination[0].startswith(("https://", "http://")):
-                link = destination[0]
+        parsed_link = urllib.parse.urlsplit(link)
+        if (parsed_link.hostname or "").lower().removeprefix("www.") == "bing.com" and parsed_link.path == "/news/apiclick.aspx":
+            destination = urllib.parse.parse_qs(parsed_link.query).get("url", [])
+            if destination:
+                target = urllib.parse.urlsplit(destination[0])
+                if target.scheme in {"https", "http"} and target.netloc:
+                    link = destination[0]
         if title and link:
             rows.append({
                 "title": title,
