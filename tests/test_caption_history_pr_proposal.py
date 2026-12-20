@@ -173,6 +173,19 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertNotIn("\n  pull_request:", proposal)
         self.assertIn("default: false", proposal)
         self.assertIn("inputs.create_pr == true", proposal)
+    def test_cutover_plan_preserves_security_and_migration_blockers(self):
+        plan = Path("docs/ASTRA_CAPTION_HISTORY_PR_CUTOVER.md").read_text()
+        self.assertIn("still writes originality history directly to `main`", plan)
+        self.assertIn("not a trusted-workflow boundary", plan)
+        self.assertIn("branches were last observed unprotected", plan)
+        self.assertIn("has not been dispatched with `create_pr=true`", plan)
+        self.assertIn("Gate 1 — establish repository governance", plan)
+        self.assertIn("Gate 2 — establish a trusted privileged workflow", plan)
+        self.assertIn("Gate 3 — prove the proposal path without creating a PR", plan)
+        self.assertIn("Gate 4 — explicit review-only PR trial", plan)
+        self.assertIn("Gate 5 — controlled daily-writer cutover", plan)
+        self.assertIn("leave the daily writer and proposal workflow architecture unchanged", plan)
+
     def test_binds_proposal_to_exact_source_commit(self):
         item = row("New", "A hidden archive reveals an unusual map beneath an old city library.")
         sha = "a" * 40
