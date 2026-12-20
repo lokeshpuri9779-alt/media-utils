@@ -61,20 +61,12 @@ def story_setting(shot):
     direct = str(shot.get("story_environment") or "").lower().strip()
     text = " ".join(str(shot.get(k) or "") for k in
                     ("speech", "visual_prompt", "headline")).lower()
-    # Keep the inherited setting unless the narration explicitly locates the
-    # action somewhere else. A handheld prop ("carried a book") is not a
-    # location; phrases such as "arrived at the library" are.
+    # The compositor's resolved per-shot environment is authoritative.
+    # Narration may mention a destination, memory, prop, or earlier location;
+    # reinterpreting it here would make the Pillow foreground contradict the
+    # selected background asset. Infer only when no valid setting was supplied.
     valid_settings = {key for key, _ in SCENE_CUES}
     if direct in valid_settings:
-        for name, pattern in SCENE_CUES:
-            explicit_location = (
-                r"\b(?:arrived|went|travelled|traveled|entered|walked|"
-                r"stepped|ran|moved|headed|returned)\s+"
-                r"(?:back\s+)?(?:to|into|inside|through|across|along|at|toward|towards)\s+"
-                r"(?:(?:the|a|an)\s+)?(?:" + pattern + r")"
-            )
-            if re.search(explicit_location, text):
-                return name
         return direct
     return _cached_scene_setting(text, direct)
 
