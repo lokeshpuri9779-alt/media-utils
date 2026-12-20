@@ -35,9 +35,14 @@ def _parse_history(text: str, label: str) -> list[dict]:
 
 
 def build_history_pr_proposal(base_text: str, proposed_text: str,
-                              batch_report: dict, run_id: str | int) -> dict:
+                              batch_report: dict, run_id: str | int,
+                              base_commit_sha: str | None = None) -> dict:
     """Validate a complete batch and return an exact append-only PR proposal."""
     expected_run_id = str(run_id)
+    if not expected_run_id.isdigit():
+        raise ValueError("run ID must contain only digits")
+    if base_commit_sha is not None and (len(base_commit_sha) != 40 or any(c not in "0123456789abcdef" for c in base_commit_sha)):
+        raise ValueError("base commit SHA must be a lowercase 40-character Git SHA")
     if not isinstance(batch_report, dict):
         raise ValueError("batch report must be a JSON object")
     if str(batch_report.get("run_id")) != expected_run_id:
@@ -89,6 +94,7 @@ def build_history_pr_proposal(base_text: str, proposed_text: str,
     return {
         "schema": "astra.caption.history_pr_proposal.v1",
         "run_id": expected_run_id,
+        "base_commit_sha": base_commit_sha,
         "branch": branch,
         "base_sha256": base_digest,
         "proposed_sha256": proposed_digest,
@@ -113,6 +119,7 @@ def main(argv=None):
     parser.add_argument("--proposed-history", required=True)
     parser.add_argument("--batch-report", required=True)
     parser.add_argument("--run-id", required=True)
+    parser.add_argument("--base-commit-sha")
     parser.add_argument("--output", required=True)
     args = parser.parse_args(argv)
     report = json.loads(Path(args.batch_report).read_text(encoding="utf-8"))
@@ -121,6 +128,7 @@ def main(argv=None):
         Path(args.proposed_history).read_text(encoding="utf-8"),
         report,
         args.run_id,
+        args.base_commit_sha,
     )
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
