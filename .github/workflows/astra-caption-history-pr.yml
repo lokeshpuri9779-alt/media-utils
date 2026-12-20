@@ -114,10 +114,10 @@ jobs:
         run: |
           set -euo pipefail
           python - <<'PY'
-          import json
+          import json, os
           from pathlib import Path
           proposal = json.loads(Path("proposal-out/proposal.json").read_text())
-          with open("$GITHUB_OUTPUT", "a") as output:
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"base_sha={proposal['base_commit_sha']}\n")
               output.write(f"branch={proposal['branch']}\n")
           PY
