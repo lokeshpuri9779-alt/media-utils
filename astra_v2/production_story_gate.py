@@ -40,7 +40,12 @@ def candidate_issues(story, history=()):
             try:
                 validate_directed_scene(scene)
             except CreativeReject:
-                issues.append("scene_%d_%s" % (index, issue))
+                # publication_rejection() already reports this exact renderer
+                # blocker with its shot number. Avoid duplicating that same
+                # diagnostic while preserving independent scene-level issues.
+                if not (rejection and rejection.startswith(
+                        "renderer_incompatible: shot %d:" % index)):
+                    issues.append("scene_%d_%s" % (index, issue))
     if rejection:
         issues.append("publication_" + rejection)
     issues.extend(editorial_issues(story, history))
