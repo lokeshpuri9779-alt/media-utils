@@ -95,6 +95,8 @@ on:
       - ".github/workflows/astra-caption-serial-journal-resume.yml"
       - "tests/test_caption_batch_history_workflow.py"
       - ".github/workflows/astra-parallel-caption-batch.yml"
+      - "astra_v2/trend_source_collector.py"
+      - "tests/test_trend_source_collector_queries.py"
   pull_request:
     paths:
       - "astra_v2/caption_lane_github_journal_pr.py"
@@ -174,6 +176,8 @@ jobs:
         run: python -m pip install --disable-pip-version-check "cryptography==46.0.1" "httpx==0.28.1"
       - name: Compile caption contract modules
         run: python -m compileall -q astra_v2
+      - name: Verify bounded public source query collection
+        run: python -m unittest discover -s tests -p "test_trend_source_collector_queries.py" -v
       - name: Verify authenticated serial journal readback
         run: python -m unittest discover -s tests -p "test_caption_lane_github_journal_check.py" -v
       - name: Verify signed caption handoff and QA projection
