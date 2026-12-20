@@ -106,6 +106,14 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
             _write_once(marker, {"status": "attempt_consumed_before_upload_call"})
         self.assertGreaterEqual(sync.call_count, 2)
 
+    def test_attempt_marker_fsync_failure_aborts_before_upload(self):
+        with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
+            with patch("astra_v2.caption_lane_single_upload.os.fsync", side_effect=OSError("disk sync failed")):
+                with self.assertRaisesRegex(OSError, "disk sync failed"):
+                    self.call(execute=True)
+        self.assertEqual(self.fake.upload_calls, 0)
+        self.assertFalse((self.root / "caption-lane-upload-attempt.json").exists())
+
     def test_dry_run_does_not_authorize_or_upload(self):
         result = self.call()
         self.assertEqual(result["status"], "dry_run_ready_no_upload")
