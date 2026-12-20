@@ -1,0 +1,34 @@
+name: ASTRA Caption History PR Proposal Tests
+
+on:
+  push:
+    paths:
+      - "astra_v2/caption_history_pr_proposal.py"
+      - "tests/test_caption_history_pr_proposal.py"
+      - ".github/workflows/astra-caption-history-proposal-tests.yml"
+  pull_request:
+    paths:
+      - "astra_v2/caption_history_pr_proposal.py"
+      - "tests/test_caption_history_pr_proposal.py"
+      - ".github/workflows/astra-caption-history-proposal-tests.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astra-caption-history-proposal-tests-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  proposal-contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile proposal module
+        run: python -m py_compile astra_v2/caption_history_pr_proposal.py
+      - name: Test append-only PR proposal contract
+        run: python -m unittest discover -s tests -p "test_caption_history_pr_proposal.py" -v
