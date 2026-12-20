@@ -28,7 +28,7 @@ from semantic_broll import infer_visual_intent
 from character_animation import character_storyboard
 from astra_v2.story_visuals import select_subject, draw_subject
 from astra_v2.story_action_motion import choose_action
-from astra_v2.interaction_props import draw_interaction_prop, prop_for_shot
+from astra_v2.interaction_props import draw_interaction_prop, prop_for_shot, draw_broken_bridge
 from astra.asset_library import draw_asset_for_scene
 from videolingo_adapter import segment_for_captions
 
@@ -810,6 +810,7 @@ def draw_visual(im,s,t,u,accent):
     # Resolve explicit story/scene artwork before procedural subject drawing.
     manifest = s.get('artwork_manifest_path')
     if manifest and draw_asset_for_scene(im, s, t, manifest_path=manifest):
+        draw_broken_bridge(im, s)
         return
     if s.get('artwork_asset_id'):
         raise CreativeReject('Required scene illustration is unavailable or invalid')
@@ -818,7 +819,9 @@ def draw_visual(im,s,t,u,accent):
         orchard_scene = prop_for_shot(s) == "orchard_gate"
         if orchard_scene:
             draw_interaction_prop(im, s, t)
-        if draw_subject(im, s['story_subject'], t, accent, s.get('story_action','idle')):
+        subject_drawn = draw_subject(im, s['story_subject'], t, accent, s.get('story_action','idle'))
+        draw_broken_bridge(im, s)
+        if subject_drawn:
             if not orchard_scene:
                 draw_interaction_prop(im, s, t)
             return
@@ -1404,6 +1407,10 @@ def render_frame(plan,t,genre,total):
             from astra_v2.unified_story_engine import draw_story_frame
             draw_story_frame(im, s, u, draw_directed=draw_visual,
                              global_time=t, accent=accent)
+            # Animal/ensemble frames bypass draw_visual; apply explicit
+            # scene hazards after actor compositing so the encoded frame
+            # preserves the narrated bridge gap and fallen plank.
+            draw_broken_bridge(im, s)
         else:
             draw_visual(im,s,t,u,accent)
     elif genre == 'fiction' and not layers['draw_cached_media'] and not layers['draw_director_asset']:

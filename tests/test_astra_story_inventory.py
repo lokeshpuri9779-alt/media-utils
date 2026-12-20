@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from astra_v2.story_forge import PILLOW_DUO_PLOTS, PLOTS, REWRITTEN_PLOTS, NEW_AUTHORED_PLOTS, EDITORIAL_OCT2026_PLOTS, CROSSGENRE_DIRECTED_24, AUTHORED_REPLENISHMENT_OCT2026, AUTHORED_BATCH_341, AUTHORED_BATCH_364, AUTHORED_BATCH_407, AUTHORED_BATCH_420, AUTHORED_BATCH_421, AUTHORED_BATCH_422, AUTHORED_BATCH_423, AUTHORED_BATCH_424, AUTHORED_BATCH_473, AUTHORED_BATCH_526, AUTHORED_BATCH_DURATION_READY, AUTHORED_BATCH_RUNWAY_DEC2026, AUTHORED_BATCH_DEC11_2026, DRAFT_CAUSAL_ARCS, DRAFT_PROBLEMS, catalog, draft_catalog, editorial_screen, plot_fingerprint
+from astra_v2.story_forge import PILLOW_DUO_PLOTS, PLOTS, REWRITTEN_PLOTS, NEW_AUTHORED_PLOTS, EDITORIAL_OCT2026_PLOTS, CROSSGENRE_DIRECTED_24, AUTHORED_REPLENISHMENT_OCT2026, AUTHORED_BATCH_341, AUTHORED_BATCH_364, AUTHORED_BATCH_407, AUTHORED_BATCH_420, AUTHORED_BATCH_421, AUTHORED_BATCH_422, AUTHORED_BATCH_423, AUTHORED_BATCH_424, AUTHORED_BATCH_473, AUTHORED_BATCH_526, AUTHORED_BATCH_DURATION_READY, AUTHORED_BATCH_RUNWAY_DEC2026, AUTHORED_BATCH_DEC11_2026, AUTHORED_BATCH_DEC19_2026, DRAFT_CAUSAL_ARCS, DRAFT_PROBLEMS, catalog, draft_catalog, editorial_screen, plot_fingerprint
 from astra_v2.publication_quality import publication_rejection
 
 
@@ -34,13 +34,14 @@ class StoryInventoryTests(unittest.TestCase):
                     # secure the market pegs. A mole/background icon does not
                     # establish that the narrated human action was depicted.
                     # Require verified scene artwork before publication.
-                    self.assertEqual(len(issues), 1, issues)
-                    self.assertTrue(issues[0].startswith(
-                        "publication_renderer_incompatible: shot 4:"), issues)
-                    self.assertIn(
-                        "human_actor_not_supported_by_directed_icons",
-                        issues[0],
-                    )
+                    self.assertEqual(len(issues), 2, issues)
+                    self.assertTrue(any(issue.startswith(
+                        "publication_renderer_incompatible: shot 4:") for issue in issues), issues)
+                    self.assertTrue(any(issue.startswith("scene_4_") for issue in issues), issues)
+                    self.assertTrue(all(
+                        "human_actor_not_supported_by_directed_icons" in issue
+                        for issue in issues
+                    ), issues)
                 elif "hedgehog" in story["title"].casefold():
                     # Hedgehogs are not in the supported puppet actor library;
                     # require verified scene artwork rather than a substitute.
@@ -145,7 +146,7 @@ class StoryInventoryTests(unittest.TestCase):
         self.assertEqual(len(PLOTS), 24)
         self.assertEqual(len(REWRITTEN_PLOTS), 55)
         records = catalog(limit=2000)
-        self.assertEqual(len(records), len(PILLOW_DUO_PLOTS) + len(PLOTS) + len(REWRITTEN_PLOTS) + len(NEW_AUTHORED_PLOTS) + len(EDITORIAL_OCT2026_PLOTS) + len(CROSSGENRE_DIRECTED_24) + len(AUTHORED_REPLENISHMENT_OCT2026) + len(AUTHORED_BATCH_341) + len(AUTHORED_BATCH_364) + len(AUTHORED_BATCH_407) + len(AUTHORED_BATCH_420) + len(AUTHORED_BATCH_421) + len(AUTHORED_BATCH_422) + len(AUTHORED_BATCH_423) + len(AUTHORED_BATCH_424) + len(AUTHORED_BATCH_473) + len(AUTHORED_BATCH_526) + len(AUTHORED_BATCH_DURATION_READY) + len(AUTHORED_BATCH_RUNWAY_DEC2026) + len(AUTHORED_BATCH_DEC11_2026))
+        self.assertEqual(len(records), len(PILLOW_DUO_PLOTS) + len(PLOTS) + len(REWRITTEN_PLOTS) + len(NEW_AUTHORED_PLOTS) + len(EDITORIAL_OCT2026_PLOTS) + len(CROSSGENRE_DIRECTED_24) + len(AUTHORED_REPLENISHMENT_OCT2026) + len(AUTHORED_BATCH_341) + len(AUTHORED_BATCH_364) + len(AUTHORED_BATCH_407) + len(AUTHORED_BATCH_420) + len(AUTHORED_BATCH_421) + len(AUTHORED_BATCH_422) + len(AUTHORED_BATCH_423) + len(AUTHORED_BATCH_424) + len(AUTHORED_BATCH_473) + len(AUTHORED_BATCH_526) + len(AUTHORED_BATCH_DURATION_READY) + len(AUTHORED_BATCH_RUNWAY_DEC2026) + len(AUTHORED_BATCH_DEC11_2026) + len(AUTHORED_BATCH_DEC19_2026))
         self.assertEqual(len({x["content_id"] for x in records}), len(records))
         self.assertTrue(all(x["production_ready"] for x in records))
 
@@ -186,7 +187,7 @@ class StoryInventoryTests(unittest.TestCase):
 
     def test_default_catalog_exposes_full_authored_inventory(self):
         records = catalog()
-        self.assertEqual(len(records), len(PILLOW_DUO_PLOTS) + len(PLOTS) + len(REWRITTEN_PLOTS) + len(NEW_AUTHORED_PLOTS) + len(EDITORIAL_OCT2026_PLOTS) + len(CROSSGENRE_DIRECTED_24) + len(AUTHORED_REPLENISHMENT_OCT2026) + len(AUTHORED_BATCH_341) + len(AUTHORED_BATCH_364) + len(AUTHORED_BATCH_407) + len(AUTHORED_BATCH_420) + len(AUTHORED_BATCH_421) + len(AUTHORED_BATCH_422) + len(AUTHORED_BATCH_423) + len(AUTHORED_BATCH_424) + len(AUTHORED_BATCH_473) + len(AUTHORED_BATCH_526) + len(AUTHORED_BATCH_DURATION_READY) + len(AUTHORED_BATCH_RUNWAY_DEC2026) + len(AUTHORED_BATCH_DEC11_2026))
+        self.assertEqual(len(records), len(PILLOW_DUO_PLOTS) + len(PLOTS) + len(REWRITTEN_PLOTS) + len(NEW_AUTHORED_PLOTS) + len(EDITORIAL_OCT2026_PLOTS) + len(CROSSGENRE_DIRECTED_24) + len(AUTHORED_REPLENISHMENT_OCT2026) + len(AUTHORED_BATCH_341) + len(AUTHORED_BATCH_364) + len(AUTHORED_BATCH_407) + len(AUTHORED_BATCH_420) + len(AUTHORED_BATCH_421) + len(AUTHORED_BATCH_422) + len(AUTHORED_BATCH_423) + len(AUTHORED_BATCH_424) + len(AUTHORED_BATCH_473) + len(AUTHORED_BATCH_526) + len(AUTHORED_BATCH_DURATION_READY) + len(AUTHORED_BATCH_RUNWAY_DEC2026) + len(AUTHORED_BATCH_DEC11_2026) + len(AUTHORED_BATCH_DEC19_2026))
         self.assertTrue(all(item["kind"] == "authored_causal_story" for item in records))
 
     def test_batch_473_structure_and_uniqueness(self):

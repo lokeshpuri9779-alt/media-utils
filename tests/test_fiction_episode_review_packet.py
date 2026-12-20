@@ -65,7 +65,8 @@ class FictionEpisodeReviewPacketTests(unittest.TestCase):
         packet = json.loads(self.dest.read_text())
         index = json.loads((self.root / "review-frame-index.json").read_text())
         self.assertEqual(result["review_status"], "pending_independent_visual_inspection")
-        self.assertEqual(packet["sample_alignment"], "planned_storybeat_midpoints")
+        self.assertEqual(packet["sample_alignment"], "not_established")
+        # Planned timestamps alone are not enough to claim frame-to-beat alignment.
         self.assertEqual(packet["source_mp4_sha256"], self.receipt["video_sha256"])
         self.assertEqual(packet["sample_times_seconds"], [1., 3., 5., 7.])
         self.assertEqual(len(index["scenes"]), 4)

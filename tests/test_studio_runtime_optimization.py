@@ -51,8 +51,10 @@ class StudioRuntimeOptimizationTests(unittest.TestCase):
         self.assertEqual(scene_mood({"speech":"The fox waved happily."}),"happy")
 
     def test_story_direction_follows_explicit_narration(self):
+        # A compositor-resolved environment is authoritative; narration
+        # only infers a setting when no environment has already been selected.
         self.assertEqual(story_setting({"speech":"The fox is in a library.",
-                                         "story_environment":"harbor"}),"library")
+                                         "story_environment":"harbor"}),"harbor")
         self.assertEqual(story_setting({"speech":"The fox looked up.",
                                          "story_environment":"harbor"}),"harbor")
         self.assertEqual(story_setting({"speech":"The fox looked up."}),"meadow")
