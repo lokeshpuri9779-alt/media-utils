@@ -41,6 +41,11 @@ class ReconcileOnlyTests(unittest.TestCase):
         ):
             with self.subTest(workflow=filename):
                 workflow = (root / filename).read_text(encoding="utf-8")
+                if filename == "astra-v2-publish.yml":
+                    # The legacy publisher is intentionally manual-only and hard-disabled.
+                    self.assertIn("on: workflow_dispatch", workflow)
+                    self.assertIn("    if: false", workflow)
+                    continue
                 self.assertIn("github.event.workflow_run.head_branch == 'main'", workflow)
                 self.assertIn("github.event.workflow_run.event != 'pull_request'", workflow)
                 self.assertIn(
