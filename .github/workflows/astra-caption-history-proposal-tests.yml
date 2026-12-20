@@ -6,6 +6,7 @@ on:
       - "astra_v2/caption_history_pr_proposal.py"
       - "tests/test_caption_history_pr_proposal.py"
       - ".github/workflows/astra-caption-history-proposal-tests.yml"
+      - ".github/workflows/astra-caption-history-pr.yml"
   pull_request:
     paths:
       - "astra_v2/caption_history_pr_proposal.py"
