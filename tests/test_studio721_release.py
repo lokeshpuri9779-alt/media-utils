@@ -12,12 +12,13 @@ class Studio721ReleaseTests(unittest.TestCase):
         self.assertFalse(_studio_meets_floor("studio-7.2.1","7.3.1"))
         self.assertTrue(_studio_meets_floor(VERSION,"7.3.1"))
 
-    def test_production_source_edits_trigger_the_parallel_preloader(self):
+    def test_legacy_preloader_remains_manual_while_publication_is_disabled(self):
         workflow=Path(".github/workflows/astra-v2-preload.yml").read_text()
-        # Push trigger intentionally has no path filter: every production source,
-        # workflow, and editorial change re-enters the autonomous pipeline.
-        self.assertIn("push:",workflow)
-        self.assertIn("branches: [main]",workflow)
+        # Do not restart the legacy autonomous generation pipeline while the
+        # single-item publisher and its platform/security gates remain unverified.
+        self.assertIn("workflow_dispatch:",workflow)
+        self.assertNotIn("push:",workflow)
+        self.assertNotIn("schedule:",workflow)
         self.assertNotIn("paths:",workflow)
         self.assertIn("matrix:",workflow)
         self.assertIn("lane: [0, 1, 2, 3, 4, 5, 6, 7, 8]",workflow)
