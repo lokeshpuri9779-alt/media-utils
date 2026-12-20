@@ -1,0 +1,119 @@
+"""Build a fail-closed, append-only originality-history PR proposal.
+
+This module does not create branches, commits, pull requests, or publish content.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+
+from astra_v2.github_local_story_generator import _fingerprint
+
+
+def _parse_history(text: str, label: str) -> list[dict]:
+    rows = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{label} has invalid JSON on line {number}") from exc
+        if not isinstance(row, dict):
+            raise ValueError(f"{label} line {number} must be an object")
+        if set(row) != {"title", "premise", "fingerprint"}:
+            raise ValueError(f"{label} line {number} has an unexpected schema")
+        if not all(isinstance(row.get(key), str) and row[key].strip()
+                   for key in ("title", "premise", "fingerprint")):
+            raise ValueError(f"{label} line {number} has missing fields")
+        if _fingerprint(row["premise"]) != row["fingerprint"]:
+            raise ValueError(f"{label} line {number} has an invalid premise fingerprint")
+        rows.append(row)
+    return rows
+
+
+def build_history_pr_proposal(base_text: str, proposed_text: str,
+                              batch_report: dict, run_id: str | int) -> dict:
+    """Validate a complete batch and return an exact append-only PR proposal."""
+    expected_run_id = str(run_id)
+    if not isinstance(batch_report, dict):
+        raise ValueError("batch report must be a JSON object")
+    if str(batch_report.get("run_id")) != expected_run_id:
+        raise ValueError("batch report run ID does not match proposal")
+    if batch_report.get("batch_result") != "success" or batch_report.get("batch_complete") is not True:
+        raise ValueError("only a complete successful nine-lane batch can propose history")
+    if batch_report.get("history_merge_blocked") is not False:
+        raise ValueError("batch report marks history merge as blocked")
+    if batch_report.get("review_only") is not True or batch_report.get("published") is not False:
+        raise ValueError("batch report must remain review-only and unpublished")
+
+    base_rows = _parse_history(base_text, "base history")
+    proposed_rows = _parse_history(proposed_text, "proposed history")
+    if proposed_rows[:len(base_rows)] != base_rows:
+        raise ValueError("proposal must preserve the exact base history as an unchanged prefix")
+    additions = proposed_rows[len(base_rows):]
+    if not additions:
+        raise ValueError("proposal contains no new history records")
+    known = {row["fingerprint"] for row in base_rows}
+    added_seen = set()
+    for row in additions:
+        fingerprint = row["fingerprint"]
+        if fingerprint in known or fingerprint in added_seen:
+            raise ValueError("proposal contains a duplicate premise fingerprint")
+        added_seen.add(fingerprint)
+
+    canonical = "".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) + "\n"
+                        for row in proposed_rows)
+    base_digest = hashlib.sha256(base_text.encode("utf-8")).hexdigest()
+    proposed_digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    if canonical != proposed_text:
+        raise ValueError("proposed history must use canonical JSONL serialization")
+    branch = f"astra/history-batch-{expected_run_id}-{proposed_digest[:10]}"
+    return {
+        "schema": "astra.caption.history_pr_proposal.v1",
+        "run_id": expected_run_id,
+        "branch": branch,
+        "base_sha256": base_digest,
+        "proposed_sha256": proposed_digest,
+        "base_records": len(base_rows),
+        "added_records": len(additions),
+        "total_records": len(proposed_rows),
+        "changed_path": "data/story_history.jsonl",
+        "append_only": True,
+        "review_only": True,
+        "published": False,
+        "branch_created": False,
+        "commit_created": False,
+        "pull_request_created": False,
+        "publication_authorized": False,
+        "history_jsonl": canonical,
+    }
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-history", required=True)
+    parser.add_argument("--proposed-history", required=True)
+    parser.add_argument("--batch-report", required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args(argv)
+    report = json.loads(Path(args.batch_report).read_text(encoding="utf-8"))
+    proposal = build_history_pr_proposal(
+        Path(args.base_history).read_text(encoding="utf-8"),
+        Path(args.proposed_history).read_text(encoding="utf-8"),
+        report,
+        args.run_id,
+    )
+    output = Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(proposal, indent=2, ensure_ascii=False) + "\n",
+                      encoding="utf-8")
+    print(json.dumps({key: value for key, value in proposal.items()
+                      if key != "history_jsonl"}, indent=2))
+
+
+if __name__ == "__main__":
+    main()
