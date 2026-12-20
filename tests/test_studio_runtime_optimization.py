@@ -51,7 +51,7 @@ class StudioRuntimeOptimizationTests(unittest.TestCase):
         self.assertEqual(scene_mood({"speech":"The fox waved happily."}),"happy")
 
     def test_story_direction_follows_explicit_narration(self):
-        self.assertEqual(story_setting({"speech":"The fox is in a library.",
+        self.assertEqual(story_setting({"speech":"The fox arrived at the library.",
                                          "story_environment":"harbor"}),"library")
         self.assertEqual(story_setting({"speech":"The fox looked up.",
                                          "story_environment":"harbor"}),"harbor")
