@@ -28,7 +28,7 @@ from semantic_broll import infer_visual_intent
 from character_animation import character_storyboard
 from astra_v2.story_visuals import select_subject, draw_subject
 from astra_v2.story_action_motion import choose_action
-from astra_v2.interaction_props import draw_interaction_prop, prop_for_shot
+from astra_v2.interaction_props import draw_interaction_prop, prop_for_shot, draw_broken_bridge
 from astra.asset_library import draw_asset_for_scene
 from videolingo_adapter import segment_for_captions
 
@@ -810,9 +810,11 @@ def draw_visual(im,s,t,u,accent):
     # Resolve explicit story/scene artwork before procedural subject drawing.
     manifest = s.get('artwork_manifest_path')
     if manifest and draw_asset_for_scene(im, s, t, manifest_path=manifest):
+        draw_broken_bridge(im, s)
         return
     if s.get('artwork_asset_id'):
         raise CreativeReject('Required scene illustration is unavailable or invalid')
+    draw_broken_bridge(im, s)
     if s.get('story_subject'):
         # Orchard structures belong behind the actor; held props remain in front.
         orchard_scene = prop_for_shot(s) == "orchard_gate"
