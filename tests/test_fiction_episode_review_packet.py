@@ -33,7 +33,7 @@ def fixture(root):
     video.write_bytes(b"test-encoded-mp4-bytes")
     sheet.write_bytes(b"test-contact-sheet-bytes")
     receipt = {"content_id": "episode-1", "shot_count": 4,
-               "shots": [{"status": "composited"} for _ in range(4)],
+               "shots": [{"shot": i, "status": "composited"} for i in range(1, 5)],
                "video_sha256": hashlib.sha256(video.read_bytes()).hexdigest()}
     # Tests must use REAL portrait PNGs, not renamed arbitrary byte strings.
     out = BytesIO()
