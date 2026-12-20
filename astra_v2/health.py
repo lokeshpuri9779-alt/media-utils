@@ -7,7 +7,7 @@ from pathlib import Path
 from astra_v2.control import STATE_FILE, parse_time, read_json, utcnow
 
 
-def assess(state, now=None):
+def assess(state, now=None, publication_enabled=True):
     now = now or utcnow()
     if not isinstance(state, dict):
         return "unhealthy", "publisher_journal_invalid"
@@ -39,6 +39,8 @@ def assess(state, now=None):
     cooldown = parse_time(state.get("blocked_until"))
     if cooldown and now < cooldown:
         return "paused", "youtube_quota_cooldown"
+    if not publication_enabled:
+        return "paused", "publication_disabled_by_owner"
     if now - reference > timedelta(hours=24):
         return "unhealthy", "no_verified_public_video_in_twenty_four_hours"
     return "healthy", "confirmed_public_video_or_first_day_grace"
@@ -46,7 +48,8 @@ def assess(state, now=None):
 
 def main():
     result = read_json(STATE_FILE)
-    status, reason = assess(result)
+    publication_enabled = os.environ.get("ASTRA_PUBLICATION_ENABLED", "true").strip().lower() in {"1", "true", "yes", "on"}
+    status, reason = assess(result, publication_enabled=publication_enabled)
     report = {
         "status": status, "reason": reason,
         "last_outcome": result.get("last_outcome") if isinstance(result, dict) else None,
