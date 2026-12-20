@@ -81,7 +81,7 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertIn('proposed_rows = _parse_history(history, "proposal history")', workflow)
         self.assertIn("Proposal added-record count does not match validated JSONL", workflow)
         self.assertIn("Proposal base/total record counts do not match validated JSONL", workflow)
-        self.assertIn('history.encode("utf-8").startswith(base_history)', workflow)
+        self.assertIn('proposed_bytes.startswith(base_history)', workflow)
         self.assertIn("gh pr create", workflow)
         self.assertNotIn("gh pr merge", workflow)
         self.assertNotIn("--auto", workflow)
