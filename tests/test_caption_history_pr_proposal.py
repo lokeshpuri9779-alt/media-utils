@@ -82,6 +82,12 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertIn("contents: read", workflow)
         self.assertIn("contents: write", workflow)
         self.assertIn("pull-requests: write", workflow)
+        prepare_job, create_job = workflow.split("  create-review-pr:", 1)
+        self.assertNotIn("contents: write", prepare_job)
+        self.assertNotIn("pull-requests: write", prepare_job)
+        self.assertIn("contents: write", create_job)
+        self.assertIn("pull-requests: write", create_job)
+        self.assertTrue(create_job.lstrip().startswith("\n    name: Create review-only pull request\n    needs: prepare-proposal\n    if: ${{ inputs.create_pr == true }}"))
 
     def test_daily_writer_is_not_silently_cut_over_or_mixed_with_pr_builder(self):
         batch = Path(".github/workflows/astra-parallel-caption-batch.yml").read_text()
