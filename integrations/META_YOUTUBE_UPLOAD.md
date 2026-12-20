@@ -23,7 +23,11 @@ export ASTRA_YOUTUBE_CHANNEL_ID="YOUR_EXPECTED_CHANNEL_ID"
 python -m integrations.meta_youtube_upload --handoff out/handoff.json --token /secure/path/token.json --execute --privacy private
 ```
 
-On Windows PowerShell, use `$env:ASTRA_YOUTUBE_CHANNEL_ID="YOUR_EXPECTED_CHANNEL_ID"` instead of `export`. The OAuth token must support reading the authenticated channel identity as well as uploading; otherwise execution fails closed.\n\nThe uploader defaults to **private**. It does not discover OAuth credentials,
+On Windows PowerShell, use `$env:ASTRA_YOUTUBE_CHANNEL_ID="YOUR_EXPECTED_CHANNEL_ID"` instead of `export`. The OAuth token must support reading the authenticated channel identity as well as uploading; otherwise execution fails closed.
+
+An executed handoff consumes a one-time local attempt marker beside the handoff file (`.youtube-upload-attempt.json`) before the first transfer. A rerun with that same handoff is blocked, including after an uncertain timeout. Inspect YouTube Studio and resolve the consumed attempt manually; do not delete the marker just to retry. Keep the attempt and result records for audit.
+
+The uploader defaults to **private**. It does not discover OAuth credentials,
 exchange authorization codes, create a scheduler, or upload without `--execute`.
 Never commit OAuth credentials or tokens to GitHub. YouTube quota limits and
 authorization failures are not bypassed. A successful dry-run is not evidence
