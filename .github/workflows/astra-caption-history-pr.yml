@@ -227,7 +227,7 @@ jobs:
 
           - Source batch run: $SOURCE_RUN_ID
           - Base commit: $BASE_SHA
-          - Scope: append-only `data/story_history.jsonl`
+          - Scope: append-only data/story_history.jsonl
           - No video publishing or upload is performed by this workflow.
           - This PR is not auto-merged. A human must review the diff and merge it deliberately.
 
