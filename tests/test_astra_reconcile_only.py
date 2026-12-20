@@ -41,12 +41,19 @@ class ReconcileOnlyTests(unittest.TestCase):
         ):
             with self.subTest(workflow=filename):
                 workflow = (root / filename).read_text(encoding="utf-8")
-                self.assertIn("github.event.workflow_run.head_branch == 'main'", workflow)
-                self.assertIn("github.event.workflow_run.event != 'pull_request'", workflow)
-                self.assertIn(
-                    "github.event.workflow_run.head_repository.full_name == github.repository",
-                    workflow,
-                )
+                if filename == "astra-v2-publish.yml":
+                    # This legacy publisher is intentionally hard-disabled and
+                    # manual-only; it must not regain an automatic workflow_run trigger.
+                    self.assertIn("on: workflow_dispatch", workflow)
+                    self.assertIn("if: false", workflow)
+                    self.assertNotIn("workflow_run:", workflow)
+                else:
+                    self.assertIn("github.event.workflow_run.head_branch == 'main'", workflow)
+                    self.assertIn("github.event.workflow_run.event != 'pull_request'", workflow)
+                    self.assertIn(
+                        "github.event.workflow_run.head_repository.full_name == github.repository",
+                        workflow,
+                    )
 
     def test_invalid_journal_fails_closed_before_youtube(self):
         with tempfile.TemporaryDirectory() as tmp:
