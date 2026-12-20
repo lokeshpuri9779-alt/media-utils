@@ -1,0 +1,234 @@
+name: ASTRA Caption History PR Proposal
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Completed successful nine-lane batch run ID
+        required: true
+        type: string
+      create_pr:
+        description: Create a review-only pull request (otherwise produce a dry-run proposal artifact)
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: astra-caption-history-pr-${{ inputs.source_run_id }}
+  cancel-in-progress: false
+
+jobs:
+  prepare-proposal:
+    name: Validate batch and build PR proposal
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      base_sha: ${{ steps.proposal.outputs.base_sha }}
+      branch: ${{ steps.proposal.outputs.branch }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+    steps:
+      - name: Check out exact source revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate source run and ensure main has not advanced
+        id: source
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "Invalid source run ID"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > source-run.json
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          run = json.loads(Path("source-run.json").read_text())
+          expected_repo = os.environ["GITHUB_REPOSITORY"].lower()
+          if run.get("path") != ".github/workflows/astra-parallel-caption-batch.yml":
+              raise SystemExit("Source run is not the nine-lane caption batch workflow")
+          if run.get("head_branch") != "main":
+              raise SystemExit("Source batch must run from main")
+          if (run.get("head_repository") or {}).get("full_name", "").lower() != expected_repo:
+              raise SystemExit("Source run is not from this repository")
+          if run.get("status") != "completed" or run.get("conclusion") != "success":
+              raise SystemExit("Source batch must be completed successfully")
+          sha = run.get("head_sha", "")
+          if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha):
+              raise SystemExit("Source run has an invalid base commit SHA")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"base_sha={sha}\n")
+          PY
+          base_sha="$(python -c 'import json; print(json.load(open("source-run.json"))["head_sha"])')"
+          git fetch origin "$base_sha"
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$current_main" != "$base_sha" ]]; then
+            echo "Stale source batch: main is no longer at the batch's source commit."
+            echo "Expected: $base_sha"
+            echo "Current:  $current_main"
+            exit 1
+          fi
+          git checkout --detach "$base_sha"
+
+      - name: Download the exact nine lane artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p batch-output
+          lanes=(brain_puzzle science_explained india_gk money_business mystery geography_gk psychology what_if trending_topics)
+          for lane in "${lanes[@]}"; do
+            gh run download "$SOURCE_RUN_ID" \
+              --name "astra-short-${lane}-${SOURCE_RUN_ID}" \
+              --dir "batch-output/${lane}"
+          done
+
+      - name: Reconstruct proposed history from the exact base snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          git show "${{ steps.source.outputs.base_sha }}:data/story_history.jsonl" > /tmp/base-story-history.jsonl
+          python -m astra_v2.caption_batch_aggregator \
+            --history data/story_history.jsonl \
+            --batch-dir batch-output \
+            --run-id "$SOURCE_RUN_ID" \
+            --batch-result success
+          python -m astra_v2.caption_history_pr_proposal \
+            --base-history /tmp/base-story-history.jsonl \
+            --proposed-history data/story_history.jsonl \
+            --batch-report batch-output/batch-report.json \
+            --run-id "$SOURCE_RUN_ID" \
+            --base-commit-sha "${{ steps.source.outputs.base_sha }}" \
+            --output proposal-out/proposal.json
+
+      - name: Export proposal identity
+        id: proposal
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          proposal = json.loads(Path("proposal-out/proposal.json").read_text())
+          with open("$GITHUB_OUTPUT", "a") as output:
+              output.write(f"base_sha={proposal['base_commit_sha']}\n")
+              output.write(f"branch={proposal['branch']}\n")
+          PY
+
+      - name: Upload dry-run proposal
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-history-pr-proposal-${{ inputs.source_run_id }}
+          path: proposal-out/proposal.json
+          if-no-files-found: error
+          retention-days: 14
+
+  create-review-pr:
+    name: Create review-only pull request
+    needs: prepare-proposal
+    if: ${{ inputs.create_pr == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE_SHA: ${{ needs.prepare-proposal.outputs.base_sha }}
+      PROPOSAL_BRANCH: ${{ needs.prepare-proposal.outputs.branch }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+    steps:
+      - name: Check out exact proposal base
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare-proposal.outputs.base_sha }}
+          fetch-depth: 0
+
+      - name: Download validated proposal artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-caption-history-pr-proposal-${{ inputs.source_run_id }}
+          path: proposal-in
+
+      - name: Recheck proposal identity and main branch freshness
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib, json, os
+          from pathlib import Path
+          p = json.loads(Path("proposal-in/proposal.json").read_text())
+          if p.get("base_commit_sha") != os.environ["BASE_SHA"]:
+              raise SystemExit("Proposal base SHA mismatch")
+          if p.get("run_id") != os.environ["SOURCE_RUN_ID"]:
+              raise SystemExit("Proposal source run mismatch")
+          if p.get("changed_path") != "data/story_history.jsonl" or p.get("append_only") is not True:
+              raise SystemExit("Proposal is not an append-only history change")
+          if p.get("published") is not False or p.get("publication_authorized") is not False:
+              raise SystemExit("Proposal must remain unpublished and unauthorized")
+          history = p.get("history_jsonl")
+          if not isinstance(history, str) or hashlib.sha256(history.encode()).hexdigest() != p.get("proposed_sha256"):
+              raise SystemExit("Proposal content digest mismatch")
+          if p.get("branch") != os.environ["PROPOSAL_BRANCH"]:
+              raise SystemExit("Proposal branch mismatch")
+          PY
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$current_main" != "$BASE_SHA" ]]; then
+            echo "Stale proposal: main advanced after proposal preparation."
+            exit 1
+          fi
+
+      - name: Create isolated branch and commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path("proposal-in/proposal.json").read_text())
+          target = Path("data/story_history.jsonl")
+          target.write_text(p["history_jsonl"], encoding="utf-8")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/story_history.jsonl
+          changed="$(git diff --cached --name-only)"
+          [[ "$changed" == "data/story_history.jsonl" ]] || { echo "Unexpected changed path"; exit 1; }
+          git commit -m "Propose ASTRA originality history for batch $SOURCE_RUN_ID"
+          git push origin "HEAD:refs/heads/$PROPOSAL_BRANCH"
+
+      - name: Recheck main and open human-review PR
+        shell: bash
+        run: |
+          set -euo pipefail
+          current_main="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [[ "$current_main" != "$BASE_SHA" ]]; then
+            echo "Main advanced during branch creation; refusing to open a stale PR."
+            exit 1
+          fi
+          existing="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$PROPOSAL_BRANCH" --state open --json number --jq 'length')"
+          if [[ "$existing" != "0" ]]; then
+            echo "An open PR already exists for this deterministic proposal branch."
+            exit 1
+          fi
+          gh pr create \
+            --repo "$GITHUB_REPOSITORY" \
+            --base main \
+            --head "$PROPOSAL_BRANCH" \
+            --title "Review ASTRA originality history — batch $SOURCE_RUN_ID" \
+            --body "## Review-only originality history proposal
+
+          - Source batch run: $SOURCE_RUN_ID
+          - Base commit: $BASE_SHA
+          - Scope: append-only `data/story_history.jsonl`
+          - No video publishing or upload is performed by this workflow.
+          - This PR is not auto-merged. A human must review the diff and merge it deliberately.
+
+          The workflow rejects incomplete batches, duplicate lanes, stale base commits, and unexpected file changes."
