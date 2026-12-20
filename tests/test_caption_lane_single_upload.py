@@ -99,6 +99,13 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                 youtube_factory=lambda expected: self.fake,
             )
 
+    def test_attempt_marker_fsyncs_file_and_directory(self):
+        from astra_v2.caption_lane_single_upload import _write_once
+        marker = self.root / "durable-attempt.json"
+        with patch("astra_v2.caption_lane_single_upload.os.fsync", wraps=os.fsync) as sync:
+            _write_once(marker, {"status": "attempt_consumed_before_upload_call"})
+        self.assertGreaterEqual(sync.call_count, 2)
+
     def test_dry_run_does_not_authorize_or_upload(self):
         result = self.call()
         self.assertEqual(result["status"], "dry_run_ready_no_upload")
