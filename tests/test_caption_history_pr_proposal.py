@@ -62,6 +62,8 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
     def test_pr_workflow_is_manual_stale_checked_and_never_auto_merges(self):
         workflow = Path(".github/workflows/astra-caption-history-pr.yml").read_text()
         self.assertIn("workflow_dispatch:", workflow)
+        self.assertEqual(workflow.count('[[ "$GITHUB_REF" == "refs/heads/main" ]]'), 2)
+        self.assertIn("This privileged workflow must be dispatched from main.", workflow)
         self.assertNotIn("schedule:", workflow)
         self.assertNotIn("pull_request:", workflow)
         self.assertNotIn("\n  push:", workflow)
