@@ -85,8 +85,9 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertIn("git push origin HEAD:main", batch)
         self.assertIn("contents: write", batch)
         self.assertIn("workflow_dispatch:", proposal)
-        self.assertNotIn("\\n  schedule:", proposal)
-        self.assertNotIn("\\n  push:", proposal)
+        self.assertNotIn("schedule:", proposal)
+        self.assertNotIn("\n  push:", proposal)
+        self.assertNotIn("\n  pull_request:", proposal)
         self.assertIn("default: false", proposal)
         self.assertIn("inputs.create_pr == true", proposal)
     def test_binds_proposal_to_exact_source_commit(self):
