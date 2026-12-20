@@ -814,13 +814,14 @@ def draw_visual(im,s,t,u,accent):
         return
     if s.get('artwork_asset_id'):
         raise CreativeReject('Required scene illustration is unavailable or invalid')
-    draw_broken_bridge(im, s)
     if s.get('story_subject'):
         # Orchard structures belong behind the actor; held props remain in front.
         orchard_scene = prop_for_shot(s) == "orchard_gate"
         if orchard_scene:
             draw_interaction_prop(im, s, t)
-        if draw_subject(im, s['story_subject'], t, accent, s.get('story_action','idle')):
+        subject_drawn = draw_subject(im, s['story_subject'], t, accent, s.get('story_action','idle'))
+        draw_broken_bridge(im, s)
+        if subject_drawn:
             if not orchard_scene:
                 draw_interaction_prop(im, s, t)
             return
