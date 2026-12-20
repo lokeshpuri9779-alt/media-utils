@@ -68,7 +68,9 @@ def story_setting(shot):
     if direct in valid_settings:
         for name, pattern in SCENE_CUES:
             explicit_location = (
-                r"\b(?:in|inside|into|at|near|beside|along|across|through)\s+"
+                r"\b(?:arrived|went|travelled|traveled|entered|walked|"
+                r"stepped|ran|moved|headed|returned)\s+"
+                r"(?:back\s+)?(?:to|into|inside|through|across|along|at)\s+"
                 r"(?:(?:the|a|an)\s+)?(?:" + pattern + r")"
             )
             if re.search(explicit_location, text):
