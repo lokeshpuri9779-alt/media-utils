@@ -156,8 +156,7 @@ class UnifiedEngineTests(unittest.TestCase):
         # a mouse and rabbit together in beat three. Keep the fixture exact so
         # catalog ordering or unrelated solo stories cannot change the contract.
         story = next(s for s in catalog(limit=256)
-                     if s.get("content_id") == "owl-library-light"
-                     or s.get("id") == "owl-library-light")
+                     if s.get("title") == "The Owl and the Last Library Light")
         with patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"}):
             plan = make_plan(dict(story))
         casts = [tuple(shot.get("story_cast") or ()) for shot in plan]
