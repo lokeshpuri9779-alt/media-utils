@@ -13,7 +13,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: astra-caption-nine-lane-coordinator
+  # Share the publisher lock so dry-run coordination cannot overlap a live single-item upload.
+  group: astra-v2-publishing
   cancel-in-progress: false
 
 jobs:
