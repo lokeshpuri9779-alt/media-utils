@@ -157,7 +157,7 @@ class UnifiedEngineTests(unittest.TestCase):
             # Catalog titles evolve as authored batches are replenished; select
             # an existing authored lead rather than pinning a retired title.
             story = next(s for s in stories if lead in s["title"].casefold())
-            with self.subTest(title=title):
+            with self.subTest(lead=lead):
                 with patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"}):
                     plan = make_plan(dict(story))
                 casts = [tuple(shot.get("story_cast") or ()) for shot in plan]
