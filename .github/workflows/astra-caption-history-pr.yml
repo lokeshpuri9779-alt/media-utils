@@ -76,7 +76,6 @@ jobs:
             echo "Current:  $current_main"
             exit 1
           fi
-          git checkout --detach "$base_sha"
 
       - name: Download the exact nine lane artifacts
         shell: bash
@@ -95,6 +94,8 @@ jobs:
         run: |
           set -euo pipefail
           git show "${{ steps.source.outputs.base_sha }}:data/story_history.jsonl" > /tmp/base-story-history.jsonl
+          # Seed the current proposal code with the exact history snapshot used by the batch.
+          cp /tmp/base-story-history.jsonl data/story_history.jsonl
           python -m astra_v2.caption_batch_aggregator \
             --history data/story_history.jsonl \
             --batch-dir batch-output \
