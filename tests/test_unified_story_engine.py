@@ -68,7 +68,9 @@ class UnifiedEngineTests(unittest.TestCase):
                     "speech": "We must cross the ravine.",
                     field: "Bramble the badger and Pip the squirrel"}
             with self.subTest(field=field):
-                with self.assertRaisesRegex(CreativeReject, "unsupported badger actor"):
+                with self.assertRaisesRegex(
+                        CreativeReject,
+                        "unsupported animal actor requires verified scene artwork: badger"):
                     validate_story_shot(shot)
 
     def test_supported_squirrel_still_renders_without_badger(self):
@@ -151,9 +153,10 @@ class UnifiedEngineTests(unittest.TestCase):
         from astra_v2.story_forge import catalog
         from studio_renderer import make_plan
         stories = catalog(limit=256)
-        for title, lead in (("The Owl and the Last Library Light", "owl"),
-                            ("The Cat Who Ran a Bakery", "cat")):
-            story = next(s for s in stories if s["title"] == title)
+        for lead in ("owl", "cat"):
+            # Catalog titles evolve as authored batches are replenished; select
+            # an existing authored lead rather than pinning a retired title.
+            story = next(s for s in stories if lead in s["title"].casefold())
             with self.subTest(title=title):
                 with patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"}):
                     plan = make_plan(dict(story))
