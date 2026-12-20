@@ -22,6 +22,11 @@ def _write_once(path: Path, payload: dict) -> None:
         stream.write("\n")
         stream.flush()
         os.fsync(stream.fileno())
+    directory_fd = os.open(str(path.parent), os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+    try:
+        os.fsync(directory_fd)
+    finally:
+        os.close(directory_fd)
 try:
     from integrations.meta_verify_handoff import verify
 except ModuleNotFoundError:

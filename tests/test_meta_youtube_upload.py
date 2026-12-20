@@ -1,5 +1,6 @@
 """No-network tests for the opt-in YouTube uploader."""
 import json
+import os
 import tempfile
 import unittest
 from pathlib import Path
@@ -37,6 +38,13 @@ class YouTubeUploaderTests(unittest.TestCase):
             }):
                 with self.assertRaisesRegex(ValueError, "OAuth token"):
                     upload(receipt, execute=True)
+
+    def test_attempt_record_flushes_file_and_directory(self):
+        with tempfile.TemporaryDirectory() as d:
+            marker = Path(d) / "attempt.json"
+            with patch("integrations.meta_youtube_upload.os.fsync", wraps=os.fsync) as sync:
+                _write_once(marker, {"status": "consumed"})
+            self.assertGreaterEqual(sync.call_count, 2)
 
     def test_attempt_record_is_exclusive_and_never_overwritten(self):
         with tempfile.TemporaryDirectory() as d:
