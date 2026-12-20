@@ -7,6 +7,7 @@ LEGACY_UPLOAD_WORKFLOWS = (
     ".github/workflows/astra-paper-bridge-publish.yml",
     ".github/workflows/astra-manual-caption-publish.yml",
     ".github/workflows/astra-whistling-window-publish.yml",
+    ".github/workflows/media-check.yml",
 )
 
 
@@ -25,6 +26,7 @@ class AstraLegacyUploadWorkflowTests(unittest.TestCase):
                 self.assertNotIn("secrets.", workflow)
                 self.assertNotIn("upload_manual_caption_short", workflow)
                 self.assertNotIn("upload_run11_batch", workflow)
+                self.assertNotIn("cloud_once.py", workflow)
 
 
 if __name__ == "__main__":
