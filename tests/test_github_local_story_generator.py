@@ -917,5 +917,25 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         )
 
 
+    def test_bing_redirect_unwrap_rejects_lookalike_hosts_and_unsafe_destinations(self):
+        links = (
+            "https://bing.com.evil.example/news/apiclick.aspx?url=https%3A%2F%2Fpublisher.example%2Fstory",
+            "https://www.bing.com/news/apiclick.aspx?url=ftp%3A%2F%2Fpublisher.example%2Fstory",
+            "https://www.bing.com/news/apiclick.aspx?url=javascript%3Aalert%281%29",
+        )
+        for link in links:
+            with self.subTest(link=link):
+                feed = f"""<?xml version="1.0"?>
+                <rss><channel><item>
+                  <title>Redirect validation</title>
+                  <link>{link}</link>
+                  <pubDate>Fri, 18 Dec 2026 10:00:00 GMT</pubDate>
+                  <description>A source description with enough context for safe parsing and validation checks.</description>
+                </item></channel></rss>""".encode()
+                with patch("astra_v2.trend_source_collector._fetch", return_value=feed):
+                    rows = _parse_feed("https://example.test/feed", 5)
+                self.assertEqual(rows[0]["url"], link)
+
+
 if __name__ == "__main__":
     unittest.main()
