@@ -55,12 +55,16 @@ def build_history_pr_proposal(base_text: str, proposed_text: str,
         "brain_puzzle", "science_explained", "india_gk", "money_business",
         "mystery", "geography_gk", "psychology", "what_if", "trending_topics",
     }
-    if batch_report.get("candidate_files_found") != 9 or batch_report.get("rendered_packages_verified") != 9:
-        raise ValueError("batch report must verify exactly nine rendered packages")
-    if set(batch_report.get("required_lanes") or []) != required_lanes:
-        raise ValueError("batch report required lanes do not match the nine-lane contract")
-    if set(batch_report.get("verified_lanes") or []) != required_lanes:
-        raise ValueError("batch report does not verify every required lane")
+    for field in ("candidate_files_found", "rendered_packages_verified"):
+        value = batch_report.get(field)
+        if isinstance(value, bool) or not isinstance(value, int) or value != 9:
+            raise ValueError("batch report must verify exactly nine rendered packages")
+    for field in ("required_lanes", "verified_lanes"):
+        value = batch_report.get(field)
+        if (not isinstance(value, list) or len(value) != 9
+                or any(not isinstance(lane, str) for lane in value)
+                or len(set(value)) != 9 or set(value) != required_lanes):
+            raise ValueError("batch report lane evidence does not match the exact nine-lane contract")
     for field in ("missing_lanes", "unexpected_lanes", "duplicate_lanes", "rejected_packages"):
         if batch_report.get(field):
             raise ValueError(f"batch report contains {field}")
@@ -81,7 +85,9 @@ def build_history_pr_proposal(base_text: str, proposed_text: str,
         if fingerprint in known or fingerprint in added_seen:
             raise ValueError("proposal contains a duplicate premise fingerprint")
         added_seen.add(fingerprint)
-    if batch_report.get("new_history_records") != len(additions):
+    reported_additions = batch_report.get("new_history_records")
+    if (isinstance(reported_additions, bool) or not isinstance(reported_additions, int)
+            or reported_additions != len(additions)):
         raise ValueError("batch report new-history count does not match the proposal")
 
     if base_text and not base_text.endswith("\n"):
