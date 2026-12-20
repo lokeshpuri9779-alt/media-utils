@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from integrations.meta_youtube_upload import upload
+from integrations.meta_youtube_upload import _write_once, upload
 
 class YouTubeUploaderTests(unittest.TestCase):
     def test_dry_run_never_uploads(self):
@@ -37,6 +37,15 @@ class YouTubeUploaderTests(unittest.TestCase):
             }):
                 with self.assertRaisesRegex(ValueError, "OAuth token"):
                     upload(receipt, execute=True)
+
+    def test_attempt_record_is_exclusive_and_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as d:
+            marker = Path(d) / "attempt.json"
+            _write_once(marker, {"status": "consumed"})
+            original = marker.read_text(encoding="utf-8")
+            with self.assertRaises(FileExistsError):
+                _write_once(marker, {"status": "retry"})
+            self.assertEqual(marker.read_text(encoding="utf-8"), original)
 
     def test_execute_rejects_a_consumed_attempt_before_credentials(self):
         with tempfile.TemporaryDirectory() as d:
