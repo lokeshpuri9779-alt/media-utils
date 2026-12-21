@@ -81,6 +81,7 @@ def _caption_qa_summary(review: dict, candidate: dict | None = None,
             scene_caption_mapping_complete(candidate, sidecar)
             and isinstance(qa_record, dict)
             and qa_record.get("scene_coverage_complete") is True
+            and type(qa_record.get("scene_count")) is int
             and qa_record.get("scene_count") == scene_count
         )
         summary["scene_coverage_scope"] = "source_scene_text_mapping_only"
