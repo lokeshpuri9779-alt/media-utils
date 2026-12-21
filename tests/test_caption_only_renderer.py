@@ -47,14 +47,8 @@ class CaptionChunkTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 _visual_subshot_durations(value)
 
-    def test_scene_visual_context_is_stable_across_caption_chunks(self):
-        from unittest.mock import patch
-
+    def test_scene_context_is_not_used_to_generate_visuals(self):
         calls = []
-
-        def fake_plate(text, output, index=0):
-            calls.append(("plate", text))
-            Image.new("RGBA", (1080, 1920), (0, 0, 0, 255)).save(output)
 
         def fake_caption(text, output, index=0):
             calls.append(("caption", text))
@@ -64,28 +58,22 @@ class CaptionChunkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with patch(
                 "astra_v2.cinematic_caption_visuals.create_scene_plate",
-                side_effect=fake_plate,
+                side_effect=AssertionError("scene visuals must not be generated"),
             ):
                 with patch(
                     "astra_v2.cinematic_caption_visuals.create_floating_caption",
                     side_effect=fake_caption,
                 ):
+                    output = Path(directory) / "caption.png"
                     _cinematic_scene_frame(
-                        "The observatory lights flashed", Path(directory) / "first.png", 1,
+                        "The observatory lights flashed", output, 1,
                         visual_context=context,
                     )
-                    _cinematic_scene_frame(
-                        "although its power cable was missing.", Path(directory) / "second.png", 2,
-                        visual_context=context,
-                    )
-
-        self.assertEqual(
-            [value for kind, value in calls if kind == "plate"], [context, context]
-        )
-        self.assertEqual(
-            [value for kind, value in calls if kind == "caption"],
-            ["The observatory lights flashed", "although its power cable was missing."],
-        )
+                    with Image.open(output) as image:
+                        self.assertEqual(image.size, (1080, 1920))
+                        self.assertEqual(image.getpixel((0, 0)), (10, 12, 18))
+            self.assertEqual(calls, [("caption", "The observatory lights flashed")])
+            self.assertFalse((Path(directory) / "caption-scene.png").exists())
 
     def test_caption_position_stays_fixed_across_visual_subshots(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -101,20 +89,6 @@ class CaptionChunkTests(unittest.TestCase):
                     mask = mask.point(lambda value: 255 if value > 245 else 0)
                     boxes.append(mask.getbbox())
             self.assertEqual(boxes[0], boxes[1])
-
-    def test_cinematic_scene_frame_composes_distinct_full_bleed_visuals(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            first = root / "scene-one.png"
-            second = root / "scene-two.png"
-            _cinematic_scene_frame("A signal appears in the dark.", first, 1)
-            _cinematic_scene_frame("The ocean answers with light.", second, 2)
-            with Image.open(first) as a, Image.open(second) as b:
-                self.assertEqual(a.size, (1080, 1920))
-                self.assertEqual(b.size, (1080, 1920))
-                self.assertEqual(a.mode, "RGB")
-                self.assertEqual(b.mode, "RGB")
-                self.assertIsNotNone(ImageChops.difference(a, b).getbbox())
 
     def test_caption_frame_is_static_vertical_image(self):
         with tempfile.TemporaryDirectory() as directory:
