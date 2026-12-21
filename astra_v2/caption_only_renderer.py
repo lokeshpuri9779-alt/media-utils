@@ -32,6 +32,24 @@ def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
             handle.write(f"file '{segment.as_posix()}'\n")
 
 
+def _visual_subshot_durations(duration: float, max_shot_seconds: float = 1.0) -> list[float]:
+    """Split each caption hold into <=1s visual cuts without changing its timing."""
+    duration = float(duration)
+    max_shot_seconds = float(max_shot_seconds)
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError("Visual segment duration must be finite and positive")
+    if not math.isfinite(max_shot_seconds) or max_shot_seconds <= 0:
+        raise ValueError("Maximum visual shot duration must be finite and positive")
+    count = max(1, math.ceil(duration / max_shot_seconds))
+    shot = duration / count
+    durations = [shot] * count
+    durations[-1] = duration - sum(durations[:-1])
+    if any(not math.isfinite(value) or value <= 0 or value > max_shot_seconds + 1e-9
+           for value in durations):
+        raise ValueError("Unable to construct valid visual subshot durations")
+    return durations
+
+
 def _final_assembly_command(segment_list: Path, concat_path: Path, target: Path) -> list[str]:
     """Normalize concatenated caption segments into one timestamp-stable MP4."""
     return [
@@ -260,8 +278,9 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
 
 
 def _cinematic_scene_frame(text: str, output: Path, index: int,
+                           caption_index: int | None = None,
                            visual_context: str | None = None) -> None:
-    """Compose a scene-context plate with a transparent caption for this phrase."""
+    """Compose a scene-context plate with a stable-position floating caption."""
     from astra_v2.cinematic_caption_visuals import (
         create_floating_caption, create_scene_plate,
     )
@@ -269,7 +288,9 @@ def _cinematic_scene_frame(text: str, output: Path, index: int,
     plate = output.with_name(f"{output.stem}-scene.png")
     overlay = output.with_name(f"{output.stem}-caption.png")
     create_scene_plate(visual_context or text, plate, index=index)
-    create_floating_caption(text, overlay, index=index)
+    create_floating_caption(
+        text, overlay, index=index if caption_index is None else caption_index
+    )
     with Image.open(plate) as background, Image.open(overlay) as caption:
         composed = Image.alpha_composite(
             background.convert("RGBA"), caption.convert("RGBA")
@@ -307,8 +328,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     engine = voice_engine()
     if scene_narrations is None:
         caption_rows = [
-            {"caption": chunk, "scene_index": None, "scene_id": None,
-             "visual_context": chunk}
+            {"caption": chunk, "scene_index": None, "scene_id": None}
             for chunk in caption_chunks(narration)
         ]
     else:
@@ -330,8 +350,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             seen_scene_ids.add(scene_id)
             source_parts.append(scene_text)
             caption_rows.extend(
-                {"caption": chunk, "scene_index": scene_index, "scene_id": scene_id,
-                 "visual_context": scene_text}
+                {"caption": chunk, "scene_index": scene_index, "scene_id": scene_id}
                 for chunk in caption_chunks(scene_text)
             )
         if " ".join(source_parts).split() != narration.split():
@@ -402,51 +421,78 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             handle.setframerate(RATE)
             handle.writeframes((np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes())
 
+        scene_visual_contexts = {
+            scene["scene_id"]: scene["text"] for scene in (scene_narrations or [])
+        }
         manifest = []
         cursor = 0.0
         segment_list = work / "video-segments.txt"
         segment_paths = []
+        visual_shots = []
         for index, (phrase, duration) in enumerate(zip(chunks, durations)):
             pause = pauses[index] if index < len(pauses) else 0.0
             segment_duration = duration + pause
-            frame = work / f"caption-frame-{index:04d}.png"
-            segment = work / f"segment-{index:04d}.mp4"
             row = caption_rows[index]
-            _cinematic_scene_frame(
-                phrase, frame, index,
-                visual_context=row.get("visual_context"),
-            )
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
                              "visual": "unique_procedural_scene_plate_with_floating_caption",
                              "caption_style": resolved_caption_style,
                              "scene_index": row["scene_index"],
                              "scene_id": row["scene_id"]})
-            cursor += segment_duration
             zoom_limit = {"control": "1.03", "kinetic": "1.06", "cinematic": "1.09",
                           "editorial": "1.05", "neon": "1.07", "paper": "1.04"}[resolved_caption_style]
             zoom_step = "0.0005" if resolved_caption_style in {"control", "paper"} else "0.0008"
-            fade_duration = "0.24" if resolved_caption_style in {"cinematic", "editorial"} else "0.14"
-            fade_out_start = max(0.0, segment_duration - 0.10)
-            video_filter = (
-                f"zoompan=z='min(zoom+{zoom_step},{zoom_limit})':"
-                "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-                f"d=1:s=1080x1920:fps=30,"
-                f"fade=t=in:st=0:d={fade_duration},"
-                f"fade=t=out:st={fade_out_start:.3f}:d=0.10,format=yuv420p"
-            )
-            segment_command = [
-                get_ffmpeg_exe(), "-y",
-                "-loop", "1", "-framerate", str(FPS), "-i", str(frame),
-                "-t", f"{segment_duration:.6f}", "-an",
-                "-vf", video_filter,
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-                "-r", str(FPS), "-pix_fmt", "yuv420p", str(segment),
-            ]
-            subprocess.run(segment_command, check=True, capture_output=True, text=True)
-            if not segment.is_file() or segment.stat().st_size < 1024:
-                raise RuntimeError(f"FFmpeg did not produce animated caption segment {index}")
-            segment_paths.append(segment)
+            fade_duration = 0.24 if resolved_caption_style in {"cinematic", "editorial"} else 0.14
+            shot_durations = _visual_subshot_durations(segment_duration)
+            visual_cursor = cursor
+            for sub_index, shot_duration in enumerate(shot_durations):
+                visual_index = index * 100 + sub_index
+                frame = work / f"caption-frame-{index:04d}-{sub_index:02d}.png"
+                segment = work / f"segment-{index:04d}-{sub_index:02d}.mp4"
+                _cinematic_scene_frame(
+                    phrase, frame, visual_index, caption_index=index,
+                    visual_context=scene_visual_contexts.get(row["scene_id"], phrase),
+                )
+                visual_shots.append({
+                    "visual_index": visual_index,
+                    "caption_index": index,
+                    "scene_index": row["scene_index"],
+                    "scene_id": row["scene_id"],
+                    "start": round(visual_cursor, 3),
+                    "end": round(visual_cursor + shot_duration, 3),
+                })
+                filters = [
+                    f"zoompan=z='min(zoom+{zoom_step},{zoom_limit})':"
+                    "x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+                    f"d=1:s=1080x1920:fps=30"
+                ]
+                # Fade only at caption boundaries; internal visual cuts stay crisp.
+                if sub_index == 0:
+                    fade_in = min(fade_duration, shot_duration / 4)
+                    filters.append(f"fade=t=in:st=0:d={fade_in:.3f}")
+                if sub_index == len(shot_durations) - 1:
+                    fade_out = min(0.10, shot_duration / 4)
+                    fade_out_start = max(0.0, shot_duration - fade_out)
+                    filters.append(
+                        f"fade=t=out:st={fade_out_start:.3f}:d={fade_out:.3f}"
+                    )
+                filters.append("format=yuv420p")
+                segment_command = [
+                    get_ffmpeg_exe(), "-y",
+                    "-loop", "1", "-framerate", str(FPS), "-i", str(frame),
+                    "-t", f"{shot_duration:.6f}", "-an",
+                    "-vf", ",".join(filters),
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                    "-r", str(FPS), "-pix_fmt", "yuv420p", str(segment),
+                ]
+                subprocess.run(segment_command, check=True, capture_output=True, text=True)
+                if not segment.is_file() or segment.stat().st_size < 1024:
+                    raise RuntimeError(
+                        f"FFmpeg did not produce visual subshot {index}:{sub_index}"
+                    )
+                segment_paths.append(segment)
+                visual_cursor += shot_duration
+            cursor += segment_duration
 
         _write_concat_manifest(segment_list, segment_paths)
         command = _final_assembly_command(segment_list, concat_path, target)
@@ -491,6 +537,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "captioned_words": captioned_words,
             "scene_caption_coverage_complete": scene_coverage_complete,
             "scene_caption_coverage": scene_coverage,
+            "visual_shot_count": len(visual_shots),
+            "visual_shots": visual_shots,
+            "max_visual_shot_duration_seconds": max(
+                (row["end"] - row["start"] for row in visual_shots), default=0.0
+            ),
         }
         (target.with_suffix(".captions.json")).write_text(
             json.dumps(sidecar, indent=2), encoding="utf-8")
@@ -502,6 +553,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "burned_in_captions": True, "caption_coverage_complete": sidecar["caption_coverage_complete"],
             "scene_caption_coverage_complete": sidecar["scene_caption_coverage_complete"],
             "scene_count": len(sidecar["scene_caption_coverage"]),
+            "visual_shot_count": sidecar["visual_shot_count"],
+            "max_visual_shot_duration_seconds": sidecar["max_visual_shot_duration_seconds"],
             "quality_check": "passed", "published": False}
 
 

@@ -5,7 +5,7 @@ from PIL import Image, ImageChops
 from unittest.mock import patch
 
 from astra_v2.caption_only_renderer import (
-    caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams, _caption_sound_effects, _cinematic_scene_frame,
+    caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams, _caption_sound_effects, _cinematic_scene_frame, _visual_subshot_durations,
     _write_concat_manifest, _caption_frame, _caption_emphasis_index, _final_assembly_command,
 )
 from astra_v2.caption_duration_profiles import PUBLISHER_ANY_DURATION, validate_duration_profile
@@ -30,6 +30,78 @@ class CaptionChunkTests(unittest.TestCase):
             self.assertEqual(manifest.read_text(encoding="utf-8").splitlines(), expected)
             self.assertEqual(manifest.read_text(encoding="utf-8").count("\n"), 2)
 
+    def test_visual_subshots_hold_no_longer_than_one_second(self):
+        shots = _visual_subshot_durations(2.4)
+        self.assertEqual(len(shots), 3)
+        self.assertTrue(all(0 < value <= 1.0 for value in shots))
+        self.assertAlmostEqual(sum(shots), 2.4, places=9)
+
+    def test_visual_subshots_preserve_short_and_fractional_durations(self):
+        self.assertEqual(_visual_subshot_durations(0.6), [0.6])
+        shots = _visual_subshot_durations(3.05)
+        self.assertTrue(all(0 < value <= 1.0 for value in shots))
+        self.assertAlmostEqual(sum(shots), 3.05, places=9)
+
+    def test_visual_subshots_reject_invalid_durations(self):
+        for value in (0, -1, float("nan"), float("inf")):
+            with self.assertRaises(ValueError):
+                _visual_subshot_durations(value)
+
+    def test_scene_visual_context_is_stable_across_caption_chunks(self):
+        from unittest.mock import patch
+
+        calls = []
+
+        def fake_plate(text, output, index=0):
+            calls.append(("plate", text))
+            Image.new("RGBA", (1080, 1920), (0, 0, 0, 255)).save(output)
+
+        def fake_caption(text, output, index=0):
+            calls.append(("caption", text))
+            Image.new("RGBA", (1080, 1920), (0, 0, 0, 0)).save(output)
+
+        context = "The observatory lights flashed although its power cable was missing."
+        with tempfile.TemporaryDirectory() as directory:
+            with patch(
+                "astra_v2.cinematic_caption_visuals.create_scene_plate",
+                side_effect=fake_plate,
+            ):
+                with patch(
+                    "astra_v2.cinematic_caption_visuals.create_floating_caption",
+                    side_effect=fake_caption,
+                ):
+                    _cinematic_scene_frame(
+                        "The observatory lights flashed", Path(directory) / "first.png", 1,
+                        visual_context=context,
+                    )
+                    _cinematic_scene_frame(
+                        "although its power cable was missing.", Path(directory) / "second.png", 2,
+                        visual_context=context,
+                    )
+
+        self.assertEqual(
+            [value for kind, value in calls if kind == "plate"], [context, context]
+        )
+        self.assertEqual(
+            [value for kind, value in calls if kind == "caption"],
+            ["The observatory lights flashed", "although its power cable was missing."],
+        )
+
+    def test_caption_position_stays_fixed_across_visual_subshots(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = root / "visual-a.png"
+            second = root / "visual-b.png"
+            _cinematic_scene_frame("The observatory opens.", first, 101, caption_index=2)
+            _cinematic_scene_frame("The observatory opens.", second, 102, caption_index=2)
+            boxes = []
+            for path in (first, second):
+                with Image.open(path) as image:
+                    mask = image.convert("L").crop((0, 800, 1080, 1350))
+                    mask = mask.point(lambda value: 255 if value > 245 else 0)
+                    boxes.append(mask.getbbox())
+            self.assertEqual(boxes[0], boxes[1])
+
     def test_cinematic_scene_frame_composes_distinct_full_bleed_visuals(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -43,40 +115,6 @@ class CaptionChunkTests(unittest.TestCase):
                 self.assertEqual(a.mode, "RGB")
                 self.assertEqual(b.mode, "RGB")
                 self.assertIsNotNone(ImageChops.difference(a, b).getbbox())
-
-    def test_scene_visual_context_is_stable_across_caption_chunks(self):
-        from unittest.mock import patch
-
-        calls = []
-        def fake_plate(text, output, index=0):
-            calls.append(("plate", text))
-            Image.new("RGBA", (1080, 1920), (0, 0, 0, 255)).save(output)
-        def fake_caption(text, output, index=0):
-            calls.append(("caption", text))
-            Image.new("RGBA", (1080, 1920), (0, 0, 0, 0)).save(output)
-
-        with tempfile.TemporaryDirectory() as directory:
-            with (
-                patch("astra_v2.cinematic_caption_visuals.create_scene_plate", side_effect=fake_plate),
-                patch("astra_v2.cinematic_caption_visuals.create_floating_caption", side_effect=fake_caption),
-            ):
-                _cinematic_scene_frame(
-                    "The observatory lights flashed", Path(directory) / "first.png", 1,
-                    visual_context="The observatory lights flashed although its power cable was missing.",
-                )
-                _cinematic_scene_frame(
-                    "although its power cable was missing.", Path(directory) / "second.png", 2,
-                    visual_context="The observatory lights flashed although its power cable was missing.",
-                )
-
-        self.assertEqual(
-            [value for kind, value in calls if kind == "plate"],
-            ["The observatory lights flashed although its power cable was missing."] * 2,
-        )
-        self.assertEqual(
-            [value for kind, value in calls if kind == "caption"],
-            ["The observatory lights flashed", "although its power cable was missing."],
-        )
 
     def test_caption_frame_is_static_vertical_image(self):
         with tempfile.TemporaryDirectory() as directory:
