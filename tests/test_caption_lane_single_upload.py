@@ -108,8 +108,9 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
 
     def test_rejects_missing_scene_coverage_before_upload(self):
         self.auth["scene_coverage_complete"] = False
-        with self.assertRaisesRegex(ValueError, "single_upload_scene_coverage_not_verified"):
-            self.call(execute=True)
+        with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
+            with self.assertRaisesRegex(ValueError, "single_upload_scene_coverage_not_verified"):
+                self.call(execute=True)
         self.assertEqual(self.fake.upload_calls, 0)
 
     def test_live_upload_requires_explicit_environment_switch(self):
