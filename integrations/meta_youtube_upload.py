@@ -5,9 +5,11 @@ Google API Python dependencies for --execute. Never starts uploads implicitly.
 """
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import os
 import re
+import tempfile
 from pathlib import Path
 
 
@@ -27,6 +29,32 @@ def _write_once(path: Path, payload: dict) -> None:
         os.fsync(directory_fd)
     finally:
         os.close(directory_fd)
+
+
+def _verified_video_snapshot(source: Path, destination: Path, expected_sha256: str) -> None:
+    """Copy media into a private immutable-for-this-run snapshot and verify it."""
+    digest = hashlib.sha256()
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    if hasattr(os, "O_NOFOLLOW"):
+        flags |= os.O_NOFOLLOW
+    descriptor = os.open(str(destination), flags, 0o600)
+    try:
+        with source.open("rb") as incoming, os.fdopen(descriptor, "wb") as outgoing:
+            for block in iter(lambda: incoming.read(1024 * 1024), b""):
+                digest.update(block)
+                outgoing.write(block)
+            outgoing.flush()
+            os.fsync(outgoing.fileno())
+    except Exception:
+        try:
+            os.close(descriptor)
+        except OSError:
+            pass
+        raise
+    if digest.hexdigest() != expected_sha256:
+        destination.unlink(missing_ok=True)
+        raise ValueError("Video changed while creating verified upload snapshot")
+
 try:
     from integrations.meta_verify_handoff import verify
 except ModuleNotFoundError:
@@ -75,52 +103,57 @@ def upload(handoff: Path, token: Path | None = None, execute: bool = False, priv
         raise RuntimeError("Unable to verify OAuth channel identity; upload blocked") from exc
     if not any(item.get("id") == expected_channel for item in channels):
         raise ValueError("OAuth account does not match ASTRA_YOUTUBE_CHANNEL_ID")
-    request = service.videos().insert(
-        part="snippet,status",
-        body={"snippet": {"title": checked["title"], "description": checked.get("description", "")},
-              "status": {"privacyStatus": privacy}},
-        media_body=MediaFileUpload(checked["video"], mimetype="video/mp4", resumable=True),
-    )
-    # Consume the handoff before the first network transfer. If the process or
-    # connection fails, a rerun must inspect Studio instead of risking a duplicate.
-    _write_once(attempt_path, {
-        "schema": "astra.meta.youtube_upload_attempt.v1",
-        "handoff": str(handoff.resolve()),
-        "video_sha256": checked["sha256"],
-        "privacy": privacy,
-        "automatic_retry": False,
-        "status": "attempt_consumed_before_upload_call",
-    })
-    response = None
-    try:
-        while response is None:
-            _, response = request.next_chunk()
-    except Exception as exc:
+    # Upload from a private snapshot, not the mutable source path. The digest
+    # is checked while copying and the snapshot remains present through transfer.
+    with tempfile.TemporaryDirectory(prefix="astra-youtube-upload-") as snapshot_dir:
+        snapshot = Path(snapshot_dir) / "verified-video.mp4"
+        _verified_video_snapshot(Path(checked["video"]), snapshot, checked["sha256"])
+        request = service.videos().insert(
+            part="snippet,status",
+            body={"snippet": {"title": checked["title"], "description": checked.get("description", "")},
+                  "status": {"privacyStatus": privacy}},
+            media_body=MediaFileUpload(str(snapshot), mimetype="video/mp4", resumable=True),
+        )
+        # Consume the handoff before the first network transfer. If the process or
+        # connection fails, a rerun must inspect Studio instead of risking a duplicate.
+        _write_once(attempt_path, {
+            "schema": "astra.meta.youtube_upload_attempt.v1",
+            "handoff": str(handoff.resolve()),
+            "video_sha256": checked["sha256"],
+            "privacy": privacy,
+            "automatic_retry": False,
+            "status": "attempt_consumed_before_upload_call",
+        })
+        response = None
+        try:
+            while response is None:
+                _, response = request.next_chunk()
+        except Exception as exc:
+            _write_once(result_path, {
+                "schema": "astra.meta.youtube_upload_result.v1",
+                "status": "upload_outcome_indeterminate_or_failed",
+                "automatic_retry": False,
+                "error_type": type(exc).__name__,
+            })
+            raise RuntimeError("YouTube upload outcome is indeterminate; inspect Studio. Automatic retry blocked.") from None
+        video_id = response.get("id") if isinstance(response, dict) else None
+        if not isinstance(video_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
+            _write_once(result_path, {
+                "schema": "astra.meta.youtube_upload_result.v1",
+                "status": "upload_response_unverified",
+                "automatic_retry": False,
+            })
+            raise RuntimeError("YouTube response did not contain a valid video ID; inspect Studio before retrying")
+        result = {"uploaded": True, "video_id": video_id, "url": f"https://www.youtube.com/watch?v={video_id}", "privacy": privacy, "automatic_retry": False}
         _write_once(result_path, {
             "schema": "astra.meta.youtube_upload_result.v1",
-            "status": "upload_outcome_indeterminate_or_failed",
-            "automatic_retry": False,
-            "error_type": type(exc).__name__,
-        })
-        raise RuntimeError("YouTube upload outcome is indeterminate; inspect Studio. Automatic retry blocked.") from None
-    video_id = response.get("id") if isinstance(response, dict) else None
-    if not isinstance(video_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
-        _write_once(result_path, {
-            "schema": "astra.meta.youtube_upload_result.v1",
-            "status": "upload_response_unverified",
+            "status": "upload_response_received",
+            "video_id": video_id,
+            "url": result["url"],
+            "privacy": privacy,
             "automatic_retry": False,
         })
-        raise RuntimeError("YouTube response did not contain a valid video ID; inspect Studio before retrying")
-    result = {"uploaded": True, "video_id": video_id, "url": f"https://www.youtube.com/watch?v={video_id}", "privacy": privacy, "automatic_retry": False}
-    _write_once(result_path, {
-        "schema": "astra.meta.youtube_upload_result.v1",
-        "status": "upload_response_received",
-        "video_id": video_id,
-        "url": result["url"],
-        "privacy": privacy,
-        "automatic_retry": False,
-    })
-    return result
+        return result
 
 def main() -> None:
     parser = argparse.ArgumentParser()
