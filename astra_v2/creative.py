@@ -157,6 +157,20 @@ def _bounded_story_art_context(story):
                            if isinstance(x, str) and x.strip()]
                 if entries:
                     safe_bible[key[:64]] = entries
+            elif isinstance(value, dict):
+                nested = {}
+                for child_key, child_value in list(value.items())[:24]:
+                    if not isinstance(child_key, str):
+                        continue
+                    if isinstance(child_value, str) and child_value.strip():
+                        nested[child_key[:64]] = " ".join(child_value.split())[:400]
+                    elif isinstance(child_value, list):
+                        entries = [" ".join(x.split())[:240] for x in child_value[:12]
+                                   if isinstance(x, str) and x.strip()]
+                        if entries:
+                            nested[child_key[:64]] = entries
+                if nested:
+                    safe_bible[key[:64]] = nested
         if safe_bible:
             context["visual_bible"] = safe_bible
     cast = story.get("story_cast")
@@ -166,6 +180,9 @@ def _bounded_story_art_context(story):
                    "personality", "role", "visual_description",
                    "character_bible_id", "wardrobe_id")
         for member in cast[:12]:
+            if isinstance(member, str) and member.strip():
+                safe_cast.append(" ".join(member.split())[:120])
+                continue
             if not isinstance(member, dict):
                 continue
             row = {key: " ".join(member[key].split())[:300]
