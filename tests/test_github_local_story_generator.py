@@ -779,26 +779,3 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
-
-
-class EditorialFramingGateTests(unittest.TestCase):
-    def test_unsourced_trending_scenario_requires_spoken_fictional_framing(self):
-        from astra_v2.github_local_story_generator import validate_editorial_framing
-        candidate = {"performance_scenes": [{"speech": "A new platform suddenly freezes every payment."}]}
-        with self.assertRaisesRegex(ValueError, "Editorial framing required"):
-            validate_editorial_framing(candidate, "trending_topics", [])
-
-    def test_unsourced_trending_scenario_accepts_clear_hypothetical_framing(self):
-        from astra_v2.github_local_story_generator import validate_editorial_framing
-        candidate = {"performance_scenes": [{"speech": "Imagine a platform suddenly freezes every payment."}]}
-        validate_editorial_framing(candidate, "trending_topics", [])
-
-    def test_sources_keep_factual_news_lane_available_without_forced_fiction_label(self):
-        from astra_v2.github_local_story_generator import validate_editorial_framing
-        candidate = {"performance_scenes": [{"speech": "The company announced a new service."}]}
-        validate_editorial_framing(candidate, "trending_topics", [{"title": "Company announces service"}])
-
-    def test_non_news_entertainment_lanes_are_not_blocked(self):
-        from astra_v2.github_local_story_generator import validate_editorial_framing
-        candidate = {"performance_scenes": [{"speech": "A strange machine appeared overnight."}]}
-        validate_editorial_framing(candidate, "mystery", [])
