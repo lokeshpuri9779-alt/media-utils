@@ -107,6 +107,13 @@ class CaptionLaneReleaseAuthorizationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "release_scene_coverage_not_verified"):
             self.verify()
 
+    def test_rejects_preview_scene_qa_mismatch(self):
+        self.preview["queue_record_preview"]["caption_qa"]["scene_count"] = 2
+        self.preview_path.write_text(json.dumps(self.preview, sort_keys=True), encoding="utf-8")
+        self.sign()
+        with self.assertRaisesRegex(ValueError, "release_scene_qa_mismatch"):
+            self.verify()
+
     def test_rejects_preview_hash_mismatch(self):
         self.sign(preview_hash="0" * 64)
         with self.assertRaisesRegex(ValueError, "binding_mismatch"):
