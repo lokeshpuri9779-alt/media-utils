@@ -60,6 +60,22 @@ class CinematicCaptionVisualTests(unittest.TestCase):
                 self.assertGreater(alpha.getbbox()[3] - alpha.getbbox()[1], 20)
                 self.assertEqual(alpha.getpixel((0, 0)), 0)
 
+    def test_long_geography_caption_is_split_into_two_line_cards(self):
+        from astra_v2.caption_only_renderer import caption_chunks
+
+        phrase = "societies influenced each other despite being geographically separated."
+        chunks = caption_chunks(phrase)
+        self.assertEqual(chunks, [
+            "societies influenced each other",
+            "despite being geographically separated.",
+        ])
+        with tempfile.TemporaryDirectory() as temp:
+            for index, chunk in enumerate(chunks):
+                path = create_floating_caption(
+                    chunk, Path(temp) / f"caption-{index}.png", index
+                )
+                self.assertTrue(path.is_file())
+
     def test_long_caption_is_rejected_instead_of_shrinking_to_unreadable_text(self):
         with tempfile.TemporaryDirectory() as temp:
             phrase = " ".join(["unreasonablylongword"] * 30)
