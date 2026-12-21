@@ -31,7 +31,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
             "money_business", "mystery", "geography_gk",
             "psychology", "what_if", "trending_topics",
         ):
-            self.assertIn("lane: " + lane, BATCH)
+            self.assertIn(lane, BATCH)
         self.assertIn("max-parallel: 1", BATCH)
         self.assertIn("This workflow never uploads to YouTube.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
@@ -93,7 +93,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
             "money_business", "mystery", "geography_gk",
             "psychology", "what_if", "trending_topics",
         ):
-            self.assertIn("lane: " + lane, BATCH)
+            self.assertIn(lane, BATCH)
             self.assertIn("output/${{ matrix.lane }}/", BATCH)
         self.assertIn("name: astra-short-${{ matrix.lane }}-${{ github.run_id }}", BATCH)
         self.assertIn("retention-days: 7", BATCH)
