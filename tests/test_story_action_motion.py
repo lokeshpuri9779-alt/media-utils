@@ -40,6 +40,17 @@ class StoryActionMotionTests(unittest.TestCase):
             {"rabbit": "repair", "fox": "carry"},
         )
 
+    def test_discovery_and_following_verbs_drive_visible_character_actions(self):
+        self.assertEqual(infer_actor_actions(
+            "The mouse and squirrel found an empty flowerpot."
+        ), {"mouse": "look", "squirrel": "look"})
+        self.assertEqual(infer_actor_actions(
+            "The squirrel spotted a line of soil while the mouse followed it."
+        ), {"squirrel": "look", "mouse": "walk"})
+        self.assertEqual(choose_action({"speech": "The fox discovered a hidden key."}), "look")
+        self.assertEqual(choose_action({"speech": "The rabbit searched the garden."}), "look")
+        self.assertEqual(choose_action({"speech": "The owl followed the lantern."}), "walk")
+
     def test_action_from_scene(self):
         self.assertEqual(choose_action({"action":"Fox jumps over the fence"}),"jump")
         self.assertEqual(choose_action({"visual_prompt":"The owl runs home"}),"run")
