@@ -387,6 +387,36 @@ def make_candidate(path, excluded_ids, excluded_titles):
             continue
         except (ValueError, TypeError, OSError) as exc:
             raise CreativeSkip("story_history_unavailable:" + type(exc).__name__) from exc
+    # Rejected editorial candidates are durable novelty evidence too. Exclude
+    # substantive rejections, but do not blacklist stories rejected only because
+    # the reviewer service was temporarily unavailable.
+    from astra_v2.editorial_review_journal import rejected_review_history
+    review_path = os.getenv("ASTRA_EDITORIAL_AUDIT_PATH", "runtime-health/ai-editorial-reviews.json")
+    try:
+        rejected_reviews = rejected_review_history(review_path)
+    except FileNotFoundError:
+        rejected_reviews = []
+    except (ValueError, TypeError, OSError) as exc:
+        raise CreativeSkip("editorial_review_history_unavailable:" + type(exc).__name__) from exc
+    for rejected in rejected_reviews:
+        if rejected.get("content_id"):
+            history_ids.add(str(rejected["content_id"]))
+        if rejected.get("title"):
+            history_titles.add(str(rejected["title"]).casefold().strip())
+        if rejected.get("plot_fingerprint"):
+            history_hashes.add(str(rejected["plot_fingerprint"]))
+        if rejected.get("plot_key"):
+            history_plot_keys.add(str(rejected["plot_key"]))
+        if rejected.get("story_beats"):
+            history_narratives.append(rejected)
+        # OmniRoute IDs share the same title+answer digest across provider tags.
+        title, answer = rejected.get("title"), rejected.get("answer")
+        if isinstance(title, str) and isinstance(answer, str):
+            digest = hashlib.sha256(
+                (title.casefold().strip() + "|" + answer.casefold().strip()).encode()
+            ).hexdigest()[:20]
+            for provider in ("openrouter", "groq", "gemini", "nvidia"):
+                history_ids.add("rayvan-" + provider + "-" + digest)
     # Even if the publisher state has not been restored in this job,
     # explicit exclusion arguments remain the authoritative safety net.
     # Never generate a previously published identity in a parallel lane.
