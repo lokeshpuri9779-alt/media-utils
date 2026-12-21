@@ -15,6 +15,7 @@ from PIL import Image
 from astra.asset_library import select_asset, draw_asset_for_scene
 from astra_v2.omniroute_image_assets import preproduce, export_reviewed_render_manifest
 from astra_v2.story_art_direction import illustration_requests, bind_reviewed_scenes
+from artwork_review_test_utils import reviewer_keypair, signed_review
 
 
 def story():
@@ -46,13 +47,14 @@ def png():
 
 class StoryArtTests(unittest.TestCase):
     def setUp(self):
-        # Only fixture tests receive a deterministic review signing key.
-        # Production still requires its separately protected secret.
-        signer = patch.dict(os.environ, {
-            "ASTRA_ART_REVIEW_HMAC_KEY": "story-art-fixture-only-review-key-0123456789"
-        })
+        self.private_key, public_key = reviewer_keypair()
+        signer = patch.dict(os.environ, {"ASTRA_ART_REVIEW_PUBLIC_KEY": public_key})
         signer.start()
         self.addCleanup(signer.stop)
+
+    def reviews_for(self, produced):
+        return {row["request_sha256"]: signed_review(row, self.private_key)
+                for row in produced["assets"] if row.get("status") in ("review_only", "cached_review_only")}
 
     def test_all_scenes_share_bible_but_select_distinct_actions(self):
         requests = illustration_requests(story())
@@ -256,10 +258,7 @@ class StoryArtTests(unittest.TestCase):
     def test_reviewed_image_exports_and_renders_exact_scene(self):
         with tempfile.TemporaryDirectory() as root:
             produced = preproduce(queue(story()), root, generator=lambda _: png(), limit=2)
-            decisions = {item["request_sha256"]: {
-                "approved": True, "sha256": item["sha256"],
-                "semantic_match": True, "character_continuity": True}
-                for item in produced["assets"]}
+            decisions = self.reviews_for(produced)
             manifest = Path(root) / "art" / "manifest.json"
             result = export_reviewed_render_manifest(produced, root, decisions, manifest)
             self.assertEqual(result["assets"], 2)
@@ -273,7 +272,8 @@ class StoryArtTests(unittest.TestCase):
             self.assertIsNone(select_asset({**shot, "scene_id": "002"}, manifest))
             with self.assertRaises(ValueError):
                 export_reviewed_render_manifest(produced, root,
-                    {k: {**v, "sha256": "bad"} for k, v in decisions.items()}, manifest)
+                    {k: {**v, "record": {**v["record"], "asset_sha256": "bad"}}
+                     for k, v in decisions.items()}, manifest)
 
     def test_render_frame_prioritizes_approved_art_over_other_layers(self):
         tree = ast.parse(Path("studio_renderer.py").read_text())
@@ -296,10 +296,7 @@ class StoryArtTests(unittest.TestCase):
     def test_complete_reviewed_scene_binding_is_exact_and_atomic(self):
         with tempfile.TemporaryDirectory() as root:
             produced = preproduce(queue(story()), root, generator=lambda _: png(), limit=2)
-            decisions = {row["request_sha256"]: {
-                "approved": True, "sha256": row["sha256"],
-                "semantic_match": True, "character_continuity": True}
-                for row in produced["assets"]}
+            decisions = self.reviews_for(produced)
             manifest = Path(root) / "art" / "manifest.json"
             export_reviewed_render_manifest(produced, root, decisions, manifest)
             shots = [{"speech": "first"}, {"speech": "second"}]
