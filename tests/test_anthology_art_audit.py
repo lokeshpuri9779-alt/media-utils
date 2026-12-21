@@ -15,7 +15,8 @@ class AnthologyArtAuditTests(unittest.TestCase):
         report = audit_catalog(before)
         self.assertEqual(before, snapshot)
         self.assertEqual(report["story_count"], len(before))
-        self.assertGreater(report["blocked_story_count"], 0)
+        self.assertEqual(report["blocked_story_count"], 0)
+        self.assertEqual(report["complete_story_count"], report["story_count"])
         self.assertFalse(report["artwork_approved"])
         self.assertFalse(report["publication_approved"])
         self.assertTrue(all(not row["art_direction_complete"]
