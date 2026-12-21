@@ -33,6 +33,16 @@ class CaptionSceneMappingTests(unittest.TestCase):
         self.sidecar["captions"][0]["scene_id"] = "payoff"
         self.assertFalse(scene_caption_mapping_report(self.candidate, self.sidecar)["complete"])
 
+    def test_rejects_source_scene_order_reversal(self):
+        self.sidecar["captions"].reverse()
+        self.assertFalse(scene_caption_mapping_report(self.candidate, self.sidecar)["complete"])
+
+    def test_rejects_duplicate_or_unexpected_coverage_summary_rows(self):
+        self.sidecar["scene_caption_coverage"].append(
+            dict(self.sidecar["scene_caption_coverage"][0])
+        )
+        self.assertFalse(scene_caption_mapping_report(self.candidate, self.sidecar)["complete"])
+
     def test_rejects_missing_scene_caption(self):
         self.sidecar["captions"].pop()
         self.assertFalse(scene_caption_mapping_report(self.candidate, self.sidecar)["complete"])
