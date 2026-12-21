@@ -1460,7 +1460,7 @@ def render_frame(plan,t,genre,total):
     # Move only the visual stage. Apply before typography so captions and
     # headline margins remain pixel-stable throughout the camera move.
     if genre == 'fiction':
-        im = _apply_story_camera(im, s, u, float(s.get('duration') or 0))
+        im = _apply_story_camera(im, s, u, float(s['end']) - float(s['start']))
     d=ImageDraw.Draw(im)
     comparison_labels=s.get('comparison_labels') or []
     if len(comparison_labels)==2:
