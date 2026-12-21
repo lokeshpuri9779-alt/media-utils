@@ -259,15 +259,16 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
     image.save(output, "PNG", optimize=True)
 
 
-def _cinematic_scene_frame(text: str, output: Path, index: int) -> None:
-    """Compose a unique local scene plate with a transparent floating caption."""
+def _cinematic_scene_frame(text: str, output: Path, index: int,
+                           visual_context: str | None = None) -> None:
+    """Compose a scene-context plate with a transparent caption for this phrase."""
     from astra_v2.cinematic_caption_visuals import (
         create_floating_caption, create_scene_plate,
     )
 
     plate = output.with_name(f"{output.stem}-scene.png")
     overlay = output.with_name(f"{output.stem}-caption.png")
-    create_scene_plate(text, plate, index=index)
+    create_scene_plate(visual_context or text, plate, index=index)
     create_floating_caption(text, overlay, index=index)
     with Image.open(plate) as background, Image.open(overlay) as caption:
         composed = Image.alpha_composite(
@@ -306,7 +307,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     engine = voice_engine()
     if scene_narrations is None:
         caption_rows = [
-            {"caption": chunk, "scene_index": None, "scene_id": None}
+            {"caption": chunk, "scene_index": None, "scene_id": None,
+             "visual_context": chunk}
             for chunk in caption_chunks(narration)
         ]
     else:
@@ -328,7 +330,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             seen_scene_ids.add(scene_id)
             source_parts.append(scene_text)
             caption_rows.extend(
-                {"caption": chunk, "scene_index": scene_index, "scene_id": scene_id}
+                {"caption": chunk, "scene_index": scene_index, "scene_id": scene_id,
+                 "visual_context": scene_text}
                 for chunk in caption_chunks(scene_text)
             )
         if " ".join(source_parts).split() != narration.split():
@@ -408,7 +411,10 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             segment_duration = duration + pause
             frame = work / f"caption-frame-{index:04d}.png"
             segment = work / f"segment-{index:04d}.mp4"
-            _cinematic_scene_frame(phrase, frame, index)
+            _cinematic_scene_frame(
+                phrase, frame, index,
+                visual_context=row.get("visual_context"),
+            )
             row = caption_rows[index]
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
