@@ -3,10 +3,11 @@
 ## Daily generation
 
 The scheduled `ASTRA Parallel Caption Shorts Batch` workflow is triggered every
-15 minutes. Each run selects one lane and generates one review package; the
-nine lanes rotate across successive runs. A 15-minute trigger is not a guarantee
-that a Short completes every 15 minutes. Generation time, runner availability,
-and GitHub Actions scheduling can delay or coalesce runs.
+15 minutes: one topic per 15-minute trigger. Each run selects one lane and
+generates one review package; the nine lanes rotate across successive runs.
+A 15-minute trigger is not a guarantee that a Short completes every 15 minutes.
+Generation time, runner availability, and GitHub Actions scheduling can delay
+or coalesce runs.
 
 1. `brain_puzzle`
 2. `science_explained`
@@ -43,12 +44,13 @@ The separate one-item caption publisher is manually dispatched. Its live mode
 is fail-closed behind the intended protected execution environment and
 existing publication gates. The environment's protection rules and required
 configuration must be independently verified by a repository owner; this
-document does not assert that those settings are already in place. It rechecks source workflow identity, exact artifact name,
-signatures, fresh state, channel identity, recent-upload duplicates, and
-one-time authorization. It makes at most one upload attempt and reconciles
-only a confirmed public, processed upload to the durable state and duplicate
-ledgers. A future serial coordinator must be implemented and tested before
-describing a sealed bundle as an automatic publication trigger.
+document does not assert that those settings are already in place. It rechecks
+source workflow identity, exact artifact name, signatures, fresh state, channel
+identity, recent-upload duplicates, and one-time authorization. It makes at
+most one upload attempt and reconciles only a confirmed public, processed
+upload to the durable state and duplicate ledgers. A future serial coordinator
+must be implemented and tested before describing a sealed bundle as an
+automatic publication trigger.
 
 ## Live execution gate
 
@@ -77,8 +79,8 @@ upload outcome stops the queue and requires YouTube Studio readback.
 
 ## Independent scene-coverage attestation
 
-The caption sidecar's scene mapping is deterministic evidence, not an independent
-review. The signed audiovisual QA registry must also include
+The caption sidecar's scene mapping is deterministic evidence, not an
+independent review. The signed audiovisual QA registry must also include
 `scene_coverage_complete: true` and a `scene_count` matching the number of
 spoken source scenes. Production-integration QA combines both checks; missing
 or mismatched attestation remains a blocker in the publisher projection. The
