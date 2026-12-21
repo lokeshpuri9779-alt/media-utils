@@ -39,6 +39,16 @@ def _write_once(path: Path, value: dict) -> None:
     try:
         with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
             stream.write(json.dumps(value, sort_keys=True, indent=2, ensure_ascii=False) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        # The attempt marker is the durable duplicate barrier. Persist its
+        # directory entry before the upload request can leave this process.
+        directory_flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+        directory_descriptor = os.open(path.parent, directory_flags)
+        try:
+            os.fsync(directory_descriptor)
+        finally:
+            os.close(directory_descriptor)
     except BaseException:
         path.unlink(missing_ok=True)
         raise
