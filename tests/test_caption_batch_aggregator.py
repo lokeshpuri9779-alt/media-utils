@@ -284,6 +284,14 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "exactly cover"):
                 validate_rendered_package(candidate_path)
 
+    def test_ffmpeg_fallback_reads_duration_when_ffprobe_is_unavailable(self):
+        from astra_v2.caption_batch_aggregator import probe_video_duration
+        with patch("astra_v2.caption_batch_aggregator.shutil.which", side_effect=lambda name: "/usr/bin/ffmpeg" if name == "ffmpeg" else None), patch(
+            "astra_v2.caption_batch_aggregator.subprocess.run",
+            return_value=type("Result", (), {"stderr": "Duration: 00:01:02.50, start: 0.0", "stdout": ""})(),
+        ):
+            self.assertEqual(probe_video_duration(Path("sample.mp4")), 62.5)
+
     def test_review_package_rejects_actual_mp4_duration_mismatch(self):
         with tempfile.TemporaryDirectory() as temp:
             candidate_path = write_package(Path(temp), "lane-one")
