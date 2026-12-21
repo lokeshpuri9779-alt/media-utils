@@ -40,22 +40,46 @@ def _palette(phrase: str, index: int) -> tuple[tuple[int, int, int], ...]:
 
 
 def _gradient(size: tuple[int, int], colors):
+    """Build the vertical gradient with vectorized rows, avoiding per-pixel Python loops."""
+    import numpy as np
+
     width, height = size
     top, middle, bottom = colors
-    image = Image.new("RGB", size)
-    pixels = image.load()
-    for y in range(height):
-        t = y / max(1, height - 1)
-        if t < 0.62:
-            u = t / 0.62
-            a, b = top, middle
-        else:
-            u = (t - 0.62) / 0.38
-            a, b = middle, bottom
-        color = tuple(int(a[c] * (1 - u) + b[c] * u) for c in range(3))
-        for x in range(width):
-            pixels[x, y] = color
-    return image
+    split = max(1, min(height - 1, round((height - 1) * 0.62)))
+    first = np.linspace(top, middle, split + 1, dtype=np.float32)
+    second = np.linspace(middle, bottom, height - split, dtype=np.float32)[1:]
+    rows = np.concatenate((first, second), axis=0)
+    pixels = np.repeat(np.clip(rows, 0, 255).astype(np.uint8)[:, None, :], width, axis=1)
+    return Image.fromarray(pixels, "RGB")
+
+
+def _semantic_motif(phrase: str) -> str | None:
+    """Select a literal visual motif only when the narration names one."""
+    words = set(__import__("re").findall(r"[a-z]+", phrase.lower()))
+    groups = {
+        "rocket": {"rocket", "spaceship", "spacecraft", "launch", "astronaut", "orbit"},
+        "compass": {"compass", "navigation", "direction", "north", "explore", "explorer"},
+        "mountain": {"mountain", "peak", "climb", "summit", "hill"},
+        "book": {"book", "read", "library", "page", "chapter"},
+        "clock": {"clock", "time", "hour", "minute", "watch", "deadline"},
+        "key": {"key", "unlock", "locked", "door", "cipher"},
+        "wrench": {"wrench", "machine", "mechanic", "repair", "engine", "tool"},
+        "leaf": {"leaf", "plant", "tree", "forest", "nature", "green"},
+        "heart": {"heart", "love", "pulse", "emotion"},
+        "moon": {"moon", "lunar", "night"},
+        "sun": {"sun", "solar", "sunlight", "daylight"},
+        "cloud": {"cloud", "weather", "rain", "storm"},
+        "flower": {"flower", "bloom", "petal", "garden"},
+        "shield": {"shield", "protect", "defense", "safety"},
+        "anchor": {"anchor", "ship", "sailor", "ocean", "harbor"},
+        "lantern": {"lantern", "light", "glow", "lamp"},
+        "bell": {"bell", "ring", "alarm"},
+        "star": {"star", "stellar", "constellation", "galaxy"},
+    }
+    for motif, vocabulary in groups.items():
+        if words.intersection(vocabulary):
+            return motif
+    return None
 
 
 def create_scene_plate(phrase: str, output: str | Path, index: int = 0) -> Path:
@@ -65,6 +89,17 @@ def create_scene_plate(phrase: str, output: str | Path, index: int = 0) -> Path:
     image = _gradient((WIDTH, HEIGHT), _palette(phrase, index)).convert("RGBA")
     draw = ImageDraw.Draw(image, "RGBA")
     digest = hashlib.sha256(f"scene:{index}:{phrase}".encode("utf-8")).digest()
+    # A literal narrated object gets a large, locally drawn foreground motif.
+    # Unmatched narration keeps the abstract plate rather than inventing an object.
+    motif = _semantic_motif(phrase)
+    if motif:
+        from astra_v2.procedural_visual_library import MOTIFS, draw_icon
+
+        motif_id = MOTIFS.index(motif)
+        variant = digest[7] % 10
+        decoration = digest[8] % 10
+        draw_icon(draw, motif_id * 100 + variant * 10 + decoration,
+                  WIDTH // 2, 650, size=390)
     # Large soft orbital forms give the camera move visible parallax-like detail.
     cx = 160 + digest[1] * 2.3
     cy = 360 + digest[2] * 3.1

@@ -5,6 +5,8 @@ on:
   pull_request:
     paths:
       - "astra_v2/caption_only_renderer.py"
+      - "astra_v2/cinematic_caption_visuals.py"
+      - "astra_v2/procedural_visual_library.py"
       - "astra_v2/caption_short_pipeline.py"
       - ".github/workflows/astra-caption-only-mp4-smoke.yml"
 
@@ -13,7 +15,7 @@ permissions:
 
 concurrency:
   group: astra-caption-mp4-smoke
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   render-and-verify:
@@ -39,11 +41,6 @@ jobs:
 
       - name: Install caption-only dependencies
         run: python -m pip install --disable-pip-version-check -r requirements-caption-only.txt
-
-      - name: Install FFprobe
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg
 
       - name: Create a deterministic review-only narration fixture
         run: |
@@ -92,27 +89,27 @@ jobs:
 
       - name: Verify video, audio, duration, and caption timings
         run: |
-          ffprobe -v error -show_entries format=duration:stream=index,codec_type,codec_name,width,height,r_frame_rate,sample_rate -of json output/caption-smoke/rayvan-short.mp4 > output/caption-smoke/ffprobe.json
           python - <<'PY'
           import json
           import math
           from pathlib import Path
+          import av
 
           root = Path("output/caption-smoke")
           video = root / "rayvan-short.mp4"
           review = json.loads((root / "rayvan-short.review.json").read_text())
           captions = json.loads((root / "rayvan-short.captions.json").read_text())
           candidate = json.loads((root / "candidate.json").read_text())
-          probe = json.loads((root / "ffprobe.json").read_text())
           assert video.is_file() and video.stat().st_size > 10_000
-          streams = probe["streams"]
-          video_streams = [x for x in streams if x["codec_type"] == "video"]
-          audio_streams = [x for x in streams if x["codec_type"] == "audio"]
-          assert len(video_streams) == 1 and video_streams[0]["codec_name"] == "h264"
-          assert (video_streams[0]["width"], video_streams[0]["height"]) == (1080, 1920)
-          assert video_streams[0]["r_frame_rate"] == "30/1"
-          assert audio_streams and any(x["codec_name"] == "aac" for x in audio_streams)
-          duration = float(probe["format"]["duration"])
+          container = av.open(str(video))
+          video_streams = [x for x in container.streams if x.type == "video"]
+          audio_streams = [x for x in container.streams if x.type == "audio"]
+          assert len(video_streams) == 1 and video_streams[0].codec_context.name == "h264"
+          assert (video_streams[0].width, video_streams[0].height) == (1080, 1920)
+          assert float(video_streams[0].average_rate) == 30.0
+          assert audio_streams and any(x.codec_context.name == "aac" for x in audio_streams)
+          duration = float(container.duration / av.time_base)
+          container.close()
           assert math.isfinite(duration) and duration > 0, duration
           assert review["approved"] is False
           assert review["production_ready"] is False
@@ -156,9 +153,9 @@ jobs:
               "video_bytes": video.stat().st_size,
               "duration_seconds": duration,
               "resolution": "1080x1920",
-              "video_codec": video_streams[0]["codec_name"],
-              "audio_codec": audio_streams[0]["codec_name"],
-              "fps": video_streams[0]["r_frame_rate"],
+              "video_codec": video_streams[0].codec_context.name,
+              "audio_codec": audio_streams[0].codec_context.name,
+              "fps": str(video_streams[0].average_rate),
               "caption_count": len(rows),
               "scene_count": len(expected),
               "scene_caption_mapping": "exact",

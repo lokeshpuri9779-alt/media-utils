@@ -1,11 +1,11 @@
 import tempfile
 import unittest
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops
 from unittest.mock import patch
 
 from astra_v2.caption_only_renderer import (
-    caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams, _caption_sound_effects,
+    caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams, _caption_sound_effects, _cinematic_scene_frame,
     _write_concat_manifest, _caption_frame, _caption_emphasis_index, _final_assembly_command,
 )
 from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
@@ -29,6 +29,20 @@ class CaptionChunkTests(unittest.TestCase):
             expected = [f"file '{segment.as_posix()}'" for segment in segments]
             self.assertEqual(manifest.read_text(encoding="utf-8").splitlines(), expected)
             self.assertEqual(manifest.read_text(encoding="utf-8").count("\n"), 2)
+
+    def test_cinematic_scene_frame_composes_distinct_full_bleed_visuals(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            first = root / "scene-one.png"
+            second = root / "scene-two.png"
+            _cinematic_scene_frame("A signal appears in the dark.", first, 1)
+            _cinematic_scene_frame("The ocean answers with light.", second, 2)
+            with Image.open(first) as a, Image.open(second) as b:
+                self.assertEqual(a.size, (1080, 1920))
+                self.assertEqual(b.size, (1080, 1920))
+                self.assertEqual(a.mode, "RGB")
+                self.assertEqual(b.mode, "RGB")
+                self.assertIsNotNone(ImageChops.difference(a, b).getbbox())
 
     def test_caption_frame_is_static_vertical_image(self):
         with tempfile.TemporaryDirectory() as directory:
