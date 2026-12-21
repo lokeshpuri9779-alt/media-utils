@@ -514,8 +514,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         )
         self.assertNotIn("--sources-file", diagnostic)
         self.assertNotIn("Collect independent source evidence for factual lanes", batch)
-        self.assertNotIn("python -m astra_v2.trend_source_collector", batch)
-        self.assertNotIn("--sources-file", batch)
+        self.assertIn("Collect optional factual-lane source context", batch)
+        self.assertIn("python -m astra_v2.trend_source_collector", batch)
+        self.assertIn("science_explained|india_gk|money_business|geography_gk|psychology|what_if|trending_topics", batch)
+        self.assertIn('--sources-file "output/${{ matrix.lane }}/research-sources.json"', batch)
+        self.assertIn("printf '[]\\n' > \"output/$lane/research-sources.json\"", batch)
 
     def test_every_sourced_factual_lane_has_a_collector_query(self):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
