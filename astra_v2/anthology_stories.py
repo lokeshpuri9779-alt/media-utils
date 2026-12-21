@@ -240,6 +240,78 @@ AUTHORED_ART_DIRECTION = {
             {"environment": "cracked greenhouse floor near the foundation", "visual_prompt": "Vertical cinematic science-fiction frame: the same gardener lifts a loose floor panel and discovers a thick seam of clear ice beneath the greenhouse foundation; the dormant tank and transparent dome remain visible behind, a glint of blue light reflects from the ice, no text."},
             {"environment": "same greenhouse after water restoration", "visual_prompt": "Vertical cinematic science-fiction frame: the same gardener watches a single vivid blue six-petal flower open in the greenhouse soil after melted ice flows through the repaired irrigation channel; the transparent dome frames the lunar horizon, the original green leaf remains nearby, gentle hopeful light, no text."}
         ]
+    },
+    "the-shadow-that-was-late": {
+        "story_environment": "small family home with a stairwell, a locked under-stairs door and a concealed attic-film room",
+        "story_cast": ["boy", "delayed shadow"],
+        "visual_bible": {
+            "style": "cinematic whimsical mystery storybook illustration, tactile painted walls and warm practical lighting, cool blue shadow effects, vertical composition",
+            "characters": {
+                "boy": "one school-age boy with medium-brown skin, short wavy dark hair, mustard sweatshirt, navy shorts and red canvas shoes; identical appearance in every scene",
+                "delayed shadow": "a clearly recognizable silhouette matching the boy's body and clothing, always offset slightly behind his real movement; never a separate person"
+            },
+            "continuity": "The same hallway, wooden staircase, under-stairs door and old film projector recur; the shadow remains attached to the boy but visibly lags behind."
+        },
+        "scenes": [
+            {"environment": "home hallway beside the staircase", "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy in a mustard sweatshirt and navy shorts stands still in a warmly lit hallway, while his dark silhouette on the wall is still taking one step after he has stopped; show both the boy and the delayed shadow clearly, staircase and framed family photos in the background, no text."},
+            {"environment": "bottom of the staircase beside the locked door", "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy watches his delayed shadow stretch toward a small locked wooden door beneath the stairs, the shadow's arm pointing at the door a moment after the boy lowers his own arm; consistent clothing and hallway layout, suspenseful cool light, no text."},
+            {"environment": "concealed attic-film room beyond the under-stairs door", "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy opens the under-stairs door and discovers an old film projector casting a flickering family movie onto a plaster wall; dust floats in the projector beam, film reels and a small shelf fill the hidden room, the boy's delayed shadow falls across the projection, no readable text."},
+            {"environment": "same hidden film room during the final reel", "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy dances gently in front of the projector as the last family-film reel plays, his shadow finally moving in time beside him on the wall; preserve the mustard sweatshirt, red shoes, projector and warm film glow, tender closing mood, no text."}
+        ]
+    },
+    "the-train-to-nowhere": {
+        "story_environment": "midnight railway station, an old passenger train, forgotten rural platforms and a childhood garden at the final stop",
+        "story_cast": ["traveler", "conductor"],
+        "visual_bible": {
+            "style": "cinematic atmospheric adventure storybook illustration, detailed vintage railway textures, misty moonlit blues and warm carriage lamps, vertical composition",
+            "characters": {
+                "traveler": "one adult woman traveler with medium-brown skin, shoulder-length dark hair, rust-red travel coat, cream scarf and a small olive suitcase; same face and clothes throughout",
+                "conductor": "one elderly railway conductor with silver moustache, deep navy uniform, brass buttons and a dark peaked cap; same uniform and features throughout"
+            },
+            "continuity": "The same vintage midnight train and conductor recur at every stop; the traveler keeps the olive suitcase, and the final remembered garden is the destination revealed by the ticket."
+        },
+        "scenes": [
+            {"environment": "misty midnight station platform", "visual_prompt": "Vertical cinematic adventure frame: the same woman traveler in a rust-red coat and cream scarf stands on an almost empty midnight platform holding an olive suitcase as a vintage passenger train arrives with warm glowing windows; its destination board is blank, old station lamps fade into mist, no readable text."},
+            {"environment": "forgotten rural platform seen from the train doorway", "visual_prompt": "Vertical cinematic adventure frame: the same traveler steps down from the same vintage train onto an abandoned platform surrounded by overgrown tracks and forgotten buildings, the elderly conductor in a navy uniform waits by the open carriage door, moonlight and carriage lamps contrast, no text."},
+            {"environment": "train compartment beneath a warm brass reading lamp", "visual_prompt": "Vertical cinematic adventure frame: the same elderly conductor presents the traveler with a single old paper ticket bearing a small painted image of a childhood garden; the traveler studies it in surprise inside the train compartment, olive suitcase beside her, rain-streaked window and brass lamp visible, no legible writing."},
+            {"environment": "overgrown childhood garden beyond the final platform", "visual_prompt": "Vertical cinematic adventure frame: the same traveler steps from the train into a familiar childhood garden with a crooked wooden gate, old fruit tree and flowering path; she holds the olive suitcase and looks toward the remembered place as the same conductor watches from the carriage, first dawn light, no text."}
+        ]
+    },
+    "the-baker-and-the-sunrise": {
+        "story_environment": "sleepy small-town bakery and its adjoining cobbled street beneath a night sky that has not turned to morning",
+        "story_cast": ["baker", "delivery robot"],
+        "visual_bible": {
+            "style": "warm whimsical storybook 3D illustration, tactile bread and bakery details, deep indigo night contrasted with golden sunrise light, vertical composition",
+            "characters": {
+                "baker": "one middle-aged baker with warm brown skin, thick dark moustache, cream apron over a pale-blue shirt and flour-dusted sleeves; same appearance in every scene",
+                "delivery robot": "one small rounded brass-and-cream delivery robot with two glowing blue eyes, short tracked feet and a glass jar compartment; identical proportions throughout"
+            },
+            "continuity": "The same bakery counter, oven, front window and cobbled street recur; the glowing sunrise jar is handled carefully and its golden light spreads outward from the shop."
+        },
+        "scenes": [
+            {"environment": "bakery front window before dawn", "visual_prompt": "Vertical whimsical 3D storybook frame: the same moustached baker in a cream apron opens the bakery door and looks up at a town still trapped in deep midnight darkness; warm ovens glow behind him, empty cobbled street and dark clock faces visible outside, no text."},
+            {"environment": "bakery counter beside the warm oven", "visual_prompt": "Vertical whimsical 3D storybook frame: the same small brass-and-cream delivery robot stands on the bakery counter presenting a sealed glass jar filled with swirling golden light; the same baker leans forward in astonishment, bread racks and warm oven glow behind, no label or readable text."},
+            {"environment": "bakery doorway opening onto the town street", "visual_prompt": "Vertical whimsical 3D storybook frame: the same baker carefully opens the glowing jar at the bakery doorway as a ribbon of golden sunrise light spills across the cobblestones and climbs the dark shopfronts; the same little robot stands beside him, nearby clocks begin to glow, no text."},
+            {"environment": "town square outside the bakery at artificial sunrise", "visual_prompt": "Vertical whimsical 3D storybook frame: the same baker shares warm fresh bread with neighbors gathered in the now golden town square, the small brass-and-cream robot beside the bakery door; rooftops and windows glow with the first morning light, joyful but grounded scene, no text."}
+        ]
+    },
+    "the-cat-and-the-clocktower": {
+        "story_environment": "quiet old town square, towering mechanical clocktower and an intricate gear chamber behind its clock face",
+        "story_cast": ["cat", "small bird"],
+        "visual_bible": {
+            "style": "cinematic animal-adventure storybook illustration, expressive but natural animal anatomy, rich copper gears, moonlit stone and warm dawn highlights, vertical composition",
+            "characters": {
+                "cat": "one small charcoal-grey cat with a white chin, white front paws and a narrow teal collar with a brass bell; same markings and proportions in every scene",
+                "small bird": "one tiny golden-brown songbird with a pale cream chest and short dark tail feathers; consistent size and coloring"
+            },
+            "continuity": "The same stone clocktower and brass gear mechanism anchor all scenes; the bird is safely trapped between two large gears until the cat frees it, after which the clock resumes."
+        },
+        "scenes": [
+            {"environment": "town square beneath the stopped clocktower", "visual_prompt": "Vertical cinematic animal-adventure frame: the same charcoal-grey cat with white paws and teal collar looks up at the enormous clocktower as every visible clock hand remains frozen at midnight; quiet empty square, moonlit stonework and dark clock face, no text."},
+            {"environment": "spiral staircase inside the clocktower", "visual_prompt": "Vertical cinematic animal-adventure frame: the same cat climbs a narrow spiral staircase inside the clocktower, passing exposed brass gears, hanging pendulums and scattered old feathers; the teal collar and white paws remain clearly visible, dramatic shaft of moonlight, no text."},
+            {"environment": "main gear chamber behind the clock face", "visual_prompt": "Vertical cinematic animal-adventure frame: the same cat carefully reaches toward a tiny golden-brown bird safely caught between two large stationary brass gears; the cat uses one white paw to make space without touching the bird, intricate clock mechanism fills the chamber, no text."},
+            {"environment": "clocktower balcony overlooking the waking town", "visual_prompt": "Vertical cinematic animal-adventure frame: the same cat and freed golden-brown bird stand safely on the clocktower balcony as the great clock begins to move and its bells ring over the waking town; pale sunrise touches rooftops, cat's teal collar and white paws unchanged, no text."}
+        ]
     }
 
 }
