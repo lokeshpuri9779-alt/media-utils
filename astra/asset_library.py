@@ -240,7 +240,10 @@ def draw_asset_for_scene(image: Image.Image, scene: dict, t: float = 0.0,
         return True
 
     alpha = source.getchannel("A")
-    if alpha.getextrema() == (255, 255):
+    alpha_min, alpha_max = alpha.getextrema()
+    # Foreground assets must contain visible pixels and genuine transparency.
+    # Reject empty alpha masks as well as opaque rectangles before compositing.
+    if alpha_max == 0 or alpha_min == 255:
         return False
     if source.width < 256 or source.height < 256:
         return False
