@@ -44,6 +44,38 @@ class CaptionChunkTests(unittest.TestCase):
                 self.assertEqual(b.mode, "RGB")
                 self.assertIsNotNone(ImageChops.difference(a, b).getbbox())
 
+    def test_scene_visual_context_is_stable_across_caption_chunks(self):
+        from unittest.mock import patch
+
+        calls = []
+        def fake_plate(text, output, index=0):
+            calls.append(("plate", text))
+            Image.new("RGBA", (1080, 1920), (0, 0, 0, 255)).save(output)
+        def fake_caption(text, output, index=0):
+            calls.append(("caption", text))
+            Image.new("RGBA", (1080, 1920), (0, 0, 0, 0)).save(output)
+
+        with tempfile.TemporaryDirectory() as directory:
+            with patch("astra_v2.cinematic_caption_visuals.create_scene_plate", side_effect=fake_plate), \
+                 patch("astra_v2.cinematic_caption_visuals.create_floating_caption", side_effect=fake_caption):
+                _cinematic_scene_frame(
+                    "The observatory lights flashed", Path(directory) / "first.png", 1,
+                    visual_context="The observatory lights flashed although its power cable was missing.",
+                )
+                _cinematic_scene_frame(
+                    "although its power cable was missing.", Path(directory) / "second.png", 2,
+                    visual_context="The observatory lights flashed although its power cable was missing.",
+                )
+
+        self.assertEqual(
+            [value for kind, value in calls if kind == "plate"],
+            ["The observatory lights flashed although its power cable was missing."] * 2,
+        )
+        self.assertEqual(
+            [value for kind, value in calls if kind == "caption"],
+            ["The observatory lights flashed", "although its power cable was missing."],
+        )
+
     def test_caption_frame_is_static_vertical_image(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "caption.png"
