@@ -126,7 +126,12 @@ def _visual_retry_guidance(previous, reason):
         "requires cat/feline/kitten; visual='dog' requires dog/puppy/hound; visual='owl' requires owl; ",
         "visual='mouse' requires mouse/mice; visual='otter' requires otter; visual='squirrel' ",
         "requires squirrel/chipmunk. Start each visual_prompt with the exact primary animal name. ",
-        "The exact story_environment token must also appear in that prompt. Keep natural narration ",
+        "The exact story_environment token must also appear in that prompt. Copy the exact value verbatim ",
+        "into visual_prompt as 'Environment tag: <story_environment>.' Every beat MUST include headline, ",
+        "speech, visual, visual_prompt, story_environment, label, and story_beat. Each visual_prompt must ",
+        "describe one concrete, simple visible action by that same animal in its supported story_environment. ",
+        "Never omit visual_prompt. Never use human actors. Use only supported animals, poses and reusable ",
+        "props; never add an untagged third animal or describe unsupported interactions. Keep natural narration ",
         "length, the original story logic and the required JSON schema.\\n",
     ]
     beats = previous.get("beats") if isinstance(previous, dict) else None
