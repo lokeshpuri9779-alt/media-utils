@@ -212,13 +212,16 @@ this tool does not enqueue or upload anything.
 
 The verified production-integration receipt derives a caption-QA summary from
 the authenticated caption sidecar and independently verified full-video and
-audiovisual QA evidence. Its scope is explicitly `whole_video_caption_track`:
-it records phrase and word counts plus the sidecar's complete-coverage
-assertion. It does not claim per-scene coverage, because this renderer
-concatenates narration into one continuous track and does not preserve
-source-scene caption mapping. Studio's scene-level caption QA contract remains
-unchanged.
-
+audiovisual QA evidence. Whole-video caption coverage and source-scene text
+coverage are separate claims: the sidecar records phrase/word coverage and,
+when the renderer receives source-scene narration rows, preserves each
+caption's `scene_index` and `scene_id` and verifies exact ordered word
+coverage for every spoken source scene. Production approval additionally
+requires the independently signed audiovisual QA registry to attest
+`scene_coverage_complete: true` with a matching `scene_count`. This proves
+source-scene text mapping only; caption timing is character-weighted
+estimation, not forced audio alignment, and independent review of the rendered
+MP4 remains mandatory.
 
 ### Signing the audiovisual QA registry
 
@@ -281,11 +284,14 @@ independent full-video and audiovisual QA. The compatibility audit maps that
 verified evidence into the proposed publisher projection without treating it
 as scene-level proof.
 
-The renderer still merges source scenes into one continuous narration stream
-and does not preserve per-scene caption mapping. Therefore the audit keeps
-caption_qa.scene_coverage_complete false and reports
-caption_renderer_has_no_per_scene_caption_mapping as a blocker. Do not infer
-scene coverage from whole-video word coverage or weaken Studio's scene-level
-caption QA contract. The caption path remains non-publishable until genuine
-scene mapping or an independently accepted publisher contract is implemented.
+The renderer synthesizes one continuous narration performance while preserving
+source-scene identity on each caption row. The compatibility audit verifies
+that those rows reproduce each source scene's exact words in order and that
+the signed audiovisual QA registry independently attests matching scene
+coverage. A missing mapping, mismatched scene count, reordered caption row, or
+missing independent attestation remains a blocker. Scene mapping does not
+prove forced audio alignment: caption timestamps remain estimated, and the
+rendered MP4 still requires independent full-video and audiovisual review.
+The compatibility audit remains non-authorizing and never promotes or publishes
+a candidate.
 No sidecar claim alone substitutes for independent review of the rendered MP4.
