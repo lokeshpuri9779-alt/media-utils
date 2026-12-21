@@ -316,6 +316,10 @@ AUTHORED_ART_DIRECTION = {
 
 }
 
+# Keep additional authored batches modular while preserving one canonical catalog.
+from astra_v2.anthology_art_direction_batch_4 import BATCH as _ART_DIRECTION_BATCH_4
+AUTHORED_ART_DIRECTION.update(_ART_DIRECTION_BATCH_4)
+
 def catalog():
     stories = []
     for key, title, genre_label, answer, beats in PLOTS:
