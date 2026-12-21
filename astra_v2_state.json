@@ -17218,11 +17218,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-21T07:20:51.748897+00:00",
+  "last_preflight_at": "2026-12-21T12:52:29.104175+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-21T07:22:03.935915+00:00",
+    "at": "2026-12-21T12:54:33.757222+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -34759,7 +34759,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-21T07:22:03.935853+00:00",
+    "at": "2026-12-21T12:54:33.757130+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "no_approved_original_story_available",
     "character_memory": "not_reported",
@@ -34770,19 +34770,19 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-21T07:22:03.935904+00:00",
+    "at": "2026-12-21T12:54:33.757208+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-21T07:21:24.525305+00:00",
+    "at": "2026-12-21T12:53:01.473246+00:00",
     "outcome": "quality_skip",
     "reason": "no_approved_original_story_available",
     "content_id": "",
     "video_url": "",
     "story_selection": {
-      "considered": 127,
+      "considered": 128,
       "not_ready": 66,
       "policy_rejected": {
         "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 14,
@@ -34800,7 +34800,7 @@
       "duration_rejected": 0,
       "render_qa_rejected": 0,
       "render_exception": {
-        "ValueError": 5
+        "ValueError": 6
       },
       "background_preflight_rejected": 0,
       "background_review_gaps": [
@@ -34954,7 +34954,7 @@
                   "story_environment": "museum",
                   "visual": "door",
                   "speech": "A museum guard found a newspaper dated one day ahead.",
-                  "story_action": "idle",
+                  "story_action": "look",
                   "story_subject": "museum"
                 },
                 "review_only": true
@@ -35169,7 +35169,7 @@
                   "visual_intent": "An astronomer noticed a repeating pulse inside its ice.",
                   "visual": "signal",
                   "speech": "An astronomer noticed a repeating pulse inside its ice.",
-                  "story_action": "idle"
+                  "story_action": "look"
                 },
                 "review_only": true
               }
@@ -35341,7 +35341,7 @@
                   "visual_intent": "The rescuers searched every room. Not one person was there.",
                   "visual": "ship",
                   "speech": "The rescuers searched every room. Not one person was there.",
-                  "story_action": "idle"
+                  "story_action": "look"
                 },
                 "review_only": true
               }
@@ -35739,7 +35739,7 @@
                   "visual_intent": "The station keeper discovered a forgotten village name on every lantern.",
                   "visual": "signal",
                   "speech": "The station keeper discovered a forgotten village name on every lantern.",
-                  "story_action": "idle",
+                  "story_action": "look",
                   "story_prop": "lantern"
                 },
                 "review_only": true
@@ -35911,7 +35911,7 @@
                   "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it.",
                   "visual": "planet",
                   "speech": "A baker discovered his flour glowing whenever moonlight touched it.",
-                  "story_action": "idle"
+                  "story_action": "look"
                 },
                 "review_only": true
               }
@@ -36157,12 +36157,12 @@
       "renderer_repair_rejected": 51,
       "approved": 0,
       "exhausted": true,
-      "rejection_total": 127,
+      "rejection_total": 128,
       "next_action": "review_renderer_incompatible_story_scenes"
     }
   },
   "last_workflow_result": {
-    "at": "2026-12-21T07:22:03.934513+00:00",
+    "at": "2026-12-21T12:54:33.755665+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -36174,33 +36174,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-21T07:22:03.935215+00:00",
+    "at": "2026-12-21T12:54:33.756299+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 5,
+        "eligible": 6,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 93,
-        "total": 165
+        "total": 166
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 165,
+        "before": 166,
         "fingerprint": 0,
         "id": 38,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 127,
+        "remaining": 128,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 127,
-        "remaining": 5
+        "pool": 128,
+        "remaining": 6
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 2,
@@ -36322,7 +36322,7 @@
                 "authored_context": {
                   "authored_fields": {
                     "speech": "A museum guard found a newspaper dated one day ahead.",
-                    "story_action": "idle",
+                    "story_action": "look",
                     "story_environment": "museum",
                     "story_subject": "museum",
                     "visual": "door"
@@ -36532,7 +36532,7 @@
                 "authored_context": {
                   "authored_fields": {
                     "speech": "An astronomer noticed a repeating pulse inside its ice.",
-                    "story_action": "idle",
+                    "story_action": "look",
                     "story_environment": "snowfield",
                     "visual": "signal",
                     "visual_intent": "An astronomer noticed a repeating pulse inside its ice."
@@ -36705,7 +36705,7 @@
                 "authored_context": {
                   "authored_fields": {
                     "speech": "The rescuers searched every room. Not one person was there.",
-                    "story_action": "idle",
+                    "story_action": "look",
                     "visual": "ship",
                     "visual_intent": "The rescuers searched every room. Not one person was there."
                   },
@@ -37102,7 +37102,7 @@
                 "authored_context": {
                   "authored_fields": {
                     "speech": "The station keeper discovered a forgotten village name on every lantern.",
-                    "story_action": "idle",
+                    "story_action": "look",
                     "story_environment": "village",
                     "story_prop": "lantern",
                     "visual": "signal",
@@ -37274,7 +37274,7 @@
                 "authored_context": {
                   "authored_fields": {
                     "speech": "A baker discovered his flour glowing whenever moonlight touched it.",
-                    "story_action": "idle",
+                    "story_action": "look",
                     "story_environment": "space",
                     "visual": "planet",
                     "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it."
@@ -37557,7 +37557,7 @@
             }
           }
         ],
-        "considered": 127,
+        "considered": 128,
         "duration_rejected": 0,
         "not_ready": 66,
         "policy_rejected": {
@@ -37573,7 +37573,7 @@
           "renderer_incompatible: shot 4: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 1
         },
         "render_exception": {
-          "ValueError": 5
+          "ValueError": 6
         },
         "render_qa_rejected": 0,
         "renderer_repair_rejected": 51
