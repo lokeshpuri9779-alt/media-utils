@@ -110,7 +110,7 @@ jobs:
               fields=data["fields"],
           )
           Path("journal-proposal.json").write_text(
-              json.dumps(proposal, sort_keys=True, indent=2) + "\\n"
+              json.dumps(proposal, sort_keys=True, indent=2) + "\n"
           )
           print(json.dumps({
               "head_branch": proposal["head_branch"],
