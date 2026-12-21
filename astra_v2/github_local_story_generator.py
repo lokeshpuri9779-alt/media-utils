@@ -172,7 +172,7 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             raise ValueError("brain_puzzle answer beat must state one explicit answer")
         if not BRAIN_PUZZLE_REASONING.search(explanation):
             raise ValueError("brain_puzzle explanation must show the deduction, not just restate the answer")
-        if re.search(r"\bmaster key\b, answer + " " + explanation, re.I) and not re.search(
+        if re.search(r"\bmaster key\b", answer + " " + explanation, re.I) and not re.search(
             r"\b(?:keyhole|lock|fits|matching|pattern|shape|teeth|combination)\b", challenge, re.I
         ):
             raise ValueError("brain_puzzle cannot reveal an unexplained master key")
