@@ -155,7 +155,7 @@ jobs:
               "resolution": "1080x1920",
               "video_codec": video_streams[0].codec_context.name,
               "audio_codec": audio_streams[0].codec_context.name,
-              "fps": video_streams[0]["r_frame_rate"],
+              "fps": str(video_streams[0].average_rate),
               "caption_count": len(rows),
               "scene_count": len(expected),
               "scene_caption_mapping": "exact",
