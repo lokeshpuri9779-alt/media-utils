@@ -536,17 +536,20 @@ def preproduce(queue, root, *, generator=generate_free_image_with_failover, limi
 
 
 
-def export_reviewed_render_manifest(preproduction, root, decisions, destination):
-    """Bridge independently approved scene art into Studio's exact-ID manifest.
+def export_reviewed_render_manifest(preproduction, root, signed_reviews, destination,
+                                     trusted_public_key=None):
+    """Export only independently Ed25519-signed, exact-scene artwork decisions.
 
-    Decisions are keyed by request_sha256 and must include the matching asset
-    sha256. Never derive approval from a generated asset's own metadata.
+    signed_reviews maps request_sha256 to a {record, signature_ed25519} document.
+    The trusted public key is configured out-of-band; the producer never signs.
     """
-    if not isinstance(decisions, dict):
-        raise ValueError("Review decisions must be an object")
-    signing_key = os.getenv("ASTRA_ART_REVIEW_HMAC_KEY", "")
-    if len(signing_key) < 32:
-        raise ValueError("Independent review signing key must contain at least 32 characters")
+    from astra_v2.artwork_review_contract import (
+        signed_document_sha256, trusted_public_key as get_trusted_key,
+        verify_artwork_review,
+    )
+    if not isinstance(signed_reviews, dict):
+        raise ValueError("Signed artwork reviews must be an object")
+    public_key = get_trusted_key(trusted_public_key)
     root = Path(root).resolve()
     destination = Path(destination)
     assets = []
@@ -554,16 +557,15 @@ def export_reviewed_render_manifest(preproduction, root, decisions, destination)
         if row.get("status") not in ("review_only", "cached_review_only"):
             continue
         request_id = row.get("request_sha256")
-        decision = decisions.get(request_id)
-        if not isinstance(decision, dict) or decision.get("approved") is not True:
+        document = signed_reviews.get(request_id)
+        if document is None:
             continue
-        if decision.get("sha256") != row.get("sha256"):
-            raise ValueError("Review approval does not match image digest")
-        if decision.get("semantic_match") is not True or decision.get("character_continuity") is not True:
-            raise ValueError("Independent visual review is incomplete")
         content_id, scene_id = row.get("story_content_id"), row.get("scene_id")
         if not content_id or not scene_id:
             raise ValueError("Approved scene identity missing")
+        expected = {"request_sha256": request_id, "asset_sha256": row.get("sha256"),
+                    "story_content_id": content_id, "scene_id": scene_id}
+        record = verify_artwork_review(document, public_key_b64=public_key, expected=expected)
         location = (root / row["path"]).resolve()
         if not location.is_relative_to(root):
             raise ValueError("Unsafe image path")
@@ -573,24 +575,18 @@ def export_reviewed_render_manifest(preproduction, root, decisions, destination)
         quality = image_quality_report(raw, "scene")
         if not quality["passed"]:
             raise ValueError("Reviewed image failed quality checks")
-        assets.append({"id": "reviewed-" + request_id, "path": str(location),
-                       "category": "background", "tags": [],
-                       "status": "approved", "source": row.get("source", "omniroute"),
-                       "story_content_id": content_id, "scene_id": scene_id,
-                       "sha256": row["sha256"],
-                       "review_status": "approved",
-                       "review_receipt_sha256": hmac.new(signing_key.encode(),
-                           json.dumps({"asset_id": "reviewed-" + request_id,
-                                       "sha256": row["sha256"],
-                                       "story_content_id": content_id,
-                                       "scene_id": scene_id,
-                                       "decision": decision},
-                                      sort_keys=True, separators=(",", ":")).encode(),
-                           hashlib.sha256).hexdigest(),
-                       "review_decision": decision})
+        assets.append({
+            "id": "reviewed-" + request_id, "path": str(location),
+            "category": "background", "tags": [], "status": "approved",
+            "source": row.get("source", "omniroute"),
+            "story_content_id": content_id, "scene_id": scene_id,
+            "sha256": row["sha256"], "review_status": "approved",
+            "review_receipt_sha256": signed_document_sha256(document),
+            "review_record": record,
+            "review_signature_ed25519": document["signature_ed25519"],
+        })
     if not assets:
-        raise ValueError("No independently approved scene illustrations")
-    # Studio resolves asset paths relative to the manifest's grandparent.
+        raise ValueError("No independently signed artwork reviews")
     render_root = destination.parent.parent.resolve()
     for asset in assets:
         location = Path(asset["path"])
