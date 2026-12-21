@@ -6,12 +6,20 @@ from unittest.mock import patch
 
 from astra_v2.caption_only_renderer import (
     caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams, _caption_sound_effects,
-    _write_concat_manifest, _caption_frame, _caption_emphasis_index,
+    _write_concat_manifest, _caption_frame, _caption_emphasis_index, _final_assembly_command,
 )
 from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
 
 
 class CaptionChunkTests(unittest.TestCase):
+    def test_final_assembly_rebuilds_timestamps_and_normalizes_video_stream(self):
+        command = _final_assembly_command(Path("segments.txt"), Path("narration.wav"), Path("final.mp4"))
+        self.assertIn("+genpts", command)
+        self.assertEqual(command[command.index("-c:v") + 1], "libx264")
+        self.assertEqual(command[command.index("-preset") + 1], "veryfast")
+        self.assertEqual(command[command.index("-pix_fmt") + 1], "yuv420p")
+        self.assertIn("+faststart", command)
+
     def test_concat_manifest_writes_one_real_line_per_segment(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
