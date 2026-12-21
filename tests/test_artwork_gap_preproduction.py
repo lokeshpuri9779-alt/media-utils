@@ -2,6 +2,7 @@
 import io
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from PIL import Image
@@ -119,6 +120,37 @@ class ArtworkGapPreproductionTests(unittest.TestCase):
                                             generator=lambda prompt: self.fail("must not call"))
             self.assertEqual(result["assets"][0]["reason"], "source_beat_unverified")
             self.assertEqual(result["provider_calls"], 0)
+
+
+    def test_failover_provider_attempts_share_one_global_request_budget(self):
+        value = packet()
+        second = dict(value["tasks"][0])
+        second["scene_id"] = "custom-scene-b"
+        second["illustration_request"] = dict(second["illustration_request"])
+        second["illustration_request"]["review_scene_id"] = "custom-scene-b"
+        second["illustration_request"]["source_scene_ordinal"] = "003"
+        second["illustration_request"]["prompt"] = "A fox opens a wooden door."
+        value["tasks"].append(second)
+        attempts = []
+
+        def generate(prompt, *, max_attempts=None, attempt_counter=None):
+            self.assertEqual(max_attempts, 1)
+            attempts.append(prompt)
+            attempt_counter.append(1)
+            return image_bytes()
+
+        with tempfile.TemporaryDirectory() as folder, \
+             patch("astra_v2.artwork_gap_preproduction.configured_free_image_providers",
+                   return_value=[(("https://free.example/image", "model-a"), "")]), \
+             patch("astra_v2.artwork_gap_preproduction.generate_free_image_with_failover",
+                   side_effect=generate):
+            result = preproduce_gap_packet(value, folder, limit=1, execute=True)
+
+        self.assertEqual(len(attempts), 1)
+        self.assertEqual(result["provider_calls"], 1)
+        self.assertEqual(result["assets"][0]["status"], "review_only")
+        self.assertEqual(result["assets"][1]["status"], "pending_budget")
+        self.assertFalse(result["assets"][1]["provider_submitted"])
 
     def test_rejects_publication_enabled_packet(self):
         value = packet()
