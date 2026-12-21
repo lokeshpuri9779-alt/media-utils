@@ -167,5 +167,29 @@ class ContactSheetTests(unittest.TestCase):
         self.assertIn("command -v ffprobe", shared)
 
 
+    @unittest.skipUnless(get_ffmpeg_exe(),
+                         "ffmpeg is needed for flexible scene-count sampling")
+    def test_real_video_generates_seven_scene_aligned_unapproved_samples(self):
+        with tempfile.TemporaryDirectory() as root:
+            video = Path(root) / "source.mp4"
+            output = Path(root) / "review" / "seven-scenes.jpg"
+            subprocess.run([get_ffmpeg_exe(), "-nostdin", "-hide_banner", "-loglevel", "error",
+                            "-f", "lavfi", "-i", "testsrc2=size=360x640:rate=10",
+                            "-t", "8", "-c:v", "mpeg4", "-y", str(video)],
+                           check=True, timeout=25)
+            times = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5]
+            result = create_contact_sheet(video, output, sample_times_seconds=times)
+            manifest = json.loads(output.with_suffix(".json").read_text())
+            self.assertEqual(result["sample_count"], 7)
+            self.assertEqual(result["sample_strategy"], "planned_beat_midpoints")
+            self.assertEqual(manifest["sample_times_seconds"], times)
+            self.assertEqual(manifest["sample_count"], 7)
+            self.assertIn("7 sampled decoded frames", manifest["evidence_scope"])
+            with Image.open(output) as sheet:
+                self.assertEqual(sheet.size, (720, 2560))
+            self.assertEqual(manifest["semantic_quality"], "not_verified")
+            self.assertFalse(manifest["publication_approval"])
+
+
 if __name__ == "__main__":
     unittest.main()
