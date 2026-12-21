@@ -96,6 +96,17 @@ class ReconcileOnlyTests(unittest.TestCase):
                         workflow,
                     )
 
+    def test_pending_poller_restores_and_persists_verified_story_history(self):
+        workflow = (Path(__file__).resolve().parents[1] /
+                    ".github/workflows/astra-v2-pending-status-poller.yml").read_text(
+                        encoding="utf-8")
+        self.assertIn("git checkout origin/astra-state -- astra_story_history.json", workflow)
+        self.assertIn("ASTRA_STORY_HISTORY_PATH: astra_story_history.json", workflow)
+        self.assertIn(
+            "for f in astra_v2_state.json performance.json SHORTS.md astra_story_history.json; do",
+            workflow,
+        )
+
     def test_invalid_journal_fails_closed_before_youtube(self):
         with tempfile.TemporaryDirectory() as tmp:
             old = Path.cwd()
