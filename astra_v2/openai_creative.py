@@ -106,7 +106,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=()):
                 or len(beat["visual_prompt"]) < 20):
             raise ValueError("Invalid beat subject, environment, or narrative role")
     from astra_v2.omniroute import validate_beat_quality
-    validate_beat_quality(beats, "OpenAI")
+    validate_beat_quality(beats, "OpenAI", title=data.get("title"))
     for key in ("question", "answer"):
         if not isinstance(data.get(key), str) or not 8 <= len(data[key]) <= 400:
             raise ValueError("Invalid story summary")
