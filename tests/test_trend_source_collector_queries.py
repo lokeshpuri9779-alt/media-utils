@@ -48,6 +48,36 @@ class TrendSourceCollectorQueryTests(unittest.TestCase):
         self.assertEqual(len(bing_calls), 3)
         self.assertGreaterEqual(len(rows), 2)
 
+    def test_trending_collection_falls_back_when_google_trends_rss_fails(self):
+        calls = []
+
+        def fake_feed(url, limit=10):
+            calls.append(url)
+            if url == collector.TRENDS_URL:
+                raise RuntimeError("Google Trends unavailable")
+            if "news.google.com/rss/search" in url:
+                return [{
+                    "title": "India technology policy update",
+                    "url": "https://publisher.example/article",
+                    "published": "2026-12-20T00:00:00+00:00",
+                    "publisher": "Publisher",
+                    "publisher_domain": "publisher.example",
+                    "summary": (
+                        "A detailed publisher summary explains the policy context, "
+                        "affected sectors, implementation details and next steps."
+                    ),
+                }]
+            return []
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = str(Path(tmp) / "sources.json")
+            with patch.object(collector, "_parse_feed", side_effect=fake_feed):
+                rows = collector.collect("trending_topics", output)
+
+        self.assertTrue(any("news.google.com/rss/search" in url for url in calls))
+        self.assertTrue(rows)
+        self.assertEqual(rows[0]["publisher_domain"], "publisher.example")
+
     def test_publisher_identity_normalizes_alias_domains(self):
         self.assertEqual(
             collector._publisher_key({
