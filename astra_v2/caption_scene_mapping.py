@@ -43,7 +43,8 @@ def scene_caption_mapping_report(candidate: dict, sidecar: dict) -> dict:
     if any(not isinstance(row, dict) for row in summary):
         return {"complete": False, "scene_count": len(expected), "reason": "scene_coverage_summary_row_invalid"}
     summary_by_id = {row.get("scene_id"): row for row in summary}
-    if len(summary_by_id) != len(expected) or set(summary_by_id) != set(expected):
+    if (len(summary) != len(expected) or len(summary_by_id) != len(expected)
+            or set(summary_by_id) != set(expected)):
         return {"complete": False, "scene_count": len(expected), "reason": "scene_coverage_summary_ambiguous"}
     for scene_id, scene in expected.items():
         coverage = summary_by_id.get(scene_id)
