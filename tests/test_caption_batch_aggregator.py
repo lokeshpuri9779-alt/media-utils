@@ -5,7 +5,8 @@ from unittest.mock import patch
 from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import (
-    aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics, main,
+    aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
+    cross_lane_title_collision_diagnostics, main,
 )
 from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
 
@@ -395,6 +396,30 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             {"content_type": "money_business", "premise": "A baker discovers a handwritten recipe beneath an old kitchen floor"},
         ]
         self.assertEqual(cross_lane_similarity_diagnostics(candidates), [])
+
+    def test_cross_lane_exact_title_collision_is_reported_as_advisory(self):
+        candidates = [
+            {"content_type": "psychology", "content_id": "psych-1", "title": "The Missing Signal"},
+            {"content_type": "what_if", "content_id": "whatif-1", "title": "  the   missing signal  "},
+            {"content_type": "mystery", "content_id": "mystery-1", "title": "The Lost Key"},
+        ]
+        findings = cross_lane_title_collision_diagnostics(candidates)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["title"], "The Missing Signal")
+        self.assertEqual(
+            {item["lane"] for item in findings[0]["matches"]},
+            {"psychology", "what_if"},
+        )
+        self.assertEqual(findings[0]["classification"], "advisory_cross_lane_title_collision")
+        self.assertTrue(findings[0]["human_review_recommended"])
+        self.assertFalse(findings[0]["publication_blocked"])
+
+    def test_cross_lane_title_collision_ignores_same_lane_reuse(self):
+        candidates = [
+            {"content_type": "mystery", "content_id": "m1", "title": "The Lost Key"},
+            {"content_type": "mystery", "content_id": "m2", "title": "The Lost Key"},
+        ]
+        self.assertEqual(cross_lane_title_collision_diagnostics(candidates), [])
 
     def test_cross_lane_similarity_threshold_must_be_valid(self):
         with self.assertRaisesRegex(ValueError, "threshold"):
