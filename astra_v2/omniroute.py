@@ -125,7 +125,7 @@ def validate_beat_quality(beats, provider="OmniRoute", title=""):
 def _visual_retry_guidance(previous, reason):
     """Give the free provider exact beat-level repair instructions without relaxing validation."""
     lines = [
-        "\\nCORRECTION REQUIRED: Repair the previous candidate below; do not restart from a new premise. ",
+        "\nCORRECTION REQUIRED: Repair the previous candidate below; do not restart from a new premise. ",
         "Preserve its valid title, premise, question, causal chain and all passing beats. ",
         "Change only the visual tag, visual_prompt, environment or scene-action fields that fail validation. ",
         "The visual tag is an exact animal class: visual='fox' requires the literal word 'fox' ",
@@ -137,11 +137,11 @@ def _visual_retry_guidance(previous, reason):
         "into visual_prompt as 'Environment tag: <story_environment>.' Every beat MUST include headline, ",
         "speech, visual, visual_prompt, story_environment, label, and story_beat. Each visual_prompt must ",
         "describe one concrete, simple visible action by that same animal in its supported story_environment. ",
-        "Describe one simple visible action only. Never omit visual_prompt; never omit visual_prompt. "
-        "Never use human actors. ",
+        "Describe one simple visible action only. Never omit visual_prompt. The model must never omit visual_prompt. "
+        "Never use human actors or human professions; recast every acting role as a supported animal. ",
         "Use only supported animals, poses and reusable ",
         "props; never add an untagged third animal or describe unsupported interactions. Keep natural narration ",
-        "length, the original story logic and the required JSON schema.\\n",
+        "length, the original story logic and the required JSON schema.\n",
     ]
     beats = previous.get("beats") if isinstance(previous, dict) else None
     if isinstance(beats, list):
@@ -164,10 +164,10 @@ def _visual_retry_guidance(previous, reason):
                 issues.append(scene_issue)
             if environment not in SCENES:
                 issues.append("unsupported story_environment")
-            elif not re.search(r"\\b" + re.escape(environment) + r"\\b", str(prompt or ""), re.I):
+            elif not re.search(r"\b" + re.escape(environment) + r"\b", str(prompt or ""), re.I):
                 issues.append("story_environment " + repr(environment) + " is missing from visual_prompt")
             if issues:
-                lines.append("Beat " + str(index) + " repair: " + "; ".join(issues) + ".\\n")
+                lines.append("Beat " + str(index) + " repair: " + "; ".join(issues) + ".\n")
     if isinstance(previous, dict):
         compact = {
             key: previous.get(key) for key in ("title", "question", "answer")
@@ -180,9 +180,9 @@ def _visual_retry_guidance(previous, reason):
                     "story_environment", "label", "story_beat") if key in beat}
                 for beat in beats if isinstance(beat, dict)
             ]
-        lines.append("Previous candidate JSON to repair: " + json.dumps(compact, ensure_ascii=False) + "\\n")
+        lines.append("Previous candidate JSON to repair: " + json.dumps(compact, ensure_ascii=False) + "\n")
     else:
-        lines.append("Validation issue: " + str(reason) + "\\n")
+        lines.append("Validation issue: " + str(reason) + "\n")
     return "".join(lines)
 
 def _enabled(name, secret):
@@ -228,7 +228,7 @@ def _openai_compatible(provider, base_url, model, secret, excluded_titles, retry
         error = payload.get("error") if isinstance(payload, dict) else {}
         error = error if isinstance(error, dict) else {}
         code = re.sub(r"[^A-Za-z0-9_.-]", "", str(error.get("code", "")))[:80]
-        message = re.sub(r"[\\r\\n\\t]+", " ", str(error.get("message", "")))
+        message = re.sub(r"[\\r\n\\t]+", " ", str(error.get("message", "")))
         message = re.sub(r"[^A-Za-z0-9 .,;:_/()'=-]", "", message)[:180]
         detail = (" code=" + code if code else "") + (" message=" + message if message else "")
         raise RuntimeError(provider + " HTTP " + str(exc.code) + detail) from exc
