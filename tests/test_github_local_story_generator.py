@@ -291,6 +291,50 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(normalized["performance_scenes"][0]["speech"],
                          item["performance_scenes"]["hook"]["speech"])
 
+    def test_brain_puzzle_rejects_the_vanishing_coin_unearned_master_key(self):
+        candidate = {
+            "title": "The Vanishing Coin",
+            "premise": "A locked box and an old coin lead to a treasure map and a strange reveal.",
+            "question": "What could the coin unlock?",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A locked box sits in an empty room. A coin appears beside it. What is the secret?"},
+                {"role": "thinking_pause", "speech": "Pause and guess what happens next."},
+                {"role": "answer", "speech": "The coin is a master key that fits every lock in town."},
+                {"role": "explanation", "speech": "The coin reveals the town's legacy."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "two concrete clues or constraints"):
+            validate_lane_content(candidate, "brain_puzzle")
+
+    def test_brain_puzzle_requires_deduction_not_a_surprise_reveal(self):
+        candidate = {
+            "title": "The Sheep That Remain",
+            "premise": "A wording puzzle asks how many sheep remain after all but nine escape.",
+            "question": "How many sheep remain?",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A farmer has seventeen sheep. All but nine escape. How many remain?"},
+                {"role": "thinking_pause", "speech": "Pause and think before you answer."},
+                {"role": "answer", "speech": "The answer is nine."},
+                {"role": "explanation", "speech": "Because 'all but nine' means nine stayed; the other eight escaped."},
+            ],
+        }
+        validate_lane_content(candidate, "brain_puzzle")
+
+    def test_brain_puzzle_rejects_answer_without_a_reasoned_explanation(self):
+        candidate = {
+            "title": "The Sheep That Remain",
+            "premise": "A wording puzzle asks how many sheep remain after all but nine escape.",
+            "question": "How many sheep remain?",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A farmer has seventeen sheep. All but nine escape. How many remain?"},
+                {"role": "thinking_pause", "speech": "Pause and think before you answer."},
+                {"role": "answer", "speech": "The answer is nine."},
+                {"role": "explanation", "speech": "Nine."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "show the deduction"):
+            validate_lane_content(candidate, "brain_puzzle")
+
     def test_compact_puzzle_candidate_validates_with_four_beats(self):
         lines = [
             "A farmer starts with seventeen sheep, but all except nine escape overnight during a storm.",
