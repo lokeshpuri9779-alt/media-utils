@@ -39,4 +39,4 @@ Tests (no YouTube calls):
 python -m unittest tests.test_meta_youtube_upload tests.test_meta_pipeline -v
 ```
 
-GitHub Actions CI is not required and is not enabled by these steps.
+The commands above do not start GitHub Actions. Repository CI separately runs the uploader's no-network regression tests; passing CI is not evidence of a live upload.
