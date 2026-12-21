@@ -16,9 +16,6 @@ class RendererCompatibleAnthologyTests(unittest.TestCase):
     def test_new_story_has_explicit_cast_environment_and_scene_directions(self):
         story = next(
             item for item in catalog()
-            if item["content_id"].endswith("REPLACE")
-        ) if False else next(
-            item for item in catalog()
             if item["title"] == "The Fox and the Stuck Garden Gate"
         )
         self.assertEqual(story["story_cast"], ["fox"])
