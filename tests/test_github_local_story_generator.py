@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -33,6 +33,44 @@ def sample():
 
 
 class GithubLocalStoryGeneratorTests(unittest.TestCase):
+    def test_factual_explainer_lanes_require_real_world_content(self):
+        for lane in FACTUAL_EXPLAINER_LANES:
+            with self.subTest(lane=lane):
+                prompt = _build_prompt(lane, [], 42)
+                self.assertIn("FACTUAL EXPLAINER CONTRACT", prompt)
+                self.assertIn("NOT fiction", prompt)
+                self.assertIn("established real-world", prompt)
+
+    def test_factual_explainer_rejects_obvious_fictional_time_travel_scripts(self):
+        candidate = {
+            "title": "The Timeless Echo",
+            "premise": "Imagine a world where a clock tower reveals a hidden timeline.",
+            "question": "What if time could move backwards?",
+            "performance_scenes": [
+                {"role": role, "speech": speech}
+                for role, speech in zip(
+                    ("curiosity_hook", "surprising_fact", "explanation", "why_it_matters"),
+                    (
+                        "Imagine a world where a clock tower chimes backwards.",
+                        "A hidden timeline changes the past.",
+                        "A temporal anomaly freezes time.",
+                        "The secret chamber rewrites history.",
+                    ),
+                )
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "requires a real-world factual explainer"):
+            validate_lane_content(candidate, "science_explained")
+
+    def test_creative_and_hypothetical_lanes_keep_their_existing_contract(self):
+        candidate = {
+            "title": "A Fictional Clock",
+            "premise": "What if a clock could stop time?",
+            "performance_scenes": [],
+        }
+        validate_lane_content(candidate, "what_if")
+        validate_lane_content(candidate, "money_business")
+
     def test_prompt_prioritizes_first_words_hook_and_readable_caption_rhythm(self):
         prompt = _build_prompt("mystery", [], 1)
         self.assertIn("first 3–5 spoken words", prompt)

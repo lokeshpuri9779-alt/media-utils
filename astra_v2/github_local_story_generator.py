@@ -47,6 +47,48 @@ STRUCTURE_NAMES = {
     )},
     **{lane: "news_context_impact" for lane in ("current_news", "trending_topics")},
 }
+
+FACTUAL_EXPLAINER_LANES = {"science_explained", "geography_gk", "psychology", "india_gk"}
+
+FACTUAL_LANE_PROMPT = (
+    "FACTUAL EXPLAINER CONTRACT: This lane is a real-world factual explainer or quiz, NOT fiction. "
+    "Choose one specific, established real-world fact or concept that directly belongs to the assigned lane. "
+    "Explain what is actually known, why it happens, and one concrete implication or example. "
+    "Do not create a fictional world, invented clock, secret chamber, hidden timeline, time loop, temporal anomaly, "
+    "imaginary discovery, invented historical event, or made-up mystery. Do not use 'imagine a world', 'what if', "
+    "or 'in this fictional scenario' as a substitute for a factual answer. If the fact is uncertain, choose a "
+    "different well-established topic instead of guessing. Any source pack is unverified research context, not proof; "
+    "do not claim a source proves something unless its supplied title/summary directly supports that exact point. "
+    "For India GK, ask one precise question with one defensible answer. For science, explain a real mechanism. "
+    "For geography, use a real named place or physical process. For psychology, describe a recognised concept without "
+    "inventing a study or clinical claim. "
+)
+
+FICTION_MARKERS = re.compile(
+    r"\b(?:imagine a world|fictional scenario|time travel|time loop|temporal anomaly|hidden timeline|"
+    r"time itself froze|rewrite history|rewrites history|secret chamber|invented discovery)\b",
+    re.IGNORECASE,
+)
+
+
+def validate_lane_content(candidate: dict, lane: str) -> None:
+    """Reject obvious fiction in lanes whose contract requires real-world facts."""
+    if lane not in FACTUAL_EXPLAINER_LANES:
+        return
+    scenes = candidate.get("performance_scenes")
+    narration = " ".join(
+        str(scene.get("speech") or "")
+        for scene in scenes if isinstance(scene, dict)
+    ) if isinstance(scenes, list) else ""
+    combined = " ".join((str(candidate.get("title") or ""),
+                         str(candidate.get("premise") or ""),
+                         str(candidate.get("question") or ""), narration))
+    match = FICTION_MARKERS.search(combined)
+    if match:
+        raise ValueError(
+            f"{lane} requires a real-world factual explainer; fictional marker rejected: {match.group(0)!r}"
+        )
+
 MODEL_REPO = "Qwen/Qwen3-4B-GGUF"
 MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
 MODEL_FILE = "Qwen3-4B-Q4_K_M.gguf"
@@ -69,19 +111,19 @@ LANES = {
     "thriller": "A tense, escalating thriller with a ticking clock and clever resolution.",
     "moral_dilemma": "A moral dilemma where the protagonist's choice changes the meaning of the story.",
     "weird_facts": "A bizarre, highly entertaining curiosity story; use imaginative hypotheticals and clearly framed fiction when useful.",
-    "science_explained": "A mind-bending science-inspired thought experiment. Never invent real studies, researchers, journals, experiments, discoveries or measured results; frame speculative ideas as clear what-if scenarios.",
+    "science_explained": "Explain one real, established scientific principle or phenomenon accurately in plain English. Use a concrete real-world example; do not turn this lane into fiction, time travel, fantasy, or an unsupported thought experiment.",
     "history_gk": "A dramatic historical what-if, alternate timeline, or history-inspired mystery; distinguish invented scenarios from real history.",
-    "geography_gk": "A strange map mystery or geography puzzle. Clearly label invented places and scenarios as fictional; never invent scientists, coordinates, geological findings or real-world anomalies.",
+    "geography_gk": "Explain a real place, border, landform, river, climate pattern, map fact, or geographic process. Use accurate real-world geography; never invent places, anomalies, coordinates, or fictional mysteries.",
     "world_gk": "A fast, surprising world-knowledge entertainment piece built around a curiosity gap or twist.",
     "myth_vs_fact": "A playful myth-busting-style story or fictional misconception reveal; do not claim invented examples are real.",
     "brain_puzzle": "A fair, solvable brain teaser; give viewers time to think before revealing the answer.",
     "logic_puzzle": "A compact logic puzzle with enough information for one defensible solution.",
     "riddle": "A clever, original riddle with a satisfying, unambiguous answer.",
     "quick_quiz": "A fast three-question quiz with clear answers and a memorable explanation.",
-    "psychology": "A relatable mind-game or surprising behaviour thought experiment. Never invent brain scans, experiments, studies or clinical findings; label imaginary setups as fictional.",
+    "psychology": "Explain a real, well-established cognitive or behavioural concept with a practical everyday example. Do not invent experiments, studies, brain scans, diagnoses, or fictional phenomena.",
     "money_business": "A high-stakes fictional business dilemma, money trap or startup twist. Make the hypothetical setup clear; never invent investor track records, market statistics or real company events.",
     "tech_explained": "A futuristic tech concept, AI what-if, or imaginative invention scenario with a strong reveal.",
-    "india_gk": "An entertaining India-themed quiz or mystery built on well-established knowledge. Give one precise, unambiguous answer; label alternate history and invented mysteries as fictional.",
+    "india_gk": "Create a factual India general-knowledge quiz using established history, geography, civics, culture, science, or heritage. Give one precise, unambiguous answer and explain why it is correct. Never invent a mystery, event, person, place, or alternate history.",
     "space_facts": "A jaw-dropping space scenario, cosmic mystery, or astronomy-inspired thought experiment.",
     "nature_facts": "A strange animal or nature mystery, imaginative survival scenario, or wildlife-inspired twist.",
     "human_body": "A fascinating body-themed mystery or hypothetical challenge; avoid medical advice and label fiction clearly.",
@@ -426,6 +468,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         retry_block,
         "Format is narration plus synchronized captions only: no visual descriptions, no animation directions, no B-roll instructions. ",
         f"Content direction: {LANES[lane]} ",
+        FACTUAL_LANE_PROMPT if lane in FACTUAL_EXPLAINER_LANES else "",
         evidence_rule,
         source_context,
         puzzle_rule,
@@ -730,6 +773,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_keyed_scene_roles(parsed, lane)
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
+            validate_lane_content(validated, lane)
             validate_news_source_alignment(validated, sources, lane)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
