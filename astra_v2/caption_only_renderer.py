@@ -11,6 +11,7 @@ import math
 import re
 import subprocess
 import tempfile
+import time
 import wave
 from pathlib import Path
 
@@ -324,8 +325,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     if caption_style not in {"control", "kinetic", "cinematic", "editorial", "neon", "paper", "varied"}:
         raise ValueError("Unsupported caption style")
     # Import lazily so text-only validation/tests do not download or initialize models.
+    render_started = time.monotonic()
+    print("ASTRA_RENDER_STAGE=voice_engine_init", flush=True)
     from studio_renderer import voice_engine
     engine = voice_engine()
+    print(f"ASTRA_RENDER_STAGE=voice_engine_ready elapsed={time.monotonic()-render_started:.2f}s", flush=True)
     if scene_narrations is None:
         caption_rows = [
             {"caption": chunk, "scene_index": None, "scene_id": None}
@@ -381,7 +385,10 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             samples = samples * (0.72 / peak)
         return samples
 
+    audio_started = time.monotonic()
+    print("ASTRA_RENDER_STAGE=kokoro_synthesis_start", flush=True)
     continuous_audio = synthesize_at(float(speed))
+    print(f"ASTRA_RENDER_STAGE=kokoro_synthesis_done elapsed={time.monotonic()-audio_started:.2f}s", flush=True)
     audio_duration = len(continuous_audio) / RATE
     durations = _caption_durations(chunks, audio_duration)
     pauses = [0.0] * max(0, len(chunks) - 1)
@@ -429,6 +436,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         segment_list = work / "video-segments.txt"
         segment_paths = []
         visual_shots = []
+        print(f"ASTRA_RENDER_STAGE=visual_encode_start captions={len(chunks)}", flush=True)
         for index, (phrase, duration) in enumerate(zip(chunks, durations)):
             pause = pauses[index] if index < len(pauses) else 0.0
             segment_duration = duration + pause
@@ -449,6 +457,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                 visual_index = index * 100 + sub_index
                 frame = work / f"caption-frame-{index:04d}-{sub_index:02d}.png"
                 segment = work / f"segment-{index:04d}-{sub_index:02d}.mp4"
+                shot_started = time.monotonic()
                 _cinematic_scene_frame(
                     phrase, frame, visual_index, caption_index=index,
                     visual_context=scene_visual_contexts.get(row["scene_id"], phrase),
@@ -485,7 +494,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                     "-r", str(FPS), "-pix_fmt", "yuv420p", str(segment),
                 ]
-                subprocess.run(segment_command, check=True, capture_output=True, text=True)
+                subprocess.run(segment_command, check=True, capture_output=True, text=True, timeout=60)
+                print(f"ASTRA_RENDER_SHOT={len(segment_paths)+1} caption={index+1}/{len(chunks)} subshot={sub_index+1}/{len(shot_durations)} elapsed={time.monotonic()-shot_started:.2f}s", flush=True)
                 if not segment.is_file() or segment.stat().st_size < 1024:
                     raise RuntimeError(
                         f"FFmpeg did not produce visual subshot {index}:{sub_index}"
@@ -497,11 +507,16 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         _write_concat_manifest(segment_list, segment_paths)
         command = _final_assembly_command(segment_list, concat_path, target)
         ffmpeg = get_ffmpeg_exe()
-        subprocess.run(command, check=True, capture_output=True, text=True)
+        print(f"ASTRA_RENDER_STAGE=final_mux_start segments={len(segment_paths)}", flush=True)
+        mux_started = time.monotonic()
+        subprocess.run(command, check=True, capture_output=True, text=True, timeout=120)
+        print(f"ASTRA_RENDER_STAGE=final_mux_done elapsed={time.monotonic()-mux_started:.2f}s", flush=True)
         if not target.is_file() or target.stat().st_size < 1024:
             raise RuntimeError("FFmpeg did not produce a valid MP4 file")
         # Require both streams to decode before marking the MP4 ready for review.
+        print("ASTRA_RENDER_STAGE=stream_validation_start", flush=True)
         _verify_mp4_streams(target)
+        print(f"ASTRA_RENDER_STAGE=complete elapsed={time.monotonic()-render_started:.2f}s", flush=True)
         captioned_words = sum(len(row["caption"].split()) for row in manifest)
         scene_coverage = []
         if scene_narrations is not None:
