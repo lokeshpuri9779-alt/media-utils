@@ -21,6 +21,9 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
             "premise": "A simple science explanation.",
             "production_ready": False,
             "published": False,
+            "performance_scenes": [
+                {"scene_id": "hook", "speech": "A short explainer"},
+            ],
         }
         (self.root / "candidate.json").write_text(json.dumps(self.candidate))
         (self.root / "rayvan-short.review.json").write_text(json.dumps({
