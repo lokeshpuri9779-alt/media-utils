@@ -771,17 +771,50 @@ def editorial_evidence_status(lane: str, sources: list[dict] | None = None) -> d
     }
 
 
+NEWS_ANCHOR_STOPWORDS = set("""
+about after again against also among and are been before being between breaking could
+from have into latest more most news over says said that their there these this those
+today with would your india indian world report reports reporting launch launches
+announces announced introduces introducing update updates
+""".split())
+
+
+def _news_anchor_tokens(value: str) -> set[str]:
+    """Return distinctive headline tokens for conservative topic matching."""
+    return {
+        token for token in re.findall(r"[a-z0-9]+", str(value or "").casefold())
+        if len(token) >= 4 and token not in NEWS_ANCHOR_STOPWORDS and not token.isdigit()
+    }
+
+
 def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
-    """Reject news narration that reverses the latest source's reported action."""
+    """Require news scripts to stay anchored to at least one supplied headline."""
     if lane not in {"current_news", "trending_topics"} or not sources:
         return
-    latest = max(sources, key=lambda item: str(item.get("published") or ""))
-    headline = str(latest.get("title") or "")
     narration = " ".join([
         str(candidate.get("title") or ""), str(candidate.get("premise") or ""),
         str(candidate.get("question") or ""),
         *[str(scene.get("speech") or "") for scene in candidate.get("performance_scenes", []) if isinstance(scene, dict)],
     ])
+    candidate_tokens = _news_anchor_tokens(narration)
+    matching_sources = []
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        headline = str(source.get("title") or "")
+        overlap = candidate_tokens & _news_anchor_tokens(headline)
+        if len(overlap) >= 2:
+            matching_sources.append((source, overlap))
+    if not matching_sources:
+        raise ValueError(
+            "News source topic mismatch: candidate has fewer than two distinctive terms "
+            "in common with every supplied headline"
+        )
+    latest = max(
+        (item[0] for item in matching_sources),
+        key=lambda item: str(item.get("published") or ""),
+    )
+    headline = str(latest.get("title") or "")
     # A withdrawn plea is a completed procedural action, not an ongoing legal fight.
     if re.search(r"\b(withdraw|withdraws|withdrew|withdrawn)\b", headline, re.I):
         ongoing = r"\b(fight|fights|fighting|challenge|challenges|challenging|appeal|appeals|appealing|contest|contests|contesting|filed|filing)\b"

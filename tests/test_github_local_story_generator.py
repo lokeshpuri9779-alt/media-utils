@@ -140,6 +140,40 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Never make every caption the same length", prompt)
         self.assertIn("generic engagement bait", prompt)
 
+    def test_news_alignment_rejects_unanchored_fabricated_trending_story(self):
+        candidate = {
+            "title": "The Code of Echoes",
+            "premise": "A developer in Tokyo adds a mysterious line of code that could rewrite internet architecture.",
+            "question": "Could this hidden algorithm change the internet forever?",
+            "performance_scenes": [
+                {"role": "news_hook", "speech": "A single line of code in a GitHub repo could rewrite the internet."},
+                {"role": "what_changed", "speech": "A developer in Tokyo added a harmless line to a weather API."},
+            ],
+        }
+        sources = [
+            {"title": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6 - Anthropic",
+             "published": "2026-12-21T19:42:14+00:00"},
+            {"title": "Anthropic launches two new AI models, Claude Opus 5.6 and Claude Sonnet 5.6 - CNBC",
+             "published": "2026-12-21T19:30:01+00:00"},
+        ]
+        with self.assertRaisesRegex(ValueError, "News source topic mismatch"):
+            validate_news_source_alignment(candidate, sources, "trending_topics")
+
+    def test_news_alignment_accepts_candidate_anchored_to_headline(self):
+        candidate = {
+            "title": "Anthropic Introduces Claude Opus 5.6",
+            "premise": "Anthropic has introduced Claude Opus 5.6, a new AI model.",
+            "question": "What could this model mean for AI development?",
+            "performance_scenes": [
+                {"role": "news_hook", "speech": "Anthropic introduces Claude Opus 5.6."},
+            ],
+        }
+        sources = [
+            {"title": "Introducing Claude Opus 5.6 and Claude Sonnet 5.6 - Anthropic",
+             "published": "2026-12-21T19:42:14+00:00"},
+        ]
+        validate_news_source_alignment(candidate, sources, "trending_topics")
+
     def test_news_alignment_rejects_ongoing_fight_after_latest_withdrawal(self):
         candidate = {
             "title": "FDA License Fight Over Torii Restaurant",
