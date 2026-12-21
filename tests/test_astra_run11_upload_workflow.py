@@ -29,5 +29,16 @@ class AstraLegacyUploadWorkflowTests(unittest.TestCase):
                 self.assertNotIn("cloud_once.py", workflow)
 
 
+    def test_legacy_v2_publisher_is_hard_disabled_and_read_only(self):
+        workflow = Path(".github/workflows/astra-v2-publish.yml").read_text(encoding="utf-8")
+        self.assertIn("on: workflow_dispatch", workflow)
+        self.assertIn("if: false", workflow)
+        self.assertIn("permissions:\\n  contents: read\\n  actions: read", workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("schedule:", workflow)
+        self.assertNotIn("repository_dispatch:", workflow)
+
+
+
 if __name__ == "__main__":
     unittest.main()
