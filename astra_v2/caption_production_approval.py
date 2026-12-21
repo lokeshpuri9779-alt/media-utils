@@ -18,6 +18,7 @@ import stat
 
 from astra_v2.caption_handoff_contract import _canonical, _json, _sha256, verify_review_bundle
 from astra_v2.caption_editorial_signoff import verify_caption_editorial_approval
+from astra_v2.caption_scene_coverage import scene_caption_mapping_complete
 from astra_v2.warehouse_qa_evidence import (
     qa_evidence_digest, verify_qa_claim, verify_signed_qa_registry,
 )
@@ -57,13 +58,14 @@ def _external_registry(path, bundle_root):
     return registry
 
 
-def _caption_qa_summary(review: dict) -> dict:
+def _caption_qa_summary(review: dict, candidate: dict, sidecar: dict) -> dict:
     """Project only authenticated whole-video caption evidence; never infer scene coverage."""
     summary = {
         "status": "pass",
         "burned_in": review.get("burned_in_caption_evidence") is True,
         "coverage_scope": "whole_video_caption_track",
         "caption_coverage_complete": review.get("caption_coverage_complete") is True,
+        "scene_coverage_complete": scene_caption_mapping_complete(candidate, sidecar),
         "caption_phrases": review.get("caption_count"),
         "covered_words": review.get("captioned_words"),
         "failures": [],
@@ -388,7 +390,8 @@ def verify_caption_production_approval(
         Ed25519PublicKey.from_public_bytes(raw_key).verify(signature, _canonical(record))
     except (ValueError, TypeError, InvalidSignature) as exc:
         raise ValueError("production_approval_signature_invalid") from exc
-    caption_qa = _caption_qa_summary(review)
+    sidecar = _json(root / "rayvan-short.captions.json")
+    caption_qa = _caption_qa_summary(review, candidate, sidecar)
 
     return {
         "status": "production_approval_signature_verified_for_integration_review",
