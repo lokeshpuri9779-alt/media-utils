@@ -81,6 +81,10 @@ def verify_caption_lane_publish_authorization(
     )
     if release.get("status") != "caption_lane_queue_integration_authorization_verified":
         raise ValueError("queue_integration_authorization_not_verified")
+    if (release.get("scene_coverage_complete") is not True
+            or type(release.get("scene_count")) is not int
+            or release.get("scene_count") < 1):
+        raise ValueError("caption_lane_publish_scene_coverage_not_verified")
 
     platform = verify_caption_lane_platform_preflight(
         bundle_dir=root, receipt_path=platform_receipt_path,
@@ -121,6 +125,12 @@ def verify_caption_lane_publish_authorization(
             raise ValueError("caption_lane_platform_media_digest_mismatch:" + field)
     if record.get("content_id") != candidate_id or record.get("renderer") != "caption_only":
         raise ValueError("caption_lane_publish_record_invalid")
+    caption_qa = record.get("caption_qa")
+    if (not isinstance(caption_qa, dict)
+            or caption_qa.get("scene_coverage_complete") is not True
+            or type(caption_qa.get("scene_count")) is not int
+            or caption_qa.get("scene_count") != release.get("scene_count")):
+        raise ValueError("caption_lane_publish_scene_qa_mismatch")
     if evidence.get("platform_preflight_status") != platform.get("status"):
         raise ValueError("caption_lane_platform_evidence_status_mismatch")
     if evidence.get("platform_evidence_expires_at") != platform.get("evidence_expires_at"):
@@ -195,6 +205,8 @@ def verify_caption_lane_publish_authorization(
         "status": "caption_lane_single_upload_authorization_verified",
         "attempt_id": auth["attempt_id"],
         "candidate_id": candidate_id,
+        "scene_coverage_complete": True,
+        "scene_count": caption_qa["scene_count"],
         "channel_id": expected_channel_id,
         "authorized_by": signer,
         "made_for_kids": auth["made_for_kids"],
