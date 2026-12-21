@@ -65,7 +65,10 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("ASTRA_PUBLISHER_WORKFLOW: astra-v2-preload.yml",
                       read(ROOT / ".github/workflows/astra-schedule-watchdog.yml"))
         health_watch = read(ROOT / ".github/workflows/astra-v2-health-watch.yml")
-        self.assertIn("if age_minutes > 390 and not active_publishers and not active_preloads:", health_watch)
+        # The separate health watch is diagnostic only; it must not disable
+        # workflows or cancel publisher runs.
+        self.assertNotIn("gh workflow disable", health_watch)
+        self.assertNotIn("gh run cancel", health_watch)
 
     def test_all_production_paths_pin_the_same_artwork_pack(self):
         publisher, preload, longform = map(read, (PUBLISH, PRELOAD, LONGFORM))
