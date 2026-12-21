@@ -320,6 +320,9 @@ AUTHORED_ART_DIRECTION = {
 from astra_v2.anthology_art_direction_batch_4 import BATCH as _ART_DIRECTION_BATCH_4
 AUTHORED_ART_DIRECTION.update(_ART_DIRECTION_BATCH_4)
 
+from astra_v2.anthology_art_direction_batch_5 import BATCH as _ART_DIRECTION_BATCH_5
+AUTHORED_ART_DIRECTION.update(_ART_DIRECTION_BATCH_5)
+
 def catalog():
     stories = []
     for key, title, genre_label, answer, beats in PLOTS:

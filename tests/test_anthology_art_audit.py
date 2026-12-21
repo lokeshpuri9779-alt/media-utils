@@ -156,5 +156,25 @@ class AnthologyArtAuditTests(unittest.TestCase):
             self.assertFalse(report["publication_approved"])
 
 
+
+    def test_fifth_authored_direction_batch_is_complete_but_not_approved(self):
+        selected = {
+            "The Monkey and the Missing Banana",
+            "The Turtle and the Speedy Clock",
+            "The Cloud That Wanted a Hat",
+            "The Raccoon and the Midnight Bakery",
+        }
+        stories = [story for story in catalog() if story["title"] in selected]
+        self.assertEqual({story["title"] for story in stories}, selected)
+        for story in stories:
+            report = audit_story(story)
+            self.assertTrue(report["art_direction_complete"], report["gaps"])
+            self.assertEqual(len(story["story_beats"]), 4)
+            self.assertTrue(all(beat.get("visual_prompt") for beat in story["story_beats"]))
+            self.assertTrue(all(beat.get("scene_environment") for beat in story["story_beats"]))
+            self.assertFalse(report["artwork_approved"])
+            self.assertFalse(report["publication_approved"])
+
+
 if __name__ == "__main__":
     unittest.main()
