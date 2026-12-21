@@ -127,6 +127,37 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
         self.assertFalse(report["publisher_eligible"])
 
     @patch("astra_v2.caption_publisher_compatibility_audit.verify_caption_production_approval")
+    def test_rejects_caption_rows_reordered_across_source_scenes(self, verify):
+        self.candidate["performance_scenes"] = [
+            {"scene_id": "first", "speech": "First scene words"},
+            {"scene_id": "second", "speech": "Second scene words"},
+        ]
+        (self.root / "candidate.json").write_text(json.dumps(self.candidate))
+        (self.root / "rayvan-short.captions.json").write_text(json.dumps({
+            "scene_caption_coverage_complete": True,
+            "scene_caption_coverage": [
+                {"scene_index": 1, "scene_id": "first", "expected_words": 3,
+                 "captioned_words": 3, "coverage_complete": True},
+                {"scene_index": 2, "scene_id": "second", "expected_words": 3,
+                 "captioned_words": 3, "coverage_complete": True},
+            ],
+            "captions": [
+                {"scene_index": 2, "scene_id": "second", "start": 0, "end": 1,
+                 "caption": "Second scene words"},
+                {"scene_index": 1, "scene_id": "first", "start": 1, "end": 2,
+                 "caption": "First scene words"},
+            ],
+        }))
+        self.verified["caption_qa"]["scene_coverage_complete"] = True
+        verify.return_value = self.verified
+        report = build_caption_publisher_compatibility_audit(
+            bundle_dir=self.root, independent_public_key="video-key",
+            editorial_public_key="editorial-key", qa_registry_path="/outside/qa.signed.json",
+            qa_public_key="qa-key", production_public_key="production-key")
+        self.assertFalse(report["publisher_required_fields_present"]["caption_qa.scene_coverage_complete"])
+        self.assertIn("caption_renderer_has_no_per_scene_caption_mapping", report["blockers"])
+
+    @patch("astra_v2.caption_publisher_compatibility_audit.verify_caption_production_approval")
     def test_unrestricted_publisher_profile_accepts_short_and_long_renders(self, verify):
         self.candidate["caption_duration_profile"] = "publisher_any_duration_v1"
         (self.root / "candidate.json").write_text(json.dumps(self.candidate))
