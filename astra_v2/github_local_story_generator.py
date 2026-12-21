@@ -581,6 +581,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "never introduce a new rule, object power, hidden key, or arbitrary revelation in the answer. "
         "A viewer must be able to derive the answer from the spoken challenge alone. Reject vague treasure stories, "
         "unexplained magic, 'master key' twists, and answers that merely sound surprising. "
+        "Never use an ambiguous trick answer. "
         if lane == "brain_puzzle" else
         "For puzzles and riddles, state all necessary conditions, make the answer logically "
         "deducible, and place the answer after a clear thinking pause such as 'Lock in your guess'. "
