@@ -84,12 +84,17 @@ class CaptionHandoffContractTests(unittest.TestCase):
 
     def test_authenticated_sidecar_projects_whole_video_caption_qa(self):
         verified_review = verify_review_bundle(self.root, self.public)
-        summary = _caption_qa_summary(verified_review)
+        candidate = json.loads((self.root / "candidate.json").read_text())
+        sidecar = json.loads((self.root / "rayvan-short.captions.json").read_text())
+        summary = _caption_qa_summary(verified_review, candidate, sidecar, {})
         self.assertEqual(summary, {
             "status": "pass",
             "burned_in": True,
             "coverage_scope": "whole_video_caption_track",
             "caption_coverage_complete": True,
+            "scene_coverage_complete": False,
+            "scene_coverage_scope": "source_scene_text_mapping_only",
+            "scene_count": 0,
             "caption_phrases": 2,
             "covered_words": 4,
             "failures": [],
@@ -100,7 +105,9 @@ class CaptionHandoffContractTests(unittest.TestCase):
         verified_review = verify_review_bundle(self.root, self.public)
         verified_review["caption_coverage_complete"] = False
         with self.assertRaisesRegex(ValueError, "caption_render_qa_not_verified"):
-            _caption_qa_summary(verified_review)
+            candidate = json.loads((self.root / "candidate.json").read_text())
+            sidecar = json.loads((self.root / "rayvan-short.captions.json").read_text())
+            _caption_qa_summary(verified_review, candidate, sidecar, {})
 
     def test_publisher_profile_is_authenticated_and_remains_not_publishable(self):
         self.candidate["caption_duration_profile"] = PUBLISHER_SHORT
