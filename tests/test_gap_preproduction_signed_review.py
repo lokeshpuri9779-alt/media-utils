@@ -39,10 +39,10 @@ def review_packet():
 
 
 def png_bytes():
-    image = Image.new("RGB", (512, 768), (20, 40, 60))
+    image = Image.new("RGB", (576, 1024), (20, 40, 60))
     draw = ImageDraw.Draw(image)
-    draw.ellipse((120, 160, 392, 560), fill=(180, 80, 40))
-    draw.rectangle((220, 300, 292, 480), fill=(220, 190, 60))
+    draw.ellipse((120, 160, 456, 800), fill=(180, 80, 40))
+    draw.rectangle((240, 380, 336, 680), fill=(220, 190, 60))
     output = io.BytesIO()
     image.save(output, format="PNG")
     return output.getvalue()
