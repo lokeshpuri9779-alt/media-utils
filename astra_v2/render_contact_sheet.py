@@ -14,16 +14,18 @@ import av
 from PIL import Image, ImageDraw
 
 
-def create_contact_sheet(video_path, output_path, *, duration_seconds=None, frame_count=4,
+def create_contact_sheet(video_path, output_path, *, duration_seconds=None, frame_count=None,
                          sample_times_seconds=None, reference_artwork=None,
                          wardrobe_reference_artwork=None, reference_root=None):
-    """Sample a few actual decoded frames; fail rather than invent evidence."""
+    """Sample actual decoded frames; align all authored beats when timings exist."""
     video = Path(video_path)
     output = Path(output_path)
     if not video.is_file() or video.stat().st_size == 0:
         raise ValueError("missing_nonempty_video")
-    if frame_count != 4:
-        raise ValueError("review_sheet_requires_four_samples")
+    if frame_count is None:
+        frame_count = len(sample_times_seconds) if sample_times_seconds is not None else 4
+    if type(frame_count) is not int or not 1 <= frame_count <= 24:
+        raise ValueError("review_sheet_requires_one_to_24_samples")
     try:
         container = av.open(str(video), mode="r")
     except Exception as exc:
@@ -45,7 +47,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         if sample_times_seconds is None:
             times = [round(duration * (2 * i + 1) / (2 * frame_count), 3)
                      for i in range(frame_count)]
-            strategy = "uniform_quartiles"
+            strategy = "uniform_quartiles" if frame_count == 4 else "uniform_samples"
         else:
             if (not isinstance(sample_times_seconds, (list, tuple))
                     or len(sample_times_seconds) != frame_count
@@ -104,7 +106,8 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         wardrobe_images, wardrobe_metadata = load_reference_entries(
             wardrobe_reference_artwork, "wardrobe_id", "wardrobe")
         panel_items_count = len(character_images) + len(wardrobe_images)
-        panel_height = max(1280, panel_items_count * 320)
+        sample_rows = max(2, (frame_count + 1) // 2)
+        panel_height = max(1280, sample_rows * 640, panel_items_count * 320)
         sheet = Image.new("RGB", (1080 if panel_items_count else 720, panel_height),
                           (24, 24, 24))
         for i, timestamp in enumerate(times):
@@ -149,8 +152,8 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
     draw = ImageDraw.Draw(sheet)
     for i, timestamp in enumerate(times):
         x, y = (i % 2) * 360, (i // 2) * 640
-        draw.rectangle((x, y, x + 135, y + 24), fill=(0, 0, 0))
-        draw.text((x + 8, y + 5), f"Sample {i + 1}  {timestamp:.1f}s", fill=(255, 255, 255))
+        draw.rectangle((x, y, x + 190, y + 24), fill=(0, 0, 0))
+        draw.text((x + 8, y + 5), f"Scene {i + 1:02d}  {timestamp:.1f}s", fill=(255, 255, 255))
     output.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(output, format="JPEG", quality=78, optimize=True)
     # Bind the exact sampled JPEG as well as its source MP4. A replacement
@@ -172,7 +175,9 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         "visual_review": "required",
         "semantic_quality": "not_verified",
         "publication_approval": False,
-        "evidence_scope": "Four sampled decoded frames, not a complete video or semantic pass",
+        "evidence_scope": (
+            f"{frame_count} sampled decoded frames, not a complete video or semantic pass"
+        ),
     }
     output.with_suffix(".json").write_text(
         json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
