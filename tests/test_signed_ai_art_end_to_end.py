@@ -9,8 +9,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from PIL import Image
+from cryptography.hazmat.primitives import serialization
 
 from astra_v2.omniroute_image_assets import preproduce, export_reviewed_render_manifest
+from astra_v2.artwork_review_signoff import sign_artwork_review
 from astra_v2.story_art_direction import bind_reviewed_scenes
 from astra.asset_library import draw_asset_for_scene, load_assets
 from artwork_review_test_utils import reviewer_keypair, signed_review
@@ -44,7 +46,24 @@ class SignedArtEndToEndTests(unittest.TestCase):
                        return_value={"passed": True}):
                 produced = preproduce(queue, root, generator=lambda prompt: image_bytes())
                 asset = produced["assets"][0]
-                decision = signed_review(asset, self.private_key)
+                preproduction_path = root / "preproduction.json"
+                preproduction_path.write_text(json.dumps(produced))
+                private_path = root / "reviewer.pem"
+                private_path.write_bytes(self.private_key.private_bytes(
+                    serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
+                    serialization.NoEncryption()))
+                private_path.chmod(0o600)
+                public_path = root / "reviewer.pub"
+                public_path.write_text(self.public_key)
+                receipt_path = root / "signed-review.json"
+                sign_artwork_review(
+                    preproduction_path=preproduction_path, root=root,
+                    request_sha256=asset["request_sha256"],
+                    private_key_path=private_path, trusted_public_key_path=public_path,
+                    reviewer_id="reviewer-01", output_path=receipt_path,
+                    confirm_visual_review=True, semantic_match=True,
+                    character_continuity=True)
+                decision = json.loads(receipt_path.read_text())
                 manifest = root / "art" / "manifest.json"
                 result = export_reviewed_render_manifest(
                     produced, root, {asset["request_sha256"]: decision}, manifest)
