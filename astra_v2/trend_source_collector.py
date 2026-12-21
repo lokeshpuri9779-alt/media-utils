@@ -411,16 +411,24 @@ def collect(direction: str, output: str) -> list[dict]:
     if direction == "current_news":
         sources = _parse_feed(NEWS_URL, 20)
     elif direction == "trending_topics":
-        trends = _parse_feed(TRENDS_URL, 12)
+        try:
+            trends = _parse_feed(TRENDS_URL, 12)
+        except Exception as exc:
+            # Google Trends is a useful discovery feed, not a single point of
+            # failure. Continue with the lane's bounded India news queries.
+            print(f"Skipping Google Trends RSS: {_source_error_label(exc)}")
+            trends = []
         sources = list(trends)
         queries = [trend["title"] for trend in trends[:5]]
+        if not queries:
+            queries = list(_query_variants(direction))
         for query_text in queries:
             query = urllib.parse.urlencode({"q": query_text, "hl": "en-IN", "gl": "IN", "ceid": "IN:en"})
             url = "https://news.google.com/rss/search?" + query
             try:
                 sources.extend(_parse_feed(url, 4))
             except Exception as exc:  # Keep other independently retrieved feeds usable.
-                print(f"Skipping one trend news lookup: {type(exc).__name__}")
+                print(f"Skipping one trend news lookup: {_source_error_label(exc)}")
     else:
         sources = []
         for query_text in _query_variants(direction):
