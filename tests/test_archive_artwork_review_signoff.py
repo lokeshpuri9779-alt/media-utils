@@ -21,7 +21,7 @@ class ArchiveArtworkSignoffTests(unittest.TestCase):
             image = root / "scene.png"
             Image.new("RGB", (540, 960), (40, 80, 120)).save(image, format="PNG")
             digest = hashlib.sha256(image.read_bytes()).hexdigest()
-            row = {"id": "scene-001", "status": "pending_review", "category": "background",
+            row = {"id": "scene-001", "status": "pending_review", "source_status": "review_only", "category": "background",
                    "story_content_id": "story-a", "scene_id": "001",
                    "artifact": {"sha256": digest, "uri": "s3://bucket/scene-001.png"}}
             receipt = root / "receipt.json"
