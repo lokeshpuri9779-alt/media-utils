@@ -12,6 +12,7 @@ class ImageQueueSceneFilterTests(unittest.TestCase):
             "story": {
                 "content_id": "filter-story",
                 "title": "Scene filter test",
+                "visual_bible": {"style": "warm illustrated storybook"},
                 "story_beats": [
                     {"speech": "First scene happens.", "visual_prompt": "First scene"},
                     {"speech": "Second scene happens.", "visual_prompt": "Second scene"},
