@@ -62,6 +62,15 @@ class AssetLibraryTests(unittest.TestCase):
         ))
         self.assertNotEqual(frame.getpixel((90, 160)), (12, 18, 30))
 
+    def test_rejects_fully_transparent_foreground_asset(self):
+        transparent = Image.new("RGBA", (300, 400), (0, 0, 0, 0))
+        transparent.save(self.root / "art" / "assets" / "fox.png")
+        frame = Image.new("RGB", (180, 320), (12, 18, 30))
+        self.assertFalse(draw_asset_for_scene(
+            frame, {"story_subject": "fox", "visual": "forest"}, 1.0, self.manifest
+        ))
+        self.assertEqual(frame.getpixel((90, 160)), (12, 18, 30))
+
     def test_unknown_scene_keeps_existing_renderer_fallback(self):
         self.assertIsNone(select_asset({"visual": "planet", "speech": "orbit"}, self.manifest))
 
