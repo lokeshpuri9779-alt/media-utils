@@ -1,0 +1,177 @@
+name: ASTRA Create Review-Gated Journal Proposal
+
+on:
+  workflow_dispatch:
+    inputs:
+      expected_base_sha:
+        description: "Exact current astra-caption-journal commit SHA"
+        required: true
+        type: string
+      event:
+        description: "One valid next journal event"
+        required: true
+        type: string
+      lane:
+        description: "Lane for this event"
+        required: true
+        type: string
+      candidate_id:
+        description: "Exact candidate identity"
+        required: true
+        type: string
+      fields_json:
+        description: "Optional JSON object for event fields"
+        required: false
+        default: "{}"
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: astra-journal-proposal-creator
+  cancel-in-progress: false
+
+jobs:
+  propose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned verification dependencies
+        run: python -m pip install --disable-pip-version-check "cryptography==46.0.1" "httpx==0.28.1"
+      - name: Verify protected base and capture exact journal snapshot
+        uses: actions/github-script@v7
+        env:
+          EXPECTED_BASE_SHA: ${{ inputs.expected_base_sha }}
+          EVENT: ${{ inputs.event }}
+          LANE: ${{ inputs.lane }}
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
+          FIELDS_JSON: ${{ inputs.fields_json }}
+        with:
+          script: |
+            const fs = require('fs');
+            const expected = process.env.EXPECTED_BASE_SHA;
+            if (!/^[0-9a-f]{40}$/.test(expected || '')) {
+              throw new Error('expected_base_sha_invalid');
+            }
+            const {owner, repo} = context.repo;
+            const branch = (await github.rest.repos.getBranch({
+              owner, repo, branch: 'astra-caption-journal'
+            })).data;
+            if (branch.commit.sha !== expected) {
+              throw new Error('journal_base_sha_stale');
+            }
+            if (branch.protected !== true || !branch.protection ||
+                !branch.protection.required_pull_request_reviews ||
+                !branch.protection.required_status_checks ||
+                !(branch.protection.required_status_checks.contexts || []).includes('caption-contracts')) {
+              throw new Error('journal_branch_protection_policy_incomplete');
+            }
+            const force = branch.protection.allow_force_pushes;
+            const deletion = branch.protection.allow_deletions;
+            if (!force || force.enabled !== false || !deletion || deletion.enabled !== false) {
+              throw new Error('journal_branch_force_or_deletion_policy_invalid');
+            }
+            const response = await github.rest.repos.getContent({
+              owner, repo, path: 'serial-journal.json', ref: expected
+            });
+            if (Array.isArray(response.data) || response.data.type !== 'file') {
+              throw new Error('journal_file_missing');
+            }
+            const journal = JSON.parse(Buffer.from(response.data.content, 'base64').toString('utf8'));
+            fs.writeFileSync('journal-proposal-input.json', JSON.stringify({
+              journal,
+              expected_base_sha: expected,
+              event: process.env.EVENT,
+              lane: process.env.LANE,
+              candidate_id: process.env.CANDIDATE_ID,
+              fields: JSON.parse(process.env.FIELDS_JSON || '{}')
+            }, null, 2));
+      - name: Build and validate one-event proposal
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from astra_v2.caption_lane_github_journal_pr import build_journal_pr_proposal
+          data = json.loads(Path("journal-proposal-input.json").read_text())
+          proposal = build_journal_pr_proposal(
+              data["journal"],
+              expected_base_sha=data["expected_base_sha"],
+              event=data["event"],
+              lane=data["lane"],
+              candidate_id=data["candidate_id"],
+              fields=data["fields"],
+          )
+          Path("journal-proposal.json").write_text(
+              json.dumps(proposal, sort_keys=True, indent=2) + "\n"
+          )
+          print(json.dumps({
+              "head_branch": proposal["head_branch"],
+              "before_digest": proposal["before_digest"],
+              "proposed_digest": proposal["proposed_digest"],
+              "event_count": proposal["proposed_event_count"],
+              "publication_authorized": False,
+              "upload_called": False,
+          }, sort_keys=True))
+          PY
+      - name: Create immutable proposal commit and open review PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const proposal = JSON.parse(fs.readFileSync('journal-proposal.json', 'utf8'));
+            const {owner, repo} = context.repo;
+            const expected = process.env.EXPECTED_BASE_SHA;
+            const branch = (await github.rest.repos.getBranch({
+              owner, repo, branch: 'astra-caption-journal'
+            })).data;
+            if (branch.commit.sha !== expected || branch.protected !== true) {
+              throw new Error('journal_base_changed_or_unprotected_before_write');
+            }
+            const existing = await github.rest.git.getRef({
+              owner, repo, ref: 'heads/' + proposal.head_branch
+            }).catch(error => {
+              if (error.status === 404) return null;
+              throw error;
+            });
+            if (existing) throw new Error('journal_proposal_branch_already_exists');
+            const blob = await github.rest.git.createBlob({
+              owner, repo, content: proposal.journal_content, encoding: 'utf-8'
+            });
+            const tree = await github.rest.git.createTree({
+              owner, repo, base_tree: branch.commit.commit.tree.sha,
+              tree: [{path: proposal.journal_path, mode: '100644', type: 'blob', sha: blob.data.sha}]
+            });
+            const commit = await github.rest.git.createCommit({
+              owner, repo, message: 'ASTRA: propose one serial journal event',
+              tree: tree.data.sha, parents: [expected]
+            });
+            if (commit.data.parents.length !== 1 || commit.data.parents[0].sha !== expected) {
+              throw new Error('journal_proposal_commit_parent_mismatch');
+            }
+            await github.rest.git.createRef({
+              owner, repo, ref: 'refs/heads/' + proposal.head_branch, sha: commit.data.sha
+            });
+            const pr = await github.rest.pulls.create({
+              owner, repo, title: proposal.title, body: proposal.body,
+              head: proposal.head_branch, base: proposal.base_branch,
+              maintainer_can_modify: false
+            });
+            core.info(JSON.stringify({
+              pull_request: pr.data.html_url,
+              number: pr.data.number,
+              head_sha: commit.data.sha,
+              proposed_digest: proposal.proposed_digest,
+              auto_merge: false,
+              publication_authorized: false,
+              upload_called: false
+            }));
+        env:
+          EXPECTED_BASE_SHA: ${{ inputs.expected_base_sha }}
