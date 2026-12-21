@@ -138,7 +138,7 @@ def _visual_retry_guidance(previous, reason):
         "speech, visual, visual_prompt, story_environment, label, and story_beat. Each visual_prompt must ",
         "describe one concrete, simple visible action by that same animal in its supported story_environment. ",
         "Describe one simple visible action only. Never omit visual_prompt; never omit visual_prompt. "
-        "Never use human actors. ",
+        "Never use human actors; recast every acting role as a supported animal that can be shown by the renderer. ",
         "Use only supported animals, poses and reusable ",
         "props; never add an untagged third animal or describe unsupported interactions. Keep natural narration ",
         "length, the original story logic and the required JSON schema.\\n",
@@ -395,6 +395,13 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "requires a supported story_environment",
                             "contains an untagged or third animal species",
                             "must use at most two animal protagonist species",
+                            "human_actor_not_supported_by_directed_icons",
+                            "embodied_character_not_supported_by_directed_icons",
+                            "unsupported_mechanical_rig_action_requires_scene_art",
+                            "unsupported_scene_scale_action_requires_scene_art",
+                            "unsupported_simultaneous_prop_motion_requires_scene_art",
+                            "signal_graphic_does_not_depict_narrated_event",
+                            "subject_icon_cannot_depict_narrated_interaction",
                         ))
                         if attempt < 2 and (environment_error or visual_contract_error):
                             if environment_error:
