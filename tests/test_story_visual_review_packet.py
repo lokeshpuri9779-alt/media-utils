@@ -1040,7 +1040,7 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertEqual(
             [row["scene_visual_evidence"]["decoded_frame"]["alignment"]
              for row in packet["beats"]],
-            ["planned_storybeat_midpoint"] * 7)
+            ["timestamp_verified"] * 7)
         self.assertEqual(packet["semantic_quality"], "not_verified")
         self.assertFalse(packet["publication_approval"])
         self.assertFalse(packet["publication_triggered"])
