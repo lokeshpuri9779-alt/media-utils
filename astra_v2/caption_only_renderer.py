@@ -32,6 +32,21 @@ def _write_concat_manifest(path: Path, segment_paths: list[Path]) -> None:
             handle.write(f"file '{segment.as_posix()}'\n")
 
 
+def _final_assembly_command(segment_list: Path, concat_path: Path, target: Path) -> list[str]:
+    """Normalize concatenated caption segments into one timestamp-stable MP4."""
+    return [
+        get_ffmpeg_exe(), "-y", "-fflags", "+genpts",
+        "-f", "concat", "-safe", "0",
+        "-i", str(segment_list), "-i", str(concat_path),
+        "-map", "0:v:0", "-map", "1:a:0",
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-r", str(FPS), "-pix_fmt", "yuv420p",
+        "-af", "highpass=f=75,acompressor=threshold=0.12:ratio=2.2:attack=8:release=110,loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.89",
+        "-c:a", "aac", "-b:a", "192k", "-shortest",
+        "-movflags", "+faststart", str(target),
+    ]
+
+
 def caption_chunks(text: str, max_words: int = 8) -> list[str]:
     """Split into balanced cards at sentence boundaries whenever possible."""
     words = re.findall(r"\S+", str(text).strip())
@@ -411,14 +426,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             segment_paths.append(segment)
 
         _write_concat_manifest(segment_list, segment_paths)
-        command = [
-            get_ffmpeg_exe(), "-y", "-f", "concat", "-safe", "0",
-            "-i", str(segment_list), "-i", str(concat_path),
-            "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy",
-            "-af", "highpass=f=75,acompressor=threshold=0.12:ratio=2.2:attack=8:release=110,loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.89",
-            "-c:a", "aac", "-b:a", "192k", "-shortest",
-            "-movflags", "+faststart", str(target),
-        ]
+        command = _final_assembly_command(segment_list, concat_path, target)
         ffmpeg = get_ffmpeg_exe()
         subprocess.run(command, check=True, capture_output=True, text=True)
         if not target.is_file() or target.stat().st_size < 1024:
