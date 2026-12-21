@@ -1,0 +1,58 @@
+name: ASTRA Caption Batch Stale-Run Reaper
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+  push:
+    branches: [astra/automatic-stale-caption-run-recovery]
+    paths:
+      - ".github/workflows/astra-caption-stale-run-reaper.yml"
+      - "scripts/astra_caption_stale_run_reaper.py"
+      - "tests/test_astra_caption_stale_run_reaper.py"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/astra-caption-stale-run-reaper.yml"
+      - "scripts/astra_caption_stale_run_reaper.py"
+      - "tests/test_astra_caption_stale_run_reaper.py"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: astra-caption-stale-run-reaper
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test stale-run selection boundaries
+        run: python -m unittest tests.test_astra_caption_stale_run_reaper -v
+
+  reap:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Cancel only caption-batch runs older than the safe runtime ceiling
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          ASTRA_STALE_RUN_MAX_AGE_MINUTES: "150"
+        run: python scripts/astra_caption_stale_run_reaper.py
