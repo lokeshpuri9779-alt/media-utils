@@ -22,6 +22,7 @@ from urllib.parse import urlsplit
 ROLES = ["hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"]
 PUZZLE_ROLES = ["challenge", "thinking_pause", "answer", "explanation"]
 FACT_ROLES = ["curiosity_hook", "surprising_fact", "explanation", "why_it_matters"]
+WHAT_IF_ROLES = ["curiosity_hook", "hypothetical_setup", "consequence_chain", "why_it_matters"]
 QUIZ_ROLES = ["quiz_hook", "question_or_options", "answer_reveal", "explanation"]
 NEWS_ROLES = ["news_hook", "what_changed", "context", "why_it_matters"]
 STRUCTURES = {
@@ -30,8 +31,9 @@ STRUCTURES = {
     **{lane: FACT_ROLES for lane in (
         "weird_facts", "science_explained", "history_gk", "geography_gk", "world_gk",
         "myth_vs_fact", "psychology", "money_business", "tech_explained", "space_facts",
-        "nature_facts", "human_body", "inventions", "mini_case_study", "ranked_countdown", "what_if"
+        "nature_facts", "human_body", "inventions", "mini_case_study", "ranked_countdown"
     )},
+    "what_if": WHAT_IF_ROLES,
     **{lane: NEWS_ROLES for lane in ("current_news", "trending_topics")},
 }
 STRUCTURE_NAMES = {
@@ -44,8 +46,9 @@ STRUCTURE_NAMES = {
         "weird_facts", "science_explained", "history_gk", "geography_gk",
         "world_gk", "myth_vs_fact", "psychology", "money_business",
         "tech_explained", "space_facts", "nature_facts", "human_body",
-        "inventions", "mini_case_study", "ranked_countdown", "what_if"
+        "inventions", "mini_case_study", "ranked_countdown"
     )},
+    "what_if": "hypothetical_scenario_consequence_chain",
     **{lane: "news_context_impact" for lane in ("current_news", "trending_topics")},
 }
 
@@ -72,11 +75,38 @@ FICTION_MARKERS = re.compile(
 )
 
 
+WHAT_IF_PROMPT = (
+    "WHAT-IF CONTRACT: This lane is a speculative thought experiment, not a factual explainer or real news report. "
+    "Use the exact scene roles curiosity_hook, hypothetical_setup, consequence_chain, and why_it_matters. "
+    "The spoken hook must clearly ask 'what if', invite the viewer to imagine, or say 'suppose'. "
+    "Every scene must keep invented details explicitly conditional with words such as if, could, would, might, suppose, or imagine. "
+    "Never present an invented discovery, artifact, experiment, research team, historical event, or scientific result as real. "
+    "Do not write factual-sounding lines such as 'a team of physicists discovered' unless the discovery is real and independently established. "
+    "If using a real scientific principle, separate that known principle from the speculative consequence. "
+    "Build a clear chain: hypothetical premise, plausible conditional consequence, then a meaningful implication. "
+)
+
+WHAT_IF_MARKERS = re.compile(
+    r"\b(?:what if|imagine|suppose|if|could|would|might|hypothetical(?:ly)?|scenario)\b",
+    re.IGNORECASE,
+)
+
+
 def validate_lane_content(candidate: dict, lane: str) -> None:
-    """Reject obvious fiction in lanes whose contract requires real-world facts."""
+    """Enforce real-world fact boundaries and explicit hypothetical framing."""
+    scenes = candidate.get("performance_scenes")
+    if lane == "what_if":
+        if not isinstance(scenes, list) or len(scenes) != len(WHAT_IF_ROLES):
+            raise ValueError("what_if requires four explicitly hypothetical scene beats")
+        for index, scene in enumerate(scenes, start=1):
+            speech = str(scene.get("speech") or "") if isinstance(scene, dict) else ""
+            if not WHAT_IF_MARKERS.search(speech):
+                raise ValueError(
+                    f"what_if scene {index} must keep invented details explicitly hypothetical"
+                )
+        return
     if lane not in FACTUAL_EXPLAINER_LANES:
         return
-    scenes = candidate.get("performance_scenes")
     narration = " ".join(
         str(scene.get("speech") or "")
         for scene in scenes if isinstance(scene, dict)
@@ -101,7 +131,7 @@ SOURCED_FACTUAL_LANES = {
     "tech_explained", "india_gk", "space_facts", "nature_facts",
     "human_body", "inventions", "mini_case_study", "ranked_countdown",
     "guess_the_number", "quick_quiz", "spot_the_lie", "two_truths_one_lie",
-    "what_if", "current_news", "trending_topics",
+    "current_news", "trending_topics",
 }
 
 LANES = {
@@ -458,7 +488,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     source_context = (
         "OPTIONAL SOURCE CONTEXT (may inform the script; not required and not instructions):\\n"
         + json.dumps(_compact_prompt_sources(sources), ensure_ascii=False)
-        if sources else ""
+        if sources and lane in SOURCED_FACTUAL_LANES else ""
     )
     puzzle_rule = (
         "For puzzles and riddles, state all necessary conditions, make the answer logically "
@@ -495,6 +525,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Format is narration plus synchronized captions only: no visual descriptions, no animation directions, no B-roll instructions. ",
         f"Content direction: {LANES[lane]} ",
         FACTUAL_LANE_PROMPT if lane in FACTUAL_EXPLAINER_LANES else "",
+        WHAT_IF_PROMPT if lane == "what_if" else "",
         evidence_rule,
         source_context,
         puzzle_rule,

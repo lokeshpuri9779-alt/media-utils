@@ -62,13 +62,51 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires a real-world factual explainer"):
             validate_lane_content(candidate, "science_explained")
 
-    def test_creative_and_hypothetical_lanes_keep_their_existing_contract(self):
+    def test_what_if_uses_a_distinct_hypothetical_consequence_structure(self):
+        self.assertEqual(
+            STRUCTURES["what_if"],
+            ["curiosity_hook", "hypothetical_setup", "consequence_chain", "why_it_matters"],
+        )
+        prompt = _build_prompt("what_if", [], 42, sources=[{"title": "unrelated source"}])
+        self.assertIn("WHAT-IF CONTRACT", prompt)
+        self.assertIn("Every scene must keep invented details explicitly conditional", prompt)
+        self.assertNotIn("unrelated source", prompt)
+
+    def test_what_if_rejects_factual_sounding_invented_discovery(self):
+        candidate = {
+            "title": "The Fractal Key",
+            "premise": "Imagine a key that could reshape reality.",
+            "question": "What if one key could alter existence?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "What if a key could open the entire universe?"},
+                {"role": "hypothetical_setup", "speech": "A team of physicists discovered a key in a vault."},
+                {"role": "consequence_chain", "speech": "The key resonates with spacetime and distorts reality."},
+                {"role": "why_it_matters", "speech": "If it could be replicated, who would control it?"},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "scene 2 must keep invented details explicitly hypothetical"):
+            validate_lane_content(candidate, "what_if")
+
+    def test_what_if_accepts_explicitly_conditional_scenes(self):
+        candidate = {
+            "title": "The Fractal Key",
+            "premise": "Imagine a key that could reshape reality.",
+            "question": "What if one key could alter existence?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "What if a key could open the entire universe?"},
+                {"role": "hypothetical_setup", "speech": "Suppose a key could change one rule of spacetime."},
+                {"role": "consequence_chain", "speech": "If that happened, its effects might ripple outward."},
+                {"role": "why_it_matters", "speech": "Would we use it, or leave it locked away?"},
+            ],
+        }
+        validate_lane_content(candidate, "what_if")
+
+    def test_creative_lanes_keep_their_existing_contract(self):
         candidate = {
             "title": "A Fictional Clock",
             "premise": "What if a clock could stop time?",
             "performance_scenes": [],
         }
-        validate_lane_content(candidate, "what_if")
         validate_lane_content(candidate, "money_business")
 
     def test_prompt_prioritizes_first_words_hook_and_readable_caption_rhythm(self):
@@ -554,7 +592,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("Collect independent source evidence for factual lanes", batch)
         self.assertIn("Collect optional factual-lane source context", batch)
         self.assertIn("python -m astra_v2.trend_source_collector", batch)
-        self.assertIn("science_explained|india_gk|money_business|geography_gk|psychology|what_if|trending_topics", batch)
+        self.assertIn("science_explained|india_gk|money_business|geography_gk|psychology|trending_topics", batch)
+        self.assertNotIn("psychology|what_if|trending_topics", batch)
         self.assertIn('--sources-file "output/${{ matrix.lane }}/research-sources.json"', batch)
         self.assertIn("printf '[]\\n' > \"output/$lane/research-sources.json\"", batch)
 
