@@ -54,17 +54,34 @@ def _review_brief(fields, story_context):
     beat_text = _text(fields.get("speech") or fields.get("visual_intent")
                       or fields.get("visual_prompt"), 600)
     cast = story_context.get("story_cast")
-    cast_names = []
+    cast_names, seen_cast = [], set()
     if isinstance(cast, list):
         for member in cast[:12]:
-            if isinstance(member, dict) and _text(member.get("name"), 64):
-                cast_names.append(_text(member.get("name"), 64))
+            name = member if isinstance(member, str) else (
+                member.get("name") if isinstance(member, dict) else None
+            )
+            normalized = _text(name, 64)
+            if normalized and normalized.casefold() not in seen_cast:
+                cast_names.append(normalized)
+                seen_cast.add(normalized.casefold())
     bible = story_context.get("visual_bible")
     character_designs = {}
     if isinstance(bible, dict):
-        for name, design in list(bible.items())[:12]:
+        # Current anthology bibles nest designs under "characters". Retain
+        # compatibility with older flat name -> description bibles, but never
+        # mislabel style/continuity strings as character designs.
+        designs = bible.get("characters")
+        if not isinstance(designs, dict):
+            designs = {
+                name: value for name, value in bible.items()
+                if name not in {"style", "continuity", "locations", "objects"}
+            }
+        for name, design in list(designs.items())[:12] if isinstance(designs, dict) else []:
             if isinstance(name, str) and isinstance(design, str) and design.strip():
                 character_designs[_text(name, 64)] = _text(design, 240)
+    visual_style = _text(bible.get("style"), 300) if isinstance(bible, dict) else ""
+    continuity = _text(bible.get("continuity"), 400) if isinstance(bible, dict) else ""
+    scene_visual_prompt = _text(fields.get("visual_prompt"), 600)
     beat_environment = _text(fields.get("scene_environment")
                                  or fields.get("story_environment")
                                  or fields.get("setting"))
@@ -79,12 +96,16 @@ def _review_brief(fields, story_context):
         ),
         "story_level_environment": story_level_environment,
         "scene_location": bool(_text(fields.get("scene_location"))),
-        "visible_action": bool(_text(fields.get("action") or fields.get("story_action"))),
+        "visible_action": bool(_text(fields.get("action") or fields.get("story_action")
+                                      or fields.get("visual_prompt") or fields.get("visual_intent"))),
         "foreground_prop": bool(_text(fields.get("story_prop"))),
         "subject": bool(_text(fields.get("story_subject"))),
     }
     return {
         "source_beat": beat_text,
+        "scene_visual_prompt": scene_visual_prompt,
+        "visual_style_reference": visual_style,
+        "continuity_reference": continuity,
         "known_cast_names": cast_names,
         "character_design_reference": character_designs,
         "authored_visual_fields_present": known,
