@@ -603,6 +603,26 @@ def validate_source_pack(sources: list[dict] | None, lane: str) -> list[dict]:
         raise ValueError("Optional source context must be a JSON array")
     return [item for item in sources if isinstance(item, dict)]
 
+def editorial_evidence_status(lane: str, sources: list[dict] | None = None) -> dict:
+    """Describe evidence availability without treating source presence as verification."""
+    source_count = len(sources or [])
+    if lane not in SOURCED_FACTUAL_LANES:
+        return {
+            "classification": "creative_lane",
+            "source_context_status": "not_applicable",
+            "source_count": source_count,
+            "human_fact_check_required": False,
+            "publication_blocked": False,
+        }
+    return {
+        "classification": "claim_sensitive_lane",
+        "source_context_status": "provided_unverified" if source_count else "not_supplied",
+        "source_count": source_count,
+        "human_fact_check_required": True,
+        "publication_blocked": False,
+    }
+
+
 def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
     """Reject news narration that reverses the latest source's reported action."""
     if lane not in {"current_news", "trending_topics"} or not sources:
@@ -640,8 +660,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         sources = json.loads(Path(sources_path).read_text(encoding="utf-8"))
         if not isinstance(sources, list):
             raise ValueError("Source pack must be a JSON array")
-    # Factual lanes must fail closed before importing inference runtimes or
-    # downloading a model. Entertainment lanes remain source-independent.
+    # Source context is optional so the nine-lane generation schedule remains
+    # available offline. Claim-sensitive lanes are explicitly marked for human
+    # fact-checking; supplying sources does not imply that claims were verified.
     sources = validate_source_pack(sources, lane)
     from huggingface_hub import hf_hub_download
     from llama_cpp import Llama
@@ -807,6 +828,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         **creative_direction(lane, seed),
         "source": "qwen3_4b_local_github_actions",
         "research_sources": sources,
+        "editorial_evidence": editorial_evidence_status(lane, sources),
         "content_id": "rayvan-" + validated["premise_fingerprint"][:20],
         "title": validated["title"],
         "premise": validated["premise"],
