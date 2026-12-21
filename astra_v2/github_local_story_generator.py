@@ -140,9 +140,43 @@ WHAT_IF_MARKERS = re.compile(
 )
 
 
+BRAIN_PUZZLE_CLUE_MARKERS = re.compile(
+    r"\\b(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
+    r"all|only|exactly|except|before|after|left|right|first|last|"
+    r"more|less|older|younger|same|different|between|each|every)\\b",
+    re.IGNORECASE,
+)
+BRAIN_PUZZLE_QUESTION = re.compile(r"\\b(?:who|what|which|where|when|how many|how much)\\b", re.I)
+BRAIN_PUZZLE_PAUSE = re.compile(r"\\b(?:pause|think|guess|lock in|your turn|solve it)\\b", re.I)
+BRAIN_PUZZLE_ANSWER = re.compile(r"\\b(?:the answer is|answer:|it's|it is|there are|there is|\\d+)\\b", re.I)
+BRAIN_PUZZLE_REASONING = re.compile(r"\\b(?:because|since|that means|which means|therefore|so|the clue|this follows)\\b", re.I)
+
+
 def validate_lane_content(candidate: dict, lane: str) -> None:
-    """Enforce real-world fact boundaries and explicit hypothetical framing."""
+    """Enforce puzzle solvability structure, real-world fact boundaries and hypothetical framing."""
     scenes = candidate.get("performance_scenes")
+    if lane == "brain_puzzle":
+        roles = {str(scene.get("role") or ""): str(scene.get("speech") or "")
+                 for scene in scenes if isinstance(scene, dict)} if isinstance(scenes, list) else {}
+        challenge = roles.get("challenge", "")
+        pause = roles.get("thinking_pause", "")
+        answer = roles.get("answer", "")
+        explanation = roles.get("explanation", "")
+        if not BRAIN_PUZZLE_QUESTION.search(challenge):
+            raise ValueError("brain_puzzle challenge must state a clear solvable question")
+        if len(set(BRAIN_PUZZLE_CLUE_MARKERS.findall(challenge))) < 2:
+            raise ValueError("brain_puzzle challenge must state at least two concrete clues or constraints")
+        if not BRAIN_PUZZLE_PAUSE.search(pause):
+            raise ValueError("brain_puzzle must give viewers an explicit thinking pause")
+        if not BRAIN_PUZZLE_ANSWER.search(answer):
+            raise ValueError("brain_puzzle answer beat must state one explicit answer")
+        if not BRAIN_PUZZLE_REASONING.search(explanation):
+            raise ValueError("brain_puzzle explanation must show the deduction, not just restate the answer")
+        if re.search(r"\\bmaster key\\b", answer + " " + explanation, re.I) and not re.search(
+            r"\\b(?:keyhole|lock|fits|matching|pattern|shape|teeth|combination)\\b", challenge, re.I
+        ):
+            raise ValueError("brain_puzzle cannot reveal an unexplained master key")
+        return
     if lane == "what_if":
         if not isinstance(scenes, list) or len(scenes) != len(WHAT_IF_ROLES):
             raise ValueError("what_if requires four explicitly hypothetical scene beats")
@@ -539,10 +573,19 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         if sources and lane in SOURCED_FACTUAL_LANES else ""
     )
     puzzle_rule = (
+        "BRAIN PUZZLE SOLVABILITY CONTRACT: This must be a genuine, self-contained puzzle, not a mystery story or fantasy reveal. "
+        "The challenge scene must ask one precise question and state at least two concrete clues or constraints needed to solve it. "
+        "The thinking_pause scene must explicitly tell viewers to pause, think, guess, or solve it. "
+        "The answer scene must state exactly one answer. The explanation scene must demonstrate the deduction step by step, "
+        "referencing the actual clues and showing why the answer follows. Every required fact must appear before the answer; "
+        "never introduce a new rule, object power, hidden key, or arbitrary revelation in the answer. "
+        "A viewer must be able to derive the answer from the spoken challenge alone. Reject vague treasure stories, "
+        "unexplained magic, 'master key' twists, and answers that merely sound surprising. "
+        if lane == "brain_puzzle" else
         "For puzzles and riddles, state all necessary conditions, make the answer logically "
         "deducible, and place the answer after a clear thinking pause such as 'Lock in your guess'. "
         "Never use an ambiguous trick answer. "
-        if lane in {"brain_puzzle", "logic_puzzle", "riddle", "quick_quiz", "spot_the_lie", "two_truths_one_lie", "guess_the_number"} else ""
+        if lane in {"logic_puzzle", "riddle", "quick_quiz", "spot_the_lie", "two_truths_one_lie", "guess_the_number"} else ""
     )
     if duration_profile not in PROFILES:
         raise ValueError("Unsupported caption duration profile")
