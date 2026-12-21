@@ -293,6 +293,53 @@ def editorial_evidence_diagnostics(candidates: list[dict]) -> list[dict]:
     return sorted(findings, key=lambda item: (item["lane"], item["candidate"]))
 
 
+
+CLAIM_LANGUAGE_PATTERNS = {
+    "research_or_discovery_claim": re.compile(
+        r"\b(?:scientists?|researchers?|experts?)\s+(?:discovered|proved|confirmed|found|revealed|announced)\b"
+        r"|\b(?:a|the)\s+(?:new\s+)?(?:study|experiment|survey|research)\s+(?:found|proved|revealed|confirmed)\b",
+        re.IGNORECASE,
+    ),
+    "precise_financial_or_statistical_claim": re.compile(
+        r"(?:\$|\b(?:USD|INR|Rs\.?|₹)\s*)\s*\d[\d,.]*\s*(?:million|billion|crore|lakh|thousand)?"
+        r"|\b\d+(?:\.\d+)?\s*%",
+        re.IGNORECASE,
+    ),
+    "specific_year_or_date_claim": re.compile(r"\b(?:19|20)\d{2}\b"),
+}
+
+
+def claim_language_diagnostics(candidates: list[dict]) -> list[dict]:
+    """Flag high-risk factual-sounding language for review; never infer truth or block."""
+    findings = []
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            continue
+        lane = str(candidate.get("content_type") or "")
+        if editorial_evidence_status(lane, [])["classification"] != "claim_sensitive_lane":
+            continue
+        scenes = candidate.get("performance_scenes")
+        narration = " ".join(
+            str(scene.get("speech") or "")
+            for scene in scenes if isinstance(scene, dict)
+        ) if isinstance(scenes, list) else ""
+        text = " ".join((str(candidate.get("premise") or ""), narration))
+        flags = [
+            {"type": name, "match_count": len(pattern.findall(text))}
+            for name, pattern in CLAIM_LANGUAGE_PATTERNS.items()
+            if pattern.search(text)
+        ]
+        if flags:
+            findings.append({
+                "candidate": str(candidate.get("content_id") or ""),
+                "lane": lane,
+                "flags": flags,
+                "classification": "claim_language_needs_review",
+                "human_review_recommended": True,
+                "publication_blocked": False,
+            })
+    return sorted(findings, key=lambda item: (item["lane"], item["candidate"]))
+
 def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
                     run_id: str | int, batch_result: str) -> dict:
     history_path = Path(history_path)
@@ -378,6 +425,8 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "cross_lane_title_collisions_are_advisory": True,
         "editorial_evidence_diagnostics": editorial_evidence,
         "editorial_evidence_diagnostics_are_advisory": True,
+        "claim_language_diagnostics": claim_language_diagnostics(verified),
+        "claim_language_diagnostics_are_advisory": True,
         "new_history_records": len(added),
         "verified_packages": package_checks,
         "review_only": True,
