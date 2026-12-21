@@ -19,6 +19,54 @@ from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, P
 from astra_v2.trend_source_collector import _substantive_summary
 from urllib.parse import urlsplit
 
+
+def _stream_chat_completion(llm, messages, response_format, *, temperature, top_p,
+                            presence_penalty, max_tokens, attempt_label):
+    """Stream local inference so Actions logs expose token-level generation progress."""
+    started = time.monotonic()
+    fragments = []
+    finish_reason = "unknown"
+    token_count = 0
+    stream = llm.create_chat_completion(
+        messages=messages,
+        response_format=response_format,
+        temperature=temperature,
+        top_p=top_p,
+        presence_penalty=presence_penalty,
+        max_tokens=max_tokens,
+        stream=True,
+    )
+    for chunk in stream:
+        choices = chunk.get("choices") or []
+        if not choices:
+            continue
+        choice = choices[0]
+        delta = choice.get("delta") or {}
+        piece = delta.get("content")
+        if isinstance(piece, str) and piece:
+            fragments.append(piece)
+            token_count += 1
+            if token_count == 1 or token_count % 32 == 0:
+                print(
+                    f"[ASTRA] {attempt_label}: received {token_count} streamed chunks "
+                    f"after {time.monotonic() - started:.1f}s",
+                    flush=True,
+                )
+        if choice.get("finish_reason") is not None:
+            finish_reason = choice["finish_reason"]
+    elapsed = time.monotonic() - started
+    print(
+        f"[ASTRA] {attempt_label}: stream finished after {elapsed:.1f}s "
+        f"({token_count} content chunks; finish_reason={finish_reason})",
+        flush=True,
+    )
+    return {
+        "choices": [{
+            "message": {"content": "".join(fragments)},
+            "finish_reason": finish_reason,
+        }]
+    }
+
 ROLES = ["hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"]
 PUZZLE_ROLES = ["challenge", "thinking_pause", "answer", "explanation"]
 FACT_ROLES = ["curiosity_hook", "surprising_fact", "explanation", "why_it_matters"]
@@ -792,13 +840,15 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
             {"role": "user", "content": prompt},
         ]
-        result = llm.create_chat_completion(
-            messages=messages,
-            response_format=_candidate_response_format(lane),
+        result = _stream_chat_completion(
+            llm,
+            messages,
+            _candidate_response_format(lane),
             temperature=0.78 if attempt == 0 else max(0.25, 0.50 - (attempt - 1) * 0.08),
             top_p=0.85,
             presence_penalty=1.5,
             max_tokens=600,
+            attempt_label=f"Generation attempt {attempt + 1}/8",
         )
         choices = result.get("choices") or []
         choice = choices[0] if choices else {}
@@ -808,13 +858,15 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             # Some local model/runtime combinations can return an empty message
             # with constrained decoding. Retry once in JSON-object mode before
             # rejecting the candidate; all semantic gates still run below.
-            fallback = llm.create_chat_completion(
-                messages=messages,
-                response_format={"type": "json_object"},
+            fallback = _stream_chat_completion(
+                llm,
+                messages,
+                {"type": "json_object"},
                 temperature=0.72 if attempt == 0 else max(0.25, 0.45 - (attempt - 1) * 0.06),
                 top_p=0.85,
                 presence_penalty=1.5,
                 max_tokens=450,
+                attempt_label=f"JSON fallback attempt {attempt + 1}/8",
             )
             fallback_choices = fallback.get("choices") or []
             fallback_choice = fallback_choices[0] if fallback_choices else {}
