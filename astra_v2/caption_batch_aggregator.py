@@ -232,6 +232,37 @@ def cross_lane_similarity_diagnostics(candidates: list[dict], threshold: float =
     return sorted(findings, key=lambda item: (-item["jaccard_similarity"], item["lane_a"], item["lane_b"]))
 
 
+
+def cross_lane_title_collision_diagnostics(candidates: list[dict]) -> list[dict]:
+    """Flag exact normalized title reuse across lanes for editorial review."""
+    grouped: dict[str, list[dict]] = {}
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            continue
+        title = " ".join(str(candidate.get("title") or "").split()).casefold()
+        lane = str(candidate.get("content_type") or "").strip()
+        content_id = str(candidate.get("content_id") or "")
+        if len(title) < 4 or not lane:
+            continue
+        grouped.setdefault(title, []).append({
+            "lane": lane,
+            "candidate": content_id,
+            "title": " ".join(str(candidate.get("title") or "").split()),
+        })
+    findings = []
+    for entries in grouped.values():
+        lanes = {entry["lane"] for entry in entries}
+        if len(entries) < 2 or len(lanes) < 2:
+            continue
+        findings.append({
+            "title": entries[0]["title"],
+            "matches": sorted(entries, key=lambda item: (item["lane"], item["candidate"])),
+            "classification": "advisory_cross_lane_title_collision",
+            "human_review_recommended": True,
+            "publication_blocked": False,
+        })
+    return sorted(findings, key=lambda item: item["title"].casefold())
+
 def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
                     run_id: str | int, batch_result: str) -> dict:
     history_path = Path(history_path)
@@ -282,6 +313,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         verified if batch_complete else [], history_rows
     )
     cross_lane_similarity = cross_lane_similarity_diagnostics(verified)
+    cross_lane_title_collisions = cross_lane_title_collision_diagnostics(verified)
     added = [
         {
             "title": candidate.get("title", ""),
@@ -311,6 +343,8 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "duplicate_candidates": duplicates,
         "cross_lane_similarity_diagnostics": cross_lane_similarity,
         "cross_lane_similarity_is_advisory": True,
+        "cross_lane_title_collisions": cross_lane_title_collisions,
+        "cross_lane_title_collisions_are_advisory": True,
         "new_history_records": len(added),
         "verified_packages": package_checks,
         "review_only": True,
