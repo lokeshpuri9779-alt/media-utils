@@ -106,7 +106,8 @@ jobs:
           audio_streams = [x for x in container.streams if x.type == "audio"]
           assert len(video_streams) == 1 and video_streams[0].codec_context.name == "h264"
           assert (video_streams[0].width, video_streams[0].height) == (1080, 1920)
-          assert float(video_streams[0].average_rate) == 30.0
+          frame_rate = float(video_streams[0].average_rate)
+          assert frame_rate == 30.0
           assert audio_streams and any(x.codec_context.name == "aac" for x in audio_streams)
           duration = float(container.duration / av.time_base)
           container.close()
