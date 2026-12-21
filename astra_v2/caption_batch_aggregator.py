@@ -8,6 +8,8 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import shutil
+import subprocess
 from pathlib import Path
 
 from astra_v2.caption_duration_profiles import (
@@ -32,6 +34,26 @@ def _read_json(path: Path) -> dict:
     if not isinstance(value, dict):
         raise ValueError("expected a JSON object")
     return value
+
+
+def probe_video_duration(video_path: Path) -> float:
+    """Read actual MP4 duration; do not trust sidecar metadata alone."""
+    ffprobe = shutil.which("ffprobe")
+    if not ffprobe:
+        raise ValueError("ffprobe is required to verify rendered MP4 duration")
+    try:
+        result = subprocess.run(
+            [ffprobe, "-v", "error", "-show_entries", "format=duration",
+             "-of", "json", str(video_path)],
+            check=True, capture_output=True, text=True, timeout=30,
+        )
+        metadata = json.loads(result.stdout)
+        duration = float(metadata.get("format", {}).get("duration"))
+    except (OSError, subprocess.SubprocessError, ValueError, TypeError, json.JSONDecodeError) as exc:
+        raise ValueError("rendered MP4 duration could not be verified") from exc
+    if not math.isfinite(duration) or duration <= 0:
+        raise ValueError("rendered MP4 duration is invalid")
+    return duration
 
 
 def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
@@ -102,7 +124,17 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     if (isinstance(captioned_words, bool) or not isinstance(captioned_words, int)
             or captioned_words != expected_captioned_words):
         raise ValueError("captioned word count does not match rendered narration")
-    validate_duration_profile(candidate, duration)
+    duration_check = validate_duration_profile(candidate, duration)
+    if not duration_check["within_profile"]:
+        raise ValueError(
+            "rendered duration is outside selected profile "
+            f"({duration_check['minimum_seconds']}–{duration_check['maximum_seconds']} seconds)"
+        )
+    actual_duration = probe_video_duration(video_path)
+    if not validate_duration_profile(candidate, actual_duration)["within_profile"]:
+        raise ValueError("actual MP4 duration is outside selected profile")
+    if abs(actual_duration - float(duration)) > 0.25:
+        raise ValueError("actual MP4 duration does not match caption and render metadata")
     if (isinstance(render_duration, bool) or not isinstance(render_duration, (int, float))
             or not math.isfinite(float(render_duration))):
         raise ValueError("render review is missing a valid duration")
