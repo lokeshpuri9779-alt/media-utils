@@ -100,6 +100,34 @@ class ArtworkGapQueueTests(unittest.TestCase):
         self.assertFalse(brief["publication_approval"])
         self.assertEqual(result["semantic_quality"], "not_verified")
 
+    def test_bounded_context_preserves_nested_anthology_visual_bible_and_string_cast(self):
+        story = {
+            "content_id": "anthology-story",
+            "story_cast": ["river otter", "village librarian", "turtles"],
+            "visual_bible": {
+                "style": "cinematic warm 3D storybook adventure",
+                "characters": {
+                    "river otter": "chestnut-brown fur, cream muzzle, moss-green satchel",
+                    "village librarian": "silver hair in a low bun, round spectacles, plum cardigan",
+                    "turtles": "olive-green river turtles with patterned shells",
+                },
+                "continuity": "The same timber library raft and sealed lantern boxes recur.",
+            },
+            "story_beats": [{
+                "speech": "The otter asks turtles to guide the raft.",
+                "visual_prompt": "The same chestnut otter asks olive-green turtles to guide the timber library raft.",
+            }],
+        }
+        bounded = _bounded_story_art_context(story)
+        self.assertEqual(bounded["story_cast"], story["story_cast"])
+        self.assertEqual(bounded["visual_bible"]["characters"],
+                         story["visual_bible"]["characters"])
+        self.assertEqual(bounded["visual_bible"]["style"], story["visual_bible"]["style"])
+        self.assertEqual(bounded["visual_bible"]["continuity"],
+                         story["visual_bible"]["continuity"])
+        self.assertEqual(bounded["story_beats"][0]["visual_prompt"],
+                         story["story_beats"][0]["visual_prompt"])
+
     def test_story_level_environment_is_exposed_as_review_default_not_shot_fact(self):
         story = {
             "content_id": "story-harbor",
