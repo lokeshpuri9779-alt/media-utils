@@ -1,9 +1,9 @@
 {
-  "history_records": 2050,
+  "history_records": 2052,
   "max_rows": 500,
   "publication_approval": false,
   "read_only": true,
-  "renderer_art_request_count": 110,
+  "renderer_art_request_count": 118,
   "status": "review_required",
   "stories": [
     {
@@ -1965,6 +1965,72 @@
       "title": "The Ferret and the Rising Bread"
     },
     {
+      "content_id": "rayvan-forge-efb21c89f3ab39c2",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "An astronaut approached a remote lunar greenhouse after its weekly radio signal vanished during a meteor shower.",
+        "subject": "",
+        "visual": "planet",
+        "visual_prompt": "planet: An astronaut approached a remote lunar greenhouse after its weekly radio signal vanished during a meteor shower."
+      },
+      "title": "The Astronaut and the Silent Moon"
+    },
+    {
+      "content_id": "rayvan-forge-af1410e33546585c",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "An apprentice witch promised rain for the harvest festival, but her cloud jar produced only one tiny silver droplet.",
+        "subject": "",
+        "visual": "planet",
+        "visual_prompt": "planet: An apprentice witch promised rain for the harvest festival, but her cloud jar produced only one tiny silver droplet."
+      },
+      "title": "The Witch and the Borrowed Rain"
+    },
+    {
+      "content_id": "rayvan-forge-676577ea430d8e15",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A rookie runner's relay baton cracked moments before the championship race, and her team had no spare equipment.",
+        "subject": "",
+        "visual": "signal",
+        "visual_prompt": "signal: A rookie runner's relay baton cracked moments before the championship race, and her team had no spare equipment."
+      },
+      "title": "The Runner and the Broken Relay"
+    },
+    {
       "content_id": "rayvan-forge-0a17e7e8a1b8db5d",
       "issues": [
         "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
@@ -1987,6 +2053,28 @@
       "title": "The Museum and the Clockwork Thief"
     },
     {
+      "content_id": "rayvan-forge-4e269a5e743c03e8",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A night clerk heard the service bell ring from a hotel room that had been empty for fifty years.",
+        "subject": "",
+        "visual": "door",
+        "visual_prompt": "door: A night clerk heard the service bell ring from a hotel room that had been empty for fifty years."
+      },
+      "title": "The Ghost and the Hotel Key"
+    },
+    {
       "content_id": "rayvan-forge-9edbc8b3e414dfb0",
       "issues": [
         "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
@@ -2007,6 +2095,50 @@
         "visual_prompt": "ship: The captain tried reversing, but a powerful current dragged the vessel toward sharp rocks beneath the glowing wall."
       },
       "title": "The Submarine and the Glass Reef"
+    },
+    {
+      "content_id": "rayvan-forge-85ec649e102a0c0a",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A young historian found a century-old town map showing a street that had vanished beneath the modern market square.",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: A young historian found a century-old town map showing a street that had vanished beneath the modern market square."
+      },
+      "title": "The Historian and the Hidden Staircase"
+    },
+    {
+      "content_id": "rayvan-forge-5b6ecf9ed6266389",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "A young inventor accidentally trapped a tiny thunderstorm inside a brass music box during the village science fair.",
+        "subject": "",
+        "visual": "robot",
+        "visual_prompt": "robot: A young inventor accidentally trapped a tiny thunderstorm inside a brass music box during the village science fair."
+      },
+      "title": "The Inventor and the Pocket Storm"
     },
     {
       "content_id": "rayvan-forge-1f2b67a9cbb35bc7",
@@ -2051,6 +2183,28 @@
         "visual_prompt": "rocket: The fox held the rocket steady while the rabbit opened its side hatch. Inside, a copper bolt had slipped from its bracket, leaving the steering fin loose. The rocket could not fly safely until they fixed it before another strong gust arrived."
       },
       "title": "The Copper Fin Rescue"
+    },
+    {
+      "content_id": "rayvan-forge-90c57f8a53de3898",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "The dog pointed toward the setting sun and realized the shadows changed length because the light shifted, not because either runner was faster.",
+        "subject": "",
+        "visual": "story",
+        "visual_prompt": "story: The dog pointed toward the setting sun and realized the shadows changed length because the light shifted, not because either runner was faster."
+      },
+      "title": "The Fox and Dog's Shadow Race"
     },
     {
       "content_id": "rayvan-forge-d3777066e28e54cf",
@@ -2339,6 +2493,28 @@
       "title": "The Blacksmith's Silent Bell"
     },
     {
+      "content_id": "rayvan-forge-06356ea5bf4bf7f3",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "His coach points out the wind flags beside each target",
+        "subject": "",
+        "visual": "book",
+        "visual_prompt": "book: His coach points out the wind flags beside each target"
+      },
+      "title": "The Archer and the Wind"
+    },
+    {
       "content_id": "rayvan-forge-5e079c649361e5c7",
       "issues": [
         "publication_renderer_incompatible: shot 1: Unified Studio: unsupported animal actor requires verified scene artwork: octopus"
@@ -2428,6 +2604,6 @@
     }
   ],
   "truncated": false,
-  "visual_review_count": 110,
+  "visual_review_count": 118,
   "visual_variety_review_count": 0
 }
