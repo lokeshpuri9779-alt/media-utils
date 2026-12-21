@@ -1,0 +1,44 @@
+from pathlib import Path
+import unittest
+
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = (ROOT / "docs/ASTRA_SHORTS_RUNTIME_POLICY.md").read_text(encoding="utf-8")
+RELEASE = (ROOT / "docs/ASTRA_NINE_LANE_RELEASE_OPERATIONS.md").read_text(encoding="utf-8")
+QUICKSTART = (ROOT / "astra_v2/CAPTION_ONLY_QUICKSTART.md").read_text(encoding="utf-8")
+BATCH = (ROOT / ".github/workflows/astra-parallel-caption-batch.yml").read_text(encoding="utf-8")
+PUBLISH = (ROOT / ".github/workflows/astra-v2-publish-queue-check.yml").read_text(encoding="utf-8")
+RELEASE_WORKFLOW = (ROOT / ".github/workflows/astra-caption-release-bundle.yml").read_text(encoding="utf-8")
+COORDINATOR = (ROOT / ".github/workflows/astra-caption-nine-lane-coordinator.yml").read_text(encoding="utf-8")
+
+
+class AstraDocumentationContractTests(unittest.TestCase):
+    def test_runtime_policy_does_not_impose_a_fixed_short_duration(self):
+        self.assertIn("publisher_any_duration_v1", RUNTIME)
+        self.assertIn("There is no universal 50–60 second target", RUNTIME)
+        self.assertNotIn("All production Shorts must finish", RUNTIME)
+
+    def test_release_docs_do_not_claim_bundle_auto_publishes(self):
+        self.assertIn("does **not** trigger publication", RELEASE)
+        self.assertIn("manual, dry-run validation workflow", RELEASE)
+        self.assertIn("workflow_dispatch:", RELEASE_WORKFLOW)
+        self.assertNotIn("workflow_run:", RELEASE_WORKFLOW)
+        self.assertIn("workflow_dispatch:", COORDINATOR)
+
+    def test_documented_batch_schedule_and_parallelism_match_workflow(self):
+        self.assertIn('cron: "0 1 * * *"', BATCH)
+        self.assertIn("max-parallel: 3", BATCH)
+        self.assertIn("daily at 06:30 IST", QUICKSTART)
+        self.assertIn("Three CPU-heavy lane jobs", QUICKSTART)
+        self.assertIn("max-parallel: 3", RELEASE)
+
+    def test_main_push_cannot_wake_production_publisher(self):
+        step = PUBLISH.split("- name: Wake the verified publisher", 1)[1]
+        condition = step.split("env:", 1)[0]
+        self.assertIn("github.event_name == 'schedule'", condition)
+        self.assertNotIn("github.event_name == 'push'", condition)
+        self.assertNotIn("workflow_dispatch", condition)
+
+
+if __name__ == "__main__":
+    unittest.main()
