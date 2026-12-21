@@ -12,8 +12,11 @@ from pathlib import Path
 from PIL import Image
 
 SAMPLE_TIME_SEC = 7.5
+# The story-directed camera moves the scene stage. Sample the visible water
+# inside the actual missing-plank opening in the rendered frame, not the old
+# pre-camera coordinate that now lands on the dark background.
 SAMPLES = {"left_deck": (200, 1160), "right_deck": (940, 1160),
-           "open_water": (550, 1150), "fallen_plank": (640, 1205)}
+           "open_water": (680, 1160), "fallen_plank": (640, 1205)}
 
 
 def _wood(rgb):
