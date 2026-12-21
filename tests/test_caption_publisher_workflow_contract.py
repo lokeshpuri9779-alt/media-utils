@@ -33,15 +33,22 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertEqual(set(REQUIRED_BATCH_LANES), expected)
         self.assertTrue(expected.issubset(set(LANES)))
 
-    def test_per_bundle_auto_trigger_is_disabled_until_serial_coordinator_exists(self):
-        self.assertNotIn("workflow_run:", PUBLISH)
+    def test_signed_release_bundle_handoff_enters_protected_publisher(self):
+        self.assertIn("workflow_run:", PUBLISH)
+        self.assertIn("- ASTRA Caption Release Bundle - Verify and Seal", PUBLISH)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", PUBLISH)
+        self.assertIn("publish_one_public_short", PUBLISH)
+        self.assertIn("ASTRA_CAPTION_SOURCE_RUN_ID", PUBLISH)
+        self.assertIn("ASTRA_CAPTION_BUNDLE_ARTIFACT_NAME", PUBLISH)
         self.assertIn("workflow_dispatch:", PUBLISH)
         self.assertIn("workflow_dispatch:", RELEASE)
         self.assertIn("Seal verified release bundle", RELEASE)
 
     def test_manual_single_item_mode_remains_protected_and_one_shot(self):
-        self.assertIn("ASTRA_CAPTION_PUBLISH_MODE: ${{ inputs.mode }}", PUBLISH)
-        self.assertIn("MODE: ${{ inputs.mode }}", PUBLISH)
+        self.assertIn("ASTRA_CAPTION_PUBLISH_MODE: ${{ github.event_name == 'workflow_run' && 'publish_one_public_short' || inputs.mode }}", PUBLISH)
+        self.assertIn("MODE: ${{ env.ASTRA_CAPTION_PUBLISH_MODE }}", PUBLISH)
+        self.assertIn("name: ${{ env.ASTRA_CAPTION_BUNDLE_ARTIFACT_NAME }}", PUBLISH)
+        self.assertIn("run-id: ${{ env.ASTRA_CAPTION_SOURCE_RUN_ID }}", PUBLISH)
         self.assertIn("publish_one_public_short", PUBLISH)
         self.assertIn("ASTRA_CAPTION_LANE_EXECUTE", PUBLISH)
         self.assertIn("branch_protected", PUBLISH)
