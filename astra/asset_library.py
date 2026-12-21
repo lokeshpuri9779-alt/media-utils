@@ -137,23 +137,24 @@ def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
                 continue
             if not isinstance(digest, str):
                 continue
-            key = os.getenv("ASTRA_ART_REVIEW_HMAC_KEY", "")
-            decision = row.get("review_decision")
-            if len(key) < 32 or not isinstance(decision, dict):
-                continue
-            if (decision.get("approved") is not True
-                    or decision.get("sha256") != digest
-                    or decision.get("semantic_match") is not True
-                    or decision.get("character_continuity") is not True):
-                continue
-            signed = {"asset_id": row.get("id"), "sha256": digest,
-                      "story_content_id": row.get("story_content_id"),
-                      "scene_id": row.get("scene_id"), "decision": decision}
-            expected = hmac.new(key.encode(), json.dumps(
-                signed, sort_keys=True, separators=(",", ":")).encode(),
-                hashlib.sha256).hexdigest()
-            if not isinstance(row["review_receipt_sha256"], str) or not hmac.compare_digest(
-                    row["review_receipt_sha256"], expected):
+            from astra_v2.artwork_review_contract import (
+                signed_document_sha256, trusted_public_key, verify_artwork_review,
+            )
+            decision = {"record": row.get("review_record"),
+                        "signature_ed25519": row.get("review_signature_ed25519")}
+            try:
+                public_key = trusted_public_key()
+                record = verify_artwork_review(
+                    decision, public_key_b64=public_key,
+                    expected={"request_sha256": row.get("review_record", {}).get("request_sha256"),
+                              "asset_sha256": digest,
+                              "story_content_id": row.get("story_content_id"),
+                              "scene_id": row.get("scene_id")})
+                if (record.get("story_content_id") != row.get("story_content_id")
+                        or record.get("scene_id") != row.get("scene_id")
+                        or row.get("review_receipt_sha256") != signed_document_sha256(decision)):
+                    continue
+            except (ValueError, TypeError, KeyError):
                 continue
         # Reject corrupt or disguised files before they enter the approved set.
         try:
