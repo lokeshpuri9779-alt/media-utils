@@ -178,6 +178,51 @@ jobs:
           print("Serial next-item plan generated; no journal write or upload performed.")
           PY
 
+      - name: Build review-only journal proposal artifact without writing
+        run: |
+          set -euo pipefail
+          mkdir -p journal-proposal
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from astra_v2.caption_lane_github_journal_pr import build_journal_pr_proposal
+          readback=json.loads(Path("caption-coordinator/journal-readback.json").read_text(encoding="utf-8"))
+          plan=json.loads(Path("caption-coordinator/serial-next-item-plan.json").read_text(encoding="utf-8"))
+          if plan.get("status") != "next_item_acceptance_planned":
+              result={"schema":"astra.caption.serial_journal_pr_proposal_plan.v1","status":"not_ready","reason":plan.get("status"),"proposal_created":False,"write_performed":False,"pull_request_created":False,"publication_authorized":False,"upload_called":False}
+          else:
+              event=plan.get("planned_event")
+              if not isinstance(event,dict):
+                  raise SystemExit("planned_journal_event_missing")
+              proposal=build_journal_pr_proposal(
+                  readback["journal"], expected_base_sha=readback["ref_sha"],
+                  event=event.get("event"), lane=event.get("lane"),
+                  candidate_id=event.get("candidate_id"), fields=event.get("fields",{}))
+              result={key:value for key,value in proposal.items() if key != "journal_content"}
+              result["journal_content"]=proposal["journal_content"]
+              result["status"]="proposal_artifact_ready"
+              result["proposal_created"]=True
+              result["write_performed"]=False
+              result["pull_request_created"]=False
+              result["publication_authorized"]=False
+              result["upload_called"]=False
+          Path("journal-proposal/journal-pr-proposal.json").write_text(
+              json.dumps(result,sort_keys=True,indent=2)+chr(10),encoding="utf-8")
+          print(json.dumps({key:result.get(key) for key in (
+              "status","head_branch","before_digest","proposed_digest",
+              "proposal_created","write_performed","pull_request_created",
+              "publication_authorized","upload_called")},sort_keys=True))
+          PY
+
+      - name: Preserve review-only journal proposal artifact
+        if: always() && hashFiles('journal-proposal/journal-pr-proposal.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-journal-pr-proposal-${{ github.run_id }}
+          path: journal-proposal/journal-pr-proposal.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Preserve verified serial journal snapshot artifact
         shell: bash
         run: |
