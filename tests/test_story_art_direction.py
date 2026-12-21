@@ -313,10 +313,7 @@ class StoryArtTests(unittest.TestCase):
     def test_reviewed_art_rejects_modified_bytes_at_render_time(self):
         with tempfile.TemporaryDirectory() as root:
             produced = preproduce(queue(story()), root, generator=lambda _: png(), limit=2)
-            decisions = {row["request_sha256"]: {
-                "approved": True, "sha256": row["sha256"],
-                "semantic_match": True, "character_continuity": True}
-                for row in produced["assets"]}
+            decisions = self.reviews_for(produced)
             manifest = Path(root) / "art" / "manifest.json"
             export_reviewed_render_manifest(produced, root, decisions, manifest)
             asset = json.loads(manifest.read_text())["assets"][0]
