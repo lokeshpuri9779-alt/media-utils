@@ -72,6 +72,20 @@ protections intact. A serial nine-item coordinator must wait for each confirmed
 upload and durable reconciliation before starting the next item; an uncertain
 upload outcome stops the queue and requires YouTube Studio readback.
 
+## Caption scene-coverage evidence
+
+Caption-only renders carry each caption row's source `scene_index` and
+`scene_id`, plus a per-scene word-coverage summary. The compatibility audit
+reconstructs the exact ordered caption text for every spoken source scene.
+The independent audiovisual QA registry must separately attest
+`scene_coverage_complete: true` and the matching `scene_count`; a sidecar
+claim alone is not an independent review.
+
+This evidence establishes source-scene text mapping only. It does not claim
+forced audio alignment or prove that estimated caption timestamps match every
+spoken word. Scene mapping and independent QA still do not grant production
+approval, publisher eligibility, queue admission, or upload authorization.
+
 ## Actual batch execution limits
 
 The daily generation workflow runs at 01:00 UTC (06:30 IST), uses
