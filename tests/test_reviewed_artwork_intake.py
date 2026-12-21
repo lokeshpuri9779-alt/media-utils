@@ -28,6 +28,13 @@ class ReviewedIntakeTests(unittest.TestCase):
             decisions.write_text(json.dumps({"a": approved}))
             with patch("studio_renderer.make_plan", return_value=[{}]):
                 self.assertEqual(validate_package(story, receipt, decisions)["approved_assets"], 1)
+            legacy = {"approved": True, "sha256": digest,
+                      "semantic_match": True, "character_continuity": True}
+            decisions.write_text(json.dumps({"a": legacy}))
+            with patch("studio_renderer.make_plan", return_value=[{}]):
+                with self.assertRaisesRegex(ValueError, "artwork review document schema is invalid"):
+                    validate_package(story, receipt, decisions)
+            decisions.write_text(json.dumps({"a": approved}))
             with patch("studio_renderer.make_plan", return_value=[{}, {}]):
                 with self.assertRaisesRegex(ValueError, "incomplete_reviewed_artwork_package"):
                     validate_package(story, receipt, decisions)
