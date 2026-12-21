@@ -1,6 +1,6 @@
 import unittest
 
-from astra_v2.caption_short_pipeline import narration_from_candidate
+from astra_v2.caption_short_pipeline import narration_from_candidate, scene_narrations_from_candidate
 
 
 class CaptionShortPipelineTests(unittest.TestCase):
@@ -21,6 +21,21 @@ class CaptionShortPipelineTests(unittest.TestCase):
         candidate = self.candidate()
         candidate["performance_scenes"].append({"role": "bonus", "speech": "One more useful detail."})
         self.assertIn("One more useful detail.", narration_from_candidate(candidate))
+
+    def test_scene_narration_mapping_preserves_source_identity_and_order(self):
+        candidate = self.candidate()
+        candidate["performance_scenes"][0]["scene_id"] = "opening-hook"
+        rows = scene_narrations_from_candidate(candidate)
+        self.assertEqual([row["scene_index"] for row in rows], [1, 2, 3])
+        self.assertEqual(rows[0]["scene_id"], "opening-hook")
+        self.assertEqual(" ".join(row["text"] for row in rows), narration_from_candidate(candidate))
+
+    def test_duplicate_scene_ids_are_rejected(self):
+        candidate = self.candidate()
+        candidate["performance_scenes"][0]["scene_id"] = "same"
+        candidate["performance_scenes"][1]["scene_id"] = "same"
+        with self.assertRaisesRegex(ValueError, "duplicate scene identifier"):
+            scene_narrations_from_candidate(candidate)
 
     def test_question_is_optional(self):
         candidate = self.candidate()
