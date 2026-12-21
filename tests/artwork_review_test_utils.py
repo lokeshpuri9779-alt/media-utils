@@ -29,3 +29,22 @@ def signed_review(asset, private, *, semantic_match=True, character_continuity=T
     }
     return {"record": record,
             "signature_ed25519": base64.b64encode(private.sign(canonical(record))).decode("ascii")}
+
+
+def signed_archive_review(row, private, *, semantic_match=True, character_continuity=True):
+    from astra_v2.artwork_review_contract import archive_artwork_request_sha256
+    artifact = row["artifact"]
+    record = {
+        "schema_version": 1,
+        "request_sha256": archive_artwork_request_sha256(row),
+        "asset_sha256": artifact["sha256"],
+        "story_content_id": row["story_content_id"],
+        "scene_id": row["scene_id"],
+        "reviewer_id": "fixture-reviewer",
+        "reviewed_at": datetime.now(timezone.utc).isoformat(),
+        "decision": "approve",
+        "semantic_match": semantic_match,
+        "character_continuity": character_continuity,
+    }
+    return {"record": record,
+            "signature_ed25519": base64.b64encode(private.sign(canonical(record))).decode("ascii")}

@@ -11,7 +11,8 @@ def validate_package(story_path, receipt_path, decisions_path):
     content_id = story.get("content_id")
     if not isinstance(content_id, str) or not content_id:
         raise ValueError("story_content_id_required")
-    if receipt.get("schema") != "astra.artwork.archive.v1" or not isinstance(receipt.get("assets"), list):
+    if (receipt.get("schema") != "astra.artwork.archive.v1" or receipt.get("approved") != 0
+            or not isinstance(receipt.get("assets"), list)):
         raise ValueError("invalid_archive_receipt")
     if not isinstance(decisions, dict):
         raise ValueError("invalid_review_decisions")
@@ -19,6 +20,9 @@ def validate_package(story_path, receipt_path, decisions_path):
     count = len(make_plan(dict(story)))
     if not count:
         raise ValueError("story_has_no_scenes")
+    from astra_v2.artwork_review_contract import (
+        archive_artwork_request_sha256, trusted_public_key, verify_artwork_review,
+    )
     selected = {}
     seen_asset_ids = set()
     receipt_asset_ids = set()
@@ -30,27 +34,33 @@ def validate_package(story_path, receipt_path, decisions_path):
             raise ValueError("duplicate_or_invalid_archive_asset_id")
         seen_asset_ids.add(asset_id)
         receipt_asset_ids.add(asset_id)
-        decision = decisions.get(asset_id)
-        if not isinstance(decision, dict) or decision.get("approved") is not True:
+        if row.get("status") != "pending_review":
+            raise ValueError("archive_cannot_approve_assets")
+        document = decisions.get(asset_id)
+        if document is None:
             continue
         record = row.get("artifact")
         if not isinstance(record, dict):
             raise ValueError("approved_artwork_missing_record")
         digest = record.get("sha256")
+        scene = row.get("scene_id")
         if (not isinstance(digest, str) or len(digest) != 64
                 or any(char not in "0123456789abcdef" for char in digest)
-                or decision.get("sha256") != digest
-                or decision.get("semantic_match") is not True
-                or decision.get("character_continuity") is not True):
-            raise ValueError("invalid_independent_artwork_approval")
-        scene = row.get("scene_id")
-        if (row.get("story_content_id") != content_id or row.get("category") != "background"
+                or row.get("story_content_id") != content_id
+                or row.get("category") != "background"
                 or not isinstance(scene, str) or scene in selected):
             raise ValueError("approved_artwork_identity_mismatch")
+        expected = {"request_sha256": archive_artwork_request_sha256(row),
+                    "asset_sha256": digest, "story_content_id": content_id,
+                    "scene_id": scene}
+        verify_artwork_review(document, public_key_b64=trusted_public_key(),
+                              expected=expected)
         selected[scene] = digest
     if any(not isinstance(asset_id, str) or asset_id not in receipt_asset_ids
-           for asset_id, decision in decisions.items()
-           if isinstance(decision, dict) and decision.get("approved") is True):
+           for asset_id, document in decisions.items()
+           if isinstance(document, dict)
+           and isinstance(document.get("record"), dict)
+           and document["record"].get("decision") == "approve"):
         raise ValueError("orphaned_artwork_approval")
     required = {f"{index:03d}" for index in range(1, count + 1)}
     if set(selected) != required:

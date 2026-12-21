@@ -11,28 +11,36 @@ from pathlib import Path
 def restore_reviewed_artwork(receipt_path, decisions_path, output_root, store):
     receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
     decisions = json.loads(Path(decisions_path).read_text(encoding="utf-8"))
-    if receipt.get("schema") != "astra.artwork.archive.v1" or not isinstance(receipt.get("assets"), list):
+    if (receipt.get("schema") != "astra.artwork.archive.v1" or receipt.get("approved") != 0
+            or not isinstance(receipt.get("assets"), list)):
         raise ValueError("invalid_archive_receipt")
     if not isinstance(decisions, dict):
         raise ValueError("invalid_artwork_decisions")
     root = Path(output_root).resolve()
+    from astra_v2.artwork_review_contract import (
+        archive_artwork_request_sha256, signed_document_sha256,
+        trusted_public_key, verify_artwork_review,
+    )
     selected = []
     seen = set()
     for row in receipt["assets"]:
+        if not isinstance(row, dict) or row.get("status") != "pending_review":
+            raise ValueError("archive_cannot_approve_assets")
         record = row.get("artifact")
         if not isinstance(record, dict):
             raise ValueError("missing_artifact_record")
         digest = record.get("sha256")
-        decision = decisions.get(row.get("id"))
-        if not isinstance(decision, dict) or decision.get("approved") is not True:
+        document = decisions.get(row.get("id"))
+        if document is None:
             continue
-        if (decision.get("sha256") != digest or decision.get("semantic_match") is not True
-                or decision.get("character_continuity") is not True):
-            raise ValueError("artwork_review_identity_mismatch")
         story, scene = row.get("story_content_id"), row.get("scene_id")
         if (not isinstance(story, str) or not story or not isinstance(scene, str) or not scene
                 or row.get("category") != "background"):
             raise ValueError("invalid_reviewed_scene_identity")
+        expected = {"request_sha256": archive_artwork_request_sha256(row),
+                    "asset_sha256": digest, "story_content_id": story, "scene_id": scene}
+        review_record = verify_artwork_review(
+            document, public_key_b64=trusted_public_key(), expected=expected)
         identity = (story, scene)
         if identity in seen:
             raise ValueError("duplicate_reviewed_scene")
@@ -67,7 +75,11 @@ def restore_reviewed_artwork(receipt_path, decisions_path, output_root, store):
                 temporary.unlink(missing_ok=True)
         assets.append({"id": row["id"], "path": destination.relative_to(root).as_posix(),
                        "category": "background", "tags": row.get("tags", []),
-                       "status": "approved", "sha256": digest,
+                       "status": "approved", "source": "archive-restored",
+                       "sha256": digest, "review_status": "approved",
+                       "review_record": review_record,
+                       "review_signature_ed25519": document["signature_ed25519"],
+                       "review_receipt_sha256": signed_document_sha256(document),
                        "story_content_id": row["story_content_id"], "scene_id": row["scene_id"]})
     manifest = root / "art" / "manifest.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
