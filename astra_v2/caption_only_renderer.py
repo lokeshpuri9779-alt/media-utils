@@ -66,8 +66,8 @@ def _final_assembly_command(segment_list: Path, concat_path: Path, target: Path)
     ]
 
 
-def caption_chunks(text: str, max_words: int = 8) -> list[str]:
-    """Split into balanced cards at sentence boundaries whenever possible."""
+def caption_chunks(text: str, max_words: int = 6) -> list[str]:
+    """Split into balanced, compact cards at sentence boundaries whenever possible."""
     words = re.findall(r"\S+", str(text).strip())
     sentences, current = [], []
     for word in words:
