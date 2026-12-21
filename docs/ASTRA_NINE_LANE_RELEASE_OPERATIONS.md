@@ -37,8 +37,10 @@ checks source-run identity, artifacts, signatures and state snapshots, but does
 not load YouTube credentials, dispatch the publisher, or upload.
 
 The separate one-item caption publisher is manually dispatched. Its live mode
-is fail-closed behind the protected execution environment and existing
-publication gates. It rechecks source workflow identity, exact artifact name,
+is fail-closed behind the intended protected execution environment and
+existing publication gates. The environment's protection rules and required
+configuration must be independently verified by a repository owner; this
+document does not assert that those settings are already in place. It rechecks source workflow identity, exact artifact name,
 signatures, fresh state, channel identity, recent-upload duplicates, and
 one-time authorization. It makes at most one upload attempt and reconciles
 only a confirmed public, processed upload to the durable state and duplicate
@@ -48,10 +50,13 @@ describing a sealed bundle as an automatic publication trigger.
 ## Live execution gate
 
 Automatic publication is intentionally blocked unless
-`ASTRA_CAPTION_LANE_EXECUTE=1` is explicitly configured in the protected
-`astra-caption-publication` GitHub environment. The default is off. YouTube
-OAuth credentials and all trusted public-key secrets must also be configured
-there. Do not put credentials or private signing keys in the repository.
+`ASTRA_CAPTION_LANE_EXECUTE=1` is explicitly configured in the intended
+`astra-caption-publication` GitHub environment. The default is off. The
+repository owner must verify that this environment has the required protection
+rules and that YouTube OAuth credentials and all trusted public-key secrets
+are correctly configured there. Current branch protection is not established
+by this workflow documentation. Do not put credentials or private signing
+keys in the repository.
 
 ## Nine-lane operating rule
 
