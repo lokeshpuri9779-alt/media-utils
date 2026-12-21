@@ -53,7 +53,7 @@ class RestoreArtworkTests(unittest.TestCase):
             self.assertEqual(assets[0]["scene_id"], "001")
             self.assertEqual(assets[0]["sha256"], digest)
             invalid = signed_archive_review(archive_row, self.private_key)
-            invalid["record"]["asset_sha256"] = "0" * 64
+            invalid["signature_ed25519"] = "A" * 88
             decisions.write_text(json.dumps({"scene-001": invalid}))
             with self.assertRaisesRegex(ValueError, "independent artwork reviewer signature is invalid"):
                 restore_reviewed_artwork(receipt, decisions, root / "render", Store(source))
