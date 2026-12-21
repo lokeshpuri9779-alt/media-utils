@@ -22,6 +22,7 @@ jobs:
     # No extra runs are scheduled; concurrency remains unchanged.
     timeout-minutes: 30
     env:
+      ASTRA_ART_REVIEW_PUBLIC_KEY: ${{ vars.ASTRA_ART_REVIEW_PUBLIC_KEY }} # Public key only; private reviewer key never enters CI
       ASTRA_CHANNEL: rayvan
       ASTRA_UNIFIED_STORY_ENGINE: '1' # One Studio renderer for directed, solo, duo and ensemble scenes; fail closed
       ASTRA_REQUIRE_REVIEWED_AI_VISUALS: '1' # Fiction cannot fall back to generic procedural icons without a reviewed scene-art manifest
