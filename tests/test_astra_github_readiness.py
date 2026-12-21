@@ -46,35 +46,29 @@ class GithubReadinessTests(unittest.TestCase):
             self.assertIn(pinned, requirements)
             self.assertIn(pinned, publisher)
 
-    def test_nine_lane_preload_is_scheduled_and_publisher_remains_event_driven(self):
+    def test_nine_lane_preload_and_verified_publisher_are_separate_event_driven_stages(self):
         preload, longform, publisher = map(read, (PRELOAD, LONGFORM, PUBLISH))
         self.assertIn("workflow_dispatch:", preload)
+        self.assertNotIn("schedule:", preload)
         self.assertNotIn("workflow_dispatch:", longform)
-        self.assertNotIn("workflow_dispatch:", publisher)
-        self.assertIn("push:", preload)
-        self.assertIn("schedule:", preload)
-        self.assertIn("- cron: '13 */6 * * *'", preload)
-        self.assertNotIn("schedule:", longform)
+        self.assertIn("workflow_run:", longform)
+        self.assertIn("workflow_dispatch:", publisher)  # explicit recovery remains available
+        self.assertIn("repository_dispatch:", publisher)
+        self.assertIn("types: [astra-publish-due]", publisher)
+        self.assertNotIn("if: false", publisher)
         self.assertNotIn("schedule:", publisher)
-        self.assertIn("push:", preload)
-        trigger = preload.split("concurrency:", 1)[0]
-        self.assertIn("branches: [main]", trigger)
-        self.assertNotIn("paths:", trigger)
-        self.assertIn("cancel-in-progress: false", preload)
         self.assertIn("lane: [0, 1, 2, 3, 4, 5, 6, 7, 8]", preload)
-        self.assertEqual(preload.count("ASTRA_PRELOAD_LANES: '9'"), 2)
+        self.assertIn("ASTRA_PRELOAD_LANES: '9'", preload)
         self.assertIn("cancel-in-progress: false", preload)
-        self.assertIn('workflows: ["ASTRA V2 - Preload Approved Videos"]', longform)
-        self.assertIn("github.event.workflow_run.conclusion == 'success'", longform)
-        self.assertIn('      - "ASTRA V2 - Preload Approved Videos"', publisher)
-        self.assertIn('      - "ASTRA V2 - Long-form Preload"', publisher)
-        self.assertIn("github.event.workflow_run.conclusion == 'success'", publisher)
-        self.assertIn("continue-on-error: true", longform)
-        watchdog = read(ROOT / ".github/workflows/astra-schedule-watchdog.yml")
-        self.assertIn("ASTRA_PUBLISHER_WORKFLOW: astra-v2-preload.yml", watchdog)
-        self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '390'", watchdog)
+        self.assertIn("group: astra-v2-publishing", publisher)
+        self.assertIn("cancel-in-progress: false", publisher)
+        self.assertIn("ASTRA_PUBLISHER_WORKFLOW: astra-v2-preload.yml",
+                      read(ROOT / ".github/workflows/astra-schedule-watchdog.yml"))
         health_watch = read(ROOT / ".github/workflows/astra-v2-health-watch.yml")
-        self.assertIn("if age_minutes > 390 and not active_publishers and not active_preloads:", health_watch)
+        # The separate health watch is diagnostic only; it must not disable
+        # workflows or cancel publisher runs.
+        self.assertNotIn("gh workflow disable", health_watch)
+        self.assertNotIn("gh run cancel", health_watch)
 
     def test_all_production_paths_pin_the_same_artwork_pack(self):
         publisher, preload, longform = map(read, (PUBLISH, PRELOAD, LONGFORM))
@@ -110,10 +104,14 @@ class GithubReadinessTests(unittest.TestCase):
         for workflow in (PRELOAD, LONGFORM):
             with self.subTest(workflow=workflow.name):
                 source = read(workflow)
-                minimal = source.index("- name: Install pinned asset validation dependency")
-                download = source.index("- name: Download reviewed reusable visual pack")
-                restore = source.index("- name: Verify restored reusable visual pack")
-                full = source.index("- name: Install rendering stack") if workflow == PRELOAD else source.index("- name: Install free rendering dependencies")
+                # Preload has a prepare job that downloads and republishes the
+                # archive without opening its image files. Validate ordering
+                # within the matrix lane, where Pillow is imported.
+                scoped = source.split("  preload:", 1)[1] if workflow == PRELOAD else source
+                minimal = scoped.index("- name: Install pinned asset validation dependency")
+                download = scoped.index("- name: Download reviewed visual pack from this workflow run") if workflow == PRELOAD else scoped.index("- name: Download reviewed reusable visual pack")
+                restore = scoped.index("- name: Verify restored reusable visual pack")
+                full = scoped.index("- name: Install rendering stack") if workflow == PRELOAD else scoped.index("- name: Install free rendering dependencies")
                 self.assertLess(minimal, download)
                 self.assertLess(download, restore)
                 self.assertLess(restore, full)
@@ -162,7 +160,7 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("vars.ASTRA_GROQ_FREE_CONFIRMED", preload)
         self.assertIn("ASTRA_GROQ_MODEL: 'openai/gpt-oss-120b'", preload)
         self.assertIn("ASTRA_OPENROUTER_MODEL: 'openrouter/free'", preload)
-        self.assertIn("ASTRA_OPENROUTER_ENABLED: ${{ matrix.lane == 0 && '1' || '0' }}", preload)
+        self.assertIn("ASTRA_OPENROUTER_ENABLED: ${{ matrix.lane == 0 && vars.ASTRA_OPENROUTER_FREE_CONFIRMED == '1' && '1' || '0' }}", preload)
         self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", publisher)
         self.assertIn("secrets.OPENROUTER_API_KEY", preload)
         self.assertIn("- name: Show readable preload result", preload)
@@ -173,7 +171,9 @@ class GithubReadinessTests(unittest.TestCase):
         workflow = read(ROOT / ".github/workflows/astra-v2-reconcile-failed-preload.yml")
         controller = read(ROOT / "astra_v2/reconcile_only.py")
         self.assertIn("workflow_run:", workflow)
-        self.assertIn('"ASTRA V2 - Verified YouTube Publisher"', workflow)
+        publisher = read(PUBLISH)
+        self.assertIn("repository_dispatch:", publisher)
+        self.assertIn("astra-publish-due", publisher)
         self.assertIn("github.event.workflow_run.conclusion != 'success'", workflow)
         self.assertIn("python -m astra_v2.reconcile_only", workflow)
         self.assertIn("ASTRA_CHANNEL: rayvan", workflow)
