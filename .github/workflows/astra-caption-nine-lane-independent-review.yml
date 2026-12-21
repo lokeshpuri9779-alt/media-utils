@@ -1,0 +1,150 @@
+name: ASTRA Nine-Lane - Verify Independent Review Receipt
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful ASTRA Parallel Caption Shorts Batch run ID
+        required: true
+        type: string
+      lane:
+        description: Exact lane whose complete video you reviewed
+        required: true
+        type: choice
+        options:
+          - brain_puzzle
+          - science_explained
+          - india_gk
+          - money_business
+          - mystery
+          - geography_gk
+          - psychology
+          - what_if
+          - trending_topics
+      review_decision_json:
+        description: Complete signed review-decision.json produced offline by caption_review_signoff
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: astra-caption-independent-review-${{ inputs.source_run_id }}-${{ inputs.lane }}
+  cancel-in-progress: false
+
+jobs:
+  verify-independent-review:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY }}
+      SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+      REVIEW_LANE: ${{ inputs.lane }}
+      REVIEW_DECISION_JSON: ${{ inputs.review_decision_json }}
+    steps:
+      - name: Check out protected verifier
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Verify exact batch run and download its lane artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[1-9][0-9]{0,19}$ ]] || { echo "::error::Invalid source run ID"; exit 1; }
+          [[ "$REVIEW_LANE" =~ ^(brain_puzzle|science_explained|india_gk|money_business|mystery|geography_gk|psychology|what_if|trending_topics)$ ]] || { echo "::error::Invalid lane"; exit 1; }
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/source-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows" --paginate --jq '.workflows[] | select(.path == ".github/workflows/astra-parallel-caption-batch.yml") | .id' > "$RUNNER_TEMP/batch-workflow-ids.txt"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          run = json.loads(Path(os.environ["RUNNER_TEMP"] + "/source-run.json").read_text())
+          ids = [int(x) for x in Path(os.environ["RUNNER_TEMP"] + "/batch-workflow-ids.txt").read_text().splitlines() if x.strip()]
+          if len(ids) != 1 or run.get("workflow_id") != ids[0]:
+              raise SystemExit("Source run is not the dedicated nine-lane caption batch workflow")
+          if run.get("status") != "completed" or run.get("conclusion") != "success":
+              raise SystemExit("Source batch must be completed successfully")
+          if run.get("head_branch") != "main" or (run.get("head_repository") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
+              raise SystemExit("Source batch must originate from this repository's main branch")
+          run_id = os.environ["SOURCE_RUN_ID"]
+          lane = os.environ["REVIEW_LANE"]
+          Path("review-bundle").mkdir(exist_ok=True)
+          print(f"Verified source batch {run_id}, lane {lane}.")
+          PY
+          artifact="astra-short-${REVIEW_LANE}-${SOURCE_RUN_ID}"
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$artifact" --dir review-bundle
+
+      - name: Verify signed full-video review and build editorial handoff packet
+        env:
+          ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY" || { echo "::error::Trusted independent-review public key is missing"; exit 1; }
+          python -m pip install --disable-pip-version-check 'cryptography==46.0.1'
+          python - <<'PY'
+          import json, os, stat
+          from pathlib import Path
+          from astra_v2.caption_handoff_contract import verify_review_bundle
+          from astra_v2.caption_production_review_packet import build_production_review_packet
+
+          root = Path("review-bundle")
+          required = ("candidate.json", "rayvan-short.mp4", "rayvan-short.captions.json", "rayvan-short.review.json")
+          for name in required:
+              path = root / name
+              if path.is_symlink() or not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit("Missing, empty or unsafe review artifact member: " + name)
+          if (root / "rayvan-short.mp4").stat().st_size > 250 * 1024 * 1024:
+              raise SystemExit("Review MP4 exceeds the bounded review size")
+          candidate = json.loads((root / "candidate.json").read_text(encoding="utf-8"))
+          if candidate.get("content_type") != os.environ["REVIEW_LANE"]:
+              raise SystemExit("Downloaded candidate does not belong to the selected lane")
+          for flag in ("approved", "production_ready", "published"):
+              if candidate.get(flag) is not False:
+                  raise SystemExit("Candidate must remain unapproved: " + flag)
+          review_decision = os.environ["REVIEW_DECISION_JSON"]
+          if not review_decision or len(review_decision.encode("utf-8")) > 32768:
+              raise SystemExit("Signed review decision is missing or exceeds the input limit")
+          decision = json.loads(review_decision)
+          if not isinstance(decision, dict) or set(decision) != {"record", "signature_ed25519"}:
+              raise SystemExit("Review decision must be the complete signed receipt JSON object")
+          decision_path = root / "review-decision.json"
+          descriptor = os.open(decision_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+          with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+              json.dump(decision, stream, sort_keys=True, indent=2)
+              stream.write("\n")
+          verified = verify_review_bundle(root, os.environ["ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY"])
+          if verified.get("status") != "authenticated_review_verified_not_production_approved":
+              raise SystemExit("Independent full-video review did not verify")
+          packet = build_production_review_packet(root, os.environ["ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY"])
+          provenance = {
+              "schema": "astra.caption.nine_lane_review_handoff.v1",
+              "source_run_id": os.environ["SOURCE_RUN_ID"],
+              "lane": os.environ["REVIEW_LANE"],
+              "candidate_id": verified["candidate_id"],
+              "candidate_sha256": verified["candidate_sha256"],
+              "video_sha256": verified["video_sha256"],
+              "reviewer_id": verified["reviewer_id"],
+              "duration_seconds": verified["duration_seconds"],
+              "independent_review_verified": True,
+              "editorial_review_pending": True,
+              "production_approval": False,
+              "publisher_eligible": False,
+              "published": False,
+              "next_action": "independent_editorial_review_required"
+          }
+          (root / "review-handoff-provenance.json").write_text(json.dumps(provenance, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps({"status":"independent_review_verified","candidate_id":verified["candidate_id"],"lane":os.environ["REVIEW_LANE"],"duration_seconds":verified["duration_seconds"],"editorial_review_pending":True,"production_approval":False,"publisher_eligible":False,"published":False}, sort_keys=True))
+          PY
+
+      - name: Preserve authenticated review handoff
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-editorial-review-${{ inputs.lane }}-${{ github.run_id }}
+          path: review-bundle/
+          if-no-files-found: error
+          retention-days: 30
