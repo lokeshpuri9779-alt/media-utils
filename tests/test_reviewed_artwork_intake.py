@@ -35,7 +35,7 @@ class ReviewedIntakeTests(unittest.TestCase):
                                             semantic_match=False)
             decisions.write_text(json.dumps({"a": invalid}))
             with patch("studio_renderer.make_plan", return_value=[{}]):
-                with self.assertRaisesRegex(ValueError, "invalid_independent_artwork_approval"):
+                with self.assertRaisesRegex(ValueError, "independent visual review is incomplete"):
                     validate_package(story, receipt, decisions)
 
 
