@@ -60,7 +60,7 @@ class ArtworkReviewSignoffTests(unittest.TestCase):
                 verify_artwork_review(document, public_key_b64=public,
                     expected={"request_sha256": request_id, "asset_sha256": digest,
                               "story_content_id": "story-1", "scene_id": "001"})
-            with self.assertRaisesRegex(ValueError, "already exists"):
+            with self.assertRaisesRegex(ValueError, "already_exists"):
                 sign_artwork_review(**kwargs, confirm_visual_review=True,
                                     semantic_match=True, character_continuity=True)
 
