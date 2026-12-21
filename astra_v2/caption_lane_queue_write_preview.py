@@ -67,6 +67,12 @@ def build_caption_lane_queue_write_preview(
         raise ValueError("caption_lane_queue_record_type_invalid")
     if record.get("content_lane") is None:
         raise ValueError("caption_lane_queue_record_content_lane_missing")
+    caption_qa = record.get("caption_qa")
+    if (not isinstance(caption_qa, dict)
+            or caption_qa.get("scene_coverage_complete") is not True
+            or type(caption_qa.get("scene_count")) is not int
+            or caption_qa.get("scene_count") < 1):
+        raise ValueError("caption_lane_scene_coverage_not_verified")
 
     verified = verify_caption_lane_platform_preflight(
         bundle_dir=root,
