@@ -40,22 +40,17 @@ def _palette(phrase: str, index: int) -> tuple[tuple[int, int, int], ...]:
 
 
 def _gradient(size: tuple[int, int], colors):
+    """Build the vertical gradient with vectorized rows, avoiding per-pixel Python loops."""
+    import numpy as np
+
     width, height = size
     top, middle, bottom = colors
-    image = Image.new("RGB", size)
-    pixels = image.load()
-    for y in range(height):
-        t = y / max(1, height - 1)
-        if t < 0.62:
-            u = t / 0.62
-            a, b = top, middle
-        else:
-            u = (t - 0.62) / 0.38
-            a, b = middle, bottom
-        color = tuple(int(a[c] * (1 - u) + b[c] * u) for c in range(3))
-        for x in range(width):
-            pixels[x, y] = color
-    return image
+    split = max(1, min(height - 1, round((height - 1) * 0.62)))
+    first = np.linspace(top, middle, split + 1, dtype=np.float32)
+    second = np.linspace(middle, bottom, height - split, dtype=np.float32)[1:]
+    rows = np.concatenate((first, second), axis=0)
+    pixels = np.repeat(np.clip(rows, 0, 255).astype(np.uint8)[:, None, :], width, axis=1)
+    return Image.fromarray(pixels, "RGB")
 
 
 def create_scene_plate(phrase: str, output: str | Path, index: int = 0) -> Path:
