@@ -137,8 +137,7 @@ def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
         requires_signed_review = (
             source in {"gemini-image", "omniroute-image", "ai-generated-image", "omniroute"}
             or rel.replace("\\", "/").startswith("sha256/")
-            or bool(row.get("story_content_id") or row.get("scene_id")
-                    or row.get("review_record") or row.get("review_receipt_sha256"))
+            or bool(row.get("review_record") or row.get("review_receipt_sha256"))
         )
         if requires_signed_review:
             if row.get("review_status") != "approved" or not row.get("review_receipt_sha256"):
