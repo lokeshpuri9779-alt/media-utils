@@ -42,7 +42,7 @@ class OmniRouteReviewRenderRegression(unittest.TestCase):
             }]}
             decision = signed_review(preproduction["assets"][0], self.private_key)
             manifest = root / "art" / "manifest.json"
-            with self.assertRaisesRegex(ValueError, "No independently approved"):
+            with self.assertRaisesRegex(ValueError, "No independently signed"):
                 export_reviewed_render_manifest(preproduction, root / "warehouse",
                                                {}, manifest)
             export_reviewed_render_manifest(preproduction, root / "warehouse",
