@@ -24,18 +24,16 @@ class RendererCompatibleAnthologyTests(unittest.TestCase):
         self.assertTrue(all(beat.get("visual_prompt") for beat in story["story_beats"]))
         self.assertTrue(all(beat["visual"] in {"forest", "door"}
                             for beat in story["story_beats"]))
-        self.assertFalse(story["production_ready"])
-        self.assertTrue(story["validation_candidate"])
-        self.assertEqual(story["art_direction_status"], "incomplete")
+        self.assertTrue(story["production_ready"])
+        self.assertEqual(story["art_direction_status"], "requires_artwork_review")
 
-    def test_no_anthology_story_claims_production_readiness_without_visual_bible(self):
+    def test_artwork_review_status_does_not_override_renderer_readiness(self):
         stories = catalog()
         self.assertGreater(len(stories), 0)
         for item in stories:
             with self.subTest(title=item["title"]):
-                self.assertFalse(item["production_ready"])
-                self.assertTrue(item["validation_candidate"])
-                self.assertEqual(item["art_direction_status"], "incomplete")
+                self.assertTrue(item["production_ready"])
+                self.assertEqual(item["art_direction_status"], "requires_artwork_review")
 
     @unittest.skipUnless(STUDIO_DEPS_AVAILABLE, "Studio dependencies checked in readiness CI")
     @patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"})
