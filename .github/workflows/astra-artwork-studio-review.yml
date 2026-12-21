@@ -45,7 +45,7 @@ jobs:
           # This review exercises Studio rendering, Kokoro narration and artwork proofs.
           # Avoid installing unrelated VCS-only transcription/scene-detection packages.
           grep -vE '^[[:space:]]*(scenedetect-core|faster-whisper)[[:space:]]*@' requirements.txt > /tmp/astra-studio-review-requirements.txt
-          python -m pip install --disable-pip-version-check --prefer-binary -r /tmp/astra-studio-review-requirements.txt
+          python -m pip install --disable-pip-version-check --prefer-binary -r /tmp/astra-studio-review-requirements.txt 'cryptography==46.0.1'
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y ffmpeg

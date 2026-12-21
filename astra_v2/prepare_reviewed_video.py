@@ -70,15 +70,12 @@ def prepare_video(story_path, receipt_path, decisions_path, output_root, output_
     content_id = story.get("content_id")
     if not isinstance(content_id, str) or not content_id:
         raise ValueError("story_content_id_required")
-    receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
-    decisions = json.loads(Path(decisions_path).read_text(encoding="utf-8"))
-    # A receipt can contain many stories, but this job may render exactly one.
-    approved = [row for row in receipt.get("assets", [])
-                if isinstance(row, dict) and isinstance(decisions.get(row.get("id")), dict)
-                and decisions[row["id"]].get("approved") is True]
-    if not approved or any(row.get("story_content_id") != content_id for row in approved):
-        raise ValueError("reviewed_artwork_story_mismatch")
-    if validation["story_content_id"] != content_id:
+    # validate_package has already verified every Ed25519 receipt, exact scene,
+    # archive row, and complete story coverage. Do not re-read the obsolete
+    # unsigned {"approved": true} decision shape here.
+    if (validation.get("story_content_id") != content_id
+            or type(validation.get("approved_assets")) is not int
+            or validation["approved_assets"] <= 0):
         raise ValueError("validated_story_identity_mismatch")
     result = restore_reviewed_artwork(receipt_path, decisions_path, root, store)
     manifest = Path(result["manifest"])
