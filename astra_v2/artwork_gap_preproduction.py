@@ -150,6 +150,7 @@ def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=Non
                            "provider_submitted": False, "asset_generated": False,
                            "approved": False, "production_ready": False})
             continue
+        attempted = False
         try:
             cached = _cached_asset(root, request)
             if cached is not None:
@@ -169,6 +170,7 @@ def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=Non
                                "approved": False, "production_ready": False})
                 continue
             calls += 1
+            attempted = True
             image_bytes = provider(request["prompt"])
             if image_bytes is None:
                 output.append({**base, "status": "provider_not_configured",
@@ -188,7 +190,7 @@ def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=Non
             # Keep prompts, credentials, and arbitrary provider responses out of diagnostics.
             output.append({**base, "status": "generation_failed",
                            "error": type(exc).__name__,
-                           "provider_submitted": calls > 0,
+                           "provider_submitted": attempted,
                            "asset_generated": False,
                            "approved": False, "production_ready": False})
 
