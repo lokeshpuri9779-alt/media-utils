@@ -6,7 +6,7 @@ from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import (
     aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
-    cross_lane_title_collision_diagnostics, main,
+    cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics, main,
 )
 from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
 
@@ -396,6 +396,25 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             {"content_type": "money_business", "premise": "A baker discovers a handwritten recipe beneath an old kitchen floor"},
         ]
         self.assertEqual(cross_lane_similarity_diagnostics(candidates), [])
+
+    def test_editorial_evidence_diagnostics_flag_missing_sources_without_blocking(self):
+        candidates = [
+            {"content_type": "science_explained", "content_id": "science-1",
+             "research_sources": []},
+            {"content_type": "mystery", "content_id": "mystery-1",
+             "research_sources": []},
+            {"content_type": "psychology", "content_id": "psych-1",
+             "research_sources": [{"title": "One source"}]},
+        ]
+        findings = editorial_evidence_diagnostics(candidates)
+        self.assertEqual(len(findings), 2)
+        missing = next(item for item in findings if item["lane"] == "science_explained")
+        supplied = next(item for item in findings if item["lane"] == "psychology")
+        self.assertEqual(missing["classification"], "missing_source_context")
+        self.assertEqual(supplied["classification"], "source_context_unverified")
+        for finding in findings:
+            self.assertTrue(finding["human_fact_check_required"])
+            self.assertFalse(finding["publication_blocked"])
 
     def test_cross_lane_exact_title_collision_is_reported_as_advisory(self):
         candidates = [

@@ -19,6 +19,7 @@ from astra_v2.caption_duration_profiles import (
 from astra_v2.github_local_story_generator import (
     LANES,
     accepted_unique_candidates,
+    editorial_evidence_status,
     validate_candidate,
 )
 
@@ -263,6 +264,35 @@ def cross_lane_title_collision_diagnostics(candidates: list[dict]) -> list[dict]
         })
     return sorted(findings, key=lambda item: item["title"].casefold())
 
+def editorial_evidence_diagnostics(candidates: list[dict]) -> list[dict]:
+    """Expose source availability and mandatory human fact-checking as advisory metadata."""
+    findings = []
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            continue
+        lane = str(candidate.get("content_type") or "")
+        sources = candidate.get("research_sources")
+        evidence = editorial_evidence_status(
+            lane, sources if isinstance(sources, list) else []
+        )
+        if evidence["classification"] != "claim_sensitive_lane":
+            continue
+        findings.append({
+            "candidate": str(candidate.get("content_id") or ""),
+            "lane": lane,
+            "source_context_status": evidence["source_context_status"],
+            "source_count": evidence["source_count"],
+            "classification": (
+                "source_context_unverified"
+                if evidence["source_context_status"] == "provided_unverified"
+                else "missing_source_context"
+            ),
+            "human_fact_check_required": evidence["human_fact_check_required"],
+            "publication_blocked": evidence["publication_blocked"],
+        })
+    return sorted(findings, key=lambda item: (item["lane"], item["candidate"]))
+
+
 def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
                     run_id: str | int, batch_result: str) -> dict:
     history_path = Path(history_path)
@@ -314,6 +344,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     )
     cross_lane_similarity = cross_lane_similarity_diagnostics(verified)
     cross_lane_title_collisions = cross_lane_title_collision_diagnostics(verified)
+    editorial_evidence = editorial_evidence_diagnostics(verified)
     added = [
         {
             "title": candidate.get("title", ""),
@@ -345,6 +376,8 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "cross_lane_similarity_is_advisory": True,
         "cross_lane_title_collisions": cross_lane_title_collisions,
         "cross_lane_title_collisions_are_advisory": True,
+        "editorial_evidence_diagnostics": editorial_evidence,
+        "editorial_evidence_diagnostics_are_advisory": True,
         "new_history_records": len(added),
         "verified_packages": package_checks,
         "review_only": True,
