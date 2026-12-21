@@ -31,7 +31,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         self.candidate = {
             "content_id": "caption-prod-test", "title": "A useful short",
             "approved": False, "production_ready": False, "published": False,
-            "performance_scenes": [{"scene_id": "scene-1", "speech": "A useful spoken line."}],
+            "performance_scenes": [{"scene_id": "scene_01", "speech": "A short scene."}],
         }
         self.packet = {
             "packet_type": "caption_short_production_review",
@@ -51,11 +51,13 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         (self.root / "rayvan-short.captions.json").write_text(json.dumps({
             "scene_caption_coverage_complete": True,
             "scene_caption_coverage": [{
-                "scene_index": 1, "scene_id": "scene-1", "expected_words": 4,
-                "captioned_words": 4, "coverage_complete": True,
+                "scene_index": 1, "scene_id": "scene_01",
+                "expected_words": 3, "captioned_words": 3,
+                "coverage_complete": True,
             }],
             "captions": [{
-                "scene_index": 1, "scene_id": "scene-1", "caption": "A useful spoken line.",
+                "scene_index": 1, "scene_id": "scene_01",
+                "caption": "A short scene.", "start": 0, "end": 1,
             }],
         }))
         self.review = {
@@ -68,9 +70,11 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "captioned_words": 14,
             "burned_in_caption_evidence": True,
             "caption_coverage_complete": True,
-            "scene_coverage_complete": True,
         }
-        self.qa_record = {"content_id": self.review["candidate_id"], "reviewer": "qa-01"}
+        self.qa_record = {
+            "content_id": self.review["candidate_id"], "reviewer": "qa-01",
+            "scene_coverage_complete": True, "scene_count": 1,
+        }
         self.qa_path = Path(self.qa_tmp.name) / "qa.json"
         self.qa_registry_record = {"schema": "astra.qa.registry.v1", "reviews": [self.qa_record]}
         self.qa_path.write_text(json.dumps(self.qa_registry_record))
@@ -172,6 +176,8 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "coverage_scope": "whole_video_caption_track",
             "caption_coverage_complete": True,
             "scene_coverage_complete": True,
+            "scene_coverage_scope": "source_scene_text_mapping_only",
+            "scene_count": 1,
             "caption_phrases": 3,
             "covered_words": 14,
             "failures": [],
