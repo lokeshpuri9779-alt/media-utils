@@ -6,7 +6,7 @@ from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import (
     aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
-    cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics, main,
+    cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics,\n    claim_review_signal_diagnostics, main,
 )
 from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
 
@@ -415,6 +415,36 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         for finding in findings:
             self.assertTrue(finding["human_fact_check_required"])
             self.assertFalse(finding["publication_blocked"])
+
+    def test_claim_review_signals_flag_research_numbers_and_coordinates(self):
+        candidates = [{
+            "content_type": "science_explained",
+            "content_id": "science-risk",
+            "title": "A surprising discovery",
+            "premise": "Researchers discovered a new effect in a 2023 experiment.",
+            "research_sources": [],
+            "performance_scenes": [
+                {"speech": "The project cost $975 million and appeared at 19.4326, -99.1332."}
+            ],
+        }]
+        findings = claim_review_signal_diagnostics(candidates)
+        self.assertEqual(len(findings), 1)
+        signal_types = {item["type"] for item in findings[0]["signals"]}
+        self.assertEqual(signal_types, {
+            "research_attribution", "precise_numeric_claim", "coordinate_claim"
+        })
+        self.assertEqual(findings[0]["classification"], "advisory_high_specificity_claim_review")
+        self.assertTrue(findings[0]["human_fact_check_required"])
+        self.assertFalse(findings[0]["publication_blocked"])
+
+    def test_claim_review_signals_ignore_creative_lanes_and_general_narration(self):
+        candidates = [
+            {"content_type": "mystery", "content_id": "fiction-1",
+             "premise": "A clockmaker finds a hidden door."},
+            {"content_type": "science_explained", "content_id": "general-1",
+             "premise": "Imagine light moving through a glass prism."},
+        ]
+        self.assertEqual(claim_review_signal_diagnostics(candidates), [])
 
     def test_cross_lane_exact_title_collision_is_reported_as_advisory(self):
         candidates = [
