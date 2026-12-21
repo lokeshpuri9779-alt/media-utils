@@ -97,6 +97,7 @@ class CaptionLaneQueuePreviewTests(unittest.TestCase):
             self.build()
 
     def test_rejects_projection_scene_qa_mismatch(self):
+        self.verified["caption_qa"] = dict(self.candidate["caption_qa"])
         self.projection["publisher_candidate_projection"]["caption_qa"]["scene_count"] = 2
         projection_raw = json.dumps(self.projection).encode()
         (self.root / "publisher-candidate-projection.json").write_bytes(projection_raw)
