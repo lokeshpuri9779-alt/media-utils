@@ -60,11 +60,14 @@ jobs:
           test -s astra_v2_state.json
           git checkout origin/astra-state -- performance.json 2>/dev/null || true
           git checkout origin/astra-state -- SHORTS.md 2>/dev/null || true
+          git checkout origin/astra-state -- astra_story_history.json 2>/dev/null || true
 
       - name: Install minimal YouTube status-check dependency
         run: python -m pip install --disable-pip-version-check 'httpx==0.28.1'
 
       - name: Reconcile only existing pending uploads
+        env:
+          ASTRA_STORY_HISTORY_PATH: astra_story_history.json
         run: python -m astra_v2.reconcile_only
 
       - name: Wake the next preload only after public processing is confirmed
@@ -140,14 +143,14 @@ jobs:
           git fetch origin astra-state
           WORKTREE="$(mktemp -d)"
           git worktree add --detach "$WORKTREE" origin/astra-state
-          for f in astra_v2_state.json performance.json SHORTS.md; do
+          for f in astra_v2_state.json performance.json SHORTS.md astra_story_history.json; do
             if [ -f "$f" ]; then cp "$f" "$WORKTREE/$f"; fi
           done
           (
             cd "$WORKTREE"
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            for f in astra_v2_state.json performance.json SHORTS.md; do
+            for f in astra_v2_state.json performance.json SHORTS.md astra_story_history.json; do
               if [ -f "$f" ]; then git add -- "$f"; fi
             done
             if ! git diff --cached --quiet; then
