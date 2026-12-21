@@ -323,12 +323,11 @@ def build_packet(source, asset_receipt, contact_manifest):
         raise ValueError("invalid_asset_shot_receipt")
     count = contact_manifest.get("sample_count")
     times = contact_manifest.get("sample_times_seconds")
-    if (type(count) is not int or count != 4 or not isinstance(times, list)
-            or len(times) != count or any(
-                type(t) not in (float, int) or not math.isfinite(t)
-                or t < 0 or t > 3600
-                for t in times) or list(times) != sorted(times)
-            or len(set(times)) != count):
+    if (type(count) is not int or not 1 <= count <= MAX_BEATS
+            or not isinstance(times, list) or len(times) != count
+            or any(type(t) not in (float, int) or not math.isfinite(t)
+                   or t < 0 or t > 3600 for t in times)
+            or any(left >= right for left, right in zip(times, times[1:]))):
         raise ValueError("invalid_decoded_frame_samples")
 
     def reference_set(field, id_key):
@@ -404,8 +403,8 @@ def build_packet(source, asset_receipt, contact_manifest):
         and shot_count == len(source["beats"])
     )
     aligned = aligned and shot_map_valid
-    # A four-frame uniform sample is NOT guaranteed to align with four story
-    # shots, even when both happen to have the same count.
+    # Uniform samples are NOT guaranteed to align with story shots, even
+    # when their count happens to match the storyboard beat count.
     rows = []
     review_blockers = []
     for beat in source["beats"]:
