@@ -70,8 +70,6 @@ def prepare_video(story_path, receipt_path, decisions_path, output_root, output_
     content_id = story.get("content_id")
     if not isinstance(content_id, str) or not content_id:
         raise ValueError("story_content_id_required")
-    receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
-    decisions = json.loads(Path(decisions_path).read_text(encoding="utf-8"))
     # validate_package has already verified every Ed25519 receipt, exact scene,
     # archive row, and complete story coverage. Do not re-read the obsolete
     # unsigned {"approved": true} decision shape here.
