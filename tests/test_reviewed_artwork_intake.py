@@ -6,9 +6,15 @@ from pathlib import Path
 from unittest.mock import patch
 
 from astra_v2.reviewed_artwork_intake import validate_package
+from artwork_review_test_utils import reviewer_keypair, signed_archive_review
 
 
 class ReviewedIntakeTests(unittest.TestCase):
+    def setUp(self):
+        self.private_key, public_key = reviewer_keypair()
+        self.key_patch = patch.dict("os.environ", {"ASTRA_ART_REVIEW_PUBLIC_KEY": public_key})
+        self.key_patch.start()
+        self.addCleanup(self.key_patch.stop)
     def test_complete_package_and_fail_closed_identity(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -18,15 +24,16 @@ class ReviewedIntakeTests(unittest.TestCase):
             receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "assets": [
                 {"id": "a", "story_content_id": "story-a", "scene_id": "001",
                  "category": "background", "artifact": {"sha256": digest}}]}))
-            decisions.write_text(json.dumps({"a": {"approved": True, "sha256": digest,
-                                                    "semantic_match": True, "character_continuity": True}}))
+            approved = signed_archive_review(json.loads(receipt.read_text())["assets"][0], self.private_key)
+            decisions.write_text(json.dumps({"a": approved}))
             with patch("studio_renderer.make_plan", return_value=[{}]):
                 self.assertEqual(validate_package(story, receipt, decisions)["approved_assets"], 1)
             with patch("studio_renderer.make_plan", return_value=[{}, {}]):
                 with self.assertRaisesRegex(ValueError, "incomplete_reviewed_artwork_package"):
                     validate_package(story, receipt, decisions)
-            decisions.write_text(json.dumps({"a": {"approved": True, "sha256": digest,
-                                                    "semantic_match": False, "character_continuity": True}}))
+            invalid = signed_archive_review(json.loads(receipt.read_text())["assets"][0], self.private_key,
+                                            semantic_match=False)
+            decisions.write_text(json.dumps({"a": invalid}))
             with patch("studio_renderer.make_plan", return_value=[{}]):
                 with self.assertRaisesRegex(ValueError, "invalid_independent_artwork_approval"):
                     validate_package(story, receipt, decisions)
@@ -40,8 +47,7 @@ class ReviewedIntakeTests(unittest.TestCase):
             digest = "a" * 64
             asset = {"id": "a", "story_content_id": "story-a", "scene_id": "001",
                      "category": "background", "artifact": {"sha256": digest}}
-            approved = {"approved": True, "sha256": digest,
-                        "semantic_match": True, "character_continuity": True}
+            approved = signed_archive_review(asset, self.private_key)
             receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "assets": [asset, asset]}))
             decisions.write_text(json.dumps({"a": approved}))
             with patch("studio_renderer.make_plan", return_value=[{}]):
