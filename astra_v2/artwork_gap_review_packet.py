@@ -103,6 +103,11 @@ def build_packet(report):
                     for k, v in list(brief.get("character_design_reference", {}).items())[:12]
                     if isinstance(k, str) and _text(k, 64) and isinstance(v, str) and _text(v, 240)
                 } if isinstance(brief.get("character_design_reference"), dict) else {},
+                # Carry the scene-specific direction through to the actual
+                # reviewer-facing packet; a richer internal brief is not enough.
+                "scene_visual_prompt": _text(brief.get("scene_visual_prompt"), 600),
+                "visual_style_reference": _text(brief.get("visual_style_reference"), 300),
+                "continuity_reference": _text(brief.get("continuity_reference"), 400),
                 "review_checklist": [
                     "Artwork depicts the exact narrated event, not merely its setting",
                     "Visible characters match the supplied cast and design references",
