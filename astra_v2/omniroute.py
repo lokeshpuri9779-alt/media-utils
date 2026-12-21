@@ -130,7 +130,8 @@ def _visual_retry_guidance(previous, reason):
         "into visual_prompt as 'Environment tag: <story_environment>.' Every beat MUST include headline, ",
         "speech, visual, visual_prompt, story_environment, label, and story_beat. Each visual_prompt must ",
         "describe one concrete, simple visible action by that same animal in its supported story_environment. ",
-        "Describe one simple visible action only; never omit visual_prompt. Never use human actors. ",
+        "Describe one simple visible action only. Never omit visual_prompt; never omit visual_prompt. "
+        "Never use human actors. ",
         "Use only supported animals, poses and reusable ",
         "props; never add an untagged third animal or describe unsupported interactions. Keep natural narration ",
         "length, the original story logic and the required JSON schema.\\n",
