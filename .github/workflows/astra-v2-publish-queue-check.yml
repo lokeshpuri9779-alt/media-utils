@@ -20,7 +20,7 @@ concurrency:
 
 permissions:
   contents: write
-  actions: read
+  actions: write
 
 jobs:
   check:
@@ -103,7 +103,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh api --method POST "repos/${GITHUB_REPOSITORY}/dispatches" \
-            -f event_type=astra-publish-due \
-            -F 'client_payload[source]=five-minute-queue-check'
-          echo 'ASTRA_QUEUE_CHECK=publisher_wake_sent'
+          # Dispatch the workflow directly. This uses the Actions API and an
+          # explicit actions:write token, avoiding repository_dispatch delivery
+          # ambiguity while preserving the publisher's existing safety gates.
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/astra-v2-publish.yml/dispatches" \
+            -f ref=main
+          echo 'ASTRA_QUEUE_CHECK=publisher_workflow_dispatch_sent'
