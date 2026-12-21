@@ -204,5 +204,16 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         self.assertFalse((self.root / "caption-lane-upload-attempt.json").exists())
 
 
+    def test_attempt_marker_fsync_failure_blocks_upload(self):
+        with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}), patch(
+            "astra_v2.caption_lane_single_upload.os.fsync",
+            side_effect=OSError("simulated durability failure"),
+        ):
+            with self.assertRaisesRegex(OSError, "durability failure"):
+                self.call(execute=True)
+        self.assertEqual(self.fake.upload_calls, 0)
+        self.assertFalse((self.root / "caption-lane-upload-attempt.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
