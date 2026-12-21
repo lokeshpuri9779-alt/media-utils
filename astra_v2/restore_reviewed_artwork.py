@@ -11,7 +11,7 @@ from pathlib import Path
 def restore_reviewed_artwork(receipt_path, decisions_path, output_root, store):
     receipt = json.loads(Path(receipt_path).read_text(encoding="utf-8"))
     decisions = json.loads(Path(decisions_path).read_text(encoding="utf-8"))
-    if receipt.get("schema") != "astra.artwork.archive.v1" or not isinstance(receipt.get("assets"), list):
+    if (receipt.get("schema") != "astra.artwork.archive.v1" or receipt.get("approved") != 0\n            or not isinstance(receipt.get("assets"), list)):
         raise ValueError("invalid_archive_receipt")
     if not isinstance(decisions, dict):
         raise ValueError("invalid_artwork_decisions")
@@ -23,6 +23,8 @@ def restore_reviewed_artwork(receipt_path, decisions_path, output_root, store):
     selected = []
     seen = set()
     for row in receipt["assets"]:
+        if not isinstance(row, dict) or row.get("status") != "pending_review":
+            raise ValueError("archive_cannot_approve_assets")
         record = row.get("artifact")
         if not isinstance(record, dict):
             raise ValueError("missing_artifact_record")
