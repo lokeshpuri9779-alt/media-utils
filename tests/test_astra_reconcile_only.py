@@ -24,6 +24,45 @@ class ReconcileOnlyTests(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_confirmed_public_video_is_added_to_verified_story_history(self):
+        import json
+        from astra_v2 import preflight
+
+        class FakeYoutube:
+            def status(self, video_id):
+                self.asserted_video_id = video_id
+                return {"privacyStatus": "public", "uploadStatus": "processed"}
+
+        with tempfile.TemporaryDirectory() as tmp:
+            history_path = Path(tmp) / "astra_story_history.json"
+            state = {
+                "version": 2,
+                "day": "2026-12-21",
+                "confirmed_today": 0,
+                "pending": {
+                    "video-confirmed-1": {
+                        "content_id": "story-confirmed-1",
+                        "title": "A verified story",
+                        "plot_fingerprint": "fingerprint-123",
+                        "story_beats": [{"speech": "The ending is confirmed."}],
+                        "day": "2026-12-21",
+                    }
+                },
+                "published": {},
+            }
+            with patch.dict(os.environ, {"ASTRA_STORY_HISTORY_PATH": str(history_path)}), \
+                 patch.object(preflight, "record_verified_video"):
+                confirmed, pending, review = preflight.reconcile_pending(
+                    FakeYoutube(), state, "rayvan")
+            self.assertEqual(confirmed, ["video-confirmed-1"])
+            self.assertEqual(pending, [])
+            self.assertEqual(review, [])
+            records = json.loads(history_path.read_text(encoding="utf-8"))["stories"]
+            self.assertEqual(len(records), 1)
+            self.assertEqual(records[0]["content_id"], "story-confirmed-1")
+            self.assertEqual(records[0]["video_id"], "video-confirmed-1")
+            self.assertEqual(records[0]["plot_fingerprint"], "fingerprint-123")
+
     def test_failure_reconciler_is_restricted_to_trusted_main_runs(self):
         workflow = (Path(__file__).resolve().parents[1] /
                     ".github/workflows/astra-v2-reconcile-failed-preload.yml").read_text(
