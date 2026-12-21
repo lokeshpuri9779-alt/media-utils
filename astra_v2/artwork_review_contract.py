@@ -92,14 +92,18 @@ def archive_artwork_request_sha256(row: dict) -> str:
     artifact = row["artifact"]
     payload = {
         "asset_id": row.get("id"),
+        "archive_status": row.get("status"),
+        "source_status": row.get("source_status"),
         "category": row.get("category"),
         "story_content_id": row.get("story_content_id"),
         "scene_id": row.get("scene_id"),
         "artifact_sha256": artifact.get("sha256"),
         "artifact_uri": artifact.get("uri"),
     }
+    if payload["archive_status"] != "pending_review":
+        raise ValueError("archive_artwork_not_pending_review")
     if not all(isinstance(payload[key], str) and payload[key].strip()
-               for key in ("asset_id", "category", "story_content_id", "scene_id",
-                           "artifact_sha256", "artifact_uri")):
+               for key in ("asset_id", "source_status", "category", "story_content_id",
+                           "scene_id", "artifact_sha256", "artifact_uri")):
         raise ValueError("archive_artwork_identity_missing")
     return hashlib.sha256(canonical(payload)).hexdigest()
