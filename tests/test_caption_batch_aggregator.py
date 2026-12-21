@@ -6,7 +6,8 @@ from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import (
     aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
-    cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics, claim_language_diagnostics, main,
+    cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics,
+    claim_language_diagnostics, claim_source_overlap_diagnostics, main,
 )
 from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
 
@@ -442,6 +443,58 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         )
         self.assertTrue(findings[0]["human_review_recommended"])
         self.assertFalse(findings[0]["publication_blocked"])
+
+    def test_claim_source_overlap_diagnostics_are_retrieval_only_and_advisory(self):
+        candidates = [{
+            "content_type": "science_explained",
+            "content_id": "science-source-review",
+            "premise": "Researchers discovered ancient water beneath Mars in 2024.",
+            "performance_scenes": [{
+                "speech": "The company transferred $975 million through hidden accounts."
+            }],
+            "research_sources": [
+                {
+                    "title": "Researchers find evidence of ancient water on Mars",
+                    "summary": "Scientists report ancient water deposits beneath the Mars surface.",
+                    "url": "https://example.org/mars-water",
+                    "publisher": "Example Science",
+                    "published": "2026-12-01",
+                },
+                {
+                    "title": "Local football club wins regional cup",
+                    "summary": "The final match ended after extra time.",
+                    "url": "https://example.org/football",
+                    "publisher": "Example Sport",
+                },
+            ],
+        }, {
+            "content_type": "mystery",
+            "content_id": "fiction-source-review",
+            "premise": "A fictional detective follows a hidden clue through an empty station.",
+            "performance_scenes": [],
+            "research_sources": [],
+        }]
+
+        findings = claim_source_overlap_diagnostics(candidates)
+
+        self.assertEqual(len(findings), 2)
+        mars = next(item for item in findings if item["claim_location"] == "premise")
+        finance = next(item for item in findings if item["claim_location"] == "scene_1")
+        self.assertEqual(mars["candidate"], "science-source-review")
+        self.assertEqual(mars["source_candidates"][0]["url"], "https://example.org/mars-water")
+        self.assertEqual(
+            mars["source_candidates"][0]["match_classification"],
+            "possible_lexical_overlap_for_review",
+        )
+        self.assertFalse(mars["source_candidates"][0]["verified_support"])
+        self.assertEqual(
+            finance["source_candidates"][0]["match_classification"],
+            "weak_or_no_lexical_overlap",
+        )
+        for finding in findings:
+            self.assertTrue(finding["human_review_required"])
+            self.assertFalse(finding["automated_verification"])
+            self.assertFalse(finding["publication_blocked"])
 
     def test_cross_lane_exact_title_collision_is_reported_as_advisory(self):
         candidates = [
