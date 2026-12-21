@@ -116,6 +116,35 @@ class CreativePreflightReportTests(unittest.TestCase):
         self.assertNotIn("private_secret", str(report))
         self.assertFalse(item["publication_approved"])
 
+    def test_specific_renderer_failures_get_actionable_sanitized_categories(self):
+        cases = (
+            ("subject_icon_cannot_depict_narrated_interaction", "unsupported_subject_icon_interaction"),
+            ("signal_graphic_does_not_depict_narrated_event", "non_faithful_signal_graphic"),
+            ("unsupported_simultaneous_prop_motion", "simultaneous_prop_action_not_supported"),
+            ("unsupported_mechanical_rig_action", "unsupported_mechanical_action"),
+            ("unsupported_scene_scale_action", "scene_scale_interaction_not_supported"),
+            ("unsupported_badger_actor", "unsupported_animal_actor"),
+        )
+        with patch("astra_v2.creative_preflight_report.scene_taxonomy_diagnostic",
+                   return_value={"status": "unavailable", "shot_count": 0,
+                                 "recognized_shots": 0, "unresolved_shots": 0}):
+            for reason, expected in cases:
+                with self.subTest(reason=reason):
+                    report = analyze_batch(
+                        {"status": "unreviewed", "stories": [sample_story()]},
+                        checker=lambda _, reason=reason: (
+                            False, "shot 2: " + reason + ": PRIVATE_DIAGNOSTIC_SENTINEL", ()))
+                    item = report["candidates"][0]
+                    self.assertEqual(item["renderer_reason_category"], expected)
+                    self.assertEqual(report["renderer_reason_counts"], {expected: 1})
+                    self.assertFalse(item["semantic_visual_approval"])
+                    self.assertFalse(item["editorial_approval"])
+                    self.assertFalse(item["publication_approved"])
+                    self.assertFalse(report["publication_triggered"])
+                    self.assertNotIn("PRIVATE_DIAGNOSTIC_SENTINEL", str(report))
+                    self.assertNotIn(reason, str(report))
+
+
     def test_failed_diagnostics_do_not_become_approval_or_leak(self):
         story = sample_story()
         def fail(_):

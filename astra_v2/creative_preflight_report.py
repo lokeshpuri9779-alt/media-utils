@@ -24,6 +24,20 @@ def _reason_category(reason):
     value = str(reason or "").casefold()
     if "human_actor" in value or "human actor" in value:
         return "unsupported_human_actor"
+    # Preserve the actionable failure family without storing raw renderer text.
+    # These are diagnostics only; none of the categories imply approval.
+    if "subject_icon_cannot_depict_narrated_interaction" in value:
+        return "unsupported_subject_icon_interaction"
+    if "signal_graphic_does_not_depict_narrated_event" in value:
+        return "non_faithful_signal_graphic"
+    if "unsupported_simultaneous_prop_motion" in value:
+        return "simultaneous_prop_action_not_supported"
+    if "unsupported_mechanical_rig_action" in value:
+        return "unsupported_mechanical_action"
+    if "unsupported_scene_scale_action" in value:
+        return "scene_scale_interaction_not_supported"
+    if "unsupported_badger_actor" in value:
+        return "unsupported_animal_actor"
     if "scene_art" in value or "reviewed_art" in value or "missing_art" in value:
         return "missing_verified_artwork"
     if "empty directed plan" in value:
