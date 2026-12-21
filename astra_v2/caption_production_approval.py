@@ -57,8 +57,14 @@ def _external_registry(path, bundle_root):
     return registry
 
 
-def _caption_qa_summary(review: dict) -> dict:
-    """Project only authenticated whole-video caption evidence; never infer scene coverage."""
+def _caption_qa_summary(review: dict, candidate: dict, sidecar: dict, qa_record: dict) -> dict:
+    """Project whole-video QA and independently attested source-scene coverage."""
+    mapping = scene_caption_mapping_report(candidate, sidecar)
+    scene_coverage_complete = (
+        mapping["complete"] is True
+        and qa_record.get("scene_coverage_complete") is True
+        and qa_record.get("scene_count") == mapping["scene_count"]
+    )
     summary = {
         "status": "pass",
         "burned_in": review.get("burned_in_caption_evidence") is True,
@@ -66,6 +72,8 @@ def _caption_qa_summary(review: dict) -> dict:
         "caption_coverage_complete": review.get("caption_coverage_complete") is True,
         "caption_phrases": review.get("caption_count"),
         "covered_words": review.get("captioned_words"),
+        "scene_coverage_complete": scene_coverage_complete,
+        "scene_count": mapping["scene_count"],
         "failures": [],
         "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
     }
@@ -388,7 +396,8 @@ def verify_caption_production_approval(
         Ed25519PublicKey.from_public_bytes(raw_key).verify(signature, _canonical(record))
     except (ValueError, TypeError, InvalidSignature) as exc:
         raise ValueError("production_approval_signature_invalid") from exc
-    caption_qa = _caption_qa_summary(review)
+    sidecar = _json(root / "rayvan-short.captions.json")
+    caption_qa = _caption_qa_summary(review, candidate, sidecar, qa_record)
 
     return {
         "status": "production_approval_signature_verified_for_integration_review",
