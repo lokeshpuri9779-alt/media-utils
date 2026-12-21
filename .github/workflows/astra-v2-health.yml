@@ -23,7 +23,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Flag authentication or stalled public uploads
-        env:
-          ASTRA_PUBLICATION_ENABLED: 'false'
+      # Read-only reporting only: health status never gates, disables, or cancels the publisher.
+      - name: Report authentication or stalled public uploads
         run: python -m astra_v2.health

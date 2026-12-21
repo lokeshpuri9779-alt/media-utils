@@ -1,8 +1,11 @@
 name: ASTRA V2 - Verified YouTube Publisher
 
-# Temporarily disabled by owner authorization. Automatic publication triggers
-# are removed; this workflow is retained for review but cannot publish.
-on: workflow_dispatch
+# Verified publisher: manual recovery and the five-minute queue wake event share
+# the same safety-gated job. Health monitoring is report-only and is not a gate.
+on:
+  workflow_dispatch:
+  repository_dispatch:
+    types: [astra-publish-due]
 
 concurrency:
   group: astra-v2-publishing
@@ -14,8 +17,6 @@ permissions:
 
 jobs:
   publish:
-    # Hard stop: manual dispatch is diagnostic-only; publishing is disabled.
-    if: false
     runs-on: ubuntu-24.04
     # Allow dependency fallback, verified render and YouTube upload to finish.
     # No extra runs are scheduled; concurrency remains unchanged.
