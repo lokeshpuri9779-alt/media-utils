@@ -45,7 +45,11 @@ class JournalTests(unittest.TestCase):
             path = Path(folder) / "reviews.json"
             record_review(self.story, {
                 "approved": False,
-                "issues": ["review_failed:HTTP_503", "review_provider:provider_unavailable"],
+                "issues": [
+                    "review_failed:HTTP_503",
+                    "review_provider:provider_unavailable",
+                    "reviewer_unavailable",
+                ],
             }, path)
             self.assertEqual(rejected_review_history(path), [])
 
