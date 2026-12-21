@@ -288,7 +288,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             candidate_path = write_package(Path(temp), "lane-one")
             with patch("astra_v2.caption_batch_aggregator.probe_video_duration", return_value=34.0):
-                with self.assertRaisesRegex(ValueError, "actual MP4 duration"):
+                with self.assertRaisesRegex(ValueError, "actual MP4 and caption durations"):
                     validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_duration_outside_selected_profile(self):
