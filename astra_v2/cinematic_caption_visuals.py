@@ -190,6 +190,7 @@ def create_scene_plate(phrase: str, output: str | Path, index: int = 0) -> Path:
     draw = ImageDraw.Draw(image, "RGBA")
     # Draw a literal story object after the glow layer so it remains prominent.
     subject = _draw_story_subject(draw, phrase, digest)
+    motif = None
     if subject is None:
         # Keep the deterministic icon fallback for other supported literal nouns.
         motif = _semantic_motif(phrase)
@@ -200,25 +201,29 @@ def create_scene_plate(phrase: str, output: str | Path, index: int = 0) -> Path:
             decoration = digest[8] % 10
             draw_icon(draw, motif_id * 100 + variant * 10 + decoration,
                       WIDTH // 2, 650, size=390)
-    # Horizon arcs and fine lines create a cinematic, non-card composition.
-    for n in range(7):
-        offset = n * 42
-        draw.arc((300-offset, 520-offset, 1180+offset, 1400+offset),
-                 start=188, end=345, fill=(205, 231, 245, 24 + n * 2), width=3)
+    has_illustration = subject is not None or motif is not None
+    # Keep the decorative orbital arcs only on abstract plates; recognizable
+    # story subjects need a clean silhouette and uncluttered caption-safe space.
+    if not has_illustration:
+        for n in range(7):
+            offset = n * 42
+            draw.arc((300-offset, 520-offset, 1180+offset, 1400+offset),
+                     start=188, end=345, fill=(205, 231, 245, 24 + n * 2), width=3)
     for n in range(12):
         x = (digest[(n + 4) % len(digest)] * 4 + n * 73) % WIDTH
         y = (digest[(n + 12) % len(digest)] * 6 + n * 117) % HEIGHT
         r = 2 + digest[(n + 20) % len(digest)] % 5
         draw.ellipse((x-r, y-r, x+r, y+r), fill=(224, 242, 255, 90))
-    # A strong off-centre geometric subject; the lower half stays quiet for captions.
-    anchor_x = 260 + digest[5] * 2
-    anchor_y = 500 + digest[6] * 2
-    draw.ellipse((anchor_x-180, anchor_y-180, anchor_x+180, anchor_y+180),
-                 outline=(220, 239, 255, 95), width=5)
-    draw.ellipse((anchor_x-125, anchor_y-125, anchor_x+125, anchor_y+125),
-                 outline=(220, 239, 255, 55), width=2)
-    draw.line((anchor_x-300, anchor_y+210, anchor_x+360, anchor_y-250),
-              fill=(210, 235, 255, 55), width=3)
+    # Add the secondary geometric anchor only when no literal art was selected.
+    if not has_illustration:
+        anchor_x = 260 + digest[5] * 2
+        anchor_y = 500 + digest[6] * 2
+        draw.ellipse((anchor_x-180, anchor_y-180, anchor_x+180, anchor_y+180),
+                     outline=(220, 239, 255, 95), width=5)
+        draw.ellipse((anchor_x-125, anchor_y-125, anchor_x+125, anchor_y+125),
+                     outline=(220, 239, 255, 55), width=2)
+        draw.line((anchor_x-300, anchor_y+210, anchor_x+360, anchor_y-250),
+                  fill=(210, 235, 255, 55), width=3)
     # Subtle vignette preserves contrast without a text panel.
     vignette = Image.new("L", (WIDTH, HEIGHT), 0)
     vd = ImageDraw.Draw(vignette)
