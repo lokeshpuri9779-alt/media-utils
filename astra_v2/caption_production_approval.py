@@ -18,10 +18,10 @@ import stat
 
 from astra_v2.caption_handoff_contract import _canonical, _json, _sha256, verify_review_bundle
 from astra_v2.caption_editorial_signoff import verify_caption_editorial_approval
-from astra_v2.caption_scene_coverage import scene_caption_mapping_complete
 from astra_v2.warehouse_qa_evidence import (
     qa_evidence_digest, verify_qa_claim, verify_signed_qa_registry,
 )
+from astra_v2.caption_scene_mapping import scene_caption_mapping_report
 
 
 def _load_private_key(private_key_path, trusted_public_key_path):
@@ -58,9 +58,14 @@ def _external_registry(path, bundle_root):
     return registry
 
 
-def _caption_qa_summary(review: dict, candidate: dict | None = None,
-                        sidecar: dict | None = None) -> dict:
-    """Project authenticated whole-video evidence and deterministic scene-sidecar coverage."""
+def _caption_qa_summary(review: dict, candidate: dict, sidecar: dict, qa_record: dict) -> dict:
+    """Project whole-video QA and independently attested source-scene coverage."""
+    mapping = scene_caption_mapping_report(candidate, sidecar)
+    scene_coverage_complete = (
+        mapping["complete"] is True
+        and qa_record.get("scene_coverage_complete") is True
+        and qa_record.get("scene_count") == mapping["scene_count"]
+    )
     summary = {
         "status": "pass",
         "burned_in": review.get("burned_in_caption_evidence") is True,
@@ -68,11 +73,12 @@ def _caption_qa_summary(review: dict, candidate: dict | None = None,
         "caption_coverage_complete": review.get("caption_coverage_complete") is True,
         "caption_phrases": review.get("caption_count"),
         "covered_words": review.get("captioned_words"),
+        "scene_coverage_complete": scene_coverage_complete,
+        "scene_coverage_scope": "source_scene_text_mapping_only",
+        "scene_count": mapping["scene_count"],
         "failures": [],
         "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
     }
-    if isinstance(candidate, dict) and isinstance(sidecar, dict):
-        summary["scene_coverage_complete"] = scene_caption_mapping_complete(candidate, sidecar)
     if (summary["burned_in"] is not True
             or summary["caption_coverage_complete"] is not True
             or type(summary["caption_phrases"]) is not int
@@ -393,7 +399,7 @@ def verify_caption_production_approval(
     except (ValueError, TypeError, InvalidSignature) as exc:
         raise ValueError("production_approval_signature_invalid") from exc
     sidecar = _json(root / "rayvan-short.captions.json")
-    caption_qa = _caption_qa_summary(review, candidate, sidecar)
+    caption_qa = _caption_qa_summary(review, candidate, sidecar, qa_record)
 
     return {
         "status": "production_approval_signature_verified_for_integration_review",
