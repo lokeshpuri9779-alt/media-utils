@@ -51,6 +51,48 @@ class PreparationTests(unittest.TestCase):
                     prepare_video(story, receipt, decisions, root / "output", root / "video.mp4", None)
 
 
+    def test_complete_signed_package_reaches_studio_handoff(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            story = root / "story.json"
+            receipt = root / "receipt.json"
+            decisions = root / "decisions.json"
+            story.write_text(json.dumps({"content_id": "story-a",
+                                         "story_beats": [{"speech": "The bell rings."}]}))
+            row = {"id": "scene-001", "status": "pending_review",
+                   "source_status": "review_only", "story_content_id": "story-a",
+                   "scene_id": "001", "category": "background",
+                   "artifact": {"sha256": "a" * 64, "uri": "test://art"}}
+            receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1",
+                                           "approved": 0, "assets": [row]}))
+            decisions.write_text(json.dumps({
+                "scene-001": signed_archive_review(row, self.private_key)}))
+            manifest = root / "output" / "art" / "manifest.json"
+            manifest.parent.mkdir(parents=True)
+            manifest.write_text(json.dumps({"assets": [{"id": "scene-001", "scene_id": "001"}]}))
+            output = root / "video.mp4"
+
+            def fake_runner(command, *, check, timeout):
+                self.assertTrue(check)
+                self.assertEqual(timeout, 600)
+                output.write_bytes(b"studio mp4 fixture")
+                output.with_suffix(".json").write_text(json.dumps({
+                    "scenes": [{"artwork_asset_id": "scene-001"}]}))
+
+            with patch("astra_v2.prepare_reviewed_video.restore_reviewed_artwork",
+                       return_value={"manifest": str(manifest)}), patch(
+                       "studio_renderer.make_plan", return_value=[{}]):
+                result = prepare_video(story, receipt, decisions, root / "output",
+                                       output, None, runner=fake_runner)
+
+            self.assertEqual(result["scenes"], 1)
+            self.assertFalse(result["published"])
+            readiness = json.loads(Path(result["readiness"]).read_text())
+            self.assertTrue(readiness["independent_artwork_approved"])
+            self.assertFalse(readiness["published"])
+            self.assertEqual(result["sha256"], __import__("hashlib").sha256(
+                output.read_bytes()).hexdigest())
+
     def test_verified_handoff_rejects_tampering_and_false_approval(self):
         import hashlib
         with tempfile.TemporaryDirectory() as temp:
