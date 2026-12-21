@@ -1,7 +1,10 @@
 import copy
+import io
+import json
 import unittest
+from contextlib import redirect_stdout
 
-from astra_v2.anthology_art_audit import audit_catalog, audit_story
+from astra_v2.anthology_art_audit import audit_catalog, audit_story, main
 from astra_v2.anthology_stories import catalog
 
 
@@ -60,6 +63,17 @@ class AnthologyArtAuditTests(unittest.TestCase):
         report = audit_story(story)
         self.assertTrue(report["art_direction_complete"])
         self.assertEqual(report["gap_count"], 0)
+        self.assertFalse(report["artwork_approved"])
+        self.assertFalse(report["publication_approved"])
+
+    def test_cli_prints_json_without_mutating_catalog(self):
+        before = copy.deepcopy(catalog())
+        output = io.StringIO()
+        with redirect_stdout(output):
+            main()
+        report = json.loads(output.getvalue())
+        self.assertEqual(report["story_count"], len(before))
+        self.assertEqual(catalog(), before)
         self.assertFalse(report["artwork_approved"])
         self.assertFalse(report["publication_approved"])
 
