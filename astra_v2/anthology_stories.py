@@ -110,7 +110,7 @@ PLOTS = [
 
 AUTHORED_ART_DIRECTION = {
     "the-fox-and-the-stuck-garden-gate": {
-        "story_environment": "overgrown cottage garden with an old timber gate, exposed roots, damp leaves and warm morning light",
+        "story_environment": "garden",
         "story_cast": ["fox"],
         "visual_bible": {
             "style": "cinematic storybook 3D illustration, tactile natural materials, expressive but believable animal anatomy, warm directional light, detailed vertical composition",
