@@ -107,8 +107,10 @@ jobs:
           assert len(video_streams) == 1 and video_streams[0].codec_context.name == "h264"
           assert (video_streams[0].width, video_streams[0].height) == (1080, 1920)
           frame_rate = float(video_streams[0].average_rate)
+          video_codec = video_streams[0].codec_context.name
+          audio_codec = audio_streams[0].codec_context.name if audio_streams else None
           assert frame_rate == 30.0
-          assert audio_streams and any(x.codec_context.name == "aac" for x in audio_streams)
+          assert audio_streams and audio_codec == "aac"
           duration = float(container.duration / av.time_base)
           container.close()
           assert math.isfinite(duration) and duration > 0, duration
@@ -154,9 +156,9 @@ jobs:
               "video_bytes": video.stat().st_size,
               "duration_seconds": duration,
               "resolution": "1080x1920",
-              "video_codec": video_streams[0].codec_context.name,
-              "audio_codec": audio_streams[0].codec_context.name,
-              "fps": str(video_streams[0].average_rate),
+              "video_codec": video_codec,
+              "audio_codec": audio_codec,
+              "fps": str(frame_rate),
               "caption_count": len(rows),
               "scene_count": len(expected),
               "scene_caption_mapping": "exact",
