@@ -1,10 +1,11 @@
 name: ASTRA Parallel Caption Shorts Batch
 
 on:
-  # Generate one nine-lane review batch each day (06:30 India time).
+  # A lightweight selection stage schedules one topic per 15-minute tick.
+  # Each run handles one lane only; nine topics rotate across successive runs.
   # This workflow never uploads to YouTube.
   schedule:
-    - cron: "0 1 * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -49,7 +50,15 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential cmake ninja-build
 
-      - name: Build and verify portable story runtime wheelhouse
+      - name: Restore cached portable story runtime wheelhouse
+        id: story-wheelhouse-cache
+        uses: actions/cache@v4
+        with:
+          path: wheelhouse/
+          key: astra-story-runtime-wheelhouse-v1-${{ hashFiles('requirements-story-engine-portable.txt') }}
+
+      - name: Build portable story runtime wheelhouse on cache miss
+        if: steps.story-wheelhouse-cache.outputs.cache-hit != 'true'
         env:
           CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_AVX512=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF -DGGML_OPENMP=ON
           FORCE_CMAKE: "1"
@@ -113,36 +122,34 @@ jobs:
                   temporary.replace(target)
           PY
 
+  select-next-lane:
+    name: Select one topic for this production cycle
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.select.outputs.matrix }}
+    steps:
+      - name: Rotate through the nine topic lanes
+        id: select
+        shell: bash
+        run: |
+          lanes=(brain_puzzle science_explained india_gk money_business mystery geography_gk psychology what_if trending_topics)
+          suffixes=(11 23 37 49 61 73 83 97 109)
+          index=$(( (${{ github.run_number }} - 1) % 9 ))
+          lane="${lanes[$index]}"
+          suffix="${suffixes[$index]}"
+          echo "Selected one lane for this cycle: $lane"
+          echo "matrix={\"include\":[{\"lane\":\"$lane\",\"seed_suffix\":\"$suffix\"}]}" >> "$GITHUB_OUTPUT"
+
   generate-and-render:
     name: Generate ${{ matrix.lane }} Short
-    needs: warm-model-caches
+    needs: [warm-model-caches, select-next-lane]
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      # Keep CPU-heavy local-model jobs within a modest runner burst.
-      # All nine lanes still run; they are scheduled in three waves.
-      max-parallel: 3
-      matrix:
-        include:
-          - lane: brain_puzzle
-            seed_suffix: "11"
-          - lane: science_explained
-            seed_suffix: "23"
-          - lane: india_gk
-            seed_suffix: "37"
-          - lane: money_business
-            seed_suffix: "49"
-          - lane: mystery
-            seed_suffix: "61"
-          - lane: geography_gk
-            seed_suffix: "73"
-          - lane: psychology
-            seed_suffix: "83"
-          - lane: what_if
-            seed_suffix: "97"
-          - lane: trending_topics
-            seed_suffix: "109"
+      # One CPU-heavy topic per run; the selector rotates across all nine lanes.
+      max-parallel: 1
+      matrix: ${{ fromJSON(needs.select-next-lane.outputs.matrix) }}
     steps:
       - name: Check out ASTRA
         uses: actions/checkout@v4
