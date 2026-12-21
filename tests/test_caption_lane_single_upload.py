@@ -106,6 +106,12 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         self.assertEqual(self.fake.upload_calls, 0)
         self.assertFalse((self.root / "caption-lane-upload-attempt.json").exists())
 
+    def test_rejects_missing_scene_coverage_before_upload(self):
+        self.auth["scene_coverage_complete"] = False
+        with self.assertRaisesRegex(ValueError, "single_upload_scene_coverage_not_verified"):
+            self.call(execute=True)
+        self.assertEqual(self.fake.upload_calls, 0)
+
     def test_live_upload_requires_explicit_environment_switch(self):
         with patch.dict(os.environ, {}, clear=True):
             with self.assertRaisesRegex(ValueError, "execution_switch_not_enabled"):
