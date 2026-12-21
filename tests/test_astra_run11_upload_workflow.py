@@ -33,7 +33,7 @@ class AstraLegacyUploadWorkflowTests(unittest.TestCase):
         workflow = Path(".github/workflows/astra-v2-publish.yml").read_text(encoding="utf-8")
         self.assertIn("on: workflow_dispatch", workflow)
         self.assertIn("if: false", workflow)
-        self.assertIn("permissions:\\n  contents: read\\n  actions: read", workflow)
+        self.assertIn("permissions:\n  contents: read\n  actions: read", workflow)
         self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
         self.assertNotIn("repository_dispatch:", workflow)
