@@ -296,16 +296,16 @@ def editorial_evidence_diagnostics(candidates: list[dict]) -> list[dict]:
 
 CLAIM_LANGUAGE_PATTERNS = {
     "research_or_discovery_claim": re.compile(
-        r"\\b(?:scientists?|researchers?|experts?)\\s+(?:discovered|proved|confirmed|found|revealed|announced)\\b"
-        r"|\\b(?:a|the)\\s+(?:new\\s+)?(?:study|experiment|survey|research)\\s+(?:found|proved|revealed|confirmed)\\b",
+        r"\b(?:scientists?|researchers?|experts?)\s+(?:discovered|proved|confirmed|found|revealed|announced)\b"
+        r"|\b(?:a|the)\s+(?:new\s+)?(?:study|experiment|survey|research)\s+(?:found|proved|revealed|confirmed)\b",
         re.IGNORECASE,
     ),
     "precise_financial_or_statistical_claim": re.compile(
-        r"(?:\\$|\\b(?:USD|INR|Rs\\.?|₹)\\s*)\\s*\\d[\\d,.]*\\s*(?:million|billion|crore|lakh|thousand)?"
-        r"|\\b\\d+(?:\\.\\d+)?\\s*%",
+        r"(?:\$|\b(?:USD|INR|Rs\.?|₹)\s*)\s*\d[\d,.]*\s*(?:million|billion|crore|lakh|thousand)?"
+        r"|\b\d+(?:\.\d+)?\s*%",
         re.IGNORECASE,
     ),
-    "specific_year_or_date_claim": re.compile(r"\\b(?:19|20)\\d{2}\\b"),
+    "specific_year_or_date_claim": re.compile(r"\b(?:19|20)\d{2}\b"),
 }
 
 
