@@ -65,7 +65,7 @@ FACTUAL_LANE_PROMPT = (
 )
 
 FICTION_MARKERS = re.compile(
-    r"\\b(?:imagine a world|fictional scenario|time travel|time loop|temporal anomaly|hidden timeline|"
+    r"\b(?:imagine a world|fictional scenario|time travel|time loop|temporal anomaly|hidden timeline|"
     r"time itself froze|rewrite history|rewrites history|secret chamber|invented discovery)\\b",
     re.IGNORECASE,
 )
