@@ -70,7 +70,7 @@ def build_caption_publisher_compatibility_audit(
     if duration_profile not in PROFILES or approval.get("caption_duration_profile") != duration_profile:
         raise ValueError("caption_compatibility_duration_profile_mismatch")
 
-    # Publishing has no fixed duration band; only a valid, positive media duration is required.
+    # Publisher profile requires positive duration strictly below 60 seconds.
     profile_min, profile_max, profile_min_inclusive, profile_max_inclusive = PROFILES[duration_profile]
     scene_coverage_complete = scene_caption_mapping_complete(candidate, sidecar)
     publisher_required = {
