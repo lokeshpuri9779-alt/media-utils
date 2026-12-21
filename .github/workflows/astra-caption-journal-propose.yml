@@ -50,6 +50,10 @@ jobs:
         uses: actions/github-script@v7
         env:
           EXPECTED_BASE_SHA: ${{ inputs.expected_base_sha }}
+          EVENT: ${{ inputs.event }}
+          LANE: ${{ inputs.lane }}
+          CANDIDATE_ID: ${{ inputs.candidate_id }}
+          FIELDS_JSON: ${{ inputs.fields_json }}
         with:
           script: |
             const fs = require('fs');
@@ -90,11 +94,6 @@ jobs:
               candidate_id: process.env.CANDIDATE_ID,
               fields: JSON.parse(process.env.FIELDS_JSON || '{}')
             }, null, 2));
-        env:
-          EVENT: ${{ inputs.event }}
-          LANE: ${{ inputs.lane }}
-          CANDIDATE_ID: ${{ inputs.candidate_id }}
-          FIELDS_JSON: ${{ inputs.fields_json }}
       - name: Build and validate one-event proposal
         run: |
           python - <<'PY'
