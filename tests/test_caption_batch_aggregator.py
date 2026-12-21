@@ -285,6 +285,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 validate_rendered_package(candidate_path)
 
     def test_ffmpeg_fallback_reads_duration_when_ffprobe_is_unavailable(self):
+        self.video_probe.stop()
         from astra_v2.caption_batch_aggregator import probe_video_duration
         with patch("astra_v2.caption_batch_aggregator.shutil.which", side_effect=lambda name: "/usr/bin/ffmpeg" if name == "ffmpeg" else None), patch(
             "astra_v2.caption_batch_aggregator.subprocess.run",
