@@ -15,6 +15,7 @@ from pathlib import Path
 from astra_v2.caption_handoff_contract import (
     _canonical, _json, verify_review_bundle,
 )
+from astra_v2.github_local_story_generator import SOURCED_FACTUAL_LANES
 
 
 def build_production_review_packet(bundle_dir, public_key_b64, output_path=None):
@@ -59,7 +60,9 @@ def build_production_review_packet(bundle_dir, public_key_b64, output_path=None)
             "required": True,
             "checks": {
                 "content_accuracy": "pending",
-                "claim_and_source_verification": "not_applicable",
+                "claim_and_source_verification": (
+                    "pending" if lane in SOURCED_FACTUAL_LANES else "not_applicable"
+                ),
                 "title_and_description": "pending",
                 "audience_and_policy_suitability": "pending",
                 "audio_and_caption_readability": "pending",

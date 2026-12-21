@@ -120,7 +120,7 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
         self.assertEqual(packet["research_source_count"], 0)
         self.assertEqual(
             packet["editorial_review"]["checks"]["claim_and_source_verification"],
-            "not_applicable")
+            "pending")
 
     def test_factual_lane_rechecks_distinct_fresh_sources(self):
         now = datetime.now(timezone.utc).isoformat()
@@ -148,7 +148,7 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
         self.assertEqual(packet["research_source_count"], 2)
         self.assertEqual(
             packet["editorial_review"]["checks"]["claim_and_source_verification"],
-            "not_applicable")
+            "pending")
 
 
 if __name__ == "__main__":
