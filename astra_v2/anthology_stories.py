@@ -2,6 +2,11 @@
 import hashlib
 
 PLOTS = [
+ ("the-fox-and-the-stuck-garden-gate","The Fox and the Stuck Garden Gate","animal adventure","A fox discovers why a garden gate will not open.",[
+  ("A KEY UNDER THE ROOTS","At the old garden gate, a fox spotted a brass key beneath the roots and picked it up.","forest","THE KEY","reveal"),
+  ("THE GATE WOULD NOT MOVE","The fox pushed the key into the gate lock and turned it, but the heavy gate stayed shut.","door","STILL LOCKED","build"),
+  ("THE HIDDEN HINGE","The fox pulled wet leaves away from the lower hinge and found a small stone wedged beneath it.","forest","THE REAL BLOCK","twist"),
+  ("THE GARDEN OPENS","The fox pulled the stone free, then pushed the gate open and stepped into the bright garden.","door","A CLEAR WAY","payoff")]),
  ("the-library-of-unwritten-books","The Library of Unwritten Books","fantasy","A librarian finds a shelf of books that write themselves.",[
  ("THE EMPTY BOOK","Every night, a blank book appeared on the library desk.","door","THE DISCOVERY","reveal"),
  ("WORDS APPEARED","The pages described a stranger who would arrive before dawn.","signal","THE WARNING","build"),
@@ -103,20 +108,34 @@ PLOTS = [
  ("the-rabbit-and-the-lost-shadow","The Rabbit's Lost Shadow","whimsical comedy","A rabbit searches for its missing shadow.",[["WHERE IS MY SHADOW","A rabbit stepped outside and could not find its shadow.","planet","MISSING","reveal"],["CHASE THROUGH GARDENS","The rabbit followed strange shapes behind bushes and fences.","forest","FOLLOW IT","build"],["THE CLOUD MOVED","A cloud drifted away from the moon and the shadow returned.","planet","MOONLIGHT","twist"],["A SHADOW DANCE","The rabbit danced with its shadow until the morning.","forest","DANCE TIME","payoff"]]),
 ]
 
+RENDER_READY_DIRECTIONS = {
+    "the-fox-and-the-stuck-garden-gate": (
+        "A single fox crouches beside an old wooden garden gate and picks up a brass key from beneath exposed tree roots.",
+        "The same fox inserts the brass key into the gate lock and pushes the heavy wooden gate; it remains closed.",
+        "The same fox pulls wet leaves away from the lower gate hinge, revealing a small stone wedged beneath it.",
+        "The same fox removes the stone and pushes the wooden gate open, revealing a sunlit garden beyond.",
+    ),
+}
+
 def catalog():
     stories = []
     for key, title, genre_label, answer, beats in PLOTS:
         cid = "rayvan-anthology-" + hashlib.sha256(key.encode()).hexdigest()[:16]
+        directions = RENDER_READY_DIRECTIONS.get(key, ())
+        story_metadata = ({"story_environment": "garden", "story_cast": ["fox"]}
+                          if key in RENDER_READY_DIRECTIONS else {})
         stories.append({
             "genre": "fiction", "kind": "original_anthology", "production_ready": True,
+            **story_metadata,
             "content_id": cid, "title": title, "hook": beats[0][0],
             "question": beats[0][1], "answer": answer, "source": "",
             "keywords": ["original fiction", genre_label],
             "story_beats": [
                 {"headline": h, "speech": speech, "visual": visual,
+                 **({"visual_prompt": directions[index]} if directions else {}),
                  "label": label, "story_beat": role, "sub": "AN ORIGINAL RAYVAN STORY",
                  "duration": 2.1}
-                for h, speech, visual, label, role in beats
+                for index, (h, speech, visual, label, role) in enumerate(beats)
             ],
         })
     return stories
