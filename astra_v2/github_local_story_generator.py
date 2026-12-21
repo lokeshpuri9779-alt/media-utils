@@ -10,6 +10,7 @@ import builtins
 import hashlib
 import json
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
@@ -738,15 +739,20 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     model_file = model_path or hf_hub_download(
         repo_id=MODEL_REPO, filename=MODEL_FILE, revision=MODEL_REVISION
     )
+    model_load_started = time.monotonic()
+    print("[ASTRA] Loading local Qwen model", flush=True)
     llm = Llama(
         model_path=model_file, n_ctx=4096, n_threads=2,
         n_batch=256, verbose=False,
     )
+    print(f"[ASTRA] Qwen model ready in {time.monotonic() - model_load_started:.1f}s", flush=True)
     last_error = None
     retry_feedback = None
     retry_candidate = None
     validated = None
     for attempt in range(8):
+        attempt_started = time.monotonic()
+        print(f"[ASTRA] Generation attempt {attempt + 1}/8 started", flush=True)
         prompt = _build_prompt(
             lane, history, seed + attempt, sources, retry_feedback, duration_profile,
             retry_candidate=retry_candidate,
@@ -791,6 +797,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                     f"(finish_reason={finish_reason}; fallback={fallback_finish})"
                 )
                 continue
+        print(f"[ASTRA] Model response received on attempt {attempt + 1}/8 after {time.monotonic() - attempt_started:.1f}s", flush=True)
         parsed = None
         try:
             raw = _strip_reasoning_preamble(raw)
@@ -799,6 +806,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
             validate_lane_content(validated, lane)
+            print(f"[ASTRA] Candidate passed validation on attempt {attempt + 1}/8", flush=True)
             validate_news_source_alignment(validated, sources, lane)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
