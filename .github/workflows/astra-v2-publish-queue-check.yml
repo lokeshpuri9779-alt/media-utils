@@ -9,6 +9,7 @@ on:
   # the production publisher. The five-minute schedule becomes active on main.
   push:
     branches:
+      - main
       - astra/five-minute-publish-queue
   schedule:
     # Offset away from the top of the hour to reduce scheduler contention.
@@ -98,7 +99,7 @@ jobs:
 
       - name: Wake the verified publisher
         # Only a real scheduled tick may wake production. Manual runs are dry-run diagnostics.
-        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && steps.active.outputs.dispatch == 'true'
+        if: (github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && steps.active.outputs.dispatch == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
