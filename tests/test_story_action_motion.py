@@ -47,7 +47,7 @@ class StoryActionMotionTests(unittest.TestCase):
         self.assertEqual(infer_actor_actions(
             "The squirrel spotted a line of soil while the mouse followed it."
         ), {"squirrel": "look", "mouse": "walk"})
-        self.assertEqual(choose_action({"speech": "The fox discovered a hidden key."}), "look")
+        self.assertEqual(choose_action({"speech": "The fox discovered a key."}), "look")
         self.assertEqual(choose_action({"speech": "The rabbit searched the garden."}), "look")
         self.assertEqual(choose_action({"speech": "The owl followed the lantern."}), "walk")
 
