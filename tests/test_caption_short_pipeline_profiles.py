@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT
+from astra_v2.caption_duration_profiles import PUBLISHER_ANY_DURATION, PUBLISHER_SHORT
 from astra_v2.caption_short_pipeline import build
 
 
@@ -52,7 +52,7 @@ class CaptionPipelineDurationProfileTests(unittest.TestCase):
             self.assertFalse(report["production_ready"])
             self.assertFalse(report["published"])
 
-    def test_missing_profile_uses_legacy_default(self):
+    def test_missing_profile_uses_flexible_publisher_default(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             source = root / "candidate.json"
@@ -60,7 +60,7 @@ class CaptionPipelineDurationProfileTests(unittest.TestCase):
             with patch("astra_v2.caption_only_renderer.render_caption_video",
                        return_value={"duration_seconds": 34.0}) as render:
                 build(str(source), str(root / "out.mp4"))
-            self.assertEqual(render.call_args.kwargs["duration_profile"], LEGACY_REVIEW)
+            self.assertEqual(render.call_args.kwargs["duration_profile"], PUBLISHER_ANY_DURATION)
 
     def test_invalid_explicit_profile_does_not_fall_back_to_legacy(self):
         with tempfile.TemporaryDirectory() as temp:
