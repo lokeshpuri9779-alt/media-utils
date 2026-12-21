@@ -169,6 +169,79 @@ AUTHORED_ART_DIRECTION = {
             {"environment": "same hilltop under restored starry sky", "visual_prompt": "Vertical whimsical storybook frame: the same puppy releases the three warm-white stars from the hilltop and watches them rise into their places in a sparkling night sky; the colorful kite trails safely nearby, puppy's blue collar and markings remain identical, no text."}
         ]
     }
+    ,
+    "the-library-of-unwritten-books": {
+        "story_environment": "quiet old library with towering shelves, a central reading desk, tall arched windows and a narrow entrance aisle",
+        "story_cast": ["librarian", "stranger"],
+        "visual_bible": {
+            "style": "cinematic magical-realism storybook illustration, finely textured wood and paper, restrained amber lamplight, deep blue shadows, vertical composition",
+            "characters": {
+                "librarian": "one adult woman librarian with warm brown skin, dark hair in a low bun, round brass spectacles and a forest-green cardigan; same appearance in every scene",
+                "stranger": "one adult traveler in a charcoal coat, carrying a worn leather book; face partly in soft shadow, same coat and book throughout"
+            },
+            "continuity": "The same central desk, blank cream book, tall shelves and arched windows anchor all scenes; the stranger's leather book bears the librarian's name only as a visual motif, never legible text."
+        },
+        "scenes": [
+            {"environment": "central library desk after closing", "visual_prompt": "Vertical cinematic magical-realism frame: the same woman librarian in a forest-green cardigan and brass spectacles discovers a completely blank cream-bound book resting alone on the polished central desk; towering shelves recede behind her, one warm desk lamp illuminates the untouched pages, no readable text."},
+            {"environment": "same desk beside a tall arched window", "visual_prompt": "Vertical cinematic magical-realism frame: the same librarian leans over the open cream book as faint ink strokes appear by themselves across its pages; show her surprised face and the empty aisle stretching toward the library entrance, atmospheric moonlight through the arched window, no legible writing."},
+            {"environment": "library entrance aisle between tall shelves", "visual_prompt": "Vertical cinematic magical-realism frame: the same traveler in a charcoal coat stands at the end of the entrance aisle holding a worn leather book; the same librarian faces the stranger from beside the central desk, the leather cover has a small blank nameplate, shelves and arched window preserve the location, no readable text."},
+            {"environment": "central desk under warm reading lamp", "visual_prompt": "Vertical cinematic magical-realism frame: the same librarian sits at the central desk and confidently writes her own ending in the cream book, closing the cover halfway with a determined expression; the stranger remains respectfully in the distant aisle, warm light overtakes the cool shadows, no readable text."}
+        ]
+    },
+    "the-ocean-above-the-city": {
+        "story_environment": "coastal city waterfront with rooftops, a hilltop lighthouse, and an immense ocean suspended in the sky",
+        "story_cast": ["child", "glowing jellyfish"],
+        "visual_bible": {
+            "style": "surreal cinematic storybook 3D illustration, luminous aquatic details, atmospheric coastal architecture, rich twilight blues and sea-glass highlights, vertical composition",
+            "characters": {
+                "child": "one curious child with medium-brown skin, short curly dark hair, a mustard-yellow raincoat and teal backpack; identical clothing and proportions throughout",
+                "jellyfish": "one translucent pale-cyan jellyfish with softly glowing bell and delicate trailing tentacles, floating gently in the air"
+            },
+            "continuity": "The floating ocean remains above the same coastal city; the old lighthouse is the visual anchor and its lamp causes the sky-ocean phenomenon."
+        },
+        "scenes": [
+            {"environment": "city rooftop beneath the suspended ocean", "visual_prompt": "Vertical surreal storybook 3D frame: several small fish swim through a vast blue ocean suspended above a coastal city like a second sky; the same child in a mustard-yellow raincoat and teal backpack looks upward from a rooftop, rippling water surface overhead, clear skyline below, no text."},
+            {"environment": "rooftop path leading toward the old lighthouse", "visual_prompt": "Vertical surreal storybook 3D frame: the same child follows a single glowing pale-cyan jellyfish drifting through the air toward an old stone lighthouse on the coast; floating fish silhouettes move high above, the lighthouse remains clearly visible ahead, twilight lighting, no text."},
+            {"environment": "inside the lighthouse lantern room", "visual_prompt": "Vertical surreal storybook 3D frame: the same child stands inside the lighthouse lantern room beside its enormous glass lamp, where rotating beams project shimmering ocean memories into the air; the pale-cyan jellyfish hovers near the mechanism, old brass gears and coastal windows visible, no text."},
+            {"environment": "coastal waterfront beneath a restored sky", "visual_prompt": "Vertical surreal storybook 3D frame: the lighthouse lamp now shines steadily over the same coastal city as the suspended ocean settles into a natural sea beyond the shore; the same child watches from the waterfront while fish return to the water and neighbors gather safely, hopeful dawn light, no text."}
+        ]
+    },
+    "the-museum-of-tomorrows": {
+        "story_environment": "quiet natural-history museum with a glass entrance, a bridge-model exhibit, a concealed archive chamber and a central gallery",
+        "story_cast": ["night guard"],
+        "visual_bible": {
+            "style": "cinematic speculative-mystery storybook illustration, polished stone, glass display cases, cool midnight lighting with precise amber highlights, vertical composition",
+            "characters": {
+                "night guard": "one middle-aged museum guard with deep-brown skin, close-cropped salt-and-pepper hair, navy uniform jacket and a small flashlight; consistent face and uniform"
+            },
+            "continuity": "The same guard, flashlight and museum architecture recur; future warnings are shown through images and models, not readable headlines or explanatory text."
+        },
+        "scenes": [
+            {"environment": "museum central gallery beside a display case", "visual_prompt": "Vertical cinematic mystery frame: the same night guard in a navy uniform discovers a freshly printed blank-front newspaper inside a locked glass display case; the guard holds a small flashlight while empty galleries and polished stone floors recede behind, show a date-like graphic without legible characters, no text."},
+            {"environment": "bridge engineering exhibit in the same gallery", "visual_prompt": "Vertical cinematic mystery frame: the same guard studies a detailed miniature bridge model inside a glass case; a projected image shows the model bridge fractured at its center, the guard's flashlight catches the warning, surrounding museum displays remain dim, no readable text."},
+            {"environment": "concealed archive chamber behind a gallery wall", "visual_prompt": "Vertical cinematic mystery frame: the same guard discovers a hidden mechanical archive behind a sliding museum wall, with brass gears, glass cylinders and glowing miniature scenes showing possible futures; the guard aims the flashlight at the machine's central projector, no text."},
+            {"environment": "museum entrance gallery at first light", "visual_prompt": "Vertical cinematic mystery frame: the same guard stands by the museum's glass entrance after warning the city; outside, the real bridge is intact in the distance and a fresh blank-front newspaper rests in the guard's hand, pale dawn replaces midnight blue, no readable text."}
+        ]
+    },
+    "the-garden-on-the-moon": {
+        "story_environment": "abandoned lunar greenhouse beneath a transparent dome, with cracked floor panels, a dormant water tank and the lunar horizon beyond",
+        "story_cast": ["gardener", "blue flower"],
+        "visual_bible": {
+            "style": "cinematic hopeful science-fiction storybook illustration, realistic lunar materials softened by botanical wonder, cool moonlight and delicate green-blue accents, vertical composition",
+            "characters": {
+                "gardener": "one adult woman astronaut-gardener wearing a practical ivory lunar work suit with muted green patches and a clear helmet; same suit and proportions in every scene",
+                "blue flower": "one small vivid blue six-petal flower with a pale center, delicate stem and two leaves; retain the same species and appearance"
+            },
+            "continuity": "The same cracked greenhouse floor, transparent dome, dormant tank and distant lunar horizon remain consistent; water is revealed beneath the floor and the flower blooms only at the end."
+        },
+        "scenes": [
+            {"environment": "abandoned lunar greenhouse beneath transparent dome", "visual_prompt": "Vertical cinematic science-fiction frame: the same astronaut-gardener in an ivory suit with muted green patches kneels beside a single living green leaf growing from dusty soil inside an abandoned lunar greenhouse; cracked floor panels and the transparent dome reveal the grey lunar horizon, no text."},
+            {"environment": "greenhouse water station beside dormant tank", "visual_prompt": "Vertical cinematic science-fiction frame: the same gardener inspects a broken greenhouse pump and an empty cylindrical water tank, holding a small dry watering can; the lone green leaf remains visible in the background, cold lunar light through the dome, no text."},
+            {"environment": "cracked greenhouse floor near the foundation", "visual_prompt": "Vertical cinematic science-fiction frame: the same gardener lifts a loose floor panel and discovers a thick seam of clear ice beneath the greenhouse foundation; the dormant tank and transparent dome remain visible behind, a glint of blue light reflects from the ice, no text."},
+            {"environment": "same greenhouse after water restoration", "visual_prompt": "Vertical cinematic science-fiction frame: the same gardener watches a single vivid blue six-petal flower open in the greenhouse soil after melted ice flows through the repaired irrigation channel; the transparent dome frames the lunar horizon, the original green leaf remains nearby, gentle hopeful light, no text."}
+        ]
+    }
+
 }
 
 def catalog():
