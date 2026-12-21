@@ -340,6 +340,106 @@ def claim_language_diagnostics(candidates: list[dict]) -> list[dict]:
             })
     return sorted(findings, key=lambda item: (item["lane"], item["candidate"]))
 
+
+_SOURCE_OVERLAP_STOPWORDS = _SIMILARITY_STOPWORDS | {
+    "about", "after", "again", "also", "because", "being", "between",
+    "could", "during", "each", "first", "more", "most", "other", "over",
+    "said", "says", "some", "such", "than", "their", "these", "those",
+    "through", "under", "until", "very", "what", "will", "would",
+}
+
+
+def _source_overlap_terms(value: str) -> set[str]:
+    return {
+        token for token in re.findall(r"[a-z0-9]+", str(value or "").casefold())
+        if len(token) > 2 and token not in _SOURCE_OVERLAP_STOPWORDS
+    }
+
+
+def claim_source_overlap_diagnostics(candidates: list[dict]) -> list[dict]:
+    """Suggest source passages for human review using lexical overlap only.
+
+    This is retrieval triage, not entailment, fact-checking, or proof that a
+    source supports a claim. It deliberately never marks a claim as verified.
+    """
+    findings = []
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            continue
+        lane = str(candidate.get("content_type") or "")
+        if editorial_evidence_status(lane, [])["classification"] != "claim_sensitive_lane":
+            continue
+
+        units = []
+        premise = str(candidate.get("premise") or "")
+        question = str(candidate.get("question") or "")
+        for field, value in (("premise", premise), ("question", question)):
+            for index, sentence in enumerate(re.split(r"(?<=[.!?])\s+", value), 1):
+                sentence = " ".join(sentence.split())
+                if len(_source_overlap_terms(sentence)) >= 5:
+                    units.append((field, index, sentence))
+        scenes = candidate.get("performance_scenes")
+        if isinstance(scenes, list):
+            for scene_index, scene in enumerate(scenes, 1):
+                if not isinstance(scene, dict):
+                    continue
+                speech = str(scene.get("speech") or "")
+                for sentence_index, sentence in enumerate(re.split(r"(?<=[.!?])\s+", speech), 1):
+                    sentence = " ".join(sentence.split())
+                    if len(_source_overlap_terms(sentence)) >= 5:
+                        units.append((f"scene_{scene_index}", sentence_index, sentence))
+
+        raw_sources = candidate.get("research_sources")
+        sources = [source for source in raw_sources if isinstance(source, dict)] if isinstance(raw_sources, list) else []
+        source_rows = []
+        for source_index, source in enumerate(sources, 1):
+            title = str(source.get("title") or "")
+            summary = str(source.get("summary") or "")
+            terms = _source_overlap_terms(" ".join((title, summary)))
+            if not terms:
+                continue
+            source_rows.append((source_index, source, terms))
+
+        candidate_id = str(candidate.get("content_id") or "")
+        for field, sentence_index, sentence in units:
+            claim_terms = _source_overlap_terms(sentence)
+            ranked = []
+            for source_index, source, source_terms in source_rows:
+                intersection = claim_terms & source_terms
+                union = claim_terms | source_terms
+                score = len(intersection) / len(union) if union else 0.0
+                coverage = len(intersection) / len(claim_terms) if claim_terms else 0.0
+                ranked.append({
+                    "source_index": source_index,
+                    "title": str(source.get("title") or ""),
+                    "url": str(source.get("url") or ""),
+                    "publisher": str(source.get("publisher") or ""),
+                    "published": str(source.get("published") or ""),
+                    "lexical_jaccard": round(score, 4),
+                    "claim_term_coverage": round(coverage, 4),
+                    "match_classification": (
+                        "possible_lexical_overlap_for_review"
+                        if score >= 0.12 and coverage >= 0.25
+                        else "weak_or_no_lexical_overlap"
+                    ),
+                    "verified_support": False,
+                })
+            ranked.sort(key=lambda item: (-item["lexical_jaccard"], -item["claim_term_coverage"], item["source_index"]))
+            findings.append({
+                "candidate": candidate_id,
+                "lane": lane,
+                "claim_id": f"{candidate_id}:{field}:{sentence_index}",
+                "claim_location": field,
+                "claim_text": sentence,
+                "source_candidates": ranked[:2],
+                "source_context_status": "provided_unverified" if sources else "not_supplied",
+                "classification": "human_source_review_required",
+                "human_review_required": True,
+                "automated_verification": False,
+                "publication_blocked": False,
+            })
+    return sorted(findings, key=lambda item: (item["lane"], item["candidate"], item["claim_id"]))
+
 def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
                     run_id: str | int, batch_result: str) -> dict:
     history_path = Path(history_path)
@@ -392,6 +492,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     cross_lane_similarity = cross_lane_similarity_diagnostics(verified)
     cross_lane_title_collisions = cross_lane_title_collision_diagnostics(verified)
     editorial_evidence = editorial_evidence_diagnostics(verified)
+    claim_source_overlaps = claim_source_overlap_diagnostics(verified)
     added = [
         {
             "title": candidate.get("title", ""),
@@ -425,6 +526,8 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "cross_lane_title_collisions_are_advisory": True,
         "editorial_evidence_diagnostics": editorial_evidence,
         "editorial_evidence_diagnostics_are_advisory": True,
+        "claim_source_overlap_diagnostics": claim_source_overlaps,
+        "claim_source_overlap_diagnostics_are_advisory": True,
         "claim_language_diagnostics": claim_language_diagnostics(verified),
         "claim_language_diagnostics_are_advisory": True,
         "new_history_records": len(added),
