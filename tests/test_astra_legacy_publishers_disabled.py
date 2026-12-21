@@ -17,7 +17,9 @@ class LegacyPublisherRetirementTests(unittest.TestCase):
         for filename in LEGACY_WORKFLOWS:
             with self.subTest(workflow=filename):
                 workflow = (ROOT / filename).read_text(encoding="utf-8")
-                self.assertIn("workflow_dispatch:", workflow)
+                self.assertTrue(
+                    "workflow_dispatch:" in workflow or "on: workflow_dispatch" in workflow
+                )
                 self.assertNotIn("push:", workflow)
                 self.assertNotIn("schedule:", workflow)
                 self.assertNotIn("repository_dispatch:", workflow)
