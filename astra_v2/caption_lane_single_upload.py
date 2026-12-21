@@ -93,6 +93,10 @@ def publish_caption_lane_once(
         raise ValueError("single_upload_authorization_not_verified")
     if authorization.get("one_public_upload_authorized") is not True:
         raise ValueError("single_public_upload_not_authorized")
+    if (authorization.get("scene_coverage_complete") is not True
+            or type(authorization.get("scene_count")) is not int
+            or authorization.get("scene_count") < 1):
+        raise ValueError("single_upload_scene_coverage_not_verified")
     if authorization.get("automatic_retry_authorized") is not False:
         raise ValueError("automatic_retry_must_remain_disabled")
     if authorization.get("channel_id") != expected_channel_id:
