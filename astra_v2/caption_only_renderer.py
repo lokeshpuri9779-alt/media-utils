@@ -259,6 +259,23 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
     image.save(output, "PNG", optimize=True)
 
 
+def _cinematic_scene_frame(text: str, output: Path, index: int) -> None:
+    """Compose a unique local scene plate with a transparent floating caption."""
+    from astra_v2.cinematic_caption_visuals import (
+        create_floating_caption, create_scene_plate,
+    )
+
+    plate = output.with_name(f"{output.stem}-scene.png")
+    overlay = output.with_name(f"{output.stem}-caption.png")
+    create_scene_plate(text, plate, index=index)
+    create_floating_caption(text, overlay, index=index)
+    with Image.open(plate) as background, Image.open(overlay) as caption:
+        composed = Image.alpha_composite(
+            background.convert("RGBA"), caption.convert("RGBA")
+        ).convert("RGB")
+        composed.save(output, "PNG", optimize=True)
+
+
 def _verify_mp4_streams(target: Path) -> None:
     """Decode both required streams; fail if the muxed file lacks audio or video."""
     ffmpeg = get_ffmpeg_exe()
@@ -391,11 +408,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             segment_duration = duration + pause
             frame = work / f"caption-frame-{index:04d}.png"
             segment = work / f"segment-{index:04d}.mp4"
-            _caption_frame(phrase, frame, index, style=resolved_caption_style)
+            _cinematic_scene_frame(phrase, frame, index)
             row = caption_rows[index]
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
-                             "visual": "animated_caption_on_solid_background",
+                             "visual": "unique_procedural_scene_plate_with_floating_caption",
                              "caption_style": resolved_caption_style,
                              "scene_index": row["scene_index"],
                              "scene_id": row["scene_id"]})
@@ -459,7 +476,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "duration_profile_within_range": duration_check["within_profile"],
             "duration_seconds": round(cursor, 3), "captions": manifest,
             "burned_in": True,
-            "overlay_method": "animated_caption_zoom_on_cinematic_gradient_background",
+            "overlay_method": "locally_generated_scene_plate_with_transparent_floating_caption_and_animated_camera_zoom",
             "caption_style": resolved_caption_style,
             "audio_loudness_target_lufs": -14,
             "audio_mastering": "highpass_compression_loudness_normalization_limiter",
