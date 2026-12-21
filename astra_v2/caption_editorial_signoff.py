@@ -18,13 +18,22 @@ import stat
 from astra_v2.caption_handoff_contract import (
     _canonical, _json, _sha256, verify_review_bundle,
 )
+from astra_v2.github_local_story_generator import SOURCED_FACTUAL_LANES
 
-def _validate_source_evidence(packet):
+
+def _validate_source_evidence(packet, candidate=None):
     sources = packet.get("research_sources")
     if not isinstance(sources, list) or packet.get("research_source_count") != len(sources):
         raise ValueError("editorial_source_manifest_mismatch")
-    # Source packs are optional for entertainment-first content. The signed
-    # candidate/video/caption hashes and human editorial checks remain mandatory.
+    lane = packet.get("content_type")
+    if not isinstance(lane, str) or not lane:
+        raise ValueError("editorial_content_lane_missing")
+    if candidate is not None and lane != candidate.get("content_type"):
+        raise ValueError("editorial_content_lane_mismatch")
+    checks = packet.get("editorial_review", {}).get("checks", {})
+    expected = "pending" if lane in SOURCED_FACTUAL_LANES else "not_applicable"
+    if checks.get("claim_and_source_verification") != expected:
+        raise ValueError("editorial_source_verification_applicability_mismatch")
 
 
 CHECKS = (
@@ -65,7 +74,7 @@ def sign_caption_editorial_approval(*, bundle_dir, independent_public_key,
     candidate = _json(root / "candidate.json")
     packet_path = root / "production-review-packet.json"
     packet = _json(packet_path)
-    _validate_source_evidence(packet)
+    _validate_source_evidence(packet, candidate)
     if packet.get("packet_type") != "caption_short_production_review":
         raise ValueError("editorial_packet_type_invalid")
     for flag in ("production_approval", "production_ready", "publisher_eligible", "published"):
@@ -150,7 +159,8 @@ def verify_caption_editorial_approval(bundle_dir, independent_public_key,
     packet_path = root / "production-review-packet.json"
     decision_path = root / "editorial-decision.json"
     packet = _json(packet_path)
-    _validate_source_evidence(packet)
+    candidate = _json(root / "candidate.json")
+    _validate_source_evidence(packet, candidate)
     document = _json(decision_path)
     if set(document) != {"record", "signature_ed25519"}:
         raise ValueError("editorial_decision_schema_invalid")
