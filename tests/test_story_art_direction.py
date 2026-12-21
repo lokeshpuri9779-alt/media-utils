@@ -346,7 +346,8 @@ class StoryArtTests(unittest.TestCase):
                 'review_status': 'approved', 'review_record': review['record'],
                 'review_signature_ed25519': review['signature_ed25519'],
                 'review_receipt_sha256': signed_document_sha256(review),
-                'story_content_id': 'otter-bell', 'scene_id': '001'}]}))
+                'story_content_id': 'otter-bell', 'scene_id': '001',
+                'request_sha256': request_id}]}))
             shot = {'artwork_asset_id': 'scene-001', 'story_content_id': 'otter-bell', 'scene_id': '001'}
             self.assertIsNotNone(select_asset(shot, manifest))
             self.assertIsNone(select_asset({**shot, 'scene_id': '002'}, manifest))
