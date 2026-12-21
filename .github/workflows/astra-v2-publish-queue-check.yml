@@ -97,6 +97,20 @@ jobs:
             echo 'ASTRA_QUEUE_CHECK=publisher_idle'
           fi
 
+      - name: Wake pending-upload status poller
+        # GITHUB_TOKEN-triggered workflow_dispatch runs do not reliably emit
+        # workflow_run events. Explicitly wake the read-only poller whenever
+        # durable state contains an upload awaiting YouTube processing.
+        if: steps.due.outputs.reason == 'pending_upload_processing'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/astra-v2-pending-status-poller.yml/dispatches" \
+            -f ref=main
+          echo 'ASTRA_QUEUE_CHECK=pending_status_poller_wake_sent'
+
       - name: Wake the verified publisher
         # Only a real scheduled tick may wake production. Manual runs are dry-run diagnostics.
         if: (github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && steps.active.outputs.dispatch == 'true'
