@@ -22,7 +22,10 @@ def rejected_review_history(destination, limit=200):
     if not isinstance(reviews, list):
         raise ValueError("invalid_review_journal")
     rejected = []
-    transient_prefixes = ("review_failed:", "review_provider:")
+    transient_prefixes = (
+        "review_failed:", "review_provider:", "reviewer_unavailable",
+        "reviewer_timeout", "reviewer_rate_limited",
+    )
     for entry in reviews[-limit:]:
         if not isinstance(entry, dict) or entry.get("approved") is not False:
             continue
