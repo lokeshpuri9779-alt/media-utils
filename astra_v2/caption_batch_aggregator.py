@@ -296,19 +296,19 @@ def editorial_evidence_diagnostics(candidates: list[dict]) -> list[dict]:
 
 _CLAIM_REVIEW_PATTERNS = {
     "research_attribution": re.compile(
-        r"\\b(?:study|research|survey|experiment|scientists?|researchers?|experts?)\\b"
-        r".{0,80}\\b(?:found|shows?|reveals?|discovered|proved|demonstrated|confirmed|reported)\\b"
-        r"|\\b(?:found|shows?|reveals?|discovered|proved|demonstrated|confirmed|reported)\\b"
-        r".{0,80}\\b(?:study|research|survey|experiment|scientists?|researchers?|experts?)\\b",
+        r"\b(?:study|research|survey|experiment|scientists?|researchers?|experts?)\b"
+        r".{0,80}\b(?:found|shows?|reveals?|discovered|proved|demonstrated|confirmed|reported)\b"
+        r"|\b(?:found|shows?|reveals?|discovered|proved|demonstrated|confirmed|reported)\b"
+        r".{0,80}\b(?:study|research|survey|experiment|scientists?|researchers?|experts?)\b",
         re.I,
     ),
     "precise_numeric_claim": re.compile(
-        r"(?:[$₹€£]\\s?\\d[\\d,]*(?:\\.\\d+)?"
-        r"|\\b\\d[\\d,]*(?:\\.\\d+)?\\s?(?:%|percent|million|billion|crore|lakh|km|miles|meters|metres|degrees|years?)\\b)",
+        r"(?:[$₹€£]\s?\d[\d,]*(?:\.\d+)?"
+        r"|\b\d[\d,]*(?:\.\d+)?\s?(?:%|percent|million|billion|crore|lakh|km|miles|meters|metres|degrees|years?)\b)",
         re.I,
     ),
     "coordinate_claim": re.compile(
-        r"\\b-?\\d{1,3}\\.\\d{3,}\\s*[,/]\\s*-?\\d{1,3}\\.\\d{3,}\\b"
+        r"\b-?\d{1,3}\.\d{3,}\s*[,/]\s*-?\d{1,3}\.\d{3,}\b"
     ),
 }
 
