@@ -7,6 +7,7 @@ RUNTIME = (ROOT / "docs/ASTRA_SHORTS_RUNTIME_POLICY.md").read_text(encoding="utf
 RELEASE = (ROOT / "docs/ASTRA_NINE_LANE_RELEASE_OPERATIONS.md").read_text(encoding="utf-8")
 QUICKSTART = (ROOT / "astra_v2/CAPTION_ONLY_QUICKSTART.md").read_text(encoding="utf-8")
 COORDINATOR_DESIGN = (ROOT / "docs/ASTRA_NINE_LANE_COORDINATOR_DESIGN.md").read_text(encoding="utf-8")
+RELEASE_OPERATIONS = (ROOT / "docs/ASTRA_NINE_LANE_RELEASE_OPERATIONS.md").read_text(encoding="utf-8")
 BATCH = (ROOT / ".github/workflows/astra-parallel-caption-batch.yml").read_text(encoding="utf-8")
 PUBLISH = (ROOT / ".github/workflows/astra-v2-publish-queue-check.yml").read_text(encoding="utf-8")
 RELEASE_WORKFLOW = (ROOT / ".github/workflows/astra-caption-release-bundle.yml").read_text(encoding="utf-8")
@@ -37,6 +38,10 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("both `main` and", COORDINATOR_DESIGN)
         self.assertIn("currently unprotected", COORDINATOR_DESIGN)
         self.assertIn("required future precondition", COORDINATOR_DESIGN)
+
+    def test_docs_do_not_assume_publication_environment_is_protected(self):
+        self.assertIn("must be independently verified by a repository owner", RELEASE_OPERATIONS)
+        self.assertIn("Current branch protection is not established", RELEASE_OPERATIONS)
 
     def test_main_push_cannot_wake_production_publisher(self):
         step = PUBLISH.split("- name: Wake the verified publisher", 1)[1]
