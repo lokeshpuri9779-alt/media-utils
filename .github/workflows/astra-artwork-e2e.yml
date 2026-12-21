@@ -10,6 +10,9 @@ on:
       - 'astra/artwork_restore.py'
       - 'astra_v2/restore_reviewed_artwork.py'
       - 'astra_v2/artwork_review_contract.py'
+      - 'astra_v2/artwork_review_keygen.py'
+      - 'tests/test_artwork_review_keygen.py'
+      - 'docs/ASTRA_ARTWORK_REVIEW_SIGNOFF.md'
       - 'astra_v2/archive_artwork_review_signoff.py'
       - 'tests/test_restore_reviewed_artwork.py'
       - 'tests/test_archive_artwork_review_signoff.py'
@@ -56,6 +59,8 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_restore_reviewed_artwork.py' -v
       - name: Validate complete reviewed artwork intake
         run: python -m unittest discover -s tests -p 'test_reviewed_artwork_intake.py' -v
+      - name: Verify offline reviewer key generation
+        run: python -m unittest discover -s tests -p 'test_artwork_review_keygen.py' -v
       - name: Verify offline archive artwork review signatures
         run: python -m unittest discover -s tests -p 'test_archive_artwork_review_signoff.py' -v
       - name: Verify reviewed MP4 preparation accepts only signed archive art
