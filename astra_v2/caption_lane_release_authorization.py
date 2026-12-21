@@ -151,6 +151,8 @@ def verify_caption_lane_release_authorization(
     return {
         "status": "caption_lane_queue_integration_authorization_verified",
         "candidate_id": preview["candidate_id"],
+        "scene_coverage_complete": True,
+        "scene_count": production_qa["scene_count"],
         "authorized_by": signer,
         "expires_at": expires_at.isoformat(),
         "queue_integration_authorized": True,
