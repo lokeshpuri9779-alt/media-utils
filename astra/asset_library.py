@@ -136,7 +136,7 @@ def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
         # are review-only by provenance, even if a manifest edits the source label.
         requires_signed_review = (
             source in {"gemini-image", "omniroute-image", "ai-generated-image", "omniroute"}
-            or rel.replace("\\", "/").startswith("sha256/")
+            or "sha256" in Path(rel.replace("\\", "/")).parts
             or bool(row.get("review_record") or row.get("review_receipt_sha256"))
         )
         if requires_signed_review:
