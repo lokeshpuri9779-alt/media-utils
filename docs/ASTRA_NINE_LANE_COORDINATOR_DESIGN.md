@@ -2,6 +2,12 @@
 
 ## Current boundary
 
+Repository protection status from the latest audit: both `main` and
+`astra-caption-journal` are currently unprotected. References below to a
+protected branch describe a required future precondition, not the current
+repository configuration. The dry-run workflows remain read-only; no live
+journal writes or publishing are enabled.
+
 The daily batch workflow creates nine independent review packages. Each video
 still requires its own signed release authorization and a successful dedicated
 release-bundle run. The existing one-video publisher is intentionally one-shot:
@@ -44,7 +50,7 @@ validation pass only:
 
 - Resolves every source run individually through the GitHub API and requires
   the dedicated release-bundle workflow, successful completion, the same
-  repository, and the protected `main` branch.
+  repository, and the `main` branch (currently unprotected; protection is a live-mode prerequisite).
 - Downloads each exact immutable release artifact into its lane-specific
   directory.
 - Requires the complete signed bundle and checks
@@ -181,7 +187,7 @@ read-only dry-run path for inspecting a prior coordinator journal artifact. The
 operator supplies a source run ID and exact artifact ID; neither value is
 trusted without independent GitHub API lookup. The workflow verifies the
 source run's exact coordinator workflow path, successful conclusion, same
-repository, protected `main` branch, and commit identity. It then finds the
+repository, `main` branch (currently unprotected; protection is a live-mode prerequisite), and commit identity. It then finds the
 artifact by ID within that run, checks its exact run-specific name and expiry
 status, downloads the ZIP by artifact ID, and compares the downloaded archive
 bytes against GitHub's `sha256:<hex>` artifact digest.

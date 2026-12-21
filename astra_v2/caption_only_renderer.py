@@ -257,7 +257,8 @@ def _verify_mp4_streams(target: Path) -> None:
 def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                          speed: float = 0.95, fps: int = FPS,
                          duration_profile: str = LEGACY_REVIEW,
-                         caption_style: str = "varied") -> dict:
+                         caption_style: str = "varied",
+                         scene_narrations: list[dict] | None = None) -> dict:
     """Synthesize continuous narration, estimate caption windows, and mux MP4."""
     narration = " ".join(str(narration).split())
     if not narration:
@@ -271,7 +272,36 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     # Import lazily so text-only validation/tests do not download or initialize models.
     from studio_renderer import voice_engine
     engine = voice_engine()
-    chunks = caption_chunks(narration)
+    if scene_narrations is None:
+        caption_rows = [
+            {"caption": chunk, "scene_index": None, "scene_id": None}
+            for chunk in caption_chunks(narration)
+        ]
+    else:
+        if not isinstance(scene_narrations, list) or not scene_narrations:
+            raise ValueError("Scene narration mapping must be a non-empty list")
+        caption_rows = []
+        source_parts = []
+        seen_scene_ids = set()
+        for scene in scene_narrations:
+            if not isinstance(scene, dict):
+                raise ValueError("Scene narration mapping rows must be objects")
+            scene_index = scene.get("scene_index")
+            scene_id = scene.get("scene_id")
+            scene_text = " ".join(str(scene.get("text") or "").split())
+            if (type(scene_index) is not int or scene_index < 1
+                    or not isinstance(scene_id, str) or not scene_id.strip()
+                    or scene_id in seen_scene_ids or not scene_text):
+                raise ValueError("Scene narration mapping contains invalid or duplicate identity")
+            seen_scene_ids.add(scene_id)
+            source_parts.append(scene_text)
+            caption_rows.extend(
+                {"caption": chunk, "scene_index": scene_index, "scene_id": scene_id}
+                for chunk in caption_chunks(scene_text)
+            )
+        if " ".join(source_parts).split() != narration.split():
+            raise ValueError("Scene narration mapping does not exactly cover narration in order")
+    chunks = [row["caption"] for row in caption_rows]
     # Keep one visual language throughout a Short; rotate palettes between videos,
     # not between every caption card. This makes the reading rhythm predictable.
     style_cycle = ("kinetic", "editorial", "neon", "paper", "cinematic")
@@ -347,10 +377,13 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             frame = work / f"caption-frame-{index:04d}.png"
             segment = work / f"segment-{index:04d}.mp4"
             _caption_frame(phrase, frame, index, style=resolved_caption_style)
+            row = caption_rows[index]
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
                              "visual": "animated_caption_on_solid_background",
-                             "caption_style": resolved_caption_style})
+                             "caption_style": resolved_caption_style,
+                             "scene_index": row["scene_index"],
+                             "scene_id": row["scene_id"]})
             cursor += segment_duration
             zoom_limit = {"control": "1.03", "kinetic": "1.06", "cinematic": "1.09",
                           "editorial": "1.05", "neon": "1.07", "paper": "1.04"}[resolved_caption_style]
@@ -393,8 +426,25 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         # Require both streams to decode before marking the MP4 ready for review.
         _verify_mp4_streams(target)
         captioned_words = sum(len(row["caption"].split()) for row in manifest)
+        scene_coverage = []
+        if scene_narrations is not None:
+            for scene in scene_narrations:
+                scene_rows = [row for row in manifest
+                              if row["scene_index"] == scene["scene_index"]
+                              and row["scene_id"] == scene["scene_id"]]
+                expected_words = len(scene["text"].split())
+                covered_words = sum(len(row["caption"].split()) for row in scene_rows)
+                scene_coverage.append({
+                    "scene_index": scene["scene_index"], "scene_id": scene["scene_id"],
+                    "expected_words": expected_words, "captioned_words": covered_words,
+                    "coverage_complete": bool(scene_rows) and covered_words == expected_words,
+                })
+        scene_coverage_complete = (
+            scene_narrations is not None and bool(scene_coverage)
+            and all(row["coverage_complete"] for row in scene_coverage)
+        )
         sidecar = {
-            "schema_version": 1, "fps": FPS,
+            "schema_version": 2 if scene_narrations is not None else 1, "fps": FPS,
             "caption_duration_profile": duration_profile,
             "narration_pause_profile": "continuous_single_pass",
             "caption_timing_method": "character_weighted_estimate_not_forced_alignment",
@@ -408,6 +458,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "sound_effect_profile": "subtle_synthesized_transition_whoosh_v1",
             "caption_coverage_complete": bool(manifest) and captioned_words == len(narration.split()),
             "captioned_words": captioned_words,
+            "scene_caption_coverage_complete": scene_coverage_complete,
+            "scene_caption_coverage": scene_coverage,
         }
         (target.with_suffix(".captions.json")).write_text(
             json.dumps(sidecar, indent=2), encoding="utf-8")
@@ -417,6 +469,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "voice": voice, "speed": round(float(speed), 3),
             "caption_style": resolved_caption_style, "caption_duration_profile": duration_profile,
             "burned_in_captions": True, "caption_coverage_complete": sidecar["caption_coverage_complete"],
+            "scene_caption_coverage_complete": sidecar["scene_caption_coverage_complete"],
+            "scene_count": len(sidecar["scene_caption_coverage"]),
             "quality_check": "passed", "published": False}
 
 

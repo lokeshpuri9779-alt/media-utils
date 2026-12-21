@@ -182,6 +182,10 @@ jobs:
           python -m unittest discover -s tests -p 'test_market_bell_scene.py' -v
           python -m unittest discover -s tests -p 'test_astra_model_story_novelty.py' -v
           python -m unittest discover -s tests -p 'test_astra_model_runtime_gate.py' -v
+          python -m unittest discover -s tests -p 'test_caption_short_pipeline.py' -v
+          python -m unittest discover -s tests -p 'test_caption_short_pipeline_profiles.py' -v
+          python -m unittest discover -s tests -p 'test_caption_only_renderer.py' -v
+          python -m unittest discover -s tests -p 'test_astra_documentation_contract.py' -v
   production:
     name: Publisher and package safety
     runs-on: ubuntu-24.04

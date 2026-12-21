@@ -30,24 +30,39 @@ one complete signed candidate bundle, verifies the source run and trusted
 signatures, checks the durable state snapshot, and emits one immutable artifact
 named `astra-caption-release-bundle-<run-id>`.
 
-A successful sealed bundle triggers the caption publisher. The publisher
-rechecks source workflow identity, exact artifact name, signatures, fresh
-state, channel identity, recent-upload duplicates, and one-time authorization.
-It makes at most one upload attempt and reconciles only a confirmed public,
-processed upload to the durable state and duplicate ledgers.
+A successful sealed bundle does **not** trigger publication. The release-bundle
+workflow is manually dispatched and emits an immutable verification artifact.
+The nine-lane coordinator is also a manual, dry-run validation workflow: it
+checks source-run identity, artifacts, signatures and state snapshots, but does
+not load YouTube credentials, dispatch the publisher, or upload.
+
+The separate one-item caption publisher is manually dispatched. Its live mode
+is fail-closed behind the intended protected execution environment and
+existing publication gates. The environment's protection rules and required
+configuration must be independently verified by a repository owner; this
+document does not assert that those settings are already in place. It rechecks source workflow identity, exact artifact name,
+signatures, fresh state, channel identity, recent-upload duplicates, and
+one-time authorization. It makes at most one upload attempt and reconciles
+only a confirmed public, processed upload to the durable state and duplicate
+ledgers. A future serial coordinator must be implemented and tested before
+describing a sealed bundle as an automatic publication trigger.
 
 ## Live execution gate
 
 Automatic publication is intentionally blocked unless
-`ASTRA_CAPTION_LANE_EXECUTE=1` is explicitly configured in the protected
-`astra-caption-publication` GitHub environment. The default is off. YouTube
-OAuth credentials and all trusted public-key secrets must also be configured
-there. Do not put credentials or private signing keys in the repository.
+`ASTRA_CAPTION_LANE_EXECUTE=1` is explicitly configured in the intended
+`astra-caption-publication` GitHub environment. The default is off. The
+repository owner must verify that this environment has the required protection
+rules and that YouTube OAuth credentials and all trusted public-key secrets
+are correctly configured there. Current branch protection is not established
+by this workflow documentation. Do not put credentials or private signing
+keys in the repository.
 
 ## Nine-lane operating rule
 
-The current publisher handles **one approved Short per sealed release bundle**.
-To release a nine-lane batch, prepare and seal nine independent signed bundles.
+The current release and publisher path handles **one approved Short per sealed
+release bundle**, with manual publisher dispatch. The dry-run coordinator can
+validate nine independent bundles but cannot publish them.
 Do not treat the generation matrix as nine publication approvals, and do not
 reuse one candidate's authorization for the other eight.
 
@@ -56,6 +71,15 @@ single-upload attempt, durable-state freshness, quota, spacing, and duplicate
 protections intact. A serial nine-item coordinator must wait for each confirmed
 upload and durable reconciliation before starting the next item; an uncertain
 upload outcome stops the queue and requires YouTube Studio readback.
+
+## Actual batch execution limits
+
+The daily generation workflow runs at 01:00 UTC (06:30 IST), uses
+`max-parallel: 3`, and runs the nine lanes in three waves after its cache
+preparation job. Its aggregator may update shared originality history after
+the batch completes. It does not publish. Main-branch pushes must never wake
+the production publisher; only the five-minute scheduled queue-check event
+may do so.
 
 ## CI contract coverage
 
