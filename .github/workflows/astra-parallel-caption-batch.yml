@@ -198,7 +198,7 @@ jobs:
                 python -m astra_v2.trend_source_collector \
                   --direction "$lane" \
                   --output "output/$lane/research-sources.json"; then
-                printf '[]\\n' > "output/$lane/research-sources.json"
+                printf '[]\n' > "output/$lane/research-sources.json"
                 echo "Optional source collection failed; continuing with an empty source pack."
               fi
               ;;
