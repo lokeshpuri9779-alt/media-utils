@@ -53,9 +53,13 @@ PROMPT = (
     "Return only JSON keys title, question, answer, beats. Each beat needs "
     "headline, speech, visual, visual_prompt, story_environment, label, story_beat. "
     "visual must be one of: " + ", ".join(sorted(VISUALS)) + ". It names the "
-    "same animal explicitly shown in visual_prompt. Keep at least one main "
-    "protagonist visual tag consistent across two or more beats; do not change "
-    "tags merely for variety. story_environment must be exactly one of: "
+    "same animal explicitly shown in visual_prompt. The tag-to-word mapping is exact: "
+    "fox means the word fox/foxes; rabbit means rabbit/bunny/hare; cat means cat/feline/kitten; "
+    "dog means dog/puppy/hound; owl means owl; mouse means mouse/mice; otter means otter; "
+    "squirrel means squirrel/chipmunk. If visual is fox, begin visual_prompt with 'A fox ...'; "
+    "if visual is rabbit, begin with 'A rabbit ...', and so on. Never use a different species "
+    "in visual_prompt than the visual tag. Keep at least one main protagonist visual tag "
+    "consistent across two or more beats; do not change tags merely for variety. story_environment must be exactly one of: "
     + ", ".join(SCENES) + ". The exact story_environment token must appear "
     "in visual_prompt. Every visual_prompt describes one simple visible "
     "animal action in that environment. Vary action, composition, location or a supported prop when it serves the story; do not change animal tags merely for variety. "
@@ -108,6 +112,58 @@ def validate_beat_quality(beats, provider="OmniRoute"):
     if not any(count >= 2 for count in Counter(visual_tags).values()):
         raise ValueError(provider + " must preserve a protagonist visual across beats")
 
+
+
+
+def _visual_retry_guidance(previous, reason):
+    """Give the free provider exact beat-level repair instructions without relaxing validation."""
+    lines = [
+        "\\nCORRECTION REQUIRED: Repair the previous candidate below; do not restart from a new premise. ",
+        "Preserve its valid title, premise, question, causal chain and all passing beats. ",
+        "Change only the visual tag, visual_prompt or environment fields that fail validation. ",
+        "The visual tag is an exact animal class: visual='fox' requires the literal word 'fox' ",
+        "in that beat's visual_prompt; visual='rabbit' requires rabbit/bunny/hare; visual='cat' ",
+        "requires cat/feline/kitten; visual='dog' requires dog/puppy/hound; visual='owl' requires owl; ",
+        "visual='mouse' requires mouse/mice; visual='otter' requires otter; visual='squirrel' ",
+        "requires squirrel/chipmunk. Start each visual_prompt with the exact primary animal name. ",
+        "The exact story_environment token must also appear in that prompt. Keep natural narration ",
+        "length, the original story logic and the required JSON schema.\\n",
+    ]
+    beats = previous.get("beats") if isinstance(previous, dict) else None
+    if isinstance(beats, list):
+        for index, beat in enumerate(beats, start=1):
+            if not isinstance(beat, dict):
+                continue
+            visual = beat.get("visual")
+            prompt = beat.get("visual_prompt")
+            environment = beat.get("story_environment")
+            issues = []
+            if visual not in VISUALS:
+                issues.append("unsupported visual tag")
+            elif not visual_subject_matches(visual, prompt):
+                issues.append("visual tag " + repr(visual) + " does not match the animal named in visual_prompt")
+            if environment not in SCENES:
+                issues.append("unsupported story_environment")
+            elif not re.search(r"\\b" + re.escape(environment) + r"\\b", str(prompt or ""), re.I):
+                issues.append("story_environment " + repr(environment) + " is missing from visual_prompt")
+            if issues:
+                lines.append("Beat " + str(index) + " repair: " + "; ".join(issues) + ".\\n")
+    if isinstance(previous, dict):
+        compact = {
+            key: previous.get(key) for key in ("title", "question", "answer")
+            if isinstance(previous.get(key), str)
+        }
+        if isinstance(beats, list):
+            compact["beats"] = [
+                {key: beat.get(key) for key in (
+                    "headline", "speech", "visual", "visual_prompt",
+                    "story_environment", "label", "story_beat") if key in beat}
+                for beat in beats if isinstance(beat, dict)
+            ]
+        lines.append("Previous candidate JSON to repair: " + json.dumps(compact, ensure_ascii=False) + "\\n")
+    else:
+        lines.append("Validation issue: " + str(reason) + "\\n")
+    return "".join(lines)
 
 def _enabled(name, secret):
     return os.getenv(name) == "1" and bool(os.getenv(secret))
@@ -275,19 +331,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "must use at most two animal protagonist species",
                         ))
                         if attempt < 2 and (environment_error or visual_contract_error):
-                            retry_guidance = (
-                                "\\nCORRECTION REQUIRED: Rewrite the entire story to fix the specific visual-contract issue. "
-                                "Use natural narration length without padding or fixed word counts. "
-                                "Every beat MUST include headline, speech, visual, visual_prompt, "
-                                "story_environment, label, and story_beat. The visual field must name a "
-                                "supported animal species and match the animal explicitly described in "
-                                "visual_prompt. Each visual_prompt must describe one concrete, simple visible "
-                                "action by that same animal in its supported story_environment. Copy the exact "
-                                "environment token into the prompt as 'Environment tag: <story_environment>.' "
-                                "Use only supported animals, poses and reusable props; never omit visual_prompt, "
-                                "add an untagged third animal, or describe unsupported interactions. Preserve "
-                                "the required JSON schema, causal continuity and originality.\\n"
-                            )
+                            retry_guidance = _visual_retry_guidance(data, reason)
                             print("ASTRA_GROQ_VALIDATION_RETRY=" + str(attempt + 1))
                             continue
                         raise
@@ -330,20 +374,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                                 print("ASTRA_OPENROUTER_ENVIRONMENT_TAG_RETRY=" + str(attempt + 1))
                             if visual_contract_error:
                                 print("ASTRA_OPENROUTER_VISUAL_CONTRACT_RETRY=" + str(attempt + 1))
-                            retry_guidance = (
-                                "\nCORRECTION REQUIRED: Rewrite the entire story to fix the specific visual-contract issue. "
-                                "Use natural narration length without padding or fixed word counts. Every beat MUST include "
-                                "headline, speech, visual, visual_prompt, story_environment, label, and story_beat. "
-                                "The visual field must be one supported animal species tag and must match the "
-                                "animal explicitly described in visual_prompt. The visual_prompt must be a "
-                                "non-empty concrete description of one simple visible action by that same "
-                                "animal in the beat's story_environment, using only supported poses and "
-                                "reusable props. Choose a supported story_environment and copy its exact value "
-                                "verbatim into visual_prompt as 'Environment tag: <story_environment>.' "
-                                "Never omit visual_prompt. Never use human actors. Never add an untagged third animal, "
-                                "use abstract signal graphics, or describe unsupported interactions. Preserve "
-                                "causal continuity, originality, the required JSON schema, and all safety rules.\n"
-                            )
+                            retry_guidance = _visual_retry_guidance(data, reason)
                             continue
                         raise
                     print("ASTRA_OMNIROUTE_PROVIDER=openrouter")
