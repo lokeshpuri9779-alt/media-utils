@@ -70,7 +70,7 @@ def build_caption_publisher_compatibility_audit(
     if duration_profile not in PROFILES or approval.get("caption_duration_profile") != duration_profile:
         raise ValueError("caption_compatibility_duration_profile_mismatch")
 
-    # Publishing has no fixed duration band; only a valid, positive media duration is required.
+    # Publisher profile requires positive duration strictly below 60 seconds.
     profile_min, profile_max, profile_min_inclusive, profile_max_inclusive = PROFILES[duration_profile]
     scene_coverage_complete = scene_caption_mapping_complete(candidate, sidecar)
     publisher_required = {
@@ -104,7 +104,7 @@ def build_caption_publisher_compatibility_audit(
     lower_ok = (lambda x: x >= profile_min) if profile_min_inclusive else (lambda x: x > profile_min)
     upper_ok = (lambda x: True) if profile_max is None else ((lambda x: x <= profile_max) if profile_max_inclusive else (lambda x: x < profile_max))
     profile_duration_pass = bool(duration_valid and lower_ok(observed_duration) and upper_ok(observed_duration))
-    publisher_duration_pass = bool(duration_valid)
+    publisher_duration_pass = profile_duration_pass
     duration_compatibility = {
         "profile": duration_profile,
         "observed_render_seconds": observed_duration,
@@ -123,7 +123,7 @@ def build_caption_publisher_compatibility_audit(
         "signed_review_handoff_seconds": {"minimum": profile_min, "maximum": profile_max,
                                            "minimum_inclusive": profile_min_inclusive,
                                            "maximum_inclusive": profile_max_inclusive},
-        "publisher_seconds": {"minimum_exclusive": 0.0, "maximum": None},
+        "publisher_seconds": {"minimum_exclusive": 0.0, "maximum_exclusive": 60.0},
     }
     blockers = [
         "signed_decision_is_for_production_integration_not_release_authorization",
