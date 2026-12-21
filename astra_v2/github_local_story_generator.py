@@ -616,6 +616,31 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
                 "but the candidate describes an ongoing challenge or appeal"
             )
 
+
+def validate_editorial_framing(candidate: dict, lane: str, sources: list[dict] | None = None) -> None:
+    """Keep unsourced fictional scenarios from masquerading as factual news.
+
+    Sources remain optional. When a news/trending lane has no source pack, its
+    spoken narration must explicitly identify the scenario as hypothetical or
+    fictional before presenting invented details.
+    """
+    if lane not in {"current_news", "trending_topics"} or sources:
+        return
+    scenes = candidate.get("performance_scenes", [])
+    narration = " ".join(
+        str(scene.get("speech") or "") for scene in scenes if isinstance(scene, dict)
+    )
+    framing = re.compile(
+        r"\\b(imagine|what if|fictional|hypothetical|in this imagined scenario)\\b",
+        re.I,
+    )
+    if not framing.search(narration):
+        raise ValueError(
+            "Editorial framing required: unsourced news/trending content must "
+            "identify invented scenarios as fictional or hypothetical in spoken narration"
+        )
+
+
 def generate(output_path: str, history_path: str, lane: str = "surprise",
              seed: int = 1, model_path: str | None = None,
              sources_path: str | None = None,
@@ -697,6 +722,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
             validate_news_source_alignment(validated, sources, lane)
+            validate_editorial_framing(validated, lane, sources)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             # Preserve a short, sanitized sample so CI tells us whether the
