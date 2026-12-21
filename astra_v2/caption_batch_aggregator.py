@@ -293,6 +293,72 @@ def editorial_evidence_diagnostics(candidates: list[dict]) -> list[dict]:
     return sorted(findings, key=lambda item: (item["lane"], item["candidate"]))
 
 
+
+_CLAIM_REVIEW_PATTERNS = {
+    "research_attribution": re.compile(
+        r"\\b(?:study|research|survey|experiment|scientists?|researchers?|experts?)\\b"
+        r".{0,80}\\b(?:found|shows?|reveals?|discovered|proved|demonstrated|confirmed|reported)\\b"
+        r"|\\b(?:found|shows?|reveals?|discovered|proved|demonstrated|confirmed|reported)\\b"
+        r".{0,80}\\b(?:study|research|survey|experiment|scientists?|researchers?|experts?)\\b",
+        re.I,
+    ),
+    "precise_numeric_claim": re.compile(
+        r"(?:[$₹€£]\\s?\\d[\\d,]*(?:\\.\\d+)?"
+        r"|\\b\\d[\\d,]*(?:\\.\\d+)?\\s?(?:%|percent|million|billion|crore|lakh|km|miles|meters|metres|degrees|years?)\\b)",
+        re.I,
+    ),
+    "coordinate_claim": re.compile(
+        r"\\b-?\\d{1,3}\\.\\d{3,}\\s*[,/]\\s*-?\\d{1,3}\\.\\d{3,}\\b"
+    ),
+}
+
+
+def claim_review_signal_diagnostics(candidates: list[dict]) -> list[dict]:
+    """Flag high-specificity claim patterns for human review; never judge truth."""
+    findings = []
+    for candidate in candidates:
+        if not isinstance(candidate, dict):
+            continue
+        lane = str(candidate.get("content_type") or "")
+        evidence = editorial_evidence_status(lane, candidate.get("research_sources")
+                                             if isinstance(candidate.get("research_sources"), list)
+                                             else [])
+        if evidence["classification"] != "claim_sensitive_lane":
+            continue
+        scenes = candidate.get("performance_scenes")
+        narration = " ".join([
+            str(candidate.get("title") or ""),
+            str(candidate.get("premise") or ""),
+            str(candidate.get("question") or ""),
+            *[
+                str(scene.get("speech") or "")
+                for scene in (scenes if isinstance(scenes, list) else [])
+                if isinstance(scene, dict)
+            ],
+        ])
+        signals = []
+        for signal_type, pattern in _CLAIM_REVIEW_PATTERNS.items():
+            matches = []
+            for match in pattern.finditer(narration):
+                excerpt = " ".join(match.group(0).split())
+                if excerpt not in matches:
+                    matches.append(excerpt[:180])
+                if len(matches) == 3:
+                    break
+            if matches:
+                signals.append({"type": signal_type, "matches": matches})
+        if signals:
+            findings.append({
+                "candidate": str(candidate.get("content_id") or ""),
+                "lane": lane,
+                "source_context_status": evidence["source_context_status"],
+                "signals": signals,
+                "classification": "advisory_high_specificity_claim_review",
+                "human_fact_check_required": True,
+                "publication_blocked": False,
+            })
+    return sorted(findings, key=lambda item: (item["lane"], item["candidate"]))
+
 def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
                     run_id: str | int, batch_result: str) -> dict:
     history_path = Path(history_path)
@@ -345,6 +411,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     cross_lane_similarity = cross_lane_similarity_diagnostics(verified)
     cross_lane_title_collisions = cross_lane_title_collision_diagnostics(verified)
     editorial_evidence = editorial_evidence_diagnostics(verified)
+    claim_review_signals = claim_review_signal_diagnostics(verified)
     added = [
         {
             "title": candidate.get("title", ""),
@@ -378,6 +445,8 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "cross_lane_title_collisions_are_advisory": True,
         "editorial_evidence_diagnostics": editorial_evidence,
         "editorial_evidence_diagnostics_are_advisory": True,
+        "claim_review_signals": claim_review_signals,
+        "claim_review_signals_are_advisory": True,
         "new_history_records": len(added),
         "verified_packages": package_checks,
         "review_only": True,
