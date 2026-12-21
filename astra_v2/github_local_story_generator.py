@@ -141,15 +141,15 @@ WHAT_IF_MARKERS = re.compile(
 
 
 BRAIN_PUZZLE_CLUE_MARKERS = re.compile(
-    r"\\b(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
+    r"\b(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
     r"all|only|exactly|except|before|after|left|right|first|last|"
     r"more|less|older|younger|same|different|between|each|every)\\b",
     re.IGNORECASE,
 )
-BRAIN_PUZZLE_QUESTION = re.compile(r"\\b(?:who|what|which|where|when|how many|how much)\\b", re.I)
-BRAIN_PUZZLE_PAUSE = re.compile(r"\\b(?:pause|think|guess|lock in|your turn|solve it)\\b", re.I)
-BRAIN_PUZZLE_ANSWER = re.compile(r"\\b(?:the answer is|answer:|it's|it is|there are|there is|\\d+)\\b", re.I)
-BRAIN_PUZZLE_REASONING = re.compile(r"\\b(?:because|since|that means|which means|therefore|so|the clue|this follows)\\b", re.I)
+BRAIN_PUZZLE_QUESTION = re.compile(r"\b(?:who|what|which|where|when|how many|how much)\\b", re.I)
+BRAIN_PUZZLE_PAUSE = re.compile(r"\b(?:pause|think|guess|lock in|your turn|solve it)\\b", re.I)
+BRAIN_PUZZLE_ANSWER = re.compile(r"\b(?:the answer is|answer:|it's|it is|there are|there is|\\d+)\\b", re.I)
+BRAIN_PUZZLE_REASONING = re.compile(r"\b(?:because|since|that means|which means|therefore|so|the clue|this follows)\\b", re.I)
 
 
 def validate_lane_content(candidate: dict, lane: str) -> None:
@@ -172,8 +172,8 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             raise ValueError("brain_puzzle answer beat must state one explicit answer")
         if not BRAIN_PUZZLE_REASONING.search(explanation):
             raise ValueError("brain_puzzle explanation must show the deduction, not just restate the answer")
-        if re.search(r"\\bmaster key\\b", answer + " " + explanation, re.I) and not re.search(
-            r"\\b(?:keyhole|lock|fits|matching|pattern|shape|teeth|combination)\\b", challenge, re.I
+        if re.search(r"\bmaster key\\b", answer + " " + explanation, re.I) and not re.search(
+            r"\b(?:keyhole|lock|fits|matching|pattern|shape|teeth|combination)\\b", challenge, re.I
         ):
             raise ValueError("brain_puzzle cannot reveal an unexplained master key")
         return
@@ -575,7 +575,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     puzzle_rule = (
         "BRAIN PUZZLE SOLVABILITY CONTRACT: This must be a genuine, self-contained puzzle, not a mystery story or fantasy reveal. "
         "The challenge scene must ask one precise question and state at least two concrete clues or constraints needed to solve it. "
-        "The thinking_pause scene must explicitly tell viewers to pause, think, guess, or solve it. "
+        "The thinking_pause scene must explicitly tell viewers to pause, think, guess, or solve it; place the answer after a clear thinking pause. "
         "The answer scene must state exactly one answer. The explanation scene must demonstrate the deduction step by step, "
         "referencing the actual clues and showing why the answer follows. Every required fact must appear before the answer; "
         "never introduce a new rule, object power, hidden key, or arbitrary revelation in the answer. "
