@@ -125,7 +125,12 @@ def catalog():
         story_metadata = ({"story_environment": "garden", "story_cast": ["fox"]}
                           if key in RENDER_READY_DIRECTIONS else {})
         stories.append({
-            "genre": "fiction", "kind": "original_anthology", "production_ready": True,
+            "genre": "fiction", "kind": "original_anthology",
+            # This flag means the narrative is compatible with the current
+            # renderer/publication contract; it does not approve generated art.
+            # Scene artwork remains independently review-gated downstream.
+            "production_ready": True,
+            "art_direction_status": "requires_artwork_review",
             **story_metadata,
             "content_id": cid, "title": title, "hook": beats[0][0],
             "question": beats[0][1], "answer": answer, "source": "",

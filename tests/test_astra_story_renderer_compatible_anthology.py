@@ -25,6 +25,15 @@ class RendererCompatibleAnthologyTests(unittest.TestCase):
         self.assertTrue(all(beat["visual"] in {"forest", "door"}
                             for beat in story["story_beats"]))
         self.assertTrue(story["production_ready"])
+        self.assertEqual(story["art_direction_status"], "requires_artwork_review")
+
+    def test_artwork_review_status_does_not_override_renderer_readiness(self):
+        stories = catalog()
+        self.assertGreater(len(stories), 0)
+        for item in stories:
+            with self.subTest(title=item["title"]):
+                self.assertTrue(item["production_ready"])
+                self.assertEqual(item["art_direction_status"], "requires_artwork_review")
 
     @unittest.skipUnless(STUDIO_DEPS_AVAILABLE, "Studio dependencies checked in readiness CI")
     @patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"})
