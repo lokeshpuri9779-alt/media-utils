@@ -416,6 +416,33 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertTrue(finding["human_fact_check_required"])
             self.assertFalse(finding["publication_blocked"])
 
+
+    def test_claim_language_diagnostics_flag_research_and_numeric_claims_advisory(self):
+        candidates = [{
+            "content_type": "science_explained",
+            "content_id": "science-risk",
+            "premise": "A 2023 study found a new effect.",
+            "performance_scenes": [
+                {"speech": "Researchers discovered it."},
+                {"speech": "The project cost $975 million."},
+            ],
+        }, {
+            "content_type": "mystery",
+            "content_id": "fiction-ok",
+            "premise": "A fictional detective follows a clue from 2023.",
+            "performance_scenes": [{"speech": "The mystery is solved."}],
+        }]
+        findings = claim_language_diagnostics(candidates)
+        self.assertEqual(len(findings), 1)
+        self.assertEqual(findings[0]["candidate"], "science-risk")
+        self.assertEqual(
+            {flag["type"] for flag in findings[0]["flags"]},
+            {"research_or_discovery_claim", "precise_financial_or_statistical_claim",
+             "specific_year_or_date_claim"},
+        )
+        self.assertTrue(findings[0]["human_review_recommended"])
+        self.assertFalse(findings[0]["publication_blocked"])
+
     def test_cross_lane_exact_title_collision_is_reported_as_advisory(self):
         candidates = [
             {"content_type": "psychology", "content_id": "psych-1", "title": "The Missing Signal"},
