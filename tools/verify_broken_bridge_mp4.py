@@ -1,4 +1,4 @@
-"""Review-only decoded-MP4 evidence for the Fox/Rabbit broken-plank scene.
+""""Review-only decoded-MP4 evidence for the Fox/Rabbit broken-plank scene.
 
 A fixed 1080x1920 QA-fixture regression; not semantic approval or permission to publish.
 """
@@ -12,8 +12,11 @@ from pathlib import Path
 from PIL import Image
 
 SAMPLE_TIME_SEC = 7.5
+# The story-directed camera moves the scene stage. Sample the visible water
+# inside the actual missing-plank opening in the rendered frame, not the old
+# pre-camera coordinate that now lands on the dark background.
 SAMPLES = {"left_deck": (200, 1160), "right_deck": (940, 1160),
-           "open_water": (550, 1150), "fallen_plank": (640, 1205)}
+           "open_water": (680, 1160), "fallen_plank": (640, 1205)}
 
 
 def _wood(rgb):
@@ -64,7 +67,7 @@ def main():
     print("ASTRA_BROKEN_BRIDGE_MP4_EVIDENCE=" + json.dumps(report, sort_keys=True))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        args.output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
     if not report["pass"]:
         raise SystemExit("Decoded MP4 lacks broken-plank evidence")
 
