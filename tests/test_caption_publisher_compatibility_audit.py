@@ -105,6 +105,7 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
     @patch("astra_v2.caption_publisher_compatibility_audit.verify_caption_production_approval")
     def test_exact_per_scene_caption_mapping_satisfies_scene_coverage_contract(self, verify):
         self.verified["caption_qa"]["scene_coverage_complete"] = True
+        self.verified["caption_qa"]["scene_count"] = 1
         verify.return_value = self.verified
         (self.root / "rayvan-short.captions.json").write_text(json.dumps({
             "scene_caption_coverage_complete": True,
