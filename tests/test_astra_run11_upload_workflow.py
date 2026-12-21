@@ -33,7 +33,7 @@ class AstraLegacyUploadWorkflowTests(unittest.TestCase):
         workflow = Path(".github/workflows/astra-v2-publish.yml").read_text(encoding="utf-8")
         self.assertIn("on: workflow_dispatch", workflow)
         self.assertIn("if: false", workflow)
-        self.assertIn("permissions:\n  contents: read\n  actions: read", workflow)
+        self.assertIn("permissions:\\n  contents: read\\n  actions: read", workflow)
         self.assertNotIn("push:", workflow)
         self.assertNotIn("schedule:", workflow)
         self.assertNotIn("repository_dispatch:", workflow)
@@ -50,14 +50,17 @@ class AstraLegacyUploadWorkflowTests(unittest.TestCase):
             "python -m astra_v2.upload_run11_batch",
             "python -m astra_v2.upload_manual_caption_short",
             "python cloud_once.py",
+            "python -m integrations.meta_youtube_upload",
+            "python integrations/meta_youtube_upload.py",
         )
-        for path in workflow_root.glob("*.yml"):
+        workflow_files = (*workflow_root.glob("*.yml"), *workflow_root.glob("*.yaml"))
+        for path in workflow_files:
             workflow = path.read_text(encoding="utf-8")
             if any(marker in workflow for marker in invocation_markers):
                 self.assertIn(
                     path.as_posix(),
                     retired,
-                    msg=f"Unretired workflow contains a legacy upload entrypoint: {path}",
+                    msg=f"Unretired workflow contains a direct upload entrypoint: {path}",
                 )
 
 
