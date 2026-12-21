@@ -96,8 +96,7 @@ publisher eligibility, queue admission, or upload authorization.
 
 ## Actual batch execution limits
 
-The generation workflow uses a 15-minute cron trigger and selects exactly one
-lane per run after its shared cache-preparation job. It rotates through the nine
+The generation workflow uses a 15-minute cron trigger and selects exactly one lane per run after its shared cache-preparation job. It rotates through the nine
 lanes using the GitHub run number. This is trigger cadence, not a throughput
 promise: a lane can take longer than 15 minutes, and GitHub scheduled runs may
 be delayed or coalesced. The aggregator may update shared originality history
