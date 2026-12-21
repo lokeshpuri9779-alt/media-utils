@@ -1,4 +1,5 @@
 """Read-only completeness audit for authored anthology illustration direction."""
+import json
 
 from astra_v2.anthology_stories import catalog
 
@@ -61,3 +62,12 @@ def audit_catalog(stories=None):
         "artwork_approved": False,
         "publication_approved": False,
     }
+
+
+def main():
+    """Print a machine-readable audit report; perform no writes or approvals."""
+    print(json.dumps(audit_catalog(), ensure_ascii=False, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()
