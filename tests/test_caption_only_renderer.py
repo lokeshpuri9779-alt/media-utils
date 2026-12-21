@@ -8,7 +8,7 @@ from astra_v2.caption_only_renderer import (
     caption_chunks, phrase_pause_seconds, _fit_speed_to_duration, _verify_mp4_streams, _caption_sound_effects, _cinematic_scene_frame,
     _write_concat_manifest, _caption_frame, _caption_emphasis_index, _final_assembly_command,
 )
-from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
+from astra_v2.caption_duration_profiles import PUBLISHER_ANY_DURATION, validate_duration_profile
 
 
 class CaptionChunkTests(unittest.TestCase):
@@ -56,8 +56,10 @@ class CaptionChunkTests(unittest.TestCase):
             Image.new("RGBA", (1080, 1920), (0, 0, 0, 0)).save(output)
 
         with tempfile.TemporaryDirectory() as directory:
-            with patch("astra_v2.cinematic_caption_visuals.create_scene_plate", side_effect=fake_plate), \
-                 patch("astra_v2.cinematic_caption_visuals.create_floating_caption", side_effect=fake_caption):
+            with (
+                patch("astra_v2.cinematic_caption_visuals.create_scene_plate", side_effect=fake_plate),
+                patch("astra_v2.cinematic_caption_visuals.create_floating_caption", side_effect=fake_caption),
+            ):
                 _cinematic_scene_frame(
                     "The observatory lights flashed", Path(directory) / "first.png", 1,
                     visual_context="The observatory lights flashed although its power cable was missing.",
@@ -190,10 +192,19 @@ class CaptionChunkTests(unittest.TestCase):
         self.assertEqual(_fit_speed_to_duration(1.04, 100.0), 2.0)
         self.assertLessEqual(_fit_speed_to_duration(1.04, 100.0), 2.0)
 
-    def test_publisher_profile_uses_55_second_target_and_strict_bounds(self):
-        self.assertEqual(_fit_speed_to_duration(1.04, 55.0, duration_profile=PUBLISHER_SHORT), 1.04)
-        self.assertLess(_fit_speed_to_duration(1.04, 45.0, duration_profile=PUBLISHER_SHORT), 1.04)
-        self.assertGreater(_fit_speed_to_duration(1.04, 65.0, duration_profile=PUBLISHER_SHORT), 1.04)
+    def test_publisher_profile_allows_any_positive_duration_below_sixty_seconds(self):
+        self.assertTrue(validate_duration_profile(
+            {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 27.05
+        )["within_profile"])
+        self.assertTrue(validate_duration_profile(
+            {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 59.99
+        )["within_profile"])
+        self.assertFalse(validate_duration_profile(
+            {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 60.0
+        )["within_profile"])
+        self.assertFalse(validate_duration_profile(
+            {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 0.0
+        )["within_profile"])
 
     def test_caption_sound_effects_are_bounded_and_nonempty(self):
         track = _caption_sound_effects(1.0, [0.25, 0.5, 0.75])
