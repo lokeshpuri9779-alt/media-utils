@@ -31,6 +31,9 @@ def source_report():
                 "review_brief": {
                     "known_cast_names": ["Fox"],
                     "character_design_reference": {"Fox": "russet fur"},
+                    "scene_visual_prompt": "The fox turns the brass key in the old clock.",
+                    "visual_style_reference": "Warm cinematic storybook illustration.",
+                    "continuity_reference": "The same brass key and clock face recur.",
                     "do_not_infer": ["unwritten location"],
                 },
             }],
@@ -50,6 +53,12 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
         self.assertEqual(task["authored_fields"]["story_prop"], "brass key")
         self.assertNotIn("untrusted", task["authored_fields"])
         self.assertEqual(task["known_cast_names"], ["Fox"])
+        self.assertEqual(task["scene_visual_prompt"],
+                         "The fox turns the brass key in the old clock.")
+        self.assertEqual(task["visual_style_reference"],
+                         "Warm cinematic storybook illustration.")
+        self.assertEqual(task["continuity_reference"],
+                         "The same brass key and clock face recur.")
         self.assertFalse(task["independent_review"]["approved"])
         self.assertFalse(task["independent_review"]["semantic_match"])
         self.assertFalse(task["independent_review"]["character_continuity"])
