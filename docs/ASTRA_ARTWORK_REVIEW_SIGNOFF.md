@@ -15,6 +15,16 @@ AI-generated scene images remain review-only until an independent reviewer signs
 
 Generate a dedicated reviewer keypair on the review workstation. Keep the private key outside GitHub Actions, producer workspaces, and the repository. Protect the private-key file with owner-only permissions (0600). Publish the base64 raw public key through the deployment's protected configuration as `ASTRA_ART_REVIEW_PUBLIC_KEY`.
 
+Run the local key generator on that workstation:
+
+```bash
+python -m astra_v2.artwork_review_keygen \
+  --private-key /secure/reviewer-ed25519-private.pem \
+  --public-key /secure/reviewer-ed25519-public.b64
+```
+
+It refuses to overwrite existing files, writes the private key with mode 0600, and prints only the public key and its fingerprint. Add the contents of the public-key file to the GitHub repository variable `ASTRA_ART_REVIEW_PUBLIC_KEY`. Do not upload or paste the private-key file.
+
 The signer accepts an existing Ed25519 PEM private key and a trusted public-key file containing its base64 raw public key. The signer checks that the two keys match before writing any receipt.
 
 ## Review one scene
