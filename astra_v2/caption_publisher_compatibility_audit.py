@@ -44,19 +44,24 @@ def _scene_caption_mapping_complete(candidate: dict, sidecar: dict) -> bool:
         expected[scene_id] = {"scene_index": index, "words": speech.split(), "captions": []}
     if not expected:
         return False
+    last_scene_index = 0
     for row in captions:
         if not isinstance(row, dict):
             return False
         scene_id = row.get("scene_id")
         scene = expected.get(scene_id)
         if (scene is None or row.get("scene_index") != scene["scene_index"]
+                or scene["scene_index"] < last_scene_index
                 or not isinstance(row.get("caption"), str) or not row["caption"].strip()):
             return False
+        last_scene_index = scene["scene_index"]
         scene["captions"].extend(row["caption"].split())
     summary = sidecar.get("scene_caption_coverage")
-    if sidecar.get("scene_caption_coverage_complete") is not True or not isinstance(summary, list):
+    if (sidecar.get("scene_caption_coverage_complete") is not True
+            or not isinstance(summary, list) or len(summary) != len(expected)
+            or any(not isinstance(row, dict) for row in summary)):
         return False
-    summary_by_id = {row.get("scene_id"): row for row in summary if isinstance(row, dict)}
+    summary_by_id = {row.get("scene_id"): row for row in summary}
     if len(summary_by_id) != len(expected):
         return False
     for scene_id, scene in expected.items():
