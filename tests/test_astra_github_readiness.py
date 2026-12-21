@@ -50,7 +50,10 @@ class GithubReadinessTests(unittest.TestCase):
         preload, longform, publisher = map(read, (PRELOAD, LONGFORM, PUBLISH))
         self.assertIn("workflow_dispatch:", preload)
         self.assertNotIn("workflow_dispatch:", longform)
-        self.assertNotIn("workflow_dispatch:", publisher)
+        self.assertIn("workflow_dispatch:", publisher)  # explicit recovery remains available
+        self.assertIn("repository_dispatch:", publisher)
+        self.assertIn("types: [astra-publish-due]", publisher)
+        self.assertNotIn("if: false", publisher)
         self.assertIn("push:", preload)
         self.assertIn("schedule:", preload)
         self.assertIn("- cron: '13 */6 * * *'", preload)
@@ -110,10 +113,14 @@ class GithubReadinessTests(unittest.TestCase):
         for workflow in (PRELOAD, LONGFORM):
             with self.subTest(workflow=workflow.name):
                 source = read(workflow)
-                minimal = source.index("- name: Install pinned asset validation dependency")
-                download = source.index("- name: Download reviewed reusable visual pack")
-                restore = source.index("- name: Verify restored reusable visual pack")
-                full = source.index("- name: Install rendering stack") if workflow == PRELOAD else source.index("- name: Install free rendering dependencies")
+                # Preload has a prepare job that downloads and republishes the
+                # archive without opening its image files. Validate ordering
+                # within the matrix lane, where Pillow is imported.
+                scoped = source.split("  preload:", 1)[1] if workflow == PRELOAD else source
+                minimal = scoped.index("- name: Install pinned asset validation dependency")
+                download = scoped.index("- name: Download reviewed visual pack from this workflow run") if workflow == PRELOAD else scoped.index("- name: Download reviewed reusable visual pack")
+                restore = scoped.index("- name: Verify restored reusable visual pack")
+                full = scoped.index("- name: Install rendering stack") if workflow == PRELOAD else scoped.index("- name: Install free rendering dependencies")
                 self.assertLess(minimal, download)
                 self.assertLess(download, restore)
                 self.assertLess(restore, full)
@@ -162,7 +169,7 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("vars.ASTRA_GROQ_FREE_CONFIRMED", preload)
         self.assertIn("ASTRA_GROQ_MODEL: 'openai/gpt-oss-120b'", preload)
         self.assertIn("ASTRA_OPENROUTER_MODEL: 'openrouter/free'", preload)
-        self.assertIn("ASTRA_OPENROUTER_ENABLED: ${{ matrix.lane == 0 && '1' || '0' }}", preload)
+        self.assertIn("ASTRA_OPENROUTER_ENABLED: ${{ matrix.lane == 0 && vars.ASTRA_OPENROUTER_FREE_CONFIRMED == '1' && '1' || '0' }}", preload)
         self.assertIn("ASTRA_OPENROUTER_ENABLED: '1'", publisher)
         self.assertIn("secrets.OPENROUTER_API_KEY", preload)
         self.assertIn("- name: Show readable preload result", preload)
@@ -173,7 +180,9 @@ class GithubReadinessTests(unittest.TestCase):
         workflow = read(ROOT / ".github/workflows/astra-v2-reconcile-failed-preload.yml")
         controller = read(ROOT / "astra_v2/reconcile_only.py")
         self.assertIn("workflow_run:", workflow)
-        self.assertIn('"ASTRA V2 - Verified YouTube Publisher"', workflow)
+        publisher = read(PUBLISH)
+        self.assertIn("repository_dispatch:", publisher)
+        self.assertIn("astra-publish-due", publisher)
         self.assertIn("github.event.workflow_run.conclusion != 'success'", workflow)
         self.assertIn("python -m astra_v2.reconcile_only", workflow)
         self.assertIn("ASTRA_CHANNEL: rayvan", workflow)
