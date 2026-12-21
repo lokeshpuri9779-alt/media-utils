@@ -48,12 +48,12 @@ class ReviewedIntakeTests(unittest.TestCase):
             asset = {"id": "a", "status": "pending_review", "source_status": "review_only", "story_content_id": "story-a", "scene_id": "001",
                      "category": "background", "artifact": {"sha256": digest, "uri": "test://art"}}
             approved = signed_archive_review(asset, self.private_key)
-            receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "assets": [asset, asset]}))
+            receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "approved": 0, "assets": [asset, asset]}))
             decisions.write_text(json.dumps({"a": approved}))
             with patch("studio_renderer.make_plan", return_value=[{}]):
                 with self.assertRaisesRegex(ValueError, "duplicate_or_invalid_archive_asset_id"):
                     validate_package(story, receipt, decisions)
-            receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "assets": [asset]}))
+            receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "approved": 0, "assets": [asset]}))
             decisions.write_text(json.dumps({"a": approved, "missing": approved}))
             with patch("studio_renderer.make_plan", return_value=[{}]):
                 with self.assertRaisesRegex(ValueError, "orphaned_artwork_approval"):
