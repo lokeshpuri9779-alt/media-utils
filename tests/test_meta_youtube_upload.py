@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
-from integrations.meta_youtube_upload import _write_once, upload
+from integrations.meta_youtube_upload import _write_once, _verified_video_snapshot, upload
 
 
 class YouTubeUploaderTests(unittest.TestCase):
@@ -299,6 +299,38 @@ class YouTubeUploaderTests(unittest.TestCase):
             self.assertEqual(recorded["video_id"], "abcdefghijk")
             self.assertFalse(recorded["automatic_retry"])
             self.assertTrue(attempt.is_file())
+
+    def test_snapshot_is_hash_verified_and_matches_source(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "source.mp4"
+            snapshot = Path(d) / "snapshot.mp4"
+            source.write_bytes(b"verified media bytes")
+            expected = hashlib.sha256(source.read_bytes()).hexdigest()
+            _verified_video_snapshot(source, snapshot, expected)
+            self.assertEqual(snapshot.read_bytes(), source.read_bytes())
+            self.assertEqual(snapshot.stat().st_mode & 0o777, 0o600)
+
+    def test_snapshot_rejects_changed_media_and_removes_bad_copy(self):
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "source.mp4"
+            snapshot = Path(d) / "snapshot.mp4"
+            source.write_bytes(b"changed media")
+            with self.assertRaisesRegex(ValueError, "changed while creating"):
+                _verified_video_snapshot(source, snapshot, "0" * 64)
+            self.assertFalse(snapshot.exists())
+
+    def test_snapshot_never_overwrites_existing_destination(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            source = Path(d) / "source.mp4"
+            snapshot = Path(d) / "snapshot.mp4"
+            source.write_bytes(b"media")
+            snapshot.write_bytes(b"preserve")
+            expected = hashlib.sha256(source.read_bytes()).hexdigest()
+            with self.assertRaises(FileExistsError):
+                _verified_video_snapshot(source, snapshot, expected)
+            self.assertEqual(snapshot.read_bytes(), b"preserve")
 
     def test_invalid_privacy_rejected(self):
         with self.assertRaisesRegex(ValueError, "privacy"):
