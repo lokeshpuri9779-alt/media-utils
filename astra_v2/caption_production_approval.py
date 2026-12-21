@@ -74,6 +74,7 @@ def _caption_qa_summary(review: dict, candidate: dict, sidecar: dict, qa_record:
         "caption_phrases": review.get("caption_count"),
         "covered_words": review.get("captioned_words"),
         "scene_coverage_complete": scene_coverage_complete,
+        "scene_coverage_scope": "source_scene_text_mapping_only",
         "scene_count": mapping["scene_count"],
         "failures": [],
         "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
