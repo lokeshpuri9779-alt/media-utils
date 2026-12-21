@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import (
@@ -77,6 +78,15 @@ def write_package(root: Path, name: str, premise: str = (
 
 
 class CaptionBatchAggregatorTests(unittest.TestCase):
+    def setUp(self):
+        self.video_probe = patch(
+            "astra_v2.caption_batch_aggregator.probe_video_duration", return_value=33.0
+        )
+        self.video_probe.start()
+
+    def tearDown(self):
+        self.video_probe.stop()
+
     def test_only_complete_reviewed_mp4_packages_enter_history(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -162,7 +172,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             }
             (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
 
-            validated, package = validate_rendered_package(candidate_path)
+            with patch("astra_v2.caption_batch_aggregator.probe_video_duration", return_value=53.0):
+                validated, package = validate_rendered_package(candidate_path)
 
             self.assertEqual(validated["content_type"], "science_explained")
             self.assertEqual(package["duration_seconds"], 53.0)
@@ -271,6 +282,41 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             captions["caption_coverage_complete"] = True
             captions_path.write_text(json.dumps(captions), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "exactly cover"):
+                validate_rendered_package(candidate_path)
+
+    def test_ffmpeg_fallback_reads_duration_when_ffprobe_is_unavailable(self):
+        from astra_v2.caption_batch_aggregator import probe_video_duration
+        with patch("astra_v2.caption_batch_aggregator.shutil.which", side_effect=lambda name: "/usr/bin/ffmpeg" if name == "ffmpeg" else None), patch(
+            "astra_v2.caption_batch_aggregator.subprocess.run",
+            return_value=type("Result", (), {"stderr": "Duration: 00:01:02.50, start: 0.0", "stdout": ""})(),
+        ):
+            self.assertEqual(probe_video_duration(Path("sample.mp4")), 62.5)
+
+    def test_review_package_rejects_actual_mp4_duration_mismatch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            with patch("astra_v2.caption_batch_aggregator.probe_video_duration", return_value=34.0):
+                with self.assertRaisesRegex(ValueError, "actual MP4 and caption durations"):
+                    validate_rendered_package(candidate_path)
+
+    def test_review_package_rejects_duration_outside_selected_profile(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+            candidate["caption_duration_profile"] = "publisher_short_50_60_v1"
+            candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+            review_path = candidate_path.with_name("rayvan-short.review.json")
+            review = json.loads(review_path.read_text(encoding="utf-8"))
+            review["render"]["duration_seconds"] = 44.0
+            review["render"]["caption_duration_profile"] = "publisher_short_50_60_v1"
+            review_path.write_text(json.dumps(review), encoding="utf-8")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["duration_seconds"] = 44.0
+            captions["caption_duration_profile"] = "publisher_short_50_60_v1"
+            captions["captions"][0]["end"] = 44.0
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "outside selected profile"):
                 validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_caption_duration_mismatch(self):
