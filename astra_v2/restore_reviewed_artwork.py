@@ -80,7 +80,8 @@ def restore_reviewed_artwork(receipt_path, decisions_path, output_root, store):
                        "review_record": review_record,
                        "review_signature_ed25519": document["signature_ed25519"],
                        "review_receipt_sha256": signed_document_sha256(document),
-                       "story_content_id": row["story_content_id"], "scene_id": row["scene_id"]})
+                       "story_content_id": row["story_content_id"], "scene_id": row["scene_id"],
+                       "request_sha256": review_record["request_sha256"]})
     manifest = root / "art" / "manifest.json"
     manifest.parent.mkdir(parents=True, exist_ok=True)
     temporary_manifest = manifest.with_suffix(".json.tmp")
