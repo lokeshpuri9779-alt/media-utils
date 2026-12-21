@@ -15,7 +15,8 @@ class AnthologyArtAuditTests(unittest.TestCase):
         report = audit_catalog(before)
         self.assertEqual(before, snapshot)
         self.assertEqual(report["story_count"], len(before))
-        self.assertGreater(report["blocked_story_count"], 0)
+        self.assertEqual(report["blocked_story_count"], 0)
+        self.assertEqual(report["complete_story_count"], report["story_count"])
         self.assertFalse(report["artwork_approved"])
         self.assertFalse(report["publication_approved"])
         self.assertTrue(all(not row["art_direction_complete"]
@@ -163,6 +164,25 @@ class AnthologyArtAuditTests(unittest.TestCase):
             "The Turtle and the Speedy Clock",
             "The Cloud That Wanted a Hat",
             "The Raccoon and the Midnight Bakery",
+        }
+        stories = [story for story in catalog() if story["title"] in selected]
+        self.assertEqual({story["title"] for story in stories}, selected)
+        for story in stories:
+            report = audit_story(story)
+            self.assertTrue(report["art_direction_complete"], report["gaps"])
+            self.assertEqual(len(story["story_beats"]), 4)
+            self.assertTrue(all(beat.get("visual_prompt") for beat in story["story_beats"]))
+            self.assertTrue(all(beat.get("scene_environment") for beat in story["story_beats"]))
+            self.assertFalse(report["artwork_approved"])
+            self.assertFalse(report["publication_approved"])
+
+
+    def test_sixth_authored_direction_batch_is_complete_but_not_approved(self):
+        selected = {
+            "The Otter's Floating Library",
+            "The Mouse and the Giant Bell",
+            "The Owl's Backwards Map",
+            "The Rabbit's Lost Shadow",
         }
         stories = [story for story in catalog() if story["title"] in selected]
         self.assertEqual({story["title"] for story in stories}, selected)

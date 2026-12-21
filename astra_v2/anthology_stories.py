@@ -353,3 +353,6 @@ def catalog():
             ],
         })
     return stories
+
+from astra_v2.anthology_art_direction_batch_6 import BATCH as _ART_DIRECTION_BATCH_6
+AUTHORED_ART_DIRECTION.update(_ART_DIRECTION_BATCH_6)
