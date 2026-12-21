@@ -164,7 +164,7 @@ def _visual_retry_guidance(previous, reason):
                 issues.append(scene_issue)
             if environment not in SCENES:
                 issues.append("unsupported story_environment")
-            elif not re.search(r"\\b" + re.escape(environment) + r"\\b", str(prompt or ""), re.I):
+            elif not re.search(r"\b" + re.escape(environment) + r"\b", str(prompt or ""), re.I):
                 issues.append("story_environment " + repr(environment) + " is missing from visual_prompt")
             if issues:
                 lines.append("Beat " + str(index) + " repair: " + "; ".join(issues) + ".\\n")
