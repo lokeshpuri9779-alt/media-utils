@@ -5,6 +5,8 @@ on:
   pull_request:
     paths:
       - "astra_v2/caption_only_renderer.py"
+      - "astra_v2/cinematic_caption_visuals.py"
+      - "astra_v2/procedural_visual_library.py"
       - "astra_v2/caption_short_pipeline.py"
       - ".github/workflows/astra-caption-only-mp4-smoke.yml"
 
