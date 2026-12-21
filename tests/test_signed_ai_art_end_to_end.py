@@ -13,6 +13,7 @@ from cryptography.hazmat.primitives import serialization
 
 from astra_v2.omniroute_image_assets import preproduce, export_reviewed_render_manifest
 from astra_v2.artwork_review_signoff import sign_artwork_review
+from astra_v2.export_signed_artwork import export_signed_artwork
 from astra_v2.story_art_direction import bind_reviewed_scenes
 from astra.asset_library import draw_asset_for_scene, load_assets
 from artwork_review_test_utils import reviewer_keypair, signed_review
@@ -55,7 +56,9 @@ class SignedArtEndToEndTests(unittest.TestCase):
                 private_path.chmod(0o600)
                 public_path = root / "reviewer.pub"
                 public_path.write_text(self.public_key)
-                receipt_path = root / "signed-review.json"
+                reviews_dir = root / "signed-reviews"
+                receipt_path = reviews_dir / (asset["request_sha256"] + ".json")
+                reviews_dir.mkdir()
                 sign_artwork_review(
                     preproduction_path=preproduction_path, root=root,
                     request_sha256=asset["request_sha256"],
@@ -63,10 +66,10 @@ class SignedArtEndToEndTests(unittest.TestCase):
                     reviewer_id="reviewer-01", output_path=receipt_path,
                     confirm_visual_review=True, semantic_match=True,
                     character_continuity=True)
-                decision = json.loads(receipt_path.read_text())
                 manifest = root / "art" / "manifest.json"
-                result = export_reviewed_render_manifest(
-                    produced, root, {asset["request_sha256"]: decision}, manifest)
+                result = export_signed_artwork(
+                    preproduction_path=preproduction_path, root=root,
+                    reviews_dir=reviews_dir, manifest_path=manifest)
                 self.assertEqual(result["assets"], 1)
                 plan = bind_reviewed_scenes(
                     [{"speech": "The fox finds a bell."}], "signed-fox", manifest)
