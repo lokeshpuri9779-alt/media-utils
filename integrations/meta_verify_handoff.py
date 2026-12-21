@@ -22,6 +22,9 @@ def verify(handoff: Path) -> dict:
             raise ValueError("Handoff not eligible")
         if not isinstance(payload.get("title"), str) or not payload["title"].strip():
             raise ValueError("Missing title")
+        description = payload.get("description", "")
+        if not isinstance(description, str):
+            raise ValueError("Invalid description")
         expected = payload.get("sha256")
         if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
             raise ValueError("Invalid SHA-256")
@@ -37,7 +40,8 @@ def verify(handoff: Path) -> dict:
         check = validate(video, require_audio=True, min_duration=10)
         if not check["ready"]:
             raise ValueError("Media gate failed: " + "; ".join(check["errors"]))
-        return {"verified": True, "video": str(video), "sha256": expected, "title": payload["title"]}
+        return {"verified": True, "video": str(video), "sha256": expected,
+                "title": payload["title"], "description": description}
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         return {"verified": False, "error": str(exc)}
 
