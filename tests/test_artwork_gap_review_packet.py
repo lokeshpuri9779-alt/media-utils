@@ -121,6 +121,27 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
         self.assertEqual(task["illustration_request"]["reason"], "source_beat_unverified")
         self.assertNotIn("prompt", task["illustration_request"])
 
+    def test_prompt_is_not_prepared_when_authored_visual_direction_differs(self):
+        report = source_report()
+        item = report["items"][0]
+        item["story_context"].update({
+            "content_id": "fox-clock-story",
+            "visual_bible": {"style": "storybook"},
+            "story_beats": [
+                {"speech": "The fox checks the clock.",
+                 "visual_prompt": "The fox checks the clock."},
+                {"speech": "The fox turns the brass key.",
+                 "visual_prompt": "The fox turns the brass key in the clock."},
+            ],
+        })
+        item["missing_shots"][0]["authored_context"]["authored_fields"]["visual_prompt"] = (
+            "A fox walks away from the clock."
+        )
+        request = build_packet(report)["tasks"][0]["illustration_request"]
+        self.assertEqual(request["status"], "not_prepared")
+        self.assertEqual(request["reason"], "source_visual_prompt_mismatch")
+        self.assertNotIn("prompt", request)
+
     def test_prompt_builder_failure_is_reported_without_inventing_direction(self):
         report = source_report()
         item = report["items"][0]
