@@ -79,7 +79,6 @@ on:
       - "tests/test_caption_production_approval.py"
       - "tests/test_caption_publisher_compatibility_audit.py"
       - "tests/test_caption_scene_mapping.py"
-      - "tests/test_caption_scene_mapping.py"
       - "tests/test_caption_publisher_workflow_contract.py"
       - "tests/test_caption_publisher_candidate_projection.py"
       - "tests/test_caption_admission_contract.py"
