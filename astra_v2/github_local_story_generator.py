@@ -631,7 +631,7 @@ def validate_editorial_framing(candidate: dict, lane: str, sources: list[dict] |
         str(scene.get("speech") or "") for scene in scenes if isinstance(scene, dict)
     )
     framing = re.compile(
-        r"\\b(imagine|what if|fictional|hypothetical|in this imagined scenario)\\b",
+        r"\b(imagine|what if|fictional|hypothetical|in this imagined scenario)\b",
         re.I,
     )
     if not framing.search(narration):
