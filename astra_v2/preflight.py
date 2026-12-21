@@ -78,6 +78,15 @@ def reconcile_pending(youtube: Youtube, state: dict, channel_name: str):
             if entry.get("day") == state.get("day"):
                 state["confirmed_today"] = int(state.get("confirmed_today", 0)) + 1
             del state["pending"][video_id]
+            # Keep novelty history synchronized with API-confirmed public videos.
+            # History failure must not undo the authoritative YouTube confirmation.
+            try:
+                from astra_v2.verified_story_history import record_confirmed
+                record_confirmed(
+                    os.getenv("ASTRA_STORY_HISTORY_PATH", "astra_story_history.json"),
+                    cid, state["published"][cid])
+            except (OSError, ValueError, TypeError) as history_error:
+                print("ASTRA_VERIFIED_STORY_HISTORY=unavailable:" + type(history_error).__name__)
             confirmed.append(video_id)
         elif upload_status in {"failed", "rejected", "deleted"} or privacy == "private":
             state.setdefault("needs_review", {})[video_id] = {
