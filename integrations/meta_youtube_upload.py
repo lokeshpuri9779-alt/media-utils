@@ -38,7 +38,6 @@ def upload(handoff: Path, token: Path | None = None, execute: bool = False, priv
     checked = verify(handoff)
     if not checked["verified"]:
         return {"uploaded": False, "ready": False, "error": checked["error"]}
-    payload = json.loads(handoff.read_text(encoding="utf-8"))
     if not execute:
         return {"uploaded": False, "ready": True, "mode": "dry-run", "video": checked["video"], "title": checked["title"], "privacy": privacy}
     attempt_path = handoff.with_name(handoff.name + ".youtube-upload-attempt.json")
@@ -78,7 +77,7 @@ def upload(handoff: Path, token: Path | None = None, execute: bool = False, priv
         raise ValueError("OAuth account does not match ASTRA_YOUTUBE_CHANNEL_ID")
     request = service.videos().insert(
         part="snippet,status",
-        body={"snippet": {"title": payload["title"], "description": payload.get("description", "")},
+        body={"snippet": {"title": checked["title"], "description": checked.get("description", "")},
               "status": {"privacyStatus": privacy}},
         media_body=MediaFileUpload(checked["video"], mimetype="video/mp4", resumable=True),
     )
