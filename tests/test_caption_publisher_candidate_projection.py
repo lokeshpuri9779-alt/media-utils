@@ -34,6 +34,7 @@ class CaptionPublisherCandidateProjectionTests(unittest.TestCase):
             "status": "pass", "burned_in": True,
             "coverage_scope": "whole_video_caption_track",
             "caption_coverage_complete": True,
+            "scene_coverage_complete": False, "scene_count": 0,
             "caption_phrases": 3, "covered_words": 14,
             "failures": [],
             "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
@@ -88,6 +89,8 @@ class CaptionPublisherCandidateProjectionTests(unittest.TestCase):
         self.assertTrue(queue["signed_platform_preflight_supported"])
         self.assertTrue(queue["single_upload_authorization_supported"])
         self.assertFalse(queue["persistent_queue_writer_implemented"])
+        self.assertFalse(projection["publisher_required_fields_present"]["caption_qa.scene_coverage_complete"])
+        self.assertIn("independent_av_scene_coverage_attestation_required", queue["blockers"])
         self.assertIn(
             "persistent_queue_writer_not_implemented; current_supported_route_is_signed_one_shot_release",
             queue["blockers"],
