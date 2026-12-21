@@ -1,10 +1,10 @@
 name: ASTRA Parallel Caption Shorts Batch
 
 on:
-  # Generate one nine-lane review batch each day (06:30 India time).
-  # This workflow never uploads to YouTube.
+  # Trigger a nine-lane review batch every 15 minutes.
+  # GitHub Actions concurrency serializes runs; this workflow never uploads to YouTube.
   schedule:
-    - cron: "0 1 * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 permissions:
