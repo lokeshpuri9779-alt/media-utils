@@ -129,7 +129,9 @@ def build_caption_publisher_compatibility_audit(
         "production_ready": candidate.get("production_ready") is True,
         "caption_qa.status_pass": caption_qa["status"] == "pass",
         "caption_qa.burned_in_true": caption_qa["burned_in"] is True,
-        "caption_qa.scene_coverage_complete": scene_coverage_complete,
+        "caption_qa.scene_coverage_complete": (
+            scene_coverage_complete and caption_qa.get("scene_coverage_complete") is True
+        ),
         "caption_qa.words_covered": caption_qa["covered_words"] > 0,
     }
     caption_rows = sidecar.get("captions")
@@ -174,7 +176,7 @@ def build_caption_publisher_compatibility_audit(
         "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
         "daily_quota_and_minimum_upload_spacing_must_be_rechecked_at_release_time",
     ]
-    if not scene_coverage_complete:
+    if not publisher_required["caption_qa.scene_coverage_complete"]:
         blockers.append("caption_renderer_has_no_per_scene_caption_mapping")
     if not profile_duration_pass:
         blockers.append("actual_render_duration_fails_selected_duration_profile")
