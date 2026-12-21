@@ -23,7 +23,7 @@ class ReviewedIntakeTests(unittest.TestCase):
             digest = "a" * 64
             receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "assets": [
                 {"id": "a", "story_content_id": "story-a", "scene_id": "001",
-                 "category": "background", "artifact": {"sha256": digest}}]}))
+                 "category": "background", "artifact": {"sha256": digest, "uri": "test://art"}}]}))
             approved = signed_archive_review(json.loads(receipt.read_text())["assets"][0], self.private_key)
             decisions.write_text(json.dumps({"a": approved}))
             with patch("studio_renderer.make_plan", return_value=[{}]):
