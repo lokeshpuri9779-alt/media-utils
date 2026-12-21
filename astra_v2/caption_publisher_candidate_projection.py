@@ -12,6 +12,7 @@ from pathlib import Path
 
 from astra_v2.caption_production_approval import verify_caption_production_approval
 from astra_v2.publication_quality import publication_rejection
+from astra_v2.caption_scene_mapping import scene_caption_mapping_report
 
 
 def _read(path: Path) -> dict:
@@ -72,6 +73,14 @@ def build_caption_publisher_candidate_projection(
         raise ValueError("caption_candidate_description_invalid")
 
     caption_qa = verified.get("caption_qa")
+    sidecar = _read(root / "rayvan-short.captions.json")
+    scene_mapping = scene_caption_mapping_report(candidate, sidecar)
+    scene_coverage_complete = (
+        scene_mapping["complete"] is True
+        and isinstance(caption_qa, dict)
+        and caption_qa.get("scene_coverage_complete") is True
+        and caption_qa.get("scene_count") == scene_mapping["scene_count"]
+    )
     if (not isinstance(caption_qa, dict) or caption_qa.get("status") != "pass"
             or caption_qa.get("burned_in") is not True
             or caption_qa.get("coverage_scope") != "whole_video_caption_track"
@@ -119,7 +128,7 @@ def build_caption_publisher_candidate_projection(
             key: publisher_candidate.get(key) is not None
             for key in ("content_id", "title", "description", "genre", "format",
                         "renderer", "synthetic", "media", "caption_qa")
-        },
+        } | {"caption_qa.scene_coverage_complete": scene_coverage_complete},
         "publication_rejection": publication_block,
         "metadata_review_required": True,
         "production_approved": False,
@@ -146,7 +155,9 @@ def build_caption_publisher_candidate_projection(
                 "persistent_queue_writer_not_implemented; current_supported_route_is_signed_one_shot_release",
                 "trusted_reviewer_keys_and_human_signatures_required",
                 "fresh_channel_locked_platform_preflight_and_single_upload_authorization_required",
-            ],
+            ] + ([] if scene_coverage_complete else [
+                "scene_caption_mapping_and_independent_av_scene_coverage_attestation_required",
+            ]),
         },
         "next_action": "assemble_the_verified_signed_bundle_and_run_caption_lane_dry_run_before_any_separately_authorized_one_shot_upload",
     }
