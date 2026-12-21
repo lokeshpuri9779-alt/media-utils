@@ -67,6 +67,32 @@ class YouTubeUploaderTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "attempt already consumed"):
                     upload(receipt, execute=True)
 
+    def test_execute_rejects_a_recorded_result_before_credentials(self):
+        with tempfile.TemporaryDirectory() as d:
+            receipt = Path(d) / "handoff.json"
+            receipt.write_text('{"title":"Demo"}')
+            result = Path(str(receipt) + ".youtube-upload-result.json")
+            result.write_text('{"status":"upload_response_received"}')
+            with patch("integrations.meta_youtube_upload.verify", return_value={
+                "verified": True, "video": "/tmp/test.mp4", "title": "Demo"
+            }):
+                with self.assertRaisesRegex(ValueError, "attempt already consumed"):
+                    upload(receipt, execute=True)
+
+    def test_execute_rejects_a_symlink_attempt_marker(self):
+        with tempfile.TemporaryDirectory() as d:
+            receipt = Path(d) / "handoff.json"
+            receipt.write_text('{"title":"Demo"}')
+            target = Path(d) / "existing.json"
+            target.write_text('{"status":"consumed"}')
+            marker = Path(str(receipt) + ".youtube-upload-attempt.json")
+            marker.symlink_to(target)
+            with patch("integrations.meta_youtube_upload.verify", return_value={
+                "verified": True, "video": "/tmp/test.mp4", "title": "Demo"
+            }):
+                with self.assertRaisesRegex(ValueError, "attempt already consumed"):
+                    upload(receipt, execute=True)
+
     def test_invalid_privacy_rejected(self):
         with self.assertRaisesRegex(ValueError, "privacy"):
             upload(Path("missing.json"), privacy="everyone")
