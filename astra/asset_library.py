@@ -156,7 +156,7 @@ def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
                 public_key = trusted_public_key()
                 record = verify_artwork_review(
                     decision, public_key_b64=public_key,
-                    expected={"request_sha256": review_record.get("request_sha256"),
+                    expected={"request_sha256": row.get("request_sha256"),
                               "asset_sha256": digest,
                               "story_content_id": row.get("story_content_id"),
                               "scene_id": row.get("scene_id")})
