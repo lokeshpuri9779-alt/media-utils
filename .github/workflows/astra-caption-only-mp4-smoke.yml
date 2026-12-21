@@ -14,7 +14,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: astra-caption-mp4-smoke
+  # Isolate PR smoke runs so unrelated branches cannot cancel one another.
+  group: astra-caption-mp4-smoke-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
