@@ -26,7 +26,7 @@ class StoryHandoffTests(unittest.TestCase):
     @staticmethod
     def _story():
         return next(story for story in anthology_catalog()
-                    if story["title"] == "The Otter's Floating Library")
+                    if story["title"] == "The Fox and the Stuck Garden Gate")
 
     def test_prop_condition_metadata_survives_handoff(self):
         source = {
@@ -132,6 +132,22 @@ class StoryHandoffTests(unittest.TestCase):
             self.assertTrue(restored["caption_qa"]["burned_in"])
             self.assertIsNone(publication_rejection(restored),
                               "Publisher should revalidate the exact original scenes")
+
+
+    @unittest.skipUnless(STUDIO_DEPS_AVAILABLE, "Studio dependencies checked in readiness CI")
+    @patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"})
+    def test_unsupported_multi_actor_anthology_story_stays_rejected(self):
+        source = next(story for story in anthology_catalog()
+                      if story["title"] == "The Otter's Floating Library")
+        candidate = {
+            "content_id": source["content_id"], "title": source["title"],
+            "genre": "fiction", "production_ready": True,
+            **approved_story_context(source),
+        }
+        rejection = publication_rejection(candidate)
+        self.assertIsNotNone(rejection)
+        self.assertIn("renderer_incompatible:", rejection)
+
 
     @unittest.skipUnless(STUDIO_DEPS_AVAILABLE, "Studio dependencies checked in readiness CI")
     @patch.dict(os.environ, {"ASTRA_UNIFIED_STORY_ENGINE": "1"})
