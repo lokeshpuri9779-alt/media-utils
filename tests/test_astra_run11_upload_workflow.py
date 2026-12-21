@@ -39,6 +39,27 @@ class AstraLegacyUploadWorkflowTests(unittest.TestCase):
         self.assertNotIn("repository_dispatch:", workflow)
 
 
+    def test_direct_upload_entrypoints_exist_only_in_retired_workflows(self):
+        workflow_root = Path(".github/workflows")
+        retired = {
+            *LEGACY_UPLOAD_WORKFLOWS,
+            ".github/workflows/astra-v2-publish.yml",
+        }
+        invocation_markers = (
+            "python -m astra_v2.run",
+            "python -m astra_v2.upload_run11_batch",
+            "python -m astra_v2.upload_manual_caption_short",
+            "python cloud_once.py",
+        )
+        for path in workflow_root.glob("*.yml"):
+            workflow = path.read_text(encoding="utf-8")
+            if any(marker in workflow for marker in invocation_markers):
+                self.assertIn(
+                    path.as_posix(),
+                    retired,
+                    msg=f"Unretired workflow contains a legacy upload entrypoint: {path}",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
