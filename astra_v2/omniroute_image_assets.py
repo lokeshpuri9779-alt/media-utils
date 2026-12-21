@@ -412,15 +412,11 @@ def preproduce(queue, root, *, generator=generate_free_image_with_failover, limi
         if item.get("status") != "awaiting_independent_editorial_approval":
             continue
         story = item.get("story") or {}
-        try:
-            requests = illustration_requests(story)
-        except (ValueError, TypeError) as exc:
-            output.append({"story_content_id": story.get("content_id"),
-                           "status": "invalid_visual_plan", "error": str(exc),
-                           "approved": False, "production_ready": False})
-            continue
-        # Gap-repair intake may restrict generation to exact missing scenes.
-        # An explicitly empty list means generate nothing, never the whole story.
+        # Validate the repair scope before art direction. A malformed filter
+        # must be reported as such even when the story plan is also incomplete.
+        # An explicitly empty list is a successful no-op: do not inspect or
+        # regenerate any scene from a complete story.
+        allowed = None
         if "gap_scene_ids" in item:
             selected = item.get("gap_scene_ids")
             if (not isinstance(selected, list)
@@ -429,7 +425,17 @@ def preproduce(queue, root, *, generator=generate_free_image_with_failover, limi
                                "status": "invalid_scene_filter", "approved": False,
                                "production_ready": False})
                 continue
+            if not selected:
+                continue
             allowed = set(selected)
+        try:
+            requests = illustration_requests(story)
+        except (ValueError, TypeError) as exc:
+            output.append({"story_content_id": story.get("content_id"),
+                           "status": "invalid_visual_plan", "error": str(exc),
+                           "approved": False, "production_ready": False})
+            continue
+        if allowed is not None:
             requests = [request for request in requests if request.get("scene_id") in allowed]
         for request in requests:
             prompt = request.pop("prompt")
