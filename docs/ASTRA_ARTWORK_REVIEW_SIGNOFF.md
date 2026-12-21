@@ -47,6 +47,16 @@ The signer refuses to overwrite an existing receipt, rejects changed image bytes
 
 ## Export and render
 
-Collect the signed receipt documents into a JSON object keyed by each receipt's `request_sha256`. Call `export_reviewed_render_manifest(preproduction, root, signed_reviews, destination)` with `ASTRA_ART_REVIEW_PUBLIC_KEY` configured. The exporter will reject unsigned legacy decision dictionaries and any signature that does not match the exact scene and asset. The Studio runtime must use the same trusted public key to load AI-generated artwork.
+After signing every reviewable scene, export the complete manifest with the public key configured:
+
+```bash
+python -m astra_v2.export_signed_artwork \\
+  --preproduction art-preproduction.json \\
+  --root ./artwork-warehouse \\
+  --reviews-dir ./signed-reviews \\
+  --manifest ./artwork-warehouse/art/manifest.json
+```
+
+The exporter requires one correctly named signed receipt per reviewable scene, rejects missing, extra, or mismatched receipts, and writes the Studio manifest only after all signatures and image hashes verify. The Studio runtime must use the same trusted public key to load AI-generated artwork.
 
 Never set a private key in a repository secret or CI environment. Never let the producer sign its own generated assets. Do not treat pixel-quality checks, generated metadata, or a successful render as semantic review.
