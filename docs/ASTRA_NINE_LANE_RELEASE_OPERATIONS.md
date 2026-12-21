@@ -72,6 +72,19 @@ protections intact. A serial nine-item coordinator must wait for each confirmed
 upload and durable reconciliation before starting the next item; an uncertain
 upload outcome stops the queue and requires YouTube Studio readback.
 
+## Independent scene-coverage attestation
+
+The caption sidecar's scene mapping is deterministic evidence, not an independent
+review. The signed audiovisual QA registry must also include
+`scene_coverage_complete: true` and a `scene_count` matching the number of
+spoken source scenes. Production-integration QA combines both checks; missing
+or mismatched attestation remains a blocker in the publisher projection.
+
+This field proves source-scene text mapping only. It does not claim forced
+audio alignment or prove that estimated caption timestamps match every spoken
+word. Scene mapping and independent QA do not grant production approval,
+publisher eligibility, queue admission, or upload authorization.
+
 ## Actual batch execution limits
 
 The daily generation workflow runs at 01:00 UTC (06:30 IST), uses

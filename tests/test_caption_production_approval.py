@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from astra_v2.caption_handoff_contract import _canonical
 from astra_v2.caption_production_approval import (
-    sign_caption_production_approval, verify_caption_production_approval,
+    _caption_qa_summary, sign_caption_production_approval, verify_caption_production_approval,
 )
 
 
@@ -70,7 +70,10 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "caption_coverage_complete": True,
             "scene_coverage_complete": True,
         }
-        self.qa_record = {"content_id": self.review["candidate_id"], "reviewer": "qa-01"}
+        self.qa_record = {
+            "content_id": self.review["candidate_id"], "reviewer": "qa-01",
+            "scene_coverage_complete": True, "scene_count": 1,
+        }
         self.qa_path = Path(self.qa_tmp.name) / "qa.json"
         self.qa_registry_record = {"schema": "astra.qa.registry.v1", "reviews": [self.qa_record]}
         self.qa_path.write_text(json.dumps(self.qa_registry_record))
@@ -132,6 +135,19 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             checklist=self.checklist if checklist is None else checklist,
         )
 
+    def test_scene_sidecar_alone_does_not_satisfy_independent_av_qa(self):
+        sidecar = json.loads((self.root / "rayvan-short.captions.json").read_text())
+        summary = _caption_qa_summary(self.review, self.candidate, sidecar, {})
+        self.assertFalse(summary["scene_coverage_complete"])
+        self.assertEqual(summary["scene_coverage_scope"], "source_scene_text_mapping_only")
+        self.assertEqual(summary["scene_count"], 1)
+
+    def test_boolean_scene_count_is_not_accepted_as_integer_attestation(self):
+        sidecar = json.loads((self.root / "rayvan-short.captions.json").read_text())
+        qa_record = {"scene_coverage_complete": True, "scene_count": True}
+        summary = _caption_qa_summary(self.review, self.candidate, sidecar, qa_record)
+        self.assertFalse(summary["scene_coverage_complete"])
+
     @patch("cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes",
            return_value=FakePublicKey())
     @patch("astra_v2.caption_production_approval.verify_qa_claim")
@@ -172,6 +188,8 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "coverage_scope": "whole_video_caption_track",
             "caption_coverage_complete": True,
             "scene_coverage_complete": True,
+            "scene_coverage_scope": "source_scene_text_mapping_only",
+            "scene_count": 1,
             "caption_phrases": 3,
             "covered_words": 14,
             "failures": [],
