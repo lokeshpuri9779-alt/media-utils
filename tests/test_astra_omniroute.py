@@ -23,6 +23,42 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Each visual_prompt must start by naming its primary animal species", omniroute.PROMPT)
         self.assertIn("independent editorial, artwork, and publisher gates", omniroute.PROMPT)
 
+    def test_visual_retry_guidance_preserves_candidate_and_names_exact_mismatch(self):
+        previous = {
+            "title": "The Fox and the Rain Map",
+            "question": "Can the fox find the hidden stream?",
+            "answer": "The fox follows the stream beneath the roots.",
+            "beats": [
+                {
+                    "headline": "A clue appears",
+                    "speech": "A fox finds a wet trail in the forest.",
+                    "visual": "fox",
+                    "visual_prompt": "A rabbit following a wet trail in the forest.",
+                    "story_environment": "forest",
+                    "label": "The trail",
+                    "story_beat": "reveal",
+                },
+                {
+                    "headline": "The trail continues",
+                    "speech": "The fox walks toward the stream.",
+                    "visual": "fox",
+                    "visual_prompt": "A fox walking beside a stream in the forest.",
+                    "story_environment": "forest",
+                    "label": "The stream",
+                    "story_beat": "payoff",
+                },
+            ],
+        }
+        guidance = omniroute._visual_retry_guidance(
+            previous, "OpenRouter visual tag does not match the depicted animal"
+        )
+        self.assertIn("Repair the previous candidate below; do not restart", guidance)
+        self.assertIn("Beat 1 repair: visual tag 'fox' does not match", guidance)
+        self.assertIn("The Fox and the Rain Map", guidance)
+        self.assertIn('"visual": "fox"', guidance)
+        self.assertIn("A fox walking beside a stream in the forest.", guidance)
+        self.assertNotIn("fixed word counts", guidance)
+
     def test_all_provider_prompts_require_fast_suspense_and_fuller_narration(self):
         self.assertIn("cold-open", omniroute.PROMPT)
         self.assertIn("no fixed per-beat or total word target", omniroute.PROMPT)
