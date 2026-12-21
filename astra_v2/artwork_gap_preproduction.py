@@ -142,9 +142,15 @@ def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=Non
 
     calls = 0
     for task, request in requests:
-        base = {key: request[key] for key in (
-            "content_id", "scene_id", "source_scene_ordinal",
-            "story_visual_sha256", "prompt_sha256", "request_sha256")}
+        base = {
+            "content_id": request["content_id"],
+            "story_content_id": request["content_id"],
+            "scene_id": request["scene_id"],
+            "source_scene_ordinal": request["source_scene_ordinal"],
+            "story_visual_sha256": request["story_visual_sha256"],
+            "prompt_sha256": request["prompt_sha256"],
+            "request_sha256": request["request_sha256"],
+        }
         if not execute:
             output.append({**base, "status": "prepared_not_submitted",
                            "provider_submitted": False, "asset_generated": False,
@@ -174,7 +180,7 @@ def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=Non
             image_bytes = provider(request["prompt"])
             if image_bytes is None:
                 output.append({**base, "status": "provider_not_configured",
-                               "provider_submitted": False, "asset_generated": False,
+                               "provider_submitted": attempted, "asset_generated": False,
                                "approved": False, "production_ready": False})
                 continue
             asset = store_asset(image_bytes, root, kind="scene",
