@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -39,16 +40,34 @@ def _read_json(path: Path) -> dict:
 def probe_video_duration(video_path: Path) -> float:
     """Read actual MP4 duration; do not trust sidecar metadata alone."""
     ffprobe = shutil.which("ffprobe")
-    if not ffprobe:
-        raise ValueError("ffprobe is required to verify rendered MP4 duration")
+    ffmpeg = shutil.which("ffmpeg")
+    if not ffprobe and not ffmpeg:
+        raise ValueError("ffprobe or ffmpeg is required to verify rendered MP4 duration")
     try:
-        result = subprocess.run(
-            [ffprobe, "-v", "error", "-show_entries", "format=duration",
-             "-of", "json", str(video_path)],
-            check=True, capture_output=True, text=True, timeout=30,
-        )
-        metadata = json.loads(result.stdout)
-        duration = float(metadata.get("format", {}).get("duration"))
+        if ffprobe:
+            result = subprocess.run(
+                [ffprobe, "-v", "error", "-show_entries", "format=duration",
+                 "-of", "json", str(video_path)],
+                check=True, capture_output=True, text=True, timeout=30,
+            )
+            metadata = json.loads(result.stdout)
+            duration = float(metadata.get("format", {}).get("duration"))
+        else:
+            # Bundled imageio-ffmpeg supplies ffmpeg, not ffprobe.
+            # ffmpeg -i exits non-zero without an output target; parse its diagnostic.
+            result = subprocess.run(
+                [ffmpeg, "-hide_banner", "-i", str(video_path)],
+                check=False, capture_output=True, text=True, timeout=30,
+            )
+            diagnostic = (result.stderr or "") + "\n" + (result.stdout or "")
+            match = re.search(
+                r"Duration:\s*(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)",
+                diagnostic,
+            )
+            if not match:
+                raise ValueError("ffmpeg did not report a readable video duration")
+            hours, minutes, seconds = match.groups()
+            duration = int(hours) * 3600 + int(minutes) * 60 + float(seconds)
     except (OSError, subprocess.SubprocessError, ValueError, TypeError, json.JSONDecodeError) as exc:
         raise ValueError("rendered MP4 duration could not be verified") from exc
     if not math.isfinite(duration) or duration <= 0:
