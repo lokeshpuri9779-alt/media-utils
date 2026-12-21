@@ -132,7 +132,15 @@ def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
         # because a provider returned a PNG or a manifest claimed approval.
         # The independent review receipt is required for AI-generated sources.
         source = str(row.get("source") or "").lower()
-        if source in {"gemini-image", "omniroute-image", "ai-generated-image", "omniroute"}:
+        # OmniRoute's immutable SHA-256 warehouse and any scene-scoped artwork
+        # are review-only by provenance, even if a manifest edits the source label.
+        requires_signed_review = (
+            source in {"gemini-image", "omniroute-image", "ai-generated-image", "omniroute"}
+            or rel.replace("\\", "/").startswith("sha256/")
+            or bool(row.get("story_content_id") or row.get("scene_id")
+                    or row.get("review_record") or row.get("review_receipt_sha256"))
+        )
+        if requires_signed_review:
             if row.get("review_status") != "approved" or not row.get("review_receipt_sha256"):
                 continue
             if not isinstance(digest, str):
@@ -140,13 +148,16 @@ def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
             from astra_v2.artwork_review_contract import (
                 signed_document_sha256, trusted_public_key, verify_artwork_review,
             )
-            decision = {"record": row.get("review_record"),
+            review_record = row.get("review_record")
+            if not isinstance(review_record, dict):
+                continue
+            decision = {"record": review_record,
                         "signature_ed25519": row.get("review_signature_ed25519")}
             try:
                 public_key = trusted_public_key()
                 record = verify_artwork_review(
                     decision, public_key_b64=public_key,
-                    expected={"request_sha256": row.get("review_record", {}).get("request_sha256"),
+                    expected={"request_sha256": review_record.get("request_sha256"),
                               "asset_sha256": digest,
                               "story_content_id": row.get("story_content_id"),
                               "scene_id": row.get("scene_id")})
