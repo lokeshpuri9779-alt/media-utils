@@ -58,14 +58,19 @@ def _external_registry(path, bundle_root):
     return registry
 
 
-def _caption_qa_summary(review: dict, candidate: dict, sidecar: dict) -> dict:
-    """Project only authenticated whole-video caption evidence; never infer scene coverage."""
+def _caption_qa_summary(review: dict, candidate: dict | None = None,
+                        sidecar: dict | None = None) -> dict:
+    """Project authenticated whole-video evidence and deterministic scene-sidecar coverage."""
+    scene_coverage = (
+        scene_caption_mapping_complete(candidate, sidecar)
+        if isinstance(candidate, dict) and isinstance(sidecar, dict) else False
+    )
     summary = {
         "status": "pass",
         "burned_in": review.get("burned_in_caption_evidence") is True,
         "coverage_scope": "whole_video_caption_track",
         "caption_coverage_complete": review.get("caption_coverage_complete") is True,
-        "scene_coverage_complete": scene_caption_mapping_complete(candidate, sidecar),
+        "scene_coverage_complete": scene_coverage,
         "caption_phrases": review.get("caption_count"),
         "covered_words": review.get("captioned_words"),
         "failures": [],
