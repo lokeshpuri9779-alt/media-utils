@@ -15,7 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install Pillow==11.3.0 httpx==0.28.1 av==18.1.0
+      - run: python -m pip install Pillow==11.3.0 httpx==0.28.1 av==18.1.0 cryptography==46.0.1
       - run: python -m unittest discover -s tests -p 'test_story_action_motion.py' -v
       - run: python -m unittest discover -s tests -p 'test_astra_v2.py' -v
       - run: python -m unittest discover -s tests -p 'test_astra_production_story_gate.py' -v
@@ -30,6 +30,9 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_verified_story_history.py' -v
       - run: python -m unittest discover -s tests -p 'test_astra_pending_restart.py' -v
       - run: python -m unittest discover -s tests -p 'test_story_art_direction.py' -v
+      - run: python -m unittest discover -s tests -p 'test_artwork_review_signoff.py' -v
+      - run: python -m unittest discover -s tests -p 'test_omniroute_review_render_regression.py' -v
+      - run: python -m unittest discover -s tests -p 'test_signed_ai_art_end_to_end.py' -v
       - run: python -m unittest discover -s tests -p 'test_reviewed_art_bridge.py' -v
       - run: python -m unittest discover -s tests -p 'test_story_factory_workflow_config.py' -v
       - run: python -m unittest discover -s tests -p 'test_omniroute_image_assets.py' -v

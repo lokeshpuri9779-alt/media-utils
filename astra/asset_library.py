@@ -132,28 +132,39 @@ def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
         # because a provider returned a PNG or a manifest claimed approval.
         # The independent review receipt is required for AI-generated sources.
         source = str(row.get("source") or "").lower()
-        if source in {"gemini-image", "omniroute-image", "ai-generated-image", "omniroute"}:
+        # OmniRoute's immutable SHA-256 warehouse and any scene-scoped artwork
+        # are review-only by provenance, even if a manifest edits the source label.
+        requires_signed_review = (
+            source in {"gemini-image", "omniroute-image", "ai-generated-image", "omniroute"}
+            or "sha256" in Path(rel.replace("\\", "/")).parts
+            or bool(row.get("review_record") or row.get("review_receipt_sha256"))
+        )
+        if requires_signed_review:
             if row.get("review_status") != "approved" or not row.get("review_receipt_sha256"):
                 continue
             if not isinstance(digest, str):
                 continue
-            key = os.getenv("ASTRA_ART_REVIEW_HMAC_KEY", "")
-            decision = row.get("review_decision")
-            if len(key) < 32 or not isinstance(decision, dict):
+            from astra_v2.artwork_review_contract import (
+                signed_document_sha256, trusted_public_key, verify_artwork_review,
+            )
+            review_record = row.get("review_record")
+            if not isinstance(review_record, dict):
                 continue
-            if (decision.get("approved") is not True
-                    or decision.get("sha256") != digest
-                    or decision.get("semantic_match") is not True
-                    or decision.get("character_continuity") is not True):
-                continue
-            signed = {"asset_id": row.get("id"), "sha256": digest,
-                      "story_content_id": row.get("story_content_id"),
-                      "scene_id": row.get("scene_id"), "decision": decision}
-            expected = hmac.new(key.encode(), json.dumps(
-                signed, sort_keys=True, separators=(",", ":")).encode(),
-                hashlib.sha256).hexdigest()
-            if not isinstance(row["review_receipt_sha256"], str) or not hmac.compare_digest(
-                    row["review_receipt_sha256"], expected):
+            decision = {"record": review_record,
+                        "signature_ed25519": row.get("review_signature_ed25519")}
+            try:
+                public_key = trusted_public_key()
+                record = verify_artwork_review(
+                    decision, public_key_b64=public_key,
+                    expected={"request_sha256": review_record.get("request_sha256"),
+                              "asset_sha256": digest,
+                              "story_content_id": row.get("story_content_id"),
+                              "scene_id": row.get("scene_id")})
+                if (record.get("story_content_id") != row.get("story_content_id")
+                        or record.get("scene_id") != row.get("scene_id")
+                        or row.get("review_receipt_sha256") != signed_document_sha256(decision)):
+                    continue
+            except (ValueError, TypeError, KeyError):
                 continue
         # Reject corrupt or disguised files before they enter the approved set.
         try:
