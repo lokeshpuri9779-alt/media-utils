@@ -82,6 +82,11 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertIn("json.dumps(journal,sort_keys=True,indent=2)+chr(10)", WORKFLOW)
         self.assertIn("json.dumps(result,sort_keys=True,indent=2)+chr(10)", WORKFLOW)
 
+    def test_uses_shared_lock_with_single_item_publisher(self):
+        self.assertIn("group: astra-v2-publishing", WORKFLOW)
+        publisher = (ROOT / ".github/workflows/astra-caption-lane-publish.yml").read_text()
+        self.assertIn("group: astra-v2-publishing", publisher)
+
     def test_preserves_evidence_even_on_failure(self):
         self.assertIn("if: always()", WORKFLOW)
         self.assertIn("astra-caption-nine-lane-dry-run-", WORKFLOW)
