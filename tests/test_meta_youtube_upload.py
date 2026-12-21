@@ -283,11 +283,14 @@ class YouTubeUploaderTests(unittest.TestCase):
                 "googleapiclient.discovery": discovery,
                 "googleapiclient.http": http,
             }
+            video = Path(d) / "video.mp4"
+            video.write_bytes(b"verified test video")
+            import hashlib
             checked = {
                 "verified": True,
-                "video": "/tmp/test.mp4",
+                "video": str(video),
                 "title": "Demo",
-                "sha256": "a" * 64,
+                "sha256": hashlib.sha256(video.read_bytes()).hexdigest(),
             }
             self_test = self
             with patch.dict(sys.modules, modules):
