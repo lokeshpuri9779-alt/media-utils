@@ -1,4 +1,4 @@
-""""Review-only decoded-MP4 evidence for the Fox/Rabbit broken-plank scene.
+"""Review-only decoded-MP4 evidence for the Fox/Rabbit broken-plank scene.
 
 A fixed 1080x1920 QA-fixture regression; not semantic approval or permission to publish.
 """
@@ -67,7 +67,7 @@ def main():
     print("ASTRA_BROKEN_BRIDGE_MP4_EVIDENCE=" + json.dumps(report, sort_keys=True))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+        args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     if not report["pass"]:
         raise SystemExit("Decoded MP4 lacks broken-plank evidence")
 
