@@ -181,6 +181,25 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
         self.assertNotIn("actual_render_duration_fails_selected_duration_profile", report["blockers"])
 
     @patch("astra_v2.caption_publisher_compatibility_audit.verify_caption_production_approval")
+    def test_exactly_sixty_seconds_fails_publisher_duration_boundary(self, verify):
+        self.candidate["caption_duration_profile"] = "publisher_any_duration_v1"
+        (self.root / "candidate.json").write_text(json.dumps(self.candidate))
+        (self.root / "rayvan-short.review.json").write_text(json.dumps({
+            "status": "pass", "duration_seconds": 60.0, "caption_count": 4,
+        }))
+        approval_path = self.root / "production-approval.json"
+        approval = json.loads(approval_path.read_text())
+        approval["record"]["caption_duration_profile"] = "publisher_any_duration_v1"
+        approval_path.write_text(json.dumps(approval))
+        verify.return_value = dict(self.verified, caption_duration_profile="publisher_any_duration_v1")
+        report = build_caption_publisher_compatibility_audit(
+            bundle_dir=self.root, independent_public_key="video-key",
+            editorial_public_key="editorial-key", qa_registry_path="/outside/qa.signed.json",
+            qa_public_key="qa-key", production_public_key="production-key")
+        self.assertFalse(report["observed_duration_compatibility"]["publisher_contract_pass"])
+        self.assertEqual(report["duration_contracts"]["publisher_seconds"]["maximum_exclusive"], 60.0)
+
+    @patch("astra_v2.caption_publisher_compatibility_audit.verify_caption_production_approval")
     def test_rejects_any_upstream_publishable_flag(self, verify):
         verify.return_value = dict(self.verified, publisher_eligible=True)
         with self.assertRaisesRegex(ValueError, "must_remain_non_publishable"):
