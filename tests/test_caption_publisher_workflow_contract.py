@@ -9,9 +9,17 @@ ROOT = Path(__file__).resolve().parents[1]
 BATCH = (ROOT / ".github/workflows/astra-parallel-caption-batch.yml").read_text()
 PUBLISH = (ROOT / ".github/workflows/astra-caption-lane-publish.yml").read_text()
 RELEASE = (ROOT / ".github/workflows/astra-caption-release-bundle.yml").read_text()
+REVIEW_GENERATE = (ROOT / ".github/workflows/astra-caption-short-review-generation.yml").read_text()
+REVIEW_RENDER = (ROOT / ".github/workflows/astra-approved-caption-short-review-render.yml").read_text()
 
 
 class CaptionPublisherWorkflowContractTests(unittest.TestCase):
+
+    def test_review_generation_artifact_name_matches_render_consumer(self):
+        self.assertIn("name: rayvan-caption-short-review-\u0024{{ github.run_id }}", REVIEW_GENERATE)
+        self.assertIn("name: rayvan-caption-short-review-\u0024{{ inputs.generation_run_id }}", REVIEW_RENDER)
+        self.assertNotIn("rayvan-caption-short-generate-render-review-", REVIEW_RENDER)
+
     def test_nine_lane_generation_is_scheduled_without_upload_permissions(self):
         self.assertIn('cron: "0 1 * * *"', BATCH)
         for lane in (
