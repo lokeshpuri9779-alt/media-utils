@@ -55,6 +55,9 @@ def verify_artwork_review(document: dict, *, public_key_b64: str,
         for key in ("request_sha256", "asset_sha256", "story_content_id", "scene_id"):
             if record.get(key) != expected.get(key):
                 raise ValueError("signed artwork review does not match exact scene asset")
+    class _InvalidSignature(Exception):
+        pass
+    InvalidSignature = _InvalidSignature
     try:
         from cryptography.exceptions import InvalidSignature
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
