@@ -31,6 +31,18 @@ class CinematicCaptionVisualTests(unittest.TestCase):
         self.assertEqual(_semantic_motif("A clock marks the final minute."), "clock")
         self.assertEqual(_semantic_motif("A completely abstract idea."), None)
 
+    def test_story_subjects_draw_recognizable_scene_illustrations(self):
+        from astra_v2.cinematic_caption_visuals import _draw_story_subject
+        from PIL import ImageDraw
+
+        image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image, "RGBA")
+        self.assertEqual(_draw_story_subject(draw, "The observatory telescope moves.", b"0123456789"*4), "observatory")
+        self.assertEqual(_draw_story_subject(draw, "An asteroid crosses the sky.", b"0123456789"*4), "asteroid")
+        self.assertEqual(_draw_story_subject(draw, "The village receives a warning.", b"0123456789"*4), "village")
+        self.assertEqual(_draw_story_subject(draw, "A transmitter repeats the signal.", b"0123456789"*4), "transmitter")
+        self.assertEqual(_draw_story_subject(draw, "A folded map shows the route.", b"0123456789"*4), "map")
+
     def test_semantic_motifs_change_the_rendered_scene_plate(self):
         with tempfile.TemporaryDirectory() as temp:
             rocket = create_scene_plate("The rocket enters orbit.", Path(temp) / "rocket.png", 4)
