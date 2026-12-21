@@ -160,6 +160,8 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "burned_in": True,
             "coverage_scope": "whole_video_caption_track",
             "caption_coverage_complete": True,
+            "scene_coverage_complete": False,
+            "scene_count": 0,
             "caption_phrases": 3,
             "covered_words": 14,
             "failures": [],
