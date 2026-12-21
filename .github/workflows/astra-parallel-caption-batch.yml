@@ -288,6 +288,11 @@ jobs:
           git fetch origin main
           git reset --hard origin/main
 
+      - name: Install FFmpeg for rendered-package verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
       - name: Verify rendered packages and merge originality history
         run: |
           python -m astra_v2.caption_batch_aggregator \
