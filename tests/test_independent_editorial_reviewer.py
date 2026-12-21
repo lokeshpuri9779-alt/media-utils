@@ -56,5 +56,61 @@ class EditorialReviewerTests(unittest.TestCase):
         self.assertFalse(result["approved"])
 
 
+    def test_groq_review_is_available_only_after_explicit_free_tier_confirmation(self):
+        response = {"choices": [{"finish_reason": "stop", "message": {
+            "content": '{"decision":"approve","reasons":["Clear causal narrative"]}'
+        }}]}
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_FREE_CONFIRMED": "0",
+            "ASTRA_GROQ_FREE_CONFIRMED": "1",
+            "GROQ_API_KEY": "test-groq-key",
+            "ASTRA_GROQ_MODEL": "llama-3.3-70b-versatile",
+        }, clear=True), patch(
+            "astra_v2.independent_editorial_reviewer.candidate_issues", return_value=[]
+        ), patch(
+            "astra_v2.independent_editorial_reviewer.review_decision", return_value=[]
+        ):
+            def transport(request):
+                self.assertEqual(request.full_url, "https://api.groq.com/openai/v1/chat/completions")
+                self.assertEqual(request.get_header("Authorization"), "Bearer test-groq-key")
+                return response
+            result = assess(self.story, transport=transport)
+        self.assertTrue(result["approved"])
+        self.assertIn("Groq", result["record"]["reviewer"])
+        self.assertEqual(result["record"]["review_model"], "llama-3.3-70b-versatile")
+
+    def test_groq_review_fails_closed_without_free_tier_confirmation(self):
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_FREE_CONFIRMED": "0",
+            "ASTRA_GROQ_FREE_CONFIRMED": "0",
+            "GROQ_API_KEY": "test-groq-key",
+        }, clear=True), patch(
+            "astra_v2.independent_editorial_reviewer.candidate_issues", return_value=[]
+        ):
+            result = assess(
+                self.story,
+                transport=lambda request: self.fail("provider must not be called"),
+            )
+        self.assertFalse(result["approved"])
+        self.assertEqual(result["issues"], ["reviewer_unavailable"])
+        self.assertIsNone(result["record"])
+
+    def test_groq_rejection_never_creates_approval_record(self):
+        response = {"choices": [{"finish_reason": "stop", "message": {
+            "content": '{"decision":"reject","reasons":["Derivative premise"]}'
+        }}]}
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_FREE_CONFIRMED": "0",
+            "ASTRA_GROQ_FREE_CONFIRMED": "1",
+            "GROQ_API_KEY": "test-groq-key",
+        }, clear=True), patch(
+            "astra_v2.independent_editorial_reviewer.candidate_issues", return_value=[]
+        ):
+            result = assess(self.story, transport=lambda request: response)
+        self.assertFalse(result["approved"])
+        self.assertIsNone(result["record"])
+        self.assertIn("ai_editorial_rejection", result["issues"])
+
+
 if __name__ == "__main__":
     unittest.main()
