@@ -39,6 +39,15 @@ class CaptionPipelineDurationProfileTests(unittest.TestCase):
                        return_value={"duration_seconds": 55.0, "caption_duration_profile": PUBLISHER_SHORT}) as render:
                 report = build(str(source), str(root / "out.mp4"))
             self.assertEqual(render.call_args.kwargs["duration_profile"], PUBLISHER_SHORT)
+            self.assertEqual(
+                render.call_args.kwargs["scene_narrations"],
+                [
+                    {"scene_index": 1, "scene_id": "scene_01", "text": "A short opening clue appears."},
+                    {"scene_index": 2, "scene_id": "scene_02", "text": "Pause and consider what changed."},
+                    {"scene_index": 3, "scene_id": "scene_03", "text": "The answer is hidden in plain sight."},
+                    {"scene_index": 4, "scene_id": "scene_04", "text": "The final detail explains the clue."},
+                ],
+            )
             self.assertFalse(report["approved"])
             self.assertFalse(report["production_ready"])
             self.assertFalse(report["published"])
