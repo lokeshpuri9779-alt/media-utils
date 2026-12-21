@@ -198,6 +198,108 @@ class YouTubeUploaderTests(unittest.TestCase):
                             upload(receipt, token=token, execute=True)
             self.assertEqual(request.calls, 1)
 
+    def test_successful_response_is_recorded_without_retry(self):
+        with tempfile.TemporaryDirectory() as d:
+            receipt = Path(d) / "handoff.json"
+            receipt.write_text('{"title":"Demo"}')
+            token = Path(d) / "token.json"
+            token.write_text("{}")
+            attempt = Path(str(receipt) + ".youtube-upload-attempt.json")
+            result = Path(str(receipt) + ".youtube-upload-result.json")
+
+            class FakeCredentials:
+                valid = True
+                refresh_token = "test-refresh-token"
+                expired = False
+
+                @classmethod
+                def from_authorized_user_file(cls, *_args, **_kwargs):
+                    return cls()
+
+            class FakeRequest:
+                calls = 0
+
+                def next_chunk(self):
+                    self.calls += 1
+                    self_test.assertTrue(attempt.is_file(), "attempt must be consumed before transfer")
+                    return None, {"id": "abcdefghijk"}
+
+            request = FakeRequest()
+
+            class FakeService:
+                def channels(self):
+                    return self
+
+                def list(self, **_kwargs):
+                    return self
+
+                def execute(self):
+                    return {"items": [{"id": "channel-1"}]}
+
+                def videos(self):
+                    return self
+
+                def insert(self, **_kwargs):
+                    return request
+
+            def module(name):
+                item = ModuleType(name)
+                item.__path__ = []
+                return item
+
+            google = module("google")
+            oauth2 = module("google.oauth2")
+            credentials_module = module("google.oauth2.credentials")
+            credentials_module.Credentials = FakeCredentials
+            auth = module("google.auth")
+            transport = module("google.auth.transport")
+            requests_module = module("google.auth.transport.requests")
+            requests_module.Request = type("Request", (), {})
+            google.oauth2 = oauth2
+            oauth2.credentials = credentials_module
+            google.auth = auth
+            auth.transport = transport
+            transport.requests = requests_module
+
+            googleapiclient = module("googleapiclient")
+            discovery = module("googleapiclient.discovery")
+            discovery.build = lambda *_args, **_kwargs: FakeService()
+            http = module("googleapiclient.http")
+            http.MediaFileUpload = lambda *_args, **_kwargs: object()
+            googleapiclient.discovery = discovery
+            googleapiclient.http = http
+
+            modules = {
+                "google": google,
+                "google.oauth2": oauth2,
+                "google.oauth2.credentials": credentials_module,
+                "google.auth": auth,
+                "google.auth.transport": transport,
+                "google.auth.transport.requests": requests_module,
+                "googleapiclient": googleapiclient,
+                "googleapiclient.discovery": discovery,
+                "googleapiclient.http": http,
+            }
+            checked = {
+                "verified": True,
+                "video": "/tmp/test.mp4",
+                "title": "Demo",
+                "sha256": "a" * 64,
+            }
+            self_test = self
+            with patch.dict(sys.modules, modules):
+                with patch.dict(os.environ, {"ASTRA_YOUTUBE_CHANNEL_ID": "channel-1"}):
+                    with patch("integrations.meta_youtube_upload.verify", return_value=checked):
+                        uploaded = upload(receipt, token=token, execute=True)
+            self.assertEqual(request.calls, 1)
+            self.assertEqual(uploaded["video_id"], "abcdefghijk")
+            self.assertTrue(uploaded["uploaded"])
+            recorded = json.loads(result.read_text(encoding="utf-8"))
+            self.assertEqual(recorded["status"], "upload_response_received")
+            self.assertEqual(recorded["video_id"], "abcdefghijk")
+            self.assertFalse(recorded["automatic_retry"])
+            self.assertTrue(attempt.is_file())
+
     def test_invalid_privacy_rejected(self):
         with self.assertRaisesRegex(ValueError, "privacy"):
             upload(Path("missing.json"), privacy="everyone")
