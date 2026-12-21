@@ -53,7 +53,8 @@ class SemanticVideoGateTests(unittest.TestCase):
         review_gate = source.index('review_required = os.getenv("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW"')
         queue_take = source.index("candidate = take(previous_ids | live_ids")
         self.assertLess(review_gate, queue_take)
-        self.assertIn("allow_long=(long_due and not review_required)", source)
+        self.assertIn("allow_long=False", source)
+        self.assertIn("dedicated_longform_lane_only", source)
 
     def test_production_publisher_does_not_require_independent_video_review(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/astra-v2-publish.yml").read_text()

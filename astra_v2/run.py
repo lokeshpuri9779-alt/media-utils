@@ -177,11 +177,13 @@ def run():
                     # Shorts remain the primary publisher. Never render a long
                     # episode synchronously in this lane: a slow render could
                     # delay or suppress scheduled Shorts.
-                    # Long-form uploads may only use independently pre-rendered,
-                    # quality-approved queue artifacts.
+                    # This scheduled publisher is Shorts-only. Long-form assets
+                    # are prepared by the dedicated long-form workflow and must
+                    # never take a Shorts publishing slot, even when long cadence
+                    # is due. Keep the cadence diagnostic, but exclude long media.
                     if long_due:
-                        report["longform_selection"] = "pre_rendered_queue_only"
-                        print("ASTRA_LONGFORM_SELECTION=pre_rendered_queue_only")
+                        report["longform_selection"] = "dedicated_longform_lane_only"
+                        print("ASTRA_LONGFORM_SELECTION=dedicated_longform_lane_only")
                     # Warehouse intake is opt-in. No implicit fallback after a claim:
                     # a failed restore must not silently render/upload another item.
                     if candidate is None and os.getenv("ASTRA_WAREHOUSE_PUBLISH", "0") == "1":
@@ -194,7 +196,7 @@ def run():
                     if candidate is None and os.getenv("ASTRA_WAREHOUSE_PUBLISH", "0") != "1" and os.getenv("ASTRA_PRELOAD_ENABLED", "1") == "1":
                         try:
                             from astra_v2.preload_queue import take
-                            candidate = take(previous_ids | live_ids, live_titles, video, allow_long=(long_due and not review_required))
+                            candidate = take(previous_ids | live_ids, live_titles, video, allow_long=False)
                         except Exception as queue_error:
                             report["queue_error_type"] = type(queue_error).__name__
                             print("ASTRA_PRELOAD_FALLBACK=" + type(queue_error).__name__)
