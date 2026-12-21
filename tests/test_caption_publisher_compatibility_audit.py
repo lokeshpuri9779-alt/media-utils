@@ -52,6 +52,7 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
                 "burned_in": True,
                 "coverage_scope": "whole_video_caption_track",
                 "caption_coverage_complete": True,
+                "scene_coverage_complete": False,
                 "caption_phrases": 4,
                 "covered_words": 42,
                 "failures": [],
@@ -100,6 +101,30 @@ class CaptionPublisherCompatibilityAuditTests(unittest.TestCase):
         self.assertNotIn("caption_sidecar_presence_does_not_prove_burned_in_caption_qa", report["blockers"])
         self.assertTrue((self.root / "publisher-compatibility-audit.json").is_file())
         verify.assert_called_once()
+
+    @patch("astra_v2.caption_publisher_compatibility_audit.verify_caption_production_approval")
+    def test_exact_per_scene_caption_mapping_satisfies_scene_coverage_contract(self, verify):
+        self.verified["caption_qa"]["scene_coverage_complete"] = True
+        verify.return_value = self.verified
+        (self.root / "rayvan-short.captions.json").write_text(json.dumps({
+            "scene_caption_coverage_complete": True,
+            "scene_caption_coverage": [{
+                "scene_index": 1, "scene_id": "hook",
+                "expected_words": 3, "captioned_words": 3,
+                "coverage_complete": True,
+            }],
+            "captions": [{
+                "scene_index": 1, "scene_id": "hook",
+                "start": 0, "end": 1, "caption": "A short explainer",
+            }],
+        }))
+        report = build_caption_publisher_compatibility_audit(
+            bundle_dir=self.root, independent_public_key="video-key",
+            editorial_public_key="editorial-key", qa_registry_path="/outside/qa.signed.json",
+            qa_public_key="qa-key", production_public_key="production-key")
+        self.assertTrue(report["publisher_required_fields_present"]["caption_qa.scene_coverage_complete"])
+        self.assertNotIn("caption_renderer_has_no_per_scene_caption_mapping", report["blockers"])
+        self.assertFalse(report["publisher_eligible"])
 
     @patch("astra_v2.caption_publisher_compatibility_audit.verify_caption_production_approval")
     def test_unrestricted_publisher_profile_accepts_short_and_long_renders(self, verify):
