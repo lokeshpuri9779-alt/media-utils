@@ -20,14 +20,14 @@ def scene_continuity_anchors(visual_bible, visual_prompt):
             if isinstance(name, str) and name.strip()
             and (
                 all(
-                    re.search(r"(?<!\\w)" + re.escape(token) + r"(?!\\w)",
+                    re.search(r"(?<!\w)" + re.escape(token) + r"(?!\w)",
                               visual_prompt, flags=re.IGNORECASE)
                     for token in re.findall(r"[A-Za-z0-9]+", name)
                 )
                 or bool(re.search(
-                    r"(?<!\\w)" + re.escape(
+                    r"(?<!\w)" + re.escape(
                         re.findall(r"[A-Za-z0-9]+", name)[-1]
-                    ) + r"(?!\\w)",
+                    ) + r"(?!\w)",
                     visual_prompt, flags=re.IGNORECASE
                 ))
             )
