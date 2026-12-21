@@ -175,9 +175,20 @@ def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=Non
                                "provider_submitted": False, "asset_generated": False,
                                "approved": False, "production_ready": False})
                 continue
-            calls += 1
-            attempted = True
-            image_bytes = provider(request["prompt"])
+            if provider is generate_free_image_with_failover:
+                # One budget unit is one actual provider request, including failover.
+                attempt_counter = []
+                image_bytes = provider(
+                    request["prompt"], max_attempts=limit - calls,
+                    attempt_counter=attempt_counter,
+                )
+                calls += len(attempt_counter)
+                attempted = bool(attempt_counter)
+            else:
+                # Injected test/custom providers represent one request per call.
+                calls += 1
+                attempted = True
+                image_bytes = provider(request["prompt"])
             if image_bytes is None:
                 output.append({**base, "status": "provider_not_configured",
                                "provider_submitted": attempted, "asset_generated": False,
