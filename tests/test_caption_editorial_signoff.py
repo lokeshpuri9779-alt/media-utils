@@ -106,7 +106,12 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
         packet["content_type"] = "science_explained"
         packet["research_sources"] = []
         packet["research_source_count"] = 0
+        packet["editorial_review"]["checks"]["claim_and_source_verification"] = "pending"
         _validate_source_evidence(packet)
+        packet["editorial_review"]["checks"]["claim_and_source_verification"] = "not_applicable"
+        with self.assertRaisesRegex(
+                ValueError, "editorial_source_verification_applicability_mismatch"):
+            _validate_source_evidence(packet)
 
     def test_distinct_editorial_signoff_is_verified_but_not_production_approval(self):
         result = self._sign()
