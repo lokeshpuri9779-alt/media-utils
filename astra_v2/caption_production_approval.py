@@ -59,8 +59,8 @@ def _external_registry(path, bundle_root):
 
 
 def _caption_qa_summary(review: dict, candidate: dict | None = None,
-                        sidecar: dict | None = None) -> dict:
-    """Project authenticated whole-video evidence and deterministic scene-sidecar coverage."""
+                        sidecar: dict | None = None, qa_record: dict | None = None) -> dict:
+    """Project whole-video QA and independently attested source-scene text coverage."""
     summary = {
         "status": "pass",
         "burned_in": review.get("burned_in_caption_evidence") is True,
@@ -72,7 +72,19 @@ def _caption_qa_summary(review: dict, candidate: dict | None = None,
         "evidence": "signed_caption_sidecar_plus_independent_full_video_and_av_qa",
     }
     if isinstance(candidate, dict) and isinstance(sidecar, dict):
-        summary["scene_coverage_complete"] = scene_caption_mapping_complete(candidate, sidecar)
+        scenes = candidate.get("performance_scenes")
+        scene_count = sum(
+            1 for scene in scenes if isinstance(scene, dict)
+            and " ".join(str(scene.get("speech") or scene.get("narration") or "").split())
+        ) if isinstance(scenes, list) else 0
+        summary["scene_coverage_complete"] = (
+            scene_caption_mapping_complete(candidate, sidecar)
+            and isinstance(qa_record, dict)
+            and qa_record.get("scene_coverage_complete") is True
+            and qa_record.get("scene_count") == scene_count
+        )
+        summary["scene_coverage_scope"] = "source_scene_text_mapping_only"
+        summary["scene_count"] = scene_count
     if (summary["burned_in"] is not True
             or summary["caption_coverage_complete"] is not True
             or type(summary["caption_phrases"]) is not int
@@ -393,7 +405,7 @@ def verify_caption_production_approval(
     except (ValueError, TypeError, InvalidSignature) as exc:
         raise ValueError("production_approval_signature_invalid") from exc
     sidecar = _json(root / "rayvan-short.captions.json")
-    caption_qa = _caption_qa_summary(review, candidate, sidecar)
+    caption_qa = _caption_qa_summary(review, candidate, sidecar, qa_record)
 
     return {
         "status": "production_approval_signature_verified_for_integration_review",
