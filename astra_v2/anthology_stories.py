@@ -108,22 +108,77 @@ PLOTS = [
  ("the-rabbit-and-the-lost-shadow","The Rabbit's Lost Shadow","whimsical comedy","A rabbit searches for its missing shadow.",[["WHERE IS MY SHADOW","A rabbit stepped outside and could not find its shadow.","planet","MISSING","reveal"],["CHASE THROUGH GARDENS","The rabbit followed strange shapes behind bushes and fences.","forest","FOLLOW IT","build"],["THE CLOUD MOVED","A cloud drifted away from the moon and the shadow returned.","planet","MOONLIGHT","twist"],["A SHADOW DANCE","The rabbit danced with its shadow until the morning.","forest","DANCE TIME","payoff"]]),
 ]
 
-RENDER_READY_DIRECTIONS = {
-    "the-fox-and-the-stuck-garden-gate": (
-        "A single fox crouches beside an old wooden garden gate and picks up a brass key from beneath exposed tree roots.",
-        "The same fox inserts the brass key into the gate lock and pushes the heavy wooden gate; it remains closed.",
-        "The same fox pulls wet leaves away from the lower gate hinge, revealing a small stone wedged beneath it.",
-        "The same fox removes the stone and pushes the wooden gate open, revealing a sunlit garden beyond.",
-    ),
+AUTHORED_ART_DIRECTION = {
+    "the-fox-and-the-stuck-garden-gate": {
+        "story_environment": "garden",
+        "story_cast": ["fox"],
+        "visual_bible": {
+            "style": "cinematic storybook 3D illustration, tactile natural materials, expressive but believable animal anatomy, warm directional light, detailed vertical composition",
+            "characters": {"fox": "one small russet-red fox with a cream muzzle and chest, dark lower legs, amber eyes and a bushy white-tipped tail; identical proportions and markings in every scene"},
+            "continuity": "The same gate, brass key, lower hinge and wedged stone remain spatially consistent."
+        },
+        "scenes": [
+            {"environment": "garden gate threshold, exposed roots", "visual_prompt": "Vertical cinematic storybook frame: the same small russet-red fox with cream muzzle and white-tipped tail crouches at the left side of an old weathered timber garden gate, lifting a small brass key from beneath thick exposed roots; damp soil and tiny leaves in foreground, gate latch clearly visible, warm morning light, no text."},
+            {"environment": "same garden gate and latch", "visual_prompt": "Vertical cinematic storybook frame: the same russet fox stands close to the identical timber gate, inserting the brass key into its iron lock and pushing with both forepaws; the gate remains visibly jammed shut, unchanged roots and hinge establish continuity, warm natural light, no text."},
+            {"environment": "same gate, lower hinge at ground level", "visual_prompt": "Vertical cinematic storybook frame: the same fox crouches beside the gate's lower hinge, pulling wet leaves aside with one paw to reveal a small wedge-shaped stone trapped beneath the hinge; show the key still nearby and the gate still closed, precise readable action, no text."},
+            {"environment": "same garden gate opening onto a sunlit garden", "visual_prompt": "Vertical cinematic storybook frame: the same fox has removed the wedge-shaped stone and pushes the now-free timber gate inward; the open gap reveals a bright lush garden beyond, brass key and exposed roots remain recognizable, hopeful morning light, no text."}
+        ]
+    },
+    "the-robot-who-collected-laughter": {
+        "story_environment": "small inventive workshop with workbenches, hand tools, mirrors, paintbrushes and a glitter bucket",
+        "story_cast": ["repair robot", "workshop people"],
+        "visual_bible": {
+            "style": "cinematic storybook 3D illustration, playful physical comedy, tactile workshop detail, warm expressive lighting, vertical composition",
+            "characters": {"repair robot": "one compact friendly repair robot, rounded teal metal body, cream face panel, two circular amber eyes, short articulated arms, small antenna with a yellow tip; same design throughout", "workshop people": "a small consistent group of adult workshop workers in muted work clothes, kept in the background"},
+            "continuity": "Keep the same teal robot, workshop layout, workbench and glitter bucket across all scenes."
+        },
+        "scenes": [
+            {"environment": "workshop workbench", "visual_prompt": "Vertical storybook 3D frame: the compact teal repair robot with cream face panel and amber eyes stands beside a workshop workbench, attempting to tell a joke to several workers; the workers exchange puzzled silent looks, tools and small repair parts establish the workshop, no written words or text."},
+            {"environment": "workshop mirror corner", "visual_prompt": "Vertical storybook 3D frame: the same teal robot practices exaggerated funny faces in front of two different workshop mirrors, its short articulated arms raised and antenna tilted; reflections clearly show the same robot design, warm workshop light, no text."},
+            {"environment": "workshop floor beside paint supplies", "visual_prompt": "Vertical storybook 3D frame: the same teal robot slips on a paintbrush and tumbles feet-up into an open bucket of glitter; a bright harmless glitter cloud bursts around it while the bucket remains on the workshop floor, dynamic comic action, no text."},
+            {"environment": "workshop gathering area", "visual_prompt": "Vertical storybook 3D frame: the same teal robot stands safely beside the glitter bucket, sparkling with a little glitter as the same workers laugh warmly around it; the robot's amber eyes look delighted as it understands the joke was the accident, no text."}
+        ]
+    },
+    "the-last-firefly": {
+        "story_environment": "dark woodland with an old tree, a dried spring, tangled roots and a narrow stream channel",
+        "story_cast": ["child", "firefly"],
+        "visual_bible": {
+            "style": "cinematic nature-fantasy storybook illustration, luminous firefly against deep forest tones, detailed foliage, gentle wonder, vertical composition",
+            "characters": {"child": "one young child in a mustard-yellow raincoat, dark shorts and green boots, short dark hair; consistent scale and clothing", "firefly": "one tiny golden firefly with a softly glowing abdomen and delicate translucent wings; keep its warm glow consistent"},
+            "continuity": "The same old tree and dry stream channel are visible landmarks; the forest becomes brighter only after the stream is cleared."
+        },
+        "scenes": [
+            {"environment": "dark forest clearing beneath old tree", "visual_prompt": "Vertical nature-fantasy frame: in a nearly dark woodland clearing, one tiny golden firefly glows beside the roots of a huge old tree; the firefly is the only warm light, surrounding flowers are closed and the tree canopy is still, no text."},
+            {"environment": "narrow woodland path between unbloomed trees", "visual_prompt": "Vertical nature-fantasy frame: the same child in a mustard-yellow raincoat and green boots follows the same glowing golden firefly along a narrow path between dark trees with closed flowers; the firefly leads just ahead at eye level, clear direction of travel, no text."},
+            {"environment": "dry spring at the roots of the old tree", "visual_prompt": "Vertical nature-fantasy frame: the child kneels beside the old tree's dry spring and discovers a tangle of branches, leaves and stones blocking the stream channel; the same golden firefly hovers over the blockage, showing the cause of the dying flowers, no text."},
+            {"environment": "restored stream through the same forest clearing", "visual_prompt": "Vertical nature-fantasy frame: the child has cleared the stream channel and clean water now runs around the old tree roots; flowers bloom and many golden fireflies illuminate the same woodland clearing, the original firefly remains nearest the child, no text."}
+        ]
+    },
+    "the-dog-who-guarded-the-stars": {
+        "story_environment": "quiet backyard leading to a grassy hill beneath a wide starry night sky",
+        "story_cast": ["puppy", "fallen stars"],
+        "visual_bible": {
+            "style": "cinematic whimsical storybook 3D illustration, magical night lighting, readable silhouettes, soft atmospheric depth, vertical composition",
+            "characters": {"puppy": "one small golden-cream puppy with floppy ears, a white chest patch and a blue collar; same markings and proportions throughout", "fallen stars": "three small warm-white five-point stars with gentle golden glow, no faces, identical shape and size"},
+            "continuity": "The same puppy, blue collar and three glowing stars persist; the grassy hill and backyard form one connected location."
+        },
+        "scenes": [
+            {"environment": "backyard grass beneath night sky", "visual_prompt": "Vertical whimsical storybook frame: the same small golden-cream puppy with floppy ears, white chest patch and blue collar discovers three warm-white glowing five-point stars resting in the backyard grass; the puppy leans forward in surprise, dark sky above, no text."},
+            {"environment": "path from backyard toward tallest grassy hill", "visual_prompt": "Vertical whimsical storybook frame: the same puppy carefully carries the three glowing stars in a small open basket toward the tallest grassy hill as more stars fade from the sky; show the uphill path and darkening sky, no text."},
+            {"environment": "hilltop beneath a strong night breeze", "visual_prompt": "Vertical whimsical storybook frame: at the hilltop, the same puppy watches a colorful lost kite catch a strong gust and lift the basket of three glowing stars upward like a gentle ladder toward the clouds; clear connection between kite, basket and stars, no text."},
+            {"environment": "same hilltop under restored starry sky", "visual_prompt": "Vertical whimsical storybook frame: the same puppy releases the three warm-white stars from the hilltop and watches them rise into their places in a sparkling night sky; the colorful kite trails safely nearby, puppy's blue collar and markings remain identical, no text."}
+        ]
+    }
 }
 
 def catalog():
     stories = []
     for key, title, genre_label, answer, beats in PLOTS:
         cid = "rayvan-anthology-" + hashlib.sha256(key.encode()).hexdigest()[:16]
-        directions = RENDER_READY_DIRECTIONS.get(key, ())
-        story_metadata = ({"story_environment": "garden", "story_cast": ["fox"]}
-                          if key in RENDER_READY_DIRECTIONS else {})
+        authored_direction = AUTHORED_ART_DIRECTION.get(key, {})
+        directions = authored_direction.get("scenes", ())
+        story_metadata = {name: value for name, value in authored_direction.items()
+                          if name != "scenes"}
         stories.append({
             "genre": "fiction", "kind": "original_anthology",
             # This flag means the narrative is compatible with the current
@@ -137,7 +192,9 @@ def catalog():
             "keywords": ["original fiction", genre_label],
             "story_beats": [
                 {"headline": h, "speech": speech, "visual": visual,
-                 **({"visual_prompt": directions[index]} if directions else {}),
+                 **({"visual_prompt": directions[index]["visual_prompt"],
+                     "scene_environment": directions[index]["environment"]}
+                    if index < len(directions) else {}),
                  "label": label, "story_beat": role, "sub": "AN ORIGINAL RAYVAN STORY",
                  "duration": 2.1}
                 for index, (h, speech, visual, label, role) in enumerate(beats)
