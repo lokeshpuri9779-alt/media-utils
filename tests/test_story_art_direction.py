@@ -16,6 +16,7 @@ from astra.asset_library import select_asset, draw_asset_for_scene
 from astra_v2.omniroute_image_assets import preproduce, export_reviewed_render_manifest
 from astra_v2.story_art_direction import illustration_requests, bind_reviewed_scenes
 from artwork_review_test_utils import reviewer_keypair, signed_review
+from astra_v2.artwork_review_contract import signed_document_sha256
 
 
 def story():
@@ -332,9 +333,19 @@ class StoryArtTests(unittest.TestCase):
             art.mkdir()
             (art / 'scene.png').write_bytes(png())
             manifest = art / 'manifest.json'
+            request_id = hashlib.sha256(b'explicit-scene-review').hexdigest()
+            review = signed_review({
+                'request_sha256': request_id,
+                'sha256': hashlib.sha256((art / 'scene.png').read_bytes()).hexdigest(),
+                'story_content_id': 'otter-bell', 'scene_id': '001',
+            }, self.private_key)
             manifest.write_text(json.dumps({'assets': [{
                 'id': 'scene-001', 'path': 'art/scene.png', 'category': 'background',
-                'tags': ['bell'], 'status': 'approved',
+                'tags': ['bell'], 'status': 'approved', 'source': 'omniroute',
+                'sha256': hashlib.sha256((art / 'scene.png').read_bytes()).hexdigest(),
+                'review_status': 'approved', 'review_record': review['record'],
+                'review_signature_ed25519': review['signature_ed25519'],
+                'review_receipt_sha256': signed_document_sha256(review),
                 'story_content_id': 'otter-bell', 'scene_id': '001'}]}))
             shot = {'artwork_asset_id': 'scene-001', 'story_content_id': 'otter-bell', 'scene_id': '001'}
             self.assertIsNotNone(select_asset(shot, manifest))
