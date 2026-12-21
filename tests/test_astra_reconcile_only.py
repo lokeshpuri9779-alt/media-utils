@@ -42,10 +42,12 @@ class ReconcileOnlyTests(unittest.TestCase):
             with self.subTest(workflow=filename):
                 workflow = (root / filename).read_text(encoding="utf-8")
                 if filename == "astra-v2-publish.yml":
-                    # This legacy publisher is intentionally hard-disabled and
-                    # manual-only; it must not regain an automatic workflow_run trigger.
-                    self.assertIn("on: workflow_dispatch", workflow)
-                    self.assertIn("if: false", workflow)
+                    # The verified publisher is event-driven by the queue wake
+                    # dispatch; it remains available for deliberate recovery.
+                    self.assertIn("workflow_dispatch:", workflow)
+                    self.assertIn("repository_dispatch:", workflow)
+                    self.assertIn("types: [astra-publish-due]", workflow)
+                    self.assertNotIn("if: false", workflow)
                     self.assertNotIn("workflow_run:", workflow)
                 else:
                     self.assertIn("github.event.workflow_run.head_branch == 'main'", workflow)
