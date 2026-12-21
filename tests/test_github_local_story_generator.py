@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -33,6 +33,30 @@ def sample():
 
 
 class GithubLocalStoryGeneratorTests(unittest.TestCase):
+    def test_streaming_completion_assembles_content_and_reports_finish_reason(self):
+        class FakeModel:
+            def __init__(self):
+                self.kwargs = None
+
+            def create_chat_completion(self, **kwargs):
+                self.kwargs = kwargs
+                return iter([
+                    {"choices": [{"delta": {"role": "assistant"}, "finish_reason": None}]},
+                    {"choices": [{"delta": {"content": '{"title":'}, "finish_reason": None}]},
+                    {"choices": [{"delta": {"content": '"A test"}'}, "finish_reason": "stop"}]},
+                ])
+
+        model = FakeModel()
+        result = _stream_chat_completion(
+            model, [{"role": "user", "content": "test"}], {"type": "json_object"},
+            temperature=0.5, top_p=0.85, presence_penalty=1.5, max_tokens=20,
+            attempt_label="test attempt",
+        )
+        self.assertTrue(model.kwargs["stream"])
+        self.assertEqual(result["choices"][0]["message"]["content"], '{"title":"A test"}')
+        self.assertEqual(result["choices"][0]["finish_reason"], "stop")
+
+
     def test_factual_explainer_lanes_require_real_world_content(self):
         for lane in FACTUAL_EXPLAINER_LANES:
             with self.subTest(lane=lane):
