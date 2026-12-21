@@ -25,8 +25,11 @@ def scene_caption_mapping_complete(candidate: dict, sidecar: dict) -> bool:
         if not isinstance(row, dict):
             return False
         scene_id = row.get("scene_id")
+        scene_index = row.get("scene_index")
+        if not isinstance(scene_id, str) or not scene_id.strip() or type(scene_index) is not int:
+            return False
         scene = expected.get(scene_id)
-        if (scene is None or row.get("scene_index") != scene["scene_index"]
+        if (scene is None or scene_index != scene["scene_index"]
                 or scene["scene_index"] < last_scene_index
                 or not isinstance(row.get("caption"), str) or not row["caption"].strip()):
             return False
@@ -36,6 +39,12 @@ def scene_caption_mapping_complete(candidate: dict, sidecar: dict) -> bool:
     if (sidecar.get("scene_caption_coverage_complete") is not True
             or not isinstance(summary, list) or len(summary) != len(expected)
             or any(not isinstance(row, dict) for row in summary)):
+        return False
+    if any(not isinstance(row.get("scene_id"), str)
+           or type(row.get("scene_index")) is not int
+           or type(row.get("expected_words")) is not int
+           or type(row.get("captioned_words")) is not int
+           for row in summary):
         return False
     summary_by_id = {row.get("scene_id"): row for row in summary}
     if len(summary_by_id) != len(expected):
