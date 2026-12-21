@@ -72,7 +72,7 @@ PROMPT += writing_guidance() + " Prior titles to avoid: "
 
 
 
-def validate_beat_quality(beats, provider="OmniRoute"):
+def validate_beat_quality(beats, provider="OmniRoute", title=""):
     """Require supported animal subjects and explicit compositor environments."""
     if not isinstance(beats, list) or not 2 <= len(beats) <= 24:
         raise ValueError(provider + " requires 2 to 24 beats")
@@ -95,6 +95,13 @@ def validate_beat_quality(beats, provider="OmniRoute"):
             raise ValueError(provider + " requires a supported story_environment")
         if not re.search(r"\b" + re.escape(environment) + r"\b", prompt, re.I):
             raise ValueError(provider + " story_environment must appear in visual_prompt")
+        from astra_v2.directed_scene_contract import directed_scene_issue
+        directed_shot = dict(beat)
+        if title:
+            directed_shot["story_title"] = title
+        scene_issue = directed_scene_issue(directed_shot)
+        if scene_issue:
+            raise ValueError(provider + " " + scene_issue)
         visual_tags.append(visual)
     if len(set(visual_tags)) > 2:
         raise ValueError(provider + " must use at most two animal protagonist species")
@@ -118,9 +125,9 @@ def validate_beat_quality(beats, provider="OmniRoute"):
 def _visual_retry_guidance(previous, reason):
     """Give the free provider exact beat-level repair instructions without relaxing validation."""
     lines = [
-        "\\nCORRECTION REQUIRED: Repair the previous candidate below; do not restart from a new premise. ",
+        "\nCORRECTION REQUIRED: Repair the previous candidate below; do not restart from a new premise. ",
         "Preserve its valid title, premise, question, causal chain and all passing beats. ",
-        "Change only the visual tag, visual_prompt or environment fields that fail validation. ",
+        "Change only the visual tag, visual_prompt, environment or scene-action fields that fail validation. ",
         "The visual tag is an exact animal class: visual='fox' requires the literal word 'fox' ",
         "in that beat's visual_prompt; visual='rabbit' requires rabbit/bunny/hare; visual='cat' ",
         "requires cat/feline/kitten; visual='dog' requires dog/puppy/hound; visual='owl' requires owl; ",
@@ -130,11 +137,11 @@ def _visual_retry_guidance(previous, reason):
         "into visual_prompt as 'Environment tag: <story_environment>.' Every beat MUST include headline, ",
         "speech, visual, visual_prompt, story_environment, label, and story_beat. Each visual_prompt must ",
         "describe one concrete, simple visible action by that same animal in its supported story_environment. ",
-        "Describe one simple visible action only. Never omit visual_prompt; never omit visual_prompt. "
-        "Never use human actors. ",
+        "Describe one simple visible action only. Never omit visual_prompt. The model must never omit visual_prompt. "
+        "Never use human actors or human professions; recast every acting role as a supported animal. ",
         "Use only supported animals, poses and reusable ",
         "props; never add an untagged third animal or describe unsupported interactions. Keep natural narration ",
-        "length, the original story logic and the required JSON schema.\\n",
+        "length, the original story logic and the required JSON schema.\n",
     ]
     beats = previous.get("beats") if isinstance(previous, dict) else None
     if isinstance(beats, list):
@@ -149,12 +156,18 @@ def _visual_retry_guidance(previous, reason):
                 issues.append("unsupported visual tag")
             elif not visual_subject_matches(visual, prompt):
                 issues.append("visual tag " + repr(visual) + " does not match the animal named in visual_prompt")
+            from astra_v2.directed_scene_contract import directed_scene_issue
+            directed_shot = dict(beat)
+            directed_shot["story_title"] = previous.get("title") if isinstance(previous, dict) else ""
+            scene_issue = directed_scene_issue(directed_shot)
+            if scene_issue:
+                issues.append(scene_issue)
             if environment not in SCENES:
                 issues.append("unsupported story_environment")
-            elif not re.search(r"\\b" + re.escape(environment) + r"\\b", str(prompt or ""), re.I):
+            elif not re.search(r"\b" + re.escape(environment) + r"\b", str(prompt or ""), re.I):
                 issues.append("story_environment " + repr(environment) + " is missing from visual_prompt")
             if issues:
-                lines.append("Beat " + str(index) + " repair: " + "; ".join(issues) + ".\\n")
+                lines.append("Beat " + str(index) + " repair: " + "; ".join(issues) + ".\n")
     if isinstance(previous, dict):
         compact = {
             key: previous.get(key) for key in ("title", "question", "answer")
@@ -167,9 +180,9 @@ def _visual_retry_guidance(previous, reason):
                     "story_environment", "label", "story_beat") if key in beat}
                 for beat in beats if isinstance(beat, dict)
             ]
-        lines.append("Previous candidate JSON to repair: " + json.dumps(compact, ensure_ascii=False) + "\\n")
+        lines.append("Previous candidate JSON to repair: " + json.dumps(compact, ensure_ascii=False) + "\n")
     else:
-        lines.append("Validation issue: " + str(reason) + "\\n")
+        lines.append("Validation issue: " + str(reason) + "\n")
     return "".join(lines)
 
 def _enabled(name, secret):
@@ -215,7 +228,7 @@ def _openai_compatible(provider, base_url, model, secret, excluded_titles, retry
         error = payload.get("error") if isinstance(payload, dict) else {}
         error = error if isinstance(error, dict) else {}
         code = re.sub(r"[^A-Za-z0-9_.-]", "", str(error.get("code", "")))[:80]
-        message = re.sub(r"[\\r\\n\\t]+", " ", str(error.get("message", "")))
+        message = re.sub(r"[\\r\n\\t]+", " ", str(error.get("message", "")))
         message = re.sub(r"[^A-Za-z0-9 .,;:_/()'=-]", "", message)[:180]
         detail = (" code=" + code if code else "") + (" message=" + message if message else "")
         raise RuntimeError(provider + " HTTP " + str(exc.code) + detail) from exc
@@ -253,7 +266,7 @@ def _validate(data, provider, excluded_ids, excluded_titles, prior_stories):
             or title.casefold().strip() in excluded_titles
             or not isinstance(beats, list) or not 2 <= len(beats) <= 24):
         raise ValueError(provider + " story title or scene count invalid")
-    validate_beat_quality(beats, provider)
+    validate_beat_quality(beats, provider, title=title)
     from astra_v2.story_pacing import validate_generated_story
     validate_generated_story(beats, provider)
     for i, beat in enumerate(beats):
@@ -336,6 +349,13 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "requires a supported story_environment",
                             "contains an untagged or third animal species",
                             "must use at most two animal protagonist species",
+                            "human_actor_not_supported_by_directed_icons",
+                            "embodied_character_not_supported_by_directed_icons",
+                            "unsupported_mechanical_rig_action_requires_scene_art",
+                            "unsupported_scene_scale_action_requires_scene_art",
+                            "unsupported_simultaneous_prop_motion_requires_scene_art",
+                            "signal_graphic_does_not_depict_narrated_event",
+                            "subject_icon_cannot_depict_narrated_interaction",
                         ))
                         if attempt < 2 and (environment_error or visual_contract_error):
                             retry_guidance = _visual_retry_guidance(data, reason)

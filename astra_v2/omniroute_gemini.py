@@ -323,7 +323,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
     for beat in beats:
         _ensure_environment_token(beat)
     from astra_v2.omniroute import validate_beat_quality
-    validate_beat_quality(beats, "Gemini")
+    validate_beat_quality(beats, "Gemini", title=data.get("title"))
     from astra_v2.story_pacing import validate_generated_story
     validate_generated_story(beats, "Gemini")
     for beat in beats:

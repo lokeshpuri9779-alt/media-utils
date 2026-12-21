@@ -23,6 +23,46 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Each visual_prompt must start by naming its primary animal species", omniroute.PROMPT)
         self.assertIn("independent editorial, artwork, and publisher gates", omniroute.PROMPT)
 
+    def test_beat_quality_rejects_human_actors_before_independent_review(self):
+        beats = [
+            {
+                "speech": "A museum guard discovers a fox beside the old forest stream.",
+                "visual": "fox",
+                "visual_prompt": "A fox standing beside an old stream in the forest.",
+                "story_environment": "forest",
+            },
+            {
+                "speech": "The fox follows the stream beneath the roots.",
+                "visual": "fox",
+                "visual_prompt": "A fox following a stream beneath tree roots in the forest.",
+                "story_environment": "forest",
+            },
+        ]
+        with self.assertRaisesRegex(ValueError, "human_actor_not_supported_by_directed_icons"):
+            omniroute.validate_beat_quality(beats, "OpenRouter", title="The Museum Guard")
+
+    def test_visual_retry_guidance_reports_human_actor_scene_issue(self):
+        previous = {
+            "title": "The Museum Guard",
+            "beats": [
+                {
+                    "speech": "A museum guard watches a fox beside the stream.",
+                    "visual": "fox",
+                    "visual_prompt": "A fox standing beside a stream in the forest.",
+                    "story_environment": "forest",
+                },
+                {
+                    "speech": "The fox follows the stream through the forest.",
+                    "visual": "fox",
+                    "visual_prompt": "A fox following a stream in the forest.",
+                    "story_environment": "forest",
+                },
+            ],
+        }
+        guidance = omniroute._visual_retry_guidance(previous, "human actor unsupported")
+        self.assertIn("Beat 1 repair: human_actor_not_supported_by_directed_icons", guidance)
+        self.assertIn("recast every acting role as a supported animal", guidance)
+
     def test_visual_retry_guidance_preserves_candidate_and_names_exact_mismatch(self):
         previous = {
             "title": "The Fox and the Rain Map",
