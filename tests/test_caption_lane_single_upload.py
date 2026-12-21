@@ -78,6 +78,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
             "candidate_id": "candidate-1", "channel_id": CHANNEL,
             "expires_at": "2026-12-13T12:10:00+00:00",
             "one_public_upload_authorized": True, "automatic_retry_authorized": False,
+            "scene_coverage_complete": True, "scene_count": 1,
             "made_for_kids": False,
         }
         self.fake = FakeYoutube(CHANNEL)
