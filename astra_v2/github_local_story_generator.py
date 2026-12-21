@@ -141,15 +141,15 @@ WHAT_IF_MARKERS = re.compile(
 
 
 BRAIN_PUZZLE_CLUE_MARKERS = re.compile(
-    r"\b(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
+    r"\b(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|"
     r"all|only|exactly|except|before|after|left|right|first|last|"
-    r"more|less|older|younger|same|different|between|each|every)\\b",
+    r"more|less|older|younger|same|different|between|each|every)\b",
     re.IGNORECASE,
 )
-BRAIN_PUZZLE_QUESTION = re.compile(r"\b(?:who|what|which|where|when|how many|how much)\\b", re.I)
-BRAIN_PUZZLE_PAUSE = re.compile(r"\b(?:pause|think|guess|lock in|your turn|solve it)\\b", re.I)
-BRAIN_PUZZLE_ANSWER = re.compile(r"\b(?:the answer is|answer:|it's|it is|there are|there is|\\d+)\\b", re.I)
-BRAIN_PUZZLE_REASONING = re.compile(r"\b(?:because|since|that means|which means|therefore|so|the clue|this follows)\\b", re.I)
+BRAIN_PUZZLE_QUESTION = re.compile(r"\b(?:who|what|which|where|when|how many|how much)\b", re.I)
+BRAIN_PUZZLE_PAUSE = re.compile(r"\b(?:pause|think|guess|lock in|your turn|solve it)\b", re.I)
+BRAIN_PUZZLE_ANSWER = re.compile(r"\b(?:the answer is|answer:|it's|it is|there are|there is|\d+)\b", re.I)
+BRAIN_PUZZLE_REASONING = re.compile(r"\b(?:because|since|that means|which means|therefore|so|the clue|this follows)\b", re.I)
 
 
 def validate_lane_content(candidate: dict, lane: str) -> None:
