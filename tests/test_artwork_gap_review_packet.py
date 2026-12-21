@@ -67,6 +67,100 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
         self.assertFalse(packet["automatic_approval"])
         self.assertFalse(packet["publication_triggered"])
 
+    def test_prepares_exact_scene_prompt_without_submitting_or_approving_art(self):
+        report = source_report()
+        item = report["items"][0]
+        item["story_context"].update({
+            "content_id": "fox-clock-story",
+            "visual_bible": {
+                "style": "warm painted storybook illustration",
+                "characters": {"Fox": "russet fox with a cream muzzle"},
+                "objects": {"brass key": "small aged brass key"},
+                "locations": {"clock room": "old wooden clock room"},
+            },
+            "story_beats": [
+                {"speech": "The fox checks the clock.",
+                 "visual_prompt": "The russet fox studies the old clock face."},
+                {"speech": "The fox turns the brass key.",
+                 "visual_prompt": "The russet fox turns the small brass key in the old clock."},
+            ],
+        })
+        task = build_packet(report)["tasks"][0]
+        request = task["illustration_request"]
+        self.assertEqual(request["status"], "prepared_not_submitted")
+        self.assertEqual(request["review_scene_id"], "fox-clock-002")
+        self.assertEqual(request["source_scene_ordinal"], "002")
+        self.assertIn("The russet fox turns the small brass key", request["prompt"])
+        self.assertIn("warm painted storybook illustration", request["prompt"])
+        self.assertIn("russet fox with a cream muzzle", request["prompt"])
+        self.assertEqual(request["continuity_status"], "not_verified")
+        self.assertFalse(request["provider_submitted"])
+        self.assertFalse(request["asset_generated"])
+        self.assertFalse(task["independent_review"]["approved"])
+        self.assertFalse(task["archive_eligible"])
+
+    def test_prompt_is_not_prepared_when_source_beat_is_unverified_or_mismatched(self):
+        report = source_report()
+        item = report["items"][0]
+        item["story_context"].update({
+            "content_id": "fox-clock-story",
+            "visual_bible": {"style": "storybook"},
+            "story_beats": [
+                {"speech": "A different sentence.", "visual_prompt": "A fox turns a key."},
+                {"speech": "The fox turns the brass key.",
+                 "visual_prompt": "The fox turns the brass key in the clock."},
+            ],
+        })
+        task = build_packet(report)["tasks"][0]
+        self.assertEqual(task["illustration_request"]["status"], "not_prepared")
+        self.assertEqual(task["illustration_request"]["reason"], "source_beat_text_mismatch")
+        self.assertNotIn("prompt", task["illustration_request"])
+
+        item["missing_shots"][0]["authored_context"]["source_beat_found"] = False
+        task = build_packet(report)["tasks"][0]
+        self.assertEqual(task["illustration_request"]["reason"], "source_beat_unverified")
+        self.assertNotIn("prompt", task["illustration_request"])
+
+    def test_prompt_is_not_prepared_when_authored_visual_direction_differs(self):
+        report = source_report()
+        item = report["items"][0]
+        item["story_context"].update({
+            "content_id": "fox-clock-story",
+            "visual_bible": {"style": "storybook"},
+            "story_beats": [
+                {"speech": "The fox checks the clock.",
+                 "visual_prompt": "The fox checks the clock."},
+                {"speech": "The fox turns the brass key.",
+                 "visual_prompt": "The fox turns the brass key in the clock."},
+            ],
+        })
+        item["missing_shots"][0]["authored_context"]["authored_fields"]["visual_prompt"] = (
+            "A fox walks away from the clock."
+        )
+        request = build_packet(report)["tasks"][0]["illustration_request"]
+        self.assertEqual(request["status"], "not_prepared")
+        self.assertEqual(request["reason"], "source_visual_prompt_mismatch")
+        self.assertNotIn("prompt", request)
+
+    def test_prompt_builder_failure_is_reported_without_inventing_direction(self):
+        report = source_report()
+        item = report["items"][0]
+        item["story_context"].update({
+            "content_id": "fox-clock-story",
+            "visual_bible": {},
+            "story_beats": [
+                {"speech": "The fox checks the clock.",
+                 "visual_prompt": "The fox checks the clock."},
+                {"speech": "The fox turns the brass key.",
+                 "visual_prompt": "The fox turns the brass key."},
+            ],
+        })
+        task = build_packet(report)["tasks"][0]
+        self.assertEqual(task["illustration_request"]["status"], "not_prepared")
+        self.assertEqual(task["illustration_request"]["reason"],
+                         "art_direction_missing_visual_bible")
+        self.assertNotIn("prompt", task["illustration_request"])
+
     def test_missing_scene_id_is_explicitly_not_archive_eligible(self):
         report = source_report()
         del report["items"][0]["missing_shots"][0]["scene_id"]

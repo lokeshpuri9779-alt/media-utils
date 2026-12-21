@@ -9,6 +9,8 @@ import argparse
 import json
 from pathlib import Path
 
+from astra_v2.story_art_direction import illustration_requests
+
 MAX_STORIES = 24
 MAX_SCENES_PER_STORY = 24
 TEXT_FIELDS = (
@@ -20,6 +22,53 @@ TEXT_FIELDS = (
 
 def _text(value, limit=600):
     return " ".join(value.split())[:limit] if isinstance(value, str) else ""
+
+
+def _scene_illustration_request(context, content_id, shot, authored):
+    """Prepare an exact-scene prompt only when the source beat is independently bound.
+
+    This is a prompt handoff, not a provider call, generated asset, or approval.
+    """
+    if not isinstance(context, dict) or context.get("content_id") != content_id:
+        return {"status": "not_prepared", "reason": "story_identity_unverified"}
+    if not isinstance(authored, dict) or authored.get("source_beat_found") is not True:
+        return {"status": "not_prepared", "reason": "source_beat_unverified"}
+    beats = context.get("story_beats")
+    index = shot - 1
+    if not isinstance(beats, list) or not 0 <= index < len(beats):
+        return {"status": "not_prepared", "reason": "source_scene_unavailable"}
+    beat = beats[index]
+    fields = authored.get("authored_fields")
+    fields = fields if isinstance(fields, dict) else {}
+    source_speech = beat.get("speech") if isinstance(beat, dict) else None
+    authored_speech = fields.get("speech")
+    normalize = lambda value: " ".join(value.split()) if isinstance(value, str) else ""
+    if not normalize(source_speech) or normalize(source_speech) != normalize(authored_speech):
+        return {"status": "not_prepared", "reason": "source_beat_text_mismatch"}
+    source_visual_prompt = beat.get("visual_prompt") if isinstance(beat, dict) else None
+    authored_visual_prompt = fields.get("visual_prompt")
+    if (authored_visual_prompt is not None
+            and normalize(source_visual_prompt) != normalize(authored_visual_prompt)):
+        return {"status": "not_prepared", "reason": "source_visual_prompt_mismatch"}
+    try:
+        requests = illustration_requests(context)
+    except (TypeError, ValueError) as exc:
+        reason = str(exc).split(":", 1)[0][:96] or "art_direction_invalid"
+        return {"status": "not_prepared", "reason": reason}
+    if index >= len(requests):
+        return {"status": "not_prepared", "reason": "source_scene_request_missing"}
+    request = requests[index]
+    return {
+        "status": "prepared_not_submitted",
+        "story_content_id": content_id,
+        "review_scene_id": "",
+        "source_scene_ordinal": request["scene_id"],
+        "story_visual_sha256": request["story_visual_sha256"],
+        "prompt": request["prompt"],
+        "continuity_status": "not_verified",
+        "provider_submitted": False,
+        "asset_generated": False,
+    }
 
 
 def build_packet(report):
@@ -76,6 +125,10 @@ def build_packet(report):
                         if _text(fields.get(name))}
             brief = row.get("review_brief")
             brief = brief if isinstance(brief, dict) else {}
+            illustration_request = _scene_illustration_request(
+                context, content_id, shot, authored
+            )
+            illustration_request["review_scene_id"] = scene_id
             tasks.append({
                 "content_id": content_id,
                 "story_title": title,
@@ -94,6 +147,7 @@ def build_packet(report):
                     else "unavailable"
                 ),
                 "authored_fields": excerpts,
+                "illustration_request": illustration_request,
                 "known_cast_names": [
                     _text(x, 64) for x in brief.get("known_cast_names", [])[:12]
                     if _text(x, 64)
