@@ -1000,5 +1000,51 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertIn("begin_asset_audit(ch, len(plan), plan=plan)", renderer)
 
 
+    def test_seven_scene_frames_align_to_all_seven_authored_beats(self):
+        story = original_story()
+        story["story_beats"] = [
+            {"speech": f"Beat {i} advances the story.",
+             "visual_prompt": f"A fox performs the action for beat {i}."}
+            for i in range(1, 8)
+        ]
+        plan = [{"start": float(i), "duration": 1.0} for i in range(7)]
+        source = snapshot(story, plan)
+        digest = "a" * 64
+        receipt = {
+            "content_id": story["content_id"],
+            "video_sha256": digest,
+            "shot_count": 7,
+            "composited_shots": 7,
+            "asset_coverage_status": "full",
+            "shots": [{"shot": i, "status": "composited", "pixel_changed": True}
+                      for i in range(1, 8)],
+        }
+        times = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5]
+        manifest = {
+            "source_mp4_sha256": digest,
+            "contact_sheet_sha256": "b" * 64,
+            "sample_count": 7,
+            "sample_times_seconds": times,
+            "sample_strategy": "planned_beat_midpoints",
+            "reference_artwork": {"status": "not_configured"},
+            "wardrobe_reference_artwork": {"status": "not_configured"},
+            "semantic_quality": "not_verified",
+            "publication_approval": False,
+        }
+        packet = build_packet(source, receipt, manifest)
+        self.assertEqual(packet["sample_alignment"], "planned_storybeat_midpoints")
+        self.assertEqual(packet["frame_sample_count"], 7)
+        self.assertEqual(
+            [row["contact_sheet_frame_index"] for row in packet["beats"]],
+            list(range(1, 8)))
+        self.assertEqual(
+            [row["scene_visual_evidence"]["decoded_frame"]["alignment"]
+             for row in packet["beats"]],
+            ["timestamp_verified"] * 7)
+        self.assertEqual(packet["semantic_quality"], "not_verified")
+        self.assertFalse(packet["publication_approval"])
+        self.assertFalse(packet["publication_triggered"])
+
+
 if __name__ == "__main__":
     unittest.main()
