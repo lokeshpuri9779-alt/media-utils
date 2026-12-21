@@ -241,8 +241,6 @@ AUTHORED_ART_DIRECTION = {
             {"environment": "same greenhouse after water restoration", "visual_prompt": "Vertical cinematic science-fiction frame: the same gardener watches a single vivid blue six-petal flower open in the greenhouse soil after melted ice flows through the repaired irrigation channel; the transparent dome frames the lunar horizon, the original green leaf remains nearby, gentle hopeful light, no text."}
         ]
     },
-
-    ,
     "the-shadow-that-was-late": {
         "story_environment": "small family home with a stairwell, a locked under-stairs door and a concealed attic-film room",
         "story_cast": ["boy", "delayed shadow"],
