@@ -32,8 +32,12 @@ class SignedArtEndToEndTests(unittest.TestCase):
     def test_approved_ai_image_exports_binds_and_renders_with_valid_receipt(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            story = {"content_id": "signed-fox", "story_beats": [
-                {"speech": "The fox finds a bell."}]}
+            story = {"content_id": "signed-fox",
+                "visual_bible": {"characters": {"fox": "red fox"},
+                                 "objects": {"bell": "small brass bell"},
+                                 "locations": {"woodland": "quiet woodland clearing"}},
+                "story_beats": [{"speech": "The fox finds a bell.",
+                                 "visual_prompt": "A red fox discovers a small brass bell in a quiet woodland clearing."}]}
             queue = {"rewrites": [{"status": "awaiting_independent_editorial_approval",
                                     "story": story}]}
             with patch("astra_v2.omniroute_image_assets.image_quality_report",
@@ -60,7 +64,12 @@ class SignedArtEndToEndTests(unittest.TestCase):
     def test_unsigned_or_wrong_key_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            story = {"content_id": "fox", "story_beats": [{"speech": "The bell rings."}]}
+            story = {"content_id": "fox",
+                     "visual_bible": {"characters": {"fox": "red fox"},
+                                      "objects": {"bell": "small brass bell"},
+                                      "locations": {"woodland": "quiet woodland clearing"}},
+                     "story_beats": [{"speech": "The bell rings.",
+                                      "visual_prompt": "A red fox rings a small brass bell in a quiet woodland clearing."}]}
             queue = {"rewrites": [{"status": "awaiting_independent_editorial_approval",
                                     "story": story}]}
             with patch("astra_v2.omniroute_image_assets.image_quality_report",
