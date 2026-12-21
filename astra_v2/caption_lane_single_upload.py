@@ -72,8 +72,6 @@ def publish_caption_lane_once(
     now = now.astimezone(timezone.utc)
     if not isinstance(expected_channel_id, str) or not CHANNEL_ID_PATTERN.fullmatch(expected_channel_id):
         raise ValueError("expected_youtube_channel_id_invalid")
-    if execute and os.getenv("ASTRA_CAPTION_LANE_EXECUTE") != "1":
-        raise ValueError("live_caption_lane_execution_switch_not_enabled")
 
     root = Path(bundle_dir).resolve()
     authorization = verify_caption_lane_publish_authorization(
@@ -99,6 +97,11 @@ def publish_caption_lane_once(
         raise ValueError("single_upload_scene_coverage_not_verified")
     if authorization.get("automatic_retry_authorized") is not False:
         raise ValueError("automatic_retry_must_remain_disabled")
+
+    # Verify every signed authorization and safety invariant before checking
+    # the explicit live-execution switch. No write or upload occurs here.
+    if execute and os.getenv("ASTRA_CAPTION_LANE_EXECUTE") != "1":
+        raise ValueError("live_caption_lane_execution_switch_not_enabled")
     if authorization.get("channel_id") != expected_channel_id:
         raise ValueError("single_upload_channel_mismatch")
     if type(authorization.get("made_for_kids")) is not bool:
