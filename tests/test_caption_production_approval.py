@@ -176,6 +176,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "coverage_scope": "whole_video_caption_track",
             "caption_coverage_complete": True,
             "scene_coverage_complete": True,
+            "scene_coverage_scope": "source_scene_text_mapping_only",
             "scene_count": 1,
             "caption_phrases": 3,
             "covered_words": 14,
