@@ -26,7 +26,10 @@ class CaptionLaneQueueWritePreviewTests(unittest.TestCase):
                 "content_id": "caption-001", "title": "Test", "description": "Test",
                 "genre": "nonfiction", "format": "short", "renderer": "caption_only",
                 "synthetic": True, "media": {"sha256": "b" * 64},
-                "caption_qa": {"status": "pass"}, "content_lane": "science",
+                "caption_qa": {"status": "pass", "scene_coverage_complete": True,
+                               "scene_count": 2,
+                               "scene_coverage_scope": "source_scene_text_mapping_only"},
+                "content_lane": "science",
                 "research_sources": [],
             },
             "evidence": {
@@ -80,6 +83,12 @@ class CaptionLaneQueueWritePreviewTests(unittest.TestCase):
         self.assertFalse(report["queue_written"])
         self.assertFalse(report["published"])
         self.assertFalse((self.root / "astra-state.json").exists())
+
+    def test_rejects_missing_scene_coverage_in_queue_record(self):
+        self.preview["queue_record_preview"]["caption_qa"]["scene_coverage_complete"] = False
+        (self.root / "caption-lane-queue-preview.json").write_text(json.dumps(self.preview))
+        with self.assertRaisesRegex(ValueError, "scene_coverage_not_verified"):
+            self.build()
 
     def test_rejects_channel_mismatch(self):
         with self.assertRaisesRegex(ValueError, "channel_mismatch"):

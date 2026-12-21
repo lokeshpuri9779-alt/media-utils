@@ -78,6 +78,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
             "candidate_id": "candidate-1", "channel_id": CHANNEL,
             "expires_at": "2026-12-13T12:10:00+00:00",
             "one_public_upload_authorized": True, "automatic_retry_authorized": False,
+            "scene_coverage_complete": True, "scene_count": 1,
             "made_for_kids": False,
         }
         self.fake = FakeYoutube(CHANNEL)
@@ -104,6 +105,13 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         self.assertEqual(result["status"], "dry_run_ready_no_upload")
         self.assertEqual(self.fake.upload_calls, 0)
         self.assertFalse((self.root / "caption-lane-upload-attempt.json").exists())
+
+    def test_rejects_missing_scene_coverage_before_upload(self):
+        self.auth["scene_coverage_complete"] = False
+        with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
+            with self.assertRaisesRegex(ValueError, "single_upload_scene_coverage_not_verified"):
+                self.call(execute=True)
+        self.assertEqual(self.fake.upload_calls, 0)
 
     def test_live_upload_requires_explicit_environment_switch(self):
         with patch.dict(os.environ, {}, clear=True):

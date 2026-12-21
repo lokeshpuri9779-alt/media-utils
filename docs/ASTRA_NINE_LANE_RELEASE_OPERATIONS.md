@@ -78,7 +78,11 @@ The caption sidecar's scene mapping is deterministic evidence, not an independen
 review. The signed audiovisual QA registry must also include
 `scene_coverage_complete: true` and a `scene_count` matching the number of
 spoken source scenes. Production-integration QA combines both checks; missing
-or mismatched attestation remains a blocker in the publisher projection.
+or mismatched attestation remains a blocker in the publisher projection. The
+queue preview, queue-write preview, release authorization, final publish
+authorization, and one-shot upload boundary each recheck the attestation and
+matching scene count. A downstream preview cannot restore a missing upstream
+attestation.
 
 This field proves source-scene text mapping only. It does not claim forced
 audio alignment or prove that estimated caption timestamps match every spoken

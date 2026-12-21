@@ -24,6 +24,8 @@ class CaptionLaneQueuePreviewTests(unittest.TestCase):
             "media": "rayvan-short.mp4",
             "caption_qa": {"status": "pass", "burned_in": True,
                            "covered_scenes": 3, "scene_count": 3,
+                           "scene_coverage_complete": True,
+                           "scene_coverage_scope": "source_scene_text_mapping_only",
                            "covered_words": 20},
             "content_lane": "science", "research_sources": [],
             "approved": False, "production_ready": False, "published": False,
@@ -59,6 +61,7 @@ class CaptionLaneQueuePreviewTests(unittest.TestCase):
             "verified": True, "candidate_id": self.candidate["content_id"],
             "candidate_sha256": "a" * 64, "video_sha256": "b" * 64,
             "captions_sha256": "c" * 64,
+            "caption_qa": self.candidate["caption_qa"],
             "production_approved": False, "production_ready": False,
             "publisher_eligible": False, "queue_written": False, "published": False,
         }
@@ -87,6 +90,21 @@ class CaptionLaneQueuePreviewTests(unittest.TestCase):
         for key in ("production_approved", "production_ready", "publisher_eligible",
                     "queue_written", "published"):
             self.assertIs(preview[key], False)
+
+    def test_rejects_missing_signed_scene_coverage(self):
+        self.verified["caption_qa"]["scene_coverage_complete"] = False
+        with self.assertRaisesRegex(ValueError, "scene_coverage_not_verified"):
+            self.build()
+
+    def test_rejects_projection_scene_qa_mismatch(self):
+        self.verified["caption_qa"] = dict(self.candidate["caption_qa"])
+        self.projection["publisher_candidate_projection"]["caption_qa"]["scene_count"] = 2
+        projection_raw = json.dumps(self.projection).encode()
+        (self.root / "publisher-candidate-projection.json").write_bytes(projection_raw)
+        self.bridge["projection_sha256"] = __import__("hashlib").sha256(projection_raw).hexdigest()
+        (self.root / "projection-admission-preflight.json").write_text(json.dumps(self.bridge))
+        with self.assertRaisesRegex(ValueError, "projection_scene_qa_mismatch"):
+            self.build()
 
     def test_rejects_changed_durable_snapshot(self):
         self.state_path.write_text(json.dumps({

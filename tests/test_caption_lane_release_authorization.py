@@ -29,6 +29,13 @@ class CaptionLaneReleaseAuthorizationTests(unittest.TestCase):
             "schema": "astra.caption.lane_queue_preview.v1",
             "candidate_id": "caption-release-01",
             "lane": "caption_only_nonfiction",
+            "queue_record_preview": {
+                "content_id": "caption-release-01",
+                "caption_qa": {
+                    "scene_coverage_complete": True, "scene_count": 1,
+                    "scene_coverage_scope": "source_scene_text_mapping_only",
+                },
+            },
             "release_authorization_required": True,
             "release_authorized": False,
             "production_approved": False, "production_ready": False,
@@ -50,6 +57,13 @@ class CaptionLaneReleaseAuthorizationTests(unittest.TestCase):
             serialization.Encoding.Raw, serialization.PublicFormat.Raw)
         self.public_b64 = base64.b64encode(public).decode("ascii")
         self.auth_path = self.root / "release-authorization.json"
+        self.production_verified = {
+            "verified": True, "candidate_id": "caption-release-01",
+            "caption_qa": {
+                "scene_coverage_complete": True, "scene_count": 1,
+                "scene_coverage_scope": "source_scene_text_mapping_only",
+            },
+        }
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -72,7 +86,7 @@ class CaptionLaneReleaseAuthorizationTests(unittest.TestCase):
 
     def verify(self):
         with patch("astra_v2.caption_lane_release_authorization.verify_caption_production_approval",
-                   return_value={"verified": True}):
+                   return_value=self.production_verified):
             return verify_caption_lane_release_authorization(
                 bundle_dir=self.bundle, authorization_path=self.auth_path,
                 release_public_key=self.public_b64, independent_public_key="video",
@@ -86,6 +100,19 @@ class CaptionLaneReleaseAuthorizationTests(unittest.TestCase):
         self.assertFalse(result["publisher_eligible"])
         self.assertFalse(result["queue_written"])
         self.assertFalse(result["published"])
+
+    def test_rejects_missing_independent_scene_coverage(self):
+        self.production_verified["caption_qa"]["scene_coverage_complete"] = False
+        self.sign()
+        with self.assertRaisesRegex(ValueError, "release_scene_coverage_not_verified"):
+            self.verify()
+
+    def test_rejects_preview_scene_qa_mismatch(self):
+        self.preview["queue_record_preview"]["caption_qa"]["scene_count"] = 2
+        self.preview_path.write_text(json.dumps(self.preview, sort_keys=True), encoding="utf-8")
+        self.sign()
+        with self.assertRaisesRegex(ValueError, "release_scene_qa_mismatch"):
+            self.verify()
 
     def test_rejects_preview_hash_mismatch(self):
         self.sign(preview_hash="0" * 64)

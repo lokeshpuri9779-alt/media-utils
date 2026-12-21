@@ -71,11 +71,23 @@ def verify_caption_lane_release_authorization(
     )
     if production.get("verified") is not True:
         raise ValueError("caption_production_receipt_not_verified")
+    production_qa = production.get("caption_qa")
+    if (not isinstance(production_qa, dict)
+            or production_qa.get("scene_coverage_complete") is not True
+            or type(production_qa.get("scene_count")) is not int
+            or production_qa.get("scene_count") < 1):
+        raise ValueError("caption_lane_release_scene_coverage_not_verified")
 
     preview, preview_raw = _read(
         root / "caption-lane-queue-preview.json", "caption_lane_preview")
     if preview.get("schema") != PREVIEW_SCHEMA:
         raise ValueError("caption_lane_preview_schema_invalid")
+    if preview.get("candidate_id") != production.get("candidate_id"):
+        raise ValueError("caption_lane_release_candidate_mismatch")
+    queue_record = preview.get("queue_record_preview")
+    if (not isinstance(queue_record, dict)
+            or queue_record.get("caption_qa") != production_qa):
+        raise ValueError("caption_lane_release_scene_qa_mismatch")
     if preview.get("lane") != "caption_only_nonfiction":
         raise ValueError("caption_lane_preview_lane_invalid")
     if preview.get("release_authorization_required") is not True or preview.get("release_authorized") is not False:
@@ -139,6 +151,8 @@ def verify_caption_lane_release_authorization(
     return {
         "status": "caption_lane_queue_integration_authorization_verified",
         "candidate_id": preview["candidate_id"],
+        "scene_coverage_complete": True,
+        "scene_count": production_qa["scene_count"],
         "authorized_by": signer,
         "expires_at": expires_at.isoformat(),
         "queue_integration_authorized": True,

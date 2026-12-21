@@ -30,7 +30,10 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
         self.preview = {
             "schema": "astra.caption.lane_queue_write_preview.v1",
             "candidate_id": "candidate-1", "channel_id": CHANNEL,
-            "queue_record": {"content_id": "candidate-1", "renderer": "caption_only"},
+            "queue_record": {
+                "content_id": "candidate-1", "renderer": "caption_only",
+                "caption_qa": {"scene_coverage_complete": True, "scene_count": 1},
+            },
             "evidence": {"candidate_sha256": "a"*64, "video_sha256": "b"*64,
                          "captions_sha256": "c"*64,
                          "platform_preflight_status": "caption_lane_platform_preflight_verified_read_only",
@@ -86,7 +89,8 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
         return (
             patch("astra_v2.caption_lane_publish_authorization.verify_caption_lane_release_authorization",
                   return_value={"status": "caption_lane_queue_integration_authorization_verified",
-                                "candidate_id": "candidate-1"}),
+                                "candidate_id": "candidate-1",
+                                "scene_coverage_complete": True, "scene_count": 1}),
             patch("astra_v2.caption_lane_publish_authorization.verify_caption_lane_platform_preflight",
                   return_value={"status": "caption_lane_platform_preflight_verified_read_only",
                                 "candidate_id": "candidate-1", "channel_id": CHANNEL,
@@ -102,6 +106,23 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
         self.assertTrue(result["one_public_upload_authorized"])
         self.assertFalse(result["automatic_retry_authorized"])
         self.assertFalse(result["published"])
+
+    def test_rejects_missing_scene_coverage_in_release_receipt(self):
+        p1, p2 = self.patch_upstream()
+        with patch(
+            "astra_v2.caption_lane_publish_authorization.verify_caption_lane_release_authorization",
+            return_value={"status": "caption_lane_queue_integration_authorization_verified",
+                          "candidate_id": "candidate-1",
+                          "scene_coverage_complete": False, "scene_count": 1},
+        ), p2, self.assertRaisesRegex(ValueError, "publish_scene_coverage_not_verified"):
+            self.call()
+
+    def test_rejects_queue_record_scene_count_mismatch(self):
+        self.preview["queue_record"]["caption_qa"]["scene_count"] = 2
+        (self.root / "caption-lane-queue-write-preview.json").write_text(json.dumps(self.preview))
+        p1, p2 = self.patch_upstream()
+        with p1, p2, self.assertRaisesRegex(ValueError, "publish_scene_qa_mismatch"):
+            self.call()
 
     def test_rejects_queue_media_hashes_not_bound_to_platform_preflight(self):
         p1, p2 = self.patch_upstream()
