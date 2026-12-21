@@ -2,8 +2,11 @@
 
 ## Daily generation
 
-The scheduled `ASTRA Parallel Caption Shorts Batch` workflow runs at 01:00 UTC
-(06:30 India Standard Time). It generates one review package for each lane:
+The scheduled `ASTRA Parallel Caption Shorts Batch` workflow is triggered every
+15 minutes. Each run selects one lane and generates one review package; the
+nine lanes rotate across successive runs. A 15-minute trigger is not a guarantee
+that a Short completes every 15 minutes. Generation time, runner availability,
+and GitHub Actions scheduling can delay or coalesce runs.
 
 1. `brain_puzzle`
 2. `science_explained`
@@ -91,10 +94,12 @@ publisher eligibility, queue admission, or upload authorization.
 
 ## Actual batch execution limits
 
-The daily generation workflow runs at 01:00 UTC (06:30 IST), uses
-`max-parallel: 3`, and runs the nine lanes in three waves after its cache
-preparation job. Its aggregator may update shared originality history after
-the batch completes. It does not publish. Main-branch pushes must never wake
+The generation workflow uses a 15-minute cron trigger and selects exactly one
+lane per run after its shared cache-preparation job. It rotates through the nine
+lanes using the GitHub run number. This is trigger cadence, not a throughput
+promise: a lane can take longer than 15 minutes, and GitHub scheduled runs may
+be delayed or coalesced. The aggregator may update shared originality history
+after a lane completes. It does not publish. Main-branch pushes must never wake
 the production publisher; only the five-minute scheduled queue-check event
 may do so.
 
