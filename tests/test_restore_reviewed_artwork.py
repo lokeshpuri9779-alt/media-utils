@@ -36,8 +36,8 @@ class RestoreArtworkTests(unittest.TestCase):
             image.save(source)
             digest = hashlib.sha256(source.read_bytes()).hexdigest()
             receipt = root / "receipt.json"
-            receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "assets": [
-                {"id": "scene-001", "category": "background", "story_content_id": "story-a",
+            receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "approved": 0, "assets": [
+                {"id": "scene-001", "status": "pending_review", "source_status": "review_only", "category": "background", "story_content_id": "story-a",
                  "scene_id": "001", "artifact": {"sha256": digest, "uri": "test://art"}}]}))
             decisions = root / "decisions.json"
             decisions.write_text("{}")
