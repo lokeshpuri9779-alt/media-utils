@@ -73,6 +73,21 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertIn("execution_mode", WORKFLOW)
         self.assertNotIn("ASTRA_SERIAL_JOURNAL_WRITE", WORKFLOW)
 
+    def test_builds_review_only_journal_pr_proposal_artifact_without_writes(self):
+        proposal = WORKFLOW.index("Build review-only journal proposal artifact without writing")
+        preserved = WORKFLOW.index("Preserve review-only journal proposal artifact")
+        journal_snapshot = WORKFLOW.index("Preserve verified serial journal snapshot artifact")
+        self.assertLess(proposal, preserved)
+        self.assertLess(proposal, journal_snapshot)
+        self.assertIn("build_journal_pr_proposal", WORKFLOW)
+        self.assertIn('expected_base_sha=readback["ref_sha"]', WORKFLOW)
+        self.assertIn('plan.get("status") != "next_item_acceptance_planned"', WORKFLOW)
+        self.assertIn('"pull_request_created":False', WORKFLOW)
+        self.assertIn('"write_performed":False', WORKFLOW)
+        self.assertIn("astra-caption-journal-pr-proposal-${{ github.run_id }}", WORKFLOW)
+        self.assertIn("contents: read", WORKFLOW)
+        self.assertNotIn("pull-requests: write", WORKFLOW)
+
     def test_serial_journal_artifact_is_created_with_valid_json_newline(self):
         self.assertIn("Preserve verified serial journal snapshot artifact", WORKFLOW)
         self.assertIn("validate_serial_journal(journal)", WORKFLOW)
