@@ -22,9 +22,9 @@ class PreparationTests(unittest.TestCase):
             receipt = root / "receipt.json"
             decisions = root / "decisions.json"
             story.write_text(json.dumps({"content_id": "story-a"}))
-            row = {"id": "x", "story_content_id": "story-b", "scene_id": "001",
+            row = {"id": "x", "status": "pending_review", "source_status": "review_only", "story_content_id": "story-b", "scene_id": "001",
                    "category": "background", "artifact": {"sha256": "a" * 64, "uri": "test://art"}}
-            receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "assets": [row]}))
+            receipt.write_text(json.dumps({"schema": "astra.artwork.archive.v1", "approved": 0, "assets": [row]}))
             decisions.write_text(json.dumps({"x": signed_archive_review(row, self.private_key)}))
             with patch("studio_renderer.make_plan", return_value=[{}]):
                 with self.assertRaisesRegex(ValueError, "approved_artwork_identity_mismatch"):
