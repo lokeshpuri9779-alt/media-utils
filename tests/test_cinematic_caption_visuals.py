@@ -24,6 +24,20 @@ class CinematicCaptionVisualTests(unittest.TestCase):
             with Image.open(first) as a, Image.open(second) as b:
                 self.assertIsNotNone(ImageChops.difference(a, b).getbbox())
 
+    def test_literal_narrated_objects_select_semantic_scene_motifs(self):
+        from astra_v2.cinematic_caption_visuals import _semantic_motif
+
+        self.assertEqual(_semantic_motif("The rocket enters orbit."), "rocket")
+        self.assertEqual(_semantic_motif("A clock marks the final minute."), "clock")
+        self.assertEqual(_semantic_motif("A completely abstract idea."), None)
+
+    def test_semantic_motifs_change_the_rendered_scene_plate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            rocket = create_scene_plate("The rocket enters orbit.", Path(temp) / "rocket.png", 4)
+            clock = create_scene_plate("The clock marks one minute.", Path(temp) / "clock.png", 4)
+            with Image.open(rocket) as a, Image.open(clock) as b:
+                self.assertIsNotNone(ImageChops.difference(a, b).getbbox())
+
     def test_caption_overlay_is_transparent_and_not_a_card(self):
         with tempfile.TemporaryDirectory() as temp:
             path = create_floating_caption("The answer changes everything.", Path(temp) / "caption.png", 0)
