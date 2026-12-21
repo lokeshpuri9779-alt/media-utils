@@ -368,7 +368,8 @@ def _load_history(path: Path) -> list[dict]:
 def _build_prompt(lane: str, history: list[dict], seed: int,
                   sources: list[dict] | None = None,
                   retry_feedback: str | None = None,
-                  duration_profile: str = LEGACY_REVIEW) -> str:
+                  duration_profile: str = LEGACY_REVIEW,
+                  retry_candidate: dict | None = None) -> str:
     recent = [
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
         for row in history[-5:]
@@ -410,6 +411,13 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     direction = creative_direction(lane, seed)
     retry_block = (
         "IMPORTANT CORRECTION FROM THE PREVIOUS ATTEMPT: " + retry_feedback +
+        (
+            " The previous candidate is included below. Repair that candidate instead of starting over; "
+            "preserve its valid premise, factual claims, title, question, and passing scenes. Change only "
+            "the fields required by the validation feedback. Previous candidate JSON: "
+            + json.dumps(retry_candidate, ensure_ascii=False) + ". "
+            if isinstance(retry_candidate, dict) else ""
+        ) +
         " Correct structural or formatting issues while preserving natural narration. "
         if retry_feedback else ""
     )
@@ -647,9 +655,13 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     )
     last_error = None
     retry_feedback = None
+    retry_candidate = None
     validated = None
     for attempt in range(8):
-        prompt = _build_prompt(lane, history, seed + attempt, sources, retry_feedback, duration_profile)
+        prompt = _build_prompt(
+            lane, history, seed + attempt, sources, retry_feedback, duration_profile,
+            retry_candidate=retry_candidate,
+        )
         messages = [
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
             {"role": "user", "content": prompt},
@@ -705,6 +717,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             preview = repr(raw[:400]) if isinstance(raw, str) else repr(raw)
             finish_reason = choice.get("finish_reason", "unknown")
             retry_feedback = f"{type(exc).__name__}: {exc}"
+            retry_candidate = parsed if isinstance(parsed, dict) else None
             if "News source action mismatch" in str(exc):
                 retry_feedback = (
                     "The latest independent news headline reports that the legal plea was withdrawn. "

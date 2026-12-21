@@ -401,6 +401,23 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("preserving natural narration", prompt)
         self.assertNotIn("recount every scene", prompt)
 
+    def test_retry_prompt_preserves_previous_candidate_for_targeted_repair(self):
+        previous = {
+            "title": "A Test Story",
+            "premise": "A specific premise that should survive a targeted correction.",
+            "question": "What would you choose in this situation?",
+            "performance_scenes": [{"role": "hook", "speech": "A short opening line."}],
+        }
+        prompt = _build_prompt(
+            "brain_puzzle", [], 42,
+            retry_feedback="Correct the missing scene role",
+            retry_candidate=previous,
+        )
+        self.assertIn("Repair that candidate instead of starting over", prompt)
+        self.assertIn("preserve its valid premise, factual claims, title, question, and passing scenes", prompt)
+        self.assertIn('"title": "A Test Story"', prompt)
+        self.assertIn("A specific premise that should survive a targeted correction.", prompt)
+
     def test_prompt_selects_an_engagement_mechanic(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("engagement mechanic", prompt)
