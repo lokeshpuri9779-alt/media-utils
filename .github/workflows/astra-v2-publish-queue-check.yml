@@ -112,8 +112,8 @@ jobs:
           echo 'ASTRA_QUEUE_CHECK=pending_status_poller_wake_sent'
 
       - name: Wake the verified publisher
-        # Only a real scheduled tick may wake production. Manual runs are dry-run diagnostics.
-        if: (github.event_name == 'schedule' || github.event_name == 'push') && github.ref == 'refs/heads/main' && steps.active.outputs.dispatch == 'true'
+        # Only the five-minute schedule may wake production. Pushes are validation-only.
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && steps.active.outputs.dispatch == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
