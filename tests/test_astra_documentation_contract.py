@@ -6,6 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = (ROOT / "docs/ASTRA_SHORTS_RUNTIME_POLICY.md").read_text(encoding="utf-8")
 RELEASE = (ROOT / "docs/ASTRA_NINE_LANE_RELEASE_OPERATIONS.md").read_text(encoding="utf-8")
 QUICKSTART = (ROOT / "astra_v2/CAPTION_ONLY_QUICKSTART.md").read_text(encoding="utf-8")
+COORDINATOR_DESIGN = (ROOT / "docs/ASTRA_NINE_LANE_COORDINATOR_DESIGN.md").read_text(encoding="utf-8")
 BATCH = (ROOT / ".github/workflows/astra-parallel-caption-batch.yml").read_text(encoding="utf-8")
 PUBLISH = (ROOT / ".github/workflows/astra-v2-publish-queue-check.yml").read_text(encoding="utf-8")
 RELEASE_WORKFLOW = (ROOT / ".github/workflows/astra-caption-release-bundle.yml").read_text(encoding="utf-8")
@@ -31,6 +32,11 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("daily at 06:30 IST", QUICKSTART)
         self.assertIn("Three CPU-heavy lane jobs", QUICKSTART)
         self.assertIn("max-parallel: 3", RELEASE)
+
+    def test_docs_do_not_claim_current_branch_protection(self):
+        self.assertIn("both `main` and", COORDINATOR_DESIGN)
+        self.assertIn("currently unprotected", COORDINATOR_DESIGN)
+        self.assertIn("required future precondition", COORDINATOR_DESIGN)
 
     def test_main_push_cannot_wake_production_publisher(self):
         step = PUBLISH.split("- name: Wake the verified publisher", 1)[1]
