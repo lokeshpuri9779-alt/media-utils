@@ -96,6 +96,15 @@ class CaptionLaneQueuePreviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "scene_coverage_not_verified"):
             self.build()
 
+    def test_rejects_projection_scene_qa_mismatch(self):
+        self.projection["publisher_candidate_projection"]["caption_qa"]["scene_count"] = 2
+        projection_raw = json.dumps(self.projection).encode()
+        (self.root / "publisher-candidate-projection.json").write_bytes(projection_raw)
+        self.bridge["projection_sha256"] = __import__("hashlib").sha256(projection_raw).hexdigest()
+        (self.root / "projection-admission-preflight.json").write_text(json.dumps(self.bridge))
+        with self.assertRaisesRegex(ValueError, "projection_scene_qa_mismatch"):
+            self.build()
+
     def test_rejects_changed_durable_snapshot(self):
         self.state_path.write_text(json.dumps({
             "version": 2, "published": {}, "pending": {}, "attempts": 0,
