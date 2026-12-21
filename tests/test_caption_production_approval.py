@@ -31,6 +31,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         self.candidate = {
             "content_id": "caption-prod-test", "title": "A useful short",
             "approved": False, "production_ready": False, "published": False,
+            "performance_scenes": [{"scene_id": "scene-1", "speech": "A useful spoken line."}],
         }
         self.packet = {
             "packet_type": "caption_short_production_review",
@@ -47,7 +48,16 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         ):
             (self.root / name).write_text(json.dumps(data))
         (self.root / "rayvan-short.mp4").write_bytes(b"mp4 sample")
-        (self.root / "rayvan-short.captions.json").write_text('{"captions":[1]}')
+        (self.root / "rayvan-short.captions.json").write_text(json.dumps({
+            "scene_caption_coverage_complete": True,
+            "scene_caption_coverage": [{
+                "scene_index": 1, "scene_id": "scene-1", "expected_words": 4,
+                "captioned_words": 4, "coverage_complete": True,
+            }],
+            "captions": [{
+                "scene_index": 1, "scene_id": "scene-1", "caption": "A useful spoken line.",
+            }],
+        }))
         self.review = {
             "candidate_id": self.candidate["content_id"],
             "candidate_sha256": hashlib.sha256(_canonical(self.candidate)).hexdigest(),
@@ -58,6 +68,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "captioned_words": 14,
             "burned_in_caption_evidence": True,
             "caption_coverage_complete": True,
+            "scene_coverage_complete": True,
         }
         self.qa_record = {"content_id": self.review["candidate_id"], "reviewer": "qa-01"}
         self.qa_path = Path(self.qa_tmp.name) / "qa.json"
@@ -160,6 +171,7 @@ class CaptionProductionApprovalTests(unittest.TestCase):
             "burned_in": True,
             "coverage_scope": "whole_video_caption_track",
             "caption_coverage_complete": True,
+            "scene_coverage_complete": True,
             "caption_phrases": 3,
             "covered_words": 14,
             "failures": [],
