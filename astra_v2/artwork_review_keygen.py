@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -48,7 +49,7 @@ def generate_keypair(private_key_path, public_key_path):
         "private_key_mode": "0600",
         "public_key_path": str(public_path),
         "public_key_base64": public_b64,
-        "public_key_sha256": __import__("hashlib").sha256(
+        "public_key_sha256": hashlib.sha256(
             base64.b64decode(public_b64)).hexdigest(),
         "private_key_printed": False,
     }
