@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, generate, _load_history, _fingerprint
+from astra_v2.github_local_story_generator import LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -557,6 +557,25 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         item = sample()
         item["performance_scenes"][0]["speech"] = "The lighthouse flashed twice. 24 words. 24 words."
         self.assertTrue(validate_candidate(item)["word_count"] > 0)
+
+    def test_editorial_evidence_status_marks_unsourced_claim_sensitive_lanes(self):
+        status = editorial_evidence_status("science_explained", [])
+        self.assertEqual(status["source_context_status"], "not_supplied")
+        self.assertTrue(status["human_fact_check_required"])
+        self.assertFalse(status["publication_blocked"])
+
+    def test_editorial_evidence_status_does_not_treat_sources_as_verified(self):
+        status = editorial_evidence_status(
+            "science_explained", [{"title": "One source"}]
+        )
+        self.assertEqual(status["source_context_status"], "provided_unverified")
+        self.assertEqual(status["source_count"], 1)
+        self.assertTrue(status["human_fact_check_required"])
+
+    def test_creative_lane_does_not_require_fact_check_metadata(self):
+        status = editorial_evidence_status("mystery", [])
+        self.assertEqual(status["source_context_status"], "not_applicable")
+        self.assertFalse(status["human_fact_check_required"])
 
     def test_source_context_is_optional_for_every_lane(self):
         for lane in LANES:
