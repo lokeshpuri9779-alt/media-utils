@@ -26,7 +26,7 @@ def _traffic_number(value: str) -> int:
 
 SENSITIVE_TREND_RE = re.compile(
     r'\b(election|vote|president|prime minister|minister|government|war|missile|attack|shooting|'
-    r'killed|dead|death|earthquake|flood|cyclone|hurricane|outbreak|vaccine|disease|health|hospital|'
+    r'killed|dead|death|earthquake|flood|cyclone|hurricane|tornado|storm|wildfire|evacuation|tsunami|landslide|blizzard|heatwave|severe weather|outbreak|vaccine|disease|health|hospital|'
     r'stock|crypto|bitcoin|market crash|bank|inflation|interest rate|lawsuit|court|arrest)\b', re.I
 )
 
