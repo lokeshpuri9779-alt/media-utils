@@ -25,6 +25,51 @@ def _read(path: Path):
     return value
 
 
+def _scene_caption_mapping_complete(candidate: dict, sidecar: dict) -> bool:
+    """Verify every spoken source scene maps to its exact ordered burned-in caption text."""
+    scenes = candidate.get("performance_scenes")
+    captions = sidecar.get("captions")
+    if not isinstance(scenes, list) or not scenes or not isinstance(captions, list) or not captions:
+        return False
+    expected = {}
+    for index, scene in enumerate(scenes, start=1):
+        if not isinstance(scene, dict):
+            return False
+        speech = " ".join(str(scene.get("speech") or scene.get("narration") or "").split())
+        if not speech:
+            continue
+        scene_id = str(scene.get("scene_id") or scene.get("id") or f"scene_{index:02d}").strip()
+        if not scene_id or scene_id in expected:
+            return False
+        expected[scene_id] = {"scene_index": index, "words": speech.split(), "captions": []}
+    if not expected:
+        return False
+    for row in captions:
+        if not isinstance(row, dict):
+            return False
+        scene_id = row.get("scene_id")
+        scene = expected.get(scene_id)
+        if (scene is None or row.get("scene_index") != scene["scene_index"]
+                or not isinstance(row.get("caption"), str) or not row["caption"].strip()):
+            return False
+        scene["captions"].extend(row["caption"].split())
+    summary = sidecar.get("scene_caption_coverage")
+    if sidecar.get("scene_caption_coverage_complete") is not True or not isinstance(summary, list):
+        return False
+    summary_by_id = {row.get("scene_id"): row for row in summary if isinstance(row, dict)}
+    if len(summary_by_id) != len(expected):
+        return False
+    for scene_id, scene in expected.items():
+        coverage = summary_by_id.get(scene_id)
+        if (scene["captions"] != scene["words"] or not isinstance(coverage, dict)
+                or coverage.get("scene_index") != scene["scene_index"]
+                or coverage.get("expected_words") != len(scene["words"])
+                or coverage.get("captioned_words") != len(scene["words"])
+                or coverage.get("coverage_complete") is not True):
+            return False
+    return True
+
+
 def build_caption_publisher_compatibility_audit(
     *, bundle_dir, independent_public_key, editorial_public_key,
     qa_registry_path, qa_public_key, production_public_key, output_path=None,
@@ -71,6 +116,7 @@ def build_caption_publisher_compatibility_audit(
 
     # Publishing has no fixed duration band; only a valid, positive media duration is required.
     profile_min, profile_max, profile_min_inclusive, profile_max_inclusive = PROFILES[duration_profile]
+    scene_coverage_complete = _scene_caption_mapping_complete(candidate, sidecar)
     publisher_required = {
         "content_id": bool(candidate_id),
         "title": bool(isinstance(candidate.get("title"), str) and candidate["title"].strip()),
@@ -83,9 +129,7 @@ def build_caption_publisher_compatibility_audit(
         "production_ready": candidate.get("production_ready") is True,
         "caption_qa.status_pass": caption_qa["status"] == "pass",
         "caption_qa.burned_in_true": caption_qa["burned_in"] is True,
-        # The continuous narration track has no source-scene mapping. Do not
-        # infer scene coverage from whole-video word coverage.
-        "caption_qa.scene_coverage_complete": False,
+        "caption_qa.scene_coverage_complete": scene_coverage_complete,
         "caption_qa.words_covered": caption_qa["covered_words"] > 0,
     }
     caption_rows = sidecar.get("captions")
@@ -127,10 +171,11 @@ def build_caption_publisher_compatibility_audit(
         "signed_decision_is_for_production_integration_not_release_authorization",
         "candidate_production_ready_is_not_true",
          "publisher_requires_burned_in_caption_qa_and_complete_scene_and_word_coverage",
-        "caption_renderer_has_no_per_scene_caption_mapping",
         "fresh_publisher_duplicate_history_and_live_youtube_ids_not_checked_by_this_offline_audit",
         "daily_quota_and_minimum_upload_spacing_must_be_rechecked_at_release_time",
     ]
+    if not scene_coverage_complete:
+        blockers.append("caption_renderer_has_no_per_scene_caption_mapping")
     if not profile_duration_pass:
         blockers.append("actual_render_duration_fails_selected_duration_profile")
     if not publisher_required["description"]:
@@ -165,7 +210,7 @@ def build_caption_publisher_compatibility_audit(
             "renderer": "caption_only",
             "synthetic": candidate.get("synthetic"),
             "media": "rayvan-short.mp4",
-            "caption_qa": caption_qa,
+            "caption_qa": dict(caption_qa, scene_coverage_complete=scene_coverage_complete),
         },
         "blockers": blockers,
         "publisher_compatible": False,
