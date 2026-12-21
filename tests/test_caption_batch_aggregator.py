@@ -172,7 +172,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             }
             (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
 
-            validated, package = validate_rendered_package(candidate_path)
+            with patch("astra_v2.caption_batch_aggregator.probe_video_duration", return_value=53.0):
+                validated, package = validate_rendered_package(candidate_path)
 
             self.assertEqual(validated["content_type"], "science_explained")
             self.assertEqual(package["duration_seconds"], 53.0)
