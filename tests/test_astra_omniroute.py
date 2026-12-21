@@ -56,7 +56,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Beat 1 repair: visual tag 'fox' does not match", guidance)
         self.assertIn("The Fox and the Rain Map", guidance)
         self.assertIn('"visual": "fox"', guidance)
-        self.assertIn("Beat 2", guidance)
+        self.assertIn("A fox walking beside a stream in the forest.", guidance)
         self.assertNotIn("fixed word counts", guidance)
 
     def test_all_provider_prompts_require_fast_suspense_and_fuller_narration(self):
