@@ -255,6 +255,8 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_editorial_shortlist_handoff.py' -v
           python -m unittest discover -s tests -p 'test_editorial_workflow_handoff.py' -v
+          python -m unittest discover -s tests -p 'test_meta_youtube_upload.py' -v
+          python -m unittest discover -s tests -p 'test_meta_verify_handoff.py' -v
       - name: Audit configured intake with complete current history
         run: |
           set -euo pipefail
