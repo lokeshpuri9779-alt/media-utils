@@ -59,6 +59,12 @@ class OmniRouteReviewRenderRegression(unittest.TestCase):
             with patch.dict("os.environ", {"ASTRA_ART_REVIEW_PUBLIC_KEY": wrong_public_key}):
                 self.assertEqual(load_assets(manifest), [])
             self.assertEqual(assets[0]["review_status"], "approved")
+            wrong_request = json.loads(manifest.read_text())
+            wrong_request["assets"][0]["request_sha256"] = hashlib.sha256(b"different prompt").hexdigest()
+            manifest.write_text(json.dumps(wrong_request))
+            self.assertEqual(load_assets(manifest), [])
+            export_reviewed_render_manifest(preproduction, root / "warehouse",
+                                            {request_id: decision}, manifest)
             bound = bind_reviewed_scenes([{"speech": "An action occurs"}],
                                          "story-001", manifest)
             frame = Image.new("RGB", (1080, 1920), (0, 0, 0))
