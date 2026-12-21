@@ -11,7 +11,8 @@ def validate_package(story_path, receipt_path, decisions_path):
     content_id = story.get("content_id")
     if not isinstance(content_id, str) or not content_id:
         raise ValueError("story_content_id_required")
-    if (receipt.get("schema") != "astra.artwork.archive.v1" or receipt.get("approved") != 0\n            or not isinstance(receipt.get("assets"), list)):
+    if (receipt.get("schema") != "astra.artwork.archive.v1" or receipt.get("approved") != 0
+            or not isinstance(receipt.get("assets"), list)):
         raise ValueError("invalid_archive_receipt")
     if not isinstance(decisions, dict):
         raise ValueError("invalid_review_decisions")
