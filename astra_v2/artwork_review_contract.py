@@ -83,3 +83,23 @@ def trusted_public_key(value: str | None = None) -> str:
     if not isinstance(key, str) or not key.strip():
         raise ValueError("trusted independent artwork reviewer public key is missing")
     return key.strip()
+
+
+def archive_artwork_request_sha256(row: dict) -> str:
+    """Bind a review to one immutable archive row, including its remote artifact locator."""
+    if not isinstance(row, dict) or not isinstance(row.get("artifact"), dict):
+        raise ValueError("invalid_archive_artwork_row")
+    artifact = row["artifact"]
+    payload = {
+        "asset_id": row.get("id"),
+        "category": row.get("category"),
+        "story_content_id": row.get("story_content_id"),
+        "scene_id": row.get("scene_id"),
+        "artifact_sha256": artifact.get("sha256"),
+        "artifact_uri": artifact.get("uri"),
+    }
+    if not all(isinstance(payload[key], str) and payload[key].strip()
+               for key in ("asset_id", "category", "story_content_id", "scene_id",
+                           "artifact_sha256", "artifact_uri")):
+        raise ValueError("archive_artwork_identity_missing")
+    return hashlib.sha256(canonical(payload)).hexdigest()
