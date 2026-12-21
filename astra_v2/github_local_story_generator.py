@@ -87,7 +87,7 @@ WHAT_IF_PROMPT = (
 )
 
 WHAT_IF_MARKERS = re.compile(
-    r"\\b(?:what if|imagine|suppose|if|could|would|might|hypothetical(?:ly)?|scenario)\\b",
+    r"\b(?:what if|imagine|suppose|if|could|would|might|hypothetical(?:ly)?|scenario)\b",
     re.IGNORECASE,
 )
 
