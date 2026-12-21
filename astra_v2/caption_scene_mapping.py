@@ -24,20 +24,26 @@ def scene_caption_mapping_report(candidate: dict, sidecar: dict) -> dict:
         expected[scene_id] = {"scene_index": index, "words": speech.split(), "captions": []}
     if not expected:
         return {"complete": False, "scene_count": 0, "reason": "spoken_source_scenes_missing"}
+    last_scene_index = 0
     for row in captions:
         if not isinstance(row, dict):
             return {"complete": False, "scene_count": len(expected), "reason": "caption_row_invalid"}
         scene_id = row.get("scene_id")
         scene = expected.get(scene_id)
-        if (scene is None or row.get("scene_index") != scene["scene_index"]
+        scene_index = row.get("scene_index")
+        if (scene is None or scene_index != scene["scene_index"]
+                or type(scene_index) is not int or scene_index < last_scene_index
                 or not isinstance(row.get("caption"), str) or not row["caption"].strip()):
-            return {"complete": False, "scene_count": len(expected), "reason": "caption_scene_identity_mismatch"}
+            return {"complete": False, "scene_count": len(expected), "reason": "caption_scene_identity_or_order_mismatch"}
+        last_scene_index = scene_index
         scene["captions"].extend(row["caption"].split())
     summary = sidecar.get("scene_caption_coverage")
     if sidecar.get("scene_caption_coverage_complete") is not True or not isinstance(summary, list):
         return {"complete": False, "scene_count": len(expected), "reason": "scene_coverage_summary_missing"}
-    summary_by_id = {row.get("scene_id"): row for row in summary if isinstance(row, dict)}
-    if len(summary_by_id) != len(expected):
+    if any(not isinstance(row, dict) for row in summary):
+        return {"complete": False, "scene_count": len(expected), "reason": "scene_coverage_summary_row_invalid"}
+    summary_by_id = {row.get("scene_id"): row for row in summary}
+    if len(summary_by_id) != len(expected) or set(summary_by_id) != set(expected):
         return {"complete": False, "scene_count": len(expected), "reason": "scene_coverage_summary_ambiguous"}
     for scene_id, scene in expected.items():
         coverage = summary_by_id.get(scene_id)
