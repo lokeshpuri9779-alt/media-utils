@@ -1,0 +1,86 @@
+name: ASTRA Scene-Aware Artwork Prototypes
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/generate_scene_aware_art_prototypes.py"
+      - "tests/test_scene_aware_art_prototypes.py"
+      - "tools/create_artwork_review_sheet.py"
+      - "tests/test_create_artwork_review_sheet.py"
+      - ".github/workflows/astra-scene-art-prototypes.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astra-scene-art-prototypes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prototypes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install image dependency
+        run: python -m pip install --disable-pip-version-check "Pillow>=10,<12"
+      - name: Test scene-aware generator
+        run: python -m unittest discover -s tests -p 'test_scene_aware_art_prototypes.py' -v
+      - name: Test hash-bound artwork review worksheet
+        run: python -m unittest discover -s tests -p 'test_create_artwork_review_sheet.py' -v
+      - name: Generate 20 original environment prototypes
+        run: |
+          python tools/generate_scene_aware_art_prototypes.py \
+            --output /tmp/astra-scene-art-prototypes \
+            --width 720 --height 1280 --variants 1
+      - name: Verify generated review manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("/tmp/astra-scene-art-prototypes")
+          manifest = json.loads((root / "manifest.json").read_text())
+          assert len(manifest["assets"]) == 20
+          assert all(a["status"] == "pending_review" for a in manifest["assets"])
+          assert all(a["approved_for_publication"] is False for a in manifest["assets"])
+          assert all((root / a["path"]).is_file() for a in manifest["assets"])
+          print("20 scene prototypes verified; publication approvals: 0")
+          PY
+      - name: Build hash-bound human review worksheet
+        run: python tools/create_artwork_review_sheet.py --root /tmp/astra-scene-art-prototypes --output /tmp/astra-scene-art-prototypes/artwork-review.csv
+      - name: Build labelled contact sheet for human review
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont
+          root = Path("/tmp/astra-scene-art-prototypes")
+          files = sorted((root / "art").glob("prototype-*.png"))
+          assert len(files) == 20, f"expected 20 scene plates, found {len(files)}"
+          tile_w, tile_h, label_h = 180, 320, 30
+          sheet = Image.new("RGB", (tile_w * 5, (tile_h + label_h) * 4), "#111827")
+          draw = ImageDraw.Draw(sheet)
+          for index, path in enumerate(files):
+              with Image.open(path) as source:
+                  image = source.convert("RGB")
+                  image.thumbnail((tile_w - 8, tile_h - 8))
+                  x = (index % 5) * tile_w + (tile_w - image.width) // 2
+                  y = (index // 5) * (tile_h + label_h) + (tile_h - image.height) // 2
+                  sheet.paste(image, (x, y))
+              label = path.stem.removeprefix("prototype-").removesuffix("-01")
+              draw.text(((index % 5) * tile_w + 8,
+                         (index // 5) * (tile_h + label_h) + tile_h + 5),
+                        label, fill="#ffffff")
+          sheet.save(root / "contact-sheet.jpg", quality=92, optimize=True)
+          print("Built a 5x4 contact sheet for 20 pending-review scenes")
+          PY
+      - name: Upload review-only prototypes and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-scene-aware-art-prototypes
+          path: /tmp/astra-scene-art-prototypes/
+          if-no-files-found: error
+          retention-days: 14
