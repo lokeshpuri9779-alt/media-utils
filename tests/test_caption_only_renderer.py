@@ -62,16 +62,22 @@ class CaptionChunkTests(unittest.TestCase):
 
         context = "The observatory lights flashed although its power cable was missing."
         with tempfile.TemporaryDirectory() as directory:
-            with patch("astra_v2.cinematic_caption_visuals.create_scene_plate", side_effect=fake_plate), \\
-                 patch("astra_v2.cinematic_caption_visuals.create_floating_caption", side_effect=fake_caption):
-                _cinematic_scene_frame(
-                    "The observatory lights flashed", Path(directory) / "first.png", 1,
-                    visual_context=context,
-                )
-                _cinematic_scene_frame(
-                    "although its power cable was missing.", Path(directory) / "second.png", 2,
-                    visual_context=context,
-                )
+            with patch(
+                "astra_v2.cinematic_caption_visuals.create_scene_plate",
+                side_effect=fake_plate,
+            ):
+                with patch(
+                    "astra_v2.cinematic_caption_visuals.create_floating_caption",
+                    side_effect=fake_caption,
+                ):
+                    _cinematic_scene_frame(
+                        "The observatory lights flashed", Path(directory) / "first.png", 1,
+                        visual_context=context,
+                    )
+                    _cinematic_scene_frame(
+                        "although its power cable was missing.", Path(directory) / "second.png", 2,
+                        visual_context=context,
+                    )
 
         self.assertEqual(
             [value for kind, value in calls if kind == "plate"], [context, context]
