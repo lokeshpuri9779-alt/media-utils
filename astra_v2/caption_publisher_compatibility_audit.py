@@ -13,7 +13,7 @@ from pathlib import Path
 
 from astra_v2.caption_production_approval import verify_caption_production_approval
 from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PROFILES
-from astra_v2.caption_scene_coverage import scene_caption_mapping_complete
+from astra_v2.caption_scene_mapping import scene_caption_mapping_report
 
 
 def _read(path: Path):
@@ -72,7 +72,12 @@ def build_caption_publisher_compatibility_audit(
 
     # Publishing has no fixed duration band; only a valid, positive media duration is required.
     profile_min, profile_max, profile_min_inclusive, profile_max_inclusive = PROFILES[duration_profile]
-    scene_coverage_complete = scene_caption_mapping_complete(candidate, sidecar)
+    scene_mapping = scene_caption_mapping_report(candidate, sidecar)
+    scene_coverage_complete = (
+        scene_mapping["complete"] is True
+        and caption_qa.get("scene_coverage_complete") is True
+        and caption_qa.get("scene_count") == scene_mapping["scene_count"]
+    )
     publisher_required = {
         "content_id": bool(candidate_id),
         "title": bool(isinstance(candidate.get("title"), str) and candidate["title"].strip()),
