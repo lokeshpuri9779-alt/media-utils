@@ -134,7 +134,7 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     if not validate_duration_profile(candidate, actual_duration)["within_profile"]:
         raise ValueError("actual MP4 duration is outside selected profile")
     if abs(actual_duration - float(duration)) > 0.25:
-        raise ValueError("actual MP4 duration does not match caption and render metadata")
+        raise ValueError("actual MP4 and caption durations do not match render metadata")
     if (isinstance(render_duration, bool) or not isinstance(render_duration, (int, float))
             or not math.isfinite(float(render_duration))):
         raise ValueError("render review is missing a valid duration")
