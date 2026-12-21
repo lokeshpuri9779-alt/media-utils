@@ -102,6 +102,7 @@ jobs:
           video = root / "rayvan-short.mp4"
           review = json.loads((root / "rayvan-short.review.json").read_text())
           captions = json.loads((root / "rayvan-short.captions.json").read_text())
+          candidate = json.loads((root / "candidate.json").read_text())
           probe = json.loads((root / "ffprobe.json").read_text())
           assert video.is_file() and video.stat().st_size > 10_000
           streams = probe["streams"]
@@ -117,13 +118,33 @@ jobs:
           assert review["production_ready"] is False
           assert review["published"] is False
           assert review["render"]["quality_check"] == "passed"
-          assert review["render"]["caption_style"] == "varied"
-          assert review["render"]["speed"] == 2.0
+          assert review["render"]["caption_style"] in {"kinetic", "editorial", "neon", "paper", "cinematic"}
+          assert captions["caption_style"] == review["render"]["caption_style"]
+          assert review["render"]["speed"] == 0.95
           assert review["render"]["caption_duration_profile"] == "publisher_any_duration_v1"
           assert review["render"]["published"] is False
           assert abs(duration - captions["duration_seconds"]) <= 0.25
           rows = captions["captions"]
           assert rows and review["render"]["caption_count"] == len(rows)
+          assert review["render"]["scene_caption_coverage_complete"] is True
+          assert review["render"]["scene_count"] == len(candidate["performance_scenes"]) == 7
+          assert captions["scene_caption_coverage_complete"] is True
+          expected = {}
+          for index, scene in enumerate(candidate["performance_scenes"], start=1):
+              scene_id = str(scene.get("scene_id") or scene.get("id") or f"scene_{index:02d}")
+              expected[scene_id] = {"index": index, "words": scene["speech"].split(), "captions": []}
+          for row in rows:
+              scene_id = row.get("scene_id")
+              assert scene_id in expected
+              assert row.get("scene_index") == expected[scene_id]["index"]
+              expected[scene_id]["captions"].extend(row["caption"].split())
+          summary = {row["scene_id"]: row for row in captions["scene_caption_coverage"]}
+          assert set(summary) == set(expected)
+          for scene_id, scene in expected.items():
+              assert scene["captions"] == scene["words"]
+              assert summary[scene_id]["coverage_complete"] is True
+              assert summary[scene_id]["expected_words"] == len(scene["words"])
+              assert summary[scene_id]["captioned_words"] == len(scene["words"])
           previous_end = 0.0
           for row in rows:
               start, end = row["start"], row["end"]
@@ -139,6 +160,8 @@ jobs:
               "audio_codec": audio_streams[0]["codec_name"],
               "fps": video_streams[0]["r_frame_rate"],
               "caption_count": len(rows),
+              "scene_count": len(expected),
+              "scene_caption_mapping": "exact",
               "published": False,
               "result": "PASS",
           }, indent=2))
