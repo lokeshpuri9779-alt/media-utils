@@ -124,6 +124,12 @@ jobs:
           rows = captions["captions"]
           assert rows and review["render"]["caption_count"] == len(rows)
           assert review["render"]["scene_caption_coverage_complete"] is True
+          visual_shots = captions["visual_shots"]
+          assert len(visual_shots) == review["render"]["visual_shot_count"]
+          assert len(visual_shots) >= math.ceil(duration - 1e-6)
+          assert all(0 < row["end"] - row["start"] <= 1.0 + 1e-6
+                     for row in visual_shots)
+          assert review["render"]["max_visual_shot_duration_seconds"] <= 1.0 + 1e-6
           assert review["render"]["scene_count"] == len(candidate["performance_scenes"]) == 7
           assert captions["scene_caption_coverage_complete"] is True
           expected = {}
