@@ -6,7 +6,7 @@ from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import (
     aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
-    cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics, main,
+    cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics, claim_language_diagnostics, main,
 )
 from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
 
