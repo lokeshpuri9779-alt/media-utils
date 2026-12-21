@@ -278,15 +278,16 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
 
 
 def _cinematic_scene_frame(text: str, output: Path, index: int,
-                           caption_index: int | None = None) -> None:
-    """Compose a unique local scene plate with a stable-position floating caption."""
+                           caption_index: int | None = None,
+                           visual_context: str | None = None) -> None:
+    """Compose a scene-context plate with a stable-position floating caption."""
     from astra_v2.cinematic_caption_visuals import (
         create_floating_caption, create_scene_plate,
     )
 
     plate = output.with_name(f"{output.stem}-scene.png")
     overlay = output.with_name(f"{output.stem}-caption.png")
-    create_scene_plate(text, plate, index=index)
+    create_scene_plate(visual_context or text, plate, index=index)
     create_floating_caption(
         text, overlay, index=index if caption_index is None else caption_index
     )
@@ -420,6 +421,9 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             handle.setframerate(RATE)
             handle.writeframes((np.clip(pcm, -1, 1) * 32767).astype("<i2").tobytes())
 
+        scene_visual_contexts = {
+            scene["scene_id"]: scene["text"] for scene in (scene_narrations or [])
+        }
         manifest = []
         cursor = 0.0
         segment_list = work / "video-segments.txt"
@@ -446,7 +450,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                 frame = work / f"caption-frame-{index:04d}-{sub_index:02d}.png"
                 segment = work / f"segment-{index:04d}-{sub_index:02d}.mp4"
                 _cinematic_scene_frame(
-                    phrase, frame, visual_index, caption_index=index
+                    phrase, frame, visual_index, caption_index=index,
+                    visual_context=scene_visual_contexts.get(row["scene_id"], phrase),
                 )
                 visual_shots.append({
                     "visual_index": visual_index,
