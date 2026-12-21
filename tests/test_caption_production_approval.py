@@ -142,6 +142,12 @@ class CaptionProductionApprovalTests(unittest.TestCase):
         self.assertEqual(summary["scene_coverage_scope"], "source_scene_text_mapping_only")
         self.assertEqual(summary["scene_count"], 1)
 
+    def test_boolean_scene_count_is_not_accepted_as_integer_attestation(self):
+        sidecar = json.loads((self.root / "rayvan-short.captions.json").read_text())
+        qa_record = {"scene_coverage_complete": True, "scene_count": True}
+        summary = _caption_qa_summary(self.review, self.candidate, sidecar, qa_record)
+        self.assertFalse(summary["scene_coverage_complete"])
+
     @patch("cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PublicKey.from_public_bytes",
            return_value=FakePublicKey())
     @patch("astra_v2.caption_production_approval.verify_qa_claim")
