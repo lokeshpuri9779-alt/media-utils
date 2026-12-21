@@ -18,8 +18,8 @@ from astra_v2.caption_duration_profiles import (
 )
 from astra_v2.github_local_story_generator import (
     LANES,
-    SOURCED_FACTUAL_LANES,
     accepted_unique_candidates,
+    editorial_evidence_status,
     validate_candidate,
 )
 
@@ -271,19 +271,24 @@ def editorial_evidence_diagnostics(candidates: list[dict]) -> list[dict]:
         if not isinstance(candidate, dict):
             continue
         lane = str(candidate.get("content_type") or "")
-        if lane not in SOURCED_FACTUAL_LANES:
-            continue
         sources = candidate.get("research_sources")
-        source_count = len(sources) if isinstance(sources, list) else 0
-        status = "provided_unverified" if source_count else "not_supplied"
+        evidence = editorial_evidence_status(
+            lane, sources if isinstance(sources, list) else []
+        )
+        if evidence["classification"] != "claim_sensitive_lane":
+            continue
         findings.append({
             "candidate": str(candidate.get("content_id") or ""),
             "lane": lane,
-            "source_context_status": status,
-            "source_count": source_count,
-            "classification": "source_context_unverified" if source_count else "missing_source_context",
-            "human_fact_check_required": True,
-            "publication_blocked": False,
+            "source_context_status": evidence["source_context_status"],
+            "source_count": evidence["source_count"],
+            "classification": (
+                "source_context_unverified"
+                if evidence["source_context_status"] == "provided_unverified"
+                else "missing_source_context"
+            ),
+            "human_fact_check_required": evidence["human_fact_check_required"],
+            "publication_blocked": evidence["publication_blocked"],
         })
     return sorted(findings, key=lambda item: (item["lane"], item["candidate"]))
 
