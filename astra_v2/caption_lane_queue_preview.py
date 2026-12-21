@@ -53,6 +53,12 @@ def build_caption_lane_queue_preview(
     )
     if verified.get("verified") is not True:
         raise ValueError("caption_production_integration_receipt_not_verified")
+    caption_qa = verified.get("caption_qa")
+    if (not isinstance(caption_qa, dict)
+            or caption_qa.get("scene_coverage_complete") is not True
+            or type(caption_qa.get("scene_count")) is not int
+            or caption_qa.get("scene_count") < 1):
+        raise ValueError("caption_lane_scene_coverage_not_verified")
     if any(verified.get(key) is not False for key in (
         "production_approved", "production_ready", "publisher_eligible",
         "queue_written", "published",
@@ -88,6 +94,8 @@ def build_caption_lane_queue_preview(
     candidate = projection.get("publisher_candidate_projection")
     if not isinstance(candidate, dict):
         raise ValueError("caption_projected_candidate_missing")
+    if candidate.get("caption_qa") != caption_qa:
+        raise ValueError("caption_projection_scene_qa_mismatch")
 
     # Re-run the admission contract against the exact snapshot now, rather
     # than trusting a stale pass result copied into the bridge report.
