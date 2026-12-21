@@ -43,6 +43,11 @@ class RestoreArtworkTests(unittest.TestCase):
             decisions.write_text("{}")
             with self.assertRaisesRegex(ValueError, "no_independently_reviewed_artwork"):
                 restore_reviewed_artwork(receipt, decisions, root / "render", Store(source))
+            legacy = {"approved": True, "sha256": digest,
+                      "semantic_match": True, "character_continuity": True}
+            decisions.write_text(json.dumps({"scene-001": legacy}))
+            with self.assertRaisesRegex(ValueError, "artwork review document schema is invalid"):
+                restore_reviewed_artwork(receipt, decisions, root / "render", Store(source))
             archive_row = json.loads(receipt.read_text())["assets"][0]
             signed = signed_archive_review(archive_row, self.private_key)
             decisions.write_text(json.dumps({"scene-001": signed}))
