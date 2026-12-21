@@ -45,6 +45,11 @@ def _scene_illustration_request(context, content_id, shot, authored):
     normalize = lambda value: " ".join(value.split()) if isinstance(value, str) else ""
     if not normalize(source_speech) or normalize(source_speech) != normalize(authored_speech):
         return {"status": "not_prepared", "reason": "source_beat_text_mismatch"}
+    source_visual_prompt = beat.get("visual_prompt") if isinstance(beat, dict) else None
+    authored_visual_prompt = fields.get("visual_prompt")
+    if (authored_visual_prompt is not None
+            and normalize(source_visual_prompt) != normalize(authored_visual_prompt)):
+        return {"status": "not_prepared", "reason": "source_visual_prompt_mismatch"}
     try:
         requests = illustration_requests(context)
     except (TypeError, ValueError) as exc:
