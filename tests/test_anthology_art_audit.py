@@ -1,0 +1,68 @@
+import copy
+import unittest
+
+from astra_v2.anthology_art_audit import audit_catalog, audit_story
+from astra_v2.anthology_stories import catalog
+
+
+class AnthologyArtAuditTests(unittest.TestCase):
+    def test_catalog_audit_is_read_only_and_fails_closed(self):
+        before = catalog()
+        snapshot = copy.deepcopy(before)
+        report = audit_catalog(before)
+        self.assertEqual(before, snapshot)
+        self.assertEqual(report["story_count"], len(before))
+        self.assertGreater(report["blocked_story_count"], 0)
+        self.assertFalse(report["artwork_approved"])
+        self.assertFalse(report["publication_approved"])
+        self.assertTrue(all(not row["art_direction_complete"]
+                            or row["gap_count"] == 0
+                            for row in report["stories"]))
+
+    def test_scene_gaps_are_reported_by_exact_scene_and_field(self):
+        story = {
+            "content_id": "fixture-story",
+            "title": "Fixture",
+            "story_environment": "woodland",
+            "story_cast": ["fox"],
+            "visual_bible": {"characters": {"fox": "existing approved design"}},
+            "story_beats": [
+                {"speech": "The fox finds a key.",
+                 "visual_prompt": "Fox finds key beside roots.",
+                 "scene_environment": "garden gate"},
+                {"speech": "The fox opens the gate.",
+                 "visual_prompt": "Fox opens wooden gate."},
+            ],
+        }
+        report = audit_story(story)
+        self.assertEqual(report["gap_count"], 1)
+        self.assertEqual(report["gaps"][0], {
+            "scope": "scene", "scene_id": "002", "field": "scene_environment",
+            "reason": "missing_scene_specific_authored_direction"})
+        self.assertFalse(report["art_direction_complete"])
+        self.assertFalse(report["artwork_approved"])
+        self.assertFalse(report["publication_approved"])
+
+    def test_complete_authored_direction_is_not_artwork_approval(self):
+        story = {
+            "content_id": "complete-direction-only",
+            "title": "Direction only",
+            "story_environment": "garden",
+            "story_cast": ["fox"],
+            "visual_bible": {"characters": {"fox": "red-brown fur"},
+                             "style": "paper-cut illustration"},
+            "story_beats": [{
+                "speech": "Fox opens the gate.",
+                "visual_prompt": "The fox pushes the wooden gate open.",
+                "scene_environment": "sunlit garden gate",
+            }],
+        }
+        report = audit_story(story)
+        self.assertTrue(report["art_direction_complete"])
+        self.assertEqual(report["gap_count"], 0)
+        self.assertFalse(report["artwork_approved"])
+        self.assertFalse(report["publication_approved"])
+
+
+if __name__ == "__main__":
+    unittest.main()
