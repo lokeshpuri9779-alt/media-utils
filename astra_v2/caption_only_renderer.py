@@ -411,11 +411,11 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             segment_duration = duration + pause
             frame = work / f"caption-frame-{index:04d}.png"
             segment = work / f"segment-{index:04d}.mp4"
+            row = caption_rows[index]
             _cinematic_scene_frame(
                 phrase, frame, index,
                 visual_context=row.get("visual_context"),
             )
-            row = caption_rows[index]
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
                              "visual": "unique_procedural_scene_plate_with_floating_caption",
