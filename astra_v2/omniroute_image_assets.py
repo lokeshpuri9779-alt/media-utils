@@ -580,7 +580,7 @@ def export_reviewed_render_manifest(preproduction, root, signed_reviews, destina
             "category": "background", "tags": [], "status": "approved",
             "source": row.get("source", "omniroute"),
             "story_content_id": content_id, "scene_id": scene_id,
-            "sha256": row["sha256"], "review_status": "approved",
+            "request_sha256": request_id, "sha256": row["sha256"], "review_status": "approved",
             "review_receipt_sha256": signed_document_sha256(document),
             "review_record": record,
             "review_signature_ed25519": document["signature_ed25519"],
