@@ -97,6 +97,27 @@ class StoryArtTests(unittest.TestCase):
         self.assertNotIn("oil-stained brown overalls", prompts[1])
         self.assertIn("bright stop-motion claymation", prompts[1])
 
+    def test_scene_anchor_names_require_real_word_boundaries(self):
+        from astra_v2.story_art_direction import scene_continuity_anchors
+        bible = {
+            "characters": {
+                "Ann": "short red coat",
+                "Barnaby": "blue cap",
+                "Unit Seven": "brass body",
+            },
+            "objects": {
+                "Bell": "small brass bell",
+                "Valve": "red pressure valve",
+            },
+        }
+        anchors = scene_continuity_anchors(
+            bible, "An annual event features Barnaby and Unit Seven beside a bell.")
+        self.assertEqual(anchors["characters"], {
+            "Barnaby": "blue cap",
+            "Unit Seven": "brass body",
+        })
+        self.assertEqual(anchors["objects"], {"Bell": "small brass bell"})
+
     def test_compound_character_alias_matches_scene_reference(self):
         item = story()
         item["visual_bible"] = {
