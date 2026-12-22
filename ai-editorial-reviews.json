@@ -5996,6 +5996,73 @@
       ],
       "record": null,
       "causal_repeat_evidence": null
+    },
+    {
+      "content_id": "rayvan-openrouter-1c62315153886d5ac2c6",
+      "story_sha256": "886db0edb728092fa684bf0b60f3c450b5609e24771b3fa44e57a7b401cb16ef",
+      "approved": false,
+      "issues": [
+        "reviewer_unavailable"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null,
+      "story_snapshot": {
+        "title": "The Fox and the Rabbit's Garden Key",
+        "answer": "Finn drops his pride, Barnaby uses his nose, and the key frees the bloom just as the frost arrives.",
+        "plot_fingerprint": "677c8227b9df64276228d4978616657049cd787858b25a160f7520c55d7cce28",
+        "plot_key": null,
+        "story_beats": [
+          {
+            "speech": "Finn: \"The gate is shut. We are late.\" Barnaby: \"I smell frost in the wind.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox nudges a rusted iron key against a locked garden gate in a garden.",
+            "story_environment": "garden",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "Finn: \"I will dig near the stone wall.\" Barnaby: \"I will sniff the flower beds.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit sniffs a row of garden flowers near a wooden bench.",
+            "story_environment": "garden",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Finn: \"Nothing here but dirt.\" Barnaby: \"The scent is faint, but it leads toward the shed.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox paws at a patch of loose earth beside a garden shed.",
+            "story_environment": "garden",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "Finn: \"The key is inside, but the door is stuck.\" Barnaby: \"I can squeeze through the crack.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit squeezes through a narrow crack in a wooden shed door in a garden.",
+            "story_environment": "garden",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "Finn: \"Pass it to me.\" Barnaby: \"I have it in my mouth.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit holds a small brass key in its mouth inside a garden shed.",
+            "story_environment": "garden",
+            "story_beat": "payoff"
+          },
+          {
+            "speech": "Finn: \"Turn it now.\" Barnaby: \"The lock clicks open.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox turns a brass key in a locked garden gate in a garden.",
+            "story_environment": "garden",
+            "story_beat": "payoff"
+          },
+          {
+            "speech": "Finn: \"It survived.\" Barnaby: \"We made it in time.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit nuzzles a single surviving flower in a garden as frost touches the grass.",
+            "story_environment": "garden",
+            "story_beat": "payoff"
+          }
+        ]
+      }
     }
   ]
 }
