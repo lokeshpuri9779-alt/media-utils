@@ -121,13 +121,7 @@ def _draw_story_subject(draw, phrase: str, digest: bytes) -> str | None:
     if words.intersection({"atom", "atomic", "electron", "electrons"}):
         # Atomic nucleus and intersecting electron orbits.
         draw.ellipse((cx-68,625,cx+68,761), fill=(245,190,105,245), outline=ink, width=7)
-        for angle in (0, 60, 120):
-            layer = Image.new("RGBA", (WIDTH, HEIGHT), (0,0,0,0))
-            ld = ImageDraw.Draw(layer, "RGBA")
-            ld.ellipse((cx-245,620,cx+245,765), outline=glow, width=8)
-            layer = layer.rotate(angle, center=(cx,692), resample=Image.Resampling.BICUBIC)
-            draw._image.alpha_composite(layer) if hasattr(draw, "_image") else None
-        # Stable, directly drawn orbit rings avoid dependence on a private ImageDraw field.
+        # Two clean intersecting ellipses suggest orbital paths without private renderer APIs.
         draw.ellipse((cx-245,620,cx+245,765), outline=glow, width=7)
         draw.ellipse((cx-245,620,cx+245,765), outline=ink, width=4)
         draw.ellipse((cx-15,580,cx+15,610), fill=glow)
