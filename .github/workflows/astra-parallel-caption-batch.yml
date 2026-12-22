@@ -289,13 +289,12 @@ jobs:
           git reset --hard origin/main
 
       - name: Ensure FFmpeg is available for rendered-package verification
-        timeout-minutes: 6
         run: |
           if command -v ffmpeg >/dev/null 2>&1; then
             ffmpeg -version | head -n 1
           else
-            sudo apt-get update -o Acquire::Retries=1 -o Acquire::http::Timeout=30
-            sudo apt-get install -y --no-install-recommends ffmpeg
+            timeout 300s sudo apt-get update -o Acquire::Retries=1 -o Acquire::http::Timeout=30
+            timeout 180s sudo apt-get install -y --no-install-recommends ffmpeg
           fi
 
       - name: Verify rendered packages and merge originality history
