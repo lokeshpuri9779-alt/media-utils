@@ -65,7 +65,7 @@ def _semantic_motif(phrase: str) -> str | None:
         "key": {"key", "unlock", "locked", "door", "cipher"},
         "wrench": {"wrench", "machine", "mechanic", "repair", "engine", "tool"},
         "leaf": {"leaf", "plant", "tree", "forest", "nature", "green"},
-        "heart": {"heart", "love", "pulse", "emotion"},
+        "heart": {"heart", "love", "emotion"},
         "moon": {"moon", "lunar", "night"},
         "sun": {"sun", "solar", "sunlight", "daylight"},
         "cloud": {"cloud", "weather", "rain", "storm"},
@@ -154,7 +154,19 @@ def _draw_story_subject(draw, phrase: str, digest: bytes) -> str | None:
         draw.polygon(((cx-170,765),(cx-85,950),(cx+5,835),(cx+110,1000),
                       (cx+205,765)), fill=(67,144,177,210), outline=glow)
         return "iceberg"
-    if words.intersection({"ocean", "sea", "waves", "wave", "underwater", "marine"}):
+    if words.intersection({"current", "currents", "gyre", "circulation", "oceanic"}):
+        # Flowing ocean-current paths with directional arrowheads.
+        for row in (570,700,830):
+            points=[]
+            for step in range(9):
+                x=180+step*90
+                y=row+int(35*math.sin(step*math.pi/2))
+                points.append((x,y))
+            draw.line(points, fill=glow, width=13)
+            tip=points[-1]
+            draw.polygon(((tip[0],tip[1]),(tip[0]-45,tip[1]-28),(tip[0]-45,tip[1]+28)), fill=ink)
+        return "ocean_current"
+    if words.intersection({"ocean", "oceanic", "sea", "waves", "wave", "underwater", "marine"}):
         for row, width in ((600,8),(690,10),(790,8),(890,7)):
             points = []
             for step in range(13):
@@ -210,6 +222,25 @@ def _draw_story_subject(draw, phrase: str, digest: bytes) -> str | None:
         draw.ellipse((cx-85,630,cx+85,800), fill=glow, outline=ink, width=8)
         draw.ellipse((cx-35,665,cx+35,735), fill=(7,20,36,255))
         return "eye"
+    if words.intersection({"satellite", "satellites", "orbiter"}):
+        # A compact satellite with a central bus, solar arrays and a dish antenna.
+        draw.rounded_rectangle((cx-78,625,cx+78,785), radius=20, fill=fill, outline=ink, width=9)
+        draw.rectangle((cx-340,650,cx-105,760), fill=(40,105,139,230), outline=ink, width=8)
+        draw.rectangle((cx+105,650,cx+340,760), fill=(40,105,139,230), outline=ink, width=8)
+        for x in range(cx-315,cx-115,42):
+            draw.line((x,655,x,755), fill=glow, width=4)
+        for x in range(cx+125,cx+325,42):
+            draw.line((x,655,x,755), fill=glow, width=4)
+        draw.line((cx,625,cx+75,520), fill=glow, width=10)
+        draw.arc((cx+20,450,cx+185,615), 205,335, fill=ink, width=8)
+        return "satellite"
+    if words.intersection({"arctic", "antarctic", "polar", "northpole", "southpole"}):
+        # Globe with a distinct polar cap to anchor the geographic setting.
+        draw.ellipse((cx-210,510,cx+210,930), fill=fill, outline=ink, width=10)
+        draw.arc((cx-120,510,cx+120,930), 70,290, fill=glow, width=7)
+        draw.arc((cx-120,510,cx+120,930), 250,110, fill=glow, width=7)
+        draw.pieslice((cx-210,510,cx+210,930), 205,335, fill=(190,231,246,245), outline=ink, width=5)
+        return "polar_globe"
     if words.intersection({"observatory", "telescope"}):
         # Observatory dome, supporting building and a visibly angled telescope.
         draw.rectangle((300, 720, 780, 865), fill=fill, outline=ink, width=8)
@@ -246,7 +277,7 @@ def _draw_story_subject(draw, phrase: str, digest: bytes) -> str | None:
                                fill=(246,205,126,240), outline=ink, width=4)
         draw.line((125,855,955,855), fill=ink, width=8)
         return "village"
-    if words.intersection({"transmitter", "signal", "radio", "antenna", "warning"}):
+    if words.intersection({"transmitter", "signal", "radio", "antenna", "warning", "pulse", "receiver", "tower"}):
         # Radio mast with broadcast waves.
         draw.line((cx,470,cx-115,855), fill=ink, width=12)
         draw.line((cx,470,cx+115,855), fill=ink, width=12)

@@ -86,6 +86,35 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "requires a real-world factual explainer"):
             validate_lane_content(candidate, "science_explained")
 
+    def test_psychology_rejects_invented_historical_anecdote_even_with_psychology_words(self):
+        candidate = {
+            "title": "The Last Page",
+            "premise": "A 19th-century scientist left a journal page blank while studying time perception.",
+            "question": "What if a forgotten journal explained time perception?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "A blank page in a 1890s journal hides a mystery."},
+                {"role": "surprising_fact", "speech": "A real archaeological discovery revealed the final page."},
+                {"role": "explanation", "speech": "Dr. Elara Voss documented her theories on time perception."},
+                {"role": "why_it_matters", "speech": "The discovery changed how we understand memory."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "cannot use an invented historical anecdote"):
+            validate_lane_content(candidate, "psychology")
+
+    def test_psychology_accepts_a_recognised_behavioural_concept(self):
+        candidate = {
+            "title": "The Zeigarnik Effect",
+            "premise": "The Zeigarnik effect describes why unfinished tasks can remain mentally active.",
+            "question": "Why can an unfinished task keep returning to your thoughts?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Why does an unfinished task stay on your mind?"},
+                {"role": "surprising_fact", "speech": "The Zeigarnik effect describes this memory pattern."},
+                {"role": "explanation", "speech": "Unfinished tasks can keep attention engaged until closure."},
+                {"role": "why_it_matters", "speech": "A clear next step can reduce the mental loop."},
+            ],
+        }
+        validate_lane_content(candidate, "psychology")
+
     def test_what_if_uses_a_distinct_hypothetical_consequence_structure(self):
         self.assertEqual(
             STRUCTURES["what_if"],

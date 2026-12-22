@@ -62,6 +62,9 @@ class CinematicCaptionVisualTests(unittest.TestCase):
             "A microscope reveals bacteria.": "microscope",
             "Investigators examine the evidence with a magnifying glass.": "magnifying_glass",
             "The eye controls visual attention.": "eye",
+            "A satellite sends a pulse over the Arctic.": "satellite",
+            "Oceanic currents reveal a hidden pattern.": "ocean_current",
+            "A faint pulse repeats through the receiver tower.": "transmitter",
         }
         for phrase, expected in cases.items():
             image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
