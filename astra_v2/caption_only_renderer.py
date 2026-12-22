@@ -281,16 +281,21 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
 def _cinematic_scene_frame(text: str, output: Path, index: int,
                            caption_index: int | None = None,
                            visual_context: str | None = None) -> None:
-    """Compose synchronized captions on a plain dark canvas; never generate scene imagery."""
-    from astra_v2.cinematic_caption_visuals import create_floating_caption
+    """Compose a scene-context plate with a stable-position floating caption."""
+    from astra_v2.cinematic_caption_visuals import (
+        create_floating_caption, create_scene_plate,
+    )
 
+    plate = output.with_name(f"{output.stem}-scene.png")
     overlay = output.with_name(f"{output.stem}-caption.png")
+    create_scene_plate(visual_context or text, plate, index=index)
     create_floating_caption(
         text, overlay, index=index if caption_index is None else caption_index
     )
-    background = Image.new("RGBA", (1080, 1920), (10, 12, 18, 255))
-    with Image.open(overlay) as caption:
-        composed = Image.alpha_composite(background, caption.convert("RGBA")).convert("RGB")
+    with Image.open(plate) as background, Image.open(overlay) as caption:
+        composed = Image.alpha_composite(
+            background.convert("RGBA"), caption.convert("RGBA")
+        ).convert("RGB")
         composed.save(output, "PNG", optimize=True)
 
 
@@ -431,14 +436,14 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         segment_list = work / "video-segments.txt"
         segment_paths = []
         visual_shots = []
-        print(f"ASTRA_RENDER_STAGE=caption_encode_start captions={len(chunks)}", flush=True)
+        print(f"ASTRA_RENDER_STAGE=visual_encode_start captions={len(chunks)}", flush=True)
         for index, (phrase, duration) in enumerate(zip(chunks, durations)):
             pause = pauses[index] if index < len(pauses) else 0.0
             segment_duration = duration + pause
             row = caption_rows[index]
             manifest.append({"caption": phrase, "start": round(cursor, 3),
                              "end": round(cursor + duration, 3),
-                             "visual": "plain_solid_background_with_synchronized_captions",
+                             "visual": "unique_procedural_scene_plate_with_floating_caption",
                              "caption_style": resolved_caption_style,
                              "scene_index": row["scene_index"],
                              "scene_id": row["scene_id"]})
