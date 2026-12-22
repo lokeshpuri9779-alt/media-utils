@@ -233,6 +233,9 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
 MODEL_REPO = "Qwen/Qwen3-4B-GGUF"
 MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
 MODEL_FILE = "Qwen3-4B-Q4_K_M.gguf"
+MAX_GENERATION_ATTEMPTS = 4
+MAX_GENERATION_TOKENS = 480
+MAX_JSON_FALLBACK_TOKENS = 360
 STOPWORDS = set("a an and are as at be been before but by for from had has have he her his in into is it its of on or our she that the their them then there they this to was were when where which while who with would you your".split())
 
 SOURCED_FACTUAL_LANES = {
@@ -934,9 +937,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     retry_feedback = None
     retry_candidate = None
     validated = None
-    for attempt in range(8):
+    for attempt in range(MAX_GENERATION_ATTEMPTS):
         attempt_started = time.monotonic()
-        print(f"[ASTRA] Generation attempt {attempt + 1}/8 started", flush=True)
+        print(f"[ASTRA] Generation attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS} started", flush=True)
         prompt = _build_prompt(
             lane, history, seed + attempt, sources, retry_feedback, duration_profile,
             retry_candidate=retry_candidate,
@@ -952,8 +955,8 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             temperature=0.78 if attempt == 0 else max(0.25, 0.50 - (attempt - 1) * 0.08),
             top_p=0.85,
             presence_penalty=1.5,
-            max_tokens=600,
-            attempt_label=f"Generation attempt {attempt + 1}/8",
+            max_tokens=MAX_GENERATION_TOKENS,
+            attempt_label=f"Generation attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
         )
         choices = result.get("choices") or []
         choice = choices[0] if choices else {}
@@ -970,8 +973,8 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 temperature=0.72 if attempt == 0 else max(0.25, 0.45 - (attempt - 1) * 0.06),
                 top_p=0.85,
                 presence_penalty=1.5,
-                max_tokens=450,
-                attempt_label=f"JSON fallback attempt {attempt + 1}/8",
+                max_tokens=MAX_JSON_FALLBACK_TOKENS,
+                attempt_label=f"JSON fallback attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
             )
             fallback_choices = fallback.get("choices") or []
             fallback_choice = fallback_choices[0] if fallback_choices else {}
@@ -985,7 +988,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                     f"(finish_reason={finish_reason}; fallback={fallback_finish})"
                 )
                 continue
-        print(f"[ASTRA] Model response received on attempt {attempt + 1}/8 after {time.monotonic() - attempt_started:.1f}s", flush=True)
+        print(f"[ASTRA] Model response received on attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS} after {time.monotonic() - attempt_started:.1f}s", flush=True)
         parsed = None
         try:
             raw = _strip_reasoning_preamble(raw)
@@ -994,7 +997,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
             validate_lane_content(validated, lane)
-            print(f"[ASTRA] Candidate passed validation on attempt {attempt + 1}/8", flush=True)
+            print(f"[ASTRA] Candidate passed validation on attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}", flush=True)
             validate_news_source_alignment(validated, sources, lane)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
@@ -1082,7 +1085,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 f"scene_word_counts={observed_word_counts}; response_preview={preview})"
             )
     if validated is None:
-        raise RuntimeError(f"Local model failed story quality gates after 8 attempts: {last_error}")
+        raise RuntimeError(f"Local model failed story quality gates after {MAX_GENERATION_ATTEMPTS} attempts: {last_error}")
 
     candidate = {
         "schema_version": 1,
