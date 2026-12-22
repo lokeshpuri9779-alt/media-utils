@@ -122,6 +122,22 @@ FICTION_MARKERS = re.compile(
     re.IGNORECASE,
 )
 
+PSYCHOLOGY_CONCEPT_MARKERS = re.compile(
+    r"\b(?:confirmation bias|anchoring bias|availability heuristic|loss aversion|cognitive dissonance|"
+    r"working memory|selective attention|change blindness|priming|habit loop|classical conditioning|"
+    r"operant conditioning|placebo effect|social proof|mere exposure|spotlight effect|self-serving bias|"
+    r"sunk cost fallacy|intrinsic motivation|extrinsic motivation|time perception|pattern recognition|"
+    r"cognitive load|retrieval practice|spacing effect|false memory|emotion regulation|procrastination|"
+    r"decision[- ]making|memory|attention|perception|stress response)\b",
+    re.IGNORECASE,
+)
+PSYCHOLOGY_FABRICATION_MARKERS = re.compile(
+    r"\b(?:archaeological discovery|archaeological find|archaeologist|"
+    r"19th[- ]century scientist|scientist['’]s notebook|notebook was never|"
+    r"final page of a .* journal)\b",
+    re.IGNORECASE,
+)
+
 
 WHAT_IF_PROMPT = (
     "WHAT-IF CONTRACT: This lane is a speculative thought experiment, not a factual explainer or real news report. "
@@ -201,6 +217,18 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         raise ValueError(
             f"{lane} requires a real-world factual explainer; fictional marker rejected: {match.group(0)!r}"
         )
+    if lane == "psychology":
+        invented_history = PSYCHOLOGY_FABRICATION_MARKERS.search(combined)
+        if invented_history:
+            raise ValueError(
+                "psychology lane cannot use an invented historical anecdote: "
+                f"{invented_history.group(0)!r}"
+            )
+        if not PSYCHOLOGY_CONCEPT_MARKERS.search(combined):
+            raise ValueError(
+                "psychology lane must explain a recognised cognitive or behavioural concept"
+            )
+
 
 MODEL_REPO = "Qwen/Qwen3-4B-GGUF"
 MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
