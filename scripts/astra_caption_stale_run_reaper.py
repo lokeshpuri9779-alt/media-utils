@@ -12,17 +12,19 @@ DEFAULT_MAX_AGE_MINUTES = 150
 
 
 def stale_run_ids(runs: list[dict], now: datetime, max_age_minutes: int = DEFAULT_MAX_AGE_MINUTES) -> list[int]:
-    """Return old, actively running batch IDs; never touch queued or completed runs."""
+    """Return old, actively running batch IDs; queued/completed runs are untouched."""
     cutoff = now - timedelta(minutes=max_age_minutes)
     stale = []
     for run in runs:
         if run.get("status") != "in_progress":
             continue
-        created = run.get("created_at")
+        # Use the actual execution start, not creation/queue time. A run may
+        # wait in GitHub's queue for hours and still be newly started.
+        started_at = run.get("run_started_at")
         run_id = run.get("id")
-        if not created or not isinstance(run_id, int):
+        if not started_at or not isinstance(run_id, int):
             continue
-        started = datetime.fromisoformat(created.replace("Z", "+00:00"))
+        started = datetime.fromisoformat(started_at.replace("Z", "+00:00"))
         if started.tzinfo is None:
             started = started.replace(tzinfo=timezone.utc)
         if started < cutoff:

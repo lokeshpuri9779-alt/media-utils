@@ -2,7 +2,7 @@ name: ASTRA Caption Batch Stale-Run Reaper
 
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
     branches: [astra/automatic-stale-caption-run-recovery]
