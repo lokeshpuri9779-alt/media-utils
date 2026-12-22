@@ -43,6 +43,35 @@ class CinematicCaptionVisualTests(unittest.TestCase):
         self.assertEqual(_draw_story_subject(draw, "A transmitter repeats the signal.", b"0123456789"*4), "transmitter")
         self.assertEqual(_draw_story_subject(draw, "A folded map shows the route.", b"0123456789"*4), "map")
 
+    def test_common_short_topics_get_narration_matched_illustrations(self):
+        from astra_v2.cinematic_caption_visuals import _draw_story_subject
+        from PIL import ImageDraw
+
+        cases = {
+            "A brain stores and retrieves memories.": "brain",
+            "DNA carries genetic instructions.": "dna",
+            "An atom contains electrons.": "atom",
+            "The globe shows the continents.": "globe",
+            "India has a long coastline.": "india_subcontinent",
+            "A glacier calves an iceberg.": "iceberg",
+            "Ocean waves move energy.": "ocean",
+            "A volcano releases lava.": "volcano",
+            "Money moves through the economy.": "rupee",
+            "Coins represent savings and profit.": "coins",
+            "The business chart shows revenue growth.": "business_chart",
+            "A microscope reveals bacteria.": "microscope",
+            "Investigators examine the evidence with a magnifying glass.": "magnifying_glass",
+            "The eye controls visual attention.": "eye",
+        }
+        for phrase, expected in cases.items():
+            image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+            draw = ImageDraw.Draw(image, "RGBA")
+            with self.subTest(phrase=phrase):
+                self.assertEqual(
+                    _draw_story_subject(draw, phrase, b"0123456789" * 4),
+                    expected,
+                )
+
     def test_semantic_motifs_change_the_rendered_scene_plate(self):
         with tempfile.TemporaryDirectory() as temp:
             rocket = create_scene_plate("The rocket enters orbit.", Path(temp) / "rocket.png", 4)

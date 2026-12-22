@@ -92,6 +92,124 @@ def _draw_story_subject(draw, phrase: str, digest: bytes) -> str | None:
     glow = (115, 205, 225, 220)
     cx = WIDTH // 2
 
+    if words.intersection({"brain", "psychology", "memory", "neuron", "neurons"}):
+        # Recognizable brain silhouette with separated hemispheres and folds.
+        lobes = ((cx-165,575,cx-20,735),(cx-95,500,cx+70,680),
+                 (cx+5,555,cx+170,730),(cx-135,690,cx+35,815),
+                 (cx+35,680,cx+165,810))
+        for bounds in lobes:
+            draw.ellipse(bounds, fill=fill, outline=ink, width=8)
+        draw.line((cx,545,cx,790), fill=glow, width=7)
+        for x1,y1,x2,y2 in ((-105,620,-35,650),(45,620,110,660),
+                            (-95,710,-30,735),(45,715,105,745)):
+            draw.arc((cx+x1, y1, cx+x2, y2), 190, 345, fill=glow, width=6)
+        return "brain"
+    if words.intersection({"dna", "genome", "chromosome", "genetic"}):
+        # Double helix with cross-rungs, drawn as a clear scientific subject.
+        left, right = cx-105, cx+105
+        points_a, points_b = [], []
+        for step in range(17):
+            y = 485 + step*23
+            offset = int(78*math.sin(step*math.pi/4))
+            points_a.append((cx+offset, y))
+            points_b.append((cx-offset, y))
+        draw.line(points_a, fill=glow, width=15)
+        draw.line(points_b, fill=ink, width=15)
+        for a, b in zip(points_a[::2], points_b[::2]):
+            draw.line((a,b), fill=(228,239,250,190), width=5)
+        return "dna"
+    if words.intersection({"atom", "atomic", "electron", "electrons"}):
+        # Atomic nucleus and intersecting electron orbits.
+        draw.ellipse((cx-68,625,cx+68,761), fill=(245,190,105,245), outline=ink, width=7)
+        # Two clean intersecting ellipses suggest orbital paths without private renderer APIs.
+        draw.ellipse((cx-245,620,cx+245,765), outline=glow, width=7)
+        draw.ellipse((cx-110,480,cx+110,905), outline=ink, width=7)
+        draw.ellipse((cx-15,580,cx+15,610), fill=glow)
+        return "atom"
+    if words.intersection({"globe", "earth", "continent", "continents", "geography", "world"}):
+        # Globe with latitude and longitude arcs.
+        bounds = (cx-210,500,cx+210,920)
+        draw.ellipse(bounds, fill=fill, outline=ink, width=10)
+        draw.arc((cx-115,500,cx+115,920), 75,285, fill=glow, width=7)
+        draw.arc((cx-115,500,cx+115,920), 255,105, fill=glow, width=7)
+        draw.arc((cx-205,605,cx+205,815), 0,180, fill=ink, width=6)
+        draw.arc((cx-205,605,cx+205,815), 180,360, fill=ink, width=6)
+        draw.line((cx-205,710,cx+205,710), fill=glow, width=5)
+        return "globe"
+    if words.intersection({"india", "indian", "bharat"}):
+        # Stylized Indian-subcontinent silhouette; intentionally not a boundary map.
+        points = ((cx-100,475),(cx-15,520),(cx+75,585),(cx+115,675),
+                  (cx+65,745),(cx+35,845),(cx-20,955),(cx-75,850),
+                  (cx-115,735),(cx-155,650),(cx-130,555))
+        draw.polygon(points, fill=fill, outline=ink)
+        draw.line((cx-100,475,cx-15,520,cx+75,585), fill=glow, width=7)
+        draw.ellipse((cx-18,660,cx+18,696), fill=(245,190,105,255), outline=ink, width=4)
+        return "india_subcontinent"
+    if words.intersection({"iceberg", "glacier", "glacial", "ice", "iceberg"}):
+        # Iceberg above and below a visible waterline.
+        draw.rectangle((140,735,940,765), fill=(55,151,184,210))
+        draw.polygon(((cx-250,735),(cx-155,610),(cx-75,675),(cx+15,470),
+                      (cx+100,650),(cx+185,575),(cx+265,735)),
+                     fill=(180,224,242,235), outline=ink)
+        draw.polygon(((cx-170,765),(cx-85,950),(cx+5,835),(cx+110,1000),
+                      (cx+205,765)), fill=(67,144,177,210), outline=glow)
+        return "iceberg"
+    if words.intersection({"ocean", "sea", "waves", "wave", "underwater", "marine"}):
+        for row, width in ((600,8),(690,10),(790,8),(890,7)):
+            points = []
+            for step in range(13):
+                x = 150 + step*65
+                y = row + int(20*math.sin(step*math.pi/2))
+                points.append((x,y))
+            draw.line(points, fill=glow if row in (600,790) else ink, width=width)
+        draw.ellipse((cx-90,470,cx+90,650), outline=glow, width=8)
+        return "ocean"
+    if words.intersection({"volcano", "volcanic", "eruption", "lava"}):
+        draw.polygon(((170,900),(390,625),(500,700),(cx,480),
+                      (700,700),(810,620),(940,900)), fill=fill, outline=ink)
+        draw.line((cx-70,600,cx,520,cx+75,610), fill=(245,151,86,255), width=24)
+        for x,y,r in ((cx-130,510,12),(cx+115,470,16),(cx+30,420,10)):
+            draw.ellipse((x-r,y-r,x+r,y+r), fill=(245,190,105,240))
+        return "volcano"
+    if words.intersection({"rupee", "rupees", "money", "currency", "cash", "finance", "financial"}):
+        draw.ellipse((cx-205,520,cx+205,930), fill=(32,92,78,245), outline=ink, width=10)
+        draw.ellipse((cx-175,550,cx+175,900), outline=glow, width=6)
+        draw.text((cx,735), "₹", font=_font(210), fill=(248,225,166,255), anchor="mm",
+                  stroke_width=3, stroke_fill=(7,35,45,255))
+        return "rupee"
+    if words.intersection({"coin", "coins", "savings", "profit", "profits", "investment", "investing"}):
+        for x,y,r in ((cx-125,700,115),(cx+80,620,105),(cx+115,820,95)):
+            draw.ellipse((x-r,y-r,x+r,y+r), fill=(191,139,59,245), outline=ink, width=8)
+            draw.ellipse((x-r+18,y-r+18,x+r-18,y+r-18), outline=(255,224,145,255), width=6)
+        return "coins"
+    if words.intersection({"chart", "graph", "growth", "revenue", "business", "economy", "market", "sales"}):
+        draw.line((250,900,250,520), fill=ink, width=12)
+        draw.line((250,900,850,900), fill=ink, width=12)
+        bars = ((340,760,445,900),(490,650,595,900),(640,540,745,900))
+        for bounds in bars:
+            draw.rounded_rectangle(bounds, radius=16, fill=glow, outline=ink, width=6)
+        draw.line((310,700,470,620,590,660,790,480), fill=(245,190,105,255), width=13)
+        draw.polygon(((790,480),(735,490),(780,535)), fill=(245,190,105,255))
+        return "business_chart"
+    if words.intersection({"microscope", "microscopic", "bacteria", "bacterium", "laboratory", "lab"}):
+        draw.ellipse((cx-95,480,cx+45,620), fill=fill, outline=ink, width=8)
+        draw.line((cx-25,590,cx+115,745), fill=glow, width=35)
+        draw.line((cx+115,745,cx+35,830), fill=ink, width=25)
+        draw.arc((cx-90,700,cx+210,960), 180,350, fill=glow, width=15)
+        draw.line((cx-150,900,cx+180,900), fill=ink, width=12)
+        return "microscope"
+    if words.intersection({"magnify", "magnifying", "investigate", "investigation", "clue", "evidence", "mystery"}):
+        draw.ellipse((cx-180,470,cx+160,810), fill=(18,52,78,170), outline=ink, width=18)
+        draw.ellipse((cx-130,520,cx+110,760), outline=glow, width=9)
+        draw.line((cx+100,765,cx+280,950), fill=ink, width=48)
+        draw.line((cx+100,765,cx+280,950), fill=glow, width=12)
+        return "magnifying_glass"
+    if words.intersection({"eye", "eyes", "vision", "seeing", "attention", "focus"}):
+        draw.ellipse((cx-245,590,cx+245,825), fill=fill, outline=ink, width=9)
+        draw.arc((cx-245,570,cx+245,845), 190,350, fill=glow, width=12)
+        draw.ellipse((cx-85,630,cx+85,800), fill=glow, outline=ink, width=8)
+        draw.ellipse((cx-35,665,cx+35,735), fill=(7,20,36,255))
+        return "eye"
     if words.intersection({"observatory", "telescope"}):
         # Observatory dome, supporting building and a visibly angled telescope.
         draw.rectangle((300, 720, 780, 865), fill=fill, outline=ink, width=8)
