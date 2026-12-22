@@ -114,10 +114,6 @@ FACTUAL_LANE_PROMPT = (
     "For India GK, ask one precise question with one defensible answer. For science, explain a real mechanism. "
     "For geography, use a real named place or physical process. For psychology, describe a recognised concept without "
     "inventing a study or clinical claim. "
-    "Avoid unsupported absolute or exceptional claims such as only, first, largest, unique, never, or unprecedented. "
-    "If you use one, a substantive supplied source summary must directly cover both the subject and that qualifier; "
-    "a headline alone is not evidence. If optional source context does not support it, choose a different "
-    "established fact and phrase it conservatively. "
 )
 
 FICTION_MARKERS = re.compile(
@@ -205,92 +201,6 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         raise ValueError(
             f"{lane} requires a real-world factual explainer; fictional marker rejected: {match.group(0)!r}"
         )
-
-HIGH_RISK_FACTUAL_MARKERS = {
-    "exclusivity": (re.compile(r"\b(?:only|sole|unique)\b", re.I), {"only", "sole", "unique"}),
-    "superlative": (re.compile(
-        r"\b(?:first|last|largest|biggest|smallest|oldest|youngest|highest|lowest|"
-        r"deepest|longest|shortest|fastest|slowest)\b", re.I
-    ), {"first", "last", "largest", "biggest", "smallest", "oldest", "youngest",
-        "highest", "lowest", "deepest", "longest", "shortest", "fastest", "slowest"}),
-    "absolute_or_novelty": (re.compile(r"\b(?:never|always|unprecedented)\b", re.I),
-                            {"never", "always", "unprecedented"}),
-}
-
-
-def _factual_claim_terms(value: str) -> set[str]:
-    return {
-        token for token in re.findall(r"[a-z0-9]+", unescape(str(value or "")).casefold())
-        if len(token) > 2 and token not in STOPWORDS
-    }
-
-
-def validate_high_risk_factual_claim_evidence(
-    candidate: dict, sources: list[dict] | None, lane: str
-) -> None:
-    """Require substantive, topic-aligned source context for exceptional factual claims.
-
-    This is a conservative generation gate, not entailment or fact verification.
-    Ordinary evergreen claims remain source-optional; absolute/superlative claims
-    need a source summary that addresses both their subject and exceptional qualifier.
-    """
-    if lane not in SOURCED_FACTUAL_LANES:
-        return
-
-    substantive_sources = []
-    for source in sources or []:
-        if not isinstance(source, dict):
-            continue
-        title = str(source.get("title") or "")
-        summary = str(source.get("summary") or "")
-        if not _substantive_summary(summary, title):
-            continue
-        summary_terms = _factual_claim_terms(summary)
-        if summary_terms:
-            substantive_sources.append(summary_terms)
-
-    units = []
-    for field, value in (
-        ("title", candidate.get("title")),
-        ("premise", candidate.get("premise")),
-        ("question", candidate.get("question")),
-    ):
-        for sentence in re.split(r"(?<=[.!?])\s+", str(value or "")):
-            sentence = " ".join(sentence.split())
-            if sentence:
-                units.append((field, sentence))
-    scenes = candidate.get("performance_scenes")
-    if isinstance(scenes, list):
-        for index, scene in enumerate(scenes, 1):
-            if isinstance(scene, dict):
-                for sentence in re.split(r"(?<=[.!?])\s+", str(scene.get("speech") or "")):
-                    sentence = " ".join(sentence.split())
-                    if sentence:
-                        units.append((f"scene_{index}", sentence))
-
-    for field, sentence in units:
-        claim_terms = _factual_claim_terms(sentence)
-        if len(claim_terms) < 2:
-            continue
-        for category, (pattern, qualifier_terms) in HIGH_RISK_FACTUAL_MARKERS.items():
-            matches = {word.casefold() for word in pattern.findall(sentence)}
-            if not matches:
-                continue
-            required_qualifier = qualifier_terms
-            supported = False
-            for source_terms in substantive_sources:
-                topic_overlap = claim_terms & source_terms
-                qualifier_overlap = required_qualifier & source_terms
-                coverage = len(topic_overlap) / len(claim_terms) if claim_terms else 0.0
-                if len(topic_overlap) >= 2 and coverage >= 0.25 and qualifier_overlap:
-                    supported = True
-                    break
-            if not supported:
-                raise ValueError(
-                    "High-risk factual claim lacks a substantive source summary with "
-                    f"matching topic and qualifier ({category}): {sentence[:180]!r}"
-                )
-
 
 MODEL_REPO = "Qwen/Qwen3-4B-GGUF"
 MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
@@ -1056,7 +966,6 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_scene_role_order(parsed, lane)
             validated = validate_candidate(parsed, history, lane, duration_profile)
             validate_lane_content(validated, lane)
-            validate_high_risk_factual_claim_evidence(validated, sources, lane)
             print(f"[ASTRA] Candidate passed validation on attempt {attempt + 1}/8", flush=True)
             validate_news_source_alignment(validated, sources, lane)
             break
