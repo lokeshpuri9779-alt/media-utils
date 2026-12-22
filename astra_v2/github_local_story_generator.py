@@ -123,7 +123,7 @@ FICTION_MARKERS = re.compile(
 )
 
 PSYCHOLOGY_CONCEPT_MARKERS = re.compile(
-    r"\b(?:confirmation bias|anchoring bias|availability heuristic|loss aversion|cognitive dissonance|"
+    r"\b(?:Zeigarnik effect|confirmation bias|anchoring bias|availability heuristic|loss aversion|cognitive dissonance|"
     r"working memory|selective attention|change blindness|priming|habit loop|classical conditioning|"
     r"operant conditioning|placebo effect|social proof|mere exposure|spotlight effect|self-serving bias|"
     r"sunk cost fallacy|intrinsic motivation|extrinsic motivation|time perception|pattern recognition|"
