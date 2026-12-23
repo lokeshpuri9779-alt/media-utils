@@ -592,6 +592,23 @@ def _story_reuse_terms(value: str) -> set[str]:
             if len(token) > 2 and token not in stop}
 
 
+_REUSABLE_MECHANISM_GROUPS = (
+    {"signal", "radio", "frequency", "transmission", "receiver", "broadcast"},
+    {"ancient", "past", "forgotten", "historical", "civilization", "era"},
+    {"message", "decode", "decoded", "symbols", "pattern", "communication", "code"},
+)
+
+
+def _shares_reusable_mechanism(left: str, right: str) -> bool:
+    """Catch paraphrased reuse of the same signal-from-the-past story mechanism."""
+    left_terms = _story_reuse_terms(left)
+    right_terms = _story_reuse_terms(right)
+    return all(
+        bool(left_terms & group) and bool(right_terms & group)
+        for group in _REUSABLE_MECHANISM_GROUPS
+    )
+
+
 def _candidate_story_text(candidate: dict) -> str:
     scenes = candidate.get("performance_scenes")
     spoken = " ".join(str(scene.get("speech") or "") for scene in scenes
@@ -624,6 +641,11 @@ def find_duplicate_premises(candidates: list[dict], history: list[dict] | None =
                 similarity, reason = 1.0, "exact_duplicate"
             elif story_text and story_text.casefold().strip() == prior_text.casefold().strip():
                 similarity, reason = 1.0, "exact_duplicate"
+            elif (_shares_reusable_mechanism(story_text, prior_text)
+                  or _shares_reusable_mechanism(
+                      str(candidate.get("premise") or ""), prior_premise
+                  )):
+                similarity, reason = 1.0, "reused_causal_mechanism"
             else:
                 full_union = terms | prior_terms
                 premise_union = premise_terms | prior_premise_terms
@@ -1239,6 +1261,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         "title": candidate["title"],
         "premise": candidate["premise"],
         "fingerprint": candidate["premise_fingerprint"],
+        "content_id": candidate["content_id"],
+        "story_text": _candidate_story_text(candidate),
+        "status": "pending_render",
     }
     with history_file.open("a", encoding="utf-8") as handle:
         handle.write(json.dumps(record, ensure_ascii=False) + "\n")

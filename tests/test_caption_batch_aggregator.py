@@ -382,6 +382,38 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertTrue(second["history_merge_blocked"])
             self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 1)
 
+    def test_aggregator_enriches_its_own_pending_generation_record(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            batch = root / "batch"
+            candidate_path = write_package(batch, "first-lane")
+            candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+            scenes = candidate["performance_scenes"]
+            story_text = " ".join([candidate["premise"], *[s["speech"] for s in scenes]])
+            history = root / "history.jsonl"
+            pending = {
+                "title": candidate["title"],
+                "premise": candidate["premise"],
+                "fingerprint": candidate["premise_fingerprint"],
+                "content_id": candidate["content_id"],
+                "story_text": story_text,
+                "status": "pending_render",
+            }
+            history.write_text(json.dumps(pending) + "\n", encoding="utf-8")
+
+            report = aggregate_batch(history, batch, 100, "success")
+            rows = [json.loads(line) for line in history.read_text().splitlines()]
+            self.assertEqual(report["new_history_records"], 1)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["status"], "render_verified")
+            captions = json.loads(
+                candidate_path.with_name("rayvan-short.captions.json").read_text()
+            )
+            self.assertEqual(
+                len(rows[0]["visual_asset_fingerprints"]),
+                len(captions["visual_shots"]),
+            )
+
     def test_complete_nine_lane_batch_rejects_reused_story_plots(self):
         required = (
             "brain_puzzle", "science_explained", "india_gk", "money_business",

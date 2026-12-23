@@ -499,10 +499,28 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         and not unexpected_lanes
         and not duplicate_lanes
     )
+    # A generated candidate registers itself before rendering so later runs do
+    # not reuse it. Exclude exactly one matching pending registration while
+    # validating that same candidate; multiple registrations remain duplicates.
+    pending_registration_indexes = set()
+    for candidate in verified:
+        matches = [
+            index for index, row in enumerate(history_rows)
+            if row.get("status") == "pending_render"
+            and row.get("content_id") == candidate.get("content_id")
+            and row.get("fingerprint") == candidate.get("premise_fingerprint")
+        ]
+        if len(matches) == 1:
+            pending_registration_indexes.add(matches[0])
+    comparison_history = [
+        row for index, row in enumerate(history_rows)
+        if index not in pending_registration_indexes
+    ]
+
     # Each scheduled production cycle intentionally generates one lane.
     # Record every independently verified unique render even when the nine-lane
     # rotation is incomplete; otherwise cross-run originality history never advances.
-    accepted, duplicates = accepted_unique_candidates(verified, history_rows)
+    accepted, duplicates = accepted_unique_candidates(verified, comparison_history)
     known_visual_assets = {
         fingerprint for row in history_rows
         for fingerprint in row.get("visual_asset_fingerprints", [])
@@ -529,6 +547,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     claim_source_overlaps = claim_source_overlap_diagnostics(verified)
     added = [
         {
+            "content_id": candidate.get("content_id", ""),
             "title": candidate.get("title", ""),
             "premise": candidate["premise"],
             "fingerprint": candidate["premise_fingerprint"],
@@ -542,9 +561,20 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         for candidate in accepted
     ]
     if added:
-        with history_path.open("a", encoding="utf-8") as handle:
-            for row in added:
-                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        for row in added:
+            matches = [
+                index for index in pending_registration_indexes
+                if history_rows[index].get("content_id") == row.get("content_id")
+                and history_rows[index].get("fingerprint") == row.get("fingerprint")
+            ]
+            if len(matches) == 1:
+                history_rows[matches[0]] = {**row, "status": "render_verified"}
+            else:
+                history_rows.append({**row, "status": "render_verified"})
+        history_path.write_text(
+            "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in history_rows),
+            encoding="utf-8",
+        )
 
     report = {
         "run_id": str(run_id),

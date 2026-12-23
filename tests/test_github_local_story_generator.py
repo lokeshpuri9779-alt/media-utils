@@ -760,6 +760,28 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         item["question"] = "Please like and subscribe to see more stories?"
         self.assertEqual(validate_candidate(item)["question"], item["question"])
 
+    def test_signal_from_ancient_past_mechanism_is_rejected_when_rephrased(self):
+        candidate = {
+            "title": "The Silent Signal",
+            "premise": (
+                "A faint radio frequency carries a hidden message from a forgotten era. "
+                "Researchers decode its pattern and discover an ancient civilization."
+            ),
+            "performance_scenes": [
+                {"speech": "The signal was sent by an ancient civilization."}
+            ],
+        }
+        history = [{
+            "title": "The Mysterious Signal",
+            "premise": (
+                "A strange signal repeats a message from the past through a radio tower, "
+                "revealing ancient communication methods."
+            ),
+        }]
+        duplicates = find_duplicate_premises([candidate], history)
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["reason"], "reused_causal_mechanism")
+
     def test_batch_similarity_gate_catches_near_duplicate_candidates(self):
         first = {"premise": "A lighthouse keeper disappears before a storm. A young mechanic discovers the lamp sends coded warnings through its old gears.", "fingerprint": "one"}
         near_duplicate = {"premise": "Before a storm, the lighthouse keeper vanishes. A young mechanic finds that the lamp sends coded warnings using its ancient gears.", "fingerprint": "two"}
