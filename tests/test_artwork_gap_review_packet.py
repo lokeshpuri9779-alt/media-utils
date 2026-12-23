@@ -142,6 +142,33 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
         self.assertEqual(request["reason"], "source_visual_prompt_mismatch")
         self.assertNotIn("prompt", request)
 
+    def test_accepts_full_length_truncated_source_visual_prompt_excerpt(self):
+        report = source_report()
+        item = report["items"][0]
+        full_prompt = (
+            "The russet fox turns the small brass key in the old clock while "
+            "the pendulum swings behind him; keep the same warm amber clock room "
+            "and show the key clearly in the fox's paw."
+        )
+        item["story_context"].update({
+            "content_id": "fox-clock-story",
+            "visual_bible": {"style": "warm painted storybook illustration"},
+            "story_beats": [
+                {"speech": "The fox checks the clock.",
+                 "visual_prompt": "The fox studies the old clock."},
+                {"speech": "The fox turns the brass key.",
+                 "visual_prompt": full_prompt},
+            ],
+        })
+        item["missing_shots"][0]["authored_context"]["authored_fields"]["visual_prompt"] = (
+            full_prompt[:160]
+        )
+        request = build_packet(report)["tasks"][0]["illustration_request"]
+        self.assertEqual(request["status"], "prepared_not_submitted")
+        self.assertIn("show the key clearly", request["prompt"])
+        self.assertFalse(request["provider_submitted"])
+        self.assertFalse(request["asset_generated"])
+
     def test_prompt_builder_failure_is_reported_without_inventing_direction(self):
         report = source_report()
         item = report["items"][0]
