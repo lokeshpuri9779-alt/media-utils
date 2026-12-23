@@ -16,8 +16,8 @@ REVIEW_RENDER = (ROOT / ".github/workflows/astra-approved-caption-short-review-r
 class CaptionPublisherWorkflowContractTests(unittest.TestCase):
 
     def test_review_generation_artifact_name_matches_render_consumer(self):
-        self.assertIn("name: rayvan-caption-short-review-\\u0024{{ github.run_id }}", REVIEW_GENERATE)
-        self.assertIn("name: rayvan-caption-short-review-\\u0024{{ inputs.generation_run_id }}", REVIEW_RENDER)
+        self.assertIn("name: rayvan-caption-short-review-\u0024{{ github.run_id }}", REVIEW_GENERATE)
+        self.assertIn("name: rayvan-caption-short-review-\u0024{{ inputs.generation_run_id }}", REVIEW_RENDER)
         self.assertNotIn("rayvan-caption-short-generate-render-review-", REVIEW_RENDER)
 
     def test_nine_lane_generation_is_scheduled_without_upload_permissions(self):
@@ -52,21 +52,21 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("Seal verified release bundle", RELEASE)
 
     def test_manual_single_item_mode_remains_protected_and_one_shot(self):
-        self.assertIn("ASTRA_CAPTION_PUBLISH_MODE: \\u0024{{ inputs.mode }}", PUBLISH)
-        self.assertIn("MODE: \\u0024{{ inputs.mode }}", PUBLISH)
+        self.assertIn("ASTRA_CAPTION_PUBLISH_MODE: ${{ inputs.mode }}", PUBLISH)
+        self.assertIn("MODE: ${{ inputs.mode }}", PUBLISH)
         self.assertIn("publish_one_public_short", PUBLISH)
         self.assertIn("ASTRA_CAPTION_LANE_EXECUTE", PUBLISH)
         self.assertIn("branch_protected", PUBLISH)
-        self.assertIn("branches/main\\\" --jq '.protected'", PUBLISH)
+        self.assertIn("branches/main\" --jq '.protected'", PUBLISH)
         self.assertIn("Live publishing requires GitHub branch protection on main", PUBLISH)
         self.assertIn("if: env.ASTRA_CAPTION_PUBLISH_MODE == 'publish_one_public_short'", PUBLISH)
         self.assertIn("automatic_retry_authorized", (ROOT / "astra_v2/caption_lane_single_upload.py").read_text())
 
 
     def test_generation_job_is_read_only_and_aggregator_write_is_scoped(self):
-        self.assertIn("permissions:\\n  contents: read", BATCH)
+        self.assertIn("permissions:\n  contents: read", BATCH)
         aggregate = BATCH.split("  aggregate-history:", 1)[1]
-        self.assertIn("permissions:\\n      contents: write", aggregate)
+        self.assertIn("permissions:\n      contents: write", aggregate)
         generation = BATCH.split("  generate-and-render:", 1)[1].split("  aggregate-history:", 1)[0]
         self.assertNotIn("contents: write", generation)
         self.assertNotIn("YOUTUBE_CLIENT_ID", generation)
@@ -94,8 +94,8 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
             "psychology", "what_if", "trending_topics",
         ):
             self.assertIn(lane, BATCH)
-            self.assertIn("output/\\u0024{{ matrix.lane }}/", BATCH)
-        self.assertIn("name: astra-short-\\u0024{{ matrix.lane }}-\\u0024{{ github.run_id }}", BATCH)
+            self.assertIn("output/${{ matrix.lane }}/", BATCH)
+        self.assertIn("name: astra-short-${{ matrix.lane }}-${{ github.run_id }}", BATCH)
         self.assertIn("retention-days: 7", BATCH)
 
 
