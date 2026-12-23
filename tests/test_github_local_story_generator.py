@@ -749,7 +749,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         first = {"premise": "A lighthouse keeper disappears before a storm. A young mechanic discovers the lamp sends coded warnings through its old gears.", "fingerprint": "one"}
         near_duplicate = {"premise": "Before a storm, the lighthouse keeper vanishes. A young mechanic finds that the lamp sends coded warnings using its ancient gears.", "fingerprint": "two"}
         unrelated = {"premise": "A botanist studies desert seeds that remain dormant for decades until rare rainfall triggers germination across the valley.", "fingerprint": "three"}
-        self.assertEqual(find_duplicate_premises([first, near_duplicate, unrelated]), [])
+        duplicates = find_duplicate_premises([first, near_duplicate, unrelated])
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["reason"], "high_similarity_story_reuse")
 
     def test_duplicate_fingerprint_is_checked_even_when_prior_premise_is_missing(self):
         candidates = [{"premise": "A sufficiently long and distinctive premise about a lost observatory.", "fingerprint": "same"}]
