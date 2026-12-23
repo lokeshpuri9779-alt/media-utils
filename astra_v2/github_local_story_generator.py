@@ -217,6 +217,25 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         raise ValueError(
             f"{lane} requires a real-world factual explainer; fictional marker rejected: {match.group(0)!r}"
         )
+    if lane == "geography_gk":
+        # The Arctic Ocean is surrounded by continental coastlines. A common
+        # geography quiz fact about the sea without land boundaries refers to
+        # the Sargasso Sea, not the Arctic Ocean. Reject this known conflation
+        # so the local model must repair it before a candidate can be rendered.
+        arctic_no_land_claim = (
+            re.search(r"\\bArctic Ocean\\b", combined, re.IGNORECASE)
+            and re.search(
+                r"\\b(?:only sea|one sea|no land borders|without land borders|without any land borders)\\b",
+                combined,
+                re.IGNORECASE,
+            )
+        )
+        if arctic_no_land_claim:
+            raise ValueError(
+                "geography lane factual correction: the Arctic Ocean is bordered by land; "
+                "the sea commonly described as having no land boundaries is the Sargasso Sea. "
+                "Correct the named sea and explain the Sargasso Sea accurately."
+            )
     if lane == "psychology":
         invented_history = PSYCHOLOGY_FABRICATION_MARKERS.search(combined)
         if invented_history:
