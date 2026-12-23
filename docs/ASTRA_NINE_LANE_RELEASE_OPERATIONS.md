@@ -3,7 +3,7 @@
 ## Generation schedule and lanes
 
 The `ASTRA Parallel Caption Shorts Batch` workflow is configured with a
-five-minute cron trigger (`*/5 * * * *`). Each workflow run selects exactly
+five-minute cron trigger (`2/5 * * * *`), offset two minutes past the hour to avoid the top-of-hour queue peak. Each workflow run selects exactly
 one lane, then generates one review package. The nine lanes rotate using the
 GitHub Actions run number:
 
@@ -17,7 +17,7 @@ GitHub Actions run number:
 8. `what_if`
 9. `trending_topics`
 
-A five-minute cron is a requested trigger cadence, not a guarantee that a
+An offset five-minute cron is a requested trigger cadence, not a guarantee that a
 Short completes every five minutes. GitHub may delay or coalesce scheduled
 runs, and generation can take longer than the interval. Pushes to selected
 pipeline files and manual dispatches can also start generation runs; these

@@ -1,11 +1,11 @@
 name: ASTRA Parallel Caption Shorts Batch
 
 on:
-  # Schedule one topic-generation cycle every five minutes.
+  # Schedule every five minutes, offset two minutes past the hour to avoid the top-of-hour queue peak.
   # Each run handles one lane; nine topics rotate across successive scheduled runs.
   # This workflow never uploads to YouTube.
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "2/5 * * * *"
   workflow_dispatch:
   # Start a lane immediately after relevant production-pipeline changes land.
   # Each push still selects exactly one lane; scheduled rotation remains enabled.
