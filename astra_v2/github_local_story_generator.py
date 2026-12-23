@@ -505,8 +505,8 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     if lane == "science_explained":
         physics_text = " ".join([title, premise, question, all_speech]).casefold()
         wall_air_push = (
-            re.search(r"\\bwall\\b", physics_text)
-            and re.search(r"\\b(?:push(?:ing)?|press(?:ing)?)\\s+(?:directly\\s+)?against\\s+(?:the\\s+)?air\\b", physics_text)
+            re.search(r"\bwall\b", physics_text)
+            and re.search(r"\b(?:push(?:ing)?|press(?:ing)?)\s+(?:directly\s+)?against\s+(?:the\s+)?air\b", physics_text)
         )
         if wall_air_push:
             raise ValueError("Wall-contact physics claim incorrectly attributes wall resistance to air")
