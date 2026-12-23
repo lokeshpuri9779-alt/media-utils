@@ -237,6 +237,23 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         raise ValueError(
             f"{lane} requires a real-world factual explainer; fictional marker rejected: {match.group(0)!r}"
         )
+    if lane == "india_gk":
+        # The India-China boundary remains unresolved. The Line of Actual Control
+        # is governed by interim arrangements pending a final boundary settlement;
+        # it was not created by a 1962 agreement. Reject this recurring false quiz claim.
+        india_china_1962_border_claim = (
+            re.search(r"\bIndia\b", combined, re.IGNORECASE)
+            and re.search(r"\bChina\b", combined, re.IGNORECASE)
+            and re.search(r"\bborder\b", combined, re.IGNORECASE)
+            and re.search(r"\b1962\b", combined)
+            and re.search(r"\b(?:agreement|treaty|accord)\b", combined, re.IGNORECASE)
+        )
+        if india_china_1962_border_claim:
+            raise ValueError(
+                "india_gk factual correction: the India-China boundary question remains unresolved; "
+                "the Line of Actual Control is subject to interim arrangements and differing perceptions, "
+                "not a border created by a 1962 agreement. Choose a different, sourced India GK fact."
+            )
     if lane == "geography_gk":
         # The Arctic Ocean is surrounded by continental coastlines. A common
         # geography quiz fact about the sea without land boundaries refers to
