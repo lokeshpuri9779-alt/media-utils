@@ -92,7 +92,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
     def tearDown(self):
         self.video_probe.stop()
 
-    def test_only_complete_reviewed_mp4_packages_enter_history(self):
+    def test_only_verified_mp4_packages_enter_history_even_on_partial_run(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             batch = root / "batch-output"
@@ -105,11 +105,12 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
 
             self.assertEqual(report["candidate_files_found"], 2)
             self.assertEqual(report["rendered_packages_verified"], 1)
-            self.assertEqual(report["new_history_records"], 0)
+            self.assertEqual(report["new_history_records"], 1)
             self.assertFalse(report["batch_complete"])
-            self.assertTrue(report["history_merge_blocked"])
+            self.assertFalse(report["history_merge_blocked"])
             self.assertEqual(len(report["rejected_packages"]), 1)
-            self.assertFalse(history.exists())
+            self.assertTrue(history.exists())
+            self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 1)
             self.assertTrue((batch / "batch-report.json").is_file())
 
     def test_entertainment_factual_lane_package_needs_no_source_pack(self):
@@ -252,9 +253,10 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             ])
             report = json.loads((batch / "batch-report.json").read_text(encoding="utf-8"))
             self.assertEqual(report["run_id"], "456")
-            self.assertEqual(report["new_history_records"], 0)
+            self.assertEqual(report["new_history_records"], 1)
             self.assertFalse(report["batch_complete"])
-            self.assertTrue(report["history_merge_blocked"])
+            self.assertFalse(report["history_merge_blocked"])
+            self.assertTrue(history.exists())
 
     def test_review_package_rejects_wrong_portrait_resolution(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -359,6 +361,26 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "durations do not match"):
                 validate_rendered_package(candidate_path)
 
+
+    def test_partial_lane_runs_record_history_and_block_repeated_story(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            history = root / "history.jsonl"
+            first_batch = root / "first-batch"
+            second_batch = root / "second-batch"
+            write_package(first_batch, "first-lane")
+            first = aggregate_batch(history, first_batch, 100, "success")
+            self.assertFalse(first["batch_complete"])
+            self.assertEqual(first["new_history_records"], 1)
+            self.assertFalse(first["history_merge_blocked"])
+
+            write_package(second_batch, "second-lane")
+            second = aggregate_batch(history, second_batch, 101, "success")
+            self.assertFalse(second["batch_complete"])
+            self.assertEqual(second["new_history_records"], 0)
+            self.assertEqual(len(second["duplicate_candidates"]), 1)
+            self.assertTrue(second["history_merge_blocked"])
+            self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 1)
 
     def test_complete_nine_lane_batch_rejects_reused_story_plots(self):
         required = (
