@@ -202,11 +202,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         validate_lane_content(candidate, "what_if")
 
-    def test_creative_lanes_keep_their_existing_contract(self):
+    def test_money_business_requires_a_clearly_hypothetical_opening(self):
         candidate = {
-            "title": "A Fictional Clock",
-            "premise": "What if a clock could stop time?",
-            "performance_scenes": [],
+            "title": "The Warehouse Choice",
+            "premise": "A fictional startup compares two warehouse strategies.",
+            "performance_scenes": [
+                {"role": "business_case", "speech": "Imagine a startup choosing between two warehouses."},
+                {"role": "choose_the_strategy", "speech": "One costs less, while the other shortens delivery routes."},
+                {"role": "prediction", "speech": "The team tests both plans before committing its budget."},
+            ],
         }
         validate_lane_content(candidate, "money_business")
 
