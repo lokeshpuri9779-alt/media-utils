@@ -74,6 +74,9 @@ def write_package(root: Path, name: str, premise: str = (
         "burned_in": True,
         "caption_coverage_complete": True,
         "captioned_words": len(" ".join(narration_lines).split()),
+        "visual_asset_namespace": candidate["content_id"],
+        "visual_asset_fingerprints": ["a" * 64],
+        "visual_shots": [{"visual_index": 0}],
     }
     (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
     return candidate_path
