@@ -16,6 +16,7 @@ on:
       - "astra_v2/github_local_story_generator.py"
       - "astra_v2/caption_short_pipeline.py"
       - "astra_v2/caption_only_renderer.py"
+      - "astra_v2/cinematic_caption_visuals.py"
       - "requirements-story-engine-portable.txt"
       - "requirements-caption-only.txt"
 
