@@ -223,9 +223,9 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         # the Sargasso Sea, not the Arctic Ocean. Reject this known conflation
         # so the local model must repair it before a candidate can be rendered.
         arctic_no_land_claim = (
-            re.search(r"\bArctic Ocean\\b", combined, re.IGNORECASE)
+            re.search(r"\bArctic Ocean\b", combined, re.IGNORECASE)
             and re.search(
-                r"\b(?:only sea|one sea|no land borders|without land borders|without any land borders)\\b",
+                r"\b(?:only sea|one sea|no land borders|without land borders|without any land borders)\b",
                 combined,
                 re.IGNORECASE,
             )
