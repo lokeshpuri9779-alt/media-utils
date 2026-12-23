@@ -70,6 +70,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 self.assertIn("NOT fiction", prompt)
                 self.assertIn("established real-world", prompt)
 
+    def test_india_gk_rejects_false_1962_border_agreement_claim(self):
+        invalid = {
+            "title": "The Unseen Boundary",
+            "premise": "India's border with China is the only one defined by a 1962 agreement, not geography.",
+            "question": "What is the only country with a border defined by a historical treaty?",
+            "performance_scenes": [
+                {"role": "quiz_hook", "speech": "Did you know India's border with China is a line drawn in a 1962 agreement?"},
+                {"role": "question_or_options", "speech": "What is the only country with a border defined by a historical treaty?"},
+                {"role": "answer_reveal", "speech": "The answer is India."},
+                {"role": "explanation", "speech": "India's China border is the only one defined by a 1962 agreement, not geography."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "India-China boundary question remains unresolved"):
+            validate_lane_content(invalid, "india_gk")
+
     def test_geography_rejects_arctic_ocean_no_land_border_claim(self):
         invalid = {
             "title": "The Invisible Border",
