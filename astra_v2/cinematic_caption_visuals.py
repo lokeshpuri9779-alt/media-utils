@@ -27,8 +27,8 @@ def _font(size: int):
     return ImageFont.load_default()
 
 
-def _palette(phrase: str, index: int) -> tuple[tuple[int, int, int], ...]:
-    digest = hashlib.sha256(f"{index}:{phrase}".encode("utf-8")).digest()
+def _palette(phrase: str, index: int, asset_namespace: str = "") -> tuple[tuple[int, int, int], ...]:
+    digest = hashlib.sha256(f"{asset_namespace}:{index}:{phrase}".encode("utf-8")).digest()
     palettes = (
         ((5, 12, 30), (12, 45, 72), (37, 102, 126)),
         ((18, 8, 32), (65, 24, 76), (132, 57, 89)),
@@ -364,13 +364,14 @@ def _draw_story_subject(draw, phrase: str, digest: bytes) -> str | None:
     return None
 
 
-def create_scene_plate(phrase: str, output: str | Path, index: int = 0) -> Path:
+def create_scene_plate(phrase: str, output: str | Path, index: int = 0,
+                       asset_namespace: str = "") -> Path:
     """Create a full-bleed abstract cinematic plate with layered visual depth."""
     target = Path(output)
     target.parent.mkdir(parents=True, exist_ok=True)
-    image = _gradient((WIDTH, HEIGHT), _palette(phrase, index)).convert("RGBA")
+    image = _gradient((WIDTH, HEIGHT), _palette(phrase, index, asset_namespace)).convert("RGBA")
     draw = ImageDraw.Draw(image, "RGBA")
-    digest = hashlib.sha256(f"scene:{index}:{phrase}".encode("utf-8")).digest()
+    digest = hashlib.sha256(f"scene:{asset_namespace}:{index}:{phrase}".encode("utf-8")).digest()
     # Large soft orbital forms give the camera move visible parallax-like detail.
     cx = 160 + digest[1] * 2.3
     cy = 360 + digest[2] * 3.1
