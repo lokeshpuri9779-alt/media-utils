@@ -592,7 +592,7 @@ def _story_reuse_terms(value: str) -> set[str]:
             if len(token) > 2 and token not in stop}
 
 
- _REUSABLE_MECHANISM_GROUPS = (
+_REUSABLE_MECHANISM_GROUPS = (
     {"signal", "radio", "frequency", "transmission", "receiver", "broadcast"},
     {"ancient", "past", "forgotten", "historical", "civilization", "era"},
     {"message", "decode", "decoded", "symbols", "pattern", "communication", "code"},
