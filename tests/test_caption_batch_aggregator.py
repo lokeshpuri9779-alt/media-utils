@@ -184,6 +184,27 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(package["duration_seconds"], 53.0)
             self.assertNotIn("research_sources", validated)
 
+    def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["visual_asset_namespace"] = "another-short"
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "namespace does not match"):
+                validate_rendered_package(candidate_path)
+
+    def test_review_package_rejects_repeated_visual_asset_fingerprints(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["visual_asset_fingerprints"] = ["a" * 64, "a" * 64]
+            captions["visual_shots"] = [{"visual_index": 0}, {"visual_index": 1}]
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unique SHA-256"):
+                validate_rendered_package(candidate_path)
+
     def test_review_package_rejects_tampered_premise_fingerprint(self):
         with tempfile.TemporaryDirectory() as temp:
             candidate_path = write_package(Path(temp), "lane-one")
