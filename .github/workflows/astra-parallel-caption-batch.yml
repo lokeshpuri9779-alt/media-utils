@@ -327,3 +327,4 @@ jobs:
           retention-days: 7
 
 # Manual recovery nudge: keep the scheduled lane runner active after a missed cron window.
+# Fresh production trigger after the corrected story-validator test fix (2026-12-23).
