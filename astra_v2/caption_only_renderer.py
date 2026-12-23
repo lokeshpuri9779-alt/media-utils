@@ -6,6 +6,7 @@ No illustrations, stock footage, background scenes, network calls, or paid APIs.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -280,7 +281,8 @@ def _caption_frame(text: str, output: Path, index: int, style: str = "kinetic"):
 
 def _cinematic_scene_frame(text: str, output: Path, index: int,
                            caption_index: int | None = None,
-                           visual_context: str | None = None) -> None:
+                           visual_context: str | None = None,
+                           visual_asset_namespace: str = "") -> str:
     """Compose a scene-context plate with a stable-position floating caption."""
     from astra_v2.cinematic_caption_visuals import (
         create_floating_caption, create_scene_plate,
@@ -288,7 +290,9 @@ def _cinematic_scene_frame(text: str, output: Path, index: int,
 
     plate = output.with_name(f"{output.stem}-scene.png")
     overlay = output.with_name(f"{output.stem}-caption.png")
-    create_scene_plate(visual_context or text, plate, index=index)
+    create_scene_plate(visual_context or text, plate, index=index,
+                       asset_namespace=visual_asset_namespace)
+    asset_fingerprint = hashlib.sha256(plate.read_bytes()).hexdigest()
     create_floating_caption(
         text, overlay, index=index if caption_index is None else caption_index
     )
@@ -297,6 +301,7 @@ def _cinematic_scene_frame(text: str, output: Path, index: int,
             background.convert("RGBA"), caption.convert("RGBA")
         ).convert("RGB")
         composed.save(output, "PNG", optimize=True)
+    return asset_fingerprint
 
 
 def _verify_mp4_streams(target: Path) -> None:
@@ -313,7 +318,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                          speed: float = 0.95, fps: int = FPS,
                          duration_profile: str = LEGACY_REVIEW,
                          caption_style: str = "varied",
-                         scene_narrations: list[dict] | None = None) -> dict:
+                         scene_narrations: list[dict] | None = None,
+                         visual_asset_namespace: str | None = None) -> dict:
     """Synthesize continuous narration, estimate caption windows, and mux MP4."""
     narration = " ".join(str(narration).split())
     if not narration:
@@ -330,6 +336,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
     from studio_renderer import voice_engine
     engine = voice_engine()
     print(f"ASTRA_RENDER_STAGE=voice_engine_ready elapsed={time.monotonic()-render_started:.2f}s", flush=True)
+    if scene_narrations is not None and not str(visual_asset_namespace or "").strip():
+        raise ValueError("A unique visual asset namespace is required for every story Short")
     if scene_narrations is None:
         caption_rows = [
             {"caption": chunk, "scene_index": None, "scene_id": None}
@@ -436,6 +444,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         segment_list = work / "video-segments.txt"
         segment_paths = []
         visual_shots = []
+        visual_asset_fingerprints = []
         print(f"ASTRA_RENDER_STAGE=visual_encode_start captions={len(chunks)}", flush=True)
         for index, (phrase, duration) in enumerate(zip(chunks, durations)):
             pause = pauses[index] if index < len(pauses) else 0.0
@@ -461,7 +470,9 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                 _cinematic_scene_frame(
                     phrase, frame, visual_index, caption_index=index,
                     visual_context=scene_visual_contexts.get(row["scene_id"], phrase),
+                    visual_asset_namespace=str(visual_asset_namespace or "legacy-review"),
                 )
+                visual_asset_fingerprints.append(asset_fingerprint)
                 visual_shots.append({
                     "visual_index": visual_index,
                     "caption_index": index,
@@ -554,6 +565,8 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "scene_caption_coverage": scene_coverage,
             "visual_shot_count": len(visual_shots),
             "visual_shots": visual_shots,
+            "visual_asset_namespace": str(visual_asset_namespace or ""),
+            "visual_asset_fingerprints": visual_asset_fingerprints,
             "max_visual_shot_duration_seconds": max(
                 (row["end"] - row["start"] for row in visual_shots), default=0.0
             ),
@@ -569,6 +582,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "scene_caption_coverage_complete": sidecar["scene_caption_coverage_complete"],
             "scene_count": len(sidecar["scene_caption_coverage"]),
             "visual_shot_count": sidecar["visual_shot_count"],
+            "visual_asset_count": len(sidecar["visual_asset_fingerprints"]),
             "max_visual_shot_duration_seconds": sidecar["max_visual_shot_duration_seconds"],
             "quality_check": "passed", "published": False}
 
