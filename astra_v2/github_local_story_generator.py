@@ -553,28 +553,58 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
     }
 
 
+def _story_reuse_terms(value: str) -> set[str]:
+    """Normalize a premise plus its spoken plot for conservative reuse detection."""
+    stop = {"the", "and", "for", "with", "that", "this", "from", "they", "their",
+            "then", "when", "where", "what", "would", "could", "should", "about",
+            "into", "while", "before", "after", "there", "because", "were", "was",
+            "have", "has", "had", "its", "his", "her", "she", "him", "them",
+            "you", "your", "are", "but", "not", "only", "one", "who", "how"}
+    return {token for token in re.findall(r"[a-z0-9]+", str(value).casefold())
+            if len(token) > 2 and token not in stop}
+
+
+def _candidate_story_text(candidate: dict) -> str:
+    scenes = candidate.get("performance_scenes")
+    spoken = " ".join(str(scene.get("speech") or "") for scene in scenes
+                      if isinstance(scene, dict)) if isinstance(scenes, list) else ""
+    return " ".join(str(value or "") for value in (
+        candidate.get("title"), candidate.get("premise"), spoken
+    )).strip()
+
+
 def find_duplicate_premises(candidates: list[dict], history: list[dict] | None = None,
-                            threshold: float = 0.62) -> list[dict]:
-    """Flag exact repeated premises only; semantic similarity is advisory, not a hard gate."""
+                            threshold: float = 0.48) -> list[dict]:
+    """Block exact and high-overlap plot reuse across the durable story history."""
+    if not 0.0 < threshold <= 1.0:
+        raise ValueError("Story reuse threshold must be greater than zero and at most one")
     accepted_prior = list(history or [])
     duplicates = []
     for index, candidate in enumerate(candidates):
-        premise = " ".join(str(candidate.get("premise") or "").split()).casefold()
+        story_text = _candidate_story_text(candidate)
+        terms = _story_reuse_terms(story_text)
         fingerprint = str(candidate.get("premise_fingerprint") or candidate.get("fingerprint") or "")
         duplicate = None
         for prior_index, prior in enumerate(accepted_prior):
-            prior_premise = " ".join(str(prior.get("premise") or "").split()).casefold()
+            prior_text = str(prior.get("story_text") or prior.get("premise") or "")
+            prior_terms = _story_reuse_terms(prior_text)
             prior_fingerprint = str(prior.get("premise_fingerprint") or prior.get("fingerprint") or "")
-            if (fingerprint and fingerprint == prior_fingerprint) or (premise and premise == prior_premise):
-                duplicate = {
-                    "candidate_index": index, "prior_index": prior_index,
-                    "similarity": 1.0, "reason": "exact_duplicate",
-                }
+            if fingerprint and fingerprint == prior_fingerprint:
+                similarity, reason = 1.0, "exact_duplicate"
+            elif story_text and story_text.casefold().strip() == prior_text.casefold().strip():
+                similarity, reason = 1.0, "exact_duplicate"
+            else:
+                union = terms | prior_terms
+                similarity = len(terms & prior_terms) / len(union) if union else 0.0
+                reason = "high_similarity_story_reuse"
+            if reason == "exact_duplicate" or similarity >= threshold:
+                duplicate = {"candidate_index": index, "prior_index": prior_index,
+                             "similarity": round(similarity, 4), "reason": reason}
                 break
         if duplicate:
             duplicates.append(duplicate)
         else:
-            accepted_prior.append(candidate)
+            accepted_prior.append({**candidate, "story_text": story_text})
     return duplicates
 
 def accepted_unique_candidates(candidates: list[dict], history: list[dict] | None = None,
