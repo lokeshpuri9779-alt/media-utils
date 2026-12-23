@@ -34,9 +34,10 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("astra-caption-history", BATCH)
         self.assertIn("every 15 minutes", QUICKSTART)
         self.assertIn("one lane per run", QUICKSTART)
-        self.assertIn("one topic per 15-minute trigger", RELEASE)
+        self.assertIn('five-minute cron trigger (`*/5 * * * *`)', RELEASE)
+        self.assertIn("Each workflow run selects exactly", RELEASE)
+        self.assertIn("not a guarantee that a Short completes every five minutes", RELEASE)
         self.assertIn("one lane per run", RELEASE)
-        self.assertIn("not a guarantee that a Short completes every 15 minutes", RELEASE)
 
     def test_docs_do_not_claim_current_branch_protection(self):
         self.assertIn("both `main` and", COORDINATOR_DESIGN)
@@ -44,8 +45,8 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("required future precondition", COORDINATOR_DESIGN)
 
     def test_docs_do_not_assume_publication_environment_is_protected(self):
-        self.assertIn("must be independently verified by a repository owner", RELEASE_OPERATIONS)
-        self.assertIn("Current branch protection is not established", RELEASE_OPERATIONS)
+        self.assertIn("must verify the environment's protection rules", RELEASE_OPERATIONS)
+        self.assertIn("Workflow source alone does not establish", RELEASE_OPERATIONS)
 
     def test_main_push_cannot_wake_production_publisher(self):
         step = PUBLISH.split("- name: Wake the verified publisher", 1)[1]
