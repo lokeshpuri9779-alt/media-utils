@@ -467,7 +467,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                 frame = work / f"caption-frame-{index:04d}-{sub_index:02d}.png"
                 segment = work / f"segment-{index:04d}-{sub_index:02d}.mp4"
                 shot_started = time.monotonic()
-                _cinematic_scene_frame(
+                asset_fingerprint = _cinematic_scene_frame(
                     phrase, frame, visual_index, caption_index=index,
                     visual_context=scene_visual_contexts.get(row["scene_id"], phrase),
                     visual_asset_namespace=str(visual_asset_namespace or "legacy-review"),
