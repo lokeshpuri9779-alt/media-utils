@@ -92,7 +92,7 @@ STRUCTURE_NAMES = {
        ("quick_quiz", "spot_the_lie", "two_truths_one_lie", "india_gk")},
     **{lane: "fact_explainer" for lane in (
         "weird_facts", "science_explained", "history_gk", "geography_gk",
-        "world_gk", "myth_vs_fact", "psychology", "money_business",
+        "world_gk", "myth_vs_fact", "psychology",
         "tech_explained", "space_facts", "nature_facts", "human_body",
         "inventions", "mini_case_study", "ranked_countdown"
     )},
@@ -101,6 +101,15 @@ STRUCTURE_NAMES = {
 }
 
 FACTUAL_EXPLAINER_LANES = {"science_explained", "geography_gk", "psychology", "india_gk"}
+
+MONEY_BUSINESS_PROMPT = (
+    "MONEY & BUSINESS FICTION CONTRACT: Write a clearly fictional business dilemma, not a factual case study. "
+    "The very first spoken hook must explicitly say 'what if', 'imagine', or 'suppose'. "
+    "Keep invented companies, products, measurements, market conditions, outcomes, and financial figures inside that hypothetical. "
+    "Never imply that a physical instrument can measure software, an algorithm, or AI efficiency unless describing a real, valid measurement. "
+    "Do not invent industry standards, percentages, revenue, losses, investor claims, or market statistics as real facts. "
+    "Build the story around a plausible business decision and finish with a practical lesson that follows from the scenario. "
+)
 
 FACTUAL_LANE_PROMPT = (
     "FACTUAL EXPLAINER CONTRACT: This lane is a real-world factual explainer or quiz, NOT fiction. "
@@ -192,6 +201,15 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             r"\b(?:keyhole|lock|fits|matching|pattern|shape|teeth|combination)\b", challenge, re.I
         ):
             raise ValueError("brain_puzzle cannot reveal an unexplained master key")
+        return
+    if lane == "money_business":
+        if not isinstance(scenes, list) or not scenes:
+            raise ValueError("money_business requires a clearly framed hypothetical business scenario")
+        first_speech = str(scenes[0].get("speech") or "") if isinstance(scenes[0], dict) else ""
+        if not re.search(r"\\b(?:what if|imagine|suppose)\\b", first_speech, re.IGNORECASE):
+            raise ValueError("money_business opening hook must explicitly frame the story as hypothetical")
+        if re.search(r"\\b(?:patented algorithm|algorithm's weight|weighs? (?:an )?algorithm)\\b", " ".join(str(s.get("speech") or "") for s in scenes if isinstance(s, dict)), re.IGNORECASE):
+            raise ValueError("money_business cannot claim a physical scale measures an algorithm")
         return
     if lane == "what_if":
         if not isinstance(scenes, list) or len(scenes) != len(WHAT_IF_ROLES):
@@ -290,7 +308,7 @@ LANES = {
     "riddle": "A clever, original riddle with a satisfying, unambiguous answer.",
     "quick_quiz": "A fast three-question quiz with clear answers and a memorable explanation.",
     "psychology": "Explain a real, well-established cognitive or behavioural concept with a practical everyday example. Do not invent experiments, studies, brain scans, diagnoses, or fictional phenomena.",
-    "money_business": "A high-stakes fictional business dilemma, money trap or startup twist. Make the hypothetical setup clear; never invent investor track records, market statistics or real company events.",
+    "money_business": "A clearly labelled fictional business dilemma with a plausible decision, escalating trade-offs and a practical lesson. The opening must explicitly say what if, imagine, or suppose; never present invented measurements, companies, financial figures or events as real.",
     "tech_explained": "A futuristic tech concept, AI what-if, or imaginative invention scenario with a strong reveal.",
     "india_gk": "Create a factual India general-knowledge quiz using established history, geography, civics, culture, science, or heritage. Give one precise, unambiguous answer and explain why it is correct. Never invent a mystery, event, person, place, or alternate history.",
     "space_facts": "A jaw-dropping space scenario, cosmic mystery, or astronomy-inspired thought experiment.",
@@ -683,6 +701,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Format is narration plus synchronized captions only: no visual descriptions, no animation directions, no B-roll instructions. ",
         f"Content direction: {LANES[lane]} ",
         FACTUAL_LANE_PROMPT if lane in FACTUAL_EXPLAINER_LANES else "",
+        MONEY_BUSINESS_PROMPT if lane == "money_business" else "",
         WHAT_IF_PROMPT if lane == "what_if" else "",
         evidence_rule,
         source_context,
