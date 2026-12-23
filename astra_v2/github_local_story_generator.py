@@ -237,6 +237,12 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
                 "Correct the named sea and explain the Sargasso Sea accurately."
             )
     if lane == "psychology":
+        # Reject unsupported cross-domain claims that conflate auditory spatial processing with memory location.
+        if re.search(r"\b(?:brain processes|processes)\b.{0,100}\b(?:location of a sound|sound location)\b.{0,100}\b(?:location of a memory|memory location)\b", combined, re.I):
+            raise ValueError(
+                "psychology lane unsupported claim: auditory sound location and memory location are not the same process; "
+                "choose a recognised, accurately explained psychology concept."
+            )
         invented_history = PSYCHOLOGY_FABRICATION_MARKERS.search(combined)
         if invented_history:
             raise ValueError(
