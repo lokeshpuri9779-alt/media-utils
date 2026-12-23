@@ -5,7 +5,7 @@ on:
     - cron: "*/5 * * * *"
   workflow_dispatch:
   push:
-    branches: [astra/automatic-stale-caption-run-recovery]
+    branches: [main, astra/automatic-stale-caption-run-recovery]
     paths:
       - ".github/workflows/astra-caption-stale-run-reaper.yml"
       - "scripts/astra_caption_stale_run_reaper.py"
@@ -27,7 +27,7 @@ concurrency:
 
 jobs:
   verify:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -39,7 +39,7 @@ jobs:
         run: python -m unittest tests.test_astra_caption_stale_run_reaper -v
 
   reap:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push')
     runs-on: ubuntu-latest
     timeout-minutes: 3
     permissions:
