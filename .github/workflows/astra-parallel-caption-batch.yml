@@ -324,3 +324,5 @@ jobs:
           name: astra-batch-report-${{ github.run_id }}
           path: batch-output/batch-report.json
           retention-days: 7
+
+# Manual recovery nudge: keep the scheduled lane runner active after a missed cron window.
