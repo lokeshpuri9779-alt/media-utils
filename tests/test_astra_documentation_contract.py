@@ -28,9 +28,10 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", COORDINATOR)
 
     def test_documented_batch_schedule_and_parallelism_match_workflow(self):
-        self.assertIn('cron: "*/15 * * * *"', BATCH)
-        self.assertIn("max-parallel: 1", BATCH)
-        self.assertIn("one topic per 15-minute tick", BATCH)
+        self.assertIn('cron: "*/5 * * * *"', BATCH)
+        self.assertIn("one lane per run", BATCH)
+        self.assertIn("astra-caption-production-${{ matrix.lane }}", BATCH)
+        self.assertIn("astra-caption-history", BATCH)
         self.assertIn("every 15 minutes", QUICKSTART)
         self.assertIn("one lane per run", QUICKSTART)
         self.assertIn("one topic per 15-minute trigger", RELEASE)
