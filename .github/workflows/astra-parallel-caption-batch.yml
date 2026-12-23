@@ -212,7 +212,7 @@ jobs:
           set -euo pipefail
           lane="${{ matrix.lane }}"
           case "$lane" in
-            science_explained|india_gk|money_business|geography_gk|psychology|trending_topics)
+            science_explained|india_gk|geography_gk|psychology|trending_topics)
               mkdir -p "output/$lane"
               # Sources are useful leads, never treated as verified facts. Keep
               # the daily nine-lane generation alive when public feeds are down.
