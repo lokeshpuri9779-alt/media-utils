@@ -499,9 +499,10 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         and not unexpected_lanes
         and not duplicate_lanes
     )
-    accepted, duplicates = accepted_unique_candidates(
-        verified if batch_complete else [], history_rows
-    )
+    # Each scheduled production cycle intentionally generates one lane.
+    # Record every independently verified unique render even when the nine-lane
+    # rotation is incomplete; otherwise cross-run originality history never advances.
+    accepted, duplicates = accepted_unique_candidates(verified, history_rows)
     known_visual_assets = {
         fingerprint for row in history_rows
         for fingerprint in row.get("visual_asset_fingerprints", [])
@@ -574,7 +575,11 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "verified_packages": package_checks,
         "review_only": True,
         "published": False,
-        "history_merge_blocked": not batch_complete,
+        "history_merge_blocked": not bool(added),
+        "history_merge_status": (
+            "recorded_verified_unique_candidates" if added
+            else "no_verified_unique_candidates_to_record"
+        ),
     }
     (batch_dir / "batch-report.json").write_text(
         json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
