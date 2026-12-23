@@ -28,13 +28,13 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", COORDINATOR)
 
     def test_documented_batch_schedule_and_parallelism_match_workflow(self):
-        self.assertIn('cron: "*/5 * * * *"', BATCH)
+        self.assertIn('cron: "2/5 * * * *"', BATCH)
         self.assertIn("Each run handles one lane", BATCH)
         self.assertIn("astra-caption-production-${{ matrix.lane }}", BATCH)
         self.assertIn("astra-caption-history", BATCH)
         self.assertIn("scheduled every five minutes", QUICKSTART)
         self.assertIn("one lane per run", QUICKSTART)
-        self.assertIn('five-minute cron trigger (`*/5 * * * *`)', RELEASE)
+        self.assertIn('five-minute cron trigger (`2/5 * * * *`)', RELEASE)
         self.assertIn("Each workflow run selects exactly", RELEASE)
         self.assertIn("A five-minute cron is a requested trigger cadence", RELEASE)
         self.assertIn("Each workflow run selects exactly", RELEASE)
