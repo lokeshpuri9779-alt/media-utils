@@ -137,7 +137,8 @@ def build(candidate_path: str, output_path: str, voice: str = "af_heart",
     duration_profile = profile_for(candidate) if "caption_duration_profile" in candidate else PUBLISHER_ANY_DURATION
     result = render_caption_video(narration, output_path, voice=voice, speed=speed,
                                   duration_profile=duration_profile, caption_style="varied",
-                                  scene_narrations=scene_narrations)
+                                  scene_narrations=scene_narrations,
+                                  visual_asset_namespace=str(candidate.get("content_id") or candidate.get("candidate_id") or ""))
     report = {
         "schema_version": 1,
         "candidate_id": candidate.get("content_id") or candidate.get("candidate_id"),

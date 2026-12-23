@@ -74,6 +74,9 @@ def write_package(root: Path, name: str, premise: str = (
         "burned_in": True,
         "caption_coverage_complete": True,
         "captioned_words": len(" ".join(narration_lines).split()),
+        "visual_asset_namespace": candidate["content_id"],
+        "visual_asset_fingerprints": [_fingerprint(candidate["content_id"])],
+        "visual_shots": [{"visual_index": 0}],
     }
     (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
     return candidate_path
@@ -171,6 +174,9 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "burned_in": True,
                 "caption_coverage_complete": True,
                 "captioned_words": len(" ".join(line for line in lines).split()),
+                "visual_asset_namespace": candidate["content_id"],
+                "visual_asset_fingerprints": [_fingerprint(candidate["content_id"])],
+                "visual_shots": [{"visual_index": 0}],
             }
             (folder / "rayvan-short.captions.json").write_text(json.dumps(captions), encoding="utf-8")
 
@@ -180,6 +186,27 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(validated["content_type"], "science_explained")
             self.assertEqual(package["duration_seconds"], 53.0)
             self.assertNotIn("research_sources", validated)
+
+    def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["visual_asset_namespace"] = "another-short"
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "namespace does not match"):
+                validate_rendered_package(candidate_path)
+
+    def test_review_package_rejects_repeated_visual_asset_fingerprints(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(Path(temp), "lane-one")
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["visual_asset_fingerprints"] = ["a" * 64, "a" * 64]
+            captions["visual_shots"] = [{"visual_index": 0}, {"visual_index": 1}]
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "unique SHA-256"):
+                validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_tampered_premise_fingerprint(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -333,7 +360,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 validate_rendered_package(candidate_path)
 
 
-    def test_only_complete_nine_lane_successful_batch_enters_history(self):
+    def test_complete_nine_lane_batch_rejects_reused_story_plots(self):
         required = (
             "brain_puzzle", "science_explained", "india_gk", "money_business",
             "mystery", "geography_gk", "psychology", "what_if", "trending_topics",
@@ -352,9 +379,10 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertTrue(report["batch_complete"])
             self.assertFalse(report["history_merge_blocked"])
             self.assertEqual(report["rendered_packages_verified"], 9)
-            self.assertEqual(report["new_history_records"], 9)
+            self.assertEqual(report["new_history_records"], 1)
+            self.assertEqual(len(report["duplicate_candidates"]), 8)
             self.assertEqual(set(report["verified_lanes"]), set(required))
-            self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 9)
+            self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 1)
 
 
     def test_cross_lane_similarity_is_reported_as_advisory_only(self):
