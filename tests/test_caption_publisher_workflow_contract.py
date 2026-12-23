@@ -21,8 +21,8 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("rayvan-caption-short-generate-render-review-", REVIEW_RENDER)
 
     def test_nine_lane_generation_is_scheduled_without_upload_permissions(self):
-        self.assertIn('cron: "*/15 * * * *"', BATCH)
-        self.assertIn("one topic per 15-minute tick", BATCH)
+        self.assertIn('cron: "*/5 * * * *"', BATCH)
+        self.assertIn("Each run handles one lane", BATCH)
         self.assertIn("max-parallel: 1", BATCH)
         self.assertIn("select-next-lane", BATCH)
         self.assertIn("github.run_number", BATCH)
