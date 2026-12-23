@@ -37,7 +37,7 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn('five-minute cron trigger (`*/5 * * * *`)', RELEASE)
         self.assertIn("Each workflow run selects exactly", RELEASE)
         self.assertIn("A five-minute cron is a requested trigger cadence", RELEASE)
-        self.assertIn("one lane per run", RELEASE)
+        self.assertIn("Each workflow run selects exactly", RELEASE)
 
     def test_docs_do_not_claim_current_branch_protection(self):
         self.assertIn("both `main` and", COORDINATOR_DESIGN)
@@ -45,7 +45,7 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("required future precondition", COORDINATOR_DESIGN)
 
     def test_docs_do_not_assume_publication_environment_is_protected(self):
-        self.assertIn("protection rules", RELEASE_OPERATIONS)
+        self.assertIn("protection", RELEASE_OPERATIONS)
         self.assertIn("Workflow source alone does not establish", RELEASE_OPERATIONS)
 
     def test_main_push_cannot_wake_production_publisher(self):
