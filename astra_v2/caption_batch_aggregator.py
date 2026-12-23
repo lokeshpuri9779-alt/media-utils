@@ -131,6 +131,18 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("caption sidecar is missing valid 30fps caption timings")
     if captions.get("burned_in") is not True or captions.get("caption_coverage_complete") is not True:
         raise ValueError("caption sidecar does not verify complete burned-in caption coverage")
+    visual_namespace = captions.get("visual_asset_namespace")
+    visual_fingerprints = captions.get("visual_asset_fingerprints")
+    if visual_namespace != candidate.get("content_id"):
+        raise ValueError("visual asset namespace does not match this Short's unique candidate identity")
+    if (not isinstance(visual_fingerprints, list) or not visual_fingerprints
+            or any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
+                   for value in visual_fingerprints)
+            or len(set(visual_fingerprints)) != len(visual_fingerprints)):
+        raise ValueError("visual assets must have unique SHA-256 fingerprints for this Short")
+    if len(visual_fingerprints) != len(captions.get("visual_shots") or []):
+        raise ValueError("every rendered visual shot must have a recorded asset fingerprint")
+    candidate["visual_asset_fingerprints"] = visual_fingerprints
     narration_text = " ".join(scene["speech"] for scene in validated["performance_scenes"])
     narration_tokens = narration_text.split()
     caption_tokens = " ".join(
@@ -178,6 +190,7 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         "review": str(review_path),
         "captions": str(captions_path),
         "duration_seconds": round(float(duration), 3),
+        "visual_asset_fingerprints": visual_fingerprints,
     }
 
 
@@ -489,6 +502,26 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     accepted, duplicates = accepted_unique_candidates(
         verified if batch_complete else [], history_rows
     )
+    known_visual_assets = {
+        fingerprint for row in history_rows
+        for fingerprint in row.get("visual_asset_fingerprints", [])
+        if isinstance(fingerprint, str)
+    }
+    visual_asset_duplicates = []
+    visually_unique = []
+    for candidate in accepted:
+        fingerprints = set(candidate.get("visual_asset_fingerprints") or [])
+        reused = sorted(fingerprints & known_visual_assets)
+        if reused:
+            visual_asset_duplicates.append({
+                "candidate": candidate.get("content_id", ""),
+                "reused_asset_fingerprints": reused,
+                "reason": "visual_asset_reused_from_story_history",
+            })
+            continue
+        visually_unique.append(candidate)
+        known_visual_assets.update(fingerprints)
+    accepted = visually_unique
     cross_lane_similarity = cross_lane_similarity_diagnostics(verified)
     cross_lane_title_collisions = cross_lane_title_collision_diagnostics(verified)
     editorial_evidence = editorial_evidence_diagnostics(verified)
@@ -498,6 +531,12 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
             "title": candidate.get("title", ""),
             "premise": candidate["premise"],
             "fingerprint": candidate["premise_fingerprint"],
+            "story_text": " ".join([
+                str(candidate.get("premise") or ""),
+                *[str(scene.get("speech") or "") for scene in candidate.get("performance_scenes", [])
+                  if isinstance(scene, dict)],
+            ]),
+            "visual_asset_fingerprints": candidate.get("visual_asset_fingerprints", []),
         }
         for candidate in accepted
     ]
@@ -520,6 +559,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "rejected_packages": rejected,
         "accepted_unique_candidates": len(accepted),
         "duplicate_candidates": duplicates,
+        "visual_asset_duplicates": visual_asset_duplicates,
         "cross_lane_similarity_diagnostics": cross_lane_similarity,
         "cross_lane_similarity_is_advisory": True,
         "cross_lane_title_collisions": cross_lane_title_collisions,
