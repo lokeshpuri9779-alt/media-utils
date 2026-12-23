@@ -360,7 +360,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 validate_rendered_package(candidate_path)
 
 
-    def test_only_complete_nine_lane_successful_batch_enters_history(self):
+    def test_complete_nine_lane_batch_rejects_reused_story_plots(self):
         required = (
             "brain_puzzle", "science_explained", "india_gk", "money_business",
             "mystery", "geography_gk", "psychology", "what_if", "trending_topics",
@@ -379,9 +379,10 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertTrue(report["batch_complete"])
             self.assertFalse(report["history_merge_blocked"])
             self.assertEqual(report["rendered_packages_verified"], 9)
-            self.assertEqual(report["new_history_records"], 9)
+            self.assertEqual(report["new_history_records"], 1)
+            self.assertEqual(len(report["duplicate_candidates"]), 8)
             self.assertEqual(set(report["verified_lanes"]), set(required))
-            self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 9)
+            self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 1)
 
 
     def test_cross_lane_similarity_is_reported_as_advisory_only(self):
