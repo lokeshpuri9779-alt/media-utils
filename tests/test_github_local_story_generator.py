@@ -114,8 +114,6 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             validate_lane_content(candidate, "psychology")
 
     def test_factual_explainer_rejects_obvious_fictional_time_travel_scripts(self):
-
-    def test_factual_explainer_rejects_obvious_fictional_time_travel_scripts(self):
         candidate = {
             "title": "The Timeless Echo",
             "premise": "Imagine a world where a clock tower reveals a hidden timeline.",
