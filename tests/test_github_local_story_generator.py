@@ -753,6 +753,18 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(len(duplicates), 1)
         self.assertEqual(duplicates[0]["reason"], "high_similarity_story_reuse")
 
+    def test_near_duplicate_story_is_rejected_before_rendering(self):
+        original = sample()
+        near = {
+            "title": "A Different Lighthouse Mystery",
+            "premise": "Before a storm, the lighthouse keeper vanishes. A young mechanic finds that the lamp sends coded warnings using its ancient gears.",
+            "question": "Would you solve the warning?",
+            "performance_scenes": original["performance_scenes"],
+        }
+        history = [{"premise": original["premise"], "fingerprint": _fingerprint(original["premise"])}]
+        with self.assertRaisesRegex(ValueError, "too similar to a recent ASTRA Short"):
+            validate_candidate(near, history)
+
     def test_duplicate_fingerprint_is_checked_even_when_prior_premise_is_missing(self):
         candidates = [{"premise": "A sufficiently long and distinctive premise about a lost observatory.", "fingerprint": "same"}]
         history = [{"premise": "", "fingerprint": "same"}]
