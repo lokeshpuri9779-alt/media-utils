@@ -47,9 +47,20 @@ def _scene_illustration_request(context, content_id, shot, authored):
         return {"status": "not_prepared", "reason": "source_beat_text_mismatch"}
     source_visual_prompt = beat.get("visual_prompt") if isinstance(beat, dict) else None
     authored_visual_prompt = fields.get("visual_prompt")
-    if (authored_visual_prompt is not None
-            and normalize(source_visual_prompt) != normalize(authored_visual_prompt)):
-        return {"status": "not_prepared", "reason": "source_visual_prompt_mismatch"}
+    if authored_visual_prompt is not None:
+        source_visual = normalize(source_visual_prompt)
+        authored_visual = normalize(authored_visual_prompt)
+        # The upstream repair-queue schema intentionally clips authored fields
+        # to 160 characters. Accept that exact prefix only when the excerpt is
+        # full-length; the illustration prompt is still built from the complete
+        # source beat, never from the truncated review excerpt.
+        truncated_source_excerpt = (
+            len(authored_visual) == 160
+            and bool(source_visual)
+            and source_visual.startswith(authored_visual)
+        )
+        if source_visual != authored_visual and not truncated_source_excerpt:
+            return {"status": "not_prepared", "reason": "source_visual_prompt_mismatch"}
     try:
         requests = illustration_requests(context)
     except (TypeError, ValueError) as exc:
