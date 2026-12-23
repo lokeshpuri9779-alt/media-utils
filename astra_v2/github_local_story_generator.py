@@ -539,6 +539,17 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         if ((prior_fingerprint and prior_fingerprint == premise_fp)
                 or (normalized_premise and normalized_premise == prior_premise)):
             raise ValueError("Exact duplicate premise already exists in ASTRA history")
+    reuse_candidate = {
+        "title": title, "premise": premise,
+        "performance_scenes": [
+            {"role": role, "speech": speech}
+            for role, speech in zip(expected_roles, speech_lines)
+        ],
+        "premise_fingerprint": premise_fp,
+    }
+    similarity_conflicts = find_duplicate_premises([reuse_candidate], history or [])
+    if similarity_conflicts and similarity_conflicts[0]["reason"] != "exact_duplicate":
+        raise ValueError("Content premise is too similar to a recent ASTRA Short")
 
     return {
         "title": title,
@@ -587,15 +598,22 @@ def find_duplicate_premises(candidates: list[dict], history: list[dict] | None =
         duplicate = None
         for prior_index, prior in enumerate(accepted_prior):
             prior_text = str(prior.get("story_text") or prior.get("premise") or "")
+            prior_premise = str(prior.get("premise") or "")
             prior_terms = _story_reuse_terms(prior_text)
+            premise_terms = _story_reuse_terms(str(candidate.get("premise") or ""))
+            prior_premise_terms = _story_reuse_terms(prior_premise)
             prior_fingerprint = str(prior.get("premise_fingerprint") or prior.get("fingerprint") or "")
             if fingerprint and fingerprint == prior_fingerprint:
                 similarity, reason = 1.0, "exact_duplicate"
             elif story_text and story_text.casefold().strip() == prior_text.casefold().strip():
                 similarity, reason = 1.0, "exact_duplicate"
             else:
-                union = terms | prior_terms
-                similarity = len(terms & prior_terms) / len(union) if union else 0.0
+                full_union = terms | prior_terms
+                premise_union = premise_terms | prior_premise_terms
+                full_similarity = len(terms & prior_terms) / len(full_union) if full_union else 0.0
+                premise_similarity = (len(premise_terms & prior_premise_terms) / len(premise_union)
+                                      if premise_union else 0.0)
+                similarity = max(full_similarity, premise_similarity)
                 reason = "high_similarity_story_reuse"
             if reason == "exact_duplicate" or similarity >= threshold:
                 duplicate = {"candidate_index": index, "prior_index": prior_index,
