@@ -464,6 +464,41 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         self.assertGreater(validate_candidate(item, lane="science_explained")["word_count"], 0)
 
+    def test_science_explainer_rejects_wall_resistance_attributed_to_air(self):
+        item = {
+            "title": "The Invisible Force",
+            "premise": "Air particles are the unseen architects of motion when you push against a wall.",
+            "question": "What really pushes back?",
+            "performance_scenes": [
+                {"role": role, "speech": speech}
+                for role, speech in zip(STRUCTURES["science_explained"], [
+                    "Why does a wall resist your hand?",
+                    "You are pushing against the air, not the wall.",
+                    "Air particles create the force that stops your hand.",
+                    "That is why the wall feels solid."
+                ])
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "Wall-contact physics claim"):
+            validate_candidate(item, lane="science_explained")
+
+    def test_science_explainer_accepts_contact_force_explanation(self):
+        item = {
+            "title": "Why Walls Push Back",
+            "premise": "A science explainer describes the contact force between a hand and a wall.",
+            "question": "Why does the wall feel solid?",
+            "performance_scenes": [
+                {"role": role, "speech": speech}
+                for role, speech in zip(STRUCTURES["science_explained"], [
+                    "A wall pushes back when your hand presses it.",
+                    "At the surface, atoms in your hand and the wall interact electromagnetically.",
+                    "Those interactions create a contact force that resists further compression.",
+                    "The wall feels solid because its atoms strongly resist being pushed into one another."
+                ])
+            ],
+        }
+        self.assertGreater(validate_candidate(item, lane="science_explained")["word_count"], 0)
+
     def test_rejects_json_punctuation_leaked_into_scene_speech(self):
         item = {
             "title": "The Door With One Secret",
