@@ -1,11 +1,11 @@
 name: ASTRA Parallel Caption Shorts Batch
 
 on:
-  # A lightweight selection stage schedules one topic per 15-minute tick.
-  # Each run handles one lane only; nine topics rotate across successive runs.
+  # Schedule one topic-generation cycle every five minutes.
+  # Each run handles one lane; nine topics rotate across successive scheduled runs.
   # This workflow never uploads to YouTube.
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   # Start a lane immediately after relevant production-pipeline changes land.
   # Each push still selects exactly one lane; scheduled rotation remains enabled.
@@ -22,10 +22,6 @@ on:
 
 permissions:
   contents: read
-
-concurrency:
-  group: astra-caption-production
-  cancel-in-progress: false
 
 jobs:
   warm-model-caches:
@@ -158,6 +154,10 @@ jobs:
   generate-and-render:
     name: Generate ${{ matrix.lane }} Short
     needs: [warm-model-caches, select-next-lane]
+    # Serialize retries for the same lane without blocking the other eight lanes.
+    concurrency:
+      group: astra-caption-production-${{ matrix.lane }}
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 55
     strategy:
@@ -268,6 +268,10 @@ jobs:
   aggregate-history:
     name: Merge originality history and batch report
     needs: generate-and-render
+    # Keep shared history updates serialized when five-minute runs overlap.
+    concurrency:
+      group: astra-caption-history
+      cancel-in-progress: false
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 10
