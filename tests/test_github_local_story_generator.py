@@ -761,7 +761,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "question": "Would you solve the warning?",
             "performance_scenes": original["performance_scenes"],
         }
-        history = [{"premise": original["premise"], "fingerprint": _fingerprint(original["premise"])}]
+        history_premise = "A lighthouse keeper disappears before a storm. A young mechanic discovers the lamp sends coded warnings through its old gears."
+        history = [{"premise": history_premise, "fingerprint": _fingerprint(history_premise)}]
         with self.assertRaisesRegex(ValueError, "too similar to a recent ASTRA Short"):
             validate_candidate(near, history)
 
