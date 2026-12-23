@@ -29,7 +29,7 @@ class AstraDocumentationContractTests(unittest.TestCase):
 
     def test_documented_batch_schedule_and_parallelism_match_workflow(self):
         self.assertIn('cron: "*/5 * * * *"', BATCH)
-        self.assertIn("one lane per run", BATCH)
+        self.assertIn("Each run handles one lane", BATCH)
         self.assertIn("astra-caption-production-${{ matrix.lane }}", BATCH)
         self.assertIn("astra-caption-history", BATCH)
         self.assertIn("every 15 minutes", QUICKSTART)
