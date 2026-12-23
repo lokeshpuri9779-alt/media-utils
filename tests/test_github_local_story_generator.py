@@ -1129,5 +1129,42 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
 
 
+    def test_money_business_requires_hypothetical_opening(self):
+        candidate = {
+            "title": "The Warehouse Decision",
+            "premise": "A fictional startup must choose between two logistics plans.",
+            "question": "Which plan would you choose?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "A startup faces a costly warehouse decision."},
+                {"role": "surprising_fact", "speech": "Its fictional dashboard shows two competing routes."},
+                {"role": "explanation", "speech": "The team compares cost, delivery time, and reliability."},
+                {"role": "why_it_matters", "speech": "The cheaper route is not always the better business choice."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "opening hook must explicitly frame"):
+            validate_lane_content(candidate, "money_business")
+
+    def test_money_business_rejects_algorithm_weight_pseudoscience(self):
+        candidate = {
+            "title": "The Weighted Choice",
+            "premise": "A fictional scale measures a patented algorithm.",
+            "question": "Would you trust the measurement?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Imagine a scale that could measure a startup's algorithm."},
+                {"role": "surprising_fact", "speech": "It measures the exact weight of the startup's patented algorithm."},
+                {"role": "explanation", "speech": "The result is compared with an industry standard."},
+                {"role": "why_it_matters", "speech": "The number changes the company's future."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "cannot claim a physical scale"):
+            validate_lane_content(candidate, "money_business")
+
+    def test_money_business_prompt_marks_the_scenario_as_fiction(self):
+        prompt = _build_prompt("money_business", [], 42, [])
+        self.assertIn("MONEY & BUSINESS FICTION CONTRACT", prompt)
+        self.assertIn("very first spoken hook", prompt)
+        self.assertNotIn("OPTIONAL SOURCE CONTEXT", prompt)
+
+
 if __name__ == "__main__":
     unittest.main()
