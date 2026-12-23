@@ -292,7 +292,6 @@ def _cinematic_scene_frame(text: str, output: Path, index: int,
     overlay = output.with_name(f"{output.stem}-caption.png")
     create_scene_plate(visual_context or text, plate, index=index,
                        asset_namespace=visual_asset_namespace)
-    asset_fingerprint = hashlib.sha256(plate.read_bytes()).hexdigest()
     create_floating_caption(
         text, overlay, index=index if caption_index is None else caption_index
     )
@@ -301,6 +300,7 @@ def _cinematic_scene_frame(text: str, output: Path, index: int,
             background.convert("RGBA"), caption.convert("RGBA")
         ).convert("RGB")
         composed.save(output, "PNG", optimize=True)
+    asset_fingerprint = hashlib.sha256(output.read_bytes()).hexdigest()
     return asset_fingerprint
 
 
