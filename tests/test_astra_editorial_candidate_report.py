@@ -48,6 +48,17 @@ class EditorialReportTests(unittest.TestCase):
         self.assertTrue(report["requires_new_authored_mechanisms"])
         self.assertEqual(report["publication_approved"], 0)
 
+    def test_replenished_mechanisms_are_distinct_and_complete(self):
+        keys = [row[0] for row in MECHANISMS]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertGreaterEqual(len(MECHANISMS), 50)
+        for key, title, problem, setback, clue, resolution in MECHANISMS:
+            self.assertTrue(key and title and problem and setback and clue and resolution)
+            self.assertGreaterEqual(len(problem.split()), 8)
+            self.assertGreaterEqual(len(setback.split()), 8)
+            self.assertGreaterEqual(len(clue.split()), 8)
+            self.assertGreaterEqual(len(resolution.split()), 8)
+
     def test_fresh_causal_premises_counted_without_approval(self):
         report = build_report(100)
         self.assertGreaterEqual(report["available_new_causal_premises"], 3)
