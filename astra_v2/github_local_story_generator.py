@@ -213,7 +213,7 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         if not re.search(r"\b(?:what if|imagine|suppose)\b", first_speech, re.IGNORECASE):
             raise ValueError("money_business opening hook must explicitly frame the story as hypothetical")
         return
-        if lane == "what_if":
+    if lane == "what_if":
         if not isinstance(scenes, list) or len(scenes) != len(WHAT_IF_ROLES):
             raise ValueError("what_if requires four explicitly hypothetical scene beats")
         for index, scene in enumerate(scenes, start=1):
