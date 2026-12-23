@@ -1,13 +1,11 @@
 # ASTRA nine-lane caption release operations
 
-## Daily generation
+## Generation schedule and lanes
 
-The scheduled `ASTRA Parallel Caption Shorts Batch` workflow is triggered every
-15 minutes: one topic per 15-minute trigger. Each run selects one lane and
-generates one review package; the nine lanes rotate across successive runs.
-A 15-minute trigger is not a guarantee that a Short completes every 15 minutes.
-Generation time, runner availability, and GitHub Actions scheduling can delay
-or coalesce runs.
+The `ASTRA Parallel Caption Shorts Batch` workflow is configured with a
+five-minute cron trigger (`*/5 * * * *`). Each workflow run selects exactly
+one lane, then generates one review package. The nine lanes rotate using the
+GitHub Actions run number:
 
 1. `brain_puzzle`
 2. `science_explained`
@@ -19,8 +17,18 @@ or coalesce runs.
 8. `what_if`
 9. `trending_topics`
 
-Generation is not publication. The batch workflow does not receive YouTube
-OAuth credentials and does not upload videos.
+A five-minute cron is a requested trigger cadence, not a guarantee that a
+Short completes every five minutes. GitHub may delay or coalesce scheduled
+runs, and generation can take longer than the interval. Pushes to selected
+pipeline files and manual dispatches can also start generation runs; these
+runs consume workflow run numbers and therefore affect lane rotation. Verify
+actual `schedule` events on the current main revision before claiming that
+the cron is operating reliably.
+
+The workflow prepares shared model/runtime caches and renders one lane per
+run. This is not video preloading and does not create a publication queue.
+The caption batch workflow does not receive YouTube OAuth credentials and
+does not upload videos.
 
 ## Release and publication boundary
 
@@ -29,53 +37,38 @@ production, platform preflight, duplicate, quota, and spacing checks. Each
 candidate needs its own signed release and one-time publication authorization.
 A signature or authorization for one candidate must never be reused for another.
 
-The dedicated `ASTRA Caption Release Bundle - Verify and Seal` workflow accepts
-one complete signed candidate bundle, verifies the source run and trusted
-signatures, checks the durable state snapshot, and emits one immutable artifact
-named `astra-caption-release-bundle-<run-id>`.
+The dedicated `ASTRA Caption Release Bundle - Verify and Seal` workflow is
+manually dispatched. It accepts one complete signed candidate bundle, verifies
+the source run and trusted signatures, checks the durable state snapshot, and
+emits one immutable artifact named
+`astra-caption-release-bundle-<run-id>`.
 
-A successful sealed bundle does **not** trigger publication. The release-bundle
-workflow is manually dispatched and emits an immutable verification artifact.
-The nine-lane coordinator is also a manual, dry-run validation workflow: it
-checks source-run identity, artifacts, signatures and state snapshots, but does
-not load YouTube credentials, dispatch the publisher, or upload.
+A successful sealed bundle does **not** trigger publication. The separate
+one-item caption publisher is also manually dispatched. The nine-lane
+coordinator is a manual, dry-run validation workflow: it checks source-run
+identity, artifacts, signatures and state snapshots, but does not load YouTube
+credentials, dispatch the publisher, or upload. A serial coordinator that
+automatically advances signed bundles through publication is not implemented.
 
-The separate one-item caption publisher is manually dispatched. Its live mode
-is fail-closed behind the intended protected execution environment and
-existing publication gates. The environment's protection rules and required
-configuration must be independently verified by a repository owner; this
-document does not assert that those settings are already in place. It rechecks
-source workflow identity, exact artifact name, signatures, fresh state, channel
-identity, recent-upload duplicates, and one-time authorization. It makes at
-most one upload attempt and reconciles only a confirmed public, processed
-upload to the durable state and duplicate ledgers. A future serial coordinator
-must be implemented and tested before describing a sealed bundle as an
-automatic publication trigger.
+The one-item publisher rechecks source workflow identity, exact artifact name,
+signatures, fresh state, channel identity, recent-upload duplicates, and
+one-time authorization. It makes at most one upload attempt and reconciles only
+a confirmed public, processed upload to the durable state and duplicate
+ledgers. Do not fan out nine live publisher runs concurrently. A future serial
+coordinator must wait for each confirmed upload and durable reconciliation
+before starting the next; an uncertain outcome must stop the queue and require
+YouTube Studio readback.
 
 ## Live execution gate
 
-Automatic publication is intentionally blocked unless
-`ASTRA_CAPTION_LANE_EXECUTE=1` is explicitly configured in the intended
-`astra-caption-publication` GitHub environment. The default is off. The
-repository owner must verify that this environment has the required protection
+Live publication is fail-closed unless
+`ASTRA_CAPTION_LANE_EXECUTE=1` is explicitly configured in the
+`astra-caption-publication` GitHub environment. The workflow defaults this
+value to off. The repository owner must verify the environment's protection
 rules and that YouTube OAuth credentials and all trusted public-key secrets
-are correctly configured there. Current branch protection is not established
-by this workflow documentation. Do not put credentials or private signing
-keys in the repository.
-
-## Nine-lane operating rule
-
-The current release and publisher path handles **one approved Short per sealed
-release bundle**, with manual publisher dispatch. The dry-run coordinator can
-validate nine independent bundles but cannot publish them.
-Do not treat the generation matrix as nine publication approvals, and do not
-reuse one candidate's authorization for the other eight.
-
-Do not fan out nine live publisher runs concurrently. Keep the existing
-single-upload attempt, durable-state freshness, quota, spacing, and duplicate
-protections intact. A serial nine-item coordinator must wait for each confirmed
-upload and durable reconciliation before starting the next item; an uncertain
-upload outcome stops the queue and requires YouTube Studio readback.
+are correctly configured there. Workflow source alone does not establish
+those settings or prove that live publication is enabled. Do not put
+credentials or private signing keys in the repository.
 
 ## Independent scene-coverage attestation
 
@@ -94,15 +87,16 @@ audio alignment or prove that estimated caption timestamps match every spoken
 word. Scene mapping and independent QA do not grant production approval,
 publisher eligibility, queue admission, or upload authorization.
 
-## Actual batch execution limits
+## Throughput limits
 
-The generation workflow uses a 15-minute cron trigger and selects exactly one lane per run after its shared cache-preparation job. It rotates through the nine
-lanes using the GitHub run number. This is trigger cadence, not a throughput
-promise: a lane can take longer than 15 minutes, and GitHub scheduled runs may
-be delayed or coalesced. The aggregator may update shared originality history
-after a lane completes. It does not publish. Main-branch pushes must never wake
-the production publisher; only the five-minute scheduled queue-check event
-may do so.
+The generation workflow can request one lane run every five minutes, but it
+does not promise one completed Short every five minutes. It cannot deliver
+nine published Shorts every five minutes: generation produces one review
+package per run, release sealing and publishing are separate manual steps, and
+the publisher currently handles one individually authorized upload per
+dispatch. The legacy publisher's five-minute minimum upload interval also
+limits that path to at most 12 uploads per hour. Do not advertise the target of
+nine uploads every five minutes as supported by the current architecture.
 
 ## CI contract coverage
 
