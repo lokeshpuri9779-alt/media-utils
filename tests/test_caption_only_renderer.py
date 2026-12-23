@@ -52,7 +52,7 @@ class CaptionChunkTests(unittest.TestCase):
 
         calls = []
 
-        def fake_plate(text, output, index=0):
+        def fake_plate(text, output, index=0, asset_namespace=""):
             calls.append(("plate", text))
             Image.new("RGBA", (1080, 1920), (0, 0, 0, 255)).save(output)
 
