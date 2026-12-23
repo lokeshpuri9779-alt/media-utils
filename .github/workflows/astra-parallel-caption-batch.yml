@@ -293,10 +293,14 @@ jobs:
           git fetch origin main
           git reset --hard origin/main
 
-      - name: Install FFmpeg for rendered-package verification
+      - name: Ensure FFmpeg is available for rendered-package verification
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          if command -v ffmpeg >/dev/null 2>&1; then
+            ffmpeg -version | head -n 1
+          else
+            timeout 300s sudo apt-get update -o Acquire::Retries=1 -o Acquire::http::Timeout=30
+            timeout 180s sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
 
       - name: Verify rendered packages and merge originality history
         run: |
