@@ -98,6 +98,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         validate_lane_content(valid, "geography_gk")
 
+    def test_psychology_rejects_unsupported_sound_location_memory_conflation(self):
+        candidate = {
+            "title": "The Echo in the Brain",
+            "premise": "A sound location is processed like a memory location.",
+            "question": "How does sound location connect to memory?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Certain sounds can trigger memories."},
+                {"role": "surprising_fact", "speech": "Research shows that the brain processes the location of a sound in the same way it processes the location of a memory."},
+                {"role": "explanation", "speech": "The brain maps a sound to a mental location in memory."},
+                {"role": "why_it_matters", "speech": "This matters for navigation and memory."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "auditory sound location and memory location"):
+            validate_lane_content(candidate, "psychology")
+
     def test_factual_explainer_rejects_obvious_fictional_time_travel_scripts(self):
 
     def test_factual_explainer_rejects_obvious_fictional_time_travel_scripts(self):
