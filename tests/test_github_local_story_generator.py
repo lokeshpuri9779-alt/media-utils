@@ -70,6 +70,36 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 self.assertIn("NOT fiction", prompt)
                 self.assertIn("established real-world", prompt)
 
+    def test_geography_rejects_arctic_ocean_no_land_border_claim(self):
+        invalid = {
+            "title": "The Invisible Border",
+            "premise": "The Arctic Ocean is the only sea on Earth without land borders.",
+            "question": "Which sea has no land boundaries?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "The Arctic Ocean is the only sea with no land borders."},
+                {"role": "surprising_fact", "speech": "Its coastlines are hidden beneath ice."},
+                {"role": "explanation", "speech": "The Arctic Ocean is surrounded by continental land."},
+                {"role": "why_it_matters", "speech": "Its geography shapes polar ocean circulation."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "Arctic Ocean is bordered by land"):
+            validate_lane_content(invalid, "geography_gk")
+
+        valid = {
+            "title": "The Sargasso Sea",
+            "premise": "The Sargasso Sea is defined by ocean currents rather than land coastlines.",
+            "question": "What makes this sea different?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "A sea with no coastline sounds impossible."},
+                {"role": "surprising_fact", "speech": "The Sargasso Sea is bounded by currents."},
+                {"role": "explanation", "speech": "The North Atlantic currents define its edges."},
+                {"role": "why_it_matters", "speech": "Its floating seaweed supports marine life."},
+            ],
+        }
+        validate_lane_content(valid, "geography_gk")
+
+    def test_factual_explainer_rejects_obvious_fictional_time_travel_scripts(self):
+
     def test_factual_explainer_rejects_obvious_fictional_time_travel_scripts(self):
         candidate = {
             "title": "The Timeless Echo",
