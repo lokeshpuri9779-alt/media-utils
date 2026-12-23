@@ -97,6 +97,7 @@ STRUCTURE_NAMES = {
         "inventions", "mini_case_study", "ranked_countdown"
     )},
     "what_if": "hypothetical_scenario_consequence_chain",
+    "money_business": "fictional_business_decision_tradeoff",
     **{lane: "news_context_impact" for lane in ("current_news", "trending_topics")},
 }
 
@@ -283,7 +284,7 @@ STOPWORDS = set("a an and are as at be been before but by for from had has have 
 
 SOURCED_FACTUAL_LANES = {
     "weird_facts", "science_explained", "history_gk", "geography_gk",
-    "world_gk", "myth_vs_fact", "psychology", "money_business",
+    "world_gk", "myth_vs_fact", "psychology",
     "tech_explained", "india_gk", "space_facts", "nature_facts",
     "human_body", "inventions", "mini_case_study", "ranked_countdown",
     "guess_the_number", "quick_quiz", "spot_the_lie", "two_truths_one_lie",
