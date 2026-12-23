@@ -24,6 +24,19 @@ class CinematicCaptionVisualTests(unittest.TestCase):
             with Image.open(first) as a, Image.open(second) as b:
                 self.assertIsNotNone(ImageChops.difference(a, b).getbbox())
 
+    def test_same_scene_gets_distinct_art_for_different_short_namespaces(self):
+        with tempfile.TemporaryDirectory() as temp:
+            first = create_scene_plate(
+                "A signal appears in the dark.", Path(temp) / "first.png", 2,
+                asset_namespace="rayvan-story-one",
+            )
+            second = create_scene_plate(
+                "A signal appears in the dark.", Path(temp) / "second.png", 2,
+                asset_namespace="rayvan-story-two",
+            )
+            with Image.open(first) as a, Image.open(second) as b:
+                self.assertIsNotNone(ImageChops.difference(a, b).getbbox())
+
     def test_literal_narrated_objects_select_semantic_scene_motifs(self):
         from astra_v2.cinematic_caption_visuals import _semantic_motif
 
