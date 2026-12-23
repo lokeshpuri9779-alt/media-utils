@@ -183,6 +183,51 @@ def _draw_story_subject(draw, phrase: str, digest: bytes) -> str | None:
         for x,y,r in ((cx-130,510,12),(cx+115,470,16),(cx+30,420,10)):
             draw.ellipse((x-r,y-r,x+r,y+r), fill=(245,190,105,240))
         return "volcano"
+    if words.intersection({"vault", "bank", "abandoned", "banker"}):
+        # Heavy circular vault door, locking wheel and deep stone doorway.
+        draw.rounded_rectangle((cx-285,500,cx+285,1010), radius=42,
+                               fill=(10,27,43,255), outline=ink, width=15)
+        draw.ellipse((cx-220,565,cx+220,1005), fill=(25,53,72,255),
+                     outline=glow, width=15)
+        draw.ellipse((cx-145,640,cx+145,930), outline=ink, width=13)
+        draw.ellipse((cx-38,755,cx+38,831), fill=(197,158,86,255), outline=ink, width=8)
+        for angle in range(0,360,45):
+            rad=math.radians(angle)
+            x1=cx+105*math.cos(rad); y1=785+105*math.sin(rad)
+            x2=cx+205*math.cos(rad); y2=785+205*math.sin(rad)
+            draw.line((x1,y1,x2,y2), fill=glow, width=13)
+        return "bank_vault"
+    if words.intersection({"letter", "document", "envelope", "founder", "faded"}):
+        # Aged folded letter with visible ink lines and a wax seal.
+        draw.polygon(((cx-255,560),(cx+210,520),(cx+255,990),(cx-215,1030)),
+                     fill=(211,190,145,255), outline=ink)
+        for row in range(5):
+            y=650+row*58
+            draw.line((cx-155,y,cx+145-(row%2)*45,y-8),
+                      fill=(76,61,43,210), width=9)
+        draw.ellipse((cx+80,850,cx+180,950), fill=(125,40,48,255), outline=ink, width=7)
+        return "aged_letter"
+    if words.intersection({"safe", "sealed", "compartment", "hidden", "key", "unlock"}):
+        # Steel safe with a visible keyhole and a partly opened door.
+        draw.rounded_rectangle((cx-250,520,cx+250,1010), radius=28,
+                               fill=(32,55,70,255), outline=ink, width=14)
+        draw.rounded_rectangle((cx-205,565,cx+205,965), radius=20,
+                               outline=glow, width=9)
+        draw.ellipse((cx-55,700,cx+55,810), outline=(245,190,105,255), width=14)
+        draw.rounded_rectangle((cx-17,795,cx+17,880), radius=12,
+                               fill=(245,190,105,255))
+        draw.ellipse((cx+135,730,cx+175,770), fill=ink, outline=glow, width=5)
+        return "sealed_safe"
+    if words.intersection({"mayor", "town", "locals", "historians", "descendants"}):
+        # Town-hall silhouette and a human figure framed as the central suspect.
+        draw.polygon(((cx-285,690),(cx,500),(cx+285,690)), fill=fill, outline=ink)
+        draw.rectangle((cx-245,690,cx+245,965), fill=fill, outline=ink, width=9)
+        for x in (cx-165,cx-55,cx+55,cx+165):
+            draw.rectangle((x-24,735,x+24,950), fill=(120,183,195,220), outline=ink, width=5)
+        draw.ellipse((cx-48,555,cx+48,650), fill=(196,151,119,255), outline=ink, width=6)
+        draw.polygon(((cx-105,710),(cx-75,645),(cx+75,645),(cx+105,710)),
+                     fill=(115,135,160,255), outline=ink)
+        return "town_hall_suspect"
     if words.intersection({"rupee", "rupees", "money", "currency", "cash", "finance", "financial"}):
         draw.ellipse((cx-205,520,cx+205,930), fill=(32,92,78,245), outline=ink, width=10)
         draw.ellipse((cx-175,550,cx+175,900), outline=glow, width=6)
