@@ -547,6 +547,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     claim_source_overlaps = claim_source_overlap_diagnostics(verified)
     added = [
         {
+            "content_id": candidate.get("content_id", ""),
             "title": candidate.get("title", ""),
             "premise": candidate["premise"],
             "fingerprint": candidate["premise_fingerprint"],
