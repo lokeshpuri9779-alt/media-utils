@@ -206,9 +206,9 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         if not isinstance(scenes, list) or not scenes:
             raise ValueError("money_business requires a clearly framed hypothetical business scenario")
         first_speech = str(scenes[0].get("speech") or "") if isinstance(scenes[0], dict) else ""
-        if not re.search(r"\\b(?:what if|imagine|suppose)\\b", first_speech, re.IGNORECASE):
+        if not re.search(r"\b(?:what if|imagine|suppose)\\b", first_speech, re.IGNORECASE):
             raise ValueError("money_business opening hook must explicitly frame the story as hypothetical")
-        if re.search(r"\\b(?:patented algorithm|algorithm's weight|weighs? (?:an )?algorithm)\\b", " ".join(str(s.get("speech") or "") for s in scenes if isinstance(s, dict)), re.IGNORECASE):
+        if re.search(r"\b(?:patented algorithm|algorithm's weight|weighs? (?:an )?algorithm)\\b", " ".join(str(s.get("speech") or "") for s in scenes if isinstance(s, dict)), re.IGNORECASE):
             raise ValueError("money_business cannot claim a physical scale measures an algorithm")
         return
     if lane == "what_if":
