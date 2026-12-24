@@ -298,8 +298,12 @@ jobs:
           if command -v ffmpeg >/dev/null 2>&1; then
             ffmpeg -version | head -n 1
           else
-            timeout 300s sudo apt-get update -o Acquire::Retries=1 -o Acquire::http::Timeout=30
-            timeout 180s sudo apt-get install -y --no-install-recommends ffmpeg
+            timeout 180s python -m pip install --disable-pip-version-check --no-cache-dir --retries 1 --timeout 30 imageio-ffmpeg==0.6.0
+            FFMPEG_PATH="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
+            mkdir -p "$RUNNER_TEMP/astra-ffmpeg-bin"
+            ln -sf "$FFMPEG_PATH" "$RUNNER_TEMP/astra-ffmpeg-bin/ffmpeg"
+            echo "$RUNNER_TEMP/astra-ffmpeg-bin" >> "$GITHUB_PATH"
+            "$FFMPEG_PATH" -version | head -n 1
           fi
 
       - name: Verify rendered packages and merge originality history
