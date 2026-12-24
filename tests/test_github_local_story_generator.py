@@ -245,6 +245,35 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }]
         validate_india_gk_source_alignment(candidate, aligned_sources, "india_gk")
 
+    def test_geography_gk_rejects_unrelated_sources_for_arctic_territorial_claim(self):
+        candidate = {
+            "title": "The Arctic Divide",
+            "question": "Why is this seemingly insignificant ice shelf causing such intense international conflict?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "You have probably heard of the Antarctic Treaty, but what about the Arctic?"},
+                {"role": "surprising_fact", "speech": "A small, unmarked ice shelf in the Arctic Ocean is sparking a fierce dispute between two nations over territorial claims and resource rights."},
+                {"role": "explanation", "speech": "This ice shelf, located near the northernmost tip of Greenland, has become a flashpoint because both Denmark and Canada are claiming it as part of their respective territories."},
+                {"role": "why_it_matters", "speech": "The dispute highlights implications for international relations, resource management, and climate change policies."},
+            ],
+        }
+        unrelated_sources = [
+            {
+                "title": "How Much of Earth's Surface Do Oceans Cover?",
+                "summary": "Earth is called the Blue Planet because abundant water is visible from space. This water is primarily in the form of oceans.",
+            },
+            {
+                "title": "Inside Earth's Most Complicated Ocean Border",
+                "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders. Iran hits eight oil tankers.",
+            },
+        ]
+        with self.assertRaisesRegex(ValueError, "does not name the key geographic entities"):
+            validate_geography_gk_source_alignment(candidate, unrelated_sources, "geography_gk")
+        aligned_sources = [{
+            "title": "Denmark and Canada discuss Arctic Ocean territorial dispute near Greenland",
+            "summary": "The Arctic territorial dispute involving Denmark, Canada, and Greenland concerns an ice shelf and resource rights.",
+        }]
+        validate_geography_gk_source_alignment(candidate, aligned_sources, "geography_gk")
+
     def test_india_gk_rejects_false_1962_border_agreement_claim(self):
         invalid = {
             "title": "The Unseen Boundary",
