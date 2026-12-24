@@ -705,9 +705,13 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
 
     premise_fp = _fingerprint(premise)
     normalized_premise = " ".join(premise.casefold().split())
+    normalized_title = " ".join(title.casefold().split())
     for prior in (history or []):
         prior_fingerprint = prior.get("premise_fingerprint") or prior.get("fingerprint")
         prior_premise = " ".join(str(prior.get("premise") or "").casefold().split())
+        prior_title = " ".join(str(prior.get("title") or "").casefold().split())
+        if normalized_title and normalized_title == prior_title:
+            raise ValueError("Exact duplicate title already exists in ASTRA history")
         if ((prior_fingerprint and prior_fingerprint == premise_fp)
                 or (normalized_premise and normalized_premise == prior_premise)):
             raise ValueError("Exact duplicate premise already exists in ASTRA history")
@@ -792,7 +796,11 @@ def find_duplicate_premises(candidates: list[dict], history: list[dict] | None =
             premise_terms = _story_reuse_terms(str(candidate.get("premise") or ""))
             prior_premise_terms = _story_reuse_terms(prior_premise)
             prior_fingerprint = str(prior.get("premise_fingerprint") or prior.get("fingerprint") or "")
-            if fingerprint and fingerprint == prior_fingerprint:
+            candidate_title = " ".join(str(candidate.get("title") or "").casefold().split())
+            prior_title = " ".join(str(prior.get("title") or "").casefold().split())
+            if candidate_title and candidate_title == prior_title:
+                similarity, reason = 1.0, "duplicate_title"
+            elif fingerprint and fingerprint == prior_fingerprint:
                 similarity, reason = 1.0, "exact_duplicate"
             elif story_text and story_text.casefold().strip() == prior_text.casefold().strip():
                 similarity, reason = 1.0, "exact_duplicate"
