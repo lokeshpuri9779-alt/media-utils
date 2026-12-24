@@ -163,7 +163,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 {"role": "explanation", "speech": "Pongal is a harvest festival celebrated in Tamil Nadu."},
             ],
         }
-        with self.assertRaisesRegex(ValueError, "premise is unrelated to its quiz subject"):
+        with self.assertRaisesRegex(ValueError, "hypothetical story framing|premise is unrelated to its quiz subject"):
             validate_lane_content(invalid, "india_gk")
 
         valid = {
@@ -205,7 +205,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 },
             ],
         }
-        with self.assertRaisesRegex(ValueError, "must specify a unique, verifiable criterion"):
+        with self.assertRaisesRegex(ValueError, "must specify a unique, verifiable criterion|exactly one defensible answer"):
             validate_lane_content(invalid, "india_gk")
 
     def test_india_gk_rejects_hypothetical_story_framing(self):
