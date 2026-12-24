@@ -64,6 +64,19 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         self.assertIn('echo "$RUNNER_TEMP/astra-ffmpeg-bin" >> "$GITHUB_PATH"', bootstrap)
         self.assertNotIn("apt-get", bootstrap)
 
+    def test_aggregator_uses_bundled_ffmpeg_instead_of_slow_system_package_install(self):
+        workflow = Path(
+            ".github/workflows/astra-parallel-caption-batch.yml"
+        ).read_text(encoding="utf-8")
+        setup = workflow.split(
+            "- name: Ensure FFmpeg is available for rendered-package verification",
+            1,
+        )[1].split("- name: Verify rendered packages", 1)[0]
+        self.assertIn("imageio-ffmpeg==0.6.0", setup)
+        self.assertIn("imageio_ffmpeg.get_ffmpeg_exe()", setup)
+        self.assertNotIn("apt-get update", setup)
+        self.assertNotIn("apt-get install", setup)
+
     def test_batch_report_upload_survives_history_push_failure(self):
         workflow = Path(
             ".github/workflows/astra-parallel-caption-batch.yml"
