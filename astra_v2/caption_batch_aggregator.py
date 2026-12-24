@@ -25,7 +25,6 @@ from astra_v2.github_local_story_generator import (
     validate_india_gk_source_alignment,
     validate_lane_content,
     validate_source_pack,
-    validate_source_pack,
 )
 
 REQUIRED_FALSE_FLAGS = ("approved", "production_ready", "published")
