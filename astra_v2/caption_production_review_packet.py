@@ -16,6 +16,7 @@ from astra_v2.caption_handoff_contract import (
     _canonical, _json, verify_review_bundle,
 )
 from astra_v2.github_local_story_generator import SOURCED_FACTUAL_LANES
+from astra_v2.caption_batch_aggregator import source_alignment_manifest
 
 
 def build_production_review_packet(bundle_dir, public_key_b64, output_path=None):
@@ -26,8 +27,9 @@ def build_production_review_packet(bundle_dir, public_key_b64, output_path=None)
     if not isinstance(lane, str) or not lane.strip():
         raise ValueError("caption content lane is missing")
 
-    # Source packs are optional in the entertainment-first caption workflow.
-    # Preserve any supplied metadata, but never make source collection a handoff gate.
+    # Packet creation remains review-only even when evidence is incomplete.
+    # Factual lanes record source-summary relevance triage for the later signoff gate;
+    # lexical overlap is not verification.
     sources = candidate.get("research_sources", [])
     if not isinstance(sources, list):
         raise ValueError("research_sources must be a list")
@@ -55,6 +57,7 @@ def build_production_review_packet(bundle_dir, public_key_b64, output_path=None)
         "caption_count": verification["caption_count"],
         "research_source_count": len(sources),
         "research_sources": sources,
+        "source_alignment": source_alignment_manifest(candidate),
         "editorial_review": {
             "status": "pending",
             "required": True,
