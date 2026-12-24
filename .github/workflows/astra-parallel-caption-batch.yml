@@ -7,20 +7,6 @@ on:
   schedule:
     - cron: "2/5 * * * *"
   workflow_dispatch:
-  # Start a lane immediately after relevant production-pipeline changes land.
-  # Each push still selects exactly one lane; scheduled rotation remains enabled.
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/astra-parallel-caption-batch.yml"
-      - "astra_v2/github_local_story_generator.py"
-      - "astra_v2/trend_source_collector.py"
-      - "scripts/validate_caption_candidate.py"
-      - "astra_v2/caption_short_pipeline.py"
-      - "astra_v2/caption_only_renderer.py"
-      - "astra_v2/cinematic_caption_visuals.py"
-      - "requirements-story-engine-portable.txt"
-      - "requirements-caption-only.txt"
 
 permissions:
   contents: read
