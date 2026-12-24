@@ -355,6 +355,21 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
                 "the sea commonly described as having no land boundaries is the Sargasso Sea. "
                 "Correct the named sea and explain the Sargasso Sea accurately."
             )
+        indian_ocean_no_land_claim = (
+            re.search(r"\\bIndian Ocean\\b", combined, re.IGNORECASE)
+            and re.search(
+                r"\\b(?:only sea|one sea|no land borders|without land borders|without any land borders|"
+                r"no land boundaries|without land boundaries)\\b",
+                combined,
+                re.IGNORECASE,
+            )
+        )
+        if indian_ocean_no_land_claim:
+            raise ValueError(
+                "geography lane factual correction: the Indian Ocean is bordered by Africa, Asia, and Australia; "
+                "the sea commonly described as having no land boundaries is the Sargasso Sea. "
+                "Correct the named sea and explain the Sargasso Sea accurately."
+            )
     if lane == "psychology":
         # Reject unsupported cross-domain claims that conflate auditory spatial processing with memory location.
         if re.search(r"\b(?:brain processes|processes)\b.{0,100}\b(?:location of a sound|sound location)\b.{0,100}\b(?:location of a memory|memory location)\b", combined, re.I):
