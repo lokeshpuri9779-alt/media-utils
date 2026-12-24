@@ -5,6 +5,7 @@ on:
     paths:
       - "infra/cloudflare/astra-caption-scheduler/**"
       - ".github/workflows/astra-cloudflare-scheduler-tests.yml"
+      - ".github/workflows/astra-cloudflare-scheduler-deploy.yml"
 
 permissions:
   contents: read
