@@ -201,7 +201,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "question": "How large is the effect?",
             "performance_scenes": [
                 {"role": "curiosity_hook", "speech": "How often does this happen?"},
-                {"role": "surprising_fact", "speech": "Exactly 78 percent of people show this response."},
+                {"role": "surprising_fact", "speech": "Exactly 78% of people show this response."},
                 {"role": "explanation", "speech": "The response is described as a behavioural pattern."},
                 {"role": "why_it_matters", "speech": "Small choices can shape everyday habits."},
             ],
