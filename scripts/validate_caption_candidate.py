@@ -31,17 +31,17 @@ def validate_candidate_file(candidate_path: str | Path, expected_lane: str) -> d
             f"Caption candidate lane mismatch: expected {expected_lane}, got {actual_lane or 'missing'}"
         )
     validate_lane_content(candidate, expected_lane)
+    manifest = source_alignment_manifest(candidate)
+    if manifest["human_review_required"] and not manifest["all_factual_claims_have_candidate_source"]:
+        raise ValueError(
+            f"{expected_lane} source alignment missing: one or more factual claims have no "
+            "relevant publisher-summary candidate; lexical overlap is only a review aid."
+        )
     if expected_lane in {"india_gk", "geography_gk"}:
         sources = validate_source_pack(candidate.get("research_sources") or [], expected_lane)
         if expected_lane == "india_gk":
             validate_india_gk_source_alignment(candidate, sources, expected_lane)
         else:
-            manifest = source_alignment_manifest(candidate)
-            if not manifest["all_factual_claims_have_candidate_source"]:
-                raise ValueError(
-                    "geography_gk source alignment missing: one or more factual claims have no "
-                    "relevant publisher-summary candidate; lexical overlap is only a review aid."
-                )
             validate_geography_gk_source_alignment(candidate, sources, expected_lane)
     return candidate
 
