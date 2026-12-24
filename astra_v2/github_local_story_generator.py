@@ -334,6 +334,13 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             "those", "what", "when", "where", "while", "with", "winter",
             "unique", "state", "indian", "india", "answer", "festival",
         }
+        # Broad words such as "ancient", "geography" and "feature" must not make
+        # an unrelated story appear connected to a quiz. Require at least two
+        # distinctive subject terms in both the premise and spoken hook.
+        stopwords.update({
+            "ancient", "history", "historical", "geography", "geographical",
+            "feature", "features", "shaped", "real", "correct", "quiz",
+        })
         subject_terms = {
             token for token in re.findall(r"\b[a-z0-9]+\b", subject_text)
             if len(token) >= 4 and token not in stopwords
@@ -344,13 +351,31 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         hook_terms = set(re.findall(
             r"\b[a-z0-9]+\b", roles.get("quiz_hook", "").casefold()
         ))
-        if not subject_terms or not (subject_terms & premise_terms):
+        if len(subject_terms & premise_terms) < 2:
             raise ValueError(
-                "india_gk premise is unrelated to its quiz subject; align the premise with the fact being tested"
+                "india_gk premise is unrelated to its quiz subject; align it with at least two distinctive terms from the fact being tested"
             )
-        if not (subject_terms & hook_terms):
+        if len(subject_terms & hook_terms) < 2:
             raise ValueError(
-                "india_gk opening hook is unrelated to its quiz subject; introduce the actual fact being tested"
+                "india_gk opening hook is unrelated to its quiz subject; introduce at least two distinctive terms from the fact being tested"
+            )
+        quiz_question = str(candidate.get("question") or "")
+        has_multiple_choice_options = bool(re.search(
+            r"\bA\s*[).:]\s*.+\bB\s*[).:]\s*.+\bC\s*[).:]\s*",
+            roles.get("question_or_options", ""), re.IGNORECASE | re.DOTALL,
+        ))
+        unique_criterion = re.search(
+            r"\b(?:largest|smallest|highest|lowest|longest|shortest|first|last|"
+            r"oldest|newest|capital|known\s+for|associated\s+with|flows?\s+through|"
+            r"origin(?:ates)?|source\s+of|located\s+in|founded|built|formed|"
+            r"separates|borders?|tributary|empties\s+into|drains\s+into)\b",
+            quiz_question + " " + roles.get("question_or_options", ""),
+            re.IGNORECASE,
+        )
+        if has_multiple_choice_options and not unique_criterion:
+            raise ValueError(
+                "india_gk multiple-choice question must specify a unique, verifiable criterion; "
+                "a broad question with several potentially correct options is ambiguous"
             )
     if lane == "geography_gk":
         # The Arctic Ocean is surrounded by continental coastlines. A common
