@@ -9,6 +9,7 @@ const DEFAULTS = {
 };
 const PRODUCTION_EVENTS = new Set(["schedule", "workflow_dispatch", "push"]);
 const FAILURE_CONCLUSIONS = new Set(["failure", "timed_out", "action_required"]);
+const ACTIVE_RUN_STATUSES = new Set(["queued", "in_progress", "waiting", "requested", "pending"]);
 
 function minutesSince(iso, nowMs) {
   const timestamp = Date.parse(iso || "");
@@ -20,7 +21,7 @@ export function decideRecovery(runs, nowMs, config = {}) {
   const eligible = (Array.isArray(runs) ? runs : []).filter(
     (run) => run?.head_branch === cfg.branch && PRODUCTION_EVENTS.has(run?.event),
   );
-  const active = eligible.filter((run) => run.status === "in_progress" || run.status === "queued");
+  const active = eligible.filter((run) => ACTIVE_RUN_STATUSES.has(run.status));
   if (active.length >= cfg.maxActiveRuns) {
     return { action: "skip", reason: "active_caption_run", activeRuns: active.length };
   }
