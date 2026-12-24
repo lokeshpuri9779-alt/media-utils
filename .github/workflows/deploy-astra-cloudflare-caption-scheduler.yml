@@ -1,15 +1,14 @@
 name: Deploy ASTRA Cloudflare Caption Scheduler
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "infra/cloudflare/astra-caption-scheduler/**"
-      - ".github/workflows/deploy-astra-cloudflare-caption-scheduler.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: astra-cloudflare-scheduler-deploy
+  cancel-in-progress: false
 
 jobs:
   deploy:
