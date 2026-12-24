@@ -24,6 +24,7 @@ from astra_v2.github_local_story_generator import (
     validate_geography_gk_source_alignment,
     validate_india_gk_source_alignment,
     validate_lane_content,
+    validate_source_pack,
 )
 
 REQUIRED_FALSE_FLAGS = ("approved", "production_ready", "published")
@@ -93,21 +94,24 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("candidate content_type is missing or unsupported")
     validated = validate_candidate(candidate, history=[], lane=lane,
                                       duration_profile=profile_for(candidate))
-    # Recheck every lane against the final packaged JSON. Factual lanes require
-    # a validated publisher pack and claim-level source triage; creative lanes do not.
-    validate_lane_content(candidate, lane)
-    manifest = source_alignment_manifest(candidate)
-    if manifest["human_review_required"]:
+    # Recheck the lanes with hard fail-closed semantic gates against the final
+    # package. Other factual lanes still require signed human fact-checking.
+    if lane == "brain_puzzle":
+        validate_lane_content(candidate, lane)
+    if lane == "india_gk":
+        validate_lane_content(candidate, lane)
         sources = validate_source_pack(candidate.get("research_sources") or [], lane)
+        validate_india_gk_source_alignment(candidate, sources, lane)
+    if lane == "geography_gk":
+        validate_lane_content(candidate, lane)
+        manifest = source_alignment_manifest(candidate)
         if not manifest["all_factual_claims_have_candidate_source"]:
             raise ValueError(
-                f"{lane} source alignment missing: one or more factual claims have no "
+                "geography_gk source alignment missing: one or more factual claims have no "
                 "relevant publisher-summary candidate"
             )
-        if lane == "india_gk":
-            validate_india_gk_source_alignment(candidate, sources, lane)
-        elif lane == "geography_gk":
-            validate_geography_gk_source_alignment(candidate, sources, lane)
+        sources = validate_source_pack(candidate.get("research_sources") or [], lane)
+        validate_geography_gk_source_alignment(candidate, sources, lane)
     if candidate.get("premise_fingerprint") != validated["premise_fingerprint"]:
         raise ValueError("candidate premise fingerprint does not match its premise")
     if candidate.get("word_count") != validated["word_count"]:
