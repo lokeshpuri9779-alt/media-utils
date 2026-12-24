@@ -10,6 +10,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from astra_v2.caption_handoff_contract import _canonical
 from astra_v2.caption_production_review_packet import build_production_review_packet
+from astra_v2.caption_batch_aggregator import source_alignment_manifest
 from astra_v2.caption_editorial_signoff import (
     sign_caption_editorial_approval, verify_caption_editorial_approval,
     _validate_source_evidence,
@@ -101,18 +102,38 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             checklist=self.checklist,
         )
 
+    def _factual_candidate(self, sources):
+        candidate = json.loads((self.root / "candidate.json").read_text())
+        candidate["content_type"] = "science_explained"
+        candidate["premise"] = "The Zeigarnik effect describes how unfinished tasks remain more memorable than completed tasks."
+        candidate["question"] = "Why can unfinished tasks remain in memory?"
+        candidate["performance_scenes"] = [
+            {"role": "curiosity_hook", "speech": "Have you ever left a task unfinished?"},
+            {"role": "surprising_fact", "speech": "The Zeigarnik effect describes why unfinished tasks remain more memorable than completed tasks."},
+            {"role": "explanation", "speech": "Research on the Zeigarnik effect connects incomplete tasks with stronger recall than completed tasks."},
+            {"role": "why_it_matters", "speech": "The effect can help explain why unfinished tasks stay memorable."},
+        ]
+        candidate["research_sources"] = sources
+        return candidate
+
     def _factual_packet(self, sources):
         packet = json.loads((self.root / "production-review-packet.json").read_text())
+        candidate = self._factual_candidate(sources)
         packet["content_type"] = "science_explained"
         packet["research_sources"] = sources
         packet["research_source_count"] = len(sources)
+        packet["source_alignment"] = source_alignment_manifest(candidate)
         packet["editorial_review"]["checks"]["claim_and_source_verification"] = "pending"
-        return packet
+        return packet, candidate
+
+    def _validate_factual_packet(self, sources):
+        packet, candidate = self._factual_packet(sources)
+        return _validate_source_evidence(packet, candidate)
 
     def test_source_free_factual_lane_is_blocked_from_editorial_signoff(self):
         with self.assertRaisesRegex(
                 ValueError, "editorial_factual_source_evidence_missing"):
-            _validate_source_evidence(self._factual_packet([]))
+            self._validate_factual_packet([])
 
     def test_malformed_factual_source_record_is_blocked(self):
         source = {
@@ -124,7 +145,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(
                 ValueError, "editorial_factual_source_record_invalid"):
-            _validate_source_evidence(self._factual_packet([source]))
+            self._validate_factual_packet([source])
 
     def test_factual_lane_accepts_collector_source_field(self):
         # trend_source_collector emits publisher identity under "source".
@@ -133,9 +154,9 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "url": "https://example.org/research",
             "source": "Example Research Publisher",
             "publisher_domain": "example.org",
-            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
+            "summary": "The Zeigarnik effect describes why unfinished tasks remain memorable and how incomplete tasks influence memory, recall, and task completion compared with completed tasks. Researchers discuss this pattern in studies of memory and attention.",
         }
-        _validate_source_evidence(self._factual_packet([source]))
+        self._validate_factual_packet([source])
 
     def test_google_news_redirect_is_not_a_direct_publisher_source(self):
         source = {
@@ -143,11 +164,11 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "url": "https://news.google.com/rss/articles/example",
             "publisher": "Example Research Publisher",
             "publisher_domain": "example.org",
-            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
+            "summary": "The Zeigarnik effect describes why unfinished tasks remain memorable and how incomplete tasks influence memory, recall, and task completion compared with completed tasks. Researchers discuss this pattern in studies of memory and attention.",
         }
         with self.assertRaisesRegex(
                 ValueError, "editorial_factual_source_record_invalid"):
-            _validate_source_evidence(self._factual_packet([source]))
+            self._validate_factual_packet([source])
 
     def test_html_title_only_snippet_is_not_substantive_source_evidence(self):
         source = {
@@ -159,7 +180,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(
                 ValueError, "editorial_factual_source_record_invalid"):
-            _validate_source_evidence(self._factual_packet([source]))
+            self._validate_factual_packet([source])
 
     def test_factual_lane_requires_auditable_source_metadata(self):
         source = {
@@ -167,9 +188,9 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "url": "https://example.org/research",
             "publisher": "Example Research Publisher",
             "publisher_domain": "example.org",
-            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
+            "summary": "The Zeigarnik effect describes why unfinished tasks remain memorable and how incomplete tasks influence memory, recall, and task completion compared with completed tasks. Researchers discuss this pattern in studies of memory and attention.",
         }
-        _validate_source_evidence(self._factual_packet([source]))
+        self._validate_factual_packet([source])
 
     def test_packet_source_manifest_must_match_candidate(self):
         source = {
@@ -177,11 +198,9 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "url": "https://example.org/research",
             "publisher": "Example Research Publisher",
             "publisher_domain": "example.org",
-            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
+            "summary": "The Zeigarnik effect describes why unfinished tasks remain memorable and how incomplete tasks influence memory, recall, and task completion compared with completed tasks. Researchers discuss this pattern in studies of memory and attention.",
         }
-        packet = self._factual_packet([source])
-        candidate = json.loads((self.root / "candidate.json").read_text())
-        candidate["content_type"] = "science_explained"
+        packet, candidate = self._factual_packet([source])
         candidate["research_sources"] = json.loads(json.dumps([source]))
         _validate_source_evidence(packet, candidate)
         packet["research_sources"][0]["title"] = "Substituted source"
@@ -190,17 +209,59 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             _validate_source_evidence(packet, candidate)
 
     def test_factual_lane_requires_source_verification_to_remain_applicable(self):
-        packet = self._factual_packet([{
+        packet, candidate = self._factual_packet([{
             "title": "A source title",
             "url": "https://example.org/research",
             "publisher": "Example Research Publisher",
             "publisher_domain": "example.org",
-            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
+            "summary": "The Zeigarnik effect describes why unfinished tasks remain memorable and how incomplete tasks influence memory, recall, and task completion compared with completed tasks. Researchers discuss this pattern in studies of memory and attention.",
         }])
         packet["editorial_review"]["checks"]["claim_and_source_verification"] = "not_applicable"
         with self.assertRaisesRegex(
                 ValueError, "editorial_source_verification_applicability_mismatch"):
-            _validate_source_evidence(packet)
+            _validate_source_evidence(packet, candidate)
+
+    def test_factual_lane_blocks_unrelated_source_summaries(self):
+        sources = [
+            {
+                "title": "A reporting checklist for behavioural science research",
+                "url": "https://nature.example/research-checklist",
+                "publisher": "Nature Example",
+                "publisher_domain": "nature.example",
+                "summary": "This article discusses transparent reporting practices for behavioural science and language model research, including reproducibility, research methods, and publication standards.",
+            },
+            {
+                "title": "How research spending affects productivity",
+                "url": "https://forbes.example/research-spending",
+                "publisher": "Forbes Example",
+                "publisher_domain": "forbes.example",
+                "summary": "This report examines research budgets, business productivity, economic investment, and changes in corporate spending across industries.",
+            },
+        ]
+        packet, candidate = self._factual_packet(sources)
+        candidate["premise"] = "Imagine a world where an unmarked button on a vending machine changes a person's access to essential supplies."
+        candidate["question"] = "Why can a small design choice change behaviour?"
+        candidate["performance_scenes"] = [
+            {"role": "curiosity_hook", "speech": "Have you noticed small buttons on vending machines?"},
+            {"role": "surprising_fact", "speech": "A study found that the placement of an unmarked button on a vending machine can influence people's snack choices."},
+            {"role": "explanation", "speech": "Researchers discovered that subtle design changes alter perceived value and encourage repeated purchases."},
+        ]
+        packet["source_alignment"] = source_alignment_manifest(candidate)
+        with self.assertRaisesRegex(ValueError, "editorial_claim_source_alignment_missing"):
+            _validate_source_evidence(packet, candidate)
+
+    def test_factual_lane_rejects_tampered_source_alignment_manifest(self):
+        source = {
+            "title": "A source title",
+            "url": "https://example.org/research",
+            "publisher": "Example Research Publisher",
+            "publisher_domain": "example.org",
+            "summary": "The Zeigarnik effect describes why unfinished tasks remain memorable and how incomplete tasks influence memory, recall, and task completion compared with completed tasks. Researchers discuss this pattern in studies of memory and attention.",
+        }
+        packet, candidate = self._factual_packet([source])
+        packet["source_alignment"]["status"] = "tampered"
+        with self.assertRaisesRegex(ValueError, "editorial_claim_source_alignment_manifest_mismatch"):
+            _validate_source_evidence(packet, candidate)
 
     def test_distinct_editorial_signoff_is_verified_but_not_production_approval(self):
         result = self._sign()

@@ -21,6 +21,7 @@ from astra_v2.caption_handoff_contract import (
     _canonical, _json, _sha256, verify_review_bundle,
 )
 from astra_v2.github_local_story_generator import SOURCED_FACTUAL_LANES
+from astra_v2.caption_batch_aggregator import source_alignment_manifest
 
 
 def _validate_source_evidence(packet, candidate=None):
@@ -61,6 +62,18 @@ def _validate_source_evidence(packet, candidate=None):
             if (not title or not publisher or not direct_publisher_url or not substantive_summary
                     or parsed.scheme not in {"https", "http"} or not host):
                 raise ValueError("editorial_factual_source_record_invalid")
+    alignment = packet.get("source_alignment")
+    if candidate is not None:
+        expected_alignment = source_alignment_manifest(candidate)
+        if alignment != expected_alignment:
+            raise ValueError("editorial_claim_source_alignment_manifest_mismatch")
+    if lane in SOURCED_FACTUAL_LANES:
+        if not isinstance(alignment, dict):
+            raise ValueError("editorial_claim_source_alignment_manifest_missing")
+        if alignment.get("method") != "summary_lexical_overlap_triage_v1":
+            raise ValueError("editorial_claim_source_alignment_manifest_mismatch")
+        if not alignment.get("all_factual_claims_have_candidate_source"):
+            raise ValueError("editorial_claim_source_alignment_missing")
     checks = packet.get("editorial_review", {}).get("checks", {})
     expected = "pending" if lane in SOURCED_FACTUAL_LANES else "not_applicable"
     if checks.get("claim_and_source_verification") != expected:

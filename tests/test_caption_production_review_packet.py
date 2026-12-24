@@ -118,6 +118,8 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
         self.assertEqual(result["status"], "editorial_review_packet_created")
         packet = json.loads((self.root / "production-review-packet.json").read_text())
         self.assertEqual(packet["research_source_count"], 0)
+        self.assertFalse(packet["source_alignment"]["all_factual_claims_have_candidate_source"])
+        self.assertFalse(packet["source_alignment"]["automated_verification"])
         self.assertEqual(
             packet["editorial_review"]["checks"]["claim_and_source_verification"],
             "pending")
@@ -146,6 +148,7 @@ class CaptionProductionReviewPacketTests(unittest.TestCase):
         self.assertEqual(result["status"], "editorial_review_packet_created")
         packet = json.loads((self.root / "production-review-packet.json").read_text())
         self.assertEqual(packet["research_source_count"], 2)
+        self.assertFalse(packet["source_alignment"]["all_factual_claims_have_candidate_source"])
         self.assertEqual(
             packet["editorial_review"]["checks"]["claim_and_source_verification"],
             "pending")

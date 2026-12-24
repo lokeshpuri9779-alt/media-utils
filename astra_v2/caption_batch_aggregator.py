@@ -369,8 +369,23 @@ def _source_overlap_terms(value: str) -> set[str]:
     }
 
 
+def _claim_requires_source_alignment(role: str, claim_text: str) -> bool:
+    role = str(role or "").strip().lower()
+    excluded_roles = {
+        "question", "question_or_options", "curiosity_hook", "quiz_hook",
+        "news_hook", "hypothetical_setup", "why_it_matters", "hook",
+    }
+    if role in excluded_roles or role.endswith("_hook"):
+        return False
+    if role == "premise" and re.match(
+            r"^(imagine|suppose|what if|picture this|consider a world|in a world)\b",
+            str(claim_text or "").strip(), re.IGNORECASE):
+        return False
+    return True
+
+
 def claim_source_overlap_diagnostics(candidates: list[dict]) -> list[dict]:
-    """Suggest source passages for human review using lexical overlap only.
+    """Suggest publisher-summary passages for human review using lexical overlap only.
 
     This is retrieval triage, not entailment, fact-checking, or proof that a
     source supports a claim. It deliberately never marks a claim as verified.
@@ -390,68 +405,115 @@ def claim_source_overlap_diagnostics(candidates: list[dict]) -> list[dict]:
             for index, sentence in enumerate(re.split(r"(?<=[.!?])\s+", value), 1):
                 sentence = " ".join(sentence.split())
                 if len(_source_overlap_terms(sentence)) >= 5:
-                    units.append((field, index, sentence))
+                    units.append((field, index, sentence, field))
         scenes = candidate.get("performance_scenes")
         if isinstance(scenes, list):
             for scene_index, scene in enumerate(scenes, 1):
                 if not isinstance(scene, dict):
                     continue
                 speech = str(scene.get("speech") or "")
+                role = str(scene.get("role") or "scene")
                 for sentence_index, sentence in enumerate(re.split(r"(?<=[.!?])\s+", speech), 1):
                     sentence = " ".join(sentence.split())
                     if len(_source_overlap_terms(sentence)) >= 5:
-                        units.append((f"scene_{scene_index}", sentence_index, sentence))
+                        units.append((f"scene_{scene_index}", sentence_index, sentence, role))
 
         raw_sources = candidate.get("research_sources")
         sources = [source for source in raw_sources if isinstance(source, dict)] if isinstance(raw_sources, list) else []
         source_rows = []
         for source_index, source in enumerate(sources, 1):
-            title = str(source.get("title") or "")
             summary = str(source.get("summary") or "")
-            terms = _source_overlap_terms(" ".join((title, summary)))
-            if not terms:
+            summary_terms = _source_overlap_terms(summary)
+            if not summary_terms:
                 continue
-            source_rows.append((source_index, source, terms))
+            source_rows.append((source_index, source, summary_terms))
 
         candidate_id = str(candidate.get("content_id") or "")
-        for field, sentence_index, sentence in units:
+        for field, sentence_index, sentence, role in units:
             claim_terms = _source_overlap_terms(sentence)
             ranked = []
-            for source_index, source, source_terms in source_rows:
-                intersection = claim_terms & source_terms
-                union = claim_terms | source_terms
+            for source_index, source, summary_terms in source_rows:
+                intersection = claim_terms & summary_terms
+                union = claim_terms | summary_terms
                 score = len(intersection) / len(union) if union else 0.0
                 coverage = len(intersection) / len(claim_terms) if claim_terms else 0.0
+                matched = score >= 0.12 and coverage >= 0.25
                 ranked.append({
                     "source_index": source_index,
                     "title": str(source.get("title") or ""),
                     "url": str(source.get("url") or ""),
-                    "publisher": str(source.get("publisher") or ""),
+                    "publisher": str(source.get("publisher") or source.get("source") or ""),
+                    "publisher_domain": str(source.get("publisher_domain") or ""),
                     "published": str(source.get("published") or ""),
                     "lexical_jaccard": round(score, 4),
                     "claim_term_coverage": round(coverage, 4),
                     "match_classification": (
-                        "possible_lexical_overlap_for_review"
-                        if score >= 0.12 and coverage >= 0.25
+                        "possible_lexical_overlap_for_review" if matched
                         else "weak_or_no_lexical_overlap"
                     ),
                     "verified_support": False,
                 })
             ranked.sort(key=lambda item: (-item["lexical_jaccard"], -item["claim_term_coverage"], item["source_index"]))
+            has_candidate = any(
+                item["match_classification"] == "possible_lexical_overlap_for_review"
+                for item in ranked
+            )
+            requires_source_alignment = _claim_requires_source_alignment(role, sentence)
             findings.append({
                 "candidate": candidate_id,
                 "lane": lane,
                 "claim_id": f"{candidate_id}:{field}:{sentence_index}",
                 "claim_location": field,
+                "claim_role": role,
                 "claim_text": sentence,
                 "source_candidates": ranked[:2],
                 "source_context_status": "provided_unverified" if sources else "not_supplied",
                 "classification": "human_source_review_required",
                 "human_review_required": True,
                 "automated_verification": False,
-                "publication_blocked": False,
+                "publication_blocked": requires_source_alignment and not has_candidate,
             })
     return sorted(findings, key=lambda item: (item["lane"], item["candidate"], item["claim_id"]))
+
+
+def source_alignment_manifest(candidate: dict) -> dict:
+    """Build a hash-bound retrieval-triage manifest; never claim automated verification."""
+    lane = str(candidate.get("content_type") or "") if isinstance(candidate, dict) else ""
+    if editorial_evidence_status(lane, [])["classification"] != "claim_sensitive_lane":
+        return {
+            "method": "summary_lexical_overlap_triage_v1",
+            "status": "not_applicable",
+            "claims": [],
+            "required_claim_ids": [],
+            "factual_claim_count": 0,
+            "all_factual_claims_have_candidate_source": True,
+            "automated_verification": False,
+            "human_review_required": False,
+        }
+
+    diagnostics = claim_source_overlap_diagnostics([candidate])
+    required = [
+        finding for finding in diagnostics
+        if _claim_requires_source_alignment(
+            finding.get("claim_role"), finding.get("claim_text"))
+    ]
+    all_have_candidate = bool(required) and all(
+        any(
+            source.get("match_classification") == "possible_lexical_overlap_for_review"
+            for source in finding.get("source_candidates", [])
+        )
+        for finding in required
+    )
+    return {
+        "method": "summary_lexical_overlap_triage_v1",
+        "status": "candidate_source_alignment_available" if all_have_candidate else "candidate_source_alignment_missing",
+        "claims": diagnostics,
+        "required_claim_ids": [finding["claim_id"] for finding in required],
+        "factual_claim_count": len(required),
+        "all_factual_claims_have_candidate_source": all_have_candidate,
+        "automated_verification": False,
+        "human_review_required": True,
+    }
 
 def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
                     run_id: str | int, batch_result: str) -> dict:

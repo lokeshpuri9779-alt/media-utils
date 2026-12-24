@@ -7,7 +7,8 @@ from pathlib import Path
 from astra_v2.caption_batch_aggregator import (
     aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
     cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics,
-    claim_language_diagnostics, claim_source_overlap_diagnostics, main,
+    claim_language_diagnostics, claim_source_overlap_diagnostics,
+    source_alignment_manifest, main,
 )
 from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
 
@@ -573,10 +574,70 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             finance["source_candidates"][0]["match_classification"],
             "weak_or_no_lexical_overlap",
         )
+        self.assertFalse(mars["publication_blocked"])
+        self.assertTrue(finance["publication_blocked"])
         for finding in findings:
             self.assertTrue(finding["human_review_required"])
             self.assertFalse(finding["automated_verification"])
-            self.assertFalse(finding["publication_blocked"])
+
+    def test_source_alignment_manifest_blocks_unrelated_vending_machine_claims(self):
+        candidate = {
+            "content_type": "psychology",
+            "content_id": "vending-machine-psychology",
+            "premise": "Imagine a world where an unmarked button on a vending machine changes a person's access to essential supplies.",
+            "question": "Why can a small design choice change behaviour?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Have you ever noticed a small button on a vending machine?"},
+                {"role": "surprising_fact", "speech": "A study found that the placement of an unmarked button on a vending machine can influence people's snack choices."},
+                {"role": "explanation", "speech": "Researchers discovered that subtle design changes alter perceived value and encourage repeated purchases."},
+            ],
+            "research_sources": [
+                {
+                    "title": "A reporting checklist for behavioural science research",
+                    "summary": "This article discusses transparent reporting practices for behavioural science and language model research, including reproducibility, research methods, and publication standards.",
+                    "url": "https://nature.example/research-checklist",
+                    "publisher": "Nature Example",
+                    "publisher_domain": "nature.example",
+                },
+                {
+                    "title": "How research spending affects productivity",
+                    "summary": "This report examines research budgets, business productivity, economic investment, and changes in corporate spending across industries.",
+                    "url": "https://forbes.example/research-spending",
+                    "publisher": "Forbes Example",
+                    "publisher_domain": "forbes.example",
+                },
+            ],
+        }
+        manifest = source_alignment_manifest(candidate)
+        self.assertEqual(manifest["status"], "candidate_source_alignment_missing")
+        self.assertFalse(manifest["all_factual_claims_have_candidate_source"])
+        self.assertEqual(manifest["factual_claim_count"], 2)
+        self.assertFalse(manifest["automated_verification"])
+        self.assertTrue(manifest["human_review_required"])
+
+    def test_source_alignment_manifest_accepts_relevant_summary_for_human_review(self):
+        candidate = {
+            "content_type": "psychology",
+            "content_id": "zeigarnik-effect",
+            "premise": "The Zeigarnik effect describes how unfinished tasks remain more memorable than completed tasks.",
+            "question": "Why can unfinished tasks remain in memory?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Have you ever left a task unfinished?"},
+                {"role": "surprising_fact", "speech": "The Zeigarnik effect describes why unfinished tasks remain more memorable than completed tasks."},
+                {"role": "explanation", "speech": "Research on the Zeigarnik effect connects incomplete tasks with stronger recall than completed tasks."},
+            ],
+            "research_sources": [{
+                "title": "Zeigarnik effect and memory research",
+                "summary": "The Zeigarnik effect describes why unfinished tasks remain memorable and how incomplete tasks influence memory, recall, and task completion compared with completed tasks. Researchers discuss this pattern in studies of memory and attention.",
+                "url": "https://example.org/zeigarnik",
+                "publisher": "Example Research Publisher",
+                "publisher_domain": "example.org",
+            }],
+        }
+        manifest = source_alignment_manifest(candidate)
+        self.assertTrue(manifest["all_factual_claims_have_candidate_source"])
+        self.assertEqual(manifest["factual_claim_count"], 3)
+        self.assertFalse(manifest["automated_verification"])
 
     def test_cross_lane_exact_title_collision_is_reported_as_advisory(self):
         candidates = [
