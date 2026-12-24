@@ -156,7 +156,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "publisher_domain": "example.org",
             "summary": "The Zeigarnik effect describes why unfinished tasks remain memorable and how incomplete tasks influence memory, recall, and task completion compared with completed tasks. Researchers discuss this pattern in studies of memory and attention.",
         }
-        _validate_source_evidence(self._factual_packet([source]))
+        self._validate_factual_packet([source])
 
     def test_google_news_redirect_is_not_a_direct_publisher_source(self):
         source = {
@@ -168,7 +168,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(
                 ValueError, "editorial_factual_source_record_invalid"):
-            _validate_source_evidence(self._factual_packet([source]))
+            self._validate_factual_packet([source])
 
     def test_html_title_only_snippet_is_not_substantive_source_evidence(self):
         source = {
@@ -180,7 +180,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(
                 ValueError, "editorial_factual_source_record_invalid"):
-            _validate_source_evidence(self._factual_packet([source]))
+            self._validate_factual_packet([source])
 
     def test_factual_lane_requires_auditable_source_metadata(self):
         source = {
@@ -190,7 +190,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "publisher_domain": "example.org",
             "summary": "The Zeigarnik effect describes why unfinished tasks remain memorable and how incomplete tasks influence memory, recall, and task completion compared with completed tasks. Researchers discuss this pattern in studies of memory and attention.",
         }
-        _validate_source_evidence(self._factual_packet([source]))
+        self._validate_factual_packet([source])
 
     def test_packet_source_manifest_must_match_candidate(self):
         source = {
