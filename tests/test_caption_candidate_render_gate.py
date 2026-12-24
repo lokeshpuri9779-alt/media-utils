@@ -1,0 +1,85 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.validate_caption_candidate import validate_candidate_file
+
+
+class CaptionCandidateRenderGateTests(unittest.TestCase):
+    def write_candidate(self, candidate):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "candidate.json"
+        path.write_text(json.dumps(candidate), encoding="utf-8")
+        return path
+
+    def test_rejects_weight_puzzle_with_no_deductive_clues_or_question(self):
+        candidate = {
+            "content_type": "brain_puzzle",
+            "content_id": "fixture-weight-watch",
+            "performance_scenes": [
+                {
+                    "role": "challenge",
+                    "speech": (
+                        "In a dimly lit attic, a single, unmarked brass weight found "
+                        "in an old watchmaker's shop could change the fate of a struggling "
+                        "antique store by revealing a hidden mechanism for optimizing inventory "
+                        "and customer engagement."
+                    ),
+                },
+                {"role": "thinking_pause", "speech": "Pause. Think. Guess. Or solve it."},
+                {"role": "answer", "speech": "The brass weight is a weight for balancing the antique store's scales."},
+                {
+                    "role": "explanation",
+                    "speech": (
+                        "The weight's purpose aligns with the store's need to optimize inventory. "
+                        "Balancing scales ensures accurate measurements because it improves trust."
+                    ),
+                },
+            ],
+        }
+        path = self.write_candidate(candidate)
+        with self.assertRaisesRegex(ValueError, "clear solvable question"):
+            validate_candidate_file(path, "brain_puzzle")
+
+    def test_accepts_self_contained_wording_puzzle(self):
+        candidate = {
+            "content_type": "brain_puzzle",
+            "content_id": "fixture-sheep",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A farmer has 17 sheep. All but 9 escape. How many sheep remain?"},
+                {"role": "thinking_pause", "speech": "Pause and think before you answer."},
+                {"role": "answer", "speech": "The answer is nine sheep."},
+                {"role": "explanation", "speech": "Because all but nine means nine sheep stayed behind."},
+            ],
+        }
+        path = self.write_candidate(candidate)
+        self.assertEqual(
+            validate_candidate_file(path, "brain_puzzle")["content_id"],
+            "fixture-sheep",
+        )
+
+    def test_rejects_candidate_from_a_different_lane(self):
+        candidate = {
+            "content_type": "mystery",
+            "performance_scenes": [],
+        }
+        path = self.write_candidate(candidate)
+        with self.assertRaisesRegex(ValueError, "lane mismatch"):
+            validate_candidate_file(path, "brain_puzzle")
+
+    def test_workflow_revalidates_after_generation_and_before_render(self):
+        workflow = Path(
+            ".github/workflows/astra-parallel-caption-batch.yml"
+        ).read_text(encoding="utf-8")
+        generated = workflow.index("python -m astra_v2.github_local_story_generator")
+        gate = workflow.index("python scripts/validate_caption_candidate.py")
+        rendered = workflow.index("python -m astra_v2.caption_short_pipeline")
+        self.assertLess(generated, gate)
+        self.assertLess(gate, rendered)
+        self.assertIn('--lane "${{ matrix.lane }}"', workflow)
+
+
+if __name__ == "__main__":
+    unittest.main()
