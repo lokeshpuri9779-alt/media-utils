@@ -1115,7 +1115,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "question": "What happened?",
             "performance_scenes": [
                 {"role": role, "speech": speech}
-                for role, speech in zip(STRUCTURES["mystery"], [
+                for role, speech in zip(
+                    ["hook", "stakes", "attempt", "setback", "discovery", "climax", "payoff"], [
                     "This is a fictional story about a lighthouse keeper.",
                     "A storm hides the signal from the coast.",
                     "The keeper finds a lantern beneath the stairs.",
