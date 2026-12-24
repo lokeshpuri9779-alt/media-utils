@@ -3,7 +3,7 @@
 ## Generation schedule and lanes
 
 The `ASTRA Parallel Caption Shorts Batch` workflow is configured with a
-five-minute cron trigger (`2/5 * * * *`), offset two minutes past the hour to avoid the top-of-hour queue peak. Each workflow run selects exactly
+five-minute cron trigger (`2-59/5 * * * *`), offset two minutes past the hour to avoid the top-of-hour queue peak. Each workflow run selects exactly
 one lane, then generates one review package. The nine lanes rotate using the
 GitHub Actions run number:
 
