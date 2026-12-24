@@ -1140,6 +1140,17 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(len(duplicates), 1)
         self.assertEqual(duplicates[0]["reason"], "high_similarity_story_reuse")
 
+    def test_exact_duplicate_premise_is_rejected_before_rendering_even_with_new_title(self):
+        candidate = sample()
+        candidate["title"] = "A Different Title"
+        history = [{
+            "title": "The Original Title",
+            "premise": candidate["premise"],
+            "fingerprint": _fingerprint(candidate["premise"]),
+        }]
+        with self.assertRaisesRegex(ValueError, "Exact duplicate premise"):
+            validate_candidate(candidate, history)
+
     def test_near_duplicate_story_is_rejected_before_rendering(self):
         original = sample()
         near = {
