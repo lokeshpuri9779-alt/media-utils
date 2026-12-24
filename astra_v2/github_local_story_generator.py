@@ -324,7 +324,7 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             for scene in scenes if isinstance(scene, dict)
         } if isinstance(scenes, list) else {}
         india_gk_story_framing = re.search(
-            r"\\b(?:suppose|imagine|what\\s+if|hidden mechanism|could change the fate|unmarked stone|mysterious signal)\\b",
+            r"\b(?:suppose|imagine|what\s+if|hidden mechanism|could change the fate|unmarked stone|mysterious signal)\b",
             combined,
             re.IGNORECASE,
         )
@@ -334,7 +334,7 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             )
         quiz_text = roles.get("question_or_options", "")
         if re.search(
-            r"\\bwhich of these is (?:a )?real geographical feature\\b|\\bwhich of these (?:geographical features|landforms) shaped .* history\\b",
+            r"\bwhich of these is (?:a )?real geographical feature\b|\bwhich of these (?:geographical features|landforms) shaped .* history\b",
             quiz_text,
             re.IGNORECASE,
         ):
@@ -1250,7 +1250,7 @@ def _india_gk_source_terms(text: str) -> set[str]:
         "ancient", "real", "option", "options", "choose", "select", "india", "indian",
     }
     terms = {
-        token for token in re.findall(r"\\b[a-z0-9]+\\b", str(text).casefold())
+        token for token in re.findall(r"\b[a-z0-9]+\b", str(text).casefold())
         if len(token) >= 4 and token not in stopwords
     }
     expanded = set(terms)
