@@ -474,7 +474,7 @@ LANES = {
     "weird_facts": "A bizarre, highly entertaining curiosity story; use imaginative hypotheticals and clearly framed fiction when useful.",
     "science_explained": "Explain one real, established scientific principle or phenomenon accurately in plain English. Use a concrete real-world example; do not turn this lane into fiction, time travel, fantasy, or an unsupported thought experiment.",
     "history_gk": "A dramatic historical what-if, alternate timeline, or history-inspired mystery; distinguish invented scenarios from real history.",
-    "geography_gk": "Explain a real place, border, landform, river, climate pattern, map fact, or geographic process. Use accurate real-world geography; never invent places, anomalies, coordinates, or fictional mysteries.",
+    "geography_gk": "Explain a real place, border, landform, river, climate pattern, map fact, or geographic process. Every named place and central claim must be supported by at least one supplied publisher source. Use accurate real-world geography; never invent places, territorial disputes, anomalies, coordinates, or fictional mysteries.",
     "world_gk": "A fast, surprising world-knowledge entertainment piece built around a curiosity gap or twist.",
     "myth_vs_fact": "A playful myth-busting-style story or fictional misconception reveal; do not claim invented examples are real.",
     "brain_puzzle": "A fair, solvable brain teaser; give viewers time to think before revealing the answer.",
@@ -1287,6 +1287,82 @@ def validate_india_gk_source_alignment(candidate: dict, sources: list[dict], lan
     )
 
 
+def _geography_source_terms(text: str) -> set[str]:
+    stopwords = {
+        "about", "after", "before", "because", "could", "would", "should",
+        "these", "those", "this", "that", "their", "there", "they", "them",
+        "which", "what", "when", "where", "while", "from", "with", "into",
+        "have", "has", "been", "being", "were", "does", "also", "very",
+        "real", "seemingly", "insignificant", "remote", "unmarked", "small",
+        "feature", "features", "geography", "geographical", "geographic",
+        "world", "earth", "place", "places", "area", "areas", "region",
+        "regions", "country", "countries", "nation", "nations", "territory",
+        "territories", "territorial", "claim", "claims", "rights", "resource",
+        "resources", "history", "historical", "political", "politically",
+        "international", "relations", "relation", "climate", "change",
+        "policy", "policies", "ocean", "oceans", "sea", "river", "rivers",
+        "mountain", "mountains", "desert", "deserts", "plateau", "island",
+        "islands", "shelf", "border", "borders", "boundary", "boundaries",
+        "located", "location", "northern", "southern", "eastern", "western",
+    }
+    return {
+        token for token in re.findall(r"\b[a-z0-9]+\b", str(text).casefold())
+        if len(token) >= 4 and token not in stopwords
+    }
+
+
+def validate_geography_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
+    """Require publisher evidence to match the named place and claim in geography GK."""
+    if lane != "geography_gk":
+        return
+    scenes = candidate.get("performance_scenes")
+    scene_text = " ".join(
+        str(scene.get("speech") or "")
+        for scene in scenes if isinstance(scene, dict)
+    ) if isinstance(scenes, list) else ""
+    candidate_text = " ".join((
+        str(candidate.get("title") or ""),
+        str(candidate.get("premise") or ""),
+        str(candidate.get("question") or ""),
+        scene_text,
+    ))
+    topic_terms = _geography_source_terms(candidate_text)
+    named_entities = {
+        token.casefold()
+        for token in re.findall(r"\b[A-Z][a-z]{2,}\b", candidate_text)
+        if token.casefold() not in {
+            "the", "this", "that", "these", "those", "what", "which", "when",
+            "where", "why", "how", "both", "despite", "located", "because",
+            "earth", "ocean", "oceans", "river", "mountain", "island", "shelf",
+        }
+    }
+    if not topic_terms:
+        raise ValueError("geography_gk source alignment: claim topic is missing")
+    for source in sources if isinstance(sources, list) else []:
+        if not isinstance(source, dict):
+            continue
+        source_text = " ".join((
+            str(source.get("title") or ""),
+            str(source.get("summary") or ""),
+        ))
+        source_terms = _geography_source_terms(source_text)
+        source_names = {
+            token.casefold()
+            for token in re.findall(r"\b[A-Z][a-z]{2,}\b", source_text)
+            if token.casefold() not in {
+                "the", "this", "that", "these", "those", "what", "which",
+                "when", "where", "why", "how", "both", "earth",
+            }
+        }
+        named_match = bool(named_entities & source_names)
+        topic_overlap = len(topic_terms & source_terms)
+        if (named_match and topic_overlap >= 2) or (not named_entities and topic_overlap >= 3):
+            return
+    raise ValueError(
+        "geography_gk source topic mismatch: no supplied publisher source supports the named place and claim"
+    )
+
+
 def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
     """Require news scripts to stay anchored to at least one supplied headline."""
     if lane not in {"current_news", "trending_topics"} or not sources:
@@ -1425,6 +1501,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             validate_news_source_alignment(candidate_validation, sources, lane)
             validate_science_source_alignment(candidate_validation, sources, lane)
             validate_india_gk_source_alignment(candidate_validation, sources, lane)
+            validate_geography_source_alignment(candidate_validation, sources, lane)
             # A candidate becomes accepted only after every lane and source gate
             # passes. Never retain a partially validated candidate after a retry.
             validated = candidate_validation
