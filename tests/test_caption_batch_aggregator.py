@@ -627,7 +627,15 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 )
             history = root / "history.jsonl"
             report = aggregate_batch(history, batch, 789, "success")
-            self.assertTrue(report["batch_complete"])
+            self.assertTrue(
+                report["batch_complete"],
+                json.dumps({
+                    "candidate_files_found": report["candidate_files_found"],
+                    "verified_lanes": report["verified_lanes"],
+                    "rejected_packages": report["rejected_packages"],
+                    "missing_lanes": report["missing_lanes"],
+                }, indent=2),
+            )
             self.assertFalse(report["history_merge_blocked"])
             self.assertEqual(report["rendered_packages_verified"], 9)
             self.assertEqual(report["new_history_records"], 1)
