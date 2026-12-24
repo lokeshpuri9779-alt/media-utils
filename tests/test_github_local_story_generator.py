@@ -70,6 +70,31 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 self.assertIn("NOT fiction", prompt)
                 self.assertIn("established real-world", prompt)
 
+    def test_india_gk_rejects_unrelated_story_hook_and_premise(self):
+        invalid = {
+            "title": "The Hidden Pulse",
+            "premise": "A signal in a Himalayan village changes local weather and shapes seasonal agriculture.",
+            "question": "Which Indian state is known for the Pongal harvest festival?",
+            "performance_scenes": [
+                {"role": "quiz_hook", "speech": "A mysterious signal in a Himalayan village changes the weather."},
+                {"role": "question_or_options", "speech": "Which Indian state is known for the Pongal harvest festival?"},
+                {"role": "answer_reveal", "speech": "The answer is Tamil Nadu."},
+                {"role": "explanation", "speech": "Pongal is a harvest festival celebrated in Tamil Nadu."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "premise is unrelated to its quiz subject"):
+            validate_lane_content(invalid, "india_gk")
+
+        valid = {
+            **invalid,
+            "premise": "Pongal is a harvest festival celebrated in Tamil Nadu.",
+            "performance_scenes": [
+                {"role": "quiz_hook", "speech": "Pongal is a harvest festival celebrated in Tamil Nadu."},
+                *invalid["performance_scenes"][1:],
+            ],
+        }
+        validate_lane_content(valid, "india_gk")
+
     def test_india_gk_rejects_false_1962_border_agreement_claim(self):
         invalid = {
             "title": "The Unseen Boundary",
