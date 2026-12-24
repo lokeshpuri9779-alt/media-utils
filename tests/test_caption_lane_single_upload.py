@@ -171,6 +171,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         ])
         calls = []
         self.fake.status = lambda video_id: (calls.append(video_id) or next(statuses))
+        self.reserve_attempt()
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
             with mock_patch("astra_v2.caption_lane_single_upload.time.sleep") as sleep, patch(
                 "astra_v2.caption_lane_single_upload.verify_caption_lane_publish_authorization",
@@ -185,6 +186,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                     platform_receipt_path=self.root/"platform.json", platform_public_key="key",
                     expected_channel_id=CHANNEL, execute=True, now=NOW,
                     youtube_factory=lambda expected: self.fake,
+                    attempt_ledger_path=self.ledger_path,
                 )
         self.assertEqual(result["status"], "public_upload_confirmed")
         self.assertEqual(result["upload_status"], "processed")
@@ -194,6 +196,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
 
     def test_does_not_confirm_public_until_upload_is_processed(self):
         self.fake.status = lambda video_id: {"privacyStatus": "public", "uploadStatus": "uploaded"}
+        self.reserve_attempt()
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
             with mock_patch("astra_v2.caption_lane_single_upload.time.sleep"), patch(
                 "astra_v2.caption_lane_single_upload.verify_caption_lane_publish_authorization",
@@ -209,6 +212,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                     expected_channel_id=CHANNEL, execute=True, now=NOW,
                     youtube_factory=lambda expected: self.fake,
                     processing_poll_attempts=1,
+                    attempt_ledger_path=self.ledger_path,
                 )
         self.assertEqual(result["status"], "upload_created_public_status_unconfirmed")
         self.assertFalse(result["published"])
