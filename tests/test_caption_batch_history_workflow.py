@@ -51,6 +51,18 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
                 self.assertIn(f"lane: {lane}", matrix)
 
 
+    def test_batch_history_uses_bundled_ffmpeg_without_slow_apt_update(self):
+        workflow = Path(
+            ".github/workflows/astra-parallel-caption-batch.yml"
+        ).read_text(encoding="utf-8")
+        bootstrap = workflow.split(
+            "- name: Ensure FFmpeg is available for rendered-package verification",
+            1,
+        )[1].split("- name: Verify rendered packages and merge originality history", 1)[0]
+        self.assertIn("imageio-ffmpeg==0.6.0", bootstrap)
+        self.assertIn("imageio_ffmpeg.get_ffmpeg_exe()", bootstrap)
+        self.assertNotIn("apt-get update", bootstrap)
+
     def test_batch_report_upload_survives_history_push_failure(self):
         workflow = Path(
             ".github/workflows/astra-parallel-caption-batch.yml"
