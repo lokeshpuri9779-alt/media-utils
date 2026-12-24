@@ -18,7 +18,9 @@ def write_package(root: Path, name: str, premise: str = (
     "without electricity. Old star charts reveal the flashes track an approaching asteroid, "
     "not distant stars. She restores the forgotten warning system and gives the village time "
     "to prepare before impact."
-), content_type: str = "mystery") -> Path:
+), content_type: str = "mystery", custom_lines: list[str] | None = None,
+                  question_override: str | None = None,
+                  research_sources: list[dict] | None = None) -> Path:
     folder = root / name
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
@@ -48,7 +50,11 @@ def write_package(root: Path, name: str, premise: str = (
             "Suppose a student noticed flashes matched stars missing from tonight's sky.",
             "If she restored the warning system, the village would have time to prepare.",
         ]
+    if custom_lines is not None:
+        lines = custom_lines
     narration_lines = lines[:len(roles)]
+    if question_override is not None:
+        question = question_override
     candidate = {
         "content_id": "rayvan-" + fingerprint[:20],
         "content_type": content_type,
@@ -64,6 +70,8 @@ def write_package(root: Path, name: str, premise: str = (
         "production_ready": False,
         "published": False,
     }
+    if research_sources is not None:
+        candidate["research_sources"] = research_sources
     candidate_path = folder / "candidate.json"
     candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
     (folder / "rayvan-short.mp4").write_bytes(b"0" * 2048)
@@ -463,11 +471,118 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             batch = root / "batch"
-            for index, lane in enumerate(required):
+            common_premise = (
+                "The Himalayas form a high mountain arc along India's northern edge, "
+                "shaping routes, weather, and river systems."
+            )
+            geography_source = [{
+                "title": "The Himalayas and India's northern mountain arc",
+                "summary": (
+                    "The Himalayas form a high mountain arc along India's northern edge, "
+                    "shaping routes, weather, and river systems. The Himalayas are a mountain "
+                    "range in northern India."
+                ),
+                "url": "https://example.org/himalayas",
+                "publisher": "Example Geography",
+                "publisher_domain": "example.org",
+            }]
+            lane_content = {
+                "brain_puzzle": {
+                    "lines": [
+                        "A farmer has seventeen sheep. All but nine escape. How many remain?",
+                        "Pause. Think. Guess before the answer.",
+                        "The answer is nine sheep remain.",
+                        "Because all but nine escape means nine did not escape, so nine remain.",
+                    ],
+                    "question": "How many sheep remain?",
+                },
+                "science_explained": {
+                    "lines": [
+                        "The Himalayas rise along India's northern edge, where snow and ice store water that feeds major rivers.",
+                        "Mountain snow and glaciers release meltwater that contributes to river flow during warmer seasons.",
+                        "As temperatures rise, seasonal melt can change the timing and amount of water entering downstream rivers.",
+                        "Understanding mountain water cycles helps communities plan for floods, dry periods, and changing water supplies.",
+                    ],
+                },
+                "india_gk": {
+                    "lines": [
+                        "The Himalayas form a high mountain arc along India's northern edge.",
+                        "Which mountain range is known for forming India's northern boundary? A) Himalayas B) Aravalli C) Western Ghats D) Satpura",
+                        "The answer is A) The Himalayas.",
+                        "The Himalayas form the northern mountain arc of India and shape regional climate and river systems.",
+                    ],
+                    "question": "Which mountain range is known for forming India's northern boundary?",
+                    "sources": geography_source,
+                },
+                "money_business": {
+                    "lines": [
+                        "What if a mountain tour operator had to choose between a larger fleet and safer weather buffers?",
+                        "More vehicles could increase bookings, but extra departures would also raise fuel and maintenance costs.",
+                        "A smaller schedule with weather buffers might protect customers and reduce cancellations, even if it limits daily sales.",
+                        "The decision shows why reliability and risk control can matter as much as headline revenue.",
+                    ],
+                },
+                "mystery": {
+                    "lines": [
+                        "This fictional mystery begins on a Himalayan trail, where a guide notices a lantern moving after the trail is closed.",
+                        "The guide finds two fresh footprints beside a locked supply hut, but no tracks leading away.",
+                        "A loose mirror inside the hut reflects a distant signal lamp onto the snow.",
+                        "The guide follows the reflection and discovers a stranded climber waiting for help.",
+                    ],
+                },
+                "geography_gk": {
+                    "lines": [
+                        "The Himalayas form a vast mountain arc along India's northern edge.",
+                        "The Himalayas form a high mountain arc along India's northern edge and influence regional weather and river systems.",
+                        "The Himalayas shape routes, weather, and rivers across the northern Indian subcontinent.",
+                        "These mountain systems influence water, climate, and human settlement.",
+                    ],
+                    "question": "How do the Himalayas shape rivers and weather across northern India?",
+                    "sources": [{
+                        "title": "The Himalayas and India's northern mountain arc",
+                        "summary": (
+                            "The Himalayas form a vast mountain arc along India's northern edge. "
+                            "The Himalayas form a high mountain arc along India's northern edge and influence "
+                            "regional weather and river systems. The Himalayas shape routes, weather, and rivers "
+                            "across the northern Indian subcontinent."
+                        ),
+                        "url": "https://example.org/himalayas-geography",
+                        "publisher": "Example Geography",
+                        "publisher_domain": "example.org",
+                    }],
+                },
+                "psychology": {
+                    "lines": [
+                        "When you plan a Himalayan trip, do you notice evidence that supports the route you already prefer?",
+                        "Confirmation bias is the tendency to favor information that fits an existing belief.",
+                        "A traveler who expects one trail to be safest may remember reassuring reports and discount warnings that challenge that view.",
+                        "Checking evidence that disagrees with your first choice can improve everyday decisions.",
+                    ],
+                },
+                "what_if": {
+                    "lines": [
+                        "What if the Himalayas had no seasonal snow?",
+                        "Imagine rivers downstream received less meltwater during warmer months.",
+                        "Suppose farms and towns had to adjust storage and planting schedules.",
+                        "If communities planned ahead, they could adapt, but water management would still be difficult.",
+                    ],
+                },
+                "trending_topics": {
+                    "lines": [
+                        "Why are Himalayan water systems drawing attention from communities downstream?",
+                        "Changing snow and glacier patterns are part of wider discussions about mountain water supplies.",
+                        "The topic connects high-altitude environments with farming, energy, and city planning.",
+                        "The key question is how communities prepare for changing seasonal water availability.",
+                    ],
+                },
+            }
+            for lane in required:
+                options = lane_content[lane]
                 write_package(
-                    batch, lane,
-                    premise=f"An original mystery premise for lane {lane} reveals a logically supported explanation number {index}.",
-                    content_type=lane,
+                    batch, lane, premise=common_premise, content_type=lane,
+                    custom_lines=options["lines"],
+                    question_override=options.get("question"),
+                    research_sources=options.get("sources"),
                 )
             history = root / "history.jsonl"
             report = aggregate_batch(history, batch, 789, "success")
