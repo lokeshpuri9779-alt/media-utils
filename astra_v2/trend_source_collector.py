@@ -256,6 +256,37 @@ def _reader_summary_from_text(value: str) -> str:
     return " ".join(paragraphs)[:500]
 
 
+def _normalized_host(url: str) -> str:
+    host = urllib.parse.urlsplit(str(url or "")).hostname or ""
+    return host.lower().removeprefix("www.").rstrip(".")
+
+
+def _resolve_publisher_url(url: str, publisher_domain: str = "") -> str:
+    """Resolve feed redirects to the declared publisher's direct article URL."""
+    parsed = urllib.parse.urlsplit(str(url or ""))
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        return ""
+    expected = str(publisher_domain or "").strip().lower().removeprefix("www.").rstrip(".")
+    host = _normalized_host(url)
+    wrappers = {"news.google.com", "google.com", "bing.com"}
+    if host not in wrappers and (not expected or host == expected or host.endswith("." + expected)):
+        return url
+    try:
+        request = urllib.request.Request(url, headers=HEADERS)
+        with urllib.request.urlopen(request, timeout=8) as response:
+            resolved = response.geturl()
+    except Exception as exc:
+        print(f"Publisher URL resolution unavailable: {_source_error_label(exc)}")
+        return ""
+    final = urllib.parse.urlsplit(str(resolved or ""))
+    final_host = _normalized_host(resolved)
+    if final.scheme not in {"http", "https"} or not final_host or final_host in wrappers:
+        return ""
+    if expected and final_host != expected and not final_host.endswith("." + expected):
+        return ""
+    return resolved
+
+
 def _publisher_page_summary(url: str, title: str = "") -> str:
     """Recover source-authored context from publisher HTML or reader extraction.
 
@@ -475,20 +506,34 @@ def collect(direction: str, output: str) -> list[dict]:
         if item["url"] not in seen:
             seen.add(item["url"])
             unique.append(item)
-    # Sources are optional enrichment. Preserve available headlines/snippets;
-    # never require a minimum publisher count or substantive-summary threshold.
+    # Only retain direct publisher URLs with substantive publisher-authored
+    # context. RSS title snippets remain discovery leads, not signoff evidence.
     unique = unique[:12]
     enriched = []
-    probed = 0
+    summary_probes = 0
     for item in unique:
-        summary = str(item.get("summary") or "")
-        if not _substantive_summary(summary, item.get("title", "")) and probed < 4:
-            probed += 1
-            extracted = _publisher_page_summary(
-                str(item.get("url") or ""), str(item.get("title") or ""))
+        item = dict(item)
+        title = str(item.get("title") or "")
+        publisher_domain = str(item.get("publisher_domain") or "").strip().lower().removeprefix("www.")
+        resolved_url = _resolve_publisher_url(str(item.get("url") or ""), publisher_domain)
+        if not resolved_url:
+            continue
+        final_host = _normalized_host(resolved_url)
+        if not publisher_domain:
+            publisher_domain = final_host
+        if final_host != publisher_domain and not final_host.endswith("." + publisher_domain):
+            continue
+        item["url"] = resolved_url
+        item["publisher_domain"] = publisher_domain
+        if not str(item.get("publisher") or "").strip() or str(item.get("publisher") or "").strip().casefold() == "rss feed":
+            item["publisher"] = publisher_domain
+        if not _substantive_summary(str(item.get("summary") or ""), title) and summary_probes < 4:
+            summary_probes += 1
+            extracted = _publisher_page_summary(resolved_url, title)
             if extracted:
-                item = dict(item)
                 item["summary"] = extracted
+        if not _substantive_summary(str(item.get("summary") or ""), title):
+            continue
         enriched.append(item)
     unique = enriched
 
