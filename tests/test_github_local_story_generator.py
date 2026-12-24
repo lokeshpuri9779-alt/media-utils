@@ -1072,38 +1072,61 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(status["source_context_status"], "not_applicable")
         self.assertFalse(status["human_fact_check_required"])
 
-    def test_source_context_is_optional_for_every_lane(self):
-        for lane in LANES:
+    def test_source_pack_is_required_for_claim_sensitive_factual_lanes(self):
+        for lane in SOURCED_FACTUAL_LANES:
+            with self.subTest(lane=lane):
+                with self.assertRaisesRegex(ValueError, "requires_direct_publisher_source_pack"):
+                    validate_source_pack([], lane)
+
+    def test_source_pack_remains_optional_for_creative_lanes(self):
+        for lane in ("brain_puzzle", "mystery", "money_business", "what_if"):
             with self.subTest(lane=lane):
                 self.assertEqual(validate_source_pack([], lane), [])
 
-    def test_one_source_is_accepted_without_publisher_count_gate(self):
-        row = {"title": "Optional context", "url": "https://example.com/story"}
-        self.assertEqual(validate_source_pack([row], "science_explained"), [row])
+    def test_one_direct_publisher_source_is_sufficient_without_two_publisher_gate(self):
+        row = {
+            "title": "Regional climate measurements",
+            "url": "https://www.example.com/story",
+            "publisher": "Example Publisher",
+            "publisher_domain": "example.com",
+            "summary": "This substantive publisher summary explains the measurements, "
+                       "regional patterns, methodology, historical comparisons and "
+                       "important limitations in enough detail to support human review.",
+        }
+        accepted = validate_source_pack([row], "science_explained")
+        self.assertEqual(len(accepted), 1)
+        self.assertEqual(accepted[0]["publisher_domain"], "example.com")
 
-    def test_prompt_allows_optional_sources_for_factual_and_creative_lanes(self):
-        for lane in ("science_explained", "india_gk", "money_business",
-                     "current_news", "trending_topics", "mystery"):
-            with self.subTest(lane=lane):
-                prompt = _build_prompt(lane, [], 42)
-                self.assertIn("Sources and citations are optional, not prerequisites", prompt)
-                self.assertIn("Sources are optional for every lane", prompt)
-                self.assertNotIn("VERIFIED SOURCE PACK", prompt)
+    def test_prompt_distinguishes_factual_source_leads_from_creative_hypotheticals(self):
+        factual = _build_prompt("science_explained", [], 42, [{
+            "title": "A science source",
+            "publisher": "Example Publisher",
+            "summary": "A substantive source summary that is included for prompt construction.",
+        }])
+        self.assertIn("DIRECT PUBLISHER SOURCE LEADS", factual)
+        self.assertIn("HUMAN FACT-CHECK REQUIRED", factual)
+        self.assertNotIn("Sources and citations are optional, not prerequisites", factual)
+        creative = _build_prompt("what_if", [], 42)
+        self.assertIn("Sources are required for claim-sensitive factual lanes", creative)
+        self.assertIn("fictional thought experiment or what-if", creative)
 
-    def test_optional_source_context_can_be_passed_without_two_publishers(self):
-        sources = [{"title": "Single source", "url": "https://example.com/story"}]
+    def test_factual_prompt_uses_one_direct_source_as_unverified_lead(self):
+        sources = [{
+            "title": "Single source",
+            "publisher": "Example Publisher",
+            "publisher_domain": "example.com",
+            "url": "https://example.com/story",
+            "summary": "A substantive publisher summary that describes the mechanism, "
+                       "observations, and limitations in enough detail for human review.",
+        }]
         prompt = _build_prompt("science_explained", [], 42, sources)
-        self.assertIn("OPTIONAL SOURCE CONTEXT", prompt)
+        self.assertIn("DIRECT PUBLISHER SOURCE LEADS", prompt)
         self.assertIn("Single source", prompt)
-        self.assertNotIn("Use ONLY the verified source pack", prompt)
+        self.assertIn("UNVERIFIED", prompt)
 
-    def test_factual_generation_does_not_require_sources_before_model_import(self):
-        with tempfile.TemporaryDirectory() as directory:
-            history = Path(directory) / "history.jsonl"
-            history.write_text("", encoding="utf-8")
-            source_file = Path(directory) / "sources.json"
-            source_file.write_text("[]", encoding="utf-8")
-            self.assertEqual(validate_source_pack([], "science_explained"), [])
+    def test_factual_generation_rejects_empty_sources_before_model_import(self):
+        with self.assertRaisesRegex(ValueError, "requires_direct_publisher_source_pack"):
+            validate_source_pack([], "science_explained")
 
     def test_puzzle_prompt_delays_answer(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
@@ -1274,13 +1297,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("Source 1", prompt)
         self.assertNotIn("https://example.com/", prompt)
 
-    def test_no_production_lane_requires_a_source_pack(self):
-        for lane in LANES:
+    def test_every_claim_sensitive_production_lane_requires_source_pack(self):
+        for lane in SOURCED_FACTUAL_LANES:
             with self.subTest(lane=lane):
-                self.assertEqual(validate_source_pack([], lane), [])
+                with self.assertRaisesRegex(ValueError, "requires_direct_publisher_source_pack"):
+                    validate_source_pack([], lane)
 
 
-    def test_http_bing_redirects_are_optional_context_not_a_gate(self):
+    def test_http_bing_redirects_resolve_to_direct_publisher_sources(self):
         feed = b"""<?xml version="1.0"?>
         <rss><channel>
           <item>
