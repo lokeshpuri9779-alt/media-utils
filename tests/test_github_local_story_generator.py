@@ -314,6 +314,36 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invented researchers or theoretical models"):
             validate_lane_content(candidate, "money_business")
 
+    def test_mystery_prompt_explicitly_labels_fiction(self):
+        prompt = _build_prompt("mystery", [], 42)
+        self.assertIn("MYSTERY FICTION CONTRACT", prompt)
+        self.assertIn("fictional mystery", prompt)
+        self.assertIn("first spoken hook", prompt)
+
+    def test_mystery_hook_without_fiction_label_is_rejected(self):
+        roles = STRUCTURES.get("mystery", ROLES)
+        candidate = {
+            "performance_scenes": [
+                {"role": role, "speech": "A key vanished from the locked room."}
+                for role in roles
+            ]
+        }
+        with self.assertRaisesRegex(ValueError, "mystery opening hook must explicitly label"):
+            validate_lane_content(candidate, "mystery")
+
+    def test_mystery_hook_with_fiction_label_passes(self):
+        roles = STRUCTURES.get("mystery", ROLES)
+        candidate = {
+            "performance_scenes": [
+                {"role": role, "speech": (
+                    "This fictional mystery begins with a key that vanished from a locked room."
+                    if index == 0 else "A planted clue narrows the possibilities."
+                )}
+                for index, role in enumerate(roles)
+            ]
+        }
+        validate_lane_content(candidate, "mystery")
+
     def test_prompt_prioritizes_first_words_hook_and_readable_caption_rhythm(self):
         prompt = _build_prompt("mystery", [], 1)
         self.assertIn("first 3–5 spoken words", prompt)
@@ -1109,7 +1139,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("Sources and citations are optional, not prerequisites", factual)
         creative = _build_prompt("what_if", [], 42, [{"title": "unrelated source"}])
         self.assertIn("Sources are required for claim-sensitive factual lanes", creative)
-        self.assertIn("fictional thought experiment or what-if", creative)
+        self.assertIn("fiction or a what-if in the hook itself", creative)
         self.assertNotIn("unrelated source", creative)
 
     def test_factual_prompt_uses_one_direct_source_as_unverified_lead(self):
