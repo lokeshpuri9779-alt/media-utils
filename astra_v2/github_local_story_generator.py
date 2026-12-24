@@ -364,12 +364,18 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             r"\bA\s*[).:]\s*.+\bB\s*[).:]\s*.+\bC\s*[).:]\s*",
             roles.get("question_or_options", ""), re.IGNORECASE | re.DOTALL,
         ))
+        question_stem = re.split(
+            r"\bA\s*[).:]",
+            roles.get("question_or_options", ""),
+            maxsplit=1,
+            flags=re.IGNORECASE,
+        )[0]
         unique_criterion = re.search(
             r"\b(?:largest|smallest|highest|lowest|longest|shortest|first|last|"
             r"oldest|newest|capital|known\s+for|associated\s+with|flows?\s+through|"
             r"origin(?:ates)?|source\s+of|located\s+in|founded|built|formed|"
             r"separates|borders?|tributary|empties\s+into|drains\s+into)\b",
-            quiz_question + " " + roles.get("question_or_options", ""),
+            quiz_question + " " + question_stem,
             re.IGNORECASE,
         )
         if has_multiple_choice_options and not unique_criterion:
