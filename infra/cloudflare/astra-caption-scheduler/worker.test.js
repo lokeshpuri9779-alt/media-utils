@@ -39,7 +39,7 @@ test("recently completed long run does not trigger an immediate duplicate dispat
 });
 
 test("recent activity does not dispatch", () => {
-  const decision = decideRecovery([run({ created_at: "2026-12-24T11:55:00Z" })], now);
+  const decision = decideRecovery([run({ created_at: "2026-12-24T11:55:00Z", updated_at: "2026-12-24T11:55:00Z" })], now);
   assert.equal(decision.action, "skip");
   assert.equal(decision.reason, "recent_caption_activity");
 });
