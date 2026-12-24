@@ -1080,7 +1080,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                     validate_source_pack([], lane)
 
     def test_source_pack_remains_optional_for_creative_lanes(self):
-        for lane in ("brain_puzzle", "mystery", "money_business", "what_if"):
+        for lane in set(LANES) - SOURCED_FACTUAL_LANES:
             with self.subTest(lane=lane):
                 self.assertEqual(validate_source_pack([], lane), [])
 
@@ -1283,7 +1283,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("HUMAN FACT-CHECK REQUIRED", prompt)
         self.assertIn("Do not invent statistics, studies, experts, or causal mechanisms", prompt)
 
-    def test_optional_source_context_is_compacted_for_the_local_context_window(self):
+    def test_direct_publisher_source_context_is_compacted_for_the_local_context_window(self):
         sources = [
             {
                 "title": f"Source {index}",
