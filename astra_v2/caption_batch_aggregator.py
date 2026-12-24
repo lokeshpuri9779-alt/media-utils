@@ -97,17 +97,17 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     # Recheck every lane's editorial contract against the final packaged JSON,
     # not only the model response before rendering.
     validate_lane_content(candidate, lane)
+    manifest = source_alignment_manifest(candidate)
+    if manifest["human_review_required"] and not manifest["all_factual_claims_have_candidate_source"]:
+        raise ValueError(
+            f"{lane} source alignment missing: one or more factual claims have no "
+            "relevant publisher-summary candidate"
+        )
     if lane in {"india_gk", "geography_gk"}:
         sources = validate_source_pack(candidate.get("research_sources") or [], lane)
         if lane == "india_gk":
             validate_india_gk_source_alignment(candidate, sources, lane)
         else:
-            manifest = source_alignment_manifest(candidate)
-            if not manifest["all_factual_claims_have_candidate_source"]:
-                raise ValueError(
-                    "geography_gk source alignment missing: one or more factual claims have no "
-                    "relevant publisher-summary candidate"
-                )
             validate_geography_gk_source_alignment(candidate, sources, lane)
     if candidate.get("premise_fingerprint") != validated["premise_fingerprint"]:
         raise ValueError("candidate premise fingerprint does not match its premise")
