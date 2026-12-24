@@ -870,10 +870,12 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Avoid generic AI defaults and repeated tropes", prompt)
         self.assertIn("LOKI THE GAME CHANGER", prompt)
 
-    def test_batch_aggregator_does_not_require_research_source_packs(self):
+    def test_batch_aggregator_requires_sources_only_for_fact_sensitive_lanes(self):
         source = Path("astra_v2/caption_batch_aggregator.py").read_text(encoding="utf-8")
         self.assertNotIn("SOURCED_FACTUAL_LANES", source)
-        self.assertNotIn("validate_source_pack", source)
+        self.assertIn('if lane == "india_gk":', source)
+        self.assertIn('if lane == "geography_gk":', source)
+        self.assertNotIn('if lane in {"brain_puzzle", "mystery", "what_if"}:', source)
 
     def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
