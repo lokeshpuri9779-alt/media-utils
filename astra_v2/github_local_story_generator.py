@@ -157,6 +157,21 @@ PSYCHOLOGY_FABRICATION_MARKERS = re.compile(
 )
 
 
+PSYCHOLOGY_PROMPT = (
+    "PSYCHOLOGY CONTRACT: Explain exactly one recognised concept from everyday psychology, such as "
+    "confirmation bias, anchoring bias, availability heuristic, loss aversion, cognitive dissonance, "
+    "working memory, selective attention, change blindness, priming, habit loop, social proof, "
+    "mere exposure, spotlight effect, sunk cost fallacy, Zeigarnik effect, cognitive load, or spacing effect. "
+    "Name the concept in the surprising_fact scene and define it accurately in plain language. "
+    "Build the example from an ordinary, observable decision or habit; do not invent a hidden device, "
+    "secret mechanism, mysterious object, historical anecdote, or fictional discovery. "
+    "Do not mention studies, experiments, researchers, scientists, experts, brain scans, sample sizes, "
+    "percentages, or clinical diagnoses/treatments. Never invent a research finding or numerical effect. "
+    "If a concept cannot be explained without unsupported research claims, choose a simpler established concept. "
+    "End with one practical way to notice or counter the bias in daily life. "
+)
+
+
 WHAT_IF_PROMPT = (
     "WHAT-IF CONTRACT: This lane is a speculative thought experiment, not a factual explainer or real news report. "
     "Use the exact scene roles curiosity_hook, hypothetical_setup, consequence_chain, and why_it_matters. "
@@ -950,6 +965,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         FACTUAL_LANE_PROMPT if lane in FACTUAL_EXPLAINER_LANES else "",
         MONEY_BUSINESS_PROMPT if lane == "money_business" else "",
         MYSTERY_FICTION_PROMPT if lane == "mystery" else "",
+        PSYCHOLOGY_PROMPT if lane == "psychology" else "",
         WHAT_IF_PROMPT if lane == "what_if" else "",
         evidence_rule,
         source_context,
