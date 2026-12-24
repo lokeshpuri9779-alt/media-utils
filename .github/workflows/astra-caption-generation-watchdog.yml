@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: astra-caption-generation-watchdog
+  group: astra-schedule-watchdog
   cancel-in-progress: false
 
 jobs:
@@ -62,7 +62,7 @@ jobs:
       - name: Detect missed caption generation and dispatch one bounded run
         env:
           GH_TOKEN: ${{ github.token }}
-          ASTRA_PUBLISHER_WORKFLOW: astra-parallel-caption-batch.yml
+          ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml
           ASTRA_WATCHDOG_TARGET_LABEL: caption generation
           ASTRA_WATCHDOG_MAX_GAP_MINUTES: "10"
           ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES: "15"
