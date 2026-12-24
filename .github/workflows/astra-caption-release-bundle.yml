@@ -172,7 +172,7 @@ jobs:
                   "schema": "astra.caption.release_publish_intent.v1",
                   "source_run_id": os.environ["GITHUB_RUN_ID"],
                   "publish_after_release": value,
-              }, sort_keys=True, indent=2) + "\\n",
+              }, sort_keys=True, indent=2) + chr(10),
               encoding="utf-8",
           )
           PY
