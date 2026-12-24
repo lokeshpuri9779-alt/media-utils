@@ -1109,6 +1109,29 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(len(duplicates), 1)
         self.assertEqual(duplicates[0]["reason"], "reused_causal_mechanism")
 
+    def test_rejects_hidden_object_optimization_plot_reused_across_lanes(self):
+        prior = {
+            "content_type": "money_business",
+            "title": "The Silent Switch",
+            "premise": (
+                "Suppose a single, unmarked switch found in an old factory floor could change "
+                "the fate of a struggling retail chain by revealing a hidden mechanism for "
+                "optimizing customer flow and reducing losses."
+            ),
+        }
+        candidate = {
+            "content_type": "what_if",
+            "title": "The Silent Switch",
+            "premise": (
+                "A single, unmarked switch in a forgotten industrial warehouse could change "
+                "the fate of a struggling tech startup by revealing a hidden mechanism for "
+                "optimizing energy distribution and reactivating an ancient power grid."
+            ),
+        }
+        duplicates = find_duplicate_premises([candidate], [prior])
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["reason"], "reused_causal_mechanism")
+
     def test_batch_similarity_gate_catches_near_duplicate_candidates(self):
         first = {"premise": "A lighthouse keeper disappears before a storm. A young mechanic discovers the lamp sends coded warnings through its old gears.", "fingerprint": "one"}
         near_duplicate = {"premise": "Before a storm, the lighthouse keeper vanishes. A young mechanic finds that the lamp sends coded warnings using its ancient gears.", "fingerprint": "two"}
