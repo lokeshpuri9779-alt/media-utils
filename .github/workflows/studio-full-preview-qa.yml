@@ -3,13 +3,9 @@ on:
   push:
     branches: [main]
     paths:
-      - '.github/workflows/studio-full-preview-qa.yml'
       - 'studio_renderer.py'
       - 'longform_trends.py'
       - 'tests/test_astra_longform_rss_enrichment.py'
-      - 'astra_v2/trend_source_collector.py'
-      - 'tools/astra_live_source_health.py'
-      - 'tests/test_astra_live_source_health.py'
       - 'astra_v2/visual_artifact_backdrop.py'
       - 'astra_v2/quality_asset_selector.py'
       - 'astra_v2/performance_short_contract.py'
@@ -30,9 +26,6 @@ on:
       - 'tests/verify_studio_preview.py'
       - 'longform_trends.py'
       - 'tests/test_astra_longform_rss_enrichment.py'
-      - 'astra_v2/trend_source_collector.py'
-      - 'tools/astra_live_source_health.py'
-      - 'tests/test_astra_live_source_health.py'
       - 'astra_v2/studio_preview_asset_gate.py'
       - 'tests/test_astra_studio_preview_asset_gate.py'
       - 'tests/test_studio_audio_gate.py'
@@ -40,7 +33,6 @@ on:
       - 'tests/fixtures/performance_short_preview.json'
       - 'tests/render_performance_short_preview.py'
       - 'tests/verify_studio_preview.py'
-      - '.github/workflows/studio-full-preview-qa.yml'
 concurrency:
   group: astra-full-studio-preview-qa-v3
   cancel-in-progress: true
