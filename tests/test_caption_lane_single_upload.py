@@ -9,6 +9,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from astra_v2.caption_lane_single_upload import publish_caption_lane_once
+from astra_v2.caption_lane_attempt_ledger import reserve_upload_attempt
 
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
 CHANNEL = "UC" + "a" * 22
@@ -82,13 +83,41 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
             "made_for_kids": False,
         }
         self.fake = FakeYoutube(CHANNEL)
+        self.ledger_path = self.root / "astra_caption_upload_attempts.json"
 
     def tearDown(self):
         self.tmp.cleanup()
 
-    def call(self, execute=False):
+    def reserve_attempt(self):
+        self.authorization = self.root / "publish-auth.json"
+        self.authorization.write_text(json.dumps(self.auth))
+        return reserve_upload_attempt(
+            ledger_path=self.ledger_path,
+            authorization_path=self.authorization,
+            candidate_path=self.root / "candidate.json",
+            video_path=self.root / "rayvan-short.mp4",
+            expected_channel_id=CHANNEL,
+            now=NOW,
+        )
+
+    def call(self, execute=False, reserve=True, **kwargs):
         with patch("astra_v2.caption_lane_single_upload.verify_caption_lane_publish_authorization",
                    return_value=self.auth):
+            if execute and os.environ.get("ASTRA_CAPTION_LANE_EXECUTE") == "1":
+                # Mirror the workflow: validate the signed bundle without upload,
+                # then durably consume the attempt before live execution.
+                publish_caption_lane_once(
+                    bundle_dir=self.root, authorization_path=self.root/"publish-auth.json",
+                    publish_public_key="key", queue_authorization_path=self.root/"queue-auth.json",
+                    release_public_key="key", independent_public_key="key",
+                    editorial_public_key="key", qa_registry_path=self.root/"qa.json",
+                    qa_public_key="key", production_public_key="key",
+                    platform_receipt_path=self.root/"platform.json", platform_public_key="key",
+                    expected_channel_id=CHANNEL, execute=False, now=NOW,
+                    youtube_factory=lambda expected: self.fake,
+                )
+                if reserve:
+                    self.reserve_attempt()
             return publish_caption_lane_once(
                 bundle_dir=self.root, authorization_path=self.root/"publish-auth.json",
                 publish_public_key="key", queue_authorization_path=self.root/"queue-auth.json",
@@ -98,6 +127,8 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                 platform_receipt_path=self.root/"platform.json", platform_public_key="key",
                 expected_channel_id=CHANNEL, execute=execute, now=NOW,
                 youtube_factory=lambda expected: self.fake,
+                attempt_ledger_path=self.ledger_path if execute and self.ledger_path.exists() else None,
+                **kwargs,
             )
 
     def test_dry_run_does_not_authorize_or_upload(self):
@@ -140,6 +171,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         ])
         calls = []
         self.fake.status = lambda video_id: (calls.append(video_id) or next(statuses))
+        self.reserve_attempt()
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
             with mock_patch("astra_v2.caption_lane_single_upload.time.sleep") as sleep, patch(
                 "astra_v2.caption_lane_single_upload.verify_caption_lane_publish_authorization",
@@ -154,6 +186,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                     platform_receipt_path=self.root/"platform.json", platform_public_key="key",
                     expected_channel_id=CHANNEL, execute=True, now=NOW,
                     youtube_factory=lambda expected: self.fake,
+                    attempt_ledger_path=self.ledger_path,
                 )
         self.assertEqual(result["status"], "public_upload_confirmed")
         self.assertEqual(result["upload_status"], "processed")
@@ -163,6 +196,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
 
     def test_does_not_confirm_public_until_upload_is_processed(self):
         self.fake.status = lambda video_id: {"privacyStatus": "public", "uploadStatus": "uploaded"}
+        self.reserve_attempt()
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
             with mock_patch("astra_v2.caption_lane_single_upload.time.sleep"), patch(
                 "astra_v2.caption_lane_single_upload.verify_caption_lane_publish_authorization",
@@ -178,6 +212,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                     expected_channel_id=CHANNEL, execute=True, now=NOW,
                     youtube_factory=lambda expected: self.fake,
                     processing_poll_attempts=1,
+                    attempt_ledger_path=self.ledger_path,
                 )
         self.assertEqual(result["status"], "upload_created_public_status_unconfirmed")
         self.assertFalse(result["published"])
@@ -203,24 +238,32 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                 self.call(execute=True)
         self.assertEqual(self.fake.upload_calls, 0)
 
-    def test_rejects_recent_duplicate_before_consuming_attempt(self):
+    def test_recent_duplicate_consumes_durable_attempt_without_upload(self):
         self.fake.recent = lambda channel: ({"candidate-1"}, set())
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
             with self.assertRaisesRegex(ValueError, "duplicate_detected"):
                 self.call(execute=True)
         self.assertEqual(self.fake.upload_calls, 0)
         self.assertFalse((self.root / "caption-lane-upload-attempt.json").exists())
+        self.assertTrue(self.ledger_path.is_file())
 
 
     def test_attempt_marker_fsync_failure_blocks_upload(self):
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}), patch(
-            "astra_v2.caption_lane_single_upload.os.fsync",
+            "astra_v2.caption_lane_single_upload._write_once",
             side_effect=OSError("simulated durability failure"),
         ):
             with self.assertRaisesRegex(OSError, "durability failure"):
                 self.call(execute=True)
         self.assertEqual(self.fake.upload_calls, 0)
         self.assertFalse((self.root / "caption-lane-upload-attempt.json").exists())
+        self.assertTrue(self.ledger_path.is_file())
+
+    def test_live_execution_requires_durable_attempt_ledger(self):
+        with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
+            with self.assertRaisesRegex(ValueError, "durable_attempt_ledger_required"):
+                self.call(execute=True, reserve=False)
+        self.assertEqual(self.fake.upload_calls, 0)
 
 
 if __name__ == "__main__":

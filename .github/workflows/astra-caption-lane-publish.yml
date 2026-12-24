@@ -175,53 +175,106 @@ jobs:
           fi
           echo "ASTRA_CAPTION_STATE_SNAPSHOT=current"
 
-      - name: Validate or publish one caption-only Short
-        id: publish
-        env:
-          MODE: ${{ env.ASTRA_CAPTION_PUBLISH_MODE }}
+      - name: Validate signed bundle without uploading
+        id: validate-bundle
         shell: bash
         run: |
           set -euo pipefail
           keys="$RUNNER_TEMP/astra-caption-keys"
-          args=(
-            --bundle caption-bundle
-            --authorization caption-bundle/caption-lane-publish-authorization.json
-            --publish-public-key "$keys/publish.pub"
-            --queue-authorization caption-bundle/caption-lane-release-authorization.json
-            --release-public-key "$keys/release.pub"
-            --independent-public-key "$keys/independent.pub"
-            --editorial-public-key "$keys/editorial.pub"
-            --qa-registry "$RUNNER_TEMP/astra-caption-trusted/qa-registry.json"
-            --qa-public-key "$keys/qa.pub"
-            --production-public-key "$keys/production.pub"
-            --platform-receipt caption-bundle/platform-preflight.json
-            --platform-public-key "$keys/platform.pub"
+          python -m astra_v2.caption_lane_single_upload \
+            --bundle caption-bundle \
+            --authorization caption-bundle/caption-lane-publish-authorization.json \
+            --publish-public-key "$keys/publish.pub" \
+            --queue-authorization caption-bundle/caption-lane-release-authorization.json \
+            --release-public-key "$keys/release.pub" \
+            --independent-public-key "$keys/independent.pub" \
+            --editorial-public-key "$keys/editorial.pub" \
+            --qa-registry "$RUNNER_TEMP/astra-caption-trusted/qa-registry.json" \
+            --qa-public-key "$keys/qa.pub" \
+            --production-public-key "$keys/production.pub" \
+            --platform-receipt caption-bundle/platform-preflight.json \
+            --platform-public-key "$keys/platform.pub" \
+            --expected-channel-id UCc9fHSuRnqq_C2C0DpLyRRg \
+            | tee "$RUNNER_TEMP/caption-publish-dry-run.txt"
+
+      - name: Reserve durable one-time attempt before upload
+        id: reserve-attempt
+        if: env.ASTRA_CAPTION_PUBLISH_MODE == 'publish_one_public_short'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          primary_ok=0
+          community_ok=0
+          if [ -n "$YOUTUBE_CLIENT_ID" ] && [ -n "$YOUTUBE_CLIENT_SECRET" ] && [ -n "$YOUTUBE_REFRESH_TOKEN" ]; then primary_ok=1; fi
+          if [ -n "$YOUTUBE_COMMUNITY_CLIENT_ID" ] && [ -n "$YOUTUBE_COMMUNITY_CLIENT_SECRET" ] && [ -n "$YOUTUBE_COMMUNITY_REFRESH_TOKEN" ]; then community_ok=1; fi
+          if [ "$primary_ok" -ne 1 ] && [ "$community_ok" -ne 1 ]; then
+            echo "::error::No complete primary or community YouTube OAuth credential set is configured"; exit 1;
+          fi
+          git fetch --no-tags origin astra-state
+          current="$(git rev-parse origin/astra-state)"
+          expected="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("caption-bundle/caption-lane-fresh-preflight.json").read_text())
+          print(report["snapshot"]["source_commit"])
+          PY
+          )"
+          if [ "$current" != "$expected" ]; then
+            echo "::error::Durable state changed after signed preflight; regenerate the platform receipt and approvals."
+            exit 1
+          fi
+          git worktree add --detach "$RUNNER_TEMP/astra-state" "$current"
+          python -m astra_v2.caption_lane_attempt_ledger \
+            --ledger "$RUNNER_TEMP/astra-state/astra_caption_upload_attempts.json" \
+            --authorization caption-bundle/caption-lane-publish-authorization.json \
+            --candidate caption-bundle/candidate.json \
+            --video caption-bundle/rayvan-short.mp4 \
             --expected-channel-id UCc9fHSuRnqq_C2C0DpLyRRg
-          )
-          if [ "$MODE" = "publish_one_public_short" ]; then
-            primary_ok=0
-            community_ok=0
-            if [ -n "$YOUTUBE_CLIENT_ID" ] && [ -n "$YOUTUBE_CLIENT_SECRET" ] && [ -n "$YOUTUBE_REFRESH_TOKEN" ]; then primary_ok=1; fi
-            if [ -n "$YOUTUBE_COMMUNITY_CLIENT_ID" ] && [ -n "$YOUTUBE_COMMUNITY_CLIENT_SECRET" ] && [ -n "$YOUTUBE_COMMUNITY_REFRESH_TOKEN" ]; then community_ok=1; fi
-            if [ "$primary_ok" -ne 1 ] && [ "$community_ok" -ne 1 ]; then
-              echo "::error::No complete primary or community YouTube OAuth credential set is configured"; exit 1;
-            fi
-            args+=(--execute)
-          fi
-          python -m astra_v2.caption_lane_single_upload "${args[@]}" | tee "$RUNNER_TEMP/caption-publish-output.txt"
-          if [ "$MODE" = "publish_one_public_short" ]; then
-            test -s caption-bundle/caption-lane-upload-result.json
-            python - <<'PY'
-            import json
-            from pathlib import Path
-            result = json.loads(Path("caption-bundle/caption-lane-upload-result.json").read_text())
-            if (result.get("status") != "public_upload_confirmed"
-                    or result.get("published") is not True
-                    or result.get("privacy_status") != "public"
-                    or result.get("upload_status") != "processed"):
-                raise SystemExit("Upload was not confirmed public and processed; do not retry automatically")
-            PY
-          fi
+          git -C "$RUNNER_TEMP/astra-state" config user.name "github-actions[bot]"
+          git -C "$RUNNER_TEMP/astra-state" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C "$RUNNER_TEMP/astra-state" add astra_caption_upload_attempts.json
+          git -C "$RUNNER_TEMP/astra-state" commit -m "Consume one-time caption upload authorization"
+          git -C "$RUNNER_TEMP/astra-state" push origin HEAD:refs/heads/astra-state
+          state_sha="$(git -C "$RUNNER_TEMP/astra-state" rev-parse HEAD)"
+          echo "state_sha=$state_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Upload one caption-only Short
+        id: publish
+        if: env.ASTRA_CAPTION_PUBLISH_MODE == 'publish_one_public_short'
+        shell: bash
+        run: |
+          set -euo pipefail
+          keys="$RUNNER_TEMP/astra-caption-keys"
+          python -m astra_v2.caption_lane_single_upload \
+            --bundle caption-bundle \
+            --authorization caption-bundle/caption-lane-publish-authorization.json \
+            --publish-public-key "$keys/publish.pub" \
+            --queue-authorization caption-bundle/caption-lane-release-authorization.json \
+            --release-public-key "$keys/release.pub" \
+            --independent-public-key "$keys/independent.pub" \
+            --editorial-public-key "$keys/editorial.pub" \
+            --qa-registry "$RUNNER_TEMP/astra-caption-trusted/qa-registry.json" \
+            --qa-public-key "$keys/qa.pub" \
+            --production-public-key "$keys/production.pub" \
+            --platform-receipt caption-bundle/platform-preflight.json \
+            --platform-public-key "$keys/platform.pub" \
+            --expected-channel-id UCc9fHSuRnqq_C2C0DpLyRRg \
+            --attempt-ledger "$RUNNER_TEMP/astra-state/astra_caption_upload_attempts.json" \
+            --execute \
+            | tee "$RUNNER_TEMP/caption-publish-output.txt"
+          test -s caption-bundle/caption-lane-upload-result.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result = json.loads(Path("caption-bundle/caption-lane-upload-result.json").read_text())
+          if (result.get("status") != "public_upload_confirmed"
+                  or result.get("published") is not True
+                  or result.get("privacy_status") != "public"
+                  or result.get("upload_status") != "processed"):
+              raise SystemExit("Upload was not confirmed public and processed; do not retry automatically")
+          PY
 
       - name: Reconcile confirmed publication to durable ASTRA history
         if: env.ASTRA_CAPTION_PUBLISH_MODE == 'publish_one_public_short'
@@ -230,24 +283,23 @@ jobs:
           set -euo pipefail
           git fetch --no-tags origin astra-state
           state_sha="$(git rev-parse origin/astra-state)"
-          expected_state_sha="$(python - <<'PY'
-          import json
-          from pathlib import Path
-          report = json.loads(Path("caption-bundle/caption-lane-fresh-preflight.json").read_text())
-          print(report["snapshot"]["source_commit"])
-          PY
-          )"
+          expected_state_sha="${{ steps.reserve-attempt.outputs.state_sha }}"
           if [ "$state_sha" != "$expected_state_sha" ]; then
-            echo "::error::Durable state changed during the upload window. Upload result and attempt marker are retained as artifacts; do not retry the upload. Manual reconciliation is required."
+            echo "::error::Durable state changed after the one-time attempt was consumed. Upload result and attempt marker are retained; do not retry the upload. Manual reconciliation is required."
             exit 1
           fi
-          git worktree add --detach "$RUNNER_TEMP/astra-state" "$state_sha"
-          python -m astra_v2.caption_lane_state_reconcile             --state "$RUNNER_TEMP/astra-state/astra_v2_state.json"             --duplicate-protection "$RUNNER_TEMP/astra-state/astra_duplicate_protection.json"             --upload-result "$GITHUB_WORKSPACE/caption-bundle/caption-lane-upload-result.json" \\
-            --upload-attempt "$GITHUB_WORKSPACE/caption-bundle/caption-lane-upload-attempt.json"
+          worktree_head="$(git -C "$RUNNER_TEMP/astra-state" rev-parse HEAD)"
+          if [ "$worktree_head" != "$expected_state_sha" ]; then
+            echo "::error::Attempt-ledger worktree does not match the reserved durable state commit."
+            exit 1
+          fi
+          python -m astra_v2.caption_lane_state_reconcile             --state "$RUNNER_TEMP/astra-state/astra_v2_state.json"             --duplicate-protection "$RUNNER_TEMP/astra-state/astra_duplicate_protection.json"             --upload-result "$GITHUB_WORKSPACE/caption-bundle/caption-lane-upload-result.json" \
+            --upload-attempt "$GITHUB_WORKSPACE/caption-bundle/caption-lane-upload-attempt.json" \
+            --attempt-ledger "$RUNNER_TEMP/astra-state/astra_caption_upload_attempts.json"
           if ! git -C "$RUNNER_TEMP/astra-state" diff --quiet; then
             git -C "$RUNNER_TEMP/astra-state" config user.name "github-actions[bot]"
             git -C "$RUNNER_TEMP/astra-state" config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git -C "$RUNNER_TEMP/astra-state" add astra_v2_state.json astra_duplicate_protection.json
+            git -C "$RUNNER_TEMP/astra-state" add astra_v2_state.json astra_duplicate_protection.json astra_caption_upload_attempts.json
             git -C "$RUNNER_TEMP/astra-state" commit -m "Record confirmed caption-only YouTube publication"
             git -C "$RUNNER_TEMP/astra-state" push origin HEAD:refs/heads/astra-state
           else
