@@ -285,6 +285,20 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         validate_lane_content(candidate, "money_business")
 
+    def test_money_business_rejects_invented_research_authority(self):
+        candidate = {
+            "title": "The Silent Switch",
+            "premise": "Suppose a strange switch changes a retailer's customer flow.",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Suppose a strange switch could change a retailer's future."},
+                {"role": "surprising_fact", "speech": "Researchers found the switch in an old warehouse."},
+                {"role": "explanation", "speech": "They tested it with a motion sensor and matched a theoretical model."},
+                {"role": "why_it_matters", "speech": "The lesson is to inspect overlooked business processes."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "invented researchers or theoretical models"):
+            validate_lane_content(candidate, "money_business")
+
     def test_prompt_prioritizes_first_words_hook_and_readable_caption_rhythm(self):
         prompt = _build_prompt("mystery", [], 1)
         self.assertIn("first 3–5 spoken words", prompt)
