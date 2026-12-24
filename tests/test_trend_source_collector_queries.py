@@ -48,6 +48,51 @@ class TrendSourceCollectorQueryTests(unittest.TestCase):
         self.assertEqual(len(bing_calls), 3)
         self.assertGreaterEqual(len(rows), 2)
 
+    def test_collect_resolves_google_news_redirects_and_keeps_only_publisher_evidence(self):
+        row = {
+            "title": "Indian Ocean shipping routes",
+            "url": "https://news.google.com/rss/articles/example",
+            "published": "2026-12-20T00:00:00+00:00",
+            "publisher": "Example Publisher",
+            "publisher_domain": "publisher.example",
+            "summary": "<a href='https://news.google.com/rss/articles/example'>Indian Ocean shipping routes</a>",
+        }
+        summary = (
+            "This detailed publisher summary explains the shipping routes, "
+            "seasonal circulation patterns, coastal geography and trade context "
+            "with substantive details beyond the headline for readers."
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            output = str(Path(tmp) / "sources.json")
+            with patch.object(collector, "_parse_feed", return_value=[row]):
+                with patch.object(
+                    collector, "_resolve_publisher_url",
+                    return_value="https://www.publisher.example/article",
+                ):
+                    with patch.object(collector, "_publisher_page_summary", return_value=summary):
+                        rows = collector.collect("geography_gk", output)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["url"], "https://www.publisher.example/article")
+        self.assertEqual(rows[0]["publisher_domain"], "publisher.example")
+        self.assertEqual(rows[0]["summary"], summary)
+
+    def test_collect_drops_unresolved_redirect_and_headline_only_sources(self):
+        row = {
+            "title": "Indian Ocean",
+            "url": "https://news.google.com/rss/articles/example",
+            "published": "2026-12-20T00:00:00+00:00",
+            "publisher": "Example Publisher",
+            "publisher_domain": "publisher.example",
+            "summary": "<a href='https://news.google.com/rss/articles/example'>Indian Ocean</a>",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            output = str(Path(tmp) / "sources.json")
+            with patch.object(collector, "_parse_feed", return_value=[row]):
+                with patch.object(collector, "_resolve_publisher_url", return_value=""):
+                    rows = collector.collect("geography_gk", output)
+        self.assertEqual(rows, [])
+
+    def test_trending_collection_falls_back_when_google_trends_rss_fails(self):
     def test_trending_collection_falls_back_when_google_trends_rss_fails(self):
         calls = []
 
