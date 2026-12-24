@@ -1,4 +1,4 @@
-"""Unit tests for bounded ASTRA missed-preload recovery."""
+"""Unit tests for bounded ASTRA missed-caption-production recovery."""
 import contextlib
 import datetime as dt
 import importlib.util
@@ -71,20 +71,20 @@ class WatchdogTests(TestCase):
             self.run_record("2026-10-22T05:00:00Z")
         ])
         self.assertTrue(result["alert"])
-        self.assertEqual(result["recovery_reason"], "preload_activity_gap")
+        self.assertEqual(result["recovery_reason"], "caption_activity_gap")
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
-    def test_active_preload_blocks_duplicate_recovery(self):
+    def test_active_caption_run_blocks_duplicate_recovery(self):
         result, dispatch = self.run_watchdog([
             self.run_record("2026-10-22T05:00:00Z", status="in_progress", conclusion=None)
         ])
         self.assertTrue(result["alert"])
-        self.assertEqual(result["active_preload_runs"], 1)
-        self.assertEqual(result["recovery_skipped_reason"], "preload_already_active")
+        self.assertEqual(result["active_caption_runs"], 1)
+        self.assertEqual(result["recovery_skipped_reason"], "caption_run_already_active")
         dispatch.assert_not_called()
 
-    def test_recent_manual_dispatch_counts_as_preload_activity(self):
+    def test_recent_manual_dispatch_counts_as_caption_activity(self):
         result, dispatch = self.run_watchdog([
             self.run_record("2026-10-22T11:30:00Z", event="workflow_dispatch")
         ])
@@ -95,7 +95,7 @@ class WatchdogTests(TestCase):
         result, dispatch = self.run_watchdog([
             self.run_record("2026-10-22T10:00:00Z", conclusion="failure")
         ])
-        self.assertEqual(result["recovery_reason"], "recent_preload_failure")
+        self.assertEqual(result["recovery_reason"], "recent_caption_failure")
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
@@ -115,7 +115,7 @@ class WatchdogTests(TestCase):
         self.assertEqual(result["recovery_skipped_reason"], "recovery_cooldown_active")
         dispatch.assert_not_called()
 
-    def test_pull_request_never_dispatches_production_preload(self):
+    def test_pull_request_never_dispatches_production_caption_run(self):
         result, dispatch = self.run_watchdog(
             [self.run_record("2026-10-22T05:00:00Z")],
             event="pull_request", ref="refs/pull/1153/merge",
@@ -175,11 +175,11 @@ class WatchdogTests(TestCase):
 
     def test_empty_main_history_dispatches_recovery(self):
         result, dispatch = self.run_watchdog([])
-        self.assertEqual(result["recovery_reason"], "preload_activity_gap")
+        self.assertEqual(result["recovery_reason"], "caption_activity_gap")
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
-    def test_dispatch_helper_targets_main_preload_workflow(self):
+    def test_dispatch_helper_targets_main_caption_workflow(self):
         captured = {}
 
         class Response:
@@ -200,7 +200,7 @@ class WatchdogTests(TestCase):
             with patch.object(module.urllib.request, "urlopen", side_effect=fake_urlopen):
                 self.assertTrue(module.dispatch_workflow())
 
-        self.assertTrue(captured["url"].endswith("/actions/workflows/astra-v2-preload.yml/dispatches"))
+        self.assertTrue(captured["url"].endswith("/actions/workflows/astra-parallel-caption-batch.yml/dispatches"))
         self.assertEqual(captured["method"], "POST")
         self.assertEqual(captured["body"], {"ref": "main"})
         self.assertEqual(captured["timeout"], 25)
