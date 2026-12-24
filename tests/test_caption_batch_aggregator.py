@@ -23,7 +23,7 @@ def write_package(root: Path, name: str, premise: str = (
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
     lines = [
-        "The observatory flashed once despite having no electricity.",
+        "This fictional mystery begins when the observatory flashes despite having no electricity.",
         "Its caretaker vanished decades earlier, leaving the telescope locked.",
         "A student noticed flashes matched stars missing from tonight's sky.",
         "She compared old charts and found one star had shifted.",
@@ -33,6 +33,13 @@ def write_package(root: Path, name: str, premise: str = (
     ]
     question = "Would you have understood the signal before the final flash?"
     roles = STRUCTURES.get(content_type, ROLES)
+    if content_type == "what_if":
+        lines = [
+            "What if the observatory flashed once despite having no electricity?",
+            "Imagine its caretaker vanished decades earlier, leaving the telescope locked.",
+            "Suppose a student noticed flashes matched stars missing from tonight's sky.",
+            "If she restored the warning system, the village would have time to prepare.",
+        ]
     narration_lines = lines[:len(roles)]
     candidate = {
         "content_id": "rayvan-" + fingerprint[:20],
@@ -188,6 +195,15 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(validated["content_type"], "science_explained")
             self.assertEqual(package["duration_seconds"], 53.0)
             self.assertNotIn("research_sources", validated)
+
+    def test_rendered_package_rejects_unsolvable_brain_puzzle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(
+                Path(temp), "unsolvable-puzzle", content_type="brain_puzzle"
+            )
+            with self.assertRaisesRegex(
+                    ValueError, "brain_puzzle challenge must state a clear solvable question"):
+                validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
