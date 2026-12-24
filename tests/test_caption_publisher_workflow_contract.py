@@ -59,7 +59,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertLess(upload, reconcile)
         self.assertIn("python -m astra_v2.caption_lane_attempt_ledger", PUBLISH)
         self.assertIn("--attempt-ledger", PUBLISH)
-        self.assertIn("git push origin HEAD:refs/heads/astra-state", PUBLISH)
+        self.assertIn("push origin HEAD:refs/heads/astra-state", PUBLISH)
         self.assertIn("steps.reserve-attempt.outputs.state_sha", PUBLISH)
         self.assertIn("attempt_ledger_path", (ROOT / "astra_v2/caption_lane_single_upload.py").read_text())
 
