@@ -492,7 +492,10 @@ def collect(direction: str, output: str) -> list[dict]:
             )
         except Exception as exc:
             print(f"Skipping Bing RSS source variant: {_source_error_label(exc)}")
-    sources.extend(bing_sources)
+    # Prefer Bing's publisher-attributed snippets: Google News RSS often returns
+    # wrapper links that cannot be resolved on hosted runners. Keep Google rows
+    # as fallback candidates after the direct publisher leads.
+    sources = list(bing_sources) + sources
     print("ASTRA_BING_RSS_FALLBACK=" + json.dumps({
         "direction": direction,
         "query_variants": len(bing_queries),
@@ -508,7 +511,8 @@ def collect(direction: str, output: str) -> list[dict]:
             unique.append(item)
     # Only retain direct publisher URLs with substantive publisher-authored
     # context. RSS title snippets remain discovery leads, not signoff evidence.
-    unique = unique[:12]
+    # Resolve enough candidates to survive wrapper redirects and blocked pages.
+    unique = unique[:30]
     enriched = []
     summary_probes = 0
     for item in unique:
