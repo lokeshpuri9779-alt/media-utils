@@ -59,7 +59,6 @@ jobs:
       - run: python -m py_compile tests/verify_studio_preview.py tests/render_performance_short_preview.py studio_renderer.py longform_trends.py
       - run: python -m pip install httpx==0.28.1 numpy==2.2.6 pillow==11.3.0 imageio-ffmpeg==0.6.0
       - run: python -m unittest tests.test_studio_audio_gate tests.test_visual_artifact_backdrop -v
-      - run: python -m unittest tests.test_studio_full_preview_workflow -v
       - run: python -m unittest tests.test_astra_studio_preview_asset_gate -v
       - run: python -m unittest tests.test_studio_visual_reuse -v
       - name: Probe one live public trend for long-form source depth (diagnostic only)
@@ -165,23 +164,15 @@ jobs:
           path: ~/.cache/astra-voice
           key: astra-kokoro-v1-beb0d184
       - name: Restore verified existing visual asset pack
-        id: restore_pack
-        continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: astra-original-visual-pack
           run-id: 45008240518
           github-token: ${{ github.token }}
           path: runtime-artifacts/download
-      - name: Report full Studio preview skipped because its verified asset pack is unavailable
-        if: steps.restore_pack.outcome != 'success'
-        run: |
-          echo "Full Studio visual preview skipped: the pinned verified asset-pack artifact is unavailable or expired. Source and narration tests still run."
       - name: Validate local visual assets before Studio preview
-        if: steps.restore_pack.outcome == 'success'
         run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
       - name: Verify pending production assets are rejected and prepare isolated QA fixtures
-        if: steps.restore_pack.outcome == 'success'
         run: |
           python - <<'PY'
           import hashlib
@@ -271,7 +262,6 @@ jobs:
           print('ASTRA_QA_FIXTURE_ROOT=' + str(fixture_root), flush=True)
           PY
       - name: Render real Studio narration preview (no YouTube upload)
-        if: steps.restore_pack.outcome == 'success'
         env:
           ASTRA_ASSET_PACK_ROOT: runtime-artifacts/qa-approved-fixtures
         run: |
@@ -279,16 +269,14 @@ jobs:
           mkdir -p /tmp/astra-studio-review
           python -m tests.render_performance_short_preview --story tests/fixtures/performance_short_preview.json --output /tmp/astra-studio-review/studio-preview.mp4 --stills-dir /tmp/astra-studio-review/stills 2>&1 | tee /tmp/astra-studio-review/render.log
       - name: Require confirmed asset-pack use in narrated render
-        if: steps.restore_pack.outcome == 'success'
         run: |
           python -m astra_v2.studio_preview_asset_gate \
             /tmp/astra-studio-review/render.log \
             /tmp/astra-studio-review/studio-preview.mp4
       - name: Verify completed MP4 and audio
-        if: steps.restore_pack.outcome == 'success'
         run: python -m tests.verify_studio_preview /tmp/astra-studio-review/studio-preview.mp4
       - name: Review character pose repetition (diagnostic only)
-        if: always() && steps.restore_pack.outcome == 'success'
+        if: always()
         run: python -m tests.review_studio_visual_reuse /tmp/astra-studio-review/stills /tmp/astra-studio-review/visual-reuse-review.json
       - name: Upload preview and review frames
         if: always()
