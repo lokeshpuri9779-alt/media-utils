@@ -119,7 +119,18 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "title": "A source title",
             "url": "not-a-valid-url",
             "publisher": "Publisher",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "summary": "Independent analysis describes measured shipping routes, seasonal circulation patterns, and coastal geography observed across several regions over multiple years.",
+        }
+        with self.assertRaisesRegex(
+                ValueError, "editorial_factual_source_record_invalid"):
+            _validate_source_evidence(self._factual_packet([source]))
+
+    def test_headline_only_html_summary_is_blocked(self):
+        source = {
+            "title": "Indian Ocean",
+            "url": "https://example.org/indian-ocean",
+            "publisher": "Example Publisher",
+            "summary": '<a href="https://example.org/indian-ocean">Indian Ocean</a> Example Publisher',
         }
         with self.assertRaisesRegex(
                 ValueError, "editorial_factual_source_record_invalid"):
@@ -132,7 +143,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "url": "https://example.org/research",
             "source": "Example Research Publisher",
             "publisher_domain": "example.org",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "summary": "Independent analysis describes measured shipping routes, seasonal circulation patterns, and coastal geography observed across several regions over multiple years.",
         }
         _validate_source_evidence(self._factual_packet([source]))
 
@@ -141,7 +152,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "title": "A source title",
             "url": "https://example.org/research",
             "publisher": "Example Research Publisher",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "summary": "Independent analysis describes measured shipping routes, seasonal circulation patterns, and coastal geography observed across several regions over multiple years.",
         }
         _validate_source_evidence(self._factual_packet([source]))
 
@@ -150,7 +161,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "title": "A source title",
             "url": "https://example.org/research",
             "publisher": "Example Research Publisher",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "summary": "Independent analysis describes measured shipping routes, seasonal circulation patterns, and coastal geography observed across several regions over multiple years.",
         }
         packet = self._factual_packet([source])
         candidate = json.loads((self.root / "candidate.json").read_text())
@@ -167,7 +178,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "title": "A source title",
             "url": "https://example.org/research",
             "publisher": "Example Research Publisher",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "summary": "Independent analysis describes measured shipping routes, seasonal circulation patterns, and coastal geography observed across several regions over multiple years.",
         }])
         packet["editorial_review"]["checks"]["claim_and_source_verification"] = "not_applicable"
         with self.assertRaisesRegex(
