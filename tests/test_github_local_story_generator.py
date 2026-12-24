@@ -1107,9 +1107,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("DIRECT PUBLISHER SOURCE LEADS", factual)
         self.assertIn("HUMAN FACT-CHECK REQUIRED", factual)
         self.assertNotIn("Sources and citations are optional, not prerequisites", factual)
-        creative = _build_prompt("what_if", [], 42)
+        creative = _build_prompt("what_if", [], 42, [{"title": "unrelated source"}])
         self.assertIn("Sources are required for claim-sensitive factual lanes", creative)
         self.assertIn("fictional thought experiment or what-if", creative)
+        self.assertNotIn("unrelated source", creative)
 
     def test_factual_prompt_uses_one_direct_source_as_unverified_lead(self):
         sources = [{
