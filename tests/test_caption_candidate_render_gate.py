@@ -86,6 +86,31 @@ class CaptionCandidateRenderGateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("ASTRA_RENDER_EDITORIAL_GATE=passed", result.stdout)
 
+    def test_rejects_india_gk_without_answer_aligned_publisher_source(self):
+        candidate = {
+            "content_type": "india_gk",
+            "content_id": "fixture-india-gk-source",
+            "premise": "The Himalayas form the northern mountain border of India and influence regional climate.",
+            "question": "Which mountain range forms India's northern border?",
+            "research_sources": [{
+                "title": "Constitution Day of India: History and significance",
+                "url": "https://www.indiatvnews.com/news/india/constitution-day-of-india-history-significance",
+                "published": "2024-11-25T18:11:00+00:00",
+                "publisher": "India TV",
+                "publisher_domain": "indiatvnews.com",
+                "summary": "Constitution Day marks the adoption of India's Constitution in 1949 by the Constituent Assembly.",
+            }],
+            "performance_scenes": [
+                {"role": "quiz_hook", "speech": "The Himalayas form India's northern mountain border."},
+                {"role": "question_or_options", "speech": "Which mountain range forms India's northern border? A) Himalayas B) Aravalli C) Western Ghats D) Satpura"},
+                {"role": "answer_reveal", "speech": "The answer is A) The Himalayas."},
+                {"role": "explanation", "speech": "The Himalayas form the northern mountain border of India and influence climate."},
+            ],
+        }
+        path = self.write_candidate(candidate)
+        with self.assertRaisesRegex(ValueError, "no supplied publisher source names the answer entity"):
+            validate_candidate_file(path, "india_gk")
+
     def test_rejects_candidate_from_a_different_lane(self):
         candidate = {
             "content_type": "mystery",
