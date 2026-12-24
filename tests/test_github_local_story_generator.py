@@ -178,6 +178,37 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         validate_lane_content(candidate, "psychology")
 
+
+    def test_psychology_rejects_unsupported_study_and_percentage_claims(self):
+        candidate = {
+            "title": "The Unwritten Rule",
+            "premise": "A study claims that urban drivers follow an unwritten rule.",
+            "question": "Would you notice an unwritten rule?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Have you noticed this unwritten rule?"},
+                {"role": "surprising_fact", "speech": "A 2023 study found that 78% of drivers follow it."},
+                {"role": "explanation", "speech": "This is presented as a behavioural pattern."},
+                {"role": "why_it_matters", "speech": "Recognising habits can change daily choices."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "research-study findings and precise percentages"):
+            validate_lane_content(candidate, "psychology")
+
+    def test_factual_explainer_rejects_precise_percent_even_without_study_wording(self):
+        candidate = {
+            "title": "The Measured Effect",
+            "premise": "A claimed effect changes how people respond.",
+            "question": "How large is the effect?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "How often does this happen?"},
+                {"role": "surprising_fact", "speech": "Exactly 78 percent of people show this response."},
+                {"role": "explanation", "speech": "The response is described as a behavioural pattern."},
+                {"role": "why_it_matters", "speech": "Small choices can shape everyday habits."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "research-study findings and precise percentages"):
+            validate_lane_content(candidate, "psychology")
+
     def test_what_if_uses_a_distinct_hypothetical_consequence_structure(self):
         self.assertEqual(
             STRUCTURES["what_if"],
