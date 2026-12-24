@@ -293,7 +293,7 @@ jobs:
             echo "::error::Attempt-ledger worktree does not match the reserved durable state commit."
             exit 1
           fi
-          python -m astra_v2.caption_lane_state_reconcile             --state "$RUNNER_TEMP/astra-state/astra_v2_state.json"             --duplicate-protection "$RUNNER_TEMP/astra-state/astra_duplicate_protection.json"             --upload-result "$GITHUB_WORKSPACE/caption-bundle/caption-lane-upload-result.json" \\
+          python -m astra_v2.caption_lane_state_reconcile             --state "$RUNNER_TEMP/astra-state/astra_v2_state.json"             --duplicate-protection "$RUNNER_TEMP/astra-state/astra_duplicate_protection.json"             --upload-result "$GITHUB_WORKSPACE/caption-bundle/caption-lane-upload-result.json" \
             --upload-attempt "$GITHUB_WORKSPACE/caption-bundle/caption-lane-upload-attempt.json" \
             --attempt-ledger "$RUNNER_TEMP/astra-state/astra_caption_upload_attempts.json"
           if ! git -C "$RUNNER_TEMP/astra-state" diff --quiet; then
