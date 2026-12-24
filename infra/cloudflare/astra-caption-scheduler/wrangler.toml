@@ -1,0 +1,17 @@
+name = "astra-caption-scheduler"
+main = "worker.js"
+compatibility_date = "2026-12-24"
+workers_dev = true
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+GITHUB_OWNER = "lokeshpuri9779-alt"
+GITHUB_REPO = "media-utils"
+GITHUB_BRANCH = "main"
+GITHUB_WORKFLOW = "astra-parallel-caption-batch.yml"
+MAX_GAP_MINUTES = "12"
+FAILURE_RETRY_MINUTES = "15"
+RECOVERY_COOLDOWN_MINUTES = "15"
+MAX_ACTIVE_RUNS = "1"
