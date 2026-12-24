@@ -45,6 +45,21 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertEqual(set(REQUIRED_BATCH_LANES), expected)
         self.assertTrue(expected.issubset(set(LANES)))
 
+    def test_release_publish_dispatch_requires_explicit_intent_and_successful_seal(self):
+        coordinator = (ROOT / ".github/workflows/astra-caption-release-publish-coordinator.yml").read_text()
+        self.assertIn("workflow_run:", coordinator)
+        self.assertIn("ASTRA Caption Release Bundle - Verify and Seal", coordinator)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", coordinator)
+        self.assertIn("publish_after_release", RELEASE)
+        self.assertIn("default: false", RELEASE)
+        self.assertIn("astra-caption-publish-intent-", RELEASE)
+        self.assertIn('if [ "$publish" != "true" ]', coordinator)
+        self.assertIn("gh workflow run astra-caption-lane-publish.yml", coordinator)
+        self.assertIn("mode=publish_one_public_short", coordinator)
+        self.assertIn("actions: write", coordinator)
+        self.assertNotIn("YOUTUBE_REFRESH_TOKEN", coordinator)
+
+    def test_per_bundle_auto_trigger_is_disabled_until_serial_coordinator_exists(self):
     def test_per_bundle_auto_trigger_is_disabled_until_serial_coordinator_exists(self):
         self.assertNotIn("workflow_run:", PUBLISH)
         self.assertIn("workflow_dispatch:", PUBLISH)
