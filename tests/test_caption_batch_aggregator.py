@@ -517,7 +517,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "science_explained": {
                     "sources": [{
                         "title": "Himalayan snowmelt and river systems",
-                        "summary": "The Himalayas rise along India's northern edge. Snow and glaciers store water that feeds major rivers. Mountain snow and glaciers release meltwater during warmer seasons. Seasonal melt can change the timing and amount of water entering downstream rivers, affecting floods, dry periods, and water supplies.",
+                        "summary": "The Himalayas form a high mountain arc along India's northern edge and shape regional routes and weather. Snow and glaciers store water that feeds major rivers. Mountain snow and glaciers release meltwater during warmer seasons. Seasonal melt can change the timing and amount of water entering downstream rivers, affecting floods, dry periods, and water supplies.",
                         "url": "https://example.org/himalayan-snowmelt",
                         "publisher": "Example Science",
                         "publisher_domain": "example.org",
