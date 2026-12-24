@@ -48,6 +48,64 @@ class TrendSourceCollectorQueryTests(unittest.TestCase):
         self.assertEqual(len(bing_calls), 3)
         self.assertGreaterEqual(len(rows), 2)
 
+    def test_parse_bing_redirect_uses_article_host_when_source_url_is_wrapper(self):
+        feed = b"""<?xml version='1.0' encoding='UTF-8'?>
+        <rss><channel><item>
+          <title>Publisher article about science</title>
+          <link>https://www.bing.com/news/apiclick.aspx?url=https%3A%2F%2Fpublisher.example%2Farticle</link>
+          <source url="https://www.bing.com/news/search">Publisher Example</source>
+          <description>A substantive publisher summary with methods, results, context and limitations.</description>
+        </item></channel></rss>"""
+        with patch.object(collector, "_fetch", return_value=feed):
+            rows = collector._parse_feed("https://www.bing.com/news/search?format=rss", 1)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["url"], "https://publisher.example/article")
+        self.assertEqual(rows[0]["publisher_domain"], "publisher.example")
+
+    def test_collect_prioritizes_bing_publisher_snippets_before_google_wrappers(self):
+        google_rows = [
+            {
+                "title": f"Google result {index} with headline only",
+                "url": f"https://news.google.com/rss/articles/{index}",
+                "published": "2026-12-20T00:00:00+00:00",
+                "publisher": "Google News",
+                "publisher_domain": f"publisher{index}.example",
+                "summary": "A headline-only result that should not be used as source evidence.",
+            }
+            for index in range(15)
+        ]
+        bing_rows = [
+            {
+                "title": f"Publisher article {index} about scientific research",
+                "url": f"https://bing-publisher{index}.example/article",
+                "published": "2026-12-20T00:00:00+00:00",
+                "publisher": f"Bing Publisher {index}",
+                "publisher_domain": f"bing-publisher{index}.example",
+                "summary": (
+                    "This publisher-authored summary describes the research methods, "
+                    "the scientific findings, the study limitations and the broader "
+                    "context with substantive details beyond the headline."
+                ),
+            }
+            for index in range(3)
+        ]
+
+        def fake_feed(url, limit=10):
+            return bing_rows if "bing.com" in url else google_rows
+
+        def resolve(url, publisher_domain=""):
+            return "" if "news.google.com" in url else url
+
+        with tempfile.TemporaryDirectory() as tmp:
+            output = str(Path(tmp) / "sources.json")
+            with patch.object(collector, "_parse_feed", side_effect=fake_feed):
+                with patch.object(collector, "_resolve_publisher_url", side_effect=resolve):
+                    with patch.object(collector, "_publisher_page_summary", return_value=""):
+                        rows = collector.collect("science_explained", output)
+
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["publisher_domain"], "bing-publisher0.example")
+
     def test_collect_resolves_google_news_redirects_and_keeps_only_publisher_evidence(self):
         row = {
             "title": "Indian Ocean shipping routes",

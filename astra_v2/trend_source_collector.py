@@ -143,6 +143,15 @@ def _parse_feed(url: str, limit: int = 10) -> list[dict]:
         source_url = source_node.attrib.get("url", "") if source_node is not None else ""
         publisher_domain = urllib.parse.urlsplit(source_url).hostname or ""
         publisher_domain = publisher_domain.lower().removeprefix("www.")
+        source_domain_is_wrapper = (
+            publisher_domain in {"news.google.com", "google.com", "bing.com"}
+            or publisher_domain.endswith(".google.com")
+            or publisher_domain.endswith(".bing.com")
+        )
+        if source_domain_is_wrapper:
+            # Feed-wrapper hosts are not the publisher. Recover the article host
+            # from the direct Bing target or from the redirect resolver later.
+            publisher_domain = ""
         description = (_tag(item, "description") or _tag(item, "summary")
                        or _tag(item, "encoded"))
         try:
@@ -159,6 +168,10 @@ def _parse_feed(url: str, limit: int = 10) -> list[dict]:
                 target = urllib.parse.urlsplit(destination[0])
                 if target.scheme in {"https", "http"} and target.netloc:
                     link = destination[0]
+                    if source_domain_is_wrapper and not publisher_domain:
+                        publisher_domain = (
+                            urllib.parse.urlsplit(link).hostname or ""
+                        ).lower().removeprefix("www.")
         if title and link:
             rows.append({
                 "title": title,
@@ -492,7 +505,10 @@ def collect(direction: str, output: str) -> list[dict]:
             )
         except Exception as exc:
             print(f"Skipping Bing RSS source variant: {_source_error_label(exc)}")
-    sources.extend(bing_sources)
+    # Prefer Bing's publisher-attributed snippets: Google News RSS often returns
+    # wrapper links that cannot be resolved on hosted runners. Keep Google rows
+    # as fallback candidates after the direct publisher leads.
+    sources = list(bing_sources) + sources
     print("ASTRA_BING_RSS_FALLBACK=" + json.dumps({
         "direction": direction,
         "query_variants": len(bing_queries),
@@ -508,7 +524,8 @@ def collect(direction: str, output: str) -> list[dict]:
             unique.append(item)
     # Only retain direct publisher URLs with substantive publisher-authored
     # context. RSS title snippets remain discovery leads, not signoff evidence.
-    unique = unique[:12]
+    # Resolve enough candidates to survive wrapper redirects and blocked pages.
+    unique = unique[:30]
     enriched = []
     summary_probes = 0
     for item in unique:
