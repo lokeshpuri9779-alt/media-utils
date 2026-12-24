@@ -212,6 +212,15 @@ class WatchdogTests(TestCase):
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
+    def test_recent_push_does_not_mask_a_stale_caption_schedule(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T11:59:00Z", event="push")
+        ])
+        self.assertTrue(result["alert"])
+        self.assertEqual(result["recovery_reason"], "caption_activity_gap")
+        self.assertTrue(result["recovery_dispatched"])
+        dispatch.assert_called_once_with()
+
 
 if __name__ == "__main__":
     import unittest
