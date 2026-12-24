@@ -258,7 +258,7 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
     if lane == "mystery":
         first_speech = str(scenes[0].get("speech") or "") if isinstance(scenes, list) and scenes else ""
         if not re.search(
-            r"\\bfictional\\s+(?:mystery|story)\\b|\\bthis is fiction\\b",
+            r"\bfictional\s+(?:mystery|story)\b|\bthis is fiction\b",
             first_speech, re.IGNORECASE,
         ):
             raise ValueError("mystery opening hook must explicitly label the story as fictional")
