@@ -15,6 +15,8 @@ on:
       - 'tests/verify_studio_preview.py'
       - 'tests/review_studio_visual_reuse.py'
       - 'tests/test_studio_visual_reuse.py'
+      - '.github/workflows/studio-full-preview-qa.yml'
+      - 'tests/test_studio_full_preview_workflow.py'
       - 'tests/test_astra_studio_scene_location.py'
   workflow_dispatch:
   pull_request:
@@ -33,6 +35,8 @@ on:
       - 'tests/fixtures/performance_short_preview.json'
       - 'tests/render_performance_short_preview.py'
       - 'tests/verify_studio_preview.py'
+      - '.github/workflows/studio-full-preview-qa.yml'
+      - 'tests/test_studio_full_preview_workflow.py'
 concurrency:
   group: astra-full-studio-preview-qa-v3
   cancel-in-progress: true
@@ -53,6 +57,7 @@ jobs:
       - run: python -m unittest tests.test_studio_audio_gate tests.test_visual_artifact_backdrop -v
       - run: python -m unittest tests.test_astra_studio_preview_asset_gate -v
       - run: python -m unittest tests.test_studio_visual_reuse -v
+      - run: python -m unittest tests.test_studio_full_preview_workflow -v
       - name: Probe one live public trend for long-form source depth (diagnostic only)
         continue-on-error: true
         timeout-minutes: 5
@@ -143,7 +148,9 @@ jobs:
           python-version: '3.12'
           cache: pip
       - name: Install Studio production dependencies
-        run: python -m pip install -r requirements.txt
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install --disable-pip-version-check "cairosvg==2.7.1"
       - name: Test taxonomy-safe Studio scene continuity
         run: python -m unittest tests.test_astra_studio_scene_location -v
       - name: Test sentence-aware narration cadence
@@ -155,15 +162,74 @@ jobs:
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-v1-beb0d184
-      - name: Restore verified existing visual asset pack
-        uses: actions/download-artifact@v4
-        with:
-          name: astra-original-visual-pack
-          run-id: 45008240518
-          github-token: ${{ github.token }}
-          path: runtime-artifacts/download
-      - name: Validate local visual assets before Studio preview
-        run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+      - name: Generate minimal pending-review production pack for Studio gate
+        run: |
+          python - <<'PY'
+          import hashlib
+          import io
+          import json
+          import os
+          from pathlib import Path
+          import cairosvg
+          from PIL import Image
+          from astra_v2.visual_artifact_library import SCENES, artifact
+          from astra_v2.illustrated_asset_validation import validate_library
+
+          root = Path(os.environ["ASTRA_ASSET_PACK_ROOT"])
+          art = root / "art"
+          art.mkdir(parents=True, exist_ok=True)
+          manifest = {"schema": "astra.visual.assets.v2", "assets": []}
+          generated_scenes = []
+          for index in range(len(SCENES)):
+              scene, svg = artifact(index)
+              generated_scenes.append(scene)
+              raw = cairosvg.svg2png(
+                  bytestring=svg.encode("utf-8"), output_width=540, output_height=720
+              )
+              with Image.open(io.BytesIO(raw)) as opened:
+                  source = opened.convert("RGB")
+                  for video_format, size in (("shorts", (540, 960)), ("long", (960, 540))):
+                      scale = min(size[0] / source.width, size[1] / source.height)
+                      resized_size = (round(source.width * scale), round(source.height * scale))
+                      resized = source.resize(resized_size, Image.Resampling.LANCZOS)
+                      canvas = Image.new("RGB", size, source.getpixel((0, 0)))
+                      canvas.paste(
+                          resized,
+                          ((size[0] - resized_size[0]) // 2, (size[1] - resized_size[1]) // 2),
+                      )
+                      output = io.BytesIO()
+                      canvas.save(output, format="PNG", optimize=True)
+                      png = output.getvalue()
+                      relative = f"art/{video_format}/backgrounds/{scene}-{index:04d}.png"
+                      destination = root / relative
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      destination.write_bytes(png)
+                      manifest["assets"].append({
+                          "id": f"{video_format}-{scene}-{index:04d}",
+                          "path": relative,
+                          "kind": "background",
+                          "license": "original",
+                          "source": "ASTRA original procedural vector illustration",
+                          "artist": "ASTRA original procedural generator",
+                          "style": "stylized-illustration",
+                          "format": video_format,
+                          "scene": scene,
+                          "tags": [scene, "background", video_format, "environment"],
+                          "status": "pending_review",
+                          "sha256": hashlib.sha256(png).hexdigest(),
+                      })
+          if set(generated_scenes) != set(SCENES) or len(generated_scenes) != len(SCENES):
+              raise SystemExit("Studio QA asset generator did not cover every scene exactly once")
+          manifest_path = art / "manifest.json"
+          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + chr(10))
+          result = validate_library(root)
+          expected = len(SCENES) * 2
+          if result["verified_files"] != expected:
+              raise SystemExit(f"Expected {expected} verified pending assets, got {result['verified_files']}")
+          if not all(item["status"] == "pending_review" for item in manifest["assets"]):
+              raise SystemExit("Studio QA fixture must never approve production assets")
+          print("ASTRA_PENDING_PRODUCTION_PACK_VERIFIED=" + str(expected), flush=True)
+          PY
       - name: Verify pending production assets are rejected and prepare isolated QA fixtures
         run: |
           python - <<'PY'
