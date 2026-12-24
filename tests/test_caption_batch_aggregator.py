@@ -58,7 +58,7 @@ def write_package(root: Path, name: str, premise: str = (
     candidate = {
         "content_id": "rayvan-" + fingerprint[:20],
         "content_type": content_type,
-        "title": "The Observatory Signal",
+        "title": "Himalayas India" if content_type in {"india_gk", "geography_gk"} else "The Observatory Signal",
         "premise": premise,
         "premise_fingerprint": fingerprint,
         "question": question,
@@ -486,6 +486,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "publisher": "Example Geography",
                 "published": "2026-12-01T00:00:00+00:00",
                 "publisher_domain": "example.org",
+                "published": "2026-12-01T00:00:00+00:00",
             }]
             lane_content = {
                 "brain_puzzle": {
@@ -498,6 +499,13 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                     "question": "How many sheep remain?",
                 },
                 "science_explained": {
+                    "sources": [{
+                        "title": "Himalayan snowmelt and river systems",
+                        "summary": "The Himalayas rise along India's northern edge. Snow and glaciers store water that feeds major rivers. Mountain snow and glaciers release meltwater during warmer seasons. Seasonal melt can change the timing and amount of water entering downstream rivers, affecting floods, dry periods, and water supplies.",
+                        "url": "https://example.org/himalayan-snowmelt",
+                        "publisher": "Example Science",
+                        "publisher_domain": "example.org",
+                    }],
                     "lines": [
                         "The Himalayas rise along India's northern edge, where snow and ice store water that feeds major rivers.",
                         "Mountain snow and glaciers release meltwater that contributes to river flow during warmer seasons.",
@@ -545,7 +553,9 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                             "The Himalayas form a vast mountain arc along India's northern edge. "
                             "The Himalayas form a high mountain arc along India's northern edge and influence "
                             "regional weather and river systems. The Himalayas shape routes, weather, and rivers "
-                            "across the northern Indian subcontinent."
+                            "across the northern Indian subcontinent. Rivers originating in the Himalayas "
+                            "support settlement and agriculture. The mountain arc influences water supply, "
+                            "climate, and human settlement."
                         ),
                         "url": "https://example.org/himalayas-geography",
                         "publisher": "Example Geography",
@@ -553,6 +563,13 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                     }],
                 },
                 "psychology": {
+                    "sources": [{
+                        "title": "Confirmation bias in everyday decisions",
+                        "summary": "The Himalayas form a high mountain arc along India's northern edge and shape routes, weather, and river systems. Confirmation bias is the tendency to favor information that supports an existing belief and discount information that challenges it. A traveler planning a Himalayan trip may remember reassuring route reports and overlook warnings. Seeking disconfirming evidence can improve decisions.",
+                        "url": "https://example.org/confirmation-bias",
+                        "publisher": "Example Psychology",
+                        "publisher_domain": "example.org",
+                    }],
                     "lines": [
                         "When you plan a Himalayan trip, do you notice evidence that supports the route you already prefer?",
                         "Confirmation bias is the tendency to favor information that fits an existing belief.",
@@ -569,6 +586,13 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                     ],
                 },
                 "trending_topics": {
+                    "sources": [{
+                        "title": "Himalayan snow and glacier water supplies",
+                        "summary": "The Himalayas form a high mountain arc along India's northern edge, shaping routes, weather, and river systems. Himalayan water systems are drawing attention from downstream communities. Changing snow and glacier patterns affect mountain water supplies and seasonal availability. The topic connects high-altitude environments with farming, energy, and city planning.",
+                        "url": "https://example.org/himalayan-water",
+                        "publisher": "Example Climate",
+                        "publisher_domain": "example.org",
+                    }],
                     "lines": [
                         "Why are Himalayan water systems drawing attention from communities downstream?",
                         "Changing snow and glacier patterns are part of wider discussions about mountain water supplies.",
