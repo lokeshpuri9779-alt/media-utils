@@ -31,6 +31,10 @@ def _validate_source_evidence(packet, candidate=None):
         raise ValueError("editorial_content_lane_missing")
     if candidate is not None and lane != candidate.get("content_type"):
         raise ValueError("editorial_content_lane_mismatch")
+    if candidate is not None:
+        candidate_sources = candidate.get("research_sources", [])
+        if not isinstance(candidate_sources, list) or sources != candidate_sources:
+            raise ValueError("editorial_source_manifest_candidate_mismatch")
     if lane in SOURCED_FACTUAL_LANES:
         if not sources:
             raise ValueError("editorial_factual_source_evidence_missing")
