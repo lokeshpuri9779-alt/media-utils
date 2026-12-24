@@ -101,13 +101,46 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             checklist=self.checklist,
         )
 
-    def test_source_free_factual_lane_passes_editorial_manifest_check(self):
+    def _factual_packet(self, sources):
         packet = json.loads((self.root / "production-review-packet.json").read_text())
         packet["content_type"] = "science_explained"
-        packet["research_sources"] = []
-        packet["research_source_count"] = 0
+        packet["research_sources"] = sources
+        packet["research_source_count"] = len(sources)
         packet["editorial_review"]["checks"]["claim_and_source_verification"] = "pending"
-        _validate_source_evidence(packet)
+        return packet
+
+    def test_source_free_factual_lane_is_blocked_from_editorial_signoff(self):
+        with self.assertRaisesRegex(
+                ValueError, "editorial_factual_source_evidence_missing"):
+            _validate_source_evidence(self._factual_packet([]))
+
+    def test_malformed_factual_source_record_is_blocked(self):
+        source = {
+            "title": "A source title",
+            "url": "not-a-valid-url",
+            "publisher": "Publisher",
+            "summary": "A sufficiently detailed source summary with more than forty characters.",
+        }
+        with self.assertRaisesRegex(
+                ValueError, "editorial_factual_source_record_invalid"):
+            _validate_source_evidence(self._factual_packet([source]))
+
+    def test_factual_lane_requires_auditable_source_metadata(self):
+        source = {
+            "title": "A source title",
+            "url": "https://example.org/research",
+            "publisher": "Example Research Publisher",
+            "summary": "A sufficiently detailed source summary with more than forty characters.",
+        }
+        _validate_source_evidence(self._factual_packet([source]))
+
+    def test_factual_lane_requires_source_verification_to_remain_applicable(self):
+        packet = self._factual_packet([{
+            "title": "A source title",
+            "url": "https://example.org/research",
+            "publisher": "Example Research Publisher",
+            "summary": "A sufficiently detailed source summary with more than forty characters.",
+        }])
         packet["editorial_review"]["checks"]["claim_and_source_verification"] = "not_applicable"
         with self.assertRaisesRegex(
                 ValueError, "editorial_source_verification_applicability_mismatch"):
