@@ -243,7 +243,7 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             combined, re.IGNORECASE,
         )
         unsupported_percentage = re.search(
-            r"\b\d+(?:\.\d+)?\s*(?:%|percent)\b",
+            r"\b\d+(?:\.\d+)?\s*(?:%|percent\b)",
             combined, re.IGNORECASE,
         )
         if unsupported_research_claim or unsupported_percentage:
