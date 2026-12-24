@@ -33,6 +33,15 @@ def write_package(root: Path, name: str, premise: str = (
     ]
     question = "Would you have understood the signal before the final flash?"
     roles = STRUCTURES.get(content_type, ROLES)
+    if content_type == "brain_puzzle":
+        premise = "A farmer has seventeen sheep. All but nine escape. How many remain?"
+        question = "How many sheep remain?"
+        lines = [
+            "A farmer has seventeen sheep. All but nine escape. How many remain?",
+            "Pause. Think. Guess before the answer.",
+            "The answer is nine sheep remain.",
+            "Because all but nine escape means nine did not escape, so nine remain.",
+        ]
     if content_type == "what_if":
         lines = [
             "What if the observatory flashed once despite having no electricity?",
@@ -201,6 +210,22 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             candidate_path = write_package(
                 Path(temp), "unsolvable-puzzle", content_type="brain_puzzle"
             )
+            candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+            candidate["performance_scenes"][0]["speech"] = (
+                "In a dimly lit attic, a single unmarked brass weight in an old watchmaker's shop "
+                "could change the fate of a struggling antique store by revealing a hidden mechanism."
+            )
+            candidate["performance_scenes"][2]["speech"] = (
+                "The brass weight is a weight for balancing the antique store's scales."
+            )
+            candidate["performance_scenes"][3]["speech"] = (
+                "Because the weight balances the scales, it could improve accurate inventory measurements."
+            )
+            candidate["word_count"] = (
+                sum(len(scene["speech"].split()) for scene in candidate["performance_scenes"])
+                + len(candidate["question"].split())
+            )
+            candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
             with self.assertRaisesRegex(
                     ValueError, "brain_puzzle challenge must state a clear solvable question"):
                 validate_rendered_package(candidate_path)
