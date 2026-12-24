@@ -9,6 +9,7 @@ import argparse
 import base64
 from datetime import datetime, timezone
 import hashlib
+from html import unescape
 import json
 import os
 from pathlib import Path
@@ -20,6 +21,25 @@ from astra_v2.caption_handoff_contract import (
     _canonical, _json, _sha256, verify_review_bundle,
 )
 from astra_v2.github_local_story_generator import SOURCED_FACTUAL_LANES
+
+
+def _has_substantive_source_summary(summary, title):
+    """Reject HTML headline snippets and boilerplate masquerading as source evidence."""
+    clean = unescape(re.sub(r"<[^>]+>", " ", str(summary or "")))
+    clean = " ".join(clean.split())
+    lowered = clean.casefold()
+    if any(marker in lowered for marker in (
+            "comprehensive up-to-date news coverage",
+            "aggregated from sources all over the world",
+            "google news",
+            "news.google.com")):
+        return False
+    words = re.findall(r"[a-z0-9]+", lowered)
+    title_words = set(re.findall(r"[a-z0-9]+", str(title or "").casefold()))
+    distinct_context = {
+        word for word in words if len(word) > 2 and word not in title_words
+    }
+    return len(clean) >= 70 and len(words) >= 12 and len(distinct_context) >= 6
 
 
 def _validate_source_evidence(packet, candidate=None):
@@ -45,7 +65,8 @@ def _validate_source_evidence(packet, candidate=None):
             publisher = str(source.get("publisher") or source.get("source") or source.get("publisher_domain") or "").strip()
             summary = str(source.get("summary") or "").strip()
             parsed = urlsplit(str(source.get("url") or "").strip())
-            if (not title or not publisher or len(summary) < 40
+            if (not title or not publisher
+                    or not _has_substantive_source_summary(summary, title)
                     or parsed.scheme not in {"https", "http"} or not parsed.hostname):
                 raise ValueError("editorial_factual_source_record_invalid")
     checks = packet.get("editorial_review", {}).get("checks", {})
