@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
+from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_india_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -207,6 +207,58 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         with self.assertRaisesRegex(ValueError, "must specify a unique, verifiable criterion"):
             validate_lane_content(invalid, "india_gk")
+
+    def test_india_gk_rejects_hypothetical_story_framing(self):
+        invalid = {
+            "title": "The Forgotten River",
+            "premise": "Suppose a single, unmarked stone in a remote Himalayan village could change the fate of a struggling tribal community by revealing a hidden mechanism for restoring ancient irrigation systems.",
+            "question": "What is the correct answer to this India GK quiz about ancient Indian geography?",
+            "performance_scenes": [
+                {"role": "quiz_hook", "speech": "Did you know a single unmarked stone in a remote Himalayan village could change the fate of a tribal community?"},
+                {"role": "question_or_options", "speech": "Which of these is a real geographical feature that shaped ancient India's history? A) The Himalayas B) The Ganges River C) The Thar Desert D) The Deccan Plateau"},
+                {"role": "answer_reveal", "speech": "The answer is A) The Himalayas."},
+                {"role": "explanation", "speech": "The Himalayas influenced trade routes, cultural exchanges, and early civilizations."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "hypothetical story framing"):
+            validate_lane_content(invalid, "india_gk")
+
+    def test_india_gk_rejects_ambiguous_geography_options(self):
+        invalid = {
+            "title": "Ancient Indian Geography",
+            "premise": "The Himalayas influenced trade routes and cultural exchange across ancient India.",
+            "question": "Which of these is a real geographical feature that shaped ancient India's history?",
+            "performance_scenes": [
+                {"role": "quiz_hook", "speech": "The Himalayas influenced trade routes and cultural exchange across ancient India."},
+                {"role": "question_or_options", "speech": "Which of these is a real geographical feature that shaped ancient India's history? A) The Himalayas B) The Ganges River C) The Thar Desert D) The Deccan Plateau"},
+                {"role": "answer_reveal", "speech": "The answer is A) The Himalayas."},
+                {"role": "explanation", "speech": "The Himalayas influenced trade routes and cultural exchanges."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "exactly one defensible answer"):
+            validate_lane_content(invalid, "india_gk")
+
+    def test_india_gk_requires_source_to_name_the_answer_entity(self):
+        candidate = {
+            "question": "Which mountain range forms India's northern border?",
+            "performance_scenes": [
+                {"role": "quiz_hook", "speech": "The Himalayas form India's northern mountain border."},
+                {"role": "question_or_options", "speech": "Which mountain range forms India's northern border? A) Himalayas B) Aravalli C) Western Ghats D) Satpura"},
+                {"role": "answer_reveal", "speech": "The answer is A) The Himalayas."},
+                {"role": "explanation", "speech": "The Himalayas form the northern mountain border of India and influence climate."},
+            ],
+        }
+        unrelated_sources = [{
+            "title": "Constitution Day of India: History and significance",
+            "summary": "Constitution Day marks the adoption of India's Constitution in 1949 by the Constituent Assembly.",
+        }]
+        with self.assertRaisesRegex(ValueError, "no supplied publisher source names the answer entity"):
+            validate_india_gk_source_alignment(candidate, unrelated_sources, "india_gk")
+        aligned_sources = [{
+            "title": "The Himalayas and Indian geography",
+            "summary": "The Himalayas form India's northern mountain border and influence climate.",
+        }]
+        validate_india_gk_source_alignment(candidate, aligned_sources, "india_gk")
 
     def test_india_gk_rejects_false_1962_border_agreement_claim(self):
         invalid = {
