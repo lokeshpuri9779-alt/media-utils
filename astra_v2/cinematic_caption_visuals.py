@@ -92,6 +92,56 @@ def _draw_story_subject(draw, phrase: str, digest: bytes) -> str | None:
     glow = (115, 205, 225, 220)
     cx = WIDTH // 2
 
+    if words.intersection({"switch", "toggle", "lever", "switches"}):
+        # A distinctive industrial toggle switch, with a visible pivot and status lamps.
+        draw.rounded_rectangle((cx-275,535,cx+275,965), radius=42,
+                               fill=(24,43,57,255), outline=ink, width=14)
+        draw.rounded_rectangle((cx-220,590,cx+220,910), radius=24,
+                               outline=glow, width=8)
+        draw.ellipse((cx-72,700,cx+72,844), fill=(9,24,38,255), outline=ink, width=8)
+        draw.line((cx,770,cx+92,610), fill=(245,190,105,255), width=34)
+        draw.ellipse((cx+54,560,cx+130,636), fill=(245,190,105,255), outline=ink, width=8)
+        draw.ellipse((cx-165,625,cx-125,665), fill=(95,211,151,255), outline=ink, width=5)
+        draw.ellipse((cx+125,625,cx+165,665), fill=(236,112,94,255), outline=ink, width=5)
+        return "industrial_toggle_switch"
+    if words.intersection({"warehouse", "factory", "loading", "dock", "shelves"}):
+        # Warehouse interior with trusses, storage racks, crates and a lit loading bay.
+        draw.polygon(((150,650),(cx,455),(930,650)), fill=(17,39,55,255), outline=ink)
+        draw.line((150,650,cx,455,930,650), fill=glow, width=12)
+        for x in (245,430,650,835):
+            draw.line((x,640,x,1000), fill=ink, width=15)
+            draw.line((x-75,760,x+75,760), fill=glow, width=8)
+            draw.line((x-75,900,x+75,900), fill=glow, width=8)
+            draw.rectangle((x-62,680,x+62,748), fill=(135,104,72,245), outline=ink, width=6)
+            draw.rectangle((x-62,820,x+62,890), fill=(135,104,72,245), outline=ink, width=6)
+        draw.rectangle((cx-110,680,cx+110,1000), fill=(8,22,38,255), outline=ink, width=10)
+        draw.ellipse((cx-28,710,cx+28,766), fill=(245,190,105,255), outline=ink, width=5)
+        return "warehouse_racking"
+    if words.intersection({"sensor", "sensors", "radar", "motion", "encrypted", "encryption"}):
+        # Motion sensor with a clear detection field and a tracked moving target.
+        draw.rounded_rectangle((cx-125,720,cx+125,900), radius=28,
+                               fill=(22,50,69,255), outline=ink, width=10)
+        draw.ellipse((cx-42,765,cx+42,847), fill=glow, outline=ink, width=7)
+        draw.arc((cx-290,540,cx+290,1120), 205,335, fill=ink, width=10)
+        draw.arc((cx-390,430,cx+390,1230), 205,335, fill=glow, width=8)
+        draw.line((cx,805,cx+250,570), fill=(245,190,105,255), width=9)
+        draw.ellipse((cx+218,535,cx+282,599), fill=(245,190,105,255), outline=ink, width=6)
+        return "motion_sensor"
+    if words.intersection({"retail", "store", "shop", "customer", "checkout", "aisle", "aisles"}):
+        # Top-down retail floor plan with shelves, checkout and a visible customer route.
+        draw.rounded_rectangle((145,500,935,1010), radius=24,
+                               fill=(13,35,49,255), outline=ink, width=12)
+        for x in (270,440,610,780):
+            draw.rounded_rectangle((x-42,575,x+42,820), radius=10,
+                                   fill=(40,83,99,255), outline=glow, width=6)
+            for y in (620,690,760):
+                draw.line((x-28,y,x+28,y), fill=ink, width=5)
+        draw.rectangle((680,875,870,965), fill=(35,91,76,255), outline=ink, width=8)
+        route=((185,900),(185,840),(350,840),(350,470),(545,470),(545,850),(660,850),(660,920))
+        draw.line(route, fill=(245,190,105,255), width=16, joint="curve")
+        draw.polygon(((660,920),(615,885),(615,955)), fill=(245,190,105,255))
+        return "retail_customer_flow"
+
     if words.intersection({"brain", "psychology", "memory", "neuron", "neurons"}):
         # Recognizable brain silhouette with separated hemispheres and folds.
         lobes = ((cx-165,575,cx-20,735),(cx-95,500,cx+70,680),
