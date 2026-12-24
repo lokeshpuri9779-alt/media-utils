@@ -358,21 +358,6 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         indian_ocean_no_land_claim = (
             re.search(r"\bIndian Ocean\b", combined, re.IGNORECASE)
             and re.search(
-                r"\b(?:only sea|one sea|no land borders|without land borders|without any land borders)\b",
-                combined,
-                re.IGNORECASE,
-            )
-        )
-        if indian_ocean_no_land_claim:
-            raise ValueError(
-                "geography lane factual correction: the Indian Ocean is bordered by Africa, Asia, and Australia; "
-                "coastlines and land boundaries; the sea commonly described as having no land "
-                "boundary is the Sargasso Sea. Correct the named sea and explain its current-defined "
-                "boundaries accurately."
-            )
-        indian_ocean_no_land_claim = (
-            re.search(r"\bIndian Ocean\b", combined, re.IGNORECASE)
-            and re.search(
                 r"\b(?:only sea|one sea|no land borders|without land borders|without any land borders|"
                 r"no land boundaries|without land boundaries)\b",
                 combined,
