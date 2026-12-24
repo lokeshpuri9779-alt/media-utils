@@ -4,10 +4,10 @@ on:
   pull_request:
     paths:
       - "infra/cloudflare/astra-caption-scheduler/**"
+      - ".github/workflows/deploy-astra-cloudflare-caption-scheduler.yml"
       - ".github/workflows/astra-cloudflare-scheduler-tests.yml"
       - ".github/workflows/deploy-astra-cloudflare-caption-scheduler.yml"
       - "tests/test_astra_cloudflare_scheduler_deploy_workflow.py"
-      - ".github/workflows/astra-cloudflare-scheduler-deploy.yml"
 
 permissions:
   contents: read
