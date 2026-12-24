@@ -724,8 +724,12 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         "premise_fingerprint": premise_fp,
     }
     similarity_conflicts = find_duplicate_premises([reuse_candidate], history or [])
-    if similarity_conflicts and similarity_conflicts[0]["reason"] != "exact_duplicate":
-        raise ValueError("Content premise is too similar to a recent ASTRA Short")
+    if similarity_conflicts:
+        reason = similarity_conflicts[0]["reason"]
+        if reason == "duplicate_title":
+            raise ValueError("Exact duplicate title already exists in ASTRA history")
+        if reason != "exact_duplicate":
+            raise ValueError("Content premise is too similar to a recent ASTRA Short")
 
     return {
         "title": title,
