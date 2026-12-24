@@ -16,7 +16,7 @@ FAILURE_RETRY_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES
 RECOVERY_COOLDOWN_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES", "90"))
 NOW = dt.datetime.now(dt.timezone.utc)
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
-RECOVERABLE_EVENTS = {"schedule", "workflow_dispatch", "push"}
+RECOVERABLE_EVENTS = {"schedule", "workflow_dispatch"}
 FAILED_CONCLUSIONS = {"failure", "timed_out", "cancelled"}
 
 
