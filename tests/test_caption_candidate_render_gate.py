@@ -86,6 +86,32 @@ class CaptionCandidateRenderGateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("ASTRA_RENDER_EDITORIAL_GATE=passed", result.stdout)
 
+    def test_rejects_geography_gk_without_named_place_source(self):
+        candidate = {
+            "content_type": "geography_gk",
+            "content_id": "fixture-geography-source",
+            "title": "The Arctic Divide",
+            "premise": "A remote ice shelf in the Arctic Ocean is a flashpoint between Denmark and Canada.",
+            "question": "Why is this ice shelf causing international conflict?",
+            "research_sources": [{
+                "title": "How Much of Earth's Surface Do Oceans Cover?",
+                "url": "https://publisher.example/ocean-coverage",
+                "published": "2026-12-01T00:00:00+00:00",
+                "publisher": "Publisher Example",
+                "publisher_domain": "publisher.example",
+                "summary": "Earth is a blue planet because abundant water covers most of its observable surface.",
+            }],
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "You have heard of the Antarctic Treaty, but what about the Arctic?"},
+                {"role": "surprising_fact", "speech": "A small ice shelf in the Arctic Ocean is sparking a dispute between Denmark and Canada."},
+                {"role": "explanation", "speech": "The shelf is near Greenland, and Denmark and Canada claim it as part of their territories."},
+                {"role": "why_it_matters", "speech": "The dispute affects international relations and resource rights."},
+            ],
+        }
+        path = self.write_candidate(candidate)
+        with self.assertRaisesRegex(ValueError, "no supplied publisher source supports the named place and claim"):
+            validate_candidate_file(path, "geography_gk")
+
     def test_rejects_india_gk_without_answer_aligned_publisher_source(self):
         candidate = {
             "content_type": "india_gk",
