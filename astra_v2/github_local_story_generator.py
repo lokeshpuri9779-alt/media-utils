@@ -103,6 +103,14 @@ STRUCTURE_NAMES = {
 
 FACTUAL_EXPLAINER_LANES = {"science_explained", "geography_gk", "psychology", "india_gk"}
 
+MYSTERY_FICTION_PROMPT = (
+    "MYSTERY FICTION CONTRACT: This lane is invented microfiction, not a real case. "
+    "The first spoken hook must explicitly say 'fictional mystery' or 'this is a fictional story'. "
+    "Use invented people, places, clues and events. Never imply a real missing person, real crime, "
+    "real investigation, or real evidence. Plant every clue before the reveal and make the solution "
+    "follow logically from the clues shown in the Short. "
+)
+
 MONEY_BUSINESS_PROMPT = (
     "MONEY & BUSINESS FICTION CONTRACT: Write a clearly fictional business dilemma, not a factual case study. "
     "The very first spoken hook must explicitly say 'what if', 'imagine', or 'suppose'. "
@@ -246,6 +254,14 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
                 raise ValueError(
                     f"what_if scene {index} must keep invented details explicitly hypothetical"
                 )
+        return
+    if lane == "mystery":
+        first_speech = str(scenes[0].get("speech") or "") if isinstance(scenes, list) and scenes else ""
+        if not re.search(
+            r"\bfictional\s+(?:mystery|story)\b|\bthis is fiction\b",
+            first_speech, re.IGNORECASE,
+        ):
+            raise ValueError("mystery opening hook must explicitly label the story as fictional")
         return
     narration = " ".join(
         str(scene.get("speech") or "")
@@ -401,7 +417,7 @@ SOURCED_FACTUAL_LANES = {
 
 LANES = {
     "surprise": "Original microfiction with a surprising, earned payoff.",
-    "mystery": "A fair-play mystery with clues planted early and a logical reveal.",
+    "mystery": "A clearly labelled fictional fair-play mystery with invented characters, planted clues and a logical reveal.",
     "sci-fi": "Grounded science-fiction built around one striking, understandable idea.",
     "emotional": "An emotionally resonant story with a specific human choice and earned payoff.",
     "thriller": "A tense, escalating thriller with a ticking clock and clever resolution.",
@@ -828,8 +844,8 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Do not use run IDs, hashes, timestamps or arbitrary long numbers as story facts. "
         "Avoid generic AI defaults and repeated tropes. Give each candidate a distinct central object, setting, "
         "conflict and reveal; do not reuse one plot skeleton across content lanes. "
-        "When a premise is speculative or invented, identify it as a fictional thought experiment or what-if "
-        "in the hook itself, not only in the premise field. Never present invented events as genuine breaking news. "
+        "When a premise is speculative or invented, identify it as fiction or a what-if in the hook itself, "
+        "not only in the premise field. Never present invented events as genuine breaking news. "
     )
     source_context = (
         "DIRECT PUBLISHER SOURCE LEADS (UNVERIFIED; HUMAN FACT-CHECK REQUIRED). "
@@ -884,6 +900,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         f"Content direction: {LANES[lane]} ",
         FACTUAL_LANE_PROMPT if lane in FACTUAL_EXPLAINER_LANES else "",
         MONEY_BUSINESS_PROMPT if lane == "money_business" else "",
+        MYSTERY_FICTION_PROMPT if lane == "mystery" else "",
         WHAT_IF_PROMPT if lane == "what_if" else "",
         evidence_rule,
         source_context,
