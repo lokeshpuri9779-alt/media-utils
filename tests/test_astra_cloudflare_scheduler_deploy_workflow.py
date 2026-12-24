@@ -3,13 +3,13 @@ import unittest
 
 
 class AstraCloudflareSchedulerDeployWorkflowTests(unittest.TestCase):
-    def test_deploy_runs_only_from_main_push_or_manual_dispatch(self):
+    def test_deploy_runs_only_from_manual_dispatch(self):
         workflow = Path(
             ".github/workflows/deploy-astra-cloudflare-caption-scheduler.yml"
         ).read_text(encoding="utf-8")
-        self.assertIn("push:", workflow)
-        self.assertIn("branches: [main]", workflow)
         self.assertIn("workflow_dispatch:", workflow)
+        self.assertNotIn("push:", workflow)
+        self.assertNotIn("branches: [main]", workflow)
         self.assertNotIn("pull_request:", workflow)
 
     def test_deploy_uses_repository_secrets_and_sets_worker_github_token(self):
