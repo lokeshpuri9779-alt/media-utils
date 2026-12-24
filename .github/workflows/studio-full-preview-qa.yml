@@ -175,7 +175,8 @@ jobs:
           path: runtime-artifacts/download
       - name: Report full Studio preview skipped because its verified asset pack is unavailable
         if: steps.restore_pack.outcome != 'success'
-        run: echo "Full Studio visual preview skipped: the pinned verified asset-pack artifact is unavailable or expired. Source and narration tests still run."
+        run: |
+          echo "Full Studio visual preview skipped: the pinned verified asset-pack artifact is unavailable or expired. Source and narration tests still run."
       - name: Validate local visual assets before Studio preview
         if: steps.restore_pack.outcome == 'success'
         run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
