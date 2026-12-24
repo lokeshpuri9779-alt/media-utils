@@ -1325,11 +1325,14 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = json.loads(raw)
             parsed = _normalize_keyed_scene_roles(parsed, lane)
             parsed = _normalize_scene_role_order(parsed, lane)
-            validated = validate_candidate(parsed, history, lane, duration_profile)
-            validate_lane_content(validated, lane)
-            print(f"[ASTRA] Candidate passed validation on attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}", flush=True)
-            validate_news_source_alignment(validated, sources, lane)
-            validate_science_source_alignment(validated, sources, lane)
+            candidate_validation = validate_candidate(parsed, history, lane, duration_profile)
+            validate_lane_content(candidate_validation, lane)
+            validate_news_source_alignment(candidate_validation, sources, lane)
+            validate_science_source_alignment(candidate_validation, sources, lane)
+            # A candidate becomes accepted only after every lane and source gate
+            # passes. Never retain a partially validated candidate after a retry.
+            validated = candidate_validation
+            print(f"[ASTRA] Candidate passed all validation gates on attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}", flush=True)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             # Preserve a short, sanitized sample so CI tells us whether the
