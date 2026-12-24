@@ -655,6 +655,31 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertFalse(manifest["automated_verification"])
         self.assertTrue(manifest["human_review_required"])
 
+    def test_rendered_package_rejects_geography_claims_without_topic_matched_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "candidate.json"
+            candidate = {
+                "content_type": "geography_gk",
+                "content_id": "fixture-arctic-ice-shelf",
+                "title": "The Arctic Divide",
+                "premise": "A remote, unmarked ice shelf in the Arctic Ocean has become a flashpoint for geopolitical tension between two nations.",
+                "question": "Why is this seemingly insignificant ice shelf causing such intense international conflict?",
+                "research_sources": [
+                    {"title": "How Much of Earth's Surface Do Oceans Cover?", "summary": "Earth is called the Blue Planet because abundant water covers its surface."},
+                    {"title": "Inside Earth's most complicated ocean border", "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders."},
+                    {"title": "Earth's orbital wobble triggered rapid climate chaos during the dinosaur age", "summary": "New research suggests Earth's climate can swing wildly on short timescales during hot greenhouse periods."},
+                ],
+                "performance_scenes": [
+                    {"role": "curiosity_hook", "speech": "You've probably heard of the Antarctic Treaty, but what about the Arctic?"},
+                    {"role": "surprising_fact", "speech": "A small, unmarked ice shelf in the Arctic Ocean is sparking a fierce dispute between two nations over territorial claims and resource rights."},
+                    {"role": "explanation", "speech": "This ice shelf near Greenland is claimed by both Denmark and Canada despite its remote location."},
+                    {"role": "why_it_matters", "speech": "The dispute highlights how small geographic features can have major implications for international relations."},
+                ],
+            }
+            path.write_text(json.dumps(candidate), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "geography_gk source alignment missing"):
+                validate_rendered_package(path)
+
     def test_source_alignment_manifest_accepts_relevant_summary_for_human_review(self):
         candidate = {
             "content_type": "psychology",
