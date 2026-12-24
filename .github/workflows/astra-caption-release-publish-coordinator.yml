@@ -1,0 +1,87 @@
+name: ASTRA Caption Release - Optional Publish Dispatch
+
+on:
+  workflow_run:
+    workflows:
+      - "ASTRA Caption Release Bundle - Verify and Seal"
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: astra-caption-release-publish-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch-one-approved-short:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Validate completed release run and intent
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Invalid release run ID"; exit 1; }
+          test "$SOURCE_BRANCH" = "main"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" > "$RUNNER_TEMP/release-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts" > "$RUNNER_TEMP/release-artifacts.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          run = json.loads(Path(os.environ["RUNNER_TEMP"] + "/release-run.json").read_text())
+          artifacts = json.loads(Path(os.environ["RUNNER_TEMP"] + "/release-artifacts.json").read_text()).get("artifacts", [])
+          run_id = os.environ["SOURCE_RUN_ID"]
+          expected_bundle = "astra-caption-release-bundle-" + run_id
+          expected_intent = "astra-caption-publish-intent-" + run_id
+          if run.get("status") != "completed" or run.get("conclusion") != "success":
+              raise SystemExit("Release bundle run is not successfully completed")
+          if run.get("head_branch") != "main" or (run.get("head_repository") or {}).get("full_name") != os.environ["GITHUB_REPOSITORY"]:
+              raise SystemExit("Release bundle run is not from this repository's main branch")
+          names = {item.get("name") for item in artifacts if item.get("expired") is False}
+          if expected_bundle not in names or expected_intent not in names:
+              raise SystemExit("The exact sealed bundle and publish-intent artifacts are both required")
+          print("ASTRA_RELEASE_RUN_AND_ARTIFACTS=verified")
+          PY
+
+      - name: Download explicit publish intent
+        uses: actions/download-artifact@v4
+        with:
+          name: astra-caption-publish-intent-${{ github.event.workflow_run.id }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          path: publish-intent
+
+      - name: Dispatch publisher only when explicitly requested
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          publish="$(python - <<'PY'
+          import json, os
+          from pathlib import Path
+          intent = json.loads(Path("publish-intent/release-publish-intent.json").read_text())
+          if intent.get("schema") != "astra.caption.release_publish_intent.v1":
+              raise SystemExit("Release publish intent schema invalid")
+          if intent.get("source_run_id") != os.environ["SOURCE_RUN_ID"]:
+              raise SystemExit("Release publish intent is not bound to this run")
+          if type(intent.get("publish_after_release")) is not bool:
+              raise SystemExit("Release publish intent must be an explicit boolean")
+          print("true" if intent["publish_after_release"] else "false")
+          PY
+          )"
+          if [ "$publish" != "true" ]; then
+            echo "ASTRA_CAPTION_AUTO_DISPATCH=not_requested"
+            exit 0
+          fi
+          bundle="astra-caption-release-bundle-$SOURCE_RUN_ID"
+          gh workflow run astra-caption-lane-publish.yml --ref main -f source_run_id="$SOURCE_RUN_ID" -f bundle_artifact_name="$bundle" -f mode=publish_one_public_short
+          echo "ASTRA_CAPTION_AUTO_DISPATCH=publisher_workflow_dispatched"
