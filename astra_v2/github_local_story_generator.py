@@ -705,9 +705,13 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
 
     premise_fp = _fingerprint(premise)
     normalized_premise = " ".join(premise.casefold().split())
+    normalized_title = " ".join(title.casefold().split())
     for prior in (history or []):
         prior_fingerprint = prior.get("premise_fingerprint") or prior.get("fingerprint")
         prior_premise = " ".join(str(prior.get("premise") or "").casefold().split())
+        prior_title = " ".join(str(prior.get("title") or "").casefold().split())
+        if normalized_title and normalized_title == prior_title:
+            raise ValueError("Exact duplicate title already exists in ASTRA history")
         if ((prior_fingerprint and prior_fingerprint == premise_fp)
                 or (normalized_premise and normalized_premise == prior_premise)):
             raise ValueError("Exact duplicate premise already exists in ASTRA history")
@@ -807,7 +811,11 @@ def find_duplicate_premises(candidates: list[dict], history: list[dict] | None =
             premise_terms = _story_reuse_terms(str(candidate.get("premise") or ""))
             prior_premise_terms = _story_reuse_terms(prior_premise)
             prior_fingerprint = str(prior.get("premise_fingerprint") or prior.get("fingerprint") or "")
-            if fingerprint and fingerprint == prior_fingerprint:
+            candidate_title = " ".join(str(candidate.get("title") or "").casefold().split())
+            prior_title = " ".join(str(prior.get("title") or "").casefold().split())
+            if candidate_title and candidate_title == prior_title:
+                similarity, reason = 1.0, "duplicate_title"
+            elif fingerprint and fingerprint == prior_fingerprint:
                 similarity, reason = 1.0, "exact_duplicate"
             elif story_text and story_text.casefold().strip() == prior_text.casefold().strip():
                 similarity, reason = 1.0, "exact_duplicate"
@@ -1069,8 +1077,9 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     """Steer exact and near-duplicate retries away from the conflicting history entry."""
     message = str(error)
     exact_duplicate = "Exact duplicate premise already exists in ASTRA history" in message
+    duplicate_title = "Exact duplicate title already exists in ASTRA history" in message
     near_duplicate = "Content premise is too similar to a recent ASTRA Short" in message
-    if not (exact_duplicate or near_duplicate):
+    if not (exact_duplicate or duplicate_title or near_duplicate):
         return None
 
     premise = " ".join(str((parsed or {}).get("premise") or "").split())
@@ -1078,16 +1087,22 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     rejected_tokens = sorted(_content_tokens(title + " " + premise))
 
     matched_history = None
-    if exact_duplicate and premise:
-        fingerprint = _fingerprint(premise)
+    if exact_duplicate or duplicate_title:
+        fingerprint = _fingerprint(premise) if premise else ""
         normalized = premise.casefold()
+        normalized_title = " ".join(title.casefold().split())
         for row in history:
             if not isinstance(row, dict):
                 continue
             prior_premise = " ".join(str(row.get("premise") or "").split())
             prior_fingerprint = row.get("premise_fingerprint") or row.get("fingerprint")
-            if ((prior_fingerprint and prior_fingerprint == fingerprint)
-                    or (prior_premise and prior_premise.casefold() == normalized)):
+            prior_title = " ".join(str(row.get("title") or "").casefold().split())
+            premise_match = exact_duplicate and (
+                (prior_fingerprint and prior_fingerprint == fingerprint)
+                or (prior_premise and prior_premise.casefold() == normalized)
+            )
+            title_match = duplicate_title and normalized_title and normalized_title == prior_title
+            if premise_match or title_match:
                 matched_history = row
                 break
 
