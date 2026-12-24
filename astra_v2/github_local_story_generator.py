@@ -323,6 +323,24 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             str(scene.get("role") or ""): str(scene.get("speech") or "")
             for scene in scenes if isinstance(scene, dict)
         } if isinstance(scenes, list) else {}
+        india_gk_story_framing = re.search(
+            r"\b(?:suppose|imagine|what\s+if|hidden mechanism|could change the fate|unmarked stone|mysterious signal)\b",
+            combined,
+            re.IGNORECASE,
+        )
+        if india_gk_story_framing:
+            raise ValueError(
+                "india_gk must not use hypothetical story framing; present a sourced factual quiz"
+            )
+        quiz_text = roles.get("question_or_options", "")
+        if re.search(
+            r"\bwhich of these is (?:a )?real geographical feature\b|\bwhich of these (?:geographical features|landforms) shaped .* history\b",
+            quiz_text,
+            re.IGNORECASE,
+        ):
+            raise ValueError(
+                "india_gk question is ambiguous: options must have exactly one defensible answer"
+            )
         subject_text = " ".join((
             str(candidate.get("question") or ""),
             roles.get("answer_reveal", ""),
@@ -1223,6 +1241,52 @@ def validate_science_source_alignment(candidate: dict, sources: list[dict], lane
     )
 
 
+def _india_gk_source_terms(text: str) -> set[str]:
+    stopwords = {
+        "about", "answer", "correct", "which", "what", "these", "those",
+        "this", "that", "from", "with", "into", "does", "have", "were",
+        "been", "being", "their", "there", "they", "them", "than", "then",
+        "feature", "features", "geographical", "geography", "history", "historical",
+        "ancient", "real", "option", "options", "choose", "select", "india", "indian",
+    }
+    terms = {
+        token for token in re.findall(r"\b[a-z0-9]+\b", str(text).casefold())
+        if len(token) >= 4 and token not in stopwords
+    }
+    expanded = set(terms)
+    for token in terms:
+        if token.endswith("s") and len(token) > 5:
+            expanded.add(token[:-1])
+        if token.endswith("an") and len(token) > 7:
+            expanded.add(token[:-1])
+    return expanded
+
+
+def validate_india_gk_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
+    """Require a publisher source to name the quiz's actual answer entity."""
+    if lane != "india_gk":
+        return
+    scenes = candidate.get("performance_scenes")
+    roles = {
+        str(scene.get("role") or ""): str(scene.get("speech") or "")
+        for scene in scenes if isinstance(scene, dict)
+    } if isinstance(scenes, list) else {}
+    answer_terms = _india_gk_source_terms(roles.get("answer_reveal", ""))
+    if not answer_terms:
+        raise ValueError("india_gk source alignment: answer entity is missing")
+    for source in sources if isinstance(sources, list) else []:
+        if not isinstance(source, dict):
+            continue
+        source_terms = _india_gk_source_terms(
+            " ".join((str(source.get("title") or ""), str(source.get("summary") or "")))
+        )
+        if answer_terms & source_terms:
+            return
+    raise ValueError(
+        "india_gk source topic mismatch: no supplied publisher source names the answer entity"
+    )
+
+
 def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
     """Require news scripts to stay anchored to at least one supplied headline."""
     if lane not in {"current_news", "trending_topics"} or not sources:
@@ -1360,6 +1424,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             validate_lane_content(candidate_validation, lane)
             validate_news_source_alignment(candidate_validation, sources, lane)
             validate_science_source_alignment(candidate_validation, sources, lane)
+            validate_india_gk_source_alignment(candidate_validation, sources, lane)
             # A candidate becomes accepted only after every lane and source gate
             # passes. Never retain a partially validated candidate after a retry.
             validated = candidate_validation
