@@ -337,36 +337,31 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
                 "india_gk opening hook is unrelated to its quiz subject; introduce the actual fact being tested"
             )
     if lane == "geography_gk":
-        # The Arctic Ocean is surrounded by continental coastlines. A common
-        # geography quiz fact about the sea without land boundaries refers to
-        # the Sargasso Sea, not the Arctic Ocean. Reject this known conflation
-        # so the local model must repair it before a candidate can be rendered.
-        arctic_no_land_claim = (
-            re.search(r"\bArctic Ocean\b", combined, re.IGNORECASE)
-            and re.search(
-                r"\b(?:only sea|one sea|no land borders|without land borders|without any land borders)\b",
-                combined,
-                re.IGNORECASE,
-            )
+        # Only the Sargasso Sea is defined solely by ocean currents rather than
+        # land boundaries. Reject any other named ocean paired with that claim.
+        no_land_markers = re.compile(
+            r"\\b(?:only sea|one sea|no land borders|without land borders|without any land borders|"
+            r"no land boundaries|without land boundaries)\\b",
+            re.IGNORECASE,
         )
-        if arctic_no_land_claim:
-            raise ValueError(
-                "geography lane factual correction: the Arctic Ocean is bordered by land; "
-                "the sea commonly described as having no land boundaries is the Sargasso Sea. "
-                "Correct the named sea and explain the Sargasso Sea accurately."
-            )
-        indian_ocean_no_land_claim = (
-            re.search(r"\bIndian Ocean\b", combined, re.IGNORECASE)
-            and re.search(
-                r"\b(?:only sea|one sea|no land borders|without land borders|without any land borders|"
-                r"no land boundaries|without land boundaries)\b",
-                combined,
-                re.IGNORECASE,
-            )
+        bordered_oceans = (
+            "Arctic Ocean", "Indian Ocean", "Atlantic Ocean", "Pacific Ocean", "Southern Ocean",
         )
-        if indian_ocean_no_land_claim:
+        for sentence in re.split(r"(?<=[.!?])\\s+", combined):
+            named_ocean = next(
+                (name for name in bordered_oceans
+                 if re.search(rf"\\b{re.escape(name)}\\b", sentence, re.IGNORECASE)),
+                None,
+            )
+            if not named_ocean or not no_land_markers.search(sentence):
+                continue
+            # Permit a valid contrast such as "Unlike the Indian Ocean, the
+            # Sargasso Sea has no land boundaries"; do not permit the reverse.
+            if (re.search(rf"\\bunlike\\s+(?:the\\s+)?{re.escape(named_ocean)}\\b", sentence, re.I)
+                    and re.search(r"\\bSargasso Sea\\b", sentence, re.I)):
+                continue
             raise ValueError(
-                "geography lane factual correction: the Indian Ocean is bordered by Africa, Asia, and Australia; "
+                f"geography lane factual correction: the {named_ocean} is bordered by land; "
                 "the sea commonly described as having no land boundaries is the Sargasso Sea. "
                 "Correct the named sea and explain the Sargasso Sea accurately."
             )
