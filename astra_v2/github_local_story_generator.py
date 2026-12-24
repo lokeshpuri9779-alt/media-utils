@@ -341,20 +341,28 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         # geography quiz fact about the sea without land boundaries refers to
         # the Sargasso Sea, not the Arctic Ocean. Reject this known conflation
         # so the local model must repair it before a candidate can be rendered.
-        arctic_no_land_claim = (
-            re.search(r"\bArctic Ocean\b", combined, re.IGNORECASE)
-            and re.search(
-                r"\b(?:only sea|one sea|no land borders|without land borders|without any land borders)\b",
-                combined,
-                re.IGNORECASE,
-            )
+        no_land_markers = re.compile(
+            r"\b(?:only sea|one sea|no land borders|without land borders|without any land borders)\b",
+            re.IGNORECASE,
         )
-        if arctic_no_land_claim:
-            raise ValueError(
-                "geography lane factual correction: the Arctic Ocean is bordered by land; "
-                "the sea commonly described as having no land boundaries is the Sargasso Sea. "
-                "Correct the named sea and explain the Sargasso Sea accurately."
+        bordered_oceans = (
+            "Arctic Ocean", "Indian Ocean", "Atlantic Ocean", "Pacific Ocean", "Southern Ocean",
+        )
+        for sentence in re.split(r"(?<=[.!?])\s+", combined):
+            named_ocean = next(
+                (name for name in bordered_oceans if re.search(rf"\b{re.escape(name)}\b", sentence, re.I)),
+                None,
             )
+            if named_ocean and no_land_markers.search(sentence):
+                if re.search(r"\b(?:unlike|except|rather than)\b", sentence, re.I) and re.search(
+                        r"\bSargasso Sea\b", sentence, re.I):
+                    continue
+                raise ValueError(
+                    f"geography lane factual correction: the {named_ocean} is bordered by land; "
+                    "the sea commonly described as having no land boundaries is the Sargasso Sea. "
+                    "Correct the named sea and explain the Sargasso Sea accurately."
+                )
+
     if lane == "psychology":
         # Reject unsupported cross-domain claims that conflate auditory spatial processing with memory location.
         if re.search(r"\b(?:brain processes|processes)\b.{0,100}\b(?:location of a sound|sound location)\b.{0,100}\b(?:location of a memory|memory location)\b", combined, re.I):

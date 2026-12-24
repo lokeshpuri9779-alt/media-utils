@@ -110,6 +110,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "India-China boundary question remains unresolved"):
             validate_lane_content(invalid, "india_gk")
 
+    def test_geography_rejects_indian_ocean_no_land_border_claim(self):
+        invalid = {
+            "title": "The Unseen Sea",
+            "premise": "The Indian Ocean is the only sea on Earth without any land borders.",
+            "question": "Which sea has no land boundaries?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "The Indian Ocean is the only sea on Earth without any land borders."},
+                {"role": "surprising_fact", "speech": "It is surrounded entirely by ocean, not land."},
+                {"role": "explanation", "speech": "Africa, Asia, and Australia do not touch its edges."},
+                {"role": "why_it_matters", "speech": "This geography shapes global trade."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "Indian Ocean is bordered by land"):
+            validate_lane_content(invalid, "geography_gk")
+
     def test_geography_rejects_arctic_ocean_no_land_border_claim(self):
         invalid = {
             "title": "The Invisible Border",
