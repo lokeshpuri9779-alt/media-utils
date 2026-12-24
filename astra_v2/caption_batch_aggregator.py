@@ -102,6 +102,12 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         if lane == "india_gk":
             validate_india_gk_source_alignment(candidate, sources, lane)
         else:
+            manifest = source_alignment_manifest(candidate)
+            if not manifest["all_factual_claims_have_candidate_source"]:
+                raise ValueError(
+                    "geography_gk source alignment missing: one or more factual claims have no "
+                    "relevant publisher-summary candidate"
+                )
             validate_geography_gk_source_alignment(candidate, sources, lane)
     if candidate.get("premise_fingerprint") != validated["premise_fingerprint"]:
         raise ValueError("candidate premise fingerprint does not match its premise")
