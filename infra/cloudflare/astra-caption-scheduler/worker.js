@@ -27,8 +27,10 @@ export function decideRecovery(runs, nowMs, config = {}) {
   }
 
   const latestActivity = eligible.reduce((latest, run) => {
-    const created = Date.parse(run.created_at || "");
-    return Number.isFinite(created) ? Math.max(latest, created) : latest;
+    // Completed runs are most recent at updated_at, not created_at. A long
+    // render may finish many minutes after it was dispatched.
+    const activity = Date.parse(run.updated_at || run.created_at || "");
+    return Number.isFinite(activity) ? Math.max(latest, activity) : latest;
   }, 0);
   const gapMinutes = latestActivity ? Math.max(0, (nowMs - latestActivity) / 60000) : Infinity;
 
