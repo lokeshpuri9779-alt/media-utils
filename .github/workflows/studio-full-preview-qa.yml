@@ -13,8 +13,6 @@ on:
       - 'tests/fixtures/performance_short_preview.json'
       - 'tests/render_performance_short_preview.py'
       - 'tests/verify_studio_preview.py'
-      - '.github/workflows/studio-full-preview-qa.yml'
-      - 'tests/test_studio_full_preview_workflow.py'
       - 'tests/review_studio_visual_reuse.py'
       - 'tests/test_studio_visual_reuse.py'
       - '.github/workflows/studio-full-preview-qa.yml'
@@ -37,6 +35,8 @@ on:
       - 'tests/fixtures/performance_short_preview.json'
       - 'tests/render_performance_short_preview.py'
       - 'tests/verify_studio_preview.py'
+      - '.github/workflows/studio-full-preview-qa.yml'
+      - 'tests/test_studio_full_preview_workflow.py'
 concurrency:
   group: astra-full-studio-preview-qa-v3
   cancel-in-progress: true
