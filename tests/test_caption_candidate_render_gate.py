@@ -108,7 +108,7 @@ class CaptionCandidateRenderGateTests(unittest.TestCase):
             ],
         }
         path = self.write_candidate(candidate)
-        with self.assertRaisesRegex(ValueError, "no supplied publisher source names the answer entity"):
+        with self.assertRaisesRegex(ValueError, "india_gk source alignment missing"):
             validate_candidate_file(path, "india_gk")
 
     def test_rejects_geography_gk_when_sources_do_not_name_claim_entities(self):
