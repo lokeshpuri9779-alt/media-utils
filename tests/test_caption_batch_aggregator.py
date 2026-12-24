@@ -411,6 +411,22 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 validate_rendered_package(candidate_path)
 
 
+    def test_aggregator_rejects_duplicate_title_against_prior_history(self):
+        candidate = {
+            "title": "The Silent Switch",
+            "premise": "A different story about a storm lantern on a remote island.",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "A storm lantern shines on a remote island."},
+            ],
+        }
+        accepted, duplicates = accepted_unique_candidates(
+            [candidate],
+            [{"title": "The Silent Switch", "premise": "An unmarked switch hides a business mechanism."}],
+        )
+        self.assertEqual(accepted, [])
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["reason"], "duplicate_title")
+
     def test_partial_lane_runs_record_history_and_block_repeated_story(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
