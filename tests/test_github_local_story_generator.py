@@ -354,6 +354,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot use an invented historical anecdote"):
             validate_lane_content(candidate, "psychology")
 
+    def test_psychology_prompt_requires_concept_and_blocks_fake_research_claims(self):
+        prompt = _build_prompt("psychology", [], 42)
+        self.assertIn("PSYCHOLOGY CONTRACT", prompt)
+        self.assertIn("confirmation bias", prompt.lower())
+        self.assertIn("name the concept in the surprising_fact scene", prompt.lower())
+        self.assertIn("do not mention studies, experiments, researchers", prompt.lower())
+        self.assertIn("ordinary, observable decision or habit", prompt.lower())
+
     def test_psychology_accepts_a_recognised_behavioural_concept(self):
         candidate = {
             "title": "The Zeigarnik Effect",
