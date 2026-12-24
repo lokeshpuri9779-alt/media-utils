@@ -226,7 +226,7 @@ jobs:
           if set(generated_scenes) != set(SCENES) or len(generated_scenes) != len(SCENES):
               raise SystemExit("Studio QA asset generator did not cover every scene exactly once")
           manifest_path = art / "manifest.json"
-          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n")
+          manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + chr(10))
           result = validate_library(root)
           expected = len(SCENES) * 2
           if result["verified_files"] != expected:
