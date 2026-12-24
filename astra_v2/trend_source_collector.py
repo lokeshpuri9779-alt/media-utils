@@ -143,9 +143,12 @@ def _parse_feed(url: str, limit: int = 10) -> list[dict]:
         source_url = source_node.attrib.get("url", "") if source_node is not None else ""
         publisher_domain = urllib.parse.urlsplit(source_url).hostname or ""
         publisher_domain = publisher_domain.lower().removeprefix("www.")
-        if (publisher_domain in {"news.google.com", "google.com", "bing.com"}
-                or publisher_domain.endswith(".google.com")
-                or publisher_domain.endswith(".bing.com")):
+        source_domain_is_wrapper = (
+            publisher_domain in {"news.google.com", "google.com", "bing.com"}
+            or publisher_domain.endswith(".google.com")
+            or publisher_domain.endswith(".bing.com")
+        )
+        if source_domain_is_wrapper:
             # Feed-wrapper hosts are not the publisher. Recover the article host
             # from the direct Bing target or from the redirect resolver later.
             publisher_domain = ""
@@ -165,7 +168,7 @@ def _parse_feed(url: str, limit: int = 10) -> list[dict]:
                 target = urllib.parse.urlsplit(destination[0])
                 if target.scheme in {"https", "http"} and target.netloc:
                     link = destination[0]
-                    if not publisher_domain:
+                    if source_domain_is_wrapper and not publisher_domain:
                         publisher_domain = (
                             urllib.parse.urlsplit(link).hostname or ""
                         ).lower().removeprefix("www.")
