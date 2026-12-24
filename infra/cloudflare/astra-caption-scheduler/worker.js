@@ -61,7 +61,7 @@ async function githubRequest(url, token, fetchImpl, options = {}) {
     ...options,
     headers: {
       Accept: "application/vnd.github+json",
-      Authorization: \`Bearer \${token}\`,
+      Authorization: "Bearer " + token,
       "X-GitHub-Api-Version": API_VERSION,
       "User-Agent": "astra-caption-scheduler",
       ...(options.headers || {}),
@@ -69,7 +69,7 @@ async function githubRequest(url, token, fetchImpl, options = {}) {
   });
   if (!response.ok && response.status !== 204) {
     const detail = (await response.text()).slice(0, 500);
-    throw new Error(\`GitHub API \${response.status}: \${detail}\`);
+    throw new Error("GitHub API " + response.status + ": " + detail);
   }
   return response;
 }
@@ -88,9 +88,9 @@ export async function reconcile(env, fetchImpl = fetch, nowMs = Date.now()) {
     recoveryCooldownMinutes: Number(env.RECOVERY_COOLDOWN_MINUTES || DEFAULTS.recoveryCooldownMinutes),
     maxActiveRuns: Number(env.MAX_ACTIVE_RUNS || DEFAULTS.maxActiveRuns),
   };
-  const base = \`https://api.github.com/repos/\${owner}/\${repo}/actions/workflows/\${workflow}\`;
+  const base = "https://api.github.com/repos/" + owner + "/" + repo + "/actions/workflows/" + workflow;
   const listing = await githubRequest(
-    \`\${base}/runs?branch=\${encodeURIComponent(branch)}&per_page=100\`,
+    base + "/runs?branch=" + encodeURIComponent(branch) + "&per_page=100",
     env.GITHUB_TOKEN,
     fetchImpl,
   );
@@ -101,13 +101,13 @@ export async function reconcile(env, fetchImpl = fetch, nowMs = Date.now()) {
   }
 
   const dispatch = await githubRequest(
-    \`\${base}/dispatches\`,
+    base + "/dispatches",
     env.GITHUB_TOKEN,
     fetchImpl,
     { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: branch }) },
   );
   if (dispatch.status !== 204) {
-    throw new Error(\`Unexpected workflow dispatch status: \${dispatch.status}\`);
+    throw new Error("Unexpected workflow dispatch status: " + dispatch.status);
   }
   return { ...decision, workflow, branch, dispatched: true };
 }
