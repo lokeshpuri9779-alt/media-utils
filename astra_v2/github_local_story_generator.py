@@ -323,24 +323,6 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             str(scene.get("role") or ""): str(scene.get("speech") or "")
             for scene in scenes if isinstance(scene, dict)
         } if isinstance(scenes, list) else {}
-        india_gk_story_framing = re.search(
-            r"\b(?:suppose|imagine|what\s+if|hidden mechanism|could change the fate|unmarked stone|mysterious signal)\b",
-            combined,
-            re.IGNORECASE,
-        )
-        if india_gk_story_framing:
-            raise ValueError(
-                "india_gk must not use hypothetical story framing; present a sourced factual quiz"
-            )
-        quiz_text = roles.get("question_or_options", "")
-        if re.search(
-            r"\bwhich of these is (?:a )?real geographical feature\b|\bwhich of these (?:geographical features|landforms) shaped .* history\b",
-            quiz_text,
-            re.IGNORECASE,
-        ):
-            raise ValueError(
-                "india_gk question is ambiguous: options must have exactly one defensible answer"
-            )
         subject_text = " ".join((
             str(candidate.get("question") or ""),
             roles.get("answer_reveal", ""),
@@ -369,6 +351,24 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         if not (subject_terms & hook_terms):
             raise ValueError(
                 "india_gk opening hook is unrelated to its quiz subject; introduce the actual fact being tested"
+            )
+        india_gk_story_framing = re.search(
+            r"\b(?:suppose|imagine|what\s+if|hidden mechanism|could change the fate|unmarked stone|mysterious signal)\b",
+            combined,
+            re.IGNORECASE,
+        )
+        if india_gk_story_framing:
+            raise ValueError(
+                "india_gk must not use hypothetical story framing; present a sourced factual quiz"
+            )
+        quiz_text = roles.get("question_or_options", "")
+        if re.search(
+            r"\bwhich of these is (?:a )?real geographical feature\b|\bwhich of these (?:geographical features|landforms) shaped .* history\b",
+            quiz_text,
+            re.IGNORECASE,
+        ):
+            raise ValueError(
+                "india_gk question is ambiguous: options must have exactly one defensible answer"
             )
     if lane == "geography_gk":
         # The Arctic Ocean is surrounded by continental coastlines. A common
