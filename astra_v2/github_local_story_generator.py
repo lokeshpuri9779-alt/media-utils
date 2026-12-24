@@ -1356,7 +1356,7 @@ def validate_geography_gk_source_alignment(candidate: dict, sources: list[dict],
         if len(entity_overlap) >= required_entities and len(topic_overlap) >= 2:
             return
     raise ValueError(
-        "geography_gk source topic mismatch: no supplied publisher source names the key geographic entities and supports the claim topic"
+        "geography_gk source alignment does not name the key geographic entities or support the claim topic"
     )
 
 
