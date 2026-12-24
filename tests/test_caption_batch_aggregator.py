@@ -137,7 +137,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(len(history.read_text(encoding="utf-8").splitlines()), 1)
             self.assertTrue((batch / "batch-report.json").is_file())
 
-    def test_entertainment_factual_lane_package_needs_no_source_pack(self):
+    def test_what_if_lane_package_needs_no_source_pack(self):
         with tempfile.TemporaryDirectory() as temp:
             folder = Path(temp) / "science"
             folder.mkdir(parents=True)
@@ -156,7 +156,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             question = "Would you trust the warning, or ignore a radio that cannot explain itself?"
             candidate = {
                 "content_id": "rayvan-" + fingerprint[:20],
-                "content_type": "science_explained",
+                "content_type": "what_if",
                 "caption_duration_profile": "publisher_short_50_60_v1",
                 "title": "The Radio That Heard Tomorrow",
                 "premise": premise,
@@ -164,7 +164,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "question": question,
                 "performance_scenes": [
                     {"role": role, "speech": speech}
-                    for role, speech in zip(FACT_ROLES, lines)
+                    for role, speech in zip(STRUCTURES["what_if"], lines)
                 ],
                 "word_count": sum(len(line.split()) for line in lines) + len(question.split()),
                 "approved": False,
@@ -208,7 +208,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             with patch("astra_v2.caption_batch_aggregator.probe_video_duration", return_value=53.0):
                 validated, package = validate_rendered_package(candidate_path)
 
-            self.assertEqual(validated["content_type"], "science_explained")
+            self.assertEqual(validated["content_type"], "what_if")
             self.assertEqual(package["duration_seconds"], 53.0)
             self.assertNotIn("research_sources", validated)
 
@@ -821,6 +821,18 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertEqual(manifest["factual_claim_count"], 2)
         self.assertFalse(manifest["automated_verification"])
         self.assertTrue(manifest["human_review_required"])
+
+    def test_rendered_factual_lane_requires_direct_publisher_source_pack(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = write_package(Path(directory), "psychology", content_type="psychology")
+            with self.assertRaisesRegex(ValueError, "factual_lane_requires_direct_publisher_source_pack"):
+                validate_rendered_package(path)
+
+    def test_rendered_creative_lane_does_not_require_factual_source_pack(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = write_package(Path(directory), "mystery", content_type="mystery")
+            candidate, _ = validate_rendered_package(path)
+            self.assertEqual(candidate["content_type"], "mystery")
 
     def test_rendered_geography_package_rejects_unrelated_publisher_sources(self):
         with tempfile.TemporaryDirectory() as directory:
