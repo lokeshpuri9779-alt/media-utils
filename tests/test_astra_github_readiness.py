@@ -72,6 +72,9 @@ class GithubReadinessTests(unittest.TestCase):
         # workflows or cancel publisher runs.
         self.assertNotIn("gh workflow disable", health_watch)
         self.assertNotIn("gh run cancel", health_watch)
+        self.assertNotIn("astra-v2-preload.yml", health_watch)
+        self.assertNotIn("gh api", health_watch)
+        self.assertIn("legacy_preload_disabled_by_policy", health_watch)
 
     def test_all_production_paths_pin_the_same_artwork_pack(self):
         publisher, preload, longform = map(read, (PUBLISH, PRELOAD, LONGFORM))
