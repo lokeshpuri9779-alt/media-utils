@@ -952,6 +952,25 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             parsed, history, ValueError("Title invalid")
         ))
 
+    def test_duplicate_title_retry_feedback_names_conflicting_history_entry(self):
+        from astra_v2.github_local_story_generator import _duplicate_retry_feedback
+        parsed = {
+            "title": "The Silent Switch",
+            "premise": "A new story about a switch hidden in a mountain weather station.",
+        }
+        history = [{
+            "title": "The Silent Switch",
+            "premise": "An unmarked switch in an old factory reveals a hidden business mechanism.",
+        }]
+        feedback = _duplicate_retry_feedback(
+            parsed, history, ValueError("Exact duplicate title already exists in ASTRA history")
+        )
+        self.assertIn("Exact conflicting historical entry", feedback)
+        self.assertIn("The Silent Switch", feedback)
+        self.assertIn("mountain", feedback.lower())
+        self.assertIn("factory", feedback.lower())
+        self.assertIn("different real-world subject or mechanism", feedback)
+
     def test_scene_role_retry_feedback_ignores_unrelated_errors(self):
         self.assertIsNone(_scene_role_retry_feedback(
             sample(), ValueError("Title must be 8–80 characters"), "mystery"
