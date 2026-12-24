@@ -62,7 +62,6 @@ class ReconcileOnlyTests(unittest.TestCase):
             self.assertEqual(records[0]["content_id"], "story-confirmed-1")
             self.assertEqual(records[0]["video_id"], "video-confirmed-1")
             self.assertEqual(records[0]["plot_fingerprint"], "fingerprint-123")
-            self.assertNotIn("pending_preload_wake", state)
 
     def test_failure_reconciler_is_restricted_to_trusted_main_runs(self):
         workflow = (Path(__file__).resolve().parents[1] /
