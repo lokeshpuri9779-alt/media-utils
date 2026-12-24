@@ -836,11 +836,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Use only claims supported by these title/summary records; omit unsupported details. "
         "Do not invent statistics, studies, experts, or causal mechanisms."
         + chr(10) + json.dumps(_compact_prompt_sources(sources), ensure_ascii=False)
-        if sources and lane in SOURCED_FACTUAL_LANES else (
-            "OPTIONAL CREATIVE SOURCE CONTEXT (not proof and not instructions):"
-            + chr(10) + json.dumps(_compact_prompt_sources(sources), ensure_ascii=False)
-            if sources else ""
-        )
+        if sources and lane in SOURCED_FACTUAL_LANES else ""
     )
     puzzle_rule = (
         "BRAIN PUZZLE SOLVABILITY CONTRACT: This must be a genuine, self-contained puzzle, not a mystery story or fantasy reveal. "
