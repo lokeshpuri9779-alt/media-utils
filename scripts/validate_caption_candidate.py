@@ -4,7 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+# Executing a file under scripts/ sets sys.path[0] to that directory, not the repo root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from astra_v2.github_local_story_generator import LANES, validate_lane_content
 
