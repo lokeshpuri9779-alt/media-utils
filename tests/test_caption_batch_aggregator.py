@@ -8,9 +8,9 @@ from astra_v2.caption_batch_aggregator import (
     aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
     cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics,
     claim_language_diagnostics, claim_source_overlap_diagnostics,
-    source_alignment_manifest, main,
+    source_alignment_manifest, accepted_unique_candidates, main,
 )
-from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
+from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint, _words
 
 
 def write_package(root: Path, name: str, premise: str = (
@@ -65,7 +65,7 @@ def write_package(root: Path, name: str, premise: str = (
         "performance_scenes": [
             {"role": role, "speech": speech} for role, speech in zip(roles, narration_lines)
         ],
-        "word_count": sum(len(line.split()) for line in narration_lines) + len(question.split()),
+        "word_count": len(_words(" ".join(narration_lines + ([question] if question else [])))),
         "approved": False,
         "production_ready": False,
         "published": False,
@@ -553,6 +553,9 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                         "The guide finds two fresh footprints beside a locked supply hut, but no tracks leading away.",
                         "A loose mirror inside the hut reflects a distant signal lamp onto the snow.",
                         "The guide follows the reflection and discovers a stranded climber waiting for help.",
+                        "The climber explains that the lantern was a distress signal after a sudden fall.",
+                        "The guide radios the rescue team and stays with the climber until help arrives.",
+                        "By dawn, the trail team has safely brought the climber back to camp.",
                     ],
                 },
                 "geography_gk": {
