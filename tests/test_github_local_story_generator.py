@@ -95,6 +95,38 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         validate_lane_content(valid, "india_gk")
 
+    def test_india_gk_rejects_broad_multiple_choice_with_many_valid_options(self):
+        invalid = {
+            "title": "The Forgotten River",
+            "premise": (
+                "The Himalayas influenced ancient India's trade routes and cultural exchanges "
+                "across the northern plains."
+            ),
+            "question": "Which of these is a real geographical feature that shaped ancient India's history?",
+            "performance_scenes": [
+                {
+                    "role": "quiz_hook",
+                    "speech": "The Himalayas influenced trade routes and cultural exchange across ancient India.",
+                },
+                {
+                    "role": "question_or_options",
+                    "speech": (
+                        "Which of these is a real geographical feature that shaped ancient India's history? "
+                        "A) The Himalayas B) The Ganges River C) The Thar Desert D) The Deccan Plateau"
+                    ),
+                },
+                {"role": "answer_reveal", "speech": "The answer is A) The Himalayas."},
+                {
+                    "role": "explanation",
+                    "speech": (
+                        "The Himalayas influenced trade routes and cultural exchanges across ancient India."
+                    ),
+                },
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "must specify a unique, verifiable criterion"):
+            validate_lane_content(invalid, "india_gk")
+
     def test_india_gk_rejects_false_1962_border_agreement_claim(self):
         invalid = {
             "title": "The Unseen Boundary",
