@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -68,6 +70,31 @@ class CaptionCandidateRenderGateTests(unittest.TestCase):
         path = self.write_candidate(candidate)
         with self.assertRaisesRegex(ValueError, "lane mismatch"):
             validate_candidate_file(path, "brain_puzzle")
+
+
+    def test_cli_runs_from_scripts_path_and_reaches_editorial_validator(self):
+        candidate = {
+            "content_type": "brain_puzzle",
+            "content_id": "fixture-sheep-cli",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A farmer has 17 sheep. All but 9 escape. How many sheep remain?"},
+                {"role": "thinking_pause", "speech": "Pause and think before you answer."},
+                {"role": "answer", "speech": "The answer is nine sheep."},
+                {"role": "explanation", "speech": "Because all but nine means nine sheep stayed behind."},
+            ],
+        }
+        path = self.write_candidate(candidate)
+        root = Path(__file__).resolve().parents[1]
+        script = root / "scripts" / "validate_caption_candidate.py"
+        result = subprocess.run(
+            [sys.executable, str(script), "--candidate", str(path), "--lane", "brain_puzzle"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ASTRA_RENDER_EDITORIAL_GATE=passed", result.stdout)
 
     def test_workflow_revalidates_after_generation_and_before_render(self):
         workflow = Path(
