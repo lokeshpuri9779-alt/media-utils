@@ -8,7 +8,7 @@ on:
       - 'scripts/astra_schedule_watchdog.py'
       - 'tests/test_astra_schedule_watchdog.py'
   schedule:
-    - cron: '17,47 * * * *'
+    - cron: '4/5 * * * *'
   workflow_run:
     workflows:
       - "ASTRA Ten-Minute Development Checks"
