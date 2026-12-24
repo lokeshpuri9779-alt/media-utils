@@ -61,7 +61,7 @@ class WatchdogTests(TestCase):
     def test_production_watchdog_checks_caption_generation_every_five_minutes(self):
         workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "astra-schedule-watchdog.yml"
         content = workflow.read_text(encoding="utf-8")
-        self.assertIn("cron: '4/5 * * * *'", content)
+        self.assertIn("cron: '4-59/5 * * * *'", content)
         self.assertIn("ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml", content)
         self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '12'", content)
         self.assertIn("ASTRA_WATCHDOG_AUTO_RECOVERY: '1'", content)
