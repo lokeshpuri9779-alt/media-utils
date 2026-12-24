@@ -223,15 +223,37 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
                     f"what_if scene {index} must keep invented details explicitly hypothetical"
                 )
         return
-    if lane not in FACTUAL_EXPLAINER_LANES:
-        return
     narration = " ".join(
         str(scene.get("speech") or "")
         for scene in scenes if isinstance(scene, dict)
     ) if isinstance(scenes, list) else ""
     combined = " ".join((str(candidate.get("title") or ""),
                          str(candidate.get("premise") or ""),
-                         str(candidate.get("question") or ""), narration))
+                         str(candidate.get("question") or ""),
+                         narration))
+    if lane in SOURCED_FACTUAL_LANES:
+        # Source packs are retrieval leads, not verified evidence. Fail closed
+        # on invented study findings and precise percentages rather than letting
+        # advisory diagnostics pass an unsupported statistic into a rendered Short.
+        unsupported_research_claim = re.search(
+            r"\\b(?:study|survey|experiment|poll|research)\\b.{0,100}"
+            r"\\b(?:found|finds|shows|showed|revealed|proves|proved|confirmed|reports|reported)\\b"
+            r"|\\b(?:found|finds|shows|showed|revealed|proves|proved|confirmed|reports|reported)\\b.{0,100}"
+            r"\\b(?:study|survey|experiment|poll|research)\\b",
+            combined, re.IGNORECASE,
+        )
+        unsupported_percentage = re.search(
+            r"\\b\\d+(?:\\.\\d+)?\\s*(?:%|percent)\\b",
+            combined, re.IGNORECASE,
+        )
+        if unsupported_research_claim or unsupported_percentage:
+            raise ValueError(
+                f"{lane} factual claim gate: research-study findings and precise percentages "
+                "are blocked because supplied source context is unverified; remove the claim "
+                "or use a qualitative, established concept."
+            )
+    if lane not in FACTUAL_EXPLAINER_LANES:
+        return
     match = FICTION_MARKERS.search(combined)
     if match:
         raise ValueError(
