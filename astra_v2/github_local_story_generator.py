@@ -754,14 +754,29 @@ _REUSABLE_MECHANISM_GROUPS = (
 )
 
 
+_HIDDEN_OBJECT_OPTIMIZATION_PLOT_PATTERNS = (
+    r"\b(?:single|one)\b.{0,100}\b(?:unmarked|forgotten|hidden)\b.{0,80}\b(?:switch|dial|button|lever|key|stone|weight)\b",
+    r"\b(?:change|reshape|transform)\s+(?:the\s+)?fate\b",
+    r"\bstruggling\b.{0,120}\b(?:business|company|startup|retail|shop|community|team|organization)\b",
+    r"\bhidden mechanism\b",
+    r"\b(?:optimizing|restoring|reactivating|reviving)\b",
+)
+
+
 def _shares_reusable_mechanism(left: str, right: str) -> bool:
-    """Catch paraphrased reuse of the same signal-from-the-past story mechanism."""
+    """Catch paraphrased reuse of recurring plot mechanics across content lanes."""
     left_terms = _story_reuse_terms(left)
     right_terms = _story_reuse_terms(right)
-    return all(
+    signal_from_past = all(
         bool(left_terms & group) and bool(right_terms & group)
         for group in _REUSABLE_MECHANISM_GROUPS
     )
+    hidden_object_optimization = all(
+        re.search(pattern, left, re.IGNORECASE)
+        and re.search(pattern, right, re.IGNORECASE)
+        for pattern in _HIDDEN_OBJECT_OPTIMIZATION_PLOT_PATTERNS
+    )
+    return signal_from_past or hidden_object_optimization
 
 
 def _candidate_story_text(candidate: dict) -> str:
