@@ -1062,8 +1062,9 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     """Steer exact and near-duplicate retries away from the conflicting history entry."""
     message = str(error)
     exact_duplicate = "Exact duplicate premise already exists in ASTRA history" in message
+    duplicate_title = "Exact duplicate title already exists in ASTRA history" in message
     near_duplicate = "Content premise is too similar to a recent ASTRA Short" in message
-    if not (exact_duplicate or near_duplicate):
+    if not (exact_duplicate or duplicate_title or near_duplicate):
         return None
 
     premise = " ".join(str((parsed or {}).get("premise") or "").split())
@@ -1071,16 +1072,22 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     rejected_tokens = sorted(_content_tokens(title + " " + premise))
 
     matched_history = None
-    if exact_duplicate and premise:
-        fingerprint = _fingerprint(premise)
+    if exact_duplicate or duplicate_title:
+        fingerprint = _fingerprint(premise) if premise else ""
         normalized = premise.casefold()
+        normalized_title = " ".join(title.casefold().split())
         for row in history:
             if not isinstance(row, dict):
                 continue
             prior_premise = " ".join(str(row.get("premise") or "").split())
+            prior_title = " ".join(str(row.get("title") or "").casefold().split())
             prior_fingerprint = row.get("premise_fingerprint") or row.get("fingerprint")
-            if ((prior_fingerprint and prior_fingerprint == fingerprint)
-                    or (prior_premise and prior_premise.casefold() == normalized)):
+            premise_match = exact_duplicate and (
+                (prior_fingerprint and prior_fingerprint == fingerprint)
+                or (prior_premise and prior_premise.casefold() == normalized)
+            )
+            title_match = duplicate_title and normalized_title and normalized_title == prior_title
+            if premise_match or title_match:
                 matched_history = row
                 break
 
