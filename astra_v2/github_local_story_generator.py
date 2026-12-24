@@ -202,6 +202,21 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             r"\b(?:keyhole|lock|fits|matching|pattern|shape|teeth|combination)\b", challenge, re.I
         ):
             raise ValueError("brain_puzzle cannot reveal an unexplained master key")
+        puzzle_text = " ".join((challenge, answer, explanation))
+        gear_direction_claim = (
+            re.search(r"\bgears?\b", puzzle_text, re.I)
+            and re.search(r"\b(?:sequence|order|arrangement)\b", puzzle_text, re.I)
+            and re.search(r"\b(?:same direction|rotate in the same direction)\b", puzzle_text, re.I)
+        )
+        explicit_mesh_pairs = re.findall(
+            r"\b(?:gear\s+)?([A-F])\s+meshes?\s+with\s+(?:gear\s+)?([A-F])\b",
+            challenge, re.I,
+        )
+        if gear_direction_claim and len(explicit_mesh_pairs) < 2:
+            raise ValueError(
+                "brain_puzzle gear-direction sequence is underconstrained: state explicit pairwise "
+                "meshing relationships; labels and a proposed order do not establish rotation direction"
+            )
         return
     if lane == "money_business":
         if not isinstance(scenes, list) or not scenes:
