@@ -220,6 +220,18 @@ class WatchdogTests(TestCase):
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
+    def test_active_push_triggered_caption_run_blocks_duplicate_recovery(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record(
+                "2026-10-22T11:40:00Z", event="push",
+                status="in_progress", conclusion=None,
+            )
+        ], max_gap=10)
+        self.assertTrue(result["alert"])
+        self.assertEqual(result["active_caption_runs"], 1)
+        self.assertEqual(result["recovery_skipped_reason"], "caption_run_already_active")
+        dispatch.assert_not_called()
+
 
 if __name__ == "__main__":
     import unittest

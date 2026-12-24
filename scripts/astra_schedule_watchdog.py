@@ -69,7 +69,13 @@ def main():
         key=lambda run: run["created_at"], reverse=True,
     )
     latest_schedule = scheduled[0] if scheduled else None
-    latest_activity = max(main_runs, key=lambda run: run["created_at"], default=None)
+    # Push-triggered runs can keep an active caption job from being duplicated,
+    # but unrelated commits must never reset the production-activity clock.
+    activity_runs = [
+        run for run in main_runs
+        if run.get("event") in {"schedule", "workflow_dispatch"}
+    ]
+    latest_activity = max(activity_runs, key=lambda run: run["created_at"], default=None)
     age = (
         round((NOW - parse_time(latest_activity["created_at"])).total_seconds() / 60, 1)
         if latest_activity else None
