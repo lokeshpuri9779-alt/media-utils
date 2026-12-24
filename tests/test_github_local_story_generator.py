@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_india_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
+from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -858,10 +858,28 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Avoid generic AI defaults and repeated tropes", prompt)
         self.assertIn("LOKI THE GAME CHANGER", prompt)
 
-    def test_batch_aggregator_does_not_require_research_source_packs(self):
+    def test_batch_aggregator_applies_source_triage_only_to_claim_sensitive_lanes(self):
+        from astra_v2.caption_batch_aggregator import source_alignment_manifest
+
+        creative = source_alignment_manifest({
+            "content_type": "mystery",
+            "performance_scenes": [],
+        })
+        self.assertFalse(creative["human_review_required"])
+        self.assertTrue(creative["all_factual_claims_have_candidate_source"])
+
+        factual = source_alignment_manifest({
+            "content_type": "geography_gk",
+            "performance_scenes": [
+                {"role": "surprising_fact", "speech": "The Arctic shelf is contested."},
+                {"role": "explanation", "speech": "Greenland, Denmark, and Canada are involved."},
+            ],
+        })
+        self.assertTrue(factual["human_review_required"])
+        self.assertFalse(factual["all_factual_claims_have_candidate_source"])
         source = Path("astra_v2/caption_batch_aggregator.py").read_text(encoding="utf-8")
-        self.assertNotIn("SOURCED_FACTUAL_LANES", source)
-        self.assertNotIn("validate_source_pack", source)
+        self.assertIn("source_alignment_manifest(candidate)", source)
+        self.assertIn("validate_source_pack", source)
 
     def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
