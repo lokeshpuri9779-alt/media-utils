@@ -10,7 +10,7 @@ The repository includes a GitHub Actions deployment workflow. Add these **reposi
 - \`CLOUDFLARE_ACCOUNT_ID\`: Cloudflare account ID.
 - \`ASTRA_SCHEDULER_GITHUB_TOKEN\`: GitHub fine-grained token scoped only to \`lokeshpuri9779-alt/media-utils\`, with **Actions: Read and write**. The deploy workflow installs it as the Worker secret \`GITHUB_TOKEN\`.
 
-Never commit any of these tokens. After the PR is merged, \`Deploy ASTRA Cloudflare Caption Scheduler\` runs on \`main\`; it deploys the Worker and sets its GitHub token secret. It can also be run manually from the GitHub Actions tab after the secrets are configured.
+Never commit any of these tokens. The deployment workflow is **manual-only**. After the secrets are configured, open GitHub Actions → `Deploy ASTRA Cloudflare Caption Scheduler` → **Run workflow**, select `main`, and start the deployment. The workflow deploys the Worker and installs its GitHub token secret. It does not deploy automatically on pushes or pull-request merges.
 
 Confirm the Cron Trigger \`*/5 * * * *\` is visible in Cloudflare Worker settings and inspect Worker logs. If the deployment workflow reports missing secrets, add them and rerun it.
 
