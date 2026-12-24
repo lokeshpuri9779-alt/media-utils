@@ -365,7 +365,7 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         )
         if indian_ocean_no_land_claim:
             raise ValueError(
-                "geography lane factual correction: the Indian Ocean has extensive continental "
+                "geography lane factual correction: the Indian Ocean is bordered by Africa, Asia, and Australia; "
                 "coastlines and land boundaries; the sea commonly described as having no land "
                 "boundary is the Sargasso Sea. Correct the named sea and explain its current-defined "
                 "boundaries accurately."
