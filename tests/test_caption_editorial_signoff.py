@@ -125,6 +125,17 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
                 ValueError, "editorial_factual_source_record_invalid"):
             _validate_source_evidence(self._factual_packet([source]))
 
+    def test_factual_lane_accepts_collector_source_field(self):
+        # trend_source_collector emits publisher identity under "source".
+        source = {
+            "title": "A source title",
+            "url": "https://example.org/research",
+            "source": "Example Research Publisher",
+            "publisher_domain": "example.org",
+            "summary": "A sufficiently detailed source summary with more than forty characters.",
+        }
+        _validate_source_evidence(self._factual_packet([source]))
+
     def test_factual_lane_requires_auditable_source_metadata(self):
         source = {
             "title": "A source title",
