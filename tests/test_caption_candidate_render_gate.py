@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -59,6 +61,30 @@ class CaptionCandidateRenderGateTests(unittest.TestCase):
             validate_candidate_file(path, "brain_puzzle")["content_id"],
             "fixture-sheep",
         )
+
+    def test_cli_imports_repository_package_when_run_outside_repo_root(self):
+        candidate = {
+            "content_type": "brain_puzzle",
+            "content_id": "fixture-sheep-cli",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A farmer has 17 sheep. All but 9 escape. How many sheep remain?"},
+                {"role": "thinking_pause", "speech": "Pause and think before you answer."},
+                {"role": "answer", "speech": "The answer is nine sheep."},
+                {"role": "explanation", "speech": "Because all but nine means nine sheep stayed behind."},
+            ],
+        }
+        path = self.write_candidate(candidate)
+        script = Path(__file__).resolve().parents[1] / "scripts" / "validate_caption_candidate.py"
+        with tempfile.TemporaryDirectory() as working_directory:
+            result = subprocess.run(
+                [sys.executable, str(script), "--candidate", str(path), "--lane", "brain_puzzle"],
+                cwd=working_directory,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ASTRA_RENDER_EDITORIAL_GATE=passed", result.stdout)
 
     def test_rejects_candidate_from_a_different_lane(self):
         candidate = {
