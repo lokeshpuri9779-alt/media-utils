@@ -968,6 +968,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn('--sources-file "output/${{ matrix.lane }}/research-sources.json"', batch)
         self.assertIn("No direct publisher evidence; factual lane must not render", batch)
         self.assertNotIn("Optional source collection failed", batch)
+        source_step = batch.split("Collect required direct-publisher evidence for factual lanes", 1)[1].split("Generate original Short on this runner", 1)[0]
+        self.assertNotIn("<<'PY'", source_step)
 
     def test_every_sourced_factual_lane_has_a_collector_query(self):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
