@@ -51,6 +51,18 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", RELEASE)
         self.assertIn("Seal verified release bundle", RELEASE)
 
+    def test_live_upload_consumes_durable_attempt_before_youtube_call(self):
+        reserve = PUBLISH.index("Reserve durable one-time attempt before upload")
+        upload = PUBLISH.index("Upload one caption-only Short")
+        reconcile = PUBLISH.index("Reconcile confirmed publication to durable ASTRA history")
+        self.assertLess(reserve, upload)
+        self.assertLess(upload, reconcile)
+        self.assertIn("python -m astra_v2.caption_lane_attempt_ledger", PUBLISH)
+        self.assertIn("--attempt-ledger", PUBLISH)
+        self.assertIn("git push origin HEAD:refs/heads/astra-state", PUBLISH)
+        self.assertIn("steps.reserve-attempt.outputs.state_sha", PUBLISH)
+        self.assertIn("attempt_ledger_path", (ROOT / "astra_v2/caption_lane_single_upload.py").read_text())
+
     def test_manual_single_item_mode_remains_protected_and_one_shot(self):
         self.assertIn("ASTRA_CAPTION_PUBLISH_MODE: ${{ inputs.mode }}", PUBLISH)
         self.assertIn("MODE: ${{ inputs.mode }}", PUBLISH)
