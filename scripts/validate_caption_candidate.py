@@ -14,7 +14,8 @@ if str(REPOSITORY_ROOT) not in sys.path:
 
 from astra_v2.caption_batch_aggregator import source_alignment_manifest
 from astra_v2.github_local_story_generator import (
-    LANES, validate_lane_content, validate_india_gk_source_alignment, validate_source_pack,
+    LANES, validate_lane_content, validate_geography_source_alignment,
+    validate_india_gk_source_alignment, validate_source_pack,
 )
 
 
@@ -35,6 +36,8 @@ def validate_candidate_file(candidate_path: str | Path, expected_lane: str) -> d
         sources = validate_source_pack(candidate.get("research_sources") or [], expected_lane)
         validate_india_gk_source_alignment(candidate, sources, expected_lane)
     if expected_lane == "geography_gk":
+        sources = validate_source_pack(candidate.get("research_sources") or [], expected_lane)
+        validate_geography_source_alignment(candidate, sources, expected_lane)
         manifest = source_alignment_manifest(candidate)
         if not manifest["all_factual_claims_have_candidate_source"]:
             raise ValueError(
