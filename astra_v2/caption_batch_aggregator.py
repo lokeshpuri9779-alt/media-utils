@@ -478,7 +478,7 @@ def source_alignment_manifest(candidate: dict) -> dict:
     diagnostics = claim_source_overlap_diagnostics([candidate])
     excluded_roles = {
         "question", "question_or_options", "curiosity_hook", "quiz_hook",
-        "news_hook", "hypothetical_setup", "hook",
+        "news_hook", "hypothetical_setup", "why_it_matters", "hook",
     }
     required = []
     for finding in diagnostics:
