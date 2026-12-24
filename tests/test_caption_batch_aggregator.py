@@ -23,7 +23,7 @@ def write_package(root: Path, name: str, premise: str = (
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
     lines = [
-        "The observatory flashed once despite having no electricity.",
+        "This fictional mystery begins when the observatory flashes despite having no electricity.",
         "Its caretaker vanished decades earlier, leaving the telescope locked.",
         "A student noticed flashes matched stars missing from tonight's sky.",
         "She compared old charts and found one star had shifted.",
@@ -33,6 +33,21 @@ def write_package(root: Path, name: str, premise: str = (
     ]
     question = "Would you have understood the signal before the final flash?"
     roles = STRUCTURES.get(content_type, ROLES)
+    if content_type == "brain_puzzle":
+        question = "How many sheep remain?"
+        lines = [
+            "A farmer has seventeen sheep. All but nine escape. How many remain?",
+            "Pause. Think. Guess before the answer.",
+            "The answer is nine sheep remain.",
+            "Because all but nine escape means nine did not escape, so nine remain.",
+        ]
+    if content_type == "what_if":
+        lines = [
+            "What if the observatory flashed once despite having no electricity?",
+            "Imagine its caretaker vanished decades earlier, leaving the telescope locked.",
+            "Suppose a student noticed flashes matched stars missing from tonight's sky.",
+            "If she restored the warning system, the village would have time to prepare.",
+        ]
     narration_lines = lines[:len(roles)]
     candidate = {
         "content_id": "rayvan-" + fingerprint[:20],
@@ -188,6 +203,31 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(validated["content_type"], "science_explained")
             self.assertEqual(package["duration_seconds"], 53.0)
             self.assertNotIn("research_sources", validated)
+
+    def test_rendered_package_rejects_unsolvable_brain_puzzle(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(
+                Path(temp), "unsolvable-puzzle", content_type="brain_puzzle"
+            )
+            candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
+            candidate["performance_scenes"][0]["speech"] = (
+                "In a dimly lit attic, a single unmarked brass weight in an old watchmaker's shop "
+                "could change the fate of a struggling antique store by revealing a hidden mechanism."
+            )
+            candidate["performance_scenes"][2]["speech"] = (
+                "The brass weight is a weight for balancing the antique store's scales."
+            )
+            candidate["performance_scenes"][3]["speech"] = (
+                "Because the weight balances the scales, it could improve accurate inventory measurements."
+            )
+            candidate["word_count"] = (
+                sum(len(scene["speech"].split()) for scene in candidate["performance_scenes"])
+                + len(candidate["question"].split())
+            )
+            candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
+            with self.assertRaisesRegex(
+                    ValueError, "brain_puzzle challenge must state a clear solvable question"):
+                validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
