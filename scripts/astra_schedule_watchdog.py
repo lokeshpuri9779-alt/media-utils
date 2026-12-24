@@ -11,6 +11,7 @@ import urllib.request
 API = "https://api.github.com"
 OWNER_REPO = os.environ["GITHUB_REPOSITORY"]
 WORKFLOW = os.environ.get("ASTRA_CAPTION_WORKFLOW", "astra-parallel-caption-batch.yml")
+TARGET_LABEL = os.environ.get("ASTRA_WATCHDOG_TARGET_LABEL", "caption generation")
 MAX_GAP_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_MAX_GAP_MINUTES", "390"))
 FAILURE_RETRY_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES", "45"))
 RECOVERY_COOLDOWN_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES", "90"))
