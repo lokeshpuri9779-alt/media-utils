@@ -99,7 +99,7 @@ def main():
     ref = os.getenv("GITHUB_REF", "")
     upstream_branch = os.getenv("ASTRA_WATCHDOG_UPSTREAM_BRANCH", "")
     upstream_workflow = os.getenv("ASTRA_WATCHDOG_UPSTREAM_WORKFLOW", "")
-    auto_enabled = os.getenv("ASTRA_WATCHDOG_AUTO_RECOVERY", "1") == "1"
+    auto_enabled = os.getenv("ASTRA_WATCHDOG_AUTO_RECOVERY", "0") == "1"
     trusted_direct_trigger = event in {"schedule", "workflow_dispatch"} and ref == "refs/heads/main"
     trusted_scheduled_probe = (
         event == "workflow_run"
