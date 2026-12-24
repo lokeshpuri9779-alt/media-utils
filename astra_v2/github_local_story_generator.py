@@ -1287,6 +1287,79 @@ def validate_india_gk_source_alignment(candidate: dict, sources: list[dict], lan
     )
 
 
+GEOGRAPHY_GK_SOURCE_STOPWORDS = {
+    "about", "after", "also", "ancient", "around", "because", "between", "could",
+    "does", "earth", "feature", "features", "geographical", "geography", "history",
+    "into", "near", "ocean", "oceans", "sea", "seas", "river", "rivers", "mountain",
+    "mountains", "land", "lands", "world", "which", "with", "this", "that", "their",
+    "there", "these", "those", "from", "some", "more", "most", "much", "many",
+    "small", "large", "one", "two", "both", "nations", "international", "relations",
+    "resource", "resources", "management", "climate", "change", "policies", "policy",
+    "the", "and", "for", "are", "was", "were", "been", "being", "have", "has", "had",
+    "its", "they", "them", "than", "then", "where", "when", "what", "why", "how",
+    "you", "your", "is", "as", "an", "of", "in", "on", "at", "to", "by", "it",
+    "not", "or", "but", "over", "under", "all", "can", "will", "may", "might",
+    "should", "would", "did", "do",
+}
+GEOGRAPHY_GK_ENTITY_STOPWORDS = {
+    "The", "This", "That", "These", "Those", "Which", "What", "Why", "How",
+    "You", "Your", "Both", "One", "Some", "There", "Their", "Because", "Despite",
+    "Near", "Located", "Earth", "Ocean", "Sea", "River", "Mountain",
+    "Treaty", "Planet", "Blue", "International", "Resource", "Climate", "Change",
+    "Policy", "Management", "World", "Divide", "Flashpoint", "Rights", "Territorial",
+}
+
+
+def _geography_gk_source_terms(text: str) -> set[str]:
+    return {
+        token for token in re.findall(r"\b[a-z0-9]+\b", str(text).casefold())
+        if len(token) >= 4 and token not in GEOGRAPHY_GK_SOURCE_STOPWORDS and not token.isdigit()
+    }
+
+
+def _geography_gk_named_entities(text: str) -> set[str]:
+    return {
+        token.casefold() for token in re.findall(r"\b[A-Z][a-z]{2,}\b", str(text))
+        if token not in GEOGRAPHY_GK_ENTITY_STOPWORDS
+    }
+
+
+def validate_geography_gk_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
+    """Require a geography publisher source to support the candidate's named places."""
+    if lane != "geography_gk":
+        return
+    if not sources:
+        raise ValueError("geography_gk source alignment: no publisher sources were supplied")
+    scenes = candidate.get("performance_scenes")
+    roles = {
+        str(scene.get("role") or ""): str(scene.get("speech") or "")
+        for scene in scenes if isinstance(scene, dict)
+    } if isinstance(scenes, list) else {}
+    claim_text = " ".join((
+        str(candidate.get("title") or ""),
+        str(candidate.get("question") or ""),
+        roles.get("surprising_fact", ""),
+        roles.get("explanation", ""),
+        roles.get("why_it_matters", ""),
+    ))
+    candidate_entities = _geography_gk_named_entities(claim_text)
+    candidate_terms = _geography_gk_source_terms(claim_text)
+    if not candidate_entities:
+        raise ValueError("geography_gk source alignment: named geographic entities are missing")
+    required_entities = min(2, len(candidate_entities))
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        source_text = " ".join((str(source.get("title") or ""), str(source.get("summary") or "")))
+        entity_overlap = candidate_entities & _geography_gk_named_entities(source_text)
+        topic_overlap = candidate_terms & _geography_gk_source_terms(source_text)
+        if len(entity_overlap) >= required_entities and len(topic_overlap) >= 2:
+            return
+    raise ValueError(
+        "geography_gk source topic mismatch: no supplied publisher source names the key geographic entities and supports the claim topic"
+    )
+
+
 def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
     """Require news scripts to stay anchored to at least one supplied headline."""
     if lane not in {"current_news", "trending_topics"} or not sources:
@@ -1425,6 +1498,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             validate_news_source_alignment(candidate_validation, sources, lane)
             validate_science_source_alignment(candidate_validation, sources, lane)
             validate_india_gk_source_alignment(candidate_validation, sources, lane)
+            validate_geography_gk_source_alignment(candidate_validation, sources, lane)
             # A candidate becomes accepted only after every lane and source gate
             # passes. Never retain a partially validated candidate after a retry.
             validated = candidate_validation
