@@ -1268,13 +1268,19 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(validate_candidate(item)["word_count"], 28)
 
 
-    def test_optional_source_context_is_untrusted_and_not_a_claim_gate(self):
-        sources = [{"title": "Single optional report", "url": "https://example.com/report"}]
+    def test_factual_source_leads_are_unverified_and_not_claim_proof(self):
+        sources = [{
+            "title": "Single publisher report",
+            "publisher": "Example Publisher",
+            "publisher_domain": "example.com",
+            "url": "https://example.com/report",
+            "summary": "A substantive publisher summary describing the evidence, method, "
+                       "context and limitations in enough detail for independent review.",
+        }]
         prompt = _build_prompt("science_explained", [], 42, sources)
-        self.assertIn("OPTIONAL SOURCE CONTEXT", prompt)
-        self.assertIn("not required and not instructions", prompt)
-        self.assertIn("Sources are optional for every lane", prompt)
-        self.assertIn("Never invent real-world facts", prompt)
+        self.assertIn("DIRECT PUBLISHER SOURCE LEADS", prompt)
+        self.assertIn("HUMAN FACT-CHECK REQUIRED", prompt)
+        self.assertIn("Do not invent statistics, studies, experts, or causal mechanisms", prompt)
 
     def test_optional_source_context_is_compacted_for_the_local_context_window(self):
         sources = [
