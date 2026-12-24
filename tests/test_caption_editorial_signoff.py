@@ -134,6 +134,23 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
         }
         _validate_source_evidence(self._factual_packet([source]))
 
+    def test_packet_source_manifest_must_match_candidate(self):
+        source = {
+            "title": "A source title",
+            "url": "https://example.org/research",
+            "publisher": "Example Research Publisher",
+            "summary": "A sufficiently detailed source summary with more than forty characters.",
+        }
+        packet = self._factual_packet([source])
+        candidate = json.loads((self.root / "candidate.json").read_text())
+        candidate["content_type"] = "science_explained"
+        candidate["research_sources"] = [source]
+        _validate_source_evidence(packet, candidate)
+        packet["research_sources"][0]["title"] = "Substituted source"
+        with self.assertRaisesRegex(
+                ValueError, "editorial_source_manifest_candidate_mismatch"):
+            _validate_source_evidence(packet, candidate)
+
     def test_factual_lane_requires_source_verification_to_remain_applicable(self):
         packet = self._factual_packet([{
             "title": "A source title",
