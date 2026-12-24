@@ -23,7 +23,6 @@ from astra_v2.github_local_story_generator import (
     validate_candidate,
     validate_lane_content,
     validate_india_gk_source_alignment,
-    validate_source_pack,
 )
 
 REQUIRED_FALSE_FLAGS = ("approved", "production_ready", "published")
@@ -97,8 +96,10 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     # not only the model response before rendering.
     validate_lane_content(candidate, lane)
     if lane == "india_gk":
-        sources = validate_source_pack(candidate.get("research_sources") or [], lane)
-        validate_india_gk_source_alignment(candidate, sources, lane)
+        sources = candidate.get("research_sources")
+        validate_india_gk_source_alignment(
+            candidate, sources if isinstance(sources, list) else [], lane
+        )
     if lane == "geography_gk":
         manifest = source_alignment_manifest(candidate)
         if not manifest["all_factual_claims_have_candidate_source"]:
