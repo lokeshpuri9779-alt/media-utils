@@ -41,6 +41,7 @@ on:
       - 'tests/fixtures/performance_short_preview.json'
       - 'tests/render_performance_short_preview.py'
       - 'tests/verify_studio_preview.py'
+      - 'tests/test_studio_full_preview_workflow.py'
       - '.github/workflows/studio-full-preview-qa.yml'
 concurrency:
   group: astra-full-studio-preview-qa-v3
