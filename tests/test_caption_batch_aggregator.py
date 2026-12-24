@@ -655,6 +655,53 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertFalse(manifest["automated_verification"])
         self.assertTrue(manifest["human_review_required"])
 
+    def test_rendered_geography_package_rejects_unrelated_publisher_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = write_package(Path(directory), "arctic", content_type="geography_gk")
+            candidate = json.loads(path.read_text(encoding="utf-8"))
+            premise = "A remote, unmarked ice shelf in the Arctic Ocean has become a flashpoint for geopolitical tension between two nations."
+            question = "Why is this seemingly insignificant ice shelf causing such intense international conflict?"
+            lines = [
+                "You have probably heard of the Antarctic Treaty, but what about the Arctic?",
+                "A small, unmarked ice shelf in the Arctic Ocean is sparking a fierce dispute between two nations over territorial claims and resource rights.",
+                "This ice shelf, located near the northernmost tip of Greenland, has become a flashpoint because both Denmark and Canada are claiming it as part of their respective territories.",
+                "The dispute highlights implications for international relations, resource management, and climate change policies.",
+            ]
+            fingerprint = _fingerprint(premise)
+            candidate.update({
+                "title": "The Arctic Divide",
+                "premise": premise,
+                "premise_fingerprint": fingerprint,
+                "content_id": "rayvan-" + fingerprint[:20],
+                "question": question,
+                "performance_scenes": [
+                    {"role": role, "speech": speech}
+                    for role, speech in zip(STRUCTURES["geography_gk"], lines)
+                ],
+                "word_count": sum(len(line.split()) for line in lines) + len(question.split()),
+                "research_sources": [
+                    {
+                        "title": "How Much of Earth's Surface Do Oceans Cover?",
+                        "url": "https://www.jagranjosh.com/general-knowledge/how-much-earth-does-ocean-cover-1820007319-1",
+                        "published": "2026-03-26T03:59:00+00:00",
+                        "publisher": "Jagran Josh",
+                        "publisher_domain": "jagranjosh.com",
+                        "summary": "Earth is called the Blue Planet because abundant water is visible from space. This water is primarily in the form of oceans.",
+                    },
+                    {
+                        "title": "Inside Earth's Most Complicated Ocean Border",
+                        "url": "https://www.msn.com/en-au/news/other/inside-earth-s-most-complicated-ocean-border/vi-AA2hvr0U",
+                        "published": "2026-11-15T16:00:00+00:00",
+                        "publisher": "MSN",
+                        "publisher_domain": "msn.com",
+                        "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders. Iran hits eight oil tankers.",
+                    },
+                ],
+            })
+            path.write_text(json.dumps(candidate), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "geography_gk source topic mismatch"):
+                validate_rendered_package(path)
+
     def test_source_alignment_manifest_accepts_relevant_summary_for_human_review(self):
         candidate = {
             "content_type": "psychology",
