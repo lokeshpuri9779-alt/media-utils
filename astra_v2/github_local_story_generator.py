@@ -728,8 +728,9 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         reason = similarity_conflicts[0]["reason"]
         if reason == "duplicate_title":
             raise ValueError("Exact duplicate title already exists in ASTRA history")
-        if reason != "exact_duplicate":
-            raise ValueError("Content premise is too similar to a recent ASTRA Short")
+        if reason == "exact_duplicate":
+            raise ValueError("Exact duplicate premise already exists in ASTRA history")
+        raise ValueError("Content premise is too similar to a recent ASTRA Short")
 
     return {
         "title": title,
