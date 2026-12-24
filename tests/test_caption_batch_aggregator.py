@@ -484,6 +484,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 ),
                 "url": "https://example.org/himalayas",
                 "publisher": "Example Geography",
+                "published": "2026-12-01T00:00:00+00:00",
                 "publisher_domain": "example.org",
             }]
             lane_content = {
