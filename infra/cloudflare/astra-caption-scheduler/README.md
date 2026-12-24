@@ -2,21 +2,17 @@
 
 This is an external, free-tier cron fallback for GitHub's unreliable scheduled events. It dispatches only the existing caption-generation workflow. It does not preload story/video assets, approve candidates, create release signatures, or publish to YouTube.
 
-## Deploy
+## Deploy without an always-on PC
 
-The repository includes a manual GitHub Actions deployment workflow.
+The repository includes a GitHub Actions deployment workflow. Add these **repository secrets** in GitHub Settings → Secrets and variables → Actions:
 
-1. Create a Cloudflare API token with Workers Scripts **Edit** permission for the account.
-2. Create a GitHub fine-grained token scoped only to lokeshpuri9779-alt/media-utils, with **Actions: Read and write**.
-3. Add these repository Actions secrets (Settings → Secrets and variables → Actions):
-   - CLOUDFLARE_API_TOKEN
-   - CLOUDFLARE_ACCOUNT_ID
-   - ASTRA_GITHUB_TOKEN (the fine-grained GitHub token from step 2)
-4. Open Actions → **ASTRA Cloudflare Scheduler Deploy** → Run workflow.
+- \`CLOUDFLARE_API_TOKEN\`: Cloudflare API token with permission to edit Workers Scripts for the target account.
+- \`CLOUDFLARE_ACCOUNT_ID\`: Cloudflare account ID.
+- \`ASTRA_SCHEDULER_GITHUB_TOKEN\`: GitHub fine-grained token scoped only to \`lokeshpuri9779-alt/media-utils\`, with **Actions: Read and write**. The deploy workflow installs it as the Worker secret \`GITHUB_TOKEN\`.
 
-The deployment workflow publishes the Worker, then transfers ASTRA_GITHUB_TOKEN into the Cloudflare Worker secret GITHUB_TOKEN. No token is stored in the repository or printed in logs.
+Never commit any of these tokens. After the PR is merged, \`Deploy ASTRA Cloudflare Caption Scheduler\` runs on \`main\`; it deploys the Worker and sets its GitHub token secret. It can also be run manually from the GitHub Actions tab after the secrets are configured.
 
-5. Confirm the Cron Trigger */5 * * * * is visible in Cloudflare Worker settings and inspect Worker logs. The public /health endpoint reports only service status.
+Confirm the Cron Trigger \`*/5 * * * *\` is visible in Cloudflare Worker settings and inspect Worker logs. If the deployment workflow reports missing secrets, add them and rerun it.
 
 ## Behaviour
 
