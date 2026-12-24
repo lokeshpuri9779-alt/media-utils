@@ -171,7 +171,7 @@ jobs:
         with:
           name: astra-original-visual-pack
           run-id: 45008240518
-          github-token: \${{ github.token }}
+          github-token: ${{ github.token }}
           path: runtime-artifacts/download
       - name: Report full Studio preview skipped because its verified asset pack is unavailable
         if: steps.restore_pack.outcome != 'success'
