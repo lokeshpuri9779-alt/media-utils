@@ -143,7 +143,7 @@ class CaptionCandidateRenderGateTests(unittest.TestCase):
             ],
         }
         path = self.write_candidate(candidate)
-        with self.assertRaisesRegex(ValueError, "does not name the key geographic entities"):
+        with self.assertRaisesRegex(ValueError, "geography_gk source alignment missing"):
             validate_candidate_file(path, "geography_gk")
 
     def test_rejects_candidate_from_a_different_lane(self):
