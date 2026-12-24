@@ -17,7 +17,9 @@ permissions:
 jobs:
   # Fetch the immutable reviewed pack once per workflow run. Matrix lanes
   # restore this same-run artifact, avoiding nine external Actions API lookups.
+  # Disabled: no story/video asset preloading under the current production policy.
   prepare-visual-pack:
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -41,6 +43,7 @@ jobs:
           retention-days: 1
 
   preload:
+    if: false
     needs: prepare-visual-pack
     strategy:
       fail-fast: false

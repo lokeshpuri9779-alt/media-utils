@@ -46,9 +46,11 @@ class GithubReadinessTests(unittest.TestCase):
             self.assertIn(pinned, requirements)
             self.assertIn(pinned, publisher)
 
-    def test_nine_lane_preload_and_verified_publisher_are_separate_event_driven_stages(self):
+    def test_legacy_preload_workflow_is_disabled_and_verified_publisher_is_separate(self):
         preload, longform, publisher = map(read, (PRELOAD, LONGFORM, PUBLISH))
         self.assertIn("workflow_dispatch:", preload)
+        self.assertIn("  prepare-visual-pack:\n    if: false", preload)
+        self.assertIn("  preload:\n    if: false", preload)
         self.assertNotIn("schedule:", preload)
         self.assertNotIn("workflow_dispatch:", longform)
         self.assertIn("workflow_run:", longform)
@@ -62,13 +64,17 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", preload)
         self.assertIn("group: astra-v2-publishing", publisher)
         self.assertIn("cancel-in-progress: false", publisher)
-        self.assertIn("ASTRA_PUBLISHER_WORKFLOW: astra-v2-preload.yml",
-                      read(ROOT / ".github/workflows/astra-schedule-watchdog.yml"))
+        watchdog = read(ROOT / ".github/workflows/astra-schedule-watchdog.yml")
+        self.assertIn("ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml", watchdog)
+        self.assertIn("never preloads story/video assets", watchdog)
         health_watch = read(ROOT / ".github/workflows/astra-v2-health-watch.yml")
         # The separate health watch is diagnostic only; it must not disable
         # workflows or cancel publisher runs.
         self.assertNotIn("gh workflow disable", health_watch)
         self.assertNotIn("gh run cancel", health_watch)
+        self.assertNotIn("astra-v2-preload.yml", health_watch)
+        self.assertNotIn("gh api", health_watch)
+        self.assertIn("legacy_preload_disabled_by_policy", health_watch)
 
     def test_all_production_paths_pin_the_same_artwork_pack(self):
         publisher, preload, longform = map(read, (PUBLISH, PRELOAD, LONGFORM))
@@ -197,17 +203,15 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("ASTRA_GEMINI_RENDERER_AWARE_WRITING: '1'", preload)
 
 
-    def test_pending_status_poller_only_wakes_preload_after_confirmed_public_upload(self):
+    def test_pending_status_poller_only_reconciles_existing_uploads_without_preload(self):
         workflow = read(ROOT / ".github/workflows/astra-v2-pending-status-poller.yml")
         controller = read(ROOT / "astra_v2/reconcile_only.py")
         self.assertIn("- cron: '*/5 * * * *'", workflow)
         self.assertIn("python -m astra_v2.reconcile_only", workflow)
-        self.assertIn("pending_preload_wake", controller)
-        self.assertIn("confirmed_ids", workflow)
-        self.assertIn('["gh", "workflow", "run", "astra-v2-preload.yml"', workflow)
-        self.assertIn("recent_success", workflow)
-        self.assertIn("public and processed", workflow)
-        self.assertIn("actions: write", workflow)
+        self.assertNotIn("pending_preload_wake", controller)
+        self.assertNotIn("astra-v2-preload.yml", workflow)
+        self.assertNotIn("actions: write", workflow)
+        self.assertIn("Confirm preload remains disabled", workflow)
         self.assertIn("group: astra-v2-publishing", workflow)
         self.assertIn("cancel-in-progress: false", workflow)
         self.assertNotIn("youtube.upload(", controller)

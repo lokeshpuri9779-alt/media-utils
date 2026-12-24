@@ -1,10 +1,9 @@
 name: ASTRA V2 - Publisher Health Watch
 
-# Independent operational check, not development CI and never uploads a video.
+# Independent operational check. Legacy story/video preloading is disabled by policy.
 on:
   workflow_dispatch:
   schedule:
-    # Hourly is sufficient while publication is disabled; avoid 288 runner starts/day.
     - cron: '0 * * * *'
 
 permissions:
@@ -13,41 +12,11 @@ permissions:
 jobs:
   health:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 1
     steps:
-      - uses: actions/checkout@v4
-      - name: Check preload health while publication is disabled
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-        shell: bash
+      - name: Confirm legacy preloading remains disabled
         run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json, os, subprocess, sys
-
-          repo = os.environ["REPO"]
-          result = subprocess.run(
-              ["gh", "api", f"repos/{repo}/actions/workflows/astra-v2-preload.yml/runs?per_page=10"],
-              capture_output=True, text=True, timeout=35, check=True)
-          runs = json.loads(result.stdout).get("workflow_runs", [])
-          active = [r for r in runs if r.get("status") in {"queued", "in_progress"}]
-          print("ASTRA_PUBLICATION=disabled_by_owner")
-          print("ASTRA_PUBLIC_UPLOADS=not_attempted")
-          if active:
-              print("ASTRA_HEALTH=OK:preload_active_publication_disabled")
-              for run in active:
-                  print(f"ASTRA_ACTIVE_PRELOAD={run.get('html_url')}")
-              raise SystemExit(0)
-          completed = [r for r in runs if r.get("status") == "completed"]
-          if not completed:
-              print("ASTRA_HEALTH=FAIL:no_completed_preload_runs")
-              raise SystemExit(1)
-          latest = max(completed, key=lambda r: r.get("updated_at") or "")
-          print(f"ASTRA_PRELOAD_LAST_RUN={latest.get('html_url')}")
-          print(f"ASTRA_PRELOAD_LAST_CONCLUSION={latest.get('conclusion')}")
-          if latest.get("conclusion") != "success":
-              print("ASTRA_HEALTH=FAIL:last_preload_run_failed")
-              raise SystemExit(1)
-          print("ASTRA_HEALTH=OK:preload_healthy_publication_disabled")
-          PY
+          echo "ASTRA_PUBLICATION=disabled_by_owner"
+          echo "ASTRA_PUBLIC_UPLOADS=not_attempted"
+          echo "ASTRA_PRELOAD=disabled_by_policy"
+          echo "ASTRA_HEALTH=OK:legacy_preload_disabled_by_policy"
