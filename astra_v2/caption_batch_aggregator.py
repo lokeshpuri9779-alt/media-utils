@@ -95,24 +95,22 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("candidate content_type is missing or unsupported")
     validated = validate_candidate(candidate, history=[], lane=lane,
                                       duration_profile=profile_for(candidate))
-    # Recheck the lanes with hard fail-closed semantic gates against the final
-    # package. Other factual lanes still require signed human fact-checking.
-    if lane == "brain_puzzle":
+    # Recheck the lane contract and all claim-sensitive source evidence against
+    # the final package. Creative lanes do not require factual source packs.
+    if lane in {"brain_puzzle", "india_gk", "geography_gk"}:
         validate_lane_content(candidate, lane)
-    if lane == "india_gk":
-        validate_lane_content(candidate, lane)
+    manifest = source_alignment_manifest(candidate)
+    if manifest["human_review_required"]:
         sources = validate_source_pack(candidate.get("research_sources") or [], lane)
-        validate_india_gk_source_alignment(candidate, sources, lane)
-    if lane == "geography_gk":
-        validate_lane_content(candidate, lane)
-        manifest = source_alignment_manifest(candidate)
         if not manifest["all_factual_claims_have_candidate_source"]:
             raise ValueError(
-                "geography_gk source alignment missing: one or more factual claims have no "
+                f"{lane} source alignment missing: one or more factual claims have no "
                 "relevant publisher-summary candidate"
             )
-        sources = validate_source_pack(candidate.get("research_sources") or [], lane)
-        validate_geography_gk_source_alignment(candidate, sources, lane)
+        if lane == "india_gk":
+            validate_india_gk_source_alignment(candidate, sources, lane)
+        elif lane == "geography_gk":
+            validate_geography_gk_source_alignment(candidate, sources, lane)
     if candidate.get("premise_fingerprint") != validated["premise_fingerprint"]:
         raise ValueError("candidate premise fingerprint does not match its premise")
     if candidate.get("word_count") != validated["word_count"]:
