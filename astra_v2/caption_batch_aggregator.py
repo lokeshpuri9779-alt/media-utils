@@ -21,7 +21,10 @@ from astra_v2.github_local_story_generator import (
     accepted_unique_candidates,
     editorial_evidence_status,
     validate_candidate,
+    validate_geography_gk_source_alignment,
+    validate_india_gk_source_alignment,
     validate_lane_content,
+    validate_source_pack,
 )
 
 REQUIRED_FALSE_FLAGS = ("approved", "production_ready", "published")
@@ -91,11 +94,15 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("candidate content_type is missing or unsupported")
     validated = validate_candidate(candidate, history=[], lane=lane,
                                       duration_profile=profile_for(candidate))
-    # Recheck lane-specific editorial contracts against the final packaged JSON,
-    # not only the model response before rendering. This catches post-generation
-    # rewrites that could otherwise turn a valid prompt response into an invalid Short.
-    if lane == "brain_puzzle":
-        validate_lane_content(candidate, lane)
+    # Recheck every lane's editorial contract against the final packaged JSON,
+    # not only the model response before rendering.
+    validate_lane_content(candidate, lane)
+    if lane in {"india_gk", "geography_gk"}:
+        sources = validate_source_pack(candidate.get("research_sources") or [], lane)
+        if lane == "india_gk":
+            validate_india_gk_source_alignment(candidate, sources, lane)
+        else:
+            validate_geography_gk_source_alignment(candidate, sources, lane)
     if candidate.get("premise_fingerprint") != validated["premise_fingerprint"]:
         raise ValueError("candidate premise fingerprint does not match its premise")
     if candidate.get("word_count") != validated["word_count"]:
