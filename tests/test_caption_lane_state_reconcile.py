@@ -112,6 +112,52 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
         self.assertEqual(state["published"]["candidate-1"]["video_id"], "abcdefghijk")
         self.assertEqual(duplicate["published"]["candidate-1"]["video_id"], "abcdefghijk")
 
+    def test_confirmed_upload_marks_durable_attempt_ledger(self):
+        ledger_path = self.root / "astra_caption_upload_attempts.json"
+        ledger_path.write_text(json.dumps({
+            "schema": "astra.caption.lane_upload_attempt_ledger.v1",
+            "attempts": {
+                "attempt-1": {
+                    "attempt_id": "attempt-1",
+                    "candidate_id": "candidate-1",
+                    "channel_id": "UC" + "a"*22,
+                    "video_sha256": "a" * 64,
+                    "consumed_at": "2026-12-13T11:59:00+00:00",
+                    "status": "reserved_before_upload",
+                    "automatic_retry": False,
+                }
+            },
+        }))
+        result = reconcile_confirmed_caption_upload(
+            state_path=self.state_path,
+            duplicate_protection_path=self.duplicate_path,
+            upload_result_path=self.result_path,
+            upload_attempt_path=self.attempt_path,
+            attempt_ledger_path=ledger_path,
+            now=NOW,
+        )
+        ledger = json.loads(ledger_path.read_text())
+        record = ledger["attempts"]["attempt-1"]
+        self.assertEqual(result["status"], "caption_lane_publication_reconciled")
+        self.assertEqual(record["status"], "public_upload_confirmed")
+        self.assertEqual(record["video_id"], "abcdefghijk")
+
+    def test_reconciliation_rejects_missing_durable_attempt(self):
+        ledger_path = self.root / "astra_caption_upload_attempts.json"
+        ledger_path.write_text(json.dumps({
+            "schema": "astra.caption.lane_upload_attempt_ledger.v1",
+            "attempts": {},
+        }))
+        with self.assertRaisesRegex(ValueError, "missing_from_durable_ledger"):
+            reconcile_confirmed_caption_upload(
+                state_path=self.state_path,
+                duplicate_protection_path=self.duplicate_path,
+                upload_result_path=self.result_path,
+                upload_attempt_path=self.attempt_path,
+                attempt_ledger_path=ledger_path,
+                now=NOW,
+            )
+
     def test_rejects_missing_upload_timestamp(self):
         data = json.loads(self.result_path.read_text())
         data.pop("uploaded_at")
