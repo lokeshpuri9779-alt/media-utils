@@ -764,11 +764,15 @@ _REUSABLE_MECHANISM_GROUPS = (
 
 
 _HIDDEN_OBJECT_OPTIMIZATION_PLOT_PATTERNS = (
-    r"\b(?:single|one)\b.{0,100}\b(?:unmarked|forgotten|hidden)\b.{0,80}\b(?:switch|dial|button|lever|key|stone|weight)\b",
-    r"\b(?:change|reshape|transform)\s+(?:the\s+)?fate\b",
-    r"\bstruggling\b.{0,120}\b(?:business|company|startup|retail|shop|community|team|organization)\b",
+    r"\b(?:unmarked|forgotten|hidden)\b.{0,80}\b(?:switch|dial|button|lever|key|stone|weight)\b",
     r"\bhidden mechanism\b",
     r"\b(?:optimizing|restoring|reactivating|reviving)\b",
+)
+
+_HIDDEN_OBJECT_SECRET_REVEAL_PATTERNS = (
+    r"\b(?:unmarked|forgotten|hidden)\b.{0,80}\b(?:switch|dial|button|lever|key|stone|weight|artifact|object)\b",
+    r"\b(?:hidden compartment|secret compartment|vault|treasure|forgotten history|hidden room|secret room|unlock(?:s|ed|ing)?|reveals?)\b",
+    r"\b(?:old|ancient|forgotten|past|history|historical)\b",
 )
 
 
@@ -785,7 +789,12 @@ def _shares_reusable_mechanism(left: str, right: str) -> bool:
         and re.search(pattern, right, re.IGNORECASE)
         for pattern in _HIDDEN_OBJECT_OPTIMIZATION_PLOT_PATTERNS
     )
-    return signal_from_past or hidden_object_optimization
+    hidden_object_secret_reveal = all(
+        re.search(pattern, left, re.IGNORECASE)
+        and re.search(pattern, right, re.IGNORECASE)
+        for pattern in _HIDDEN_OBJECT_SECRET_REVEAL_PATTERNS
+    )
+    return signal_from_past or hidden_object_optimization or hidden_object_secret_reveal
 
 
 def _candidate_story_text(candidate: dict) -> str:
