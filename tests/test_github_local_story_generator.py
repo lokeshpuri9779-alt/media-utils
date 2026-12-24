@@ -960,7 +960,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         )
         self.assertNotIn("--sources-file", diagnostic)
         self.assertNotIn("Collect independent source evidence for factual lanes", batch)
-        self.assertIn("Collect optional factual-lane source context", batch)
+        self.assertIn("Collect required direct-publisher evidence for factual lanes", batch)
         self.assertIn("python -m astra_v2.trend_source_collector", batch)
         self.assertIn("science_explained|india_gk|geography_gk|psychology|trending_topics", batch)
         self.assertNotIn("money_business", batch.split("case \"$lane\" in", 1)[1].split(";;", 1)[0])
