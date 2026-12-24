@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_india_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
+from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_geography_source_alignment, validate_india_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -244,6 +244,47 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "summary": "The Himalayas form the northern mountain arc of India and influence climate, rivers, and historical trade routes.",
         }]
         validate_india_gk_source_alignment(candidate, aligned_sources, "india_gk")
+
+    def test_geography_gk_requires_sources_for_named_place_and_claim(self):
+        candidate = {
+            "title": "The Arctic Divide",
+            "premise": "A remote, unmarked ice shelf in the Arctic Ocean has become a flashpoint for geopolitical tension between two nations.",
+            "question": "Why is this seemingly insignificant ice shelf causing such intense international conflict?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "You have heard of the Antarctic Treaty, but what about the Arctic?"},
+                {"role": "surprising_fact", "speech": "A small, unmarked ice shelf in the Arctic Ocean is sparking a dispute between Denmark and Canada."},
+                {"role": "explanation", "speech": "The shelf is near Greenland, and Denmark and Canada claim it as part of their territories."},
+                {"role": "why_it_matters", "speech": "The dispute affects international relations and resource rights."},
+            ],
+        }
+        unrelated_sources = [
+            {
+                "title": "How Much of Earth's Surface Do Oceans Cover?",
+                "summary": "Earth is a blue planet because abundant water covers most of its observable surface.",
+            },
+            {
+                "title": "Inside Earth's most complicated ocean border",
+                "summary": "An ocean border dispute involving Iran and oil tankers has complicated international shipping.",
+            },
+        ]
+        with self.assertRaisesRegex(ValueError, "no supplied publisher source supports the named place and claim"):
+            validate_geography_source_alignment(candidate, unrelated_sources, "geography_gk")
+        aligned_sources = [{
+            "title": "Canada and Denmark resolve Hans Island boundary dispute",
+            "summary": "Canada and Denmark signed an agreement on Hans Island in Nares Strait, between Greenland and Canada, resolving a long-running territorial boundary dispute.",
+        }]
+        valid_candidate = {
+            "title": "The Hans Island Agreement",
+            "premise": "Hans Island lies in Nares Strait between Greenland and Canada and was the subject of a long-running dispute.",
+            "question": "Which island was the subject of a long-running territorial dispute between Canada and Denmark?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Hans Island sits in Nares Strait between Greenland and Canada."},
+                {"role": "surprising_fact", "speech": "Canada and Denmark disputed Hans Island for decades."},
+                {"role": "explanation", "speech": "Hans Island lies between Greenland and Canada in Nares Strait."},
+                {"role": "why_it_matters", "speech": "The 2022 agreement resolved the boundary dispute."},
+            ],
+        }
+        validate_geography_source_alignment(valid_candidate, aligned_sources, "geography_gk")
 
     def test_india_gk_rejects_false_1962_border_agreement_claim(self):
         invalid = {
