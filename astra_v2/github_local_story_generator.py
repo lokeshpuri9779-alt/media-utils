@@ -358,7 +358,7 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         # The Indian Ocean has continental coastlines along Africa, Asia and
         # Australia. Reject scripts that misapply the Sargasso Sea fact to it.
         indian_ocean_no_land_claim = (
-            re.search(r"\\bIndian Ocean\\b", combined, re.IGNORECASE)
+            re.search(r"\bIndian Ocean\b", combined, re.IGNORECASE)
             and re.search(
                 r"\\b(?:only sea|one sea|no land borders|without land borders|without any land borders)\\b",
                 combined,
