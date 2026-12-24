@@ -1089,6 +1089,32 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         duplicates = find_duplicate_premises(candidates, history)
         self.assertEqual(duplicates[0]["reason"], "exact_duplicate")
 
+    def test_exact_duplicate_title_is_rejected_even_when_premise_differs(self):
+        candidate = {
+            "title": "The Silent Switch",
+            "premise": "A completely different premise about a lighthouse keeper and a storm.",
+            "question": "What happened?",
+            "performance_scenes": [
+                {"role": role, "speech": speech}
+                for role, speech in zip(STRUCTURES["mystery"], [
+                    "This is a fictional story about a lighthouse keeper.",
+                    "A storm hides the signal from the coast.",
+                    "The keeper finds a lantern beneath the stairs.",
+                    "A hidden panel reveals the source of the light.",
+                    "The keeper follows the clue to a safe harbor.",
+                    "The beacon guides a stranded boat home.",
+                    "The town restores the lighthouse together.",
+                ])
+            ],
+        }
+        history = [{
+            "title": "The Silent Switch",
+            "premise": "A factory switch reveals a hidden business mechanism.",
+            "fingerprint": "different-fingerprint",
+        }]
+        with self.assertRaisesRegex(ValueError, "Exact duplicate title"):
+            validate_candidate(candidate, history=history, lane="mystery")
+
     def test_rejected_duplicate_does_not_poison_later_batch_comparisons(self):
         first = {"premise": "A lighthouse keeper disappears before a storm while a mechanic discovers coded warnings hidden in the rotating lamp gears.", "fingerprint": "first"}
         duplicate = {"premise": first["premise"], "fingerprint": "duplicate"}
