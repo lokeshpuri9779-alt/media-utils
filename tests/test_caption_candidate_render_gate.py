@@ -86,6 +86,29 @@ class CaptionCandidateRenderGateTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("ASTRA_RENDER_EDITORIAL_GATE=passed", result.stdout)
 
+    def test_rejects_geography_claims_without_topic_matched_sources(self):
+        candidate = {
+            "content_type": "geography_gk",
+            "content_id": "fixture-arctic-ice-shelf",
+            "title": "The Arctic Divide",
+            "premise": "A remote, unmarked ice shelf in the Arctic Ocean has become a flashpoint for geopolitical tension between two nations.",
+            "question": "Why is this seemingly insignificant ice shelf causing such intense international conflict?",
+            "research_sources": [
+                {"title": "How Much of Earth's Surface Do Oceans Cover?", "summary": "Earth is called the Blue Planet because abundant water covers its surface."},
+                {"title": "Inside Earth's most complicated ocean border", "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders."},
+                {"title": "Earth's orbital wobble triggered rapid climate chaos during the dinosaur age", "summary": "New research suggests Earth's climate can swing wildly on short timescales during hot greenhouse periods."},
+            ],
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "You've probably heard of the Antarctic Treaty, but what about the Arctic?"},
+                {"role": "surprising_fact", "speech": "A small, unmarked ice shelf in the Arctic Ocean is sparking a fierce dispute between two nations over territorial claims and resource rights."},
+                {"role": "explanation", "speech": "This ice shelf, located near the northernmost tip of Greenland, has become a flashpoint because both Denmark and Canada are claiming it as part of their respective territories, despite its remote location and lack of clear boundaries."},
+                {"role": "why_it_matters", "speech": "The dispute highlights how small geographic features can have major implications for international relations and resource management."},
+            ],
+        }
+        path = self.write_candidate(candidate)
+        with self.assertRaisesRegex(ValueError, "geography_gk source alignment missing"):
+            validate_candidate_file(path, "geography_gk")
+
     def test_rejects_india_gk_without_answer_aligned_publisher_source(self):
         candidate = {
             "content_type": "india_gk",
