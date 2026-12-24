@@ -1121,7 +1121,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         candidate = {
             "content_type": "what_if",
-            "title": "The Energy Switch",
+            "title": "The Hidden Lever",
             "premise": (
                 "A single, unmarked switch in a forgotten industrial warehouse could change "
                 "the fate of a struggling tech startup by revealing a hidden mechanism for "
