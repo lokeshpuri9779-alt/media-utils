@@ -64,8 +64,9 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", preload)
         self.assertIn("group: astra-v2-publishing", publisher)
         self.assertIn("cancel-in-progress: false", publisher)
-        self.assertIn("ASTRA_PUBLISHER_WORKFLOW: astra-v2-preload.yml",
-                      read(ROOT / ".github/workflows/astra-schedule-watchdog.yml"))
+        watchdog = read(ROOT / ".github/workflows/astra-schedule-watchdog.yml")
+        self.assertIn("ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml", watchdog)
+        self.assertIn("never preloads story/video assets", watchdog)
         health_watch = read(ROOT / ".github/workflows/astra-v2-health-watch.yml")
         # The separate health watch is diagnostic only; it must not disable
         # workflows or cancel publisher runs.
