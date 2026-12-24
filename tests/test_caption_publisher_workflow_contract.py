@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BATCH = (ROOT / ".github/workflows/astra-parallel-caption-batch.yml").read_text()
 PUBLISH = (ROOT / ".github/workflows/astra-caption-lane-publish.yml").read_text()
 RELEASE = (ROOT / ".github/workflows/astra-caption-release-bundle.yml").read_text()
+COORDINATOR = (ROOT / ".github/workflows/astra-caption-release-publish-coordinator.yml").read_text()
 REVIEW_GENERATE = (ROOT / ".github/workflows/astra-caption-short-review-generation.yml").read_text()
 REVIEW_RENDER = (ROOT / ".github/workflows/astra-approved-caption-short-review-render.yml").read_text()
 
@@ -59,12 +60,12 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("actions: write", coordinator)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN", coordinator)
 
-    def test_per_bundle_auto_trigger_is_disabled_until_serial_coordinator_exists(self):
-    def test_per_bundle_auto_trigger_is_disabled_until_serial_coordinator_exists(self):
+    def test_publisher_stays_manual_and_release_dispatch_is_separate(self):
         self.assertNotIn("workflow_run:", PUBLISH)
         self.assertIn("workflow_dispatch:", PUBLISH)
         self.assertIn("workflow_dispatch:", RELEASE)
         self.assertIn("Seal verified release bundle", RELEASE)
+        self.assertIn("workflow_run:", COORDINATOR)
 
     def test_manual_single_item_mode_remains_protected_and_one_shot(self):
         self.assertIn("ASTRA_CAPTION_PUBLISH_MODE: ${{ inputs.mode }}", PUBLISH)
