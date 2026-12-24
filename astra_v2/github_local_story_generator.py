@@ -340,25 +340,25 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         # Only the Sargasso Sea is defined solely by ocean currents rather than
         # land boundaries. Reject any other named ocean paired with that claim.
         no_land_markers = re.compile(
-            r"\\b(?:only sea|one sea|no land borders|without land borders|without any land borders|"
-            r"no land boundaries|without land boundaries)\\b",
+            r"\b(?:only sea|one sea|no land borders|without land borders|without any land borders|"
+            r"no land boundaries|without land boundaries)\b",
             re.IGNORECASE,
         )
         bordered_oceans = (
             "Arctic Ocean", "Indian Ocean", "Atlantic Ocean", "Pacific Ocean", "Southern Ocean",
         )
-        for sentence in re.split(r"(?<=[.!?])\\s+", combined):
+        for sentence in re.split(r"(?<=[.!?])\s+", combined):
             named_ocean = next(
                 (name for name in bordered_oceans
-                 if re.search(rf"\\b{re.escape(name)}\\b", sentence, re.IGNORECASE)),
+                 if re.search(rf"\b{re.escape(name)}\b", sentence, re.IGNORECASE)),
                 None,
             )
             if not named_ocean or not no_land_markers.search(sentence):
                 continue
             # Permit a valid contrast such as "Unlike the Indian Ocean, the
             # Sargasso Sea has no land boundaries"; do not permit the reverse.
-            if (re.search(rf"\\bunlike\\s+(?:the\\s+)?{re.escape(named_ocean)}\\b", sentence, re.I)
-                    and re.search(r"\\bSargasso Sea\\b", sentence, re.I)):
+            if (re.search(rf"\bunlike\s+(?:the\s+)?{re.escape(named_ocean)}\b", sentence, re.I)
+                    and re.search(r"\bSargasso Sea\b", sentence, re.I)):
                 continue
             raise ValueError(
                 f"geography lane factual correction: the {named_ocean} is bordered by land; "
