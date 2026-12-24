@@ -13,6 +13,7 @@ import re
 from pathlib import Path
 
 from astra_v2.control import IST, state_for_day
+from astra_v2.caption_lane_attempt_ledger import _atomic_write as _write_attempt_ledger, _load_ledger
 
 
 def _load(path: Path, label: str) -> dict:
@@ -55,7 +56,7 @@ def _atomic_write(path: Path, value: dict) -> None:
 
 
 def reconcile_confirmed_caption_upload(
-    *, state_path, duplicate_protection_path, upload_result_path, upload_attempt_path, now=None, already_reconciled_only=False,
+    *, state_path, duplicate_protection_path, upload_result_path, upload_attempt_path, attempt_ledger_path=None, now=None, already_reconciled_only=False,
 ):
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None or now.utcoffset() is None:
@@ -82,6 +83,20 @@ def reconcile_confirmed_caption_upload(
             or result.get("upload_status") != "processed"
             or result.get("automatic_retry") is not False):
         raise ValueError("caption_upload_not_confirmed_public")
+    attempt_ledger_file = Path(attempt_ledger_path) if attempt_ledger_path else None
+    attempt_ledger = _load_ledger(attempt_ledger_file) if attempt_ledger_file else None
+    attempt_ledger_row = None
+    if attempt_ledger is not None:
+        attempt_ledger_row = attempt_ledger["attempts"].get(result.get("attempt_id"))
+        if not isinstance(attempt_ledger_row, dict):
+            raise ValueError("caption_upload_attempt_missing_from_durable_ledger")
+        if (attempt_ledger_row.get("candidate_id") != result.get("candidate_id")
+                or attempt_ledger_row.get("channel_id") != result.get("channel_id")
+                or attempt_ledger_row.get("video_sha256") != attempt.get("video_sha256")
+                or attempt_ledger_row.get("automatic_retry") is not False):
+            raise ValueError("caption_upload_attempt_durable_ledger_mismatch")
+        if attempt_ledger_row.get("status") not in {"reserved_before_upload", "public_upload_confirmed"}:
+            raise ValueError("caption_upload_attempt_durable_ledger_status_invalid")
     candidate_id = result.get("candidate_id")
     video_id = result.get("video_id")
     channel_id = result.get("channel_id")
@@ -178,6 +193,15 @@ def reconcile_confirmed_caption_upload(
                 raise ValueError("caption_upload_video_id_already_in_" + ledger_name + "_ledger")
 
     if state_existing and duplicate_existing:
+        if attempt_ledger_row is not None and attempt_ledger_row.get("status") == "reserved_before_upload":
+            attempt_ledger_row.update({
+                "status": "public_upload_confirmed",
+                "video_id": video_id,
+                "url": url,
+                "uploaded_at": uploaded_at,
+                "confirmed_at": now.isoformat(),
+            })
+            _write_attempt_ledger(attempt_ledger_file, attempt_ledger)
         return {
             "status": "already_reconciled",
             "candidate_id": candidate_id,
@@ -227,6 +251,15 @@ def reconcile_confirmed_caption_upload(
         _atomic_write(duplicate_file, duplicate)
     if not state_existing:
         _atomic_write(state_file, state)
+    if attempt_ledger_row is not None and attempt_ledger_row.get("status") == "reserved_before_upload":
+        attempt_ledger_row.update({
+            "status": "public_upload_confirmed",
+            "video_id": video_id,
+            "url": url,
+            "uploaded_at": uploaded_at,
+            "confirmed_at": now.isoformat(),
+        })
+        _write_attempt_ledger(attempt_ledger_file, attempt_ledger)
     return {
         "status": "caption_lane_publication_reconciled",
         "candidate_id": candidate_id, "video_id": video_id,
@@ -242,6 +275,7 @@ def main(argv=None):
     parser.add_argument("--duplicate-protection", required=True)
     parser.add_argument("--upload-result", required=True)
     parser.add_argument("--upload-attempt", required=True)
+    parser.add_argument("--attempt-ledger")
     parser.add_argument("--already-reconciled-only", action="store_true")
     args = parser.parse_args(argv)
     result = reconcile_confirmed_caption_upload(
@@ -249,6 +283,7 @@ def main(argv=None):
         duplicate_protection_path=args.duplicate_protection,
         upload_result_path=args.upload_result,
         upload_attempt_path=args.upload_attempt,
+        attempt_ledger_path=args.attempt_ledger,
         already_reconciled_only=args.already_reconciled_only,
     )
     print("ASTRA_CAPTION_LANE_STATE_RECONCILE=" + json.dumps(result, sort_keys=True))
