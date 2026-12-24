@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detect missed ASTRA preloads and dispatch one bounded recovery run."""
+"""Detect missed ASTRA caption production runs and dispatch one bounded recovery run."""
 import datetime as dt
 import json
 import os
@@ -10,7 +10,7 @@ import urllib.request
 
 API = "https://api.github.com"
 OWNER_REPO = os.environ["GITHUB_REPOSITORY"]
-WORKFLOW = os.environ.get("ASTRA_PUBLISHER_WORKFLOW", "astra-v2-preload.yml")
+WORKFLOW = os.environ.get("ASTRA_CAPTION_WORKFLOW", "astra-parallel-caption-batch.yml")
 MAX_GAP_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_MAX_GAP_MINUTES", "390"))
 FAILURE_RETRY_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES", "45"))
 RECOVERY_COOLDOWN_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES", "90"))
@@ -36,7 +36,7 @@ def get_json(url):
 
 
 def dispatch_workflow():
-    """Start exactly one main-branch preload after stale/failed-run checks."""
+    """Start exactly one main-branch caption generation run after stale/failed-run checks."""
     url = f"{API}/repos/{OWNER_REPO}/actions/workflows/{urllib.parse.quote(WORKFLOW)}/dispatches"
     body = json.dumps({"ref": "main"}).encode("utf-8")
     req = urllib.request.Request(
@@ -90,8 +90,8 @@ def main():
         and age > FAILURE_RETRY_MINUTES
     )
     recovery_reason = (
-        "recent_preload_failure" if failed_due
-        else "preload_activity_gap" if gap_due
+        "recent_caption_failure" if failed_due
+        else "caption_activity_gap" if gap_due
         else None
     )
 
@@ -117,7 +117,7 @@ def main():
         elif not trusted_trigger:
             skipped_reason = "untrusted_trigger_or_ref"
         elif active:
-            skipped_reason = "preload_already_active"
+            skipped_reason = "caption_run_already_active"
         elif recent_recoveries:
             skipped_reason = "recovery_cooldown_active"
         else:
@@ -138,7 +138,7 @@ def main():
         "minutes_since_latest_activity": age,
         "threshold_minutes": MAX_GAP_MINUTES,
         "failure_retry_minutes": FAILURE_RETRY_MINUTES,
-        "active_preload_runs": len(active),
+        "active_caption_runs": len(active),
         "recovery_cooldown_minutes": RECOVERY_COOLDOWN_MINUTES,
         "recovery_reason": recovery_reason,
         "recovery_dispatched": recovery_dispatched,
@@ -154,14 +154,14 @@ def main():
             out.write("## ASTRA publisher schedule watchdog\n\n")
             out.write(f"- Status: {'RECOVERY DISPATCHED' if recovery_dispatched else 'ALERT' if result['alert'] else 'OK'}\n")
             out.write(f"- Latest scheduled run: {result['latest_scheduled_run']}\n")
-            out.write(f"- Minutes since latest preload activity: {age}\n")
+            out.write(f"- Minutes since latest caption production activity: {age}\n")
             out.write(f"- Recovery reason: {recovery_reason or 'none'}\n")
             out.write(f"- Recovery dispatch: {recovery_dispatched}\n")
             if skipped_reason:
                 out.write(f"- Recovery skipped: {skipped_reason}\n")
-            out.write("- Dispatch target: main-branch preload only; publisher quality and approval gates remain unchanged.\n")
+            out.write("- Dispatch target: one main-branch caption generation run; no story/video preload and no publication bypass.\n")
     if result["alert"]:
-        print("::warning::ASTRA preload activity is overdue or its latest run failed")
+        print("::warning::ASTRA caption production activity is overdue or its latest run failed")
     return 0
 
 
