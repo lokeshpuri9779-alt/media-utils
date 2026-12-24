@@ -65,6 +65,7 @@ class WatchdogTests(TestCase):
         self.assertIn("ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml", content)
         self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '12'", content)
         self.assertIn("ASTRA_WATCHDOG_AUTO_RECOVERY: '1'", content)
+        self.assertIn("ASTRA Caption Batch Stale-Run Reaper", content)
 
     def test_recent_schedule_is_ok(self):
         result, dispatch = self.run_watchdog([
@@ -138,6 +139,16 @@ class WatchdogTests(TestCase):
             event="workflow_run",
             upstream_branch="main",
             upstream_workflow="ASTRA Ten-Minute Development Checks",
+        )
+        self.assertTrue(result["recovery_dispatched"])
+        dispatch.assert_called_once_with()
+
+    def test_trusted_caption_stale_reaper_scheduled_check_can_trigger_recovery(self):
+        result, dispatch = self.run_watchdog(
+            [self.run_record("2026-10-22T05:00:00Z")],
+            event="workflow_run",
+            upstream_branch="main",
+            upstream_workflow="ASTRA Caption Batch Stale-Run Reaper",
         )
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()

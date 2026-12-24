@@ -111,7 +111,10 @@ def main():
         event == "workflow_run"
         and ref == "refs/heads/main"
         and upstream_branch == "main"
-        and upstream_workflow == "ASTRA Ten-Minute Development Checks"
+        and upstream_workflow in {
+            "ASTRA Ten-Minute Development Checks",
+            "ASTRA Caption Batch Stale-Run Reaper",
+        }
     )
     trusted_trigger = trusted_direct_trigger or trusted_scheduled_probe
     recovery_dispatched = False

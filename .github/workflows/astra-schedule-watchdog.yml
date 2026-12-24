@@ -12,6 +12,7 @@ on:
   workflow_run:
     workflows:
       - "ASTRA Ten-Minute Development Checks"
+      - "ASTRA Caption Batch Stale-Run Reaper"
     types: [completed]
 
 concurrency:
