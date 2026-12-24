@@ -59,6 +59,7 @@ class WatchdogTests(TestCase):
         }
 
     def test_recent_schedule_is_ok(self):
+        self.assertEqual(module.TARGET_LABEL, "caption generation")
         result, dispatch = self.run_watchdog([
             self.run_record("2026-10-22T11:55:00Z")
         ])
