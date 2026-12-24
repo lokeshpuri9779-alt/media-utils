@@ -138,6 +138,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         validate_lane_content(valid, "geography_gk")
 
+    def test_geography_rejects_pacific_ocean_no_land_boundary_claim(self):
+        invalid = {
+            "title": "The Ocean Without Shores",
+            "premise": "The Pacific Ocean is the only sea with no land boundaries.",
+            "question": "Which ocean has no land boundaries?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "The Pacific Ocean is the only sea with no land boundaries."},
+                {"role": "surprising_fact", "speech": "It is surrounded by open water."},
+                {"role": "explanation", "speech": "Its shores are not made of land."},
+                {"role": "why_it_matters", "speech": "Its currents shape the climate."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "Pacific Ocean is bordered by land"):
+            validate_lane_content(invalid, "geography_gk")
+
     def test_geography_rejects_indian_ocean_no_land_border_claim(self):
         invalid = {
             "title": "The Unseen Sea",
@@ -150,7 +165,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 {"role": "why_it_matters", "speech": "Its unusual geography shapes global trade."},
             ],
         }
-        with self.assertRaisesRegex(ValueError, "Indian Ocean is bordered by Africa, Asia, and Australia"):
+        with self.assertRaisesRegex(ValueError, "Indian Ocean is bordered by land"):
             validate_lane_content(invalid, "geography_gk")
 
     def test_psychology_rejects_unsupported_sound_location_memory_conflation(self):
