@@ -97,6 +97,11 @@ def reconcile_confirmed_caption_upload(
             raise ValueError("caption_upload_attempt_durable_ledger_mismatch")
         if attempt_ledger_row.get("status") not in {"reserved_before_upload", "public_upload_confirmed"}:
             raise ValueError("caption_upload_attempt_durable_ledger_status_invalid")
+        if (attempt_ledger_row.get("status") == "public_upload_confirmed"
+                and (attempt_ledger_row.get("video_id") != result.get("video_id")
+                     or attempt_ledger_row.get("url") != result.get("url")
+                     or attempt_ledger_row.get("uploaded_at") != result.get("uploaded_at"))):
+            raise ValueError("caption_upload_attempt_durable_confirmation_mismatch")
     candidate_id = result.get("candidate_id")
     video_id = result.get("video_id")
     channel_id = result.get("channel_id")
