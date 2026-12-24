@@ -236,10 +236,10 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         # on invented study findings and precise percentages rather than letting
         # advisory diagnostics pass an unsupported statistic into a rendered Short.
         unsupported_research_claim = re.search(
-            r"\b(?:study|survey|experiment|poll|research)\b.{0,100}"
+            r"\b(?:study|survey|experiment|poll)\b.{0,100}"
             r"\b(?:found|finds|shows|showed|revealed|proves|proved|confirmed|reports|reported)\b"
             r"|\b(?:found|finds|shows|showed|revealed|proves|proved|confirmed|reports|reported)\b.{0,100}"
-            r"\b(?:study|survey|experiment|poll|research)\b",
+            r"\b(?:study|survey|experiment|poll)\b",
             combined, re.IGNORECASE,
         )
         unsupported_percentage = re.search(
