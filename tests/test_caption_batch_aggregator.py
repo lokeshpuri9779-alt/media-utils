@@ -822,6 +822,18 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertFalse(manifest["automated_verification"])
         self.assertTrue(manifest["human_review_required"])
 
+    def test_rendered_factual_lane_requires_direct_publisher_source_pack(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = write_package(Path(directory), "psychology", content_type="psychology")
+            with self.assertRaisesRegex(ValueError, "factual_lane_requires_direct_publisher_source_pack"):
+                validate_rendered_package(path)
+
+    def test_rendered_creative_lane_does_not_require_factual_source_pack(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = write_package(Path(directory), "mystery", content_type="mystery")
+            candidate, _ = validate_rendered_package(path)
+            self.assertEqual(candidate["content_type"], "mystery")
+
     def test_rendered_geography_package_rejects_unrelated_publisher_sources(self):
         with tempfile.TemporaryDirectory() as directory:
             path = write_package(Path(directory), "arctic", content_type="geography_gk")
