@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import argparse
 import base64
+import html
+import re
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -42,11 +44,23 @@ def _validate_source_evidence(packet, candidate=None):
             if not isinstance(source, dict):
                 raise ValueError("editorial_factual_source_record_invalid")
             title = str(source.get("title") or "").strip()
-            publisher = str(source.get("publisher") or source.get("source") or source.get("publisher_domain") or "").strip()
+            publisher = str(source.get("publisher") or source.get("source") or "").strip()
+            publisher_domain = str(source.get("publisher_domain") or "").strip().lower().lstrip(".")
             summary = str(source.get("summary") or "").strip()
+            summary_text = html.unescape(re.sub(r"<[^>]+>", " ", summary))
+            summary_text = re.sub(r"\\s+", " ", summary_text).strip()
             parsed = urlsplit(str(source.get("url") or "").strip())
-            if (not title or not publisher or len(summary) < 40
-                    or parsed.scheme not in {"https", "http"} or not parsed.hostname):
+            host = (parsed.hostname or "").lower()
+            direct_publisher_url = bool(
+                publisher_domain and (host == publisher_domain or host.endswith("." + publisher_domain))
+            )
+            substantive_summary = (
+                len(summary_text) >= 80
+                and summary_text.casefold() != title.casefold()
+                and title.casefold() not in summary_text.casefold()
+            )
+            if (not title or not publisher or not direct_publisher_url or not substantive_summary
+                    or parsed.scheme not in {"https", "http"} or not host):
                 raise ValueError("editorial_factual_source_record_invalid")
     checks = packet.get("editorial_review", {}).get("checks", {})
     expected = "pending" if lane in SOURCED_FACTUAL_LANES else "not_applicable"
