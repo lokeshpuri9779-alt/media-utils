@@ -22,6 +22,28 @@ class PublisherHealthJournalTests(unittest.TestCase):
         state = {"version": 2, "published": {}, "created_at": datetime.now(timezone.utc).isoformat()}
         self.assertNotEqual(assess(state)[0], "unhealthy")
 
+    def test_quality_skip_reports_missing_approved_story(self):
+        now = datetime(2026, 12, 24, 10, 0, tzinfo=timezone.utc)
+        state = {
+            "version": 2,
+            "pending": {},
+            "published": {
+                "old-video": {
+                    "confirmed_at": "2026-12-21T05:58:08+00:00",
+                }
+            },
+            "last_outcome": "quality_skip",
+            "last_workflow_result": {
+                "outcome": "quality_skip",
+                "reason": "no_approved_original_story_available",
+                "fresh_publication_confirmed": False,
+            },
+        }
+        self.assertEqual(
+            assess(state, now),
+            ("unhealthy", "no_approved_original_story_available"),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
