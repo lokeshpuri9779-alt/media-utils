@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import re
 import stat
+from urllib.parse import urlsplit
 
 from astra_v2.caption_handoff_contract import (
     _canonical, _json, _sha256, verify_review_bundle,
@@ -30,6 +31,19 @@ def _validate_source_evidence(packet, candidate=None):
         raise ValueError("editorial_content_lane_missing")
     if candidate is not None and lane != candidate.get("content_type"):
         raise ValueError("editorial_content_lane_mismatch")
+    if lane in SOURCED_FACTUAL_LANES:
+        if not sources:
+            raise ValueError("editorial_factual_source_evidence_missing")
+        for source in sources:
+            if not isinstance(source, dict):
+                raise ValueError("editorial_factual_source_record_invalid")
+            title = str(source.get("title") or "").strip()
+            publisher = str(source.get("publisher") or "").strip()
+            summary = str(source.get("summary") or "").strip()
+            parsed = urlsplit(str(source.get("url") or "").strip())
+            if (not title or not publisher or len(summary) < 40
+                    or parsed.scheme not in {"https", "http"} or not parsed.hostname):
+                raise ValueError("editorial_factual_source_record_invalid")
     checks = packet.get("editorial_review", {}).get("checks", {})
     expected = "pending" if lane in SOURCED_FACTUAL_LANES else "not_applicable"
     if checks.get("claim_and_source_verification") != expected:
