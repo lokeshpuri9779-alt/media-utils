@@ -145,6 +145,26 @@ class WatchdogTests(TestCase):
         self.assertFalse(result["recovery_dispatched"])
         dispatch.assert_not_called()
 
+    def test_auto_recovery_defaults_to_disabled(self):
+        with (
+            patch.object(module, "NOW", self.now),
+            patch.object(module, "get_json", return_value={"workflow_runs": [
+                self.run_record("2026-10-22T05:00:00Z")
+            ]}),
+            patch.object(module, "dispatch_workflow") as dispatch,
+            patch.dict(os.environ, {
+                "GITHUB_EVENT_NAME": "schedule",
+                "GITHUB_REF": "refs/heads/main",
+            }, clear=True),
+        ):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(module.main(), 0)
+            result, _ = json.JSONDecoder().raw_decode(out.getvalue())
+        self.assertEqual(result["recovery_skipped_reason"], "auto_recovery_disabled")
+        self.assertFalse(result["recovery_dispatched"])
+        dispatch.assert_not_called()
+
     def test_disabled_auto_recovery_stays_monitor_only(self):
         result, dispatch = self.run_watchdog(
             [self.run_record("2026-10-22T05:00:00Z")], auto="0",
