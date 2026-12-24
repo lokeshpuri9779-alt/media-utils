@@ -699,7 +699,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 ],
             })
             path.write_text(json.dumps(candidate), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "geography_gk source topic mismatch"):
+            with self.assertRaisesRegex(ValueError, "geography_gk source alignment missing"):
                 validate_rendered_package(path)
 
     def test_source_alignment_manifest_accepts_relevant_summary_for_human_review(self):
