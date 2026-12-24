@@ -206,7 +206,7 @@ jobs:
           python -m unittest tests.test_github_local_story_generator -v
           python -m unittest tests.test_caption_batch_aggregator -v
 
-      - name: Collect optional factual-lane source context
+      - name: Collect required direct-publisher evidence for factual lanes
         shell: bash
         run: |
           set -euo pipefail
@@ -214,18 +214,26 @@ jobs:
           case "$lane" in
             science_explained|india_gk|geography_gk|psychology|trending_topics)
               mkdir -p "output/$lane"
-              # Sources are useful leads, never treated as verified facts. Keep
-              # the daily nine-lane generation alive when public feeds are down.
-              if ! timeout --verbose --signal=TERM --kill-after=10s 120s \
+              # RSS results are unverified leads. If direct publisher evidence
+              # cannot be collected, fail this factual lane rather than render
+              # an unsupported Short.
+              timeout --verbose --signal=TERM --kill-after=10s 240s \
                 python -m astra_v2.trend_source_collector \
                   --direction "$lane" \
-                  --output "output/$lane/research-sources.json"; then
-                printf '[]\n' > "output/$lane/research-sources.json"
-                echo "Optional source collection failed; continuing with an empty source pack."
-              fi
+                  --output "output/$lane/research-sources.json"
+              ASTRA_LANE="$lane" python - <<'PY'
+              import json, os
+              from pathlib import Path
+              lane = os.environ["ASTRA_LANE"]
+              path = Path("output") / lane / "research-sources.json"
+              sources = json.loads(path.read_text(encoding="utf-8"))
+              if not isinstance(sources, list) or not sources:
+                  raise SystemExit("No direct publisher evidence; factual lane must not render")
+              print("ASTRA_DIRECT_PUBLISHER_SOURCES=" + str(len(sources)), flush=True)
+              PY
               ;;
             *)
-              echo "No source collection required for creative lane: $lane"
+              echo "Creative/hypothetical lane: no factual source pack required."
               ;;
           esac
 
