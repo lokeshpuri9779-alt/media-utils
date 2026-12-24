@@ -12,7 +12,9 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
-from astra_v2.github_local_story_generator import LANES, validate_lane_content
+from astra_v2.github_local_story_generator import (
+    LANES, validate_lane_content, validate_india_gk_source_alignment, validate_source_pack,
+)
 
 
 def validate_candidate_file(candidate_path: str | Path, expected_lane: str) -> dict:
@@ -28,6 +30,9 @@ def validate_candidate_file(candidate_path: str | Path, expected_lane: str) -> d
             f"Caption candidate lane mismatch: expected {expected_lane}, got {actual_lane or 'missing'}"
         )
     validate_lane_content(candidate, expected_lane)
+    if expected_lane == "india_gk":
+        sources = validate_source_pack(candidate.get("research_sources") or [], expected_lane)
+        validate_india_gk_source_alignment(candidate, sources, expected_lane)
     return candidate
 
 
