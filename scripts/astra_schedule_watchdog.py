@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Detect missed ASTRA preloads and dispatch one bounded recovery run."""
+"""Detect missed ASTRA workflow activity and optionally dispatch one bounded recovery run."""
 import datetime as dt
 import json
 import os
@@ -11,6 +11,7 @@ import urllib.request
 API = "https://api.github.com"
 OWNER_REPO = os.environ["GITHUB_REPOSITORY"]
 WORKFLOW = os.environ.get("ASTRA_PUBLISHER_WORKFLOW", "astra-v2-preload.yml")
+TARGET_LABEL = os.environ.get("ASTRA_WATCHDOG_TARGET_LABEL", "preload")
 MAX_GAP_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_MAX_GAP_MINUTES", "390"))
 FAILURE_RETRY_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES", "45"))
 RECOVERY_COOLDOWN_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES", "90"))
@@ -36,7 +37,7 @@ def get_json(url):
 
 
 def dispatch_workflow():
-    """Start exactly one main-branch preload after stale/failed-run checks."""
+    """Start exactly one configured main-branch workflow after stale/failed-run checks."""
     url = f"{API}/repos/{OWNER_REPO}/actions/workflows/{urllib.parse.quote(WORKFLOW)}/dispatches"
     body = json.dumps({"ref": "main"}).encode("utf-8")
     req = urllib.request.Request(
@@ -128,6 +129,7 @@ def main():
     result = {
         "checked_at": NOW.isoformat(),
         "workflow": WORKFLOW,
+        "target_label": TARGET_LABEL,
         "scheduled_runs_sampled": len(scheduled),
         "latest_scheduled_run": latest_schedule.get("html_url") if latest_schedule else None,
         "latest_scheduled_created_at": latest_schedule.get("created_at") if latest_schedule else None,
