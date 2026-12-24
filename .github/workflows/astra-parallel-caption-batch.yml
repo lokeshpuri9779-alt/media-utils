@@ -248,6 +248,12 @@ jobs:
           timeout --verbose --signal=TERM --kill-after=30s 20m \
             python -m astra_v2.github_local_story_generator "${args[@]}"
 
+      - name: Recheck editorial contract before rendering
+        run: |
+          python scripts/validate_caption_candidate.py \
+            --candidate "output/${{ matrix.lane }}/candidate.json" \
+            --lane "${{ matrix.lane }}"
+
       - name: Render narration and synchronized captions
         env:
           ASTRA_VOICE_CACHE: /home/runner/.cache/astra-voice
