@@ -238,7 +238,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                 self.call(execute=True)
         self.assertEqual(self.fake.upload_calls, 0)
 
-    def test_rejects_recent_duplicate_before_consuming_attempt(self):
+    def test_recent_duplicate_consumes_durable_attempt_without_upload(self):
         self.fake.recent = lambda channel: ({"candidate-1"}, set())
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}):
             with self.assertRaisesRegex(ValueError, "duplicate_detected"):
