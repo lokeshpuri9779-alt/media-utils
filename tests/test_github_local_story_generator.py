@@ -1,5 +1,8 @@
+import json
+import sys
 import tempfile
 import unittest
+from types import ModuleType
 from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
@@ -33,6 +36,84 @@ def sample():
 
 
 class GithubLocalStoryGeneratorTests(unittest.TestCase):
+
+    def _assert_rejected_gate_does_not_return_candidate(self, gate_name):
+        candidate = {
+            "title": "The Sheep That Stayed",
+            "premise": "A farmer has seventeen sheep. All but nine escape.",
+            "question": "How many sheep remain?",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A farmer has 17 sheep. All but 9 escape. How many remain?"},
+                {"role": "thinking_pause", "speech": "Pause and think before you answer."},
+                {"role": "answer", "speech": "The answer is nine sheep."},
+                {"role": "explanation", "speech": "Because all but nine means nine sheep stayed behind."},
+            ],
+        }
+        validated = {
+            "title": candidate["title"],
+            "premise": candidate["premise"],
+            "question": candidate["question"],
+            "performance_scenes": candidate["performance_scenes"],
+            "word_count": 30,
+            "premise_fingerprint": "a" * 64,
+        }
+        fake_hf = ModuleType("huggingface_hub")
+        fake_hf.hf_hub_download = lambda **kwargs: "unused.gguf"
+        fake_llama = ModuleType("llama_cpp")
+
+        class FakeLlama:
+            def __init__(self, **kwargs):
+                pass
+
+        fake_llama.Llama = FakeLlama
+        response = {"choices": [{"message": {"content": json.dumps(candidate)}}]}
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "candidate.json"
+            history = Path(temp) / "history.jsonl"
+            gate_patch = patch(
+                f"astra_v2.github_local_story_generator.{gate_name}",
+                side_effect=ValueError("deliberate validation rejection"),
+            )
+            with patch.dict(sys.modules, {
+                "huggingface_hub": fake_hf,
+                "llama_cpp": fake_llama,
+            }), patch(
+                "astra_v2.github_local_story_generator.MAX_GENERATION_ATTEMPTS", 1
+            ), patch(
+                "astra_v2.github_local_story_generator._load_history", return_value=[]
+            ), patch(
+                "astra_v2.github_local_story_generator._build_prompt", return_value="test prompt"
+            ), patch(
+                "astra_v2.github_local_story_generator._candidate_response_format", return_value={}
+            ), patch(
+                "astra_v2.github_local_story_generator._stream_chat_completion", return_value=response
+            ), patch(
+                "astra_v2.github_local_story_generator._normalize_keyed_scene_roles",
+                side_effect=lambda item, lane: item,
+            ), patch(
+                "astra_v2.github_local_story_generator._normalize_scene_role_order",
+                side_effect=lambda item, lane: item,
+            ), patch(
+                "astra_v2.github_local_story_generator.validate_candidate", return_value=validated
+            ), gate_patch:
+                with self.assertRaisesRegex(RuntimeError, "failed story quality gates"):
+                    generate(
+                        str(output),
+                        str(history),
+                        lane="brain_puzzle",
+                        seed=1,
+                        model_path="unused.gguf",
+                        duration_profile="publisher_any_duration_v1",
+                    )
+            self.assertFalse(output.exists())
+            self.assertFalse(history.exists())
+
+    def test_lane_validation_failure_never_returns_partially_validated_candidate(self):
+        self._assert_rejected_gate_does_not_return_candidate("validate_lane_content")
+
+    def test_source_alignment_failure_never_returns_partially_validated_candidate(self):
+        self._assert_rejected_gate_does_not_return_candidate("validate_news_source_alignment")
+
     def test_local_inference_budget_is_bounded_for_cpu_runners(self):
         self.assertEqual(MAX_GENERATION_ATTEMPTS, 4)
         self.assertEqual(MAX_GENERATION_TOKENS, 480)
