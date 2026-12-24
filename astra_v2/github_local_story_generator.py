@@ -813,9 +813,7 @@ def find_duplicate_premises(candidates: list[dict], history: list[dict] | None =
             prior_fingerprint = str(prior.get("premise_fingerprint") or prior.get("fingerprint") or "")
             candidate_title = " ".join(str(candidate.get("title") or "").casefold().split())
             prior_title = " ".join(str(prior.get("title") or "").casefold().split())
-            if candidate_title and candidate_title == prior_title:
-                similarity, reason = 1.0, "duplicate_title"
-            elif fingerprint and fingerprint == prior_fingerprint:
+            if fingerprint and fingerprint == prior_fingerprint:
                 similarity, reason = 1.0, "exact_duplicate"
             elif story_text and story_text.casefold().strip() == prior_text.casefold().strip():
                 similarity, reason = 1.0, "exact_duplicate"
@@ -824,6 +822,8 @@ def find_duplicate_premises(candidates: list[dict], history: list[dict] | None =
                       str(candidate.get("premise") or ""), prior_premise
                   )):
                 similarity, reason = 1.0, "reused_causal_mechanism"
+            elif candidate_title and candidate_title == prior_title:
+                similarity, reason = 1.0, "duplicate_title"
             else:
                 full_union = terms | prior_terms
                 premise_union = premise_terms | prior_premise_terms
