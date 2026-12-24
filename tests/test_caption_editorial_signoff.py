@@ -144,7 +144,7 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
         packet = self._factual_packet([source])
         candidate = json.loads((self.root / "candidate.json").read_text())
         candidate["content_type"] = "science_explained"
-        candidate["research_sources"] = [source]
+        candidate["research_sources"] = json.loads(json.dumps([source]))
         _validate_source_evidence(packet, candidate)
         packet["research_sources"][0]["title"] = "Substituted source"
         with self.assertRaisesRegex(
