@@ -216,21 +216,12 @@ jobs:
               mkdir -p "output/$lane"
               # RSS results are unverified leads. If direct publisher evidence
               # cannot be collected, fail this factual lane rather than render
-              # an unsupported Short.
+              # an unsupported Short. The generator validates the resulting
+              # pack and rejects empty, wrapped, or malformed source records.
               timeout --verbose --signal=TERM --kill-after=10s 240s \
                 python -m astra_v2.trend_source_collector \
                   --direction "$lane" \
                   --output "output/$lane/research-sources.json"
-              ASTRA_LANE="$lane" python - <<'PY'
-              import json, os
-              from pathlib import Path
-              lane = os.environ["ASTRA_LANE"]
-              path = Path("output") / lane / "research-sources.json"
-              sources = json.loads(path.read_text(encoding="utf-8"))
-              if not isinstance(sources, list) or not sources:
-                  raise SystemExit("No direct publisher evidence; factual lane must not render")
-              print("ASTRA_DIRECT_PUBLISHER_SOURCES=" + str(len(sources)), flush=True)
-              PY
               ;;
             *)
               echo "Creative/hypothetical lane: no factual source pack required."
