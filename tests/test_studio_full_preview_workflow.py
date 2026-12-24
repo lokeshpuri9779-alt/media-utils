@@ -13,10 +13,6 @@ class StudioFullPreviewWorkflowScopeTests(unittest.TestCase):
             self.assertNotIn("tests/test_astra_live_source_health.py", section)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class StudioFullPreviewWorkflowTests(unittest.TestCase):
     def test_studio_preview_builds_local_pending_pack_without_expired_artifact(self):
         workflow = Path(".github/workflows/studio-full-preview-qa.yml").read_text(encoding="utf-8")
@@ -35,3 +31,7 @@ class StudioFullPreviewWorkflowTests(unittest.TestCase):
         self.assertIn("qa-approved-fixtures", workflow)
         self.assertIn("ASTRA_ISOLATED_QA_FIXTURE_COMPOSITED", workflow)
         self.assertIn("Require confirmed asset-pack use in narrated render", workflow)
+
+
+if __name__ == "__main__":
+    unittest.main()
