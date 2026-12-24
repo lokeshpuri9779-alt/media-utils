@@ -489,7 +489,7 @@ LANES = {
     "weird_facts": "A bizarre, highly entertaining curiosity story; use imaginative hypotheticals and clearly framed fiction when useful.",
     "science_explained": "Explain one real, established scientific principle or phenomenon accurately in plain English. Use a concrete real-world example; do not turn this lane into fiction, time travel, fantasy, or an unsupported thought experiment.",
     "history_gk": "A dramatic historical what-if, alternate timeline, or history-inspired mystery; distinguish invented scenarios from real history.",
-    "geography_gk": "Explain a real place, border, landform, river, climate pattern, map fact, or geographic process. Use accurate real-world geography; never invent places, anomalies, coordinates, or fictional mysteries.",
+    "geography_gk": "Explain a real place, border, landform, river, climate pattern, map fact, or geographic process. Every named place and central factual claim must be supported by at least one supplied publisher source whose title or summary names the place and matches the claim. Never invent places, territorial disputes, anomalies, coordinates, or fictional mysteries.",
     "world_gk": "A fast, surprising world-knowledge entertainment piece built around a curiosity gap or twist.",
     "myth_vs_fact": "A playful myth-busting-style story or fictional misconception reveal; do not claim invented examples are real.",
     "brain_puzzle": "A fair, solvable brain teaser; give viewers time to think before revealing the answer.",
@@ -720,9 +720,13 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
 
     premise_fp = _fingerprint(premise)
     normalized_premise = " ".join(premise.casefold().split())
+    normalized_title = " ".join(title.casefold().split())
     for prior in (history or []):
         prior_fingerprint = prior.get("premise_fingerprint") or prior.get("fingerprint")
         prior_premise = " ".join(str(prior.get("premise") or "").casefold().split())
+        prior_title = " ".join(str(prior.get("title") or "").casefold().split())
+        if normalized_title and normalized_title == prior_title:
+            raise ValueError("Exact duplicate title already exists in ASTRA history")
         if ((prior_fingerprint and prior_fingerprint == premise_fp)
                 or (normalized_premise and normalized_premise == prior_premise)):
             raise ValueError("Exact duplicate premise already exists in ASTRA history")
@@ -735,7 +739,12 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         "premise_fingerprint": premise_fp,
     }
     similarity_conflicts = find_duplicate_premises([reuse_candidate], history or [])
-    if similarity_conflicts and similarity_conflicts[0]["reason"] != "exact_duplicate":
+    if similarity_conflicts:
+        reason = similarity_conflicts[0]["reason"]
+        if reason == "duplicate_title":
+            raise ValueError("Exact duplicate title already exists in ASTRA history")
+        if reason == "exact_duplicate":
+            raise ValueError("Exact duplicate premise already exists in ASTRA history")
         raise ValueError("Content premise is too similar to a recent ASTRA Short")
 
     return {
@@ -769,14 +778,38 @@ _REUSABLE_MECHANISM_GROUPS = (
 )
 
 
+_HIDDEN_OBJECT_OPTIMIZATION_PLOT_PATTERNS = (
+    r"\b(?:unmarked|forgotten|hidden)\b.{0,80}\b(?:switch|dial|button|lever|key|stone|weight)\b",
+    r"\bhidden mechanism\b",
+    r"\b(?:optimizing|restoring|reactivating|reviving)\b",
+)
+
+_HIDDEN_OBJECT_SECRET_REVEAL_PATTERNS = (
+    r"\b(?:unmarked|forgotten|hidden)\b.{0,80}\b(?:switch|dial|button|lever|key|stone|weight|artifact|object)\b",
+    r"\b(?:hidden compartment|secret compartment|vault|treasure|forgotten history|hidden room|secret room|unlock(?:s|ed|ing)?|reveals?)\b",
+    r"\b(?:old|ancient|forgotten|past|history|historical)\b",
+)
+
+
 def _shares_reusable_mechanism(left: str, right: str) -> bool:
-    """Catch paraphrased reuse of the same signal-from-the-past story mechanism."""
+    """Catch paraphrased reuse of recurring plot mechanics across content lanes."""
     left_terms = _story_reuse_terms(left)
     right_terms = _story_reuse_terms(right)
-    return all(
+    signal_from_past = all(
         bool(left_terms & group) and bool(right_terms & group)
         for group in _REUSABLE_MECHANISM_GROUPS
     )
+    hidden_object_optimization = all(
+        re.search(pattern, left, re.IGNORECASE)
+        and re.search(pattern, right, re.IGNORECASE)
+        for pattern in _HIDDEN_OBJECT_OPTIMIZATION_PLOT_PATTERNS
+    )
+    hidden_object_secret_reveal = all(
+        re.search(pattern, left, re.IGNORECASE)
+        and re.search(pattern, right, re.IGNORECASE)
+        for pattern in _HIDDEN_OBJECT_SECRET_REVEAL_PATTERNS
+    )
+    return signal_from_past or hidden_object_optimization or hidden_object_secret_reveal
 
 
 def _candidate_story_text(candidate: dict) -> str:
@@ -807,6 +840,8 @@ def find_duplicate_premises(candidates: list[dict], history: list[dict] | None =
             premise_terms = _story_reuse_terms(str(candidate.get("premise") or ""))
             prior_premise_terms = _story_reuse_terms(prior_premise)
             prior_fingerprint = str(prior.get("premise_fingerprint") or prior.get("fingerprint") or "")
+            candidate_title = " ".join(str(candidate.get("title") or "").casefold().split())
+            prior_title = " ".join(str(prior.get("title") or "").casefold().split())
             if fingerprint and fingerprint == prior_fingerprint:
                 similarity, reason = 1.0, "exact_duplicate"
             elif story_text and story_text.casefold().strip() == prior_text.casefold().strip():
@@ -816,6 +851,8 @@ def find_duplicate_premises(candidates: list[dict], history: list[dict] | None =
                       str(candidate.get("premise") or ""), prior_premise
                   )):
                 similarity, reason = 1.0, "reused_causal_mechanism"
+            elif candidate_title and candidate_title == prior_title:
+                similarity, reason = 1.0, "duplicate_title"
             else:
                 full_union = terms | prior_terms
                 premise_union = premise_terms | prior_premise_terms
@@ -1070,8 +1107,9 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     """Steer exact and near-duplicate retries away from the conflicting history entry."""
     message = str(error)
     exact_duplicate = "Exact duplicate premise already exists in ASTRA history" in message
+    duplicate_title = "Exact duplicate title already exists in ASTRA history" in message
     near_duplicate = "Content premise is too similar to a recent ASTRA Short" in message
-    if not (exact_duplicate or near_duplicate):
+    if not (exact_duplicate or duplicate_title or near_duplicate):
         return None
 
     premise = " ".join(str((parsed or {}).get("premise") or "").split())
@@ -1079,16 +1117,22 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     rejected_tokens = sorted(_content_tokens(title + " " + premise))
 
     matched_history = None
-    if exact_duplicate and premise:
-        fingerprint = _fingerprint(premise)
+    if exact_duplicate or duplicate_title:
+        fingerprint = _fingerprint(premise) if premise else ""
         normalized = premise.casefold()
+        normalized_title = " ".join(title.casefold().split())
         for row in history:
             if not isinstance(row, dict):
                 continue
             prior_premise = " ".join(str(row.get("premise") or "").split())
             prior_fingerprint = row.get("premise_fingerprint") or row.get("fingerprint")
-            if ((prior_fingerprint and prior_fingerprint == fingerprint)
-                    or (prior_premise and prior_premise.casefold() == normalized)):
+            prior_title = " ".join(str(row.get("title") or "").casefold().split())
+            premise_match = exact_duplicate and (
+                (prior_fingerprint and prior_fingerprint == fingerprint)
+                or (prior_premise and prior_premise.casefold() == normalized)
+            )
+            title_match = duplicate_title and normalized_title and normalized_title == prior_title
+            if premise_match or title_match:
                 matched_history = row
                 break
 
@@ -1303,6 +1347,79 @@ def validate_india_gk_source_alignment(candidate: dict, sources: list[dict], lan
     )
 
 
+GEOGRAPHY_GK_SOURCE_STOPWORDS = {
+    "about", "after", "also", "ancient", "around", "because", "between", "could",
+    "does", "earth", "feature", "features", "geographical", "geography", "history",
+    "into", "near", "ocean", "oceans", "sea", "seas", "river", "rivers", "mountain",
+    "mountains", "land", "lands", "world", "which", "with", "this", "that", "their",
+    "there", "these", "those", "from", "some", "more", "most", "much", "many",
+    "small", "large", "one", "two", "both", "nations", "international", "relations",
+    "resource", "resources", "management", "climate", "change", "policies", "policy",
+    "the", "and", "for", "are", "was", "were", "been", "being", "have", "has", "had",
+    "its", "they", "them", "than", "then", "where", "when", "what", "why", "how",
+    "you", "your", "is", "as", "an", "of", "in", "on", "at", "to", "by", "it",
+    "not", "or", "but", "over", "under", "all", "can", "will", "may", "might",
+    "should", "would", "did", "do",
+}
+GEOGRAPHY_GK_ENTITY_STOPWORDS = {
+    "The", "This", "That", "These", "Those", "Which", "What", "Why", "How",
+    "You", "Your", "Both", "One", "Some", "There", "Their", "Because", "Despite",
+    "Near", "Located", "Earth", "Ocean", "Sea", "River", "Mountain",
+    "Treaty", "Planet", "Blue", "International", "Resource", "Climate", "Change",
+    "Policy", "Management", "World", "Divide", "Flashpoint", "Rights", "Territorial",
+}
+
+
+def _geography_gk_source_terms(text: str) -> set[str]:
+    return {
+        token for token in re.findall(r"\b[a-z0-9]+\b", str(text).casefold())
+        if len(token) >= 4 and token not in GEOGRAPHY_GK_SOURCE_STOPWORDS and not token.isdigit()
+    }
+
+
+def _geography_gk_named_entities(text: str) -> set[str]:
+    return {
+        token.casefold() for token in re.findall(r"\b[A-Z][a-z]{2,}\b", str(text))
+        if token not in GEOGRAPHY_GK_ENTITY_STOPWORDS
+    }
+
+
+def validate_geography_gk_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
+    """Require a geography publisher source to support the candidate's named places."""
+    if lane != "geography_gk":
+        return
+    if not sources:
+        raise ValueError("geography_gk source alignment: no publisher sources were supplied")
+    scenes = candidate.get("performance_scenes")
+    roles = {
+        str(scene.get("role") or ""): str(scene.get("speech") or "")
+        for scene in scenes if isinstance(scene, dict)
+    } if isinstance(scenes, list) else {}
+    claim_text = " ".join((
+        str(candidate.get("title") or ""),
+        str(candidate.get("question") or ""),
+        roles.get("surprising_fact", ""),
+        roles.get("explanation", ""),
+        roles.get("why_it_matters", ""),
+    ))
+    candidate_entities = _geography_gk_named_entities(claim_text)
+    candidate_terms = _geography_gk_source_terms(claim_text)
+    if not candidate_entities:
+        raise ValueError("geography_gk source alignment: named geographic entities are missing")
+    required_entities = min(2, len(candidate_entities))
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        source_text = " ".join((str(source.get("title") or ""), str(source.get("summary") or "")))
+        entity_overlap = candidate_entities & _geography_gk_named_entities(source_text)
+        topic_overlap = candidate_terms & _geography_gk_source_terms(source_text)
+        if len(entity_overlap) >= required_entities and len(topic_overlap) >= 2:
+            return
+    raise ValueError(
+        "geography_gk source alignment does not name the key geographic entities or support the claim topic"
+    )
+
+
 def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
     """Require news scripts to stay anchored to at least one supplied headline."""
     if lane not in {"current_news", "trending_topics"} or not sources:
@@ -1441,6 +1558,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             validate_news_source_alignment(candidate_validation, sources, lane)
             validate_science_source_alignment(candidate_validation, sources, lane)
             validate_india_gk_source_alignment(candidate_validation, sources, lane)
+            validate_geography_gk_source_alignment(candidate_validation, sources, lane)
             # A candidate becomes accepted only after every lane and source gate
             # passes. Never retain a partially validated candidate after a retry.
             validated = candidate_validation

@@ -8,9 +8,9 @@ from astra_v2.caption_batch_aggregator import (
     aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
     cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics,
     claim_language_diagnostics, claim_source_overlap_diagnostics,
-    source_alignment_manifest, main,
+    source_alignment_manifest, accepted_unique_candidates, main,
 )
-from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint
+from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint, _words
 
 
 def write_package(root: Path, name: str, premise: str = (
@@ -18,7 +18,9 @@ def write_package(root: Path, name: str, premise: str = (
     "without electricity. Old star charts reveal the flashes track an approaching asteroid, "
     "not distant stars. She restores the forgotten warning system and gives the village time "
     "to prepare before impact."
-), content_type: str = "mystery") -> Path:
+), content_type: str = "mystery", custom_lines: list[str] | None = None,
+                  question_override: str | None = None,
+                  research_sources: list[dict] | None = None) -> Path:
     folder = root / name
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
@@ -48,22 +50,28 @@ def write_package(root: Path, name: str, premise: str = (
             "Suppose a student noticed flashes matched stars missing from tonight's sky.",
             "If she restored the warning system, the village would have time to prepare.",
         ]
+    if custom_lines is not None:
+        lines = custom_lines
     narration_lines = lines[:len(roles)]
+    if question_override is not None:
+        question = question_override
     candidate = {
         "content_id": "rayvan-" + fingerprint[:20],
         "content_type": content_type,
-        "title": "The Observatory Signal",
+        "title": "Himalayas India" if content_type in {"india_gk", "geography_gk"} else "The Observatory Signal",
         "premise": premise,
         "premise_fingerprint": fingerprint,
         "question": question,
         "performance_scenes": [
             {"role": role, "speech": speech} for role, speech in zip(roles, narration_lines)
         ],
-        "word_count": sum(len(line.split()) for line in narration_lines) + len(question.split()),
+        "word_count": len(_words(" ".join(narration_lines + ([question] if question else [])))),
         "approved": False,
         "production_ready": False,
         "published": False,
     }
+    if research_sources is not None:
+        candidate["research_sources"] = research_sources
     candidate_path = folder / "candidate.json"
     candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
     (folder / "rayvan-short.mp4").write_bytes(b"0" * 2048)
@@ -403,6 +411,22 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 validate_rendered_package(candidate_path)
 
 
+    def test_aggregator_rejects_duplicate_title_against_prior_history(self):
+        candidate = {
+            "title": "The Silent Switch",
+            "premise": "A different story about a storm lantern on a remote island.",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "A storm lantern shines on a remote island."},
+            ],
+        }
+        accepted, duplicates = accepted_unique_candidates(
+            [candidate],
+            [{"title": "The Silent Switch", "premise": "An unmarked switch hides a business mechanism."}],
+        )
+        self.assertEqual(accepted, [])
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["reason"], "duplicate_title")
+
     def test_partial_lane_runs_record_history_and_block_repeated_story(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -463,15 +487,158 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             batch = root / "batch"
-            for index, lane in enumerate(required):
+            common_premise = (
+                "The Himalayas form a high mountain arc along India's northern edge, "
+                "shaping routes, weather, and river systems."
+            )
+            geography_source = [{
+                "title": "The Himalayas and India's northern mountain arc",
+                "summary": (
+                    "The Himalayas form a high mountain arc along India's northern edge, "
+                    "shaping routes, weather, and river systems. The Himalayas are a mountain "
+                    "range in northern India."
+                ),
+                "url": "https://example.org/himalayas",
+                "publisher": "Example Geography",
+                "published": "2026-12-01T00:00:00+00:00",
+                "publisher_domain": "example.org",
+                "published": "2026-12-01T00:00:00+00:00",
+            }]
+            lane_content = {
+                "brain_puzzle": {
+                    "lines": [
+                        "At a Himalayan weather station, 17 snow gauges were set out. All but 9 were buried. How many remained visible?",
+                        "Pause. Think. Guess before the answer.",
+                        "The answer is nine gauges remained visible.",
+                        "Because all but nine were buried, nine gauges remained visible.",
+                    ],
+                    "question": "How many gauges remained visible?",
+                },
+                "science_explained": {
+                    "sources": [{
+                        "title": "Himalayan snowmelt and river systems",
+                        "summary": "The Himalayas form a high mountain arc along India's northern edge and shape regional routes and weather. Snow and glaciers store water that feeds major rivers. Mountain snow and glaciers release meltwater during warmer seasons. Seasonal melt can change the timing and amount of water entering downstream rivers, affecting floods, dry periods, and water supplies.",
+                        "url": "https://example.org/himalayan-snowmelt",
+                        "publisher": "Example Science",
+                        "publisher_domain": "example.org",
+                    }],
+                    "lines": [
+                        "The Himalayas rise along India's northern edge, where snow and ice store water that feeds major rivers.",
+                        "Mountain snow and glaciers release meltwater that contributes to river flow during warmer seasons.",
+                        "As temperatures rise, seasonal melt can change the timing and amount of water entering downstream rivers.",
+                        "Understanding mountain water cycles helps communities plan for floods, dry periods, and changing water supplies.",
+                    ],
+                },
+                "india_gk": {
+                    "lines": [
+                        "The Himalayas form a high mountain arc along India's northern edge.",
+                        "Which mountain range is known for forming India's northern boundary? A) Himalayas B) Aravalli C) Western Ghats D) Satpura",
+                        "The answer is A) The Himalayas.",
+                        "The Himalayas form the northern mountain arc of India and shape regional climate and river systems.",
+                    ],
+                    "question": "Which mountain range is known for forming India's northern boundary?",
+                    "sources": geography_source,
+                },
+                "money_business": {
+                    "lines": [
+                        "What if a mountain tour operator had to choose between a larger fleet and safer weather buffers?",
+                        "More vehicles could increase bookings, but extra departures would also raise fuel and maintenance costs.",
+                        "A smaller schedule with weather buffers might protect customers and reduce cancellations, even if it limits daily sales.",
+                        "The decision shows why reliability and risk control can matter as much as headline revenue.",
+                    ],
+                },
+                "mystery": {
+                    "lines": [
+                        "This fictional mystery begins on a Himalayan trail, where a guide notices a lantern moving after the trail is closed.",
+                        "The guide finds two fresh footprints beside a locked supply hut, but no tracks leading away.",
+                        "A loose mirror inside the hut reflects a distant signal lamp onto the snow.",
+                        "The guide follows the reflection and discovers a stranded climber waiting for help.",
+                        "The climber explains that the lantern was a distress signal after a sudden fall.",
+                        "The guide radios the rescue team and stays with the climber until help arrives.",
+                        "By dawn, the trail team has safely brought the climber back to camp.",
+                    ],
+                },
+                "geography_gk": {
+                    "lines": [
+                        "The Himalayas form a vast mountain arc along India's northern edge.",
+                        "The Himalayas form a high mountain arc along India's northern edge and influence regional weather and river systems.",
+                        "The Himalayas shape routes, weather, and rivers across the northern Indian subcontinent.",
+                        "These mountain systems influence water, climate, and human settlement.",
+                    ],
+                    "question": "How do the Himalayas shape rivers and weather across northern India?",
+                    "sources": [{
+                        "title": "The Himalayas and India's northern mountain arc",
+                        "summary": (
+                            "The Himalayas form a vast mountain arc along India's northern edge. "
+                            "The Himalayas form a high mountain arc along India's northern edge and influence "
+                            "regional weather and river systems. The Himalayas shape routes, weather, and rivers "
+                            "across the northern Indian subcontinent. Rivers originating in the Himalayas "
+                            "support settlement and agriculture. The mountain arc influences water supply, "
+                            "climate, and human settlement."
+                        ),
+                        "url": "https://example.org/himalayas-geography",
+                        "publisher": "Example Geography",
+                        "publisher_domain": "example.org",
+                    }],
+                },
+                "psychology": {
+                    "sources": [{
+                        "title": "Confirmation bias in everyday decisions",
+                        "summary": "The Himalayas form a high mountain arc along India's northern edge and shape routes, weather, and river systems. Confirmation bias is the tendency to favor information that supports an existing belief and discount information that challenges it. A traveler planning a Himalayan trip may remember reassuring route reports and overlook warnings. Seeking disconfirming evidence can improve decisions.",
+                        "url": "https://example.org/confirmation-bias",
+                        "publisher": "Example Psychology",
+                        "publisher_domain": "example.org",
+                    }],
+                    "lines": [
+                        "When you plan a Himalayan trip, do you notice evidence that supports the route you already prefer?",
+                        "Confirmation bias is the tendency to favor information that fits an existing belief.",
+                        "A traveler who expects one trail to be safest may remember reassuring reports and discount warnings that challenge that view.",
+                        "Checking evidence that disagrees with your first choice can improve everyday decisions.",
+                    ],
+                },
+                "what_if": {
+                    "lines": [
+                        "What if the Himalayas had no seasonal snow?",
+                        "Imagine rivers downstream received less meltwater during warmer months.",
+                        "Suppose farms and towns had to adjust storage and planting schedules.",
+                        "If communities planned ahead, they could adapt, but water management would still be difficult.",
+                    ],
+                },
+                "trending_topics": {
+                    "sources": [{
+                        "title": "Himalayan snow and glacier water supplies",
+                        "summary": "The Himalayas form a high mountain arc along India's northern edge, shaping routes, weather, and river systems. Himalayan water systems are drawing attention from downstream communities. Changing snow and glacier patterns affect mountain water supplies and seasonal availability. The topic connects high-altitude environments with farming, energy, and city planning.",
+                        "url": "https://example.org/himalayan-water",
+                        "publisher": "Example Climate",
+                        "publisher_domain": "example.org",
+                    }],
+                    "lines": [
+                        "Why are Himalayan water systems drawing attention from communities downstream?",
+                        "Changing snow and glacier patterns are part of wider discussions about mountain water supplies.",
+                        "The topic connects high-altitude environments with farming, energy, and city planning.",
+                        "The key question is how communities prepare for changing seasonal water availability.",
+                    ],
+                },
+            }
+            for lane in required:
+                options = lane_content[lane]
                 write_package(
-                    batch, lane,
-                    premise=f"An original mystery premise for lane {lane} reveals a logically supported explanation number {index}.",
-                    content_type=lane,
+                    batch, lane, premise=common_premise, content_type=lane,
+                    custom_lines=options["lines"],
+                    question_override=options.get("question"),
+                    research_sources=options.get("sources"),
                 )
             history = root / "history.jsonl"
             report = aggregate_batch(history, batch, 789, "success")
-            self.assertTrue(report["batch_complete"])
+            self.assertTrue(
+                report["batch_complete"],
+                json.dumps({
+                    "candidate_files_found": report["candidate_files_found"],
+                    "verified_lanes": report["verified_lanes"],
+                    "rejected_packages": report["rejected_packages"],
+                    "missing_lanes": report["missing_lanes"],
+                }, indent=2),
+            )
             self.assertFalse(report["history_merge_blocked"])
             self.assertEqual(report["rendered_packages_verified"], 9)
             self.assertEqual(report["new_history_records"], 1)
@@ -654,6 +821,53 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertEqual(manifest["factual_claim_count"], 2)
         self.assertFalse(manifest["automated_verification"])
         self.assertTrue(manifest["human_review_required"])
+
+    def test_rendered_geography_package_rejects_unrelated_publisher_sources(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = write_package(Path(directory), "arctic", content_type="geography_gk")
+            candidate = json.loads(path.read_text(encoding="utf-8"))
+            premise = "A remote, unmarked ice shelf in the Arctic Ocean has become a flashpoint for geopolitical tension between two nations."
+            question = "Why is this seemingly insignificant ice shelf causing such intense international conflict?"
+            lines = [
+                "You have probably heard of the Antarctic Treaty, but what about the Arctic?",
+                "A small, unmarked ice shelf in the Arctic Ocean is sparking a fierce dispute between two nations over territorial claims and resource rights.",
+                "This ice shelf, located near the northernmost tip of Greenland, has become a flashpoint because both Denmark and Canada are claiming it as part of their respective territories.",
+                "The dispute highlights implications for international relations, resource management, and climate change policies.",
+            ]
+            fingerprint = _fingerprint(premise)
+            candidate.update({
+                "title": "The Arctic Divide",
+                "premise": premise,
+                "premise_fingerprint": fingerprint,
+                "content_id": "rayvan-" + fingerprint[:20],
+                "question": question,
+                "performance_scenes": [
+                    {"role": role, "speech": speech}
+                    for role, speech in zip(STRUCTURES["geography_gk"], lines)
+                ],
+                "word_count": sum(len(line.split()) for line in lines) + len(question.split()),
+                "research_sources": [
+                    {
+                        "title": "How Much of Earth's Surface Do Oceans Cover?",
+                        "url": "https://www.jagranjosh.com/general-knowledge/how-much-earth-does-ocean-cover-1820007319-1",
+                        "published": "2026-03-26T03:59:00+00:00",
+                        "publisher": "Jagran Josh",
+                        "publisher_domain": "jagranjosh.com",
+                        "summary": "Earth is called the Blue Planet because abundant water is visible from space. This water is primarily in the form of oceans.",
+                    },
+                    {
+                        "title": "Inside Earth's Most Complicated Ocean Border",
+                        "url": "https://www.msn.com/en-au/news/other/inside-earth-s-most-complicated-ocean-border/vi-AA2hvr0U",
+                        "published": "2026-11-15T16:00:00+00:00",
+                        "publisher": "MSN",
+                        "publisher_domain": "msn.com",
+                        "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders. Iran hits eight oil tankers.",
+                    },
+                ],
+            })
+            path.write_text(json.dumps(candidate), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "geography_gk source alignment missing"):
+                validate_rendered_package(path)
 
     def test_source_alignment_manifest_accepts_relevant_summary_for_human_review(self):
         candidate = {

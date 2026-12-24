@@ -108,8 +108,43 @@ class CaptionCandidateRenderGateTests(unittest.TestCase):
             ],
         }
         path = self.write_candidate(candidate)
-        with self.assertRaisesRegex(ValueError, "no supplied publisher source names the answer entity"):
+        with self.assertRaisesRegex(ValueError, "india_gk source alignment missing"):
             validate_candidate_file(path, "india_gk")
+
+    def test_rejects_geography_gk_when_sources_do_not_name_claim_entities(self):
+        candidate = {
+            "content_type": "geography_gk",
+            "content_id": "fixture-arctic-divide",
+            "title": "The Arctic Divide",
+            "question": "Why is this seemingly insignificant ice shelf causing such intense international conflict?",
+            "research_sources": [
+                {
+                    "title": "How Much of Earth's Surface Do Oceans Cover?",
+                    "url": "https://www.jagranjosh.com/general-knowledge/how-much-earth-does-ocean-cover-1820007319-1",
+                    "published": "2026-03-26T03:59:00+00:00",
+                    "publisher": "Jagran Josh",
+                    "publisher_domain": "jagranjosh.com",
+                    "summary": "Earth is called the Blue Planet because abundant water is visible from space. This water is primarily in the form of oceans.",
+                },
+                {
+                    "title": "Inside Earth's Most Complicated Ocean Border",
+                    "url": "https://www.msn.com/en-au/news/other/inside-earth-s-most-complicated-ocean-border/vi-AA2hvr0U",
+                    "published": "2026-11-15T16:00:00+00:00",
+                    "publisher": "MSN",
+                    "publisher_domain": "msn.com",
+                    "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders. Iran hits eight oil tankers.",
+                },
+            ],
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "You have probably heard of the Antarctic Treaty, but what about the Arctic?"},
+                {"role": "surprising_fact", "speech": "A small, unmarked ice shelf in the Arctic Ocean is sparking a fierce dispute between two nations over territorial claims and resource rights."},
+                {"role": "explanation", "speech": "This ice shelf, located near the northernmost tip of Greenland, has become a flashpoint because both Denmark and Canada are claiming it as part of their respective territories."},
+                {"role": "why_it_matters", "speech": "The dispute highlights implications for international relations, resource management, and climate change policies."},
+            ],
+        }
+        path = self.write_candidate(candidate)
+        with self.assertRaisesRegex(ValueError, "geography_gk source alignment missing"):
+            validate_candidate_file(path, "geography_gk")
 
     def test_rejects_candidate_from_a_different_lane(self):
         candidate = {

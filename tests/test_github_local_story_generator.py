@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_india_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
+from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -244,6 +244,35 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "summary": "The Himalayas form the northern mountain arc of India and influence climate, rivers, and historical trade routes.",
         }]
         validate_india_gk_source_alignment(candidate, aligned_sources, "india_gk")
+
+    def test_geography_gk_rejects_unrelated_sources_for_arctic_territorial_claim(self):
+        candidate = {
+            "title": "The Arctic Divide",
+            "question": "Why is this seemingly insignificant ice shelf causing such intense international conflict?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "You have probably heard of the Antarctic Treaty, but what about the Arctic?"},
+                {"role": "surprising_fact", "speech": "A small, unmarked ice shelf in the Arctic Ocean is sparking a fierce dispute between two nations over territorial claims and resource rights."},
+                {"role": "explanation", "speech": "This ice shelf, located near the northernmost tip of Greenland, has become a flashpoint because both Denmark and Canada are claiming it as part of their respective territories."},
+                {"role": "why_it_matters", "speech": "The dispute highlights implications for international relations, resource management, and climate change policies."},
+            ],
+        }
+        unrelated_sources = [
+            {
+                "title": "How Much of Earth's Surface Do Oceans Cover?",
+                "summary": "Earth is called the Blue Planet because abundant water is visible from space. This water is primarily in the form of oceans.",
+            },
+            {
+                "title": "Inside Earth's Most Complicated Ocean Border",
+                "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders. Iran hits eight oil tankers.",
+            },
+        ]
+        with self.assertRaisesRegex(ValueError, "geography_gk source alignment does not name the key geographic entities or support the claim topic"):
+            validate_geography_gk_source_alignment(candidate, unrelated_sources, "geography_gk")
+        aligned_sources = [{
+            "title": "Denmark and Canada discuss Arctic Ocean territorial dispute near Greenland",
+            "summary": "The Arctic territorial dispute involving Denmark, Canada, and Greenland concerns an ice shelf and resource rights.",
+        }]
+        validate_geography_gk_source_alignment(candidate, aligned_sources, "geography_gk")
 
     def test_india_gk_rejects_false_1962_border_agreement_claim(self):
         invalid = {
@@ -837,10 +866,28 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Avoid generic AI defaults and repeated tropes", prompt)
         self.assertIn("LOKI THE GAME CHANGER", prompt)
 
-    def test_batch_aggregator_does_not_require_research_source_packs(self):
+    def test_batch_aggregator_applies_source_triage_only_to_claim_sensitive_lanes(self):
+        from astra_v2.caption_batch_aggregator import source_alignment_manifest
+
+        creative = source_alignment_manifest({
+            "content_type": "mystery",
+            "performance_scenes": [],
+        })
+        self.assertFalse(creative["human_review_required"])
+        self.assertTrue(creative["all_factual_claims_have_candidate_source"])
+
+        factual = source_alignment_manifest({
+            "content_type": "geography_gk",
+            "performance_scenes": [
+                {"role": "surprising_fact", "speech": "The Arctic shelf is contested."},
+                {"role": "explanation", "speech": "Greenland, Denmark, and Canada are involved."},
+            ],
+        })
+        self.assertTrue(factual["human_review_required"])
+        self.assertFalse(factual["all_factual_claims_have_candidate_source"])
         source = Path("astra_v2/caption_batch_aggregator.py").read_text(encoding="utf-8")
-        self.assertNotIn("SOURCED_FACTUAL_LANES", source)
-        self.assertNotIn("validate_source_pack", source)
+        self.assertIn("source_alignment_manifest(candidate)", source)
+        self.assertIn("validate_source_pack", source)
 
     def test_publisher_duration_profile_accepts_longer_four_beat_script(self):
         from astra_v2.caption_duration_profiles import PUBLISHER_SHORT
@@ -1070,6 +1117,50 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(len(duplicates), 1)
         self.assertEqual(duplicates[0]["reason"], "reused_causal_mechanism")
 
+    def test_rejects_hidden_object_optimization_plot_reused_across_lanes(self):
+        prior = {
+            "content_type": "money_business",
+            "title": "The Silent Switch",
+            "premise": (
+                "Suppose a single, unmarked switch found in an old factory floor could change "
+                "the fate of a struggling retail chain by revealing a hidden mechanism for "
+                "optimizing customer flow and reducing losses."
+            ),
+        }
+        candidate = {
+            "content_type": "what_if",
+            "title": "The Hidden Lever",
+            "premise": (
+                "A single, unmarked switch in a forgotten industrial warehouse could change "
+                "the fate of a struggling tech startup by revealing a hidden mechanism for "
+                "optimizing energy distribution and reactivating an ancient power grid."
+            ),
+        }
+        duplicates = find_duplicate_premises([candidate], [prior])
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["reason"], "reused_causal_mechanism")
+
+    def test_rejects_unmarked_object_secret_reveal_trope_across_different_titles(self):
+        prior = {
+            "content_type": "mystery",
+            "title": "The Unseen Key",
+            "premise": (
+                "An unmarked key hidden in an old lighthouse unlocks forgotten treasure "
+                "and reveals a secret from the town's past."
+            ),
+        }
+        candidate = {
+            "content_type": "mystery",
+            "title": "The Silent Dial",
+            "premise": (
+                "A single unmarked dial in an old watchmaker's shop opens a hidden compartment, "
+                "reveals a vault, and uncovers the shop's forgotten history."
+            ),
+        }
+        duplicates = find_duplicate_premises([candidate], [prior])
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["reason"], "reused_causal_mechanism")
+
     def test_batch_similarity_gate_catches_near_duplicate_candidates(self):
         first = {"premise": "A lighthouse keeper disappears before a storm. A young mechanic discovers the lamp sends coded warnings through its old gears.", "fingerprint": "one"}
         near_duplicate = {"premise": "Before a storm, the lighthouse keeper vanishes. A young mechanic finds that the lamp sends coded warnings using its ancient gears.", "fingerprint": "two"}
@@ -1077,6 +1168,17 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         duplicates = find_duplicate_premises([first, near_duplicate, unrelated])
         self.assertEqual(len(duplicates), 1)
         self.assertEqual(duplicates[0]["reason"], "high_similarity_story_reuse")
+
+    def test_exact_duplicate_premise_is_rejected_before_rendering_even_with_new_title(self):
+        candidate = sample()
+        candidate["title"] = "A Different Title"
+        history = [{
+            "title": "The Original Title",
+            "premise": candidate["premise"],
+            "fingerprint": _fingerprint(candidate["premise"]),
+        }]
+        with self.assertRaisesRegex(ValueError, "Exact duplicate premise"):
+            validate_candidate(candidate, history)
 
     def test_near_duplicate_story_is_rejected_before_rendering(self):
         original = sample()
@@ -1096,6 +1198,51 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         history = [{"premise": "", "fingerprint": "same"}]
         duplicates = find_duplicate_premises(candidates, history)
         self.assertEqual(duplicates[0]["reason"], "exact_duplicate")
+
+    def test_duplicate_title_retry_feedback_names_conflicting_history_entry(self):
+        from astra_v2.github_local_story_generator import _duplicate_retry_feedback
+        parsed = {
+            "title": "The Silent Switch",
+            "premise": "A new story about a switch hidden in a mountain weather station.",
+        }
+        history = [{
+            "title": "The Silent Switch",
+            "premise": "An unmarked switch in an old factory reveals a hidden business mechanism.",
+        }]
+        feedback = _duplicate_retry_feedback(
+            parsed, history, ValueError("Exact duplicate title already exists in ASTRA history")
+        )
+        self.assertIn("Exact conflicting historical entry", feedback)
+        self.assertIn("The Silent Switch", feedback)
+        self.assertIn("mountain", feedback.lower())
+        self.assertIn("factory", feedback.lower())
+        self.assertIn("different real-world subject or mechanism", feedback)
+
+    def test_exact_duplicate_title_is_rejected_even_when_premise_differs(self):
+        candidate = {
+            "title": "The Silent Switch",
+            "premise": "A completely different premise about a lighthouse keeper and a storm.",
+            "question": "What happened?",
+            "performance_scenes": [
+                {"role": role, "speech": speech}
+                for role, speech in zip(ROLES, [
+                    "This is a fictional story about a lighthouse keeper.",
+                    "A storm hides the signal from the coast.",
+                    "The keeper finds a lantern beneath the stairs.",
+                    "A hidden panel reveals the source of the light.",
+                    "The keeper follows the clue to a safe harbor.",
+                    "The beacon guides a stranded boat home.",
+                    "The town restores the lighthouse together.",
+                ])
+            ],
+        }
+        history = [{
+            "title": "The Silent Switch",
+            "premise": "A factory switch reveals a hidden business mechanism.",
+            "fingerprint": "different-fingerprint",
+        }]
+        with self.assertRaisesRegex(ValueError, "Exact duplicate title"):
+            validate_candidate(candidate, history=history, lane="mystery")
 
     def test_rejected_duplicate_does_not_poison_later_batch_comparisons(self):
         first = {"premise": "A lighthouse keeper disappears before a storm while a mechanic discovers coded warnings hidden in the rotating lamp gears.", "fingerprint": "first"}
