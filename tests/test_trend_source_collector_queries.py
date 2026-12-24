@@ -48,6 +48,20 @@ class TrendSourceCollectorQueryTests(unittest.TestCase):
         self.assertEqual(len(bing_calls), 3)
         self.assertGreaterEqual(len(rows), 2)
 
+    def test_parse_bing_redirect_uses_article_host_when_source_url_is_wrapper(self):
+        feed = b"""<?xml version='1.0' encoding='UTF-8'?>
+        <rss><channel><item>
+          <title>Publisher article about science</title>
+          <link>https://www.bing.com/news/apiclick.aspx?url=https%3A%2F%2Fpublisher.example%2Farticle</link>
+          <source url="https://www.bing.com/news/search">Publisher Example</source>
+          <description>A substantive publisher summary with methods, results, context and limitations.</description>
+        </item></channel></rss>"""
+        with patch.object(collector, "_fetch", return_value=feed):
+            rows = collector._parse_feed("https://www.bing.com/news/search?format=rss", 1)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["url"], "https://publisher.example/article")
+        self.assertEqual(rows[0]["publisher_domain"], "publisher.example")
+
     def test_collect_prioritizes_bing_publisher_snippets_before_google_wrappers(self):
         google_rows = [
             {
