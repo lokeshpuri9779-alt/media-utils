@@ -1121,7 +1121,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         candidate = {
             "content_type": "what_if",
-            "title": "The Silent Switch",
+            "title": "The Energy Switch",
             "premise": (
                 "A single, unmarked switch in a forgotten industrial warehouse could change "
                 "the fate of a struggling tech startup by revealing a hidden mechanism for "
@@ -1185,7 +1185,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "question": "What happened?",
             "performance_scenes": [
                 {"role": role, "speech": speech}
-                for role, speech in zip(STRUCTURES["mystery"], [
+                for role, speech in zip(ROLES, [
                     "This is a fictional story about a lighthouse keeper.",
                     "A storm hides the signal from the coast.",
                     "The keeper finds a lantern beneath the stairs.",
