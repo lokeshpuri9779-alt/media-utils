@@ -175,7 +175,7 @@ class WatchdogTests(TestCase):
 
     def test_empty_main_history_dispatches_recovery(self):
         result, dispatch = self.run_watchdog([])
-        self.assertEqual(result["recovery_reason"], "preload_activity_gap")
+        self.assertEqual(result["recovery_reason"], "caption_activity_gap")
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
