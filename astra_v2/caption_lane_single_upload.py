@@ -19,6 +19,7 @@ import time
 from astra_v2.caption_lane_publish_authorization import (
     verify_caption_lane_publish_authorization,
 )
+from astra_v2.caption_lane_attempt_ledger import verify_reserved_attempt
 from astra_v2.youtube import Youtube
 
 CHANNEL_ID_PATTERN = re.compile(r"UC[A-Za-z0-9_-]{22}")
@@ -61,6 +62,7 @@ def publish_caption_lane_once(
     production_public_key, platform_receipt_path, platform_public_key,
     expected_channel_id, execute=False, now=None, youtube_factory=Youtube,
     processing_poll_attempts=20, processing_poll_interval_seconds=15,
+    attempt_ledger_path=None,
 ):
     now = now or datetime.now(timezone.utc)
     if (type(processing_poll_attempts) is not int or not 1 <= processing_poll_attempts <= 40
@@ -169,6 +171,16 @@ def publish_caption_lane_once(
             "upload_called": False,
             "published": False,
         }
+
+    if not attempt_ledger_path:
+        raise ValueError("caption_lane_durable_attempt_ledger_required")
+    verify_reserved_attempt(
+        ledger_path=attempt_ledger_path,
+        authorization=authorization,
+        candidate=candidate,
+        video_path=video_path,
+        expected_channel_id=expected_channel_id,
+    )
 
     attempt_id = authorization["attempt_id"]
     attempt_marker = root / "caption-lane-upload-attempt.json"
@@ -305,6 +317,7 @@ def main(argv=None):
     parser.add_argument("--platform-receipt", required=True)
     parser.add_argument("--platform-public-key", required=True)
     parser.add_argument("--expected-channel-id", required=True)
+    parser.add_argument("--attempt-ledger")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args(argv)
     key = lambda path: Path(path).read_text(encoding="ascii").strip()
@@ -320,6 +333,7 @@ def main(argv=None):
         platform_receipt_path=args.platform_receipt,
         platform_public_key=key(args.platform_public_key),
         expected_channel_id=args.expected_channel_id, execute=args.execute,
+        attempt_ledger_path=args.attempt_ledger,
     )
     print("ASTRA_CAPTION_LANE_PUBLISH=" + json.dumps(result, sort_keys=True))
 
