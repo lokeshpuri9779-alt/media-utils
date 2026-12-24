@@ -1223,7 +1223,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertTrue(all(_substantive_summary(row["summary"], row["title"])
                                 for row in parsed))
 
-    def test_collector_keeps_headlines_when_substantive_context_is_unavailable(self):
+    def test_collector_drops_headlines_when_substantive_context_is_unavailable(self):
         rows = [
             {"title": "Headline one", "url": "https://example.com/one",
              "published": "2026-11-24T10:00:00+00:00", "publisher": "Publisher One",
@@ -1235,7 +1235,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                  patch("astra_v2.trend_source_collector._publisher_page_summary", return_value=""):
                 collected = collect("current_news", str(output))
             self.assertTrue(output.exists())
-            self.assertEqual(collected[0]["title"], "Headline one")
+            self.assertEqual(collected, [])
 
     def test_rejects_short_total_spoken_script(self):
         item = sample()
