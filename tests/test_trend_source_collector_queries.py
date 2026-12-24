@@ -93,7 +93,6 @@ class TrendSourceCollectorQueryTests(unittest.TestCase):
         self.assertEqual(rows, [])
 
     def test_trending_collection_falls_back_when_google_trends_rss_fails(self):
-    def test_trending_collection_falls_back_when_google_trends_rss_fails(self):
         calls = []
 
         def fake_feed(url, limit=10):
