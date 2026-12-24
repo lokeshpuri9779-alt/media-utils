@@ -22,6 +22,14 @@ test("active push-triggered production run blocks duplicate recovery", () => {
   assert.equal(decision.reason, "active_caption_run");
 });
 
+test("waiting approval state also blocks duplicate recovery", () => {
+  const decision = decideRecovery([
+    run({ status: "waiting", created_at: "2026-12-24T10:00:00Z" }),
+  ], now);
+  assert.equal(decision.action, "skip");
+  assert.equal(decision.reason, "active_caption_run");
+});
+
 test("recent activity does not dispatch", () => {
   const decision = decideRecovery([run({ created_at: "2026-12-24T11:55:00Z" })], now);
   assert.equal(decision.action, "skip");
