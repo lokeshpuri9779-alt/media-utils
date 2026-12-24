@@ -11,6 +11,11 @@ on:
         description: Exact artifact name containing the complete signed bundle
         required: true
         type: string
+      publish_after_release:
+        description: Dispatch the one-item publisher after verification; protected environment approval and all live gates still apply
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   actions: read
@@ -149,5 +154,33 @@ jobs:
         with:
           name: astra-caption-release-bundle-${{ github.run_id }}
           path: incoming/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Record optional publish intent
+        env:
+          PUBLISH_AFTER_RELEASE: ${{ inputs.publish_after_release }}
+        run: |
+          set -euo pipefail
+          mkdir -p publish-intent
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          value = os.environ.get("PUBLISH_AFTER_RELEASE", "false").strip().lower() == "true"
+          Path("publish-intent/release-publish-intent.json").write_text(
+              json.dumps({
+                  "schema": "astra.caption.release_publish_intent.v1",
+                  "source_run_id": os.environ["GITHUB_RUN_ID"],
+                  "publish_after_release": value,
+              }, sort_keys=True, indent=2) + chr(10),
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload optional publish intent
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-publish-intent-${{ github.run_id }}
+          path: publish-intent/release-publish-intent.json
           if-no-files-found: error
           retention-days: 14

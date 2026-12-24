@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 BATCH = (ROOT / ".github/workflows/astra-parallel-caption-batch.yml").read_text()
 PUBLISH = (ROOT / ".github/workflows/astra-caption-lane-publish.yml").read_text()
 RELEASE = (ROOT / ".github/workflows/astra-caption-release-bundle.yml").read_text()
+COORDINATOR = (ROOT / ".github/workflows/astra-caption-release-publish-coordinator.yml").read_text()
 REVIEW_GENERATE = (ROOT / ".github/workflows/astra-caption-short-review-generation.yml").read_text()
 REVIEW_RENDER = (ROOT / ".github/workflows/astra-approved-caption-short-review-render.yml").read_text()
 
@@ -45,11 +46,26 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertEqual(set(REQUIRED_BATCH_LANES), expected)
         self.assertTrue(expected.issubset(set(LANES)))
 
-    def test_per_bundle_auto_trigger_is_disabled_until_serial_coordinator_exists(self):
+    def test_release_publish_dispatch_requires_explicit_intent_and_successful_seal(self):
+        coordinator = (ROOT / ".github/workflows/astra-caption-release-publish-coordinator.yml").read_text()
+        self.assertIn("workflow_run:", coordinator)
+        self.assertIn("ASTRA Caption Release Bundle - Verify and Seal", coordinator)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", coordinator)
+        self.assertIn("publish_after_release", RELEASE)
+        self.assertIn("default: false", RELEASE)
+        self.assertIn("astra-caption-publish-intent-", RELEASE)
+        self.assertIn('if [ "$publish" != "true" ]', coordinator)
+        self.assertIn("gh workflow run astra-caption-lane-publish.yml", coordinator)
+        self.assertIn("mode=publish_one_public_short", coordinator)
+        self.assertIn("actions: write", coordinator)
+        self.assertNotIn("YOUTUBE_REFRESH_TOKEN", coordinator)
+
+    def test_publisher_stays_manual_and_release_dispatch_is_separate(self):
         self.assertNotIn("workflow_run:", PUBLISH)
         self.assertIn("workflow_dispatch:", PUBLISH)
         self.assertIn("workflow_dispatch:", RELEASE)
         self.assertIn("Seal verified release bundle", RELEASE)
+        self.assertIn("workflow_run:", COORDINATOR)
 
     def test_live_upload_consumes_durable_attempt_before_youtube_call(self):
         reserve = PUBLISH.index("Reserve durable one-time attempt before upload")
