@@ -78,6 +78,10 @@ class CinematicCaptionVisualTests(unittest.TestCase):
             "A satellite sends a pulse over the Arctic.": "satellite",
             "Oceanic currents reveal a hidden pattern.": "ocean_current",
             "A faint pulse repeats through the receiver tower.": "transmitter",
+            "An unmarked switch controls the factory machine.": "industrial_toggle_switch",
+            "The warehouse has been closed for years.": "warehouse_racking",
+            "A motion sensor detects a moving object.": "motion_sensor",
+            "Customer flow moves through the retail store.": "retail_customer_flow",
         }
         for phrase, expected in cases.items():
             image = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
