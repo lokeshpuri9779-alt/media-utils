@@ -250,7 +250,7 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
 
     def test_attempt_marker_fsync_failure_blocks_upload(self):
         with patch.dict(os.environ, {"ASTRA_CAPTION_LANE_EXECUTE": "1"}), patch(
-            "astra_v2.caption_lane_single_upload.os.fsync",
+            "astra_v2.caption_lane_single_upload._write_once",
             side_effect=OSError("simulated durability failure"),
         ):
             with self.assertRaisesRegex(OSError, "durability failure"):
