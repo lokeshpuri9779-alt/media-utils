@@ -98,10 +98,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_india_gk_rejects_hypothetical_story_framing(self):
         invalid = {
             "title": "The Forgotten River",
-            "premise": "Suppose a single, unmarked stone in a remote Himalayan village could change the fate of a struggling tribal community by revealing a hidden mechanism for restoring ancient irrigation systems.",
+            "premise": "Suppose a single, unmarked stone in the Himalayas could change the fate of a struggling tribal community by revealing a hidden mechanism for restoring ancient irrigation systems.",
             "question": "What is the correct answer to this India GK quiz about ancient Indian geography?",
             "performance_scenes": [
-                {"role": "quiz_hook", "speech": "Did you know a single unmarked stone in a remote Himalayan village could change the fate of a tribal community?"},
+                {"role": "quiz_hook", "speech": "Did you know a single unmarked stone in the Himalayas could change the fate of a tribal community?"},
                 {"role": "question_or_options", "speech": "Which of these is a real geographical feature that shaped ancient India's history? A) The Himalayas B) The Ganges River C) The Thar Desert D) The Deccan Plateau"},
                 {"role": "answer_reveal", "speech": "The answer is A) The Himalayas."},
                 {"role": "explanation", "speech": "The Himalayas influenced trade routes, cultural exchanges, and early civilizations."},
