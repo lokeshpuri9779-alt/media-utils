@@ -1,0 +1,58 @@
+name: ASTRA Caption Generation Schedule Watchdog
+
+# Retry missed caption-generation cycles; never preload story or visual assets.
+on:
+  schedule:
+    - cron: "4/5 * * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/astra-caption-generation-watchdog.yml"
+      - "scripts/astra_schedule_watchdog.py"
+      - "tests/test_astra_schedule_watchdog.py"
+
+permissions:
+  actions: read
+  contents: read
+
+# Share the lock with the slower watchdog already on main to prevent duplicate dispatches.
+concurrency:
+  group: astra-schedule-watchdog
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify bounded watchdog and duplicate protection
+        run: python -m unittest discover -s tests -p "test_astra_schedule_watchdog.py" -v
+
+  monitor-and-recover:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Detect missed caption generation and dispatch one bounded run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml
+          ASTRA_WATCHDOG_MAX_GAP_MINUTES: "12"
+          ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES: "15"
+          ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES: "15"
+          ASTRA_WATCHDOG_AUTO_RECOVERY: "1"
+        run: python scripts/astra_schedule_watchdog.py
