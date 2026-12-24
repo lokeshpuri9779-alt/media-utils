@@ -224,6 +224,15 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         all_speech = " ".join(str(s.get("speech") or "") for s in scenes if isinstance(s, dict))
         if re.search(r"\b(?:patented algorithm|algorithm's weight|weighs? (?:an )?algorithm)\b", all_speech, re.IGNORECASE):
             raise ValueError("money_business cannot claim a physical scale measures an algorithm")
+        fabricated_authority = re.search(
+            r"\b(?:researchers?|scientists?|research team|theoretical model|research study)\b",
+            all_speech,
+            re.IGNORECASE,
+        )
+        if fabricated_authority:
+            raise ValueError(
+                "money_business cannot use invented researchers or theoretical models as factual proof"
+            )
         first_speech = str(scenes[0].get("speech") or "") if isinstance(scenes[0], dict) else ""
         if not re.search(r"\b(?:what if|imagine|suppose)\b", first_speech, re.IGNORECASE):
             raise ValueError("money_business opening hook must explicitly frame the story as hypothetical")
