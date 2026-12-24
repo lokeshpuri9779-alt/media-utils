@@ -1042,6 +1042,51 @@ def _news_anchor_tokens(value: str) -> set[str]:
     }
 
 
+SCIENCE_SOURCE_STOPWORDS = set("""
+about after also among and are been before being between could from have into latest more most
+news says said that their there these this those today with would your science scientific
+research researchers researcher team teams discovery discoveries discover discovered new open
+tools tool model models ai launch launches launched unit division company companies advance
+advances technology technologies computational access institution institutions scientists scientist
+universe humanity world report reports reporting
+""".split())
+
+
+def validate_science_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
+    """Reject science explainers whose factual premise is unrelated to every supplied source lead."""
+    if lane != "science_explained":
+        return
+    if not sources:
+        raise ValueError(
+            "science_explained source alignment: no source leads were supplied; "
+            "do not invent a factual mechanism without a relevant source lead"
+        )
+    narration = " ".join([
+        str(candidate.get("title") or ""), str(candidate.get("premise") or ""),
+        str(candidate.get("question") or ""),
+        *[str(scene.get("speech") or "") for scene in candidate.get("performance_scenes", [])
+          if isinstance(scene, dict)],
+    ])
+    candidate_tokens = {
+        token for token in re.findall(r"[a-z0-9]+", narration.casefold())
+        if len(token) >= 4 and token not in SCIENCE_SOURCE_STOPWORDS and not token.isdigit()
+    }
+    for source in sources:
+        if not isinstance(source, dict):
+            continue
+        source_text = " ".join((str(source.get("title") or ""), str(source.get("summary") or "")))
+        source_tokens = {
+            token for token in re.findall(r"[a-z0-9]+", source_text.casefold())
+            if len(token) >= 4 and token not in SCIENCE_SOURCE_STOPWORDS and not token.isdigit()
+        }
+        if len(candidate_tokens & source_tokens) >= 2:
+            return
+    raise ValueError(
+        "science_explained source topic mismatch: no supplied source lead shares at least "
+        "two distinctive topic terms with the candidate; choose a source-aligned established concept"
+    )
+
+
 def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
     """Require news scripts to stay anchored to at least one supplied headline."""
     if lane not in {"current_news", "trending_topics"} or not sources:
@@ -1179,6 +1224,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             validate_lane_content(validated, lane)
             print(f"[ASTRA] Candidate passed validation on attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}", flush=True)
             validate_news_source_alignment(validated, sources, lane)
+            validate_science_source_alignment(validated, sources, lane)
             break
         except (ValueError, TypeError, json.JSONDecodeError) as exc:
             # Preserve a short, sanitized sample so CI tells us whether the
