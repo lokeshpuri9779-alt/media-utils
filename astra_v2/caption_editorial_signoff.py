@@ -42,7 +42,7 @@ def _validate_source_evidence(packet, candidate=None):
             if not isinstance(source, dict):
                 raise ValueError("editorial_factual_source_record_invalid")
             title = str(source.get("title") or "").strip()
-            publisher = str(source.get("publisher") or "").strip()
+            publisher = str(source.get("publisher") or source.get("source") or source.get("publisher_domain") or "").strip()
             summary = str(source.get("summary") or "").strip()
             parsed = urlsplit(str(source.get("url") or "").strip())
             if (not title or not publisher or len(summary) < 40
