@@ -49,8 +49,8 @@ class GithubReadinessTests(unittest.TestCase):
     def test_legacy_preload_workflow_is_disabled_and_verified_publisher_is_separate(self):
         preload, longform, publisher = map(read, (PRELOAD, LONGFORM, PUBLISH))
         self.assertIn("workflow_dispatch:", preload)
-        self.assertIn("  prepare-visual-pack:\\n    if: false", preload)
-        self.assertIn("  preload:\\n    if: false", preload)
+        self.assertIn("  prepare-visual-pack:\n    if: false", preload)
+        self.assertIn("  preload:\n    if: false", preload)
         self.assertNotIn("schedule:", preload)
         self.assertNotIn("workflow_dispatch:", longform)
         self.assertIn("workflow_run:", longform)
