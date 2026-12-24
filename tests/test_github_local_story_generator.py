@@ -441,7 +441,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "performance_scenes": [
                 {"role": "challenge", "speech": "A broken clock has gears A, B, C, D, E, and F. The current arrangement is B, D, A, F, E. The missing gear must be placed so all gears rotate in the same direction without jamming. What is the correct order?"},
                 {"role": "thinking_pause", "speech": "Pause, think, and guess the correct sequence."},
-                {"role": "answer", "speech": "The correct sequence is C, B, D, A, F, E."},
+                {"role": "answer", "speech": "The answer is C, B, D, A, F, E."},
                 {"role": "explanation", "speech": "Placing C first makes all gears rotate in the same direction."},
             ],
         }
