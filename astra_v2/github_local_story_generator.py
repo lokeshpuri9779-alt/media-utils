@@ -474,7 +474,7 @@ LANES = {
     "weird_facts": "A bizarre, highly entertaining curiosity story; use imaginative hypotheticals and clearly framed fiction when useful.",
     "science_explained": "Explain one real, established scientific principle or phenomenon accurately in plain English. Use a concrete real-world example; do not turn this lane into fiction, time travel, fantasy, or an unsupported thought experiment.",
     "history_gk": "A dramatic historical what-if, alternate timeline, or history-inspired mystery; distinguish invented scenarios from real history.",
-    "geography_gk": "Explain a real place, border, landform, river, climate pattern, map fact, or geographic process. Use accurate real-world geography; never invent places, anomalies, coordinates, or fictional mysteries.",
+    "geography_gk": "Explain a real place, border, landform, river, climate pattern, map fact, or geographic process. Every named place and central factual claim must be supported by at least one supplied publisher source whose title or summary names the place and matches the claim. Never invent places, territorial disputes, anomalies, coordinates, or fictional mysteries.",
     "world_gk": "A fast, surprising world-knowledge entertainment piece built around a curiosity gap or twist.",
     "myth_vs_fact": "A playful myth-busting-style story or fictional misconception reveal; do not claim invented examples are real.",
     "brain_puzzle": "A fair, solvable brain teaser; give viewers time to think before revealing the answer.",
