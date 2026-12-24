@@ -1132,6 +1132,27 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(len(duplicates), 1)
         self.assertEqual(duplicates[0]["reason"], "reused_causal_mechanism")
 
+    def test_rejects_unmarked_object_secret_reveal_trope_across_different_titles(self):
+        prior = {
+            "content_type": "mystery",
+            "title": "The Unseen Key",
+            "premise": (
+                "An unmarked key hidden in an old lighthouse unlocks forgotten treasure "
+                "and reveals a secret from the town's past."
+            ),
+        }
+        candidate = {
+            "content_type": "mystery",
+            "title": "The Silent Dial",
+            "premise": (
+                "A single unmarked dial in an old watchmaker's shop opens a hidden compartment, "
+                "reveals a vault, and uncovers the shop's forgotten history."
+            ),
+        }
+        duplicates = find_duplicate_premises([candidate], [prior])
+        self.assertEqual(len(duplicates), 1)
+        self.assertEqual(duplicates[0]["reason"], "reused_causal_mechanism")
+
     def test_batch_similarity_gate_catches_near_duplicate_candidates(self):
         first = {"premise": "A lighthouse keeper disappears before a storm. A young mechanic discovers the lamp sends coded warnings through its old gears.", "fingerprint": "one"}
         near_duplicate = {"premise": "Before a storm, the lighthouse keeper vanishes. A young mechanic finds that the lamp sends coded warnings using its ancient gears.", "fingerprint": "two"}
