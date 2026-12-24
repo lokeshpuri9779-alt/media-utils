@@ -433,6 +433,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "two concrete clues or constraints"):
             validate_lane_content(candidate, "brain_puzzle")
 
+    def test_brain_puzzle_rejects_underconstrained_gear_direction_sequence(self):
+        candidate = {
+            "title": "The Clockwork Paradox",
+            "premise": "A missing gear must be placed in a clockwork sequence to restore its function.",
+            "question": "What is the correct sequence of gears?",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A broken clock has gears A, B, C, D, E, and F. The current arrangement is B, D, A, F, E. The missing gear must be placed so all gears rotate in the same direction without jamming. What is the correct order?"},
+                {"role": "thinking_pause", "speech": "Pause, think, and guess the correct sequence."},
+                {"role": "answer", "speech": "The correct sequence is C, B, D, A, F, E."},
+                {"role": "explanation", "speech": "Placing C first makes all gears rotate in the same direction."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "gear-direction sequence is underconstrained"):
+            validate_lane_content(candidate, "brain_puzzle")
+
     def test_brain_puzzle_requires_deduction_not_a_surprise_reveal(self):
         candidate = {
             "title": "The Sheep That Remain",
