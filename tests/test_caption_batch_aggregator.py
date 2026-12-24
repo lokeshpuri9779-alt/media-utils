@@ -164,7 +164,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "question": question,
                 "performance_scenes": [
                     {"role": role, "speech": speech}
-                    for role, speech in zip(FACT_ROLES, lines)
+                    for role, speech in zip(STRUCTURES["what_if"], lines)
                 ],
                 "word_count": sum(len(line.split()) for line in lines) + len(question.split()),
                 "approved": False,
