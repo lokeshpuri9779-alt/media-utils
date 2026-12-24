@@ -128,6 +128,7 @@ def main():
     result = {
         "checked_at": NOW.isoformat(),
         "workflow": WORKFLOW,
+        "target_label": TARGET_LABEL,
         "scheduled_runs_sampled": len(scheduled),
         "latest_scheduled_run": latest_schedule.get("html_url") if latest_schedule else None,
         "latest_scheduled_created_at": latest_schedule.get("created_at") if latest_schedule else None,
