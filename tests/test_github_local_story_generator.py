@@ -383,6 +383,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot use an invented historical anecdote"):
             validate_lane_content(candidate, "psychology")
 
+    def test_psychology_prompt_names_supported_concepts_and_bans_fictional_rescue_plots(self):
+        prompt = LANES["psychology"].casefold()
+        self.assertIn("confirmation bias", prompt)
+        self.assertIn("change blindness", prompt)
+        self.assertIn("availability heuristic", prompt)
+        self.assertIn("hidden-object plot", prompt)
+        self.assertIn("struggling-business rescue", prompt)
+        self.assertIn("supplied publisher source", prompt)
+
     def test_psychology_prompt_requires_concept_and_blocks_fake_research_claims(self):
         prompt = _build_prompt("psychology", [], 42)
         self.assertIn("PSYCHOLOGY CONTRACT", prompt)
