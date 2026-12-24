@@ -202,6 +202,21 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             r"\b(?:keyhole|lock|fits|matching|pattern|shape|teeth|combination)\b", challenge, re.I
         ):
             raise ValueError("brain_puzzle cannot reveal an unexplained master key")
+        puzzle_text = " ".join((challenge, answer, explanation))
+        gear_direction_claim = (
+            re.search(r"\bgears?\b", puzzle_text, re.I)
+            and re.search(r"\b(?:sequence|order|arrangement)\b", puzzle_text, re.I)
+            and re.search(r"\b(?:same direction|rotate in the same direction)\b", puzzle_text, re.I)
+        )
+        explicit_mesh_pairs = re.findall(
+            r"\b(?:gear\s+)?([A-F])\s+meshes?\s+with\s+(?:gear\s+)?([A-F])\b",
+            challenge, re.I,
+        )
+        if gear_direction_claim and len(explicit_mesh_pairs) < 2:
+            raise ValueError(
+                "brain_puzzle gear-direction sequence is underconstrained: state explicit pairwise "
+                "meshing relationships; labels and a proposed order do not establish rotation direction"
+            )
         return
     if lane == "money_business":
         if not isinstance(scenes, list) or not scenes:
@@ -223,15 +238,37 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
                     f"what_if scene {index} must keep invented details explicitly hypothetical"
                 )
         return
-    if lane not in FACTUAL_EXPLAINER_LANES:
-        return
     narration = " ".join(
         str(scene.get("speech") or "")
         for scene in scenes if isinstance(scene, dict)
     ) if isinstance(scenes, list) else ""
     combined = " ".join((str(candidate.get("title") or ""),
                          str(candidate.get("premise") or ""),
-                         str(candidate.get("question") or ""), narration))
+                         str(candidate.get("question") or ""),
+                         narration))
+    if lane in SOURCED_FACTUAL_LANES:
+        # Source packs are retrieval leads, not verified evidence. Fail closed
+        # on invented study findings and precise percentages rather than letting
+        # advisory diagnostics pass an unsupported statistic into a rendered Short.
+        unsupported_research_claim = re.search(
+            r"\b(?:study|survey|experiment|poll)\b.{0,100}"
+            r"\b(?:found|finds|shows|showed|revealed|proves|proved|confirmed|reports|reported)\b"
+            r"|\b(?:found|finds|shows|showed|revealed|proves|proved|confirmed|reports|reported)\b.{0,100}"
+            r"\b(?:study|survey|experiment|poll)\b",
+            combined, re.IGNORECASE,
+        )
+        unsupported_percentage = re.search(
+            r"\b\d+(?:\.\d+)?\s*(?:%|percent\b)",
+            combined, re.IGNORECASE,
+        )
+        if unsupported_research_claim or unsupported_percentage:
+            raise ValueError(
+                f"{lane} factual claim gate: research-study findings and precise percentages "
+                "are blocked because supplied source context is unverified; remove the claim "
+                "or use a qualitative, established concept."
+            )
+    if lane not in FACTUAL_EXPLAINER_LANES:
+        return
     match = FICTION_MARKERS.search(combined)
     if match:
         raise ValueError(

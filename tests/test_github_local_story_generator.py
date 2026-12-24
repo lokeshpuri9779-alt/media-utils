@@ -178,6 +178,37 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         validate_lane_content(candidate, "psychology")
 
+
+    def test_psychology_rejects_unsupported_study_and_percentage_claims(self):
+        candidate = {
+            "title": "The Unwritten Rule",
+            "premise": "A study claims that urban drivers follow an unwritten rule.",
+            "question": "Would you notice an unwritten rule?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Have you noticed this unwritten rule?"},
+                {"role": "surprising_fact", "speech": "A 2023 study found that 78% of drivers follow it."},
+                {"role": "explanation", "speech": "This is presented as a behavioural pattern."},
+                {"role": "why_it_matters", "speech": "Recognising habits can change daily choices."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "research-study findings and precise percentages"):
+            validate_lane_content(candidate, "psychology")
+
+    def test_factual_explainer_rejects_precise_percent_even_without_study_wording(self):
+        candidate = {
+            "title": "The Measured Effect",
+            "premise": "A claimed effect changes how people respond.",
+            "question": "How large is the effect?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "How often does this happen?"},
+                {"role": "surprising_fact", "speech": "Exactly 78% of people show this response."},
+                {"role": "explanation", "speech": "The response is described as a behavioural pattern."},
+                {"role": "why_it_matters", "speech": "Small choices can shape everyday habits."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "research-study findings and precise percentages"):
+            validate_lane_content(candidate, "psychology")
+
     def test_what_if_uses_a_distinct_hypothetical_consequence_structure(self):
         self.assertEqual(
             STRUCTURES["what_if"],
@@ -400,6 +431,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             ],
         }
         with self.assertRaisesRegex(ValueError, "two concrete clues or constraints"):
+            validate_lane_content(candidate, "brain_puzzle")
+
+    def test_brain_puzzle_rejects_underconstrained_gear_direction_sequence(self):
+        candidate = {
+            "title": "The Clockwork Paradox",
+            "premise": "A missing gear must be placed in a clockwork sequence to restore its function.",
+            "question": "What is the correct sequence of gears?",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A broken clock has gears A, B, C, D, E, and F. The current arrangement is B, D, A, F, E. The missing gear must be placed so all gears rotate in the same direction without jamming. What is the correct order?"},
+                {"role": "thinking_pause", "speech": "Pause, think, and guess the correct sequence."},
+                {"role": "answer", "speech": "The answer is C, B, D, A, F, E."},
+                {"role": "explanation", "speech": "Because no gear-to-gear contacts are specified, the claimed sequence cannot be derived, even though it says all gears rotate in the same direction."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "gear-direction sequence is underconstrained"):
             validate_lane_content(candidate, "brain_puzzle")
 
     def test_brain_puzzle_requires_deduction_not_a_surprise_reveal(self):
