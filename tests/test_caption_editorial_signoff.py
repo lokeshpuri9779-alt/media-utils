@@ -119,7 +119,8 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "title": "A source title",
             "url": "not-a-valid-url",
             "publisher": "Publisher",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "publisher_domain": "example.org",
+            "summary": "A sufficiently detailed source summary with more than forty characters and enough context to assess the factual claim.",
         }
         with self.assertRaisesRegex(
                 ValueError, "editorial_factual_source_record_invalid"):
@@ -132,16 +133,41 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "url": "https://example.org/research",
             "source": "Example Research Publisher",
             "publisher_domain": "example.org",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
         }
         _validate_source_evidence(self._factual_packet([source]))
+
+    def test_google_news_redirect_is_not_a_direct_publisher_source(self):
+        source = {
+            "title": "A source title",
+            "url": "https://news.google.com/rss/articles/example",
+            "publisher": "Example Research Publisher",
+            "publisher_domain": "example.org",
+            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
+        }
+        with self.assertRaisesRegex(
+                ValueError, "editorial_factual_source_record_invalid"):
+            _validate_source_evidence(self._factual_packet([source]))
+
+    def test_html_title_only_snippet_is_not_substantive_source_evidence(self):
+        source = {
+            "title": "A source title",
+            "url": "https://example.org/research",
+            "publisher": "Example Research Publisher",
+            "publisher_domain": "example.org",
+            "summary": "<a href='https://example.org/research'>A source title</a> Publisher",
+        }
+        with self.assertRaisesRegex(
+                ValueError, "editorial_factual_source_record_invalid"):
+            _validate_source_evidence(self._factual_packet([source]))
 
     def test_factual_lane_requires_auditable_source_metadata(self):
         source = {
             "title": "A source title",
             "url": "https://example.org/research",
             "publisher": "Example Research Publisher",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "publisher_domain": "example.org",
+            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
         }
         _validate_source_evidence(self._factual_packet([source]))
 
@@ -150,7 +176,8 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "title": "A source title",
             "url": "https://example.org/research",
             "publisher": "Example Research Publisher",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "publisher_domain": "example.org",
+            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
         }
         packet = self._factual_packet([source])
         candidate = json.loads((self.root / "candidate.json").read_text())
@@ -167,7 +194,8 @@ class CaptionEditorialSignoffTests(unittest.TestCase):
             "title": "A source title",
             "url": "https://example.org/research",
             "publisher": "Example Research Publisher",
-            "summary": "A sufficiently detailed source summary with more than forty characters.",
+            "publisher_domain": "example.org",
+            "summary": "This detailed publisher summary explains the factual topic, gives the relevant context, and describes the evidence supporting the statement.",
         }])
         packet["editorial_review"]["checks"]["claim_and_source_verification"] = "not_applicable"
         with self.assertRaisesRegex(
