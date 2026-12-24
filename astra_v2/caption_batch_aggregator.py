@@ -369,6 +369,21 @@ def _source_overlap_terms(value: str) -> set[str]:
     }
 
 
+def _claim_requires_source_alignment(role: str, claim_text: str) -> bool:
+    role = str(role or "").strip().lower()
+    excluded_roles = {
+        "question", "question_or_options", "curiosity_hook", "quiz_hook",
+        "news_hook", "hypothetical_setup", "why_it_matters", "hook",
+    }
+    if role in excluded_roles or role.endswith("_hook"):
+        return False
+    if role == "premise" and re.match(
+            r"^(imagine|suppose|what if|picture this|consider a world|in a world)\b",
+            str(claim_text or "").strip(), re.IGNORECASE):
+        return False
+    return True
+
+
 def claim_source_overlap_diagnostics(candidates: list[dict]) -> list[dict]:
     """Suggest publisher-summary passages for human review using lexical overlap only.
 
@@ -443,6 +458,7 @@ def claim_source_overlap_diagnostics(candidates: list[dict]) -> list[dict]:
                 item["match_classification"] == "possible_lexical_overlap_for_review"
                 for item in ranked
             )
+            requires_source_alignment = _claim_requires_source_alignment(role, sentence)
             findings.append({
                 "candidate": candidate_id,
                 "lane": lane,
@@ -455,7 +471,7 @@ def claim_source_overlap_diagnostics(candidates: list[dict]) -> list[dict]:
                 "classification": "human_source_review_required",
                 "human_review_required": True,
                 "automated_verification": False,
-                "publication_blocked": not has_candidate,
+                "publication_blocked": requires_source_alignment and not has_candidate,
             })
     return sorted(findings, key=lambda item: (item["lane"], item["candidate"], item["claim_id"]))
 
@@ -476,21 +492,11 @@ def source_alignment_manifest(candidate: dict) -> dict:
         }
 
     diagnostics = claim_source_overlap_diagnostics([candidate])
-    excluded_roles = {
-        "question", "question_or_options", "curiosity_hook", "quiz_hook",
-        "news_hook", "hypothetical_setup", "why_it_matters", "hook",
-    }
-    required = []
-    for finding in diagnostics:
-        role = str(finding.get("claim_role") or "").strip().lower()
-        if role in excluded_roles or role.endswith("_hook"):
-            continue
-        if role == "premise" and re.match(
-                r"^(imagine|suppose|what if|picture this|consider a world|in a world)\b",
-                str(finding.get("claim_text") or "").strip(), re.IGNORECASE):
-            continue
-        required.append(finding)
-
+    required = [
+        finding for finding in diagnostics
+        if _claim_requires_source_alignment(
+            finding.get("claim_role"), finding.get("claim_text"))
+    ]
     all_have_candidate = bool(required) and all(
         any(
             source.get("match_classification") == "possible_lexical_overlap_for_review"
