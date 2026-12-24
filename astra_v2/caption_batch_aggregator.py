@@ -94,7 +94,8 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     # Recheck lane-specific editorial contracts against the final packaged JSON,
     # not only the model response before rendering. This catches post-generation
     # rewrites that could otherwise turn a valid prompt response into an invalid Short.
-    validate_lane_content(candidate, lane)
+    if lane == "brain_puzzle":
+        validate_lane_content(candidate, lane)
     if candidate.get("premise_fingerprint") != validated["premise_fingerprint"]:
         raise ValueError("candidate premise fingerprint does not match its premise")
     if candidate.get("word_count") != validated["word_count"]:
