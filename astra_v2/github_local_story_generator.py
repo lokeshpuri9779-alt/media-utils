@@ -291,6 +291,42 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
                 "the Line of Actual Control is subject to interim arrangements and differing perceptions, "
                 "not a border created by a 1962 agreement. Choose a different, sourced India GK fact."
             )
+        # A factual quiz must not be wrapped in an unrelated fictional hook or
+        # premise. Require both metadata and the spoken opening to share a
+        # distinctive subject term with the actual question/answer/explanation.
+        roles = {
+            str(scene.get("role") or ""): str(scene.get("speech") or "")
+            for scene in scenes if isinstance(scene, dict)
+        } if isinstance(scenes, list) else {}
+        subject_text = " ".join((
+            str(candidate.get("question") or ""),
+            roles.get("answer_reveal", ""),
+            roles.get("explanation", ""),
+        )).casefold()
+        stopwords = {
+            "about", "after", "also", "among", "been", "being", "celebrated",
+            "during", "from", "known", "which", "their", "there", "these",
+            "those", "what", "when", "where", "while", "with", "winter",
+            "unique", "state", "indian", "india", "answer", "festival",
+        }
+        subject_terms = {
+            token for token in re.findall(r"\b[a-z0-9]+\b", subject_text)
+            if len(token) >= 4 and token not in stopwords
+        }
+        premise_terms = set(re.findall(
+            r"\b[a-z0-9]+\b", str(candidate.get("premise") or "").casefold()
+        ))
+        hook_terms = set(re.findall(
+            r"\b[a-z0-9]+\b", roles.get("quiz_hook", "").casefold()
+        ))
+        if not subject_terms or not (subject_terms & premise_terms):
+            raise ValueError(
+                "india_gk premise is unrelated to its quiz subject; align the premise with the fact being tested"
+            )
+        if not (subject_terms & hook_terms):
+            raise ValueError(
+                "india_gk opening hook is unrelated to its quiz subject; introduce the actual fact being tested"
+            )
     if lane == "geography_gk":
         # The Arctic Ocean is surrounded by continental coastlines. A common
         # geography quiz fact about the sea without land boundaries refers to
