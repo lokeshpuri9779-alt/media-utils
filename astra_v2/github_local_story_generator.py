@@ -310,14 +310,14 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             "unique", "state", "indian", "india", "answer", "festival",
         }
         subject_terms = {
-            token for token in re.findall(r"\\b[a-z0-9]+\\b", subject_text)
+            token for token in re.findall(r"\b[a-z0-9]+\b", subject_text)
             if len(token) >= 4 and token not in stopwords
         }
         premise_terms = set(re.findall(
-            r"\\b[a-z0-9]+\\b", str(candidate.get("premise") or "").casefold()
+            r"\b[a-z0-9]+\b", str(candidate.get("premise") or "").casefold()
         ))
         hook_terms = set(re.findall(
-            r"\\b[a-z0-9]+\\b", roles.get("quiz_hook", "").casefold()
+            r"\b[a-z0-9]+\b", roles.get("quiz_hook", "").casefold()
         ))
         if not subject_terms or not (subject_terms & premise_terms):
             raise ValueError(
