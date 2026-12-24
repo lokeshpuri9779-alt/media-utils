@@ -266,7 +266,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders. Iran hits eight oil tankers.",
             },
         ]
-        with self.assertRaisesRegex(ValueError, "does not name the key geographic entities"):
+        with self.assertRaisesRegex(ValueError, "no supplied publisher source names the key geographic entities and supports the claim topic"):
             validate_geography_gk_source_alignment(candidate, unrelated_sources, "geography_gk")
         aligned_sources = [{
             "title": "Denmark and Canada discuss Arctic Ocean territorial dispute near Greenland",
