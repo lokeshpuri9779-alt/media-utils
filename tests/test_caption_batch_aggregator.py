@@ -507,12 +507,12 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             lane_content = {
                 "brain_puzzle": {
                     "lines": [
-                        "A farmer has seventeen sheep. All but nine escape. How many remain?",
+                        "At a Himalayan weather station, 17 snow gauges were set out. All but 9 were buried. How many remained visible?",
                         "Pause. Think. Guess before the answer.",
-                        "The answer is nine sheep remain.",
-                        "Because all but nine escape means nine did not escape, so nine remain.",
+                        "The answer is nine gauges remained visible.",
+                        "Because all but nine were buried, nine gauges remained visible.",
                     ],
-                    "question": "How many sheep remain?",
+                    "question": "How many gauges remained visible?",
                 },
                 "science_explained": {
                     "sources": [{
