@@ -34,7 +34,6 @@ def write_package(root: Path, name: str, premise: str = (
     question = "Would you have understood the signal before the final flash?"
     roles = STRUCTURES.get(content_type, ROLES)
     if content_type == "brain_puzzle":
-        premise = "A farmer has seventeen sheep. All but nine escape. How many remain?"
         question = "How many sheep remain?"
         lines = [
             "A farmer has seventeen sheep. All but nine escape. How many remain?",
