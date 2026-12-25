@@ -197,7 +197,6 @@ BRAIN_PUZZLE_CLUE_MARKERS = re.compile(
 )
 BRAIN_PUZZLE_QUESTION = re.compile(r"\b(?:who|what|which|where|when|how many|how much)\b", re.I)
 BRAIN_PUZZLE_PAUSE = re.compile(r"\b(?:pause|think|guess|lock in|your turn|solve it)\b", re.I)
-BRAIN_PUZZLE_ANSWER = re.compile(r"\b(?:the answer is|answer:|it's|it is|there are|there is|\d+)\b", re.I)
 BRAIN_PUZZLE_REASONING = re.compile(r"\b(?:because|since|that means|which means|therefore|so|the clue|this follows)\b", re.I)
 
 
@@ -217,8 +216,10 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             raise ValueError("brain_puzzle challenge must state at least two concrete clues or constraints")
         if not BRAIN_PUZZLE_PAUSE.search(pause):
             raise ValueError("brain_puzzle must give viewers an explicit thinking pause")
-        if not BRAIN_PUZZLE_ANSWER.search(answer):
-            raise ValueError("brain_puzzle answer beat must state one explicit answer")
+        answer_text = answer.strip()
+        answer_prefix = "The answer is:"
+        if not answer_text.lower().startswith(answer_prefix.lower()) or not answer_text[len(answer_prefix):].strip():
+            raise ValueError("brain_puzzle answer beat must begin with 'The answer is:' and state one explicit answer")
         if not BRAIN_PUZZLE_REASONING.search(explanation):
             raise ValueError("brain_puzzle explanation must show the deduction, not just restate the answer")
         if re.search(r"\bmaster key\b", answer + " " + explanation, re.I) and not re.search(
