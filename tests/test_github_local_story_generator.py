@@ -45,7 +45,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "performance_scenes": [
                 {"role": "challenge", "speech": "A farmer has 17 sheep. All but 9 escape. How many remain?"},
                 {"role": "thinking_pause", "speech": "Pause and think before you answer."},
-                {"role": "answer", "speech": "The answer is nine sheep."},
+                {"role": "answer", "speech": "The answer is : nine sheep."},
                 {"role": "explanation", "speech": "Because all but nine means nine sheep stayed behind."},
             ],
         }
@@ -703,6 +703,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(normalized["performance_scenes"][0]["speech"],
                          item["performance_scenes"]["hook"]["speech"])
 
+    def test_brain_puzzle_rejects_answer_without_required_explicit_prefix(self):
+        candidate = {
+            "title": "The Sheep That Remain",
+            "premise": "A wording puzzle asks how many sheep remain after all but nine escape.",
+            "question": "How many sheep remain?",
+            "performance_scenes": [
+                {"role": "challenge", "speech": "A farmer has seventeen sheep. All but nine escape. How many remain?"},
+                {"role": "thinking_pause", "speech": "Pause and think before you answer."},
+                {"role": "answer", "speech": "It's nine."},
+                {"role": "explanation", "speech": "Because 'all but nine' means nine stayed; the other eight escaped."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "begin with 'The answer is:'"):
+            validate_lane_content(candidate, "brain_puzzle")
+
     def test_brain_puzzle_rejects_the_vanishing_coin_unearned_master_key(self):
         candidate = {
             "title": "The Vanishing Coin",
@@ -726,7 +741,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "performance_scenes": [
                 {"role": "challenge", "speech": "A broken clock has gears A, B, C, D, E, and F. The current arrangement is B, D, A, F, E. The missing gear must be placed so all gears rotate in the same direction without jamming. What is the correct order?"},
                 {"role": "thinking_pause", "speech": "Pause, think, and guess the correct sequence."},
-                {"role": "answer", "speech": "The answer is C, B, D, A, F, E."},
+                {"role": "answer", "speech": "The answer is : C, B, D, A, F, E."},
                 {"role": "explanation", "speech": "Because no gear-to-gear contacts are specified, the claimed sequence cannot be derived, even though it says all gears rotate in the same direction."},
             ],
         }
@@ -741,7 +756,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "performance_scenes": [
                 {"role": "challenge", "speech": "A farmer has seventeen sheep. All but nine escape. How many remain?"},
                 {"role": "thinking_pause", "speech": "Pause and think before you answer."},
-                {"role": "answer", "speech": "The answer is nine."},
+                {"role": "answer", "speech": "The answer is : nine."},
                 {"role": "explanation", "speech": "Because 'all but nine' means nine stayed; the other eight escaped."},
             ],
         }
@@ -755,7 +770,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "performance_scenes": [
                 {"role": "challenge", "speech": "A farmer has seventeen sheep. All but nine escape. How many remain?"},
                 {"role": "thinking_pause", "speech": "Pause and think before you answer."},
-                {"role": "answer", "speech": "The answer is nine."},
+                {"role": "answer", "speech": "The answer is : nine."},
                 {"role": "explanation", "speech": "Nine."},
             ],
         }
@@ -790,7 +805,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "performance_scenes": [
                 {"role": "challenge", "speech": "Seventeen sheep escape, but nine remain inside the farmer's field."},
                 {"role": "thinking_pause", "speech": "Pause now and decide exactly how many sheep remain safely inside the farmer's field."},
-                {"role": "answer", "speech": "The answer is nine, because all but nine means nine sheep stayed behind there."},
+                {"role": "answer", "speech": "The answer is : nine, because all but nine means nine sheep stayed behind there."},
                 {"role": "explanation", "speech": "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped."},
             ],
         }
