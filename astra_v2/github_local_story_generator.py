@@ -959,7 +959,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "BRAIN PUZZLE SOLVABILITY CONTRACT: This must be a genuine, self-contained puzzle, not a mystery story or fantasy reveal. "
         "The challenge scene must ask one precise question and state at least two concrete clues or constraints needed to solve it. "
         "The thinking_pause scene must explicitly tell viewers to pause, think, guess, or solve it; place the answer after a clear thinking pause. "
-        "The answer scene must state exactly one answer. The explanation scene must demonstrate the deduction step by step, "
+        "The answer scene must begin with the exact spoken words \"The answer is:\" followed by one concrete answer; do not imply the answer through a metaphor, pronoun, or unexplained reveal. State exactly one answer. The explanation scene must demonstrate the deduction step by step, "
         "referencing the actual clues and showing why the answer follows. Every required fact must appear before the answer; "
         "never introduce a new rule, object power, hidden key, or arbitrary revelation in the answer. "
         "A viewer must be able to derive the answer from the spoken challenge alone. Reject vague treasure stories, "
