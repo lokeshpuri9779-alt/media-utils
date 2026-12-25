@@ -143,6 +143,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(result["choices"][0]["finish_reason"], "stop")
 
 
+    def test_brain_puzzle_prompt_requires_explicit_answer_sentence(self):
+        prompt = _build_prompt("brain_puzzle", [], 42)
+        self.assertIn('begin with the exact spoken words "The answer is:"', prompt)
+        self.assertIn("one concrete answer", prompt)
+
     def test_factual_explainer_lanes_require_real_world_content(self):
         for lane in FACTUAL_EXPLAINER_LANES:
             with self.subTest(lane=lane):
