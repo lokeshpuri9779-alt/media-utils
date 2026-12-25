@@ -6063,6 +6063,80 @@
           }
         ]
       }
+    },
+    {
+      "content_id": "rayvan-openrouter-24680aee2d52c2e9d28d",
+      "story_sha256": "f3d20e6ccd40f222920835e76a82a7cbc6c4f2395646e80e69a0107538bd1b85",
+      "approved": false,
+      "issues": [
+        "reviewer_unavailable"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null,
+      "story_snapshot": {
+        "title": "The Fox and the Rabbit's Honey Trail",
+        "answer": "They reach the hive together, sharing honey as rain falls around them.",
+        "plot_fingerprint": "31be7aa0573c128c100da9e3469bbb066268e04e37deb9b42e0ed3be8bb28f00",
+        "plot_key": null,
+        "story_beats": [
+          {
+            "speech": "We cannot wait.",
+            "visual": "fox",
+            "visual_prompt": "A fox stands at the edge of a forest as dark storm clouds gather overhead.",
+            "story_environment": "forest",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "The bees went this way.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit sniffs a trail of honey drops along a forest path.",
+            "story_environment": "forest",
+            "story_beat": "build"
+          },
+          {
+            "speech": "I will hold it.",
+            "visual": "fox",
+            "visual_prompt": "A fox pushes aside a fallen branch blocking a forest trail.",
+            "story_environment": "forest",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "It is just ahead.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit points toward a beehive nestled in a forest tree.",
+            "story_environment": "forest",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "We must hurry.",
+            "visual": "fox",
+            "visual_prompt": "A fox and a rabbit run together through a forest as rain begins to fall.",
+            "story_environment": "forest",
+            "story_beat": "build"
+          },
+          {
+            "speech": "I am stuck.",
+            "visual": "fox",
+            "visual_prompt": "A fox slips on wet leaves beside a forest tree.",
+            "story_environment": "forest",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "Hold my paw.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit pulls a fox free from wet leaves in a forest.",
+            "story_environment": "forest",
+            "story_beat": "payoff"
+          },
+          {
+            "speech": "We made it.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit and a fox share honey beneath a beehive in a forest as rain falls around them.",
+            "story_environment": "forest",
+            "story_beat": "payoff"
+          }
+        ]
+      }
     }
   ]
 }
