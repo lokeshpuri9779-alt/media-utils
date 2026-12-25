@@ -509,7 +509,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                     "lines": [
                         "At a Himalayan weather station, 17 snow gauges were set out. All but 9 were buried. How many remained visible?",
                         "Pause. Think. Guess before the answer.",
-                        "The answer is nine gauges remained visible.",
+                        "The answer is: nine gauges remained visible.",
                         "Because all but nine were buried, nine gauges remained visible.",
                     ],
                     "question": "How many gauges remained visible?",
