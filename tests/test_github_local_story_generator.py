@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
+from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, _brain_puzzle_answer_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -1055,6 +1055,24 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("duplicated required roles: ['payoff']", feedback)
         self.assertIn("Repair ALL role labels", feedback)
         self.assertIn("Preserve every scene's existing speech verbatim", feedback)
+
+    def test_brain_puzzle_answer_retry_feedback_targets_only_answer_scene(self):
+        parsed = {"performance_scenes": [
+            {"role": "challenge", "speech": "A farmer has 17 sheep. All but 9 escape. How many remain?"},
+            {"role": "thinking_pause", "speech": "Pause and think before you answer."},
+            {"role": "answer", "speech": "Nine sheep remained."},
+            {"role": "explanation", "speech": "Because all but nine means nine stayed."},
+        ]}
+        error = ValueError(
+            "brain_puzzle answer beat must begin with 'The answer is:' and state one explicit answer"
+        )
+        feedback = _brain_puzzle_answer_retry_feedback(parsed, error, "brain_puzzle")
+        self.assertIn("Change only performance_scenes.answer.speech", feedback)
+        self.assertIn("'The answer is:'", feedback)
+        self.assertIn("Nine sheep remained.", feedback)
+        self.assertIn("do not change the puzzle", feedback.lower())
+        self.assertIsNone(_brain_puzzle_answer_retry_feedback(parsed, error, "mystery"))
+        self.assertIsNone(_brain_puzzle_answer_retry_feedback(parsed, ValueError("Other failure"), "brain_puzzle"))
 
     def test_scene_lengths_are_not_a_rejection_criterion(self):
         parsed = {"performance_scenes": [{"role": "hook", "speech": " ".join(["natural"] * 40)}]}

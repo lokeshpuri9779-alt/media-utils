@@ -1098,6 +1098,37 @@ def _scene_role_retry_feedback(parsed: dict | None, error: Exception, lane: str)
 
 
 
+def _brain_puzzle_answer_retry_feedback(parsed: dict | None, error: Exception, lane: str) -> str | None:
+    """Give the local model a precise, one-field repair for the required answer prefix."""
+    if lane != "brain_puzzle" or "answer beat must begin with 'The answer is:'" not in str(error):
+        return None
+    if not isinstance(parsed, dict):
+        return None
+    scenes = parsed.get("performance_scenes")
+    if not isinstance(scenes, list):
+        return None
+    answer_scene = next(
+        (scene for scene in scenes
+         if isinstance(scene, dict) and scene.get("role") == "answer"),
+        None,
+    )
+    if not isinstance(answer_scene, dict):
+        return None
+    current_answer = " ".join(str(answer_scene.get("speech") or "").split())
+    if not current_answer:
+        return None
+    return (
+        "ONE-FIELD ANSWER REPAIR REQUIRED. The current answer scene speech is "
+        + repr(current_answer)
+        + ". Change only performance_scenes.answer.speech so it begins with the exact literal "
+        + "'The answer is:' followed by the same concrete answer already present in that speech. "
+        + "Preserve the existing answer wording verbatim after the prefix; do not change the puzzle, "
+        + "premise, title, challenge, thinking pause, explanation, or any other field. "
+        + "Do not replace the answer with a metaphor, pronoun, or second answer. "
+        + "Return the complete JSON object."
+    )
+
+
 def _question_retry_feedback(parsed: dict | None, error: Exception) -> str | None:
     """Question length and punctuation are editorial preferences, never rejection gates."""
     return None
@@ -1599,6 +1630,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             duplicate_repair = _duplicate_retry_feedback(parsed, history, exc)
             if duplicate_repair:
                 retry_feedback = duplicate_repair
+            answer_repair = _brain_puzzle_answer_retry_feedback(parsed, exc, lane)
+            if answer_repair:
+                retry_feedback = answer_repair
             # Give the model an arithmetic repair instruction when scene lines
             # are valid individually but the complete spoken script misses this profile's budget.
             if isinstance(parsed, dict) and "Complete spoken script must be" in str(exc):
