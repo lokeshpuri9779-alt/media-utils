@@ -973,16 +973,25 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         scene_aim_min, scene_aim_max = (14, 16) if compact_structure else (6, 14)
     structure_name = STRUCTURE_NAMES.get(lane, "seven_beat_story")
     direction = creative_direction(lane, seed)
+    # A novelty rejection requires a new subject, not a repair of the rejected candidate.
+    # Including that candidate JSON alongside "choose a different subject" creates
+    # contradictory instructions and can burn every slow inference attempt on one premise.
+    repair_candidate = (
+        retry_candidate
+        if isinstance(retry_candidate, dict)
+        and "failed ASTRA's originality gate" not in str(retry_feedback or "")
+        else None
+    )
     retry_block = (
         "IMPORTANT CORRECTION FROM THE PREVIOUS ATTEMPT: " + retry_feedback +
         (
             " The previous candidate is included below. Repair that candidate instead of starting over; "
             "preserve its valid premise, factual claims, title, question, and passing scenes. Change only "
             "the fields required by the validation feedback. Previous candidate JSON: "
-            + json.dumps(retry_candidate, ensure_ascii=False) + ". "
-            if isinstance(retry_candidate, dict) else ""
+            + json.dumps(repair_candidate, ensure_ascii=False) + ". "
+            if isinstance(repair_candidate, dict) else ""
         ) +
-        " Correct structural or formatting issues while preserving natural narration. "
+        " Correct the specific issue described above while preserving natural narration. "
         if retry_feedback else ""
     )
     prompt_parts = [
