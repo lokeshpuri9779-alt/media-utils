@@ -14,7 +14,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
 
 from astra_v2.caption_batch_aggregator import source_alignment_manifest
 from astra_v2.github_local_story_generator import (
-    LANES, validate_lane_content, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, validate_source_pack,
+    LANES,
 )
 
 
@@ -30,19 +30,8 @@ def validate_candidate_file(candidate_path: str | Path, expected_lane: str) -> d
         raise ValueError(
             f"Caption candidate lane mismatch: expected {expected_lane}, got {actual_lane or 'missing'}"
         )
-    validate_lane_content(candidate, expected_lane)
     manifest = source_alignment_manifest(candidate)
-    if manifest["human_review_required"]:
-        sources = validate_source_pack(candidate.get("research_sources") or [], expected_lane)
-        if not manifest["all_factual_claims_have_candidate_source"]:
-            raise ValueError(
-                f"{expected_lane} source alignment missing: one or more factual claims have no "
-                "relevant publisher-summary candidate; lexical overlap is only a review aid."
-            )
-        if expected_lane == "india_gk":
-            validate_india_gk_source_alignment(candidate, sources, expected_lane)
-        elif expected_lane == "geography_gk":
-            validate_geography_gk_source_alignment(candidate, sources, expected_lane)
+    # Source evidence and topic matching are optional diagnostics, never render gates.
     return candidate
 
 

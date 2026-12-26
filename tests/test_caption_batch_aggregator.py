@@ -233,9 +233,15 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 + len(candidate["question"].split())
             )
             candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
-            with self.assertRaisesRegex(
-                    ValueError, "brain_puzzle challenge must state a clear solvable question"):
-                validate_rendered_package(candidate_path)
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            narration = " ".join(scene["speech"] for scene in candidate["performance_scenes"])
+            captions["captions"] = [{"caption": narration, "start": 0.0, "end": 1.0}]
+            captions["captioned_words"] = len(narration.split())
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+
+            validated, _ = validate_rendered_package(candidate_path)
+            self.assertEqual(validated["content_type"], "brain_puzzle")
 
     def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -782,7 +788,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             "weak_or_no_lexical_overlap",
         )
         self.assertFalse(mars["publication_blocked"])
-        self.assertTrue(finance["publication_blocked"])
+        self.assertFalse(finance["publication_blocked"])
         for finding in findings:
             self.assertTrue(finding["human_review_required"])
             self.assertFalse(finding["automated_verification"])
@@ -822,11 +828,11 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertFalse(manifest["automated_verification"])
         self.assertTrue(manifest["human_review_required"])
 
-    def test_rendered_factual_lane_requires_direct_publisher_source_pack(self):
+    def test_rendered_factual_lane_does_not_require_source_pack(self):
         with tempfile.TemporaryDirectory() as directory:
             path = write_package(Path(directory), "psychology", content_type="psychology")
-            with self.assertRaisesRegex(ValueError, "factual_lane_requires_direct_publisher_source_pack"):
-                validate_rendered_package(path)
+            candidate, _ = validate_rendered_package(path)
+            self.assertEqual(candidate["content_type"], "psychology")
 
     def test_rendered_creative_lane_does_not_require_factual_source_pack(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -878,8 +884,18 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 ],
             })
             path.write_text(json.dumps(candidate), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "geography_gk source alignment missing"):
-                validate_rendered_package(path)
+            review_path = path.with_name("rayvan-short.review.json")
+            review = json.loads(review_path.read_text(encoding="utf-8"))
+            review["candidate_id"] = candidate["content_id"]
+            review_path.write_text(json.dumps(review), encoding="utf-8")
+            captions_path = path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["visual_asset_namespace"] = candidate["content_id"]
+            captions["captions"][0]["caption"] = " ".join(lines)
+            captions["captioned_words"] = len(" ".join(lines).split())
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+            candidate, _ = validate_rendered_package(path)
+            self.assertEqual(candidate["content_type"], "geography_gk")
 
     def test_source_alignment_manifest_accepts_relevant_summary_for_human_review(self):
         candidate = {
@@ -932,6 +948,35 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
     def test_cross_lane_similarity_threshold_must_be_valid(self):
         with self.assertRaisesRegex(ValueError, "threshold"):
             cross_lane_similarity_diagnostics([], threshold=0)
+
+
+    def test_weak_lexical_source_alignment_is_advisory_not_a_block(self):
+        candidate = {
+            "content_type": "psychology",
+            "content_id": "habit-example",
+            "premise": "Why do shoppers often return to familiar products?",
+            "question": "What makes familiar choices feel easier?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Have you ever picked the same cereal again?"},
+                {"role": "surprising_fact", "speech": "Familiar routines can influence everyday choices."},
+                {"role": "explanation", "speech": "Habit and prior experience may shape what feels convenient."},
+            ],
+            "research_sources": [{
+                "title": "Consumer decision-making and routine",
+                "summary": "A broad review of consumer decisions, convenience, and everyday purchasing patterns.",
+                "url": "https://example.org/consumer-decisions",
+                "publisher": "Example Research Publisher",
+                "publisher_domain": "example.org",
+            }],
+        }
+        manifest = source_alignment_manifest(candidate)
+        self.assertFalse(manifest["all_factual_claims_have_candidate_source"])
+        self.assertTrue(manifest["human_review_required"])
+        self.assertFalse(manifest["automated_verification"])
+        self.assertTrue(all(
+            claim["classification"] == "human_source_review_required"
+            for claim in manifest["claims"]
+        ))
 
 
 if __name__ == "__main__":

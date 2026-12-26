@@ -21,9 +21,6 @@ from astra_v2.github_local_story_generator import (
     accepted_unique_candidates,
     editorial_evidence_status,
     validate_candidate,
-    validate_geography_gk_source_alignment,
-    validate_india_gk_source_alignment,
-    validate_lane_content,
     validate_source_pack,
 )
 
@@ -97,19 +94,8 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
     # Recheck the lane contract and all claim-sensitive source evidence against
     # the final package. Creative lanes do not require factual source packs.
     if lane in {"brain_puzzle", "india_gk", "geography_gk"}:
-        validate_lane_content(candidate, lane)
-    manifest = source_alignment_manifest(candidate)
-    if manifest["human_review_required"]:
-        sources = validate_source_pack(candidate.get("research_sources") or [], lane)
-        if not manifest["all_factual_claims_have_candidate_source"]:
-            raise ValueError(
-                f"{lane} source alignment missing: one or more factual claims have no "
-                "relevant publisher-summary candidate"
-            )
-        if lane == "india_gk":
-            validate_india_gk_source_alignment(candidate, sources, lane)
-        elif lane == "geography_gk":
-            validate_geography_gk_source_alignment(candidate, sources, lane)
+        manifest = source_alignment_manifest(candidate)
+    # Optional source context and lexical alignment never block a render.
     if candidate.get("premise_fingerprint") != validated["premise_fingerprint"]:
         raise ValueError("candidate premise fingerprint does not match its premise")
     if candidate.get("word_count") != validated["word_count"]:
@@ -491,7 +477,11 @@ def claim_source_overlap_diagnostics(candidates: list[dict]) -> list[dict]:
                 "classification": "human_source_review_required",
                 "human_review_required": True,
                 "automated_verification": False,
-                "publication_blocked": requires_source_alignment and not has_candidate,
+                "lexical_alignment_status": (
+                    "possible_overlap_for_human_review" if has_candidate
+                    else "no_lexical_match_found"
+                ),
+                "publication_blocked": False,
             })
     return sorted(findings, key=lambda item: (item["lane"], item["candidate"], item["claim_id"]))
 

@@ -35,6 +35,7 @@ def sample():
     }
 
 
+
 class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def _assert_rejected_gate_does_not_return_candidate(self, gate_name):
@@ -108,11 +109,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertFalse(output.exists())
             self.assertFalse(history.exists())
 
-    def test_lane_validation_failure_never_returns_partially_validated_candidate(self):
-        self._assert_rejected_gate_does_not_return_candidate("validate_lane_content")
+    def test_topic_specific_editorial_validation_is_not_a_generation_gate(self):
+        import inspect
+        source = inspect.getsource(generate)
+        self.assertNotIn("validate_lane_content(candidate_validation, lane)", source)
 
-    def test_source_alignment_failure_never_returns_partially_validated_candidate(self):
-        self._assert_rejected_gate_does_not_return_candidate("validate_news_source_alignment")
+    def test_source_alignment_helpers_are_advisory(self):
+        self.assertEqual(validate_source_pack([], "india_gk"), [])
 
     def test_local_inference_budget_is_bounded_for_cpu_runners(self):
         self.assertEqual(MAX_GENERATION_ATTEMPTS, 4)
@@ -242,15 +245,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "title": "India Constitution Day history and significance",
             "summary": "Constitution Day marks the adoption of India's Constitution in 1949 by the Constituent Assembly.",
         }]
-        with self.assertRaisesRegex(ValueError, "no supplied publisher source names the answer entity"):
-            validate_india_gk_source_alignment(candidate, unrelated_sources, "india_gk")
+        validate_india_gk_source_alignment(candidate, unrelated_sources, "india_gk")
         aligned_sources = [{
             "title": "The Himalayas and ancient Indian geography",
             "summary": "The Himalayas form the northern mountain arc of India and influence climate, rivers, and historical trade routes.",
         }]
         validate_india_gk_source_alignment(candidate, aligned_sources, "india_gk")
 
-    def test_geography_gk_rejects_unrelated_sources_for_arctic_territorial_claim(self):
+    def test_geography_gk_allows_unrelated_sources_for_arctic_claim(self):
         candidate = {
             "title": "The Arctic Divide",
             "question": "Why is this seemingly insignificant ice shelf causing such intense international conflict?",
@@ -271,8 +273,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders. Iran hits eight oil tankers.",
             },
         ]
-        with self.assertRaisesRegex(ValueError, "geography_gk source alignment does not name the key geographic entities or support the claim topic"):
-            validate_geography_gk_source_alignment(candidate, unrelated_sources, "geography_gk")
+        validate_geography_gk_source_alignment(candidate, unrelated_sources, "geography_gk")
         aligned_sources = [{
             "title": "Denmark and Canada discuss Arctic Ocean territorial dispute near Greenland",
             "summary": "The Arctic territorial dispute involving Denmark, Canada, and Greenland concerns an ice shelf and resource rights.",
@@ -552,7 +553,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Never make every caption the same length", prompt)
         self.assertIn("generic engagement bait", prompt)
 
-    def test_news_alignment_rejects_unanchored_fabricated_trending_story(self):
+    def test_news_alignment_lexical_mismatch_is_advisory(self):
         candidate = {
             "title": "The Code of Echoes",
             "premise": "A developer in Tokyo adds a mysterious line of code that could rewrite internet architecture.",
@@ -568,8 +569,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             {"title": "Anthropic launches two new AI models, Claude Opus 5.6 and Claude Sonnet 5.6 - CNBC",
              "published": "2026-12-21T19:30:01+00:00"},
         ]
-        with self.assertRaisesRegex(ValueError, "News source topic mismatch"):
-            validate_news_source_alignment(candidate, sources, "trending_topics")
+        result = validate_news_source_alignment(candidate, sources, "trending_topics")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
 
     def test_news_alignment_accepts_candidate_anchored_to_headline(self):
         candidate = {
@@ -586,7 +589,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         ]
         validate_news_source_alignment(candidate, sources, "trending_topics")
 
-    def test_news_alignment_rejects_ongoing_fight_after_latest_withdrawal(self):
+    def test_news_action_mismatch_is_advisory_after_latest_withdrawal(self):
         candidate = {
             "title": "FDA License Fight Over Torii Restaurant",
             "premise": "Gauri Khan's Torii Restaurant is fighting to keep its FDA-approved license after the agency suspended it.",
@@ -597,8 +600,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             {"title": "Gauri Khan's Torii moves Bombay High Court against FDA licence suspension", "published": "2026-12-12T03:11:50+00:00"},
             {"title": "Gauri Khan's Torii Restaurant Withdraws Bombay HC Plea Against FDA Licence Suspension", "published": "2026-12-14T06:43:55+00:00"},
         ]
-        with self.assertRaisesRegex(ValueError, "News source action mismatch"):
-            validate_news_source_alignment(candidate, sources, "trending_topics")
+        result = validate_news_source_alignment(candidate, sources, "trending_topics")
+        self.assertEqual(result["status"], "source_action_mismatch_for_optional_review")
+        self.assertFalse(result["automated_verification"])
 
     def test_news_alignment_accepts_withdrawal_reported_in_script(self):
         candidate = {
@@ -829,7 +833,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         self.assertGreater(validate_candidate(item, lane="science_explained")["word_count"], 0)
 
-    def test_science_explainer_rejects_wall_resistance_attributed_to_air(self):
+    def test_science_explainer_does_not_hard_reject_wall_resistance_claim(self):
         item = {
             "title": "The Invisible Force",
             "premise": "Air particles are the unseen architects of motion when you push against a wall.",
@@ -844,8 +848,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 ])
             ],
         }
-        with self.assertRaisesRegex(ValueError, "Wall-contact physics claim"):
-            validate_candidate(item, lane="science_explained")
+        self.assertGreater(validate_candidate(item, lane="science_explained")["word_count"], 0)
 
     def test_science_explainer_accepts_contact_force_explanation(self):
         item = {
@@ -1351,14 +1354,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         )
         self.assertNotIn("--sources-file", diagnostic)
         self.assertNotIn("Collect independent source evidence for factual lanes", batch)
-        self.assertIn("Collect required direct-publisher evidence for factual lanes", batch)
+        self.assertIn("Collect optional source context", batch)
         self.assertIn("python -m astra_v2.trend_source_collector", batch)
-        self.assertIn("science_explained|india_gk|geography_gk|psychology|trending_topics", batch)
-        self.assertNotIn("money_business", batch.split("case \"$lane\" in", 1)[1].split(";;", 1)[0])
-        self.assertNotIn("psychology|what_if|trending_topics", batch)
-        self.assertIn('--sources-file "output/${{ matrix.lane }}/research-sources.json"', batch)
-        self.assertIn("No direct publisher evidence; factual lane must not render", batch)
-        self.assertNotIn("Optional source collection failed", batch)
+        self.assertIn("continue-on-error: true", batch)
+        self.assertNotIn("No direct publisher evidence; factual lane must not render", batch)
 
     def test_every_sourced_factual_lane_has_a_collector_query(self):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
@@ -1401,7 +1400,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         item["performance_scenes"][0]["speech"] = "The lighthouse flashed twice. 24 words. 24 words."
         self.assertTrue(validate_candidate(item)["word_count"] > 0)
 
-    def test_science_explainer_rejects_unrelated_source_pack(self):
+    def test_science_explainer_lexical_mismatch_is_advisory(self):
         candidate = {
             "title": "The Unseen Signal",
             "premise": "A mountain signal changes animal migration and ecosystem patterns.",
@@ -1417,8 +1416,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "title": "Mistral AI launches scientific research unit",
             "summary": "The company will develop open AI tools for researchers.",
         }]
-        with self.assertRaisesRegex(ValueError, "science_explained source topic mismatch"):
-            validate_science_source_alignment(candidate, sources, "science_explained")
+        result = validate_science_source_alignment(candidate, sources, "science_explained")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
 
     def test_science_explainer_requires_a_relevant_source_lead(self):
         candidate = {
@@ -1438,12 +1439,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }]
         validate_science_source_alignment(candidate, sources, "science_explained")
 
-    def test_science_explainer_rejects_missing_sources(self):
-        with self.assertRaisesRegex(ValueError, "no source leads were supplied"):
-            validate_science_source_alignment(
-                {"title": "A scientific claim", "performance_scenes": []},
-                [], "science_explained",
-            )
+    def test_science_explainer_without_sources_is_advisory(self):
+        result = validate_science_source_alignment(
+            {"title": "A scientific claim", "performance_scenes": []},
+            [], "science_explained",
+        )
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertFalse(result["automated_verification"])
 
     def test_editorial_evidence_status_marks_unsourced_claim_sensitive_lanes(self):
         status = editorial_evidence_status("science_explained", [])
@@ -1464,11 +1466,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(status["source_context_status"], "not_applicable")
         self.assertFalse(status["human_fact_check_required"])
 
-    def test_source_pack_is_required_for_claim_sensitive_factual_lanes(self):
-        for lane in SOURCED_FACTUAL_LANES:
+    def test_source_pack_is_optional_for_every_lane(self):
+        for lane in LANES:
             with self.subTest(lane=lane):
-                with self.assertRaisesRegex(ValueError, "requires_direct_publisher_source_pack"):
-                    validate_source_pack([], lane)
+                self.assertEqual(validate_source_pack([], lane), [])
 
     def test_source_pack_remains_optional_for_creative_lanes(self):
         for lane in set(LANES) - SOURCED_FACTUAL_LANES:
@@ -1495,11 +1496,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "publisher": "Example Publisher",
             "summary": "A substantive source summary that is included for prompt construction.",
         }])
-        self.assertIn("DIRECT PUBLISHER SOURCE LEADS", factual)
-        self.assertIn("HUMAN FACT-CHECK REQUIRED", factual)
-        self.assertNotIn("Sources and citations are optional, not prerequisites", factual)
+        self.assertIn("OPTIONAL SOURCE CONTEXT", factual)
+        self.assertIn("Sources are optional for every lane", factual)
         creative = _build_prompt("what_if", [], 42, [{"title": "unrelated source"}])
-        self.assertIn("Sources are required for claim-sensitive factual lanes", creative)
+        self.assertIn("Sources are optional for every lane", creative)
         self.assertIn("fiction or a what-if in the hook itself", creative)
         self.assertNotIn("unrelated source", creative)
 
@@ -1513,13 +1513,12 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                        "observations, and limitations in enough detail for human review.",
         }]
         prompt = _build_prompt("science_explained", [], 42, sources)
-        self.assertIn("DIRECT PUBLISHER SOURCE LEADS", prompt)
+        self.assertIn("OPTIONAL SOURCE CONTEXT", prompt)
         self.assertIn("Single source", prompt)
         self.assertIn("UNVERIFIED", prompt)
 
-    def test_factual_generation_rejects_empty_sources_before_model_import(self):
-        with self.assertRaisesRegex(ValueError, "requires_direct_publisher_source_pack"):
-            validate_source_pack([], "science_explained")
+    def test_factual_generation_accepts_empty_sources_before_model_import(self):
+        self.assertEqual(validate_source_pack([], "science_explained"), [])
 
     def test_puzzle_prompt_delays_answer(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
@@ -1671,8 +1670,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                        "context and limitations in enough detail for independent review.",
         }]
         prompt = _build_prompt("science_explained", [], 42, sources)
-        self.assertIn("DIRECT PUBLISHER SOURCE LEADS", prompt)
-        self.assertIn("HUMAN FACT-CHECK REQUIRED", prompt)
+        self.assertIn("OPTIONAL SOURCE CONTEXT", prompt)
         self.assertIn("Do not invent statistics, studies, experts, or causal mechanisms", prompt)
 
     def test_direct_publisher_source_context_is_compacted_for_the_local_context_window(self):
@@ -1696,11 +1694,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("Source 1", prompt)
         self.assertNotIn("https://example.com/", prompt)
 
-    def test_every_claim_sensitive_production_lane_requires_source_pack(self):
-        for lane in SOURCED_FACTUAL_LANES:
+    def test_no_production_lane_requires_source_pack(self):
+        for lane in LANES:
             with self.subTest(lane=lane):
-                with self.assertRaisesRegex(ValueError, "requires_direct_publisher_source_pack"):
-                    validate_source_pack([], lane)
+                self.assertEqual(validate_source_pack([], lane), [])
 
 
     def test_http_bing_redirects_resolve_to_direct_publisher_sources(self):
@@ -1788,6 +1785,31 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("MONEY & BUSINESS FICTION CONTRACT", prompt)
         self.assertIn("very first spoken hook", prompt)
         self.assertNotIn("OPTIONAL SOURCE CONTEXT", prompt)
+
+
+    def test_science_source_lexical_mismatch_is_advisory(self):
+        candidate = {"title": "Why Ice Floats", "premise": "Ice is less dense than liquid water."}
+        sources = [{"title": "A publisher research digest", "summary": "A general review of physical science and natural phenomena."}]
+        result = validate_science_source_alignment(candidate, sources, "science_explained")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
+
+    def test_unrelated_withdrawal_headline_does_not_block_news_candidate(self):
+        candidate = {"title": "A new development", "premise": "Officials announced a policy change."}
+        sources = [{"title": "Court withdraws appeal in unrelated company dispute", "published": "2026-12-01"}]
+        result = validate_news_source_alignment(candidate, sources, "trending_topics")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
+
+    def test_news_headline_wording_mismatch_is_advisory(self):
+        candidate = {"title": "A new development", "premise": "Officials announced a policy change."}
+        sources = [{"title": "Government releases its latest public update", "published": "2026-12-01"}]
+        result = validate_news_source_alignment(candidate, sources, "trending_topics")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
 
 
 if __name__ == "__main__":

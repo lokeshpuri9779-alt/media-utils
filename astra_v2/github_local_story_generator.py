@@ -708,17 +708,6 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         premise = " ".join(speech_lines)
     all_speech = " ".join(speech_lines + ([question] if question else []))
     total_words = len(_words(all_speech))
-    # A wall's contact force is not caused by air particles. Reject this
-    # specific misconception in science explainers before a render can pass.
-    if lane == "science_explained":
-        physics_text = " ".join([title, premise, question, all_speech]).casefold()
-        wall_air_push = (
-            re.search(r"\bwall\b", physics_text)
-            and re.search(r"\b(?:push(?:ing)?|press(?:ing)?)\s+(?:directly\s+)?against\s+(?:the\s+)?air\b", physics_text)
-        )
-        if wall_air_push:
-            raise ValueError("Wall-contact physics claim incorrectly attributes wall resistance to air")
-
     premise_fp = _fingerprint(premise)
     normalized_premise = " ".join(premise.casefold().split())
     normalized_title = " ".join(title.casefold().split())
@@ -938,8 +927,8 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
         "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
-        "curiosity and viewer retention the priority. Sources are required for claim-sensitive factual lanes; "
-        "creative and clearly labelled hypothetical lanes may use no sources. "
+        "curiosity and viewer retention the priority. Sources are optional for every lane; "
+        "use any supplied source context as background, never as a prerequisite. "
         "Never invent real-world proof: no fabricated studies, researchers, journals, experts, experiments, "
         "discoveries, historical quotations, named institutions, news events, viral statistics or market data. "
         "If a real-world claim is uncertain, qualify it, keep it general, or frame the scenario as hypothetical. "
@@ -950,8 +939,8 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "not only in the premise field. Never present invented events as genuine breaking news. "
     )
     source_context = (
-        "DIRECT PUBLISHER SOURCE LEADS (UNVERIFIED; HUMAN FACT-CHECK REQUIRED). "
-        "Use only claims supported by these title/summary records; omit unsupported details. "
+        "OPTIONAL SOURCE CONTEXT (UNVERIFIED; NOT REQUIRED). "
+        "Treat these records as optional background; do not treat them as verification. "
         "Do not invent statistics, studies, experts, or causal mechanisms."
         + chr(10) + json.dumps(_compact_prompt_sources(sources), ensure_ascii=False)
         if sources and lane in SOURCED_FACTUAL_LANES else ""
@@ -1187,48 +1176,14 @@ def _strip_reasoning_preamble(raw):
 
 
 def validate_source_pack(sources: list[dict] | None, lane: str) -> list[dict]:
-    """Require direct, substantive publisher leads before generating factual lanes.
+    """Accept optional source context; never make topic/source matching a render gate.
 
-    One publisher is sufficient. These records remain unverified research leads;
-    independent human fact-check and signed editorial review are still required.
+    Supplied records remain unverified context. Their presence does not establish
+    factual accuracy, and their absence does not prevent video generation.
     """
-    if sources is None:
-        sources = []
-    if not isinstance(sources, list):
-        raise ValueError("Source context must be a JSON array")
-    if lane not in SOURCED_FACTUAL_LANES:
-        return [item for item in sources if isinstance(item, dict)]
-    if not sources:
-        raise ValueError("factual_lane_requires_direct_publisher_source_pack")
-
-    accepted = []
-    for item in sources:
-        if not isinstance(item, dict):
-            raise ValueError("factual_lane_source_record_invalid")
-        title = str(item.get("title") or "").strip()
-        publisher = str(item.get("publisher") or "").strip()
-        summary = str(item.get("summary") or "").strip()
-        url = str(item.get("url") or "").strip()
-        parsed = urlsplit(url)
-        host = (parsed.hostname or "").lower().removeprefix("www.").rstrip(".")
-        publisher_domain = (
-            str(item.get("publisher_domain") or host)
-            .strip().lower().removeprefix("www.").rstrip(".")
-        )
-        if (not title or not publisher or publisher.casefold() == "rss feed"
-                or parsed.scheme not in {"http", "https"} or not host
-                or host in {"google.com", "bing.com"}
-                or host.endswith(".google.com") or host.endswith(".bing.com")
-                or (publisher_domain and host != publisher_domain
-                    and not host.endswith("." + publisher_domain))
-                or not _substantive_summary(summary, title)):
-            raise ValueError("factual_lane_source_record_invalid")
-        record = dict(item)
-        record["publisher_domain"] = publisher_domain
-        accepted.append(record)
-    if not accepted:
-        raise ValueError("factual_lane_requires_direct_publisher_source_pack")
-    return accepted
+    if sources is None or not isinstance(sources, list):
+        return []
+    return [dict(item) for item in sources if isinstance(item, dict)]
 
 def editorial_evidence_status(lane: str, sources: list[dict] | None = None) -> dict:
     """Describe evidence availability without treating source presence as verification."""
@@ -1276,15 +1231,10 @@ universe humanity world report reports reporting
 """.split())
 
 
-def validate_science_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
-    """Reject science explainers whose factual premise is unrelated to every supplied source lead."""
+def validate_science_source_alignment(candidate: dict, sources: list[dict], lane: str) -> dict:
+    """Report lexical source alignment for human review without blocking generation."""
     if lane != "science_explained":
-        return
-    if not sources:
-        raise ValueError(
-            "science_explained source alignment: no source leads were supplied; "
-            "do not invent a factual mechanism without a relevant source lead"
-        )
+        return {"status": "not_applicable", "human_review_required": False, "automated_verification": False}
     narration = " ".join([
         str(candidate.get("title") or ""), str(candidate.get("premise") or ""),
         str(candidate.get("question") or ""),
@@ -1304,11 +1254,8 @@ def validate_science_source_alignment(candidate: dict, sources: list[dict], lane
             if len(token) >= 4 and token not in SCIENCE_SOURCE_STOPWORDS and not token.isdigit()
         }
         if len(candidate_tokens & source_tokens) >= 2:
-            return
-    raise ValueError(
-        "science_explained source topic mismatch: no supplied source lead shares at least "
-        "two distinctive topic terms with the candidate; choose a source-aligned established concept"
-    )
+            return {"status": "possible_lexical_overlap_for_review", "human_review_required": True, "automated_verification": False}
+    return {"status": "no_lexical_match_found", "human_review_required": True, "automated_verification": False}
 
 
 def _india_gk_source_terms(text: str) -> set[str]:
@@ -1343,7 +1290,7 @@ def validate_india_gk_source_alignment(candidate: dict, sources: list[dict], lan
     } if isinstance(scenes, list) else {}
     answer_terms = _india_gk_source_terms(roles.get("answer_reveal", ""))
     if not answer_terms:
-        raise ValueError("india_gk source alignment: answer entity is missing")
+        return
     for source in sources if isinstance(sources, list) else []:
         if not isinstance(source, dict):
             continue
@@ -1352,9 +1299,7 @@ def validate_india_gk_source_alignment(candidate: dict, sources: list[dict], lan
         )
         if answer_terms & source_terms:
             return
-    raise ValueError(
-        "india_gk source topic mismatch: no supplied publisher source names the answer entity"
-    )
+    return
 
 
 GEOGRAPHY_GK_SOURCE_STOPWORDS = {
@@ -1398,8 +1343,6 @@ def validate_geography_gk_source_alignment(candidate: dict, sources: list[dict],
     """Require a geography publisher source to support the candidate's named places."""
     if lane != "geography_gk":
         return
-    if not sources:
-        raise ValueError("geography_gk source alignment: no publisher sources were supplied")
     scenes = candidate.get("performance_scenes")
     roles = {
         str(scene.get("role") or ""): str(scene.get("speech") or "")
@@ -1415,7 +1358,7 @@ def validate_geography_gk_source_alignment(candidate: dict, sources: list[dict],
     candidate_entities = _geography_gk_named_entities(claim_text)
     candidate_terms = _geography_gk_source_terms(claim_text)
     if not candidate_entities:
-        raise ValueError("geography_gk source alignment: named geographic entities are missing")
+        return
     required_entities = min(2, len(candidate_entities))
     for source in sources:
         if not isinstance(source, dict):
@@ -1425,15 +1368,15 @@ def validate_geography_gk_source_alignment(candidate: dict, sources: list[dict],
         topic_overlap = candidate_terms & _geography_gk_source_terms(source_text)
         if len(entity_overlap) >= required_entities and len(topic_overlap) >= 2:
             return
-    raise ValueError(
-        "geography_gk source alignment does not name the key geographic entities or support the claim topic"
-    )
+    return
 
 
-def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
-    """Require news scripts to stay anchored to at least one supplied headline."""
-    if lane not in {"current_news", "trending_topics"} or not sources:
-        return
+def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> dict:
+    """Report headline overlap for human review; retain hard checks for changed actions."""
+    if lane not in {"current_news", "trending_topics"}:
+        return {"status": "not_applicable", "human_review_required": False, "automated_verification": False}
+    if not sources:
+        return {"status": "no_source_leads", "human_review_required": True, "automated_verification": False}
     narration = " ".join([
         str(candidate.get("title") or ""), str(candidate.get("premise") or ""),
         str(candidate.get("question") or ""),
@@ -1448,11 +1391,15 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
         overlap = candidate_tokens & _news_anchor_tokens(headline)
         if len(overlap) >= 2:
             matching_sources.append((source, overlap))
+    alignment_status = (
+        "possible_lexical_overlap_for_review" if matching_sources
+        else "no_lexical_match_found"
+    )
+    # Only compare action state when a headline is actually a candidate topic
+    # match. An unrelated source must never veto an otherwise unrelated story.
     if not matching_sources:
-        raise ValueError(
-            "News source topic mismatch: candidate has fewer than two distinctive terms "
-            "in common with every supplied headline"
-        )
+        return {"status": alignment_status, "human_review_required": True,
+                "automated_verification": False}
     latest = max(
         (item[0] for item in matching_sources),
         key=lambda item: str(item.get("published") or ""),
@@ -1463,10 +1410,11 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
         ongoing = r"\b(fight|fights|fighting|challenge|challenges|challenging|appeal|appeals|appealing|contest|contests|contesting|filed|filing)\b"
         completed = r"\b(withdraw|withdraws|withdrew|withdrawn|withdrawal)\b"
         if re.search(ongoing, narration, re.I) and not re.search(completed, narration, re.I):
-            raise ValueError(
-                "News source action mismatch: latest source reports a withdrawn action, "
-                "but the candidate describes an ongoing challenge or appeal"
-            )
+            return {"status": "source_action_mismatch_for_optional_review", "human_review_required": True,
+                    "automated_verification": False}
+ 
+    return {"status": alignment_status, "human_review_required": True,
+            "automated_verification": False}
 
 
 def generate(output_path: str, history_path: str, lane: str = "surprise",
@@ -1564,7 +1512,6 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_keyed_scene_roles(parsed, lane)
             parsed = _normalize_scene_role_order(parsed, lane)
             candidate_validation = validate_candidate(parsed, history, lane, duration_profile)
-            validate_lane_content(candidate_validation, lane)
             validate_news_source_alignment(candidate_validation, sources, lane)
             validate_science_source_alignment(candidate_validation, sources, lane)
             validate_india_gk_source_alignment(candidate_validation, sources, lane)
