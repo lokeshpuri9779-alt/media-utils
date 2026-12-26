@@ -112,7 +112,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self._assert_rejected_gate_does_not_return_candidate("validate_lane_content")
 
     def test_source_alignment_failure_never_returns_partially_validated_candidate(self):
-        self._assert_rejected_gate_does_not_return_candidate("validate_news_source_alignment")
+        self._assert_rejected_gate_does_not_return_candidate("validate_india_gk_source_alignment")
 
     def test_local_inference_budget_is_bounded_for_cpu_runners(self):
         self.assertEqual(MAX_GENERATION_ATTEMPTS, 4)
