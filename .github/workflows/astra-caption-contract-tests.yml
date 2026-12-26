@@ -3,6 +3,7 @@ name: ASTRA Caption Contract Tests
 on:
   push:
     paths:
+      - "serial-journal.json"
       - "astra_v2/caption_handoff_contract.py"
       - "astra_v2/caption_production_approval.py"
       - "astra_v2/caption_scene_coverage.py"
@@ -108,6 +109,7 @@ on:
       - "tests/test_github_local_story_generator.py"
   pull_request:
     paths:
+      - "serial-journal.json"
       - "astra_v2/trend_source_collector.py"
       - "tests/test_trend_source_collector_queries.py"
       - "astra_v2/caption_lane_github_journal_pr.py"
