@@ -85,7 +85,8 @@ jobs:
               raise SystemExit("GitHub artifact SHA-256 digest unavailable")
 
           archive = Path("journal-pr/proposal.zip")
-          subprocess.run(["gh", "api", f"repos/{repo}/actions/artifacts/{artifact_id}/zip", "--output", str(archive)], check=True)
+          with archive.open("wb") as archive_file:
+              subprocess.run(["gh", "api", f"repos/{repo}/actions/artifacts/{artifact_id}/zip"], stdout=archive_file, check=True)
           raw_archive = archive.read_bytes()
           actual_digest = "sha256:" + hashlib.sha256(raw_archive).hexdigest()
           if actual_digest != api_digest:
