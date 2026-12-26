@@ -69,7 +69,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$GITHUB_REF" != "refs/heads/main" ]; then
-            echo "::error::Caption publication workflow must run from the protected main branch."
+            echo "::error::Caption publication workflow must run from main."
             exit 1
           fi
           [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::Invalid source run ID"; exit 1; }
