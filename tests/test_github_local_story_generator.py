@@ -35,24 +35,6 @@ def sample():
     }
 
 
-def test_science_source_lexical_mismatch_is_advisory():
-    candidate = {"title": "Why Ice Floats", "premise": "Ice is less dense than liquid water."}
-    sources = [{"title": "A publisher research digest", "summary": "A general review of physical science and natural phenomena."}]
-    result = validate_science_source_alignment(candidate, sources, "science_explained")
-    assert result["status"] == "no_lexical_match_found"
-    assert result["human_review_required"] is True
-    assert result["automated_verification"] is False
-
-
-def test_news_headline_wording_mismatch_is_advisory():
-    candidate = {"title": "A new development", "premise": "Officials announced a policy change."}
-    sources = [{"title": "Government releases its latest public update", "published": "2026-12-01"}]
-    result = validate_news_source_alignment(candidate, sources, "trending_topics")
-    assert result["status"] == "no_lexical_match_found"
-    assert result["human_review_required"] is True
-    assert result["automated_verification"] is False
-
-
 
 class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
@@ -1807,6 +1789,23 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("MONEY & BUSINESS FICTION CONTRACT", prompt)
         self.assertIn("very first spoken hook", prompt)
         self.assertNotIn("OPTIONAL SOURCE CONTEXT", prompt)
+
+
+    def test_science_source_lexical_mismatch_is_advisory(self):
+        candidate = {"title": "Why Ice Floats", "premise": "Ice is less dense than liquid water."}
+        sources = [{"title": "A publisher research digest", "summary": "A general review of physical science and natural phenomena."}]
+        result = validate_science_source_alignment(candidate, sources, "science_explained")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
+
+    def test_news_headline_wording_mismatch_is_advisory(self):
+        candidate = {"title": "A new development", "premise": "Officials announced a policy change."}
+        sources = [{"title": "Government releases its latest public update", "published": "2026-12-01"}]
+        result = validate_news_source_alignment(candidate, sources, "trending_topics")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
 
 
 if __name__ == "__main__":
