@@ -1137,6 +1137,15 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
                 matched_history = row
                 break
 
+    if matched_history is None and near_duplicate and isinstance(parsed, dict):
+        conflicts = find_duplicate_premises([parsed], history or [])
+        if conflicts:
+            prior_index = conflicts[0].get("prior_index")
+            if isinstance(prior_index, int) and 0 <= prior_index < len(history):
+                candidate_history = history[prior_index]
+                if isinstance(candidate_history, dict):
+                    matched_history = candidate_history
+
     recent_rows = [row for row in history[-5:] if isinstance(row, dict)]
     recent_topics = [
         " ".join(str(row.get("title") or row.get("premise") or "").split())[:180]
