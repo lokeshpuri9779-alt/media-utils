@@ -4,7 +4,8 @@ One serialized YouTube publisher replaces competing legacy schedulers.
 The previous workflows remain available for manual recovery only.
 
 ## Kept from the previous system
-- RAYVAN and channel2 profiles in channels.json.
+- One canonical RAYVAN channel profile; LOKI THE GAME CHANGER is its brand alias.
+- Legacy `channel2` profile references resolve to the same RAYVAN state and learning namespaces.
 - Existing YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET and YOUTUBE_REFRESH_TOKEN
   secrets in GitHub Actions. No credentials were exposed or copied.
 - Original Story Studio, Creative Director, curated stories, offline voice,
