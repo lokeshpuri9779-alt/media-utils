@@ -6250,6 +6250,101 @@
           }
         ]
       }
+    },
+    {
+      "content_id": "rayvan-openrouter-5e5415022a14c6dddc01",
+      "story_sha256": "4e7887b6327e8b42fbd70814b35c72bedd91f8103dc1f3f1319880f2a93ac4e0",
+      "approved": false,
+      "issues": [
+        "reviewer_unavailable"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null,
+      "story_snapshot": {
+        "title": "The Fox and the Rabbit's Lantern Trail",
+        "answer": "They light the lantern together, and its glow guides them home through the dark.",
+        "plot_fingerprint": "567aee45bc4e4eb49a5a99f70da59dc46781cadea370363ba7b348e63c867b78",
+        "plot_key": null,
+        "story_beats": [
+          {
+            "speech": "Finn: \"Barnaby, the lantern!\"",
+            "visual": "fox",
+            "visual_prompt": "A fox nudges a lantern in a garden.",
+            "story_environment": "garden",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "Barnaby: \"The matches are wet.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit holds wet matches in a garden.",
+            "story_environment": "garden",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Finn: \"Try this.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox pushes dry moss toward a rabbit in a garden.",
+            "story_environment": "garden",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "Barnaby: \"It caught.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit strikes a match on stone in a garden.",
+            "story_environment": "garden",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Finn: \"Again.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox shields a lantern from wind in a garden.",
+            "story_environment": "garden",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Barnaby: \"Hide the flame here.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit places a lantern inside a box in a garden.",
+            "story_environment": "garden",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "Finn: \"Follow me.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox carries a box through a garden.",
+            "story_environment": "garden",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Barnaby: \"It's leaking.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit watches water drip from a box in a garden.",
+            "story_environment": "garden",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "Barnaby: \"Stuff them in.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit stuffs flower stems into a box in a garden.",
+            "story_environment": "garden",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "Finn: \"Hold it tight.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox presses flower stems into a box in a garden.",
+            "story_environment": "garden",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Barnaby: \"It works.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit glows with lantern light in a garden.",
+            "story_environment": "garden",
+            "story_beat": "payoff"
+          }
+        ]
+      }
     }
   ]
 }

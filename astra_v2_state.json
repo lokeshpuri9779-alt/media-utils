@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "day": "2026-12-26",
+  "day": "2026-12-27",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 0,
   "confirmed_today": 0,
@@ -17218,11 +17218,11 @@
   "pending": {},
   "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-26T18:29:03.475204+00:00",
+  "last_preflight_at": "2026-12-26T22:21:08.048607+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-26T18:30:00.301560+00:00",
+    "at": "2026-12-26T22:22:16.555992+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -17239,7 +17239,7 @@
     "oauth_tests": "success",
     "layer_tests": "success"
   },
-  "last_feedback_attempt_at": "2026-12-26T06:38:40.868773+00:00",
+  "last_feedback_attempt_at": "2026-12-26T22:21:51.390486+00:00",
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -34759,7 +34759,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-26T18:30:00.301514+00:00",
+    "at": "2026-12-26T22:22:16.555912+00:00",
     "publication_outcome": "quality_skip",
     "publication_reason": "no_approved_original_story_available",
     "character_memory": "not_reported",
@@ -34770,13 +34770,13 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-26T18:30:00.301553+00:00",
+    "at": "2026-12-26T22:22:16.555981+00:00",
     "history_file_present": true,
     "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-26T18:29:32.513015+00:00",
+    "at": "2026-12-26T22:21:51.114129+00:00",
     "outcome": "quality_skip",
     "reason": "no_approved_original_story_available",
     "content_id": "",
@@ -36273,7 +36273,7 @@
     }
   },
   "last_workflow_result": {
-    "at": "2026-12-26T18:30:00.300387+00:00",
+    "at": "2026-12-26T22:22:16.554739+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -36285,7 +36285,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-26T18:30:00.300966+00:00",
+    "at": "2026-12-26T22:22:16.555352+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
