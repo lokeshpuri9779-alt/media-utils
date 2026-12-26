@@ -49,7 +49,8 @@ def _stream_chat_completion(llm, messages, response_format, *, temperature, top_
             if token_count == 1 or token_count % 32 == 0:
                 print(
                     f"[ASTRA] {attempt_label}: received {token_count} streamed chunks "
-                    f"after {time.monotonic() - started:.1f}s",
+                    f"after {time.monotonic() - started:.1f}s "
+                    f"({token_count / max(time.monotonic() - started, 0.001):.2f} chunks/s)",
                     flush=True,
                 )
         if choice.get("finish_reason") is not None:
@@ -1467,7 +1468,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     print("[ASTRA] Loading local Qwen model", flush=True)
     llm = Llama(
         model_path=model_file, n_ctx=4096, n_threads=2,
-        n_batch=256, verbose=False,
+        n_batch=512, verbose=False,
     )
     print(f"[ASTRA] Qwen model ready in {time.monotonic() - model_load_started:.1f}s", flush=True)
     last_error = None
