@@ -78,7 +78,7 @@ def build_caption_projection_admission_bridge(
     required = projection.get("publisher_required_fields_present")
     if not isinstance(required, dict) or any(required.get(k) is not True for k in (
         "content_id", "title", "description", "genre", "format", "renderer",
-        "synthetic", "media", "caption_qa",
+        "synthetic", "media", "caption_qa", "caption_qa.scene_coverage_complete",
     )):
         raise ValueError("caption_projection_required_fields_incomplete")
 
