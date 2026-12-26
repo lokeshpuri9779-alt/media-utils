@@ -1185,8 +1185,10 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     conflict_note = f" Exact conflicting historical entry: {conflict}." if conflict else ""
     archetype_note = ""
     if matched_history:
-        prior_premise = str(matched_history.get("premise") or "")
-        candidate_text = title + " " + premise
+        prior_premise = str(
+            matched_history.get("premise") or matched_history.get("story_text") or ""
+        )
+        candidate_text = title + " " + premise + " " + _candidate_story_text(parsed)
         # A recurring ASTRA failure mode is a found-object/business-rescue plot:
         # an obscure object is discovered and supposedly saves a struggling
         # company by revealing a hidden mechanism, protocol, or optimization.
