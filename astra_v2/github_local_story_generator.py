@@ -950,8 +950,8 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "not only in the premise field. Never present invented events as genuine breaking news. "
     )
     source_context = (
-        "DIRECT PUBLISHER SOURCE LEADS (UNVERIFIED; HUMAN FACT-CHECK REQUIRED). "
-        "Use only claims supported by these title/summary records; omit unsupported details. "
+        "OPTIONAL SOURCE CONTEXT (UNVERIFIED; NOT REQUIRED). "
+        "Treat these records as optional background; do not treat them as verification. "
         "Do not invent statistics, studies, experts, or causal mechanisms."
         + chr(10) + json.dumps(_compact_prompt_sources(sources), ensure_ascii=False)
         if sources and lane in SOURCED_FACTUAL_LANES else ""
