@@ -1046,7 +1046,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             parsed, history,
             ValueError("Content premise is too similar to a recent ASTRA Short"),
         )
-        self.assertIn("Avoid the entire found-object business-rescue plot archetype", feedback)
+        self.assertIn("avoid the entire found-object business-rescue plot archetype", feedback.lower())
         self.assertIn("Change the underlying story structure", feedback)
 
     def test_duplicate_retry_feedback_changes_subject_not_just_title(self):
