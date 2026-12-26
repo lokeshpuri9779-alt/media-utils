@@ -36,12 +36,13 @@ jobs:
 
       - name: Verify exact coordinator run and artifact, then validate append-only proposal
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ASTRA_JOURNAL_PR_TOKEN }}
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
           SOURCE_ARTIFACT_ID: ${{ inputs.source_artifact_id }}
           CURRENT_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::Missing ASTRA_JOURNAL_PR_TOKEN; configure a repository token with contents:write and pull_requests:write."; exit 1; }
           mkdir -p journal-pr
           python - <<'PY'
           import hashlib, json, os, re, subprocess, zipfile
@@ -151,9 +152,11 @@ jobs:
 
       - name: Create isolated proposal branch and draft pull request
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.ASTRA_JOURNAL_PR_TOKEN }}
         run: |
           set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::Missing ASTRA_JOURNAL_PR_TOKEN"; exit 1; }
+          gh auth setup-git
           branch="$(python -c 'import json; print(json.load(open("journal-pr/pr-metadata.json"))["head_branch"])')"
           base_sha="$(python -c 'import json; print(json.load(open("journal-pr/pr-metadata.json"))["base_sha"])')"
           git checkout --detach "$base_sha"
