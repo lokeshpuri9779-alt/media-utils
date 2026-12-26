@@ -934,5 +934,34 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             cross_lane_similarity_diagnostics([], threshold=0)
 
 
+    def test_weak_lexical_source_alignment_is_advisory_not_a_block(self):
+        candidate = {
+            "content_type": "psychology",
+            "content_id": "habit-example",
+            "premise": "Why do shoppers often return to familiar products?",
+            "question": "What makes familiar choices feel easier?",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Have you ever picked the same cereal again?"},
+                {"role": "surprising_fact", "speech": "Familiar routines can influence everyday choices."},
+                {"role": "explanation", "speech": "Habit and prior experience may shape what feels convenient."},
+            ],
+            "research_sources": [{
+                "title": "Consumer decision-making and routine",
+                "summary": "A broad review of consumer decisions, convenience, and everyday purchasing patterns.",
+                "url": "https://example.org/consumer-decisions",
+                "publisher": "Example Research Publisher",
+                "publisher_domain": "example.org",
+            }],
+        }
+        manifest = source_alignment_manifest(candidate)
+        self.assertFalse(manifest["all_factual_claims_have_candidate_source"])
+        self.assertTrue(manifest["human_review_required"])
+        self.assertFalse(manifest["automated_verification"])
+        self.assertTrue(all(
+            claim["classification"] == "human_source_review_required"
+            for claim in manifest["claims"]
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()
