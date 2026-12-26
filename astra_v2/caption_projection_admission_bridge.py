@@ -95,6 +95,14 @@ def build_caption_projection_admission_bridge(
         if candidate.get(field) is not False:
             raise ValueError("caption_projected_candidate_must_remain_review_only:" + field)
 
+    signed_caption_qa = verified.get("caption_qa")
+    if (not isinstance(signed_caption_qa, dict)
+            or signed_caption_qa.get("scene_coverage_complete") is not True
+            or type(signed_caption_qa.get("scene_count")) is not int
+            or signed_caption_qa.get("scene_count") < 1
+            or candidate.get("caption_qa") != signed_caption_qa):
+        raise ValueError("caption_projection_scene_qa_not_bound_to_signed_receipt")
+
     state_path = Path(durable_state_path)
     if state_path.is_symlink() or not state_path.is_file():
         raise ValueError("durable_publisher_state_missing_or_symlink")
