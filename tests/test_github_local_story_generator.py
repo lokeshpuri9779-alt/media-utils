@@ -1228,6 +1228,33 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         duplicates = find_duplicate_premises(candidates, history)
         self.assertEqual(duplicates[0]["reason"], "exact_duplicate")
 
+    def test_near_duplicate_retry_feedback_names_actual_conflicting_history_entry(self):
+        from astra_v2.github_local_story_generator import _duplicate_retry_feedback
+        parsed = {
+            "title": "The Lighthouse Warning",
+            "premise": (
+                "A lighthouse keeper disappears before a storm. A young mechanic discovers "
+                "the lamp sends coded warnings through its old gears."
+            ),
+        }
+        history = [
+            {"title": f"Unrelated recent story {i}", "premise": f"A distinct premise about topic {i}."}
+            for i in range(8)
+        ]
+        history.insert(1, {
+            "title": "The Lighthouse That Signaled Back",
+            "premise": (
+                "Before a storm, the lighthouse keeper vanishes. A young mechanic finds "
+                "that the lamp sends coded warnings using its ancient gears."
+            ),
+        })
+        feedback = _duplicate_retry_feedback(
+            parsed, history, ValueError("Content premise is too similar to a recent ASTRA Short")
+        )
+        self.assertIn("Exact conflicting historical entry:", feedback)
+        self.assertIn("The Lighthouse That Signaled Back", feedback)
+        self.assertIn("lighthouse", feedback)
+
     def test_duplicate_title_retry_feedback_names_conflicting_history_entry(self):
         from astra_v2.github_local_story_generator import _duplicate_retry_feedback
         parsed = {
