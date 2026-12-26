@@ -42,7 +42,7 @@ class CaptionProjectionAdmissionBridgeTests(unittest.TestCase):
                 k: True for k in ("content_id", "title", "description", "genre",
                                   "format", "renderer", "synthetic", "media",
                                   "caption_qa")
-            },
+            } | {"caption_qa.scene_coverage_complete": True},
             "publication_rejection": "not_production_ready",
             "production_approved": False, "production_ready": False,
             "publisher_eligible": False, "queue_written": False,
@@ -96,6 +96,15 @@ class CaptionProjectionAdmissionBridgeTests(unittest.TestCase):
         for key in ("production_approved", "production_ready", "publisher_eligible",
                     "queue_written", "published"):
             self.assertIs(report[key], False)
+
+    def test_rejects_incomplete_scene_coverage(self):
+        self.projection["publisher_required_fields_present"][
+            "caption_qa.scene_coverage_complete"
+        ] = False
+        (self.root / "publisher-candidate-projection.json").write_text(
+            json.dumps(self.projection), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "required_fields_incomplete"):
+            self._build()
 
     def test_rejects_projection_that_claims_publishability(self):
         self.projection["publisher_candidate_projection"]["production_ready"] = True
