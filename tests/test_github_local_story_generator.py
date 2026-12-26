@@ -1231,10 +1231,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_near_duplicate_retry_feedback_names_actual_conflicting_history_entry(self):
         from astra_v2.github_local_story_generator import _duplicate_retry_feedback
         parsed = {
-            "title": "The Silent Gear",
+            "title": "The Lighthouse Warning",
             "premise": (
-                "A single unmarked gear found in an old storage locker changes a repair shop "
-                "by revealing a hidden mechanism for optimizing inventory management."
+                "A lighthouse keeper disappears before a storm. A young mechanic discovers "
+                "the lamp sends coded warnings through its old gears."
             ),
         }
         history = [
@@ -1242,18 +1242,18 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             for i in range(8)
         ]
         history.insert(1, {
-            "title": "The Silent Switch",
+            "title": "The Lighthouse That Signaled Back",
             "premise": (
-                "A single unmarked switch found in an old factory changes a retail chain "
-                "by revealing a hidden mechanism for optimizing customer flow."
+                "Before a storm, the lighthouse keeper vanishes. A young mechanic finds "
+                "that the lamp sends coded warnings using its ancient gears."
             ),
         })
         feedback = _duplicate_retry_feedback(
             parsed, history, ValueError("Content premise is too similar to a recent ASTRA Short")
         )
         self.assertIn("Exact conflicting historical entry:", feedback)
-        self.assertIn("The Silent Switch", feedback)
-        self.assertIn("switch", feedback)
+        self.assertIn("The Lighthouse That Signaled Back", feedback)
+        self.assertIn("lighthouse", feedback)
 
     def test_duplicate_title_retry_feedback_names_conflicting_history_entry(self):
         from astra_v2.github_local_story_generator import _duplicate_retry_feedback
