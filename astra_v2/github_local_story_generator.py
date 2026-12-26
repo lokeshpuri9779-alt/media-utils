@@ -1172,9 +1172,9 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
         # A recurring ASTRA failure mode is a found-object/business-rescue plot:
         # an obscure object is discovered and supposedly saves a struggling
         # company by revealing a hidden mechanism, protocol, or optimization.
-        found_object = r"\\b(?:unmarked|forgotten|hidden|single)\\b.{0,100}\\b(?:drive|lens|key|switch|dial|relay|gear|object|artifact|device)\\b"
-        business_rescue = r"\\b(?:struggling|failing|distressed)\\b.{0,80}\\b(?:business|company|startup|shop|store)\\b"
-        hidden_solution = r"\\bhidden\\b.{0,60}\\b(?:mechanism|protocol|system|process|formula|algorithm|method)\\b"
+        found_object = r"\b(?:unmarked|forgotten|hidden|single)\b.{0,100}\b(?:drive|lens|key|switch|dial|relay|gear|object|artifact|device)\b"
+        business_rescue = r"\b(?:struggling|failing|distressed)\b.{0,80}\b(?:business|company|startup|shop|store)\b"
+        hidden_solution = r"\bhidden\b.{0,60}\b(?:mechanism|protocol|system|process|formula|algorithm|method)\b"
         if all(re.search(pattern, candidate_text, re.IGNORECASE) and
                re.search(pattern, prior_premise, re.IGNORECASE)
                for pattern in (found_object, business_rescue, hidden_solution)):
