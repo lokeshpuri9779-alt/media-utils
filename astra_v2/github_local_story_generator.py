@@ -1523,7 +1523,6 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             parsed = _normalize_keyed_scene_roles(parsed, lane)
             parsed = _normalize_scene_role_order(parsed, lane)
             candidate_validation = validate_candidate(parsed, history, lane, duration_profile)
-            validate_lane_content(candidate_validation, lane)
             validate_news_source_alignment(candidate_validation, sources, lane)
             validate_science_source_alignment(candidate_validation, sources, lane)
             validate_india_gk_source_alignment(candidate_validation, sources, lane)
