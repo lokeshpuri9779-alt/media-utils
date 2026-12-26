@@ -1,0 +1,176 @@
+name: ASTRA Caption - Create Review-Only Journal PR
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful nine-lane coordinator run that produced the journal proposal
+        required: true
+        type: string
+      source_artifact_id:
+        description: Exact GitHub artifact ID containing journal-pr-proposal.json
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: astra-caption-journal-pr
+  cancel-in-progress: false
+
+jobs:
+  create-draft-proposal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Verify exact coordinator run and artifact, then validate append-only proposal
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          SOURCE_ARTIFACT_ID: ${{ inputs.source_artifact_id }}
+          CURRENT_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p journal-pr
+          python - <<'PY'
+          import hashlib, json, os, re, subprocess, zipfile
+          from pathlib import Path
+          from astra_v2.caption_lane_serial_journal import validate_serial_journal
+          from astra_v2.caption_lane_serial_handoff import canonical_journal_digest
+
+          repo = os.environ["CURRENT_REPOSITORY"]
+          if repo != "lokeshpuri9779-alt/media-utils":
+              raise SystemExit("Unexpected repository")
+          for key in ("SOURCE_RUN_ID", "SOURCE_ARTIFACT_ID"):
+              if not re.fullmatch(r"[1-9][0-9]{0,19}", os.environ[key]):
+                  raise SystemExit(f"{key} must be a positive numeric ID")
+          run_id = int(os.environ["SOURCE_RUN_ID"])
+          artifact_id = int(os.environ["SOURCE_ARTIFACT_ID"])
+
+          def gh_json(endpoint):
+              return json.loads(subprocess.check_output(["gh", "api", endpoint], text=True))
+
+          run = gh_json(f"repos/{repo}/actions/runs/{run_id}")
+          expected_workflow = ".github/workflows/astra-caption-nine-lane-coordinator.yml"
+          workflow = gh_json(f"repos/{repo}/actions/workflows/{run['workflow_id']}")
+          if workflow.get("path") != expected_workflow or run.get("path") != expected_workflow:
+              raise SystemExit("Source run is not the exact nine-lane coordinator workflow")
+          if run.get("status") != "completed" or run.get("conclusion") != "success":
+              raise SystemExit("Coordinator source run is not successful")
+          if run.get("head_branch") != "main" or (run.get("head_repository") or {}).get("full_name") != repo:
+              raise SystemExit("Coordinator source run repository or branch mismatch")
+
+          response = gh_json(f"repos/{repo}/actions/runs/{run_id}/artifacts?per_page=100")
+          matches = [item for item in response.get("artifacts", []) if item.get("id") == artifact_id]
+          if len(matches) != 1:
+              raise SystemExit("Exact proposal artifact ID not found in source run")
+          artifact = matches[0]
+          if artifact.get("name") != f"astra-caption-journal-pr-proposal-{run_id}" or artifact.get("expired") is not False:
+              raise SystemExit("Proposal artifact name mismatch or artifact expired")
+          api_digest = artifact.get("digest")
+          if not isinstance(api_digest, str) or not re.fullmatch(r"sha256:[0-9a-f]{64}", api_digest):
+              raise SystemExit("GitHub artifact SHA-256 digest unavailable")
+
+          archive = Path("journal-pr/proposal.zip")
+          subprocess.run(["gh", "api", f"repos/{repo}/actions/artifacts/{artifact_id}/zip", "--output", str(archive)], check=True)
+          raw_archive = archive.read_bytes()
+          actual_digest = "sha256:" + hashlib.sha256(raw_archive).hexdigest()
+          if actual_digest != api_digest:
+              raise SystemExit("Proposal artifact digest mismatch")
+          with zipfile.ZipFile(archive) as zf:
+              files = [i for i in zf.infolist() if not i.is_dir()]
+              if len(files) != 1 or files[0].filename.rsplit("/", 1)[-1] != "journal-pr-proposal.json":
+                  raise SystemExit("Proposal artifact must contain exactly one journal-pr-proposal.json")
+              if files[0].file_size <= 0 or files[0].file_size > 2 * 1024 * 1024:
+                  raise SystemExit("Proposal file size invalid")
+              proposal = json.loads(zf.read(files[0]).decode("utf-8"))
+
+          required_false = ("write_performed", "pull_request_created", "publication_authorized", "upload_called")
+          if proposal.get("schema") != "astra.caption.serial_journal_pr_proposal.v1":
+              raise SystemExit("Proposal schema mismatch")
+          if proposal.get("repository") != repo or proposal.get("base_branch") != "astra-caption-journal":
+              raise SystemExit("Proposal repository or base branch mismatch")
+          if proposal.get("journal_path") != "serial-journal.json":
+              raise SystemExit("Proposal journal path mismatch")
+          if proposal.get("proposal_created") is not True or any(proposal.get(k) is not False for k in required_false):
+              raise SystemExit("Proposal is not a read-only, non-authorizing proposal")
+          if not isinstance(proposal.get("journal_content"), str):
+              raise SystemExit("Proposed journal content missing")
+
+          subprocess.run(["git", "fetch", "--no-tags", "origin", "refs/heads/astra-caption-journal:refs/remotes/origin/astra-caption-journal"], check=True)
+          base_sha = subprocess.check_output(["git", "rev-parse", "refs/remotes/origin/astra-caption-journal"], text=True).strip()
+          if proposal.get("expected_base_sha") != base_sha:
+              raise SystemExit("Journal base commit changed since proposal; regenerate from fresh readback")
+          current_raw = subprocess.check_output(["git", "show", f"{base_sha}:serial-journal.json"], text=True)
+          current = json.loads(current_raw)
+          proposed = json.loads(proposal["journal_content"])
+          validate_serial_journal(current)
+          validate_serial_journal(proposed)
+          before_digest = canonical_journal_digest(current)
+          after_digest = canonical_journal_digest(proposed)
+          if before_digest != proposal.get("before_digest") or after_digest != proposal.get("proposed_digest"):
+              raise SystemExit("Journal digest mismatch")
+          old_events, new_events = current.get("events"), proposed.get("events")
+          if not isinstance(old_events, list) or not isinstance(new_events, list) or len(new_events) != len(old_events) + 1:
+              raise SystemExit("Proposal must append exactly one event")
+          if new_events[:-1] != old_events:
+              raise SystemExit("Proposal rewrites prior journal history")
+          if proposed.get("schema") != current.get("schema") or proposed.get("initial_state_commit") != current.get("initial_state_commit"):
+              raise SystemExit("Proposal changes journal identity or genesis anchor")
+          expected_head = "astra-journal-proposal/" + before_digest[:12] + "-" + after_digest[:16]
+          if proposal.get("head_branch") != expected_head or not re.fullmatch(r"astra-journal-proposal/[0-9a-f-]+", expected_head):
+              raise SystemExit("Proposal branch identity mismatch")
+          if not isinstance(proposal.get("title"), str) or not isinstance(proposal.get("body"), str):
+              raise SystemExit("PR title or body missing")
+
+          Path("journal-pr/proposed-serial-journal.json").write_text(
+              json.dumps(proposed, sort_keys=True, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          Path("journal-pr/pr-metadata.json").write_text(json.dumps({
+              "base_sha": base_sha, "head_branch": expected_head,
+              "before_digest": before_digest, "proposed_digest": after_digest,
+              "source_run_id": run_id, "source_artifact_id": artifact_id,
+              "publication_authorized": False, "upload_called": False
+          }, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          Path("journal-pr/pr-title.txt").write_text(proposal["title"], encoding="utf-8")
+          Path("journal-pr/pr-body.md").write_text(
+              proposal["body"] + "\n\n**Safety gate:** This is a draft proposal only. Do not mark it ready or merge it until repository owners configure and verify required journal-branch protection (required PR review, the caption-contracts status check, force-push disabled, and deletion disabled). This workflow never merges or publishes.\n",
+              encoding="utf-8")
+          print("Verified one append-only journal proposal against the current journal commit.")
+          PY
+
+      - name: Create isolated proposal branch and draft pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          branch="$(python -c 'import json; print(json.load(open("journal-pr/pr-metadata.json"))["head_branch"])')"
+          base_sha="$(python -c 'import json; print(json.load(open("journal-pr/pr-metadata.json"))["base_sha"])')"
+          git checkout --detach "$base_sha"
+          git checkout -b "$branch"
+          cp journal-pr/proposed-serial-journal.json serial-journal.json
+          git add serial-journal.json
+          git diff --cached --check
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Propose reviewed ASTRA serial journal transition"
+          git push origin "HEAD:refs/heads/$branch"
+          title="$(cat journal-pr/pr-title.txt)"
+          gh pr create --draft --repo "$GITHUB_REPOSITORY" --base astra-caption-journal --head "$branch" --title "$title" --body-file journal-pr/pr-body.md
+
+      - name: Preserve proposal verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-journal-pr-creation-${{ github.run_id }}
+          path: journal-pr/
+          if-no-files-found: warn
+          retention-days: 30
