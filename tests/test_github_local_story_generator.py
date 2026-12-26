@@ -1026,6 +1026,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Do NOT reuse its subject anchors", feedback)
         self.assertIn("mars", feedback.lower())
         self.assertIn("different real-world subject or mechanism", feedback)
+        self.assertIn("When a source pack is supplied, ground factual claims in it", feedback)
+        self.assertNotIn("sources are optional", feedback)
         self.assertIsNone(_duplicate_retry_feedback(parsed, history, ValueError("Title invalid")))
 
     def test_exact_duplicate_retry_feedback_names_conflicting_history_entry(self):
