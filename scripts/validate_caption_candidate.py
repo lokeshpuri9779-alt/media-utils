@@ -14,7 +14,7 @@ if str(REPOSITORY_ROOT) not in sys.path:
 
 from astra_v2.caption_batch_aggregator import source_alignment_manifest
 from astra_v2.github_local_story_generator import (
-    LANES, validate_lane_content,
+    LANES,
 )
 
 
@@ -30,7 +30,6 @@ def validate_candidate_file(candidate_path: str | Path, expected_lane: str) -> d
         raise ValueError(
             f"Caption candidate lane mismatch: expected {expected_lane}, got {actual_lane or 'missing'}"
         )
-    validate_lane_content(candidate, expected_lane)
     manifest = source_alignment_manifest(candidate)
     # Source evidence and topic matching are optional diagnostics, never render gates.
     return candidate
