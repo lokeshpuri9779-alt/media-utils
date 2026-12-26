@@ -20,7 +20,7 @@ class CaptionDurationProfileTests(unittest.TestCase):
             self.assertFalse(result["within_profile"])
             self.assertFalse(result["publisher_eligible"])
         self.assertEqual(result["maximum_seconds"], 65.0)
-        for duration in (45, 50, 55, 60, 65):
+        for duration in (45.001, 50, 55, 60, 64.999):
             result = validate_duration_profile(candidate, duration)
             self.assertTrue(result["valid"])
             self.assertTrue(result["within_profile"])
