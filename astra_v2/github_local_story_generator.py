@@ -15,7 +15,7 @@ from datetime import datetime, timedelta, timezone
 from html import unescape
 from pathlib import Path
 
-from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, PROFILES
+from astra_v2.caption_duration_profiles import LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, PUBLISHER_SHORT_55_60, PROFILES
 from astra_v2.trend_source_collector import _substantive_summary
 from urllib.parse import urlsplit
 
@@ -708,6 +708,10 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         premise = " ".join(speech_lines)
     all_speech = " ".join(speech_lines + ([question] if question else []))
     total_words = len(_words(all_speech))
+    if duration_profile == PUBLISHER_SHORT_55_60 and not 195 <= total_words <= 205:
+        raise ValueError(
+            f"Complete spoken script must be between 195 and 205 words for the 55–60 second profile; got {total_words}"
+        )
     # A wall's contact force is not caused by air particles. Reject this
     # specific misconception in science explainers before a render can pass.
     if lane == "science_explained":
@@ -1033,7 +1037,12 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Make the viewer actively predict, decide, test memory, solve, compare, or investigate where appropriate; do not force a question into every sentence. ",
         "Interpret each beat according to its role. Let each scene use the length needed to tell that beat naturally; do not force equal-length scenes or cut useful narration to satisfy a per-scene word target. ",
         "For puzzles, keep the answer out of the challenge and thinking-pause beats. ",
-        "There is no fixed total word count or per-scene word target. Let narration be as short or long as the idea needs; never add filler or cut useful content to hit a count. Include a viewer question only when it improves the ending; it may be any length. ",
+        (
+            "55–60 SECOND DELIVERY CONTRACT: write 195–205 total spoken words across all scene speech and the final viewer question. "
+            "Use a calm, natural 0.95x narration pace; preserve complete sentences and useful explanation. Do not pad with filler. "
+            if duration_profile == PUBLISHER_SHORT_55_60 else
+            "There is no fixed total word count or per-scene word target. Let narration be as short or long as the idea needs; never add filler or cut useful content to hit a count. Include a viewer question only when it improves the ending; it may be any length. "
+        ),
         "Never invent real-world studies, surveys, statistics, expert quotes, breaking events, discoveries, or scientific breakthroughs. ",
         "Do not write 'a new study shows', 'recent research proves', or 'scientists discovered' unless the exact claim is genuinely established and supplied in the prompt. ",
         "Sources are optional for every lane. Never invent real-world facts, studies, statistics, events, or proof. ",
@@ -1609,9 +1618,17 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 )
                 question_total = len(_words(str(parsed.get("question") or "")))
                 total = scene_total + question_total
-                total_min, total_max = (100, 120) if duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION} else (65, 85)
+                if duration_profile == PUBLISHER_SHORT_55_60:
+                    total_min, total_max = 195, 205
+                elif duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION}:
+                    total_min, total_max = 100, 120
+                else:
+                    total_min, total_max = 65, 85
                 compact = len(STRUCTURES.get(lane, ROLES)) <= 4
-                if duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION}:
+                if duration_profile == PUBLISHER_SHORT_55_60:
+                    scene_min, scene_max = (38, 55) if compact else (22, 32)
+                    question_min, question_max = 6, 20
+                elif duration_profile in {PUBLISHER_SHORT, PUBLISHER_ANY_DURATION}:
                     scene_min, scene_max = (18, 30) if compact else (12, 15)
                     question_min, question_max = 6, 20
                 else:
