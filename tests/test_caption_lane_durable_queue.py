@@ -27,7 +27,8 @@ class CaptionLaneDurableQueueTests(unittest.TestCase):
         self.authorization_path.write_text('{"signed":"authorization"}')
         self.state_path.write_text(json.dumps({"version": 2, "published": {}}))
         self.duplicate_path.write_text(json.dumps({"schema_version": 1, "published": {}}))
-        self.now = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)\n        state_bytes = self.state_path.read_bytes()
+        self.now = datetime(2026, 12, 26, 12, 0, tzinfo=timezone.utc)
+        state_bytes = self.state_path.read_bytes()
         fetched_at = self.now.isoformat()
         admission = {
             "schema": "astra.caption.admission_preflight.v1",
