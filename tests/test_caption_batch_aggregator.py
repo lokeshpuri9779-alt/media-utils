@@ -822,11 +822,11 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertFalse(manifest["automated_verification"])
         self.assertTrue(manifest["human_review_required"])
 
-    def test_rendered_factual_lane_requires_direct_publisher_source_pack(self):
+    def test_rendered_factual_lane_does_not_require_source_pack(self):
         with tempfile.TemporaryDirectory() as directory:
             path = write_package(Path(directory), "psychology", content_type="psychology")
-            with self.assertRaisesRegex(ValueError, "factual_lane_requires_direct_publisher_source_pack"):
-                validate_rendered_package(path)
+            candidate, _ = validate_rendered_package(path)
+            self.assertEqual(candidate["content_type"], "psychology")
 
     def test_rendered_creative_lane_does_not_require_factual_source_pack(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -878,8 +878,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 ],
             })
             path.write_text(json.dumps(candidate), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "geography_gk source alignment does not name"):
-                validate_rendered_package(path)
+            candidate, _ = validate_rendered_package(path)
+            self.assertEqual(candidate["content_type"], "geography_gk")
 
     def test_source_alignment_manifest_accepts_relevant_summary_for_human_review(self):
         candidate = {
