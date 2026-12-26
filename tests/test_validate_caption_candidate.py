@@ -28,15 +28,14 @@ class ValidateCaptionCandidateTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "candidate.json"
             path.write_text(json.dumps(candidate), encoding="utf-8")
-            with (
-                patch.object(validate_caption_candidate, "validate_lane_content"),
-                patch.object(validate_caption_candidate, "source_alignment_manifest", return_value=manifest),
-                patch.object(validate_caption_candidate, "validate_source_pack", return_value=candidate["research_sources"]) as source_pack,
+            with patch.object(
+                validate_caption_candidate,
+                "source_alignment_manifest",
+                return_value=manifest,
             ):
                 result = validate_caption_candidate.validate_candidate_file(path, "psychology")
 
         self.assertEqual(result, candidate)
-        source_pack.assert_called_once_with(candidate["research_sources"], "psychology")
 
 
 if __name__ == "__main__":
