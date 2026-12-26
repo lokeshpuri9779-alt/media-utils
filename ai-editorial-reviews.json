@@ -6190,6 +6190,66 @@
           }
         ]
       }
+    },
+    {
+      "content_id": "rayvan-openrouter-9534a7b2d7df88ec5628",
+      "story_sha256": "d42a7c3b3219b5f6c49db1934a914a11547f314335ffe09014e309c7e799145c",
+      "approved": false,
+      "issues": [
+        "reviewer_unavailable"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null,
+      "story_snapshot": {
+        "title": "The Rabbit and the Owl's Clock Tower",
+        "answer": "Because the rabbit chooses to warn the owl instead of fleeing, saving the tower from collapse.",
+        "plot_fingerprint": "a8dfedc1abd27b6b25e06aba2a00890c4b7f7cc60b778abc33a707b0fc299679",
+        "plot_key": null,
+        "story_beats": [
+          {
+            "speech": "Wake up. Wake up now.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit stands on a stone ledge in an observatory and nudges a sleeping owl with its nose.",
+            "story_environment": "observatory",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "The hands stopped moving.",
+            "visual": "owl",
+            "visual_prompt": "An owl sits on a stone ledge in an observatory and stares at a frozen clock face.",
+            "story_environment": "observatory",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Something blocks the turn.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit peers inside a clock mechanism in an observatory and spots a stuck gear.",
+            "story_environment": "observatory",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "The stone is splitting.",
+            "visual": "owl",
+            "visual_prompt": "An owl points a wing at a hairline crack in the observatory wall.",
+            "story_environment": "observatory",
+            "story_beat": "build"
+          },
+          {
+            "speech": "I will hold the stone.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit braces its body against a cracking stone wall in an observatory.",
+            "story_environment": "observatory",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "The tower stands.",
+            "visual": "owl",
+            "visual_prompt": "An owl watches a rabbit hold a stone wall steady in an observatory as dawn light fills the room.",
+            "story_environment": "observatory",
+            "story_beat": "payoff"
+          }
+        ]
+      }
     }
   ]
 }
