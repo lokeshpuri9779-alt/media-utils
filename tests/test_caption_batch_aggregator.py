@@ -891,6 +891,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             captions_path = path.with_name("rayvan-short.captions.json")
             captions = json.loads(captions_path.read_text(encoding="utf-8"))
             captions["visual_asset_namespace"] = candidate["content_id"]
+            captions["captions"][0]["caption"] = " ".join(lines)
+            captions["captioned_words"] = len(" ".join(lines).split())
             captions_path.write_text(json.dumps(captions), encoding="utf-8")
             candidate, _ = validate_rendered_package(path)
             self.assertEqual(candidate["content_type"], "geography_gk")
