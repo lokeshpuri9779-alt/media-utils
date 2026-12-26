@@ -946,6 +946,25 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("100–120 words", publisher)
         self.assertIn("no fixed total word count", publisher.lower())
 
+    def test_strict_55_60_profile_requires_full_spoken_word_budget(self):
+        from astra_v2.caption_duration_profiles import PUBLISHER_SHORT_55_60
+        item = {
+            "title": "A Complete Short",
+            "premise": "A complete test premise for a duration-constrained short.",
+            "question": " ".join(["question"] * 10),
+            "performance_scenes": [
+                {"role": role, "speech": " ".join(["detail"] * 27)}
+                for role in STRUCTURES.get("surprise", ROLES)
+            ],
+        }
+        result = validate_candidate(
+            item, lane="surprise", duration_profile=PUBLISHER_SHORT_55_60
+        )
+        self.assertEqual(result["word_count"], 199)
+        item["question"] = "too short"
+        with self.assertRaisesRegex(ValueError, "195 and 205 words"):
+            validate_candidate(item, lane="surprise", duration_profile=PUBLISHER_SHORT_55_60)
+
     def test_creative_direction_is_deterministic_and_varied(self):
         first = creative_direction("brain_puzzle", 12345)
         self.assertEqual(first, creative_direction("brain_puzzle", 12345))
