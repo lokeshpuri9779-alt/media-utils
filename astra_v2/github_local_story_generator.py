@@ -1145,6 +1145,24 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
                 candidate_history = history[prior_index]
                 if isinstance(candidate_history, dict):
                     matched_history = candidate_history
+        # Similarity can be driven by the full spoken script while the compact
+        # premise metadata differs. Recover the matching plot family directly.
+        if matched_history is None:
+            candidate_text = title + " " + premise + " " + _candidate_story_text(parsed)
+            archetype_patterns = (
+                r"\\b(?:unmarked|forgotten|hidden|single)\\b.{0,100}\\b(?:drive|lens|key|switch|dial|relay|gear|object|artifact|device)\\b",
+                r"\\b(?:struggling|failing|distressed)\\b.{0,80}\\b(?:business|company|startup|shop|store)\\b",
+                r"\\bhidden\\b.{0,60}\\b(?:mechanism|protocol|system|process|formula|algorithm|method)\\b",
+            )
+            for row in history or []:
+                if not isinstance(row, dict):
+                    continue
+                prior_text = str(row.get("story_text") or row.get("premise") or "")
+                if all(re.search(pattern, candidate_text, re.IGNORECASE) and
+                       re.search(pattern, prior_text, re.IGNORECASE)
+                       for pattern in archetype_patterns):
+                    matched_history = row
+                    break
 
     recent_rows = [row for row in history[-5:] if isinstance(row, dict)]
     recent_topics = [
