@@ -17,7 +17,7 @@ COORDINATOR = (ROOT / ".github/workflows/astra-caption-nine-lane-coordinator.yml
 class AstraDocumentationContractTests(unittest.TestCase):
     def test_runtime_policy_does_not_impose_a_fixed_short_duration(self):
         self.assertIn("publisher_any_duration_v1", RUNTIME)
-        self.assertIn("There is no universal 50–60 second target", RUNTIME)
+        self.assertIn("There is no universal 50–60 second target", " ".join(RUNTIME.split()))
         self.assertIn("180 seconds", RUNTIME)
         self.assertNotIn("All production Shorts must finish", RUNTIME)
 
