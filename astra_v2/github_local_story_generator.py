@@ -1451,13 +1451,13 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
         "possible_lexical_overlap_for_review" if matching_sources
         else "no_lexical_match_found"
     )
-    usable_sources = [source for source in sources if isinstance(source, dict)]
-    if not usable_sources:
-        return {"status": "no_source_leads", "human_review_required": True,
+    # Only compare action state when a headline is actually a candidate topic
+    # match. An unrelated source must never veto an otherwise unrelated story.
+    if not matching_sources:
+        return {"status": alignment_status, "human_review_required": True,
                 "automated_verification": False}
-    # Action-state consistency is independent of lexical wording overlap.
     latest = max(
-        usable_sources,
+        (item[0] for item in matching_sources),
         key=lambda item: str(item.get("published") or ""),
     )
     headline = str(latest.get("title") or "")
