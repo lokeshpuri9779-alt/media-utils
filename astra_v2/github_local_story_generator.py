@@ -20,16 +20,17 @@ from astra_v2.trend_source_collector import _substantive_summary
 from urllib.parse import urlsplit
 
 
-def _stream_chat_completion(llm, messages, response_format, *, temperature, top_p,
-                            presence_penalty, max_tokens, attempt_label):
-    """Stream local inference so Actions logs expose token-level generation progress."""
+def _stream_chat_completion(llm, messages, response_format=None, *, grammar=None,
+                            temperature, top_p, presence_penalty, max_tokens, attempt_label):
+    """Stream local inference, reusing a precompiled grammar when supplied."""
     started = time.monotonic()
     fragments = []
     finish_reason = "unknown"
     token_count = 0
+    decoding = {"grammar": grammar} if grammar is not None else {"response_format": response_format}
     stream = llm.create_chat_completion(
         messages=messages,
-        response_format=response_format,
+        **decoding,
         temperature=temperature,
         top_p=top_p,
         presence_penalty=presence_penalty,
@@ -49,7 +50,8 @@ def _stream_chat_completion(llm, messages, response_format, *, temperature, top_
             if token_count == 1 or token_count % 32 == 0:
                 print(
                     f"[ASTRA] {attempt_label}: received {token_count} streamed chunks "
-                    f"after {time.monotonic() - started:.1f}s",
+                    f"after {time.monotonic() - started:.1f}s "
+                    f"({token_count / max(time.monotonic() - started, 0.001):.2f} chunks/s)",
                     flush=True,
                 )
         if choice.get("finish_reason") is not None:
@@ -972,16 +974,25 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         scene_aim_min, scene_aim_max = (14, 16) if compact_structure else (6, 14)
     structure_name = STRUCTURE_NAMES.get(lane, "seven_beat_story")
     direction = creative_direction(lane, seed)
+    # A novelty rejection requires a new subject, not a repair of the rejected candidate.
+    # Including that candidate JSON alongside "choose a different subject" creates
+    # contradictory instructions and can burn every slow inference attempt on one premise.
+    repair_candidate = (
+        retry_candidate
+        if isinstance(retry_candidate, dict)
+        and "failed ASTRA's originality gate" not in str(retry_feedback or "")
+        else None
+    )
     retry_block = (
         "IMPORTANT CORRECTION FROM THE PREVIOUS ATTEMPT: " + retry_feedback +
         (
             " The previous candidate is included below. Repair that candidate instead of starting over; "
             "preserve its valid premise, factual claims, title, question, and passing scenes. Change only "
             "the fields required by the validation feedback. Previous candidate JSON: "
-            + json.dumps(retry_candidate, ensure_ascii=False) + ". "
-            if isinstance(retry_candidate, dict) else ""
+            + json.dumps(repair_candidate, ensure_ascii=False) + ". "
+            if isinstance(repair_candidate, dict) else ""
         ) +
-        " Correct structural or formatting issues while preserving natural narration. "
+        " Correct the specific issue described above while preserving natural narration. "
         if retry_feedback else ""
     )
     prompt_parts = [
@@ -1458,7 +1469,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     # fact-checking; supplying sources does not imply that claims were verified.
     sources = validate_source_pack(sources, lane)
     from huggingface_hub import hf_hub_download
-    from llama_cpp import Llama
+    from llama_cpp import Llama, LlamaGrammar
 
     model_file = model_path or hf_hub_download(
         repo_id=MODEL_REPO, filename=MODEL_FILE, revision=MODEL_REVISION
@@ -1467,9 +1478,18 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     print("[ASTRA] Loading local Qwen model", flush=True)
     llm = Llama(
         model_path=model_file, n_ctx=4096, n_threads=2,
-        n_batch=256, verbose=False,
+        n_batch=512, verbose=False,
     )
     print(f"[ASTRA] Qwen model ready in {time.monotonic() - model_load_started:.1f}s", flush=True)
+    grammar_started = time.monotonic()
+    print("[ASTRA] Compiling reusable candidate JSON grammar", flush=True)
+    candidate_grammar = LlamaGrammar.from_json_schema(
+        json.dumps(_candidate_json_schema(lane), ensure_ascii=False)
+    )
+    print(
+        f"[ASTRA] Candidate JSON grammar ready in {time.monotonic() - grammar_started:.1f}s",
+        flush=True,
+    )
     last_error = None
     retry_feedback = None
     retry_candidate = None
@@ -1481,6 +1501,18 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             lane, history, seed + attempt, sources, retry_feedback, duration_profile,
             retry_candidate=retry_candidate,
         )
+        try:
+            prompt_token_count = len(llm.tokenize(prompt.encode("utf-8"), add_bos=True))
+            print(
+                f"[ASTRA] Attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}: "
+                f"prompt has {prompt_token_count} tokens ({len(prompt)} characters)",
+                flush=True,
+            )
+        except Exception as exc:
+            print(
+                f"[ASTRA] Prompt token count unavailable ({type(exc).__name__})",
+                flush=True,
+            )
         messages = [
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
             {"role": "user", "content": prompt},
@@ -1489,7 +1521,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         result = _stream_chat_completion(
             llm,
             messages,
-            _candidate_response_format(lane),
+            grammar=candidate_grammar,
             **sampling,
             max_tokens=MAX_GENERATION_TOKENS,
             attempt_label=f"Generation attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",

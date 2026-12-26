@@ -66,7 +66,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             def __init__(self, **kwargs):
                 pass
 
+            def tokenize(self, prompt, add_bos=True):
+                return list(prompt)
+
         fake_llama.Llama = FakeLlama
+        class FakeGrammar:
+            @staticmethod
+            def from_json_schema(schema):
+                return {"compiled_schema": json.loads(schema)}
+        fake_llama.LlamaGrammar = FakeGrammar
         response = {"choices": [{"message": {"content": json.dumps(candidate)}}]}
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "candidate.json"
@@ -1109,6 +1117,49 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("preserve its valid premise, factual claims, title, question, and passing scenes", prompt)
         self.assertIn('"title": "A Test Story"', prompt)
         self.assertIn("A specific premise that should survive a targeted correction.", prompt)
+
+    def test_stream_chat_completion_prefers_precompiled_grammar(self):
+        from astra_v2.github_local_story_generator import _stream_chat_completion
+
+        class FakeLLM:
+            def create_chat_completion(self, **kwargs):
+                self.kwargs = kwargs
+                return iter([{
+                    "choices": [{
+                        "delta": {"content": "{}"},
+                        "finish_reason": "stop",
+                    }]
+                }])
+
+        llm = FakeLLM()
+        grammar = object()
+        _stream_chat_completion(
+            llm, [], None, grammar=grammar,
+            temperature=0.7, top_p=0.9, presence_penalty=0.0,
+            max_tokens=16, attempt_label="grammar reuse test",
+        )
+        self.assertIs(llm.kwargs["grammar"], grammar)
+        self.assertNotIn("response_format", llm.kwargs)
+
+    def test_novelty_retry_does_not_reinclude_rejected_candidate(self):
+        previous = {
+            "title": "The Forgotten Backup",
+            "premise": "A forgotten server backup reveals a hidden cloud restoration protocol.",
+            "performance_scenes": {"news_hook": {"speech": "A server room holds a secret."}},
+        }
+        feedback = (
+            "The previous candidate failed ASTRA's originality gate. "
+            "Do NOT reuse its subject anchors: server, backup, cloud. "
+            "Generate a genuinely different subject."
+        )
+        prompt = _build_prompt(
+            "trending_topics", [], 42,
+            retry_feedback=feedback,
+            retry_candidate=previous,
+        )
+        self.assertIn("Do NOT reuse its subject anchors", prompt)
+        self.assertNotIn('"title": "The Forgotten Backup"', prompt)
+        self.assertNotIn("Repair that candidate instead of starting over", prompt)
 
     def test_prompt_selects_an_engagement_mechanic(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
