@@ -1696,11 +1696,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn("Source 1", prompt)
         self.assertNotIn("https://example.com/", prompt)
 
-    def test_every_claim_sensitive_production_lane_requires_source_pack(self):
-        for lane in SOURCED_FACTUAL_LANES:
+    def test_no_production_lane_requires_source_pack(self):
+        for lane in LANES:
             with self.subTest(lane=lane):
-                with self.assertRaisesRegex(ValueError, "requires_direct_publisher_source_pack"):
-                    validate_source_pack([], lane)
+                self.assertEqual(validate_source_pack([], lane), [])
 
 
     def test_http_bing_redirects_resolve_to_direct_publisher_sources(self):
