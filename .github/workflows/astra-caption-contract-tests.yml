@@ -93,7 +93,10 @@ on:
       - ".github/workflows/astra-caption-lane-recover.yml"
       - ".github/workflows/astra-caption-release-bundle.yml"
       - ".github/workflows/astra-caption-nine-lane-coordinator.yml"
+      - ".github/workflows/astra-caption-nine-lane-publish.yml"
+      - ".github/workflows/astra-caption-lane-publish.yml"
       - "tests/test_caption_nine_lane_coordinator_workflow.py"
+      - "tests/test_caption_nine_lane_serial_publisher_workflow.py"
       - "astra_v2/caption_lane_serial_artifact.py"
       - "astra_v2/caption_lane_serial_store.py"
       - "tests/test_caption_lane_serial_store.py"
@@ -141,7 +144,10 @@ on:
       - ".github/workflows/astra-caption-lane-recover.yml"
       - ".github/workflows/astra-caption-release-bundle.yml"
       - ".github/workflows/astra-caption-nine-lane-coordinator.yml"
+      - ".github/workflows/astra-caption-nine-lane-publish.yml"
+      - ".github/workflows/astra-caption-lane-publish.yml"
       - "tests/test_caption_nine_lane_coordinator_workflow.py"
+      - "tests/test_caption_nine_lane_serial_publisher_workflow.py"
       - "astra_v2/caption_lane_serial_artifact.py"
       - "tests/test_caption_lane_serial_artifact.py"
       - "tests/test_caption_serial_journal_resume_workflow.py"
@@ -238,4 +244,5 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_serial_artifact.py" -v
           python -m unittest discover -s tests -p "test_caption_serial_journal_resume_workflow.py" -v
           python -m unittest discover -s tests -p "test_caption_nine_lane_coordinator_workflow.py" -v
+          python -m unittest discover -s tests -p "test_caption_nine_lane_serial_publisher_workflow.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_recovery.py" -v
