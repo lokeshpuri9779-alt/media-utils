@@ -1110,6 +1110,26 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn('"title": "A Test Story"', prompt)
         self.assertIn("A specific premise that should survive a targeted correction.", prompt)
 
+    def test_novelty_retry_does_not_reinclude_rejected_candidate(self):
+        previous = {
+            "title": "The Forgotten Backup",
+            "premise": "A forgotten server backup reveals a hidden cloud restoration protocol.",
+            "performance_scenes": {"news_hook": {"speech": "A server room holds a secret."}},
+        }
+        feedback = (
+            "The previous candidate failed ASTRA's originality gate. "
+            "Do NOT reuse its subject anchors: server, backup, cloud. "
+            "Generate a genuinely different subject."
+        )
+        prompt = _build_prompt(
+            "trending_topics", [], 42,
+            retry_feedback=feedback,
+            retry_candidate=previous,
+        )
+        self.assertIn("Do NOT reuse its subject anchors", prompt)
+        self.assertNotIn('"title": "The Forgotten Backup"', prompt)
+        self.assertNotIn("Repair that candidate instead of starting over", prompt)
+
     def test_prompt_selects_an_engagement_mechanic(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("engagement mechanic", prompt)
