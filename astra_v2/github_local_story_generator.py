@@ -20,16 +20,17 @@ from astra_v2.trend_source_collector import _substantive_summary
 from urllib.parse import urlsplit
 
 
-def _stream_chat_completion(llm, messages, response_format, *, temperature, top_p,
-                            presence_penalty, max_tokens, attempt_label):
-    """Stream local inference so Actions logs expose token-level generation progress."""
+def _stream_chat_completion(llm, messages, response_format=None, *, grammar=None,
+                            temperature, top_p, presence_penalty, max_tokens, attempt_label):
+    """Stream local inference, reusing a precompiled grammar when supplied."""
     started = time.monotonic()
     fragments = []
     finish_reason = "unknown"
     token_count = 0
+    decoding = {"grammar": grammar} if grammar is not None else {"response_format": response_format}
     stream = llm.create_chat_completion(
         messages=messages,
-        response_format=response_format,
+        **decoding,
         temperature=temperature,
         top_p=top_p,
         presence_penalty=presence_penalty,
@@ -1468,7 +1469,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     # fact-checking; supplying sources does not imply that claims were verified.
     sources = validate_source_pack(sources, lane)
     from huggingface_hub import hf_hub_download
-    from llama_cpp import Llama
+    from llama_cpp import Llama, LlamaGrammar
 
     model_file = model_path or hf_hub_download(
         repo_id=MODEL_REPO, filename=MODEL_FILE, revision=MODEL_REVISION
@@ -1480,6 +1481,15 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         n_batch=512, verbose=False,
     )
     print(f"[ASTRA] Qwen model ready in {time.monotonic() - model_load_started:.1f}s", flush=True)
+    grammar_started = time.monotonic()
+    print("[ASTRA] Compiling reusable candidate JSON grammar", flush=True)
+    candidate_grammar = LlamaGrammar.from_json_schema(
+        json.dumps(_candidate_json_schema(lane), ensure_ascii=False)
+    )
+    print(
+        f"[ASTRA] Candidate JSON grammar ready in {time.monotonic() - grammar_started:.1f}s",
+        flush=True,
+    )
     last_error = None
     retry_feedback = None
     retry_candidate = None
@@ -1499,7 +1509,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         result = _stream_chat_completion(
             llm,
             messages,
-            _candidate_response_format(lane),
+            grammar=candidate_grammar,
             **sampling,
             max_tokens=MAX_GENERATION_TOKENS,
             attempt_label=f"Generation attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
