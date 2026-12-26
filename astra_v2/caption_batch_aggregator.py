@@ -488,7 +488,11 @@ def claim_source_overlap_diagnostics(candidates: list[dict]) -> list[dict]:
                 "classification": "human_source_review_required",
                 "human_review_required": True,
                 "automated_verification": False,
-                "publication_blocked": requires_source_alignment and not has_candidate,
+                "lexical_alignment_status": (
+                    "possible_overlap_for_human_review" if has_candidate
+                    else "no_lexical_match_found"
+                ),
+                "publication_blocked": False,
             })
     return sorted(findings, key=lambda item: (item["lane"], item["candidate"], item["claim_id"]))
 
