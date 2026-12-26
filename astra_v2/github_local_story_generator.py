@@ -1501,6 +1501,18 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             lane, history, seed + attempt, sources, retry_feedback, duration_profile,
             retry_candidate=retry_candidate,
         )
+        try:
+            prompt_token_count = len(llm.tokenize(prompt.encode("utf-8"), add_bos=True))
+            print(
+                f"[ASTRA] Attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}: "
+                f"prompt has {prompt_token_count} tokens ({len(prompt)} characters)",
+                flush=True,
+            )
+        except Exception as exc:
+            print(
+                f"[ASTRA] Prompt token count unavailable ({type(exc).__name__})",
+                flush=True,
+            )
         messages = [
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
             {"role": "user", "content": prompt},
