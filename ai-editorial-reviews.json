@@ -6137,6 +6137,59 @@
           }
         ]
       }
+    },
+    {
+      "content_id": "rayvan-openrouter-db340cf8fc55124e7b7f",
+      "story_sha256": "e1c8e4d714f5d4a3df962866d931a4619c00d8690a350a712d7ea8a225c93d2f",
+      "approved": false,
+      "issues": [
+        "reviewer_unavailable"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null,
+      "story_snapshot": {
+        "title": "The Fox and the Forgotten Lantern",
+        "answer": "The fox had dropped his lantern into a deep drift; following paw prints and a faint glow, he locates it and uses its light to find his way home, choosing warmth over pride.",
+        "plot_fingerprint": "62976156eb4ccf1ca9a88ced41f3c94c574e052b4648db830a5b271e0cf6d3be",
+        "plot_key": null,
+        "story_beats": [
+          {
+            "speech": "\"Where did it go? The snow swallowed it whole. I can't see the path now.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox stands in a snowfield, nose twitching, gazing into a deep white drift where a small lantern once glowed. The sky is pale twilight. Environment tag: snowfield.",
+            "story_environment": "snowfield",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "\"Those prints go left, toward the pine line. I followed them once before; they led me to the river.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox trots through fresh snow in the snowfield, paw prints visible behind it, heading toward a line of pine trees. The lantern is not yet visible. Environment tag: snowfield.",
+            "story_environment": "snowfield",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"A light? Down there, beneath the drifts. It's not the moon; it's steady.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox peers into a snow drift from the edge of the pine line; a faint amber glow is visible deep inside the snow. The fox's ears are perked. Environment tag: snowfield.",
+            "story_environment": "snowfield",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "\"I have it. The glass is cracked, but the flame still breathes.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox emerges from a snow drift, mouth gripping the handle of a small lantern; the glass is cracked but a faint orange flame flickers inside. Snow clings to his fur. Environment tag: snowfield.",
+            "story_environment": "snowfield",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "\"Warmth first. Then I rest.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox walks away from the snowfield toward a small den entrance, the lantern held in his jaws, casting a warm glow on the snow behind him. The flame illuminates his face. Environment tag: snowfield.",
+            "story_environment": "snowfield",
+            "story_beat": "payoff"
+          }
+        ]
+      }
     }
   ]
 }
