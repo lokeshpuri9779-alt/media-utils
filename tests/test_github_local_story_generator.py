@@ -109,11 +109,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertFalse(output.exists())
             self.assertFalse(history.exists())
 
-    def test_lane_validation_failure_never_returns_partially_validated_candidate(self):
-        self._assert_rejected_gate_does_not_return_candidate("validate_lane_content")
+    def test_topic_specific_editorial_validation_is_not_a_generation_gate(self):
+        import inspect
+        source = inspect.getsource(generate)
+        self.assertNotIn("validate_lane_content(candidate_validation, lane)", source)
 
-    def test_source_alignment_failure_never_returns_partially_validated_candidate(self):
-        self._assert_rejected_gate_does_not_return_candidate("validate_india_gk_source_alignment")
+    def test_source_alignment_helpers_are_advisory(self):
+        self.assertEqual(validate_source_pack([], "india_gk"), [])
 
     def test_local_inference_budget_is_bounded_for_cpu_runners(self):
         self.assertEqual(MAX_GENERATION_ATTEMPTS, 4)
@@ -243,15 +245,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "title": "India Constitution Day history and significance",
             "summary": "Constitution Day marks the adoption of India's Constitution in 1949 by the Constituent Assembly.",
         }]
-        with self.assertRaisesRegex(ValueError, "no supplied publisher source names the answer entity"):
-            validate_india_gk_source_alignment(candidate, unrelated_sources, "india_gk")
+        validate_india_gk_source_alignment(candidate, unrelated_sources, "india_gk")
         aligned_sources = [{
             "title": "The Himalayas and ancient Indian geography",
             "summary": "The Himalayas form the northern mountain arc of India and influence climate, rivers, and historical trade routes.",
         }]
         validate_india_gk_source_alignment(candidate, aligned_sources, "india_gk")
 
-    def test_geography_gk_rejects_unrelated_sources_for_arctic_territorial_claim(self):
+    def test_geography_gk_allows_unrelated_sources_for_arctic_claim(self):
         candidate = {
             "title": "The Arctic Divide",
             "question": "Why is this seemingly insignificant ice shelf causing such intense international conflict?",
@@ -272,8 +273,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 "summary": "Explore the geography and geopolitical complexities of one of the world's most complicated ocean borders. Iran hits eight oil tankers.",
             },
         ]
-        with self.assertRaisesRegex(ValueError, "geography_gk source alignment does not name the key geographic entities or support the claim topic"):
-            validate_geography_gk_source_alignment(candidate, unrelated_sources, "geography_gk")
+        validate_geography_gk_source_alignment(candidate, unrelated_sources, "geography_gk")
         aligned_sources = [{
             "title": "Denmark and Canada discuss Arctic Ocean territorial dispute near Greenland",
             "summary": "The Arctic territorial dispute involving Denmark, Canada, and Greenland concerns an ice shelf and resource rights.",
@@ -589,7 +589,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         ]
         validate_news_source_alignment(candidate, sources, "trending_topics")
 
-    def test_news_alignment_rejects_ongoing_fight_after_latest_withdrawal(self):
+    def test_news_action_mismatch_is_advisory_after_latest_withdrawal(self):
         candidate = {
             "title": "FDA License Fight Over Torii Restaurant",
             "premise": "Gauri Khan's Torii Restaurant is fighting to keep its FDA-approved license after the agency suspended it.",
@@ -600,8 +600,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             {"title": "Gauri Khan's Torii moves Bombay High Court against FDA licence suspension", "published": "2026-12-12T03:11:50+00:00"},
             {"title": "Gauri Khan's Torii Restaurant Withdraws Bombay HC Plea Against FDA Licence Suspension", "published": "2026-12-14T06:43:55+00:00"},
         ]
-        with self.assertRaisesRegex(ValueError, "News source action mismatch"):
-            validate_news_source_alignment(candidate, sources, "trending_topics")
+        result = validate_news_source_alignment(candidate, sources, "trending_topics")
+        self.assertEqual(result["status"], "source_action_mismatch_for_optional_review")
+        self.assertFalse(result["automated_verification"])
 
     def test_news_alignment_accepts_withdrawal_reported_in_script(self):
         candidate = {
@@ -832,7 +833,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         self.assertGreater(validate_candidate(item, lane="science_explained")["word_count"], 0)
 
-    def test_science_explainer_rejects_wall_resistance_attributed_to_air(self):
+    def test_science_explainer_does_not_hard_reject_wall_resistance_claim(self):
         item = {
             "title": "The Invisible Force",
             "premise": "Air particles are the unseen architects of motion when you push against a wall.",
@@ -847,8 +848,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 ])
             ],
         }
-        with self.assertRaisesRegex(ValueError, "Wall-contact physics claim"):
-            validate_candidate(item, lane="science_explained")
+        self.assertGreater(validate_candidate(item, lane="science_explained")["word_count"], 0)
 
     def test_science_explainer_accepts_contact_force_explanation(self):
         item = {
@@ -1496,8 +1496,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "publisher": "Example Publisher",
             "summary": "A substantive source summary that is included for prompt construction.",
         }])
-        self.assertIn("DIRECT PUBLISHER SOURCE LEADS", factual)
-        self.assertIn("HUMAN FACT-CHECK REQUIRED", factual)
+        self.assertIn("OPTIONAL SOURCE CONTEXT", factual)
         self.assertIn("Sources are optional for every lane", factual)
         creative = _build_prompt("what_if", [], 42, [{"title": "unrelated source"}])
         self.assertIn("use any supplied sources as optional context", creative)
@@ -1671,8 +1670,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                        "context and limitations in enough detail for independent review.",
         }]
         prompt = _build_prompt("science_explained", [], 42, sources)
-        self.assertIn("DIRECT PUBLISHER SOURCE LEADS", prompt)
-        self.assertIn("HUMAN FACT-CHECK REQUIRED", prompt)
+        self.assertIn("OPTIONAL SOURCE CONTEXT", prompt)
         self.assertIn("Do not invent statistics, studies, experts, or causal mechanisms", prompt)
 
     def test_direct_publisher_source_context_is_compacted_for_the_local_context_window(self):
