@@ -51,12 +51,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: wheelhouse/
-          key: astra-story-runtime-wheelhouse-v1-${{ hashFiles('requirements-story-engine-portable.txt') }}
+          key: astra-story-runtime-wheelhouse-v2-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
 
       - name: Build portable story runtime wheelhouse on cache miss
         if: steps.story-wheelhouse-cache.outputs.cache-hit != 'true'
         env:
-          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_AVX=OFF -DGGML_AVX2=OFF -DGGML_AVX512=OFF -DGGML_FMA=OFF -DGGML_F16C=OFF -DGGML_OPENMP=ON
+          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_AVX512=OFF -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_OPENMP=ON
+          CMAKE_BUILD_PARALLEL_LEVEL: "2"
           FORCE_CMAKE: "1"
         run: |
           python -m pip wheel --disable-pip-version-check --no-cache-dir --no-binary=llama-cpp-python --wheel-dir wheelhouse -r requirements-story-engine-portable.txt
