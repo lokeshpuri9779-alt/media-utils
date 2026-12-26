@@ -18,6 +18,7 @@ class AstraDocumentationContractTests(unittest.TestCase):
     def test_runtime_policy_does_not_impose_a_fixed_short_duration(self):
         self.assertIn("publisher_any_duration_v1", RUNTIME)
         self.assertIn("There is no universal 50–60 second target", RUNTIME)
+        self.assertIn("180 seconds", RUNTIME)
         self.assertNotIn("All production Shorts must finish", RUNTIME)
 
     def test_release_docs_do_not_claim_bundle_auto_publishes(self):
