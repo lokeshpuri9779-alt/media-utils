@@ -1161,9 +1161,28 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
         "Generate a genuinely different subject within this lane: choose a different real-world subject or mechanism; change the central entity, "
         "setting, conflict, and causal mechanism, not merely the title or wording. "
         "Do not mention or retell the rejected premise. "
-        "Keep claims appropriately qualified; sources are optional. Preserve all "
-        "required scene roles and word limits."
+        "When a source pack is supplied, ground factual claims in it; never invent "
+        "citations or imply that a source lead proves a claim. Preserve all required "
+        "scene roles and word limits."
     )
+
+
+def _generation_sampling_parameters(attempt: int, retry_feedback: str | None) -> dict:
+    """Increase creative exploration after an originality rejection without relaxing gates."""
+    novelty_retry = bool(
+        retry_feedback and "failed ASTRA's originality gate" in retry_feedback
+    )
+    if novelty_retry:
+        return {
+            "temperature": round(min(1.0, 0.92 + max(0, attempt - 1) * 0.04), 2),
+            "top_p": 0.95,
+            "presence_penalty": 1.8,
+        }
+    return {
+        "temperature": 0.78 if attempt == 0 else max(0.25, 0.50 - (attempt - 1) * 0.08),
+        "top_p": 0.85,
+        "presence_penalty": 1.5,
+    }
 
 
 def _strip_reasoning_preamble(raw):
@@ -1464,13 +1483,12 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
             {"role": "user", "content": prompt},
         ]
+        sampling = _generation_sampling_parameters(attempt, retry_feedback)
         result = _stream_chat_completion(
             llm,
             messages,
             _candidate_response_format(lane),
-            temperature=0.78 if attempt == 0 else max(0.25, 0.50 - (attempt - 1) * 0.08),
-            top_p=0.85,
-            presence_penalty=1.5,
+            **sampling,
             max_tokens=MAX_GENERATION_TOKENS,
             attempt_label=f"Generation attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
         )
@@ -1486,9 +1504,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 llm,
                 messages,
                 {"type": "json_object"},
-                temperature=0.72 if attempt == 0 else max(0.25, 0.45 - (attempt - 1) * 0.06),
-                top_p=0.85,
-                presence_penalty=1.5,
+                **_generation_sampling_parameters(attempt, retry_feedback),
                 max_tokens=MAX_JSON_FALLBACK_TOKENS,
                 attempt_label=f"JSON fallback attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
             )
