@@ -1186,7 +1186,7 @@ def _generation_sampling_parameters(attempt: int, retry_feedback: str | None) ->
         # Later attempts should explore a genuinely different subject, not become
         # increasingly deterministic and circle back to the rejected premise.
         return {
-            "temperature": min(1.0, 0.92 + max(0, attempt - 1) * 0.04),
+            "temperature": round(min(1.0, 0.92 + max(0, attempt - 1) * 0.04), 2),
             "top_p": 0.95,
             "presence_penalty": 1.8,
         }
