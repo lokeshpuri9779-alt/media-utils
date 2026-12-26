@@ -553,7 +553,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Never make every caption the same length", prompt)
         self.assertIn("generic engagement bait", prompt)
 
-    def test_news_alignment_rejects_unanchored_fabricated_trending_story(self):
+    def test_news_alignment_lexical_mismatch_is_advisory(self):
         candidate = {
             "title": "The Code of Echoes",
             "premise": "A developer in Tokyo adds a mysterious line of code that could rewrite internet architecture.",
@@ -569,8 +569,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             {"title": "Anthropic launches two new AI models, Claude Opus 5.6 and Claude Sonnet 5.6 - CNBC",
              "published": "2026-12-21T19:30:01+00:00"},
         ]
-        with self.assertRaisesRegex(ValueError, "News source topic mismatch"):
-            validate_news_source_alignment(candidate, sources, "trending_topics")
+        result = validate_news_source_alignment(candidate, sources, "trending_topics")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
 
     def test_news_alignment_accepts_candidate_anchored_to_headline(self):
         candidate = {
@@ -1402,7 +1404,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         item["performance_scenes"][0]["speech"] = "The lighthouse flashed twice. 24 words. 24 words."
         self.assertTrue(validate_candidate(item)["word_count"] > 0)
 
-    def test_science_explainer_rejects_unrelated_source_pack(self):
+    def test_science_explainer_lexical_mismatch_is_advisory(self):
         candidate = {
             "title": "The Unseen Signal",
             "premise": "A mountain signal changes animal migration and ecosystem patterns.",
@@ -1418,8 +1420,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "title": "Mistral AI launches scientific research unit",
             "summary": "The company will develop open AI tools for researchers.",
         }]
-        with self.assertRaisesRegex(ValueError, "science_explained source topic mismatch"):
-            validate_science_source_alignment(candidate, sources, "science_explained")
+        result = validate_science_source_alignment(candidate, sources, "science_explained")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
 
     def test_science_explainer_requires_a_relevant_source_lead(self):
         candidate = {
