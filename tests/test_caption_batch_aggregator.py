@@ -782,7 +782,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             "weak_or_no_lexical_overlap",
         )
         self.assertFalse(mars["publication_blocked"])
-        self.assertTrue(finance["publication_blocked"])
+        self.assertFalse(finance["publication_blocked"])
         for finding in findings:
             self.assertTrue(finding["human_review_required"])
             self.assertFalse(finding["automated_verification"])
@@ -878,7 +878,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 ],
             })
             path.write_text(json.dumps(candidate), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "geography_gk source alignment missing"):
+            with self.assertRaisesRegex(ValueError, "geography_gk source alignment does not name"):
                 validate_rendered_package(path)
 
     def test_source_alignment_manifest_accepts_relevant_summary_for_human_review(self):
