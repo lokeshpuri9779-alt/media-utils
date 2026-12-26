@@ -42,7 +42,7 @@ jobs:
           CURRENT_REPOSITORY: ${{ github.repository }}
         run: |
           set -euo pipefail
-          test -n "$GH_TOKEN" || { echo "::error::Missing ASTRA_JOURNAL_PR_TOKEN; configure a repository token with contents:write and pull_requests:write."; exit 1; }
+          test -n "$GH_TOKEN" || { echo "::error::Missing ASTRA_JOURNAL_PR_TOKEN; configure a repository token with Actions:read, Contents:write, and Pull requests:write."; exit 1; }
           mkdir -p journal-pr
           python - <<'PY'
           import hashlib, json, os, re, subprocess, zipfile
