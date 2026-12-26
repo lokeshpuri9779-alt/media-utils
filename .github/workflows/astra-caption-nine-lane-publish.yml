@@ -30,8 +30,8 @@ jobs:
     steps:
       - name: Require protected main and validate confirmation
         env:
-          GH_TOKEN: \${{ github.token }}
-          CONFIRMATION: \${{ inputs.publish_confirmation }}
+          GH_TOKEN: ${{ github.token }}
+          CONFIRMATION: ${{ inputs.publish_confirmation }}
         shell: bash
         run: |
           set -euo pipefail
@@ -43,8 +43,8 @@ jobs:
 
       - name: Validate manifest and all nine sealed release runs
         env:
-          GH_TOKEN: \${{ github.token }}
-          MANIFEST_JSON: \${{ inputs.manifest_json }}
+          GH_TOKEN: ${{ github.token }}
+          MANIFEST_JSON: ${{ inputs.manifest_json }}
         run: |
           set -euo pipefail
           mkdir -p "$RUNNER_TEMP/astra-nine-publish"
@@ -78,7 +78,7 @@ jobs:
       - name: Dispatch one publisher at a time and verify every public upload
         if: inputs.publish_confirmation == 'PUBLISH_ALL_NINE_PUBLIC_SHORTS'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
@@ -132,17 +132,17 @@ jobs:
               if receipt.get("status")!="public_upload_confirmed" or receipt.get("published") is not True or receipt.get("privacy_status")!="public" or receipt.get("upload_status")!="processed":
                   raise SystemExit(lane+": public/processed upload not confirmed; remaining lanes halted")
               completed.append({"lane":lane,"publisher_run_id":run_id,"publisher_run_url":child.get("html_url"),"video_id":receipt.get("video_id"),"status":"public_upload_confirmed"})
-              (root/"serial-publish-progress.json").write_text(json.dumps({"completed_count":len(completed),"total_count":9,"completed":completed},indent=2)+"\\n")
+              (root/"serial-publish-progress.json").write_text(json.dumps({"completed_count":len(completed),"total_count":9,"completed":completed},indent=2)+"\n")
               print("CONFIRMED "+str(index)+"/9 "+lane+" video_id="+str(receipt.get("video_id")),flush=True)
           result={"schema":"astra.caption.nine_lane_serial_publish_result.v1","status":"all_nine_public_uploads_confirmed","completed_count":len(completed),"automatic_retry":False,"results":completed}
-          (root/"serial-publish-result.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\\n")
+          (root/"serial-publish-result.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
           PY
 
       - name: Preserve publication receipts and progress
         if: always() && inputs.publish_confirmation == 'PUBLISH_ALL_NINE_PUBLIC_SHORTS'
         uses: actions/upload-artifact@v4
         with:
-          name: astra-caption-nine-lane-publication-\${{ github.run_id }}
-          path: \${{ runner.temp }}/astra-nine-publish/
+          name: astra-caption-nine-lane-publication-${{ github.run_id }}
+          path: ${{ runner.temp }}/astra-nine-publish/
           if-no-files-found: warn
           retention-days: 90
