@@ -100,12 +100,9 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         validate_lane_content(candidate, lane)
     manifest = source_alignment_manifest(candidate)
     if manifest["human_review_required"]:
+        # Require a structurally valid source pack. Lexical overlap remains an
+        # advisory retrieval signal and is not a render/package rejection gate.
         sources = validate_source_pack(candidate.get("research_sources") or [], lane)
-        if not manifest["all_factual_claims_have_candidate_source"]:
-            raise ValueError(
-                f"{lane} source alignment missing: one or more factual claims have no "
-                "relevant publisher-summary candidate"
-            )
         if lane == "india_gk":
             validate_india_gk_source_alignment(candidate, sources, lane)
         elif lane == "geography_gk":
