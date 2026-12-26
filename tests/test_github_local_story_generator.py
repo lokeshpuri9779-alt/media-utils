@@ -1036,7 +1036,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         history = [{
             "title": "The Silent Lens",
-            "premise": (
+            "story_text": (
                 "In a dusty storage unit, a single, unmarked lens found in an old camera bin "
                 "could change the fate of a struggling film restoration shop by revealing "
                 "a hidden mechanism for optimizing preservation and reactivating a forgotten library."
