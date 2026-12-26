@@ -27,7 +27,35 @@ class CaptionLaneDurableQueueTests(unittest.TestCase):
         self.authorization_path.write_text('{"signed":"authorization"}')
         self.state_path.write_text(json.dumps({"version": 2, "published": {}}))
         self.duplicate_path.write_text(json.dumps({"schema_version": 1, "published": {}}))
-        self.preflight_path.write_text(json.dumps({"snapshot": {"source_commit": self.commit}}))
+        state_bytes = self.state_path.read_bytes()
+        fetched_at = self.now.isoformat()
+        admission = {
+            "schema": "astra.caption.admission_preflight.v1",
+            "content_id": "candidate-01", "admission_preflight": "pass",
+            "duplicate_history_checked": True,
+            "quota_and_spacing_preflight_checked": True,
+            "live_quota_checked": False,
+            "final_duplicate_check_required": True,
+            "fresh_live_preflight_required": True,
+            "production_approved": False, "production_ready": False,
+            "publisher_eligible": False, "queue_written": False, "published": False,
+        }
+        preflight = {
+            "schema": "astra.caption.lane_fresh_preflight.v1",
+            "candidate_id": "candidate-01", "authorization_verified": True,
+            "snapshot": {
+                "source_branch": "astra-state", "source_commit": self.commit,
+                "fetched_at": fetched_at, "age_seconds": 0,
+                "sha256": hashlib.sha256(state_bytes).hexdigest(),
+            },
+            "admission": admission,
+            "fresh_duplicate_history_checked": True,
+            "fresh_internal_daily_quota_and_spacing_checked": True,
+            "external_platform_quota_checked": False,
+            "external_platform_duplicate_check_required": True,
+            "publisher_eligibility_granted": False, "queue_written": False, "published": False,
+        }
+        self.preflight_path.write_text(json.dumps(preflight))
         hashes = {
             "candidate_sha256": self.digest(self.bundle / "candidate.json"),
             "video_sha256": self.digest(self.bundle / "rayvan-short.mp4"),
@@ -91,6 +119,39 @@ class CaptionLaneDurableQueueTests(unittest.TestCase):
     def test_stale_state_snapshot_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "state_snapshot_stale"):
             self.admit(current_state_commit="b" * 40)
+
+    def test_blocked_admission_preflight_is_rejected(self):
+        report = json.loads(self.preflight_path.read_text())
+        report["admission"]["admission_preflight"] = "blocked"
+        report["admission"]["reason"] = "pending_upload_processing"
+        self.preflight_path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "fresh_admission_preflight_not_clear"):
+            self.admit()
+
+    def test_incomplete_duplicate_and_quota_checks_are_rejected(self):
+        report = json.loads(self.preflight_path.read_text())
+        report["admission"]["duplicate_history_checked"] = False
+        self.preflight_path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "fresh_admission_preflight_not_clear"):
+            self.admit()
+
+    def test_pending_upload_in_fresh_state_is_rejected(self):
+        state = {"version": 2, "published": {}, "pending": {"other-candidate": {}}}
+        self.state_path.write_text(json.dumps(state))
+        report = json.loads(self.preflight_path.read_text())
+        report["snapshot"]["sha256"] = self.digest(self.state_path)
+        report["admission"]["admission_preflight"] = "blocked"
+        report["admission"]["reason"] = "pending_upload_processing"
+        self.preflight_path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "fresh_admission_preflight_not_clear"):
+            self.admit()
+
+    def test_snapshot_state_digest_mismatch_is_rejected(self):
+        report = json.loads(self.preflight_path.read_text())
+        report["snapshot"]["sha256"] = "0" * 64
+        self.preflight_path.write_text(json.dumps(report))
+        with self.assertRaisesRegex(ValueError, "state_snapshot_digest_mismatch"):
+            self.admit()
 
     def test_published_candidate_is_rejected(self):
         self.state_path.write_text(json.dumps({
