@@ -66,6 +66,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             def __init__(self, **kwargs):
                 pass
 
+            def tokenize(self, prompt, add_bos=True):
+                return list(prompt)
+
         fake_llama.Llama = FakeLlama
         class FakeGrammar:
             @staticmethod
