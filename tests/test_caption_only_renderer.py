@@ -230,15 +230,18 @@ class CaptionChunkTests(unittest.TestCase):
         self.assertEqual(_fit_speed_to_duration(1.04, 100.0), 2.0)
         self.assertLessEqual(_fit_speed_to_duration(1.04, 100.0), 2.0)
 
-    def test_publisher_profile_allows_any_positive_duration_below_sixty_seconds(self):
+    def test_publisher_profile_allows_any_positive_duration_up_to_three_minutes(self):
         self.assertTrue(validate_duration_profile(
             {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 27.05
         )["within_profile"])
         self.assertTrue(validate_duration_profile(
-            {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 59.99
+            {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 179.99
+        )["within_profile"])
+        self.assertTrue(validate_duration_profile(
+            {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 180.0
         )["within_profile"])
         self.assertFalse(validate_duration_profile(
-            {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 60.0
+            {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 180.001
         )["within_profile"])
         self.assertFalse(validate_duration_profile(
             {"caption_duration_profile": PUBLISHER_ANY_DURATION}, 0.0

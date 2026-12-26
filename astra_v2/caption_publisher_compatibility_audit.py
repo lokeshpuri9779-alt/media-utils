@@ -70,7 +70,7 @@ def build_caption_publisher_compatibility_audit(
     if duration_profile not in PROFILES or approval.get("caption_duration_profile") != duration_profile:
         raise ValueError("caption_compatibility_duration_profile_mismatch")
 
-    # Publisher profile requires positive duration strictly below 60 seconds.
+    # The selected profile governs measured runtime; the flexible profile follows YouTube's 180-second Shorts ceiling.
     profile_min, profile_max, profile_min_inclusive, profile_max_inclusive = PROFILES[duration_profile]
     scene_coverage_complete = scene_caption_mapping_complete(candidate, sidecar)
     publisher_required = {
@@ -123,7 +123,7 @@ def build_caption_publisher_compatibility_audit(
         "signed_review_handoff_seconds": {"minimum": profile_min, "maximum": profile_max,
                                            "minimum_inclusive": profile_min_inclusive,
                                            "maximum_inclusive": profile_max_inclusive},
-        "publisher_seconds": {"minimum_exclusive": 0.0, "maximum_exclusive": 60.0},
+        "publisher_seconds": {"minimum_exclusive": 0.0, "maximum_inclusive": 180.0},
     }
     blockers = [
         "signed_decision_is_for_production_integration_not_release_authorization",

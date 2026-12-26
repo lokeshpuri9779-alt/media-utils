@@ -112,10 +112,12 @@ Facts and GK remain AI-generated drafts. Human verification is required before a
 
 ## Duration profiles
 
-The caption-only publisher path has no fixed minimum or maximum duration. The
+The caption-only publisher path has no fixed content-duration target. The
 `publisher_any_duration_v1` profile accepts any positive, finite rendered
-duration. Caption timing must still match the actual audio/video duration, and
-all captions must remain synchronized and readable.
+duration up to and including 180 seconds, matching YouTube's current maximum
+Short duration for square or vertical videos on standard channels. Caption
+timing must still match the actual audio/video duration, and all captions must
+remain synchronized and readable.
 
 Existing review artifacts retain their original duration-profile metadata for
 backward compatibility. New parallel-batch and single-lane diagnostic runs use
@@ -264,10 +266,10 @@ reviewed local invocation with the same trusted keys used by the verifier.
 The audit is intentionally non-publishable: it reports the actual publisher
 contract gaps without creating a publisher candidate or touching queue/history.
 
-The current publisher contract accepts any positive, finite media duration;
-there is no fixed 50–60 second requirement. Caption duration profiles still
-apply to generation, rendering and signed review handoff, but duration alone
-does not grant publisher eligibility.
+The current publisher contract accepts any positive, finite media duration
+up to and including 180 seconds; there is no fixed 50–60 second requirement.
+Caption duration profiles still apply to generation, rendering and signed
+review handoff, but duration alone does not grant publisher eligibility.
 
 The non-fiction caption route is already implemented as a separate, fail-closed
 one-shot release path: it has a queue preview, fresh durable-state admission,

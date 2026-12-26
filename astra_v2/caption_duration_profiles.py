@@ -9,8 +9,8 @@ PUBLISHER_ANY_DURATION = "publisher_any_duration_v1"
 PROFILES = {
     LEGACY_REVIEW: (28.0, 40.0, True, True),
     PUBLISHER_SHORT: (45.0, 65.0, False, False),
-    # No minimum duration; Shorts must remain strictly below 60 seconds.
-    PUBLISHER_ANY_DURATION: (0.0, 60.0, False, False),
+    # No content-duration target; standard-channel Shorts may run up to 180 seconds.
+    PUBLISHER_ANY_DURATION: (0.0, 180.0, False, True),
 }
 
 
