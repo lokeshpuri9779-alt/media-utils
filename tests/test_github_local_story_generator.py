@@ -1354,14 +1354,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         )
         self.assertNotIn("--sources-file", diagnostic)
         self.assertNotIn("Collect independent source evidence for factual lanes", batch)
-        self.assertIn("Collect required direct-publisher evidence for factual lanes", batch)
+        self.assertIn("Collect optional source context", batch)
         self.assertIn("python -m astra_v2.trend_source_collector", batch)
-        self.assertIn("science_explained|india_gk|geography_gk|psychology|trending_topics", batch)
-        self.assertNotIn("money_business", batch.split("case \"$lane\" in", 1)[1].split(";;", 1)[0])
-        self.assertNotIn("psychology|what_if|trending_topics", batch)
-        self.assertIn('--sources-file "output/${{ matrix.lane }}/research-sources.json"', batch)
-        self.assertIn("No direct publisher evidence; factual lane must not render", batch)
-        self.assertNotIn("Optional source collection failed", batch)
+        self.assertIn("continue-on-error: true", batch)
+        self.assertNotIn("No direct publisher evidence; factual lane must not render", batch)
 
     def test_every_sourced_factual_lane_has_a_collector_query(self):
         self.assertTrue(SOURCED_FACTUAL_LANES.issubset(LANES))
@@ -1443,12 +1439,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }]
         validate_science_source_alignment(candidate, sources, "science_explained")
 
-    def test_science_explainer_rejects_missing_sources(self):
-        with self.assertRaisesRegex(ValueError, "no source leads were supplied"):
-            validate_science_source_alignment(
-                {"title": "A scientific claim", "performance_scenes": []},
-                [], "science_explained",
-            )
+    def test_science_explainer_without_sources_is_advisory(self):
+        result = validate_science_source_alignment(
+            {"title": "A scientific claim", "performance_scenes": []},
+            [], "science_explained",
+        )
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertFalse(result["automated_verification"])
 
     def test_editorial_evidence_status_marks_unsourced_claim_sensitive_lanes(self):
         status = editorial_evidence_status("science_explained", [])
@@ -1469,11 +1466,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(status["source_context_status"], "not_applicable")
         self.assertFalse(status["human_fact_check_required"])
 
-    def test_source_pack_is_required_for_claim_sensitive_factual_lanes(self):
-        for lane in SOURCED_FACTUAL_LANES:
+    def test_source_pack_is_optional_for_every_lane(self):
+        for lane in LANES:
             with self.subTest(lane=lane):
-                with self.assertRaisesRegex(ValueError, "requires_direct_publisher_source_pack"):
-                    validate_source_pack([], lane)
+                self.assertEqual(validate_source_pack([], lane), [])
 
     def test_source_pack_remains_optional_for_creative_lanes(self):
         for lane in set(LANES) - SOURCED_FACTUAL_LANES:
@@ -1502,9 +1498,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }])
         self.assertIn("DIRECT PUBLISHER SOURCE LEADS", factual)
         self.assertIn("HUMAN FACT-CHECK REQUIRED", factual)
-        self.assertNotIn("Sources and citations are optional, not prerequisites", factual)
+        self.assertIn("Sources are optional for every lane", factual)
         creative = _build_prompt("what_if", [], 42, [{"title": "unrelated source"}])
-        self.assertIn("Sources are required for claim-sensitive factual lanes", creative)
+        self.assertIn("use any supplied sources as optional context", creative)
         self.assertIn("fiction or a what-if in the hook itself", creative)
         self.assertNotIn("unrelated source", creative)
 
@@ -1522,9 +1518,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Single source", prompt)
         self.assertIn("UNVERIFIED", prompt)
 
-    def test_factual_generation_rejects_empty_sources_before_model_import(self):
-        with self.assertRaisesRegex(ValueError, "requires_direct_publisher_source_pack"):
-            validate_source_pack([], "science_explained")
+    def test_factual_generation_accepts_empty_sources_before_model_import(self):
+        self.assertEqual(validate_source_pack([], "science_explained"), [])
 
     def test_puzzle_prompt_delays_answer(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
