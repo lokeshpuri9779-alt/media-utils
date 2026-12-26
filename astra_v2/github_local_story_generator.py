@@ -927,8 +927,8 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
         "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
-        "curiosity and viewer retention the priority. Sources are required for claim-sensitive factual lanes; "
-        "creative and clearly labelled hypothetical lanes may use no sources. "
+        "curiosity and viewer retention the priority. Sources are optional for every lane; "
+        "use any supplied source context as background, never as a prerequisite. "
         "Never invent real-world proof: no fabricated studies, researchers, journals, experts, experiments, "
         "discoveries, historical quotations, named institutions, news events, viral statistics or market data. "
         "If a real-world claim is uncertain, qualify it, keep it general, or frame the scenario as hypothetical. "
