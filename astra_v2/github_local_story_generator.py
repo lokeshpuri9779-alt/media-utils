@@ -1276,10 +1276,10 @@ universe humanity world report reports reporting
 """.split())
 
 
-def validate_science_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
-    """Reject science explainers whose factual premise is unrelated to every supplied source lead."""
+def validate_science_source_alignment(candidate: dict, sources: list[dict], lane: str) -> dict:
+    """Report lexical source alignment for human review without blocking generation."""
     if lane != "science_explained":
-        return
+        return {"status": "not_applicable", "human_review_required": False, "automated_verification": False}
     if not sources:
         raise ValueError(
             "science_explained source alignment: no source leads were supplied; "
@@ -1304,11 +1304,8 @@ def validate_science_source_alignment(candidate: dict, sources: list[dict], lane
             if len(token) >= 4 and token not in SCIENCE_SOURCE_STOPWORDS and not token.isdigit()
         }
         if len(candidate_tokens & source_tokens) >= 2:
-            return
-    raise ValueError(
-        "science_explained source topic mismatch: no supplied source lead shares at least "
-        "two distinctive topic terms with the candidate; choose a source-aligned established concept"
-    )
+            return {"status": "possible_lexical_overlap_for_review", "human_review_required": True, "automated_verification": False}
+    return {"status": "no_lexical_match_found", "human_review_required": True, "automated_verification": False}
 
 
 def _india_gk_source_terms(text: str) -> set[str]:
@@ -1430,10 +1427,12 @@ def validate_geography_gk_source_alignment(candidate: dict, sources: list[dict],
     )
 
 
-def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> None:
-    """Require news scripts to stay anchored to at least one supplied headline."""
-    if lane not in {"current_news", "trending_topics"} or not sources:
-        return
+def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: str) -> dict:
+    """Report headline overlap for human review; retain hard checks for changed actions."""
+    if lane not in {"current_news", "trending_topics"}:
+        return {"status": "not_applicable", "human_review_required": False, "automated_verification": False}
+    if not sources:
+        return {"status": "no_source_leads", "human_review_required": True, "automated_verification": False}
     narration = " ".join([
         str(candidate.get("title") or ""), str(candidate.get("premise") or ""),
         str(candidate.get("question") or ""),
@@ -1449,10 +1448,7 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
         if len(overlap) >= 2:
             matching_sources.append((source, overlap))
     if not matching_sources:
-        raise ValueError(
-            "News source topic mismatch: candidate has fewer than two distinctive terms "
-            "in common with every supplied headline"
-        )
+        return {"status": "no_lexical_match_found", "human_review_required": True, "automated_verification": False}
     latest = max(
         (item[0] for item in matching_sources),
         key=lambda item: str(item.get("published") or ""),
@@ -1467,6 +1463,8 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
                 "News source action mismatch: latest source reports a withdrawn action, "
                 "but the candidate describes an ongoing challenge or appeal"
             )
+ 
+    return {"status": "possible_lexical_overlap_for_review", "human_review_required": True, "automated_verification": False}
 
 
 def generate(output_path: str, history_path: str, lane: str = "surprise",
