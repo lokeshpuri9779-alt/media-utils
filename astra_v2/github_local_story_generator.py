@@ -1177,6 +1177,26 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     )
 
 
+def _generation_sampling_parameters(attempt: int, retry_feedback: str | None) -> dict:
+    """Increase creative exploration after an originality rejection without relaxing gates."""
+    novelty_retry = bool(
+        retry_feedback and "failed ASTRA's originality gate" in retry_feedback
+    )
+    if novelty_retry:
+        # Later attempts should explore a genuinely different subject, not become
+        # increasingly deterministic and circle back to the rejected premise.
+        return {
+            "temperature": min(1.0, 0.92 + max(0, attempt - 1) * 0.04),
+            "top_p": 0.95,
+            "presence_penalty": 1.8,
+        }
+    return {
+        "temperature": 0.78 if attempt == 0 else max(0.25, 0.50 - (attempt - 1) * 0.08),
+        "top_p": 0.85,
+        "presence_penalty": 1.5,
+    }
+
+
 def _strip_reasoning_preamble(raw):
     """Remove a leading Qwen-style reasoning block before parsing JSON."""
     if not isinstance(raw, str):
@@ -1516,13 +1536,12 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             {"role": "system", "content": "You are a precise, engaging short-form YouTube writer and explainer. Output valid JSON only."},
             {"role": "user", "content": prompt},
         ]
+        sampling = _generation_sampling_parameters(attempt, retry_feedback)
         result = _stream_chat_completion(
             llm,
             messages,
             _candidate_response_format(lane),
-            temperature=0.78 if attempt == 0 else max(0.25, 0.50 - (attempt - 1) * 0.08),
-            top_p=0.85,
-            presence_penalty=1.5,
+            **sampling,
             max_tokens=MAX_GENERATION_TOKENS,
             attempt_label=f"Generation attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
         )
@@ -1538,9 +1557,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 llm,
                 messages,
                 {"type": "json_object"},
-                temperature=0.72 if attempt == 0 else max(0.25, 0.45 - (attempt - 1) * 0.06),
-                top_p=0.85,
-                presence_penalty=1.5,
+                **_generation_sampling_parameters(attempt, retry_feedback),
                 max_tokens=MAX_JSON_FALLBACK_TOKENS,
                 attempt_label=f"JSON fallback attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
             )
