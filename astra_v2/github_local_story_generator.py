@@ -1447,10 +1447,17 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
         overlap = candidate_tokens & _news_anchor_tokens(headline)
         if len(overlap) >= 2:
             matching_sources.append((source, overlap))
-    if not matching_sources:
-        return {"status": "no_lexical_match_found", "human_review_required": True, "automated_verification": False}
+    alignment_status = (
+        "possible_lexical_overlap_for_review" if matching_sources
+        else "no_lexical_match_found"
+    )
+    usable_sources = [source for source in sources if isinstance(source, dict)]
+    if not usable_sources:
+        return {"status": "no_source_leads", "human_review_required": True,
+                "automated_verification": False}
+    # Action-state consistency is independent of lexical wording overlap.
     latest = max(
-        (item[0] for item in matching_sources),
+        usable_sources,
         key=lambda item: str(item.get("published") or ""),
     )
     headline = str(latest.get("title") or "")
@@ -1464,7 +1471,8 @@ def validate_news_source_alignment(candidate: dict, sources: list[dict], lane: s
                 "but the candidate describes an ongoing challenge or appeal"
             )
  
-    return {"status": "possible_lexical_overlap_for_review", "human_review_required": True, "automated_verification": False}
+    return {"status": alignment_status, "human_review_required": True,
+            "automated_verification": False}
 
 
 def generate(output_path: str, history_path: str, lane: str = "surprise",
