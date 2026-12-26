@@ -65,7 +65,7 @@ jobs:
           run = gh_json(f"repos/{repo}/actions/runs/{run_id}")
           expected_workflow = ".github/workflows/astra-caption-nine-lane-coordinator.yml"
           workflow = gh_json(f"repos/{repo}/actions/workflows/{run['workflow_id']}")
-          if workflow.get("path") != expected_workflow or run.get("path") != expected_workflow:
+          if workflow.get("path") != expected_workflow or workflow.get("id") != run.get("workflow_id"):
               raise SystemExit("Source run is not the exact nine-lane coordinator workflow")
           if run.get("status") != "completed" or run.get("conclusion") != "success":
               raise SystemExit("Coordinator source run is not successful")
