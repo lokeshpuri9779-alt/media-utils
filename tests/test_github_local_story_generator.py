@@ -1799,6 +1799,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertTrue(result["human_review_required"])
         self.assertFalse(result["automated_verification"])
 
+    def test_unrelated_withdrawal_headline_does_not_block_news_candidate(self):
+        candidate = {"title": "A new development", "premise": "Officials announced a policy change."}
+        sources = [{"title": "Court withdraws appeal in unrelated company dispute", "published": "2026-12-01"}]
+        result = validate_news_source_alignment(candidate, sources, "trending_topics")
+        self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
+
     def test_news_headline_wording_mismatch_is_advisory(self):
         candidate = {"title": "A new development", "premise": "Officials announced a policy change."}
         sources = [{"title": "Government releases its latest public update", "published": "2026-12-01"}]
