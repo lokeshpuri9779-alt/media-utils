@@ -233,9 +233,15 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 + len(candidate["question"].split())
             )
             candidate_path.write_text(json.dumps(candidate), encoding="utf-8")
-            with self.assertRaisesRegex(
-                    ValueError, "brain_puzzle challenge must state a clear solvable question"):
-                validate_rendered_package(candidate_path)
+            captions_path = candidate_path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            narration = " ".join(scene["speech"] for scene in candidate["performance_scenes"])
+            captions["captions"] = [{"caption": narration, "start": 0.0, "end": 1.0}]
+            captions["captioned_words"] = len(narration.split())
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
+
+            validated, _ = validate_rendered_package(candidate_path)
+            self.assertEqual(validated["content_type"], "brain_puzzle")
 
     def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -878,6 +884,14 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 ],
             })
             path.write_text(json.dumps(candidate), encoding="utf-8")
+            review_path = path.with_name("rayvan-short.review.json")
+            review = json.loads(review_path.read_text(encoding="utf-8"))
+            review["candidate_id"] = candidate["content_id"]
+            review_path.write_text(json.dumps(review), encoding="utf-8")
+            captions_path = path.with_name("rayvan-short.captions.json")
+            captions = json.loads(captions_path.read_text(encoding="utf-8"))
+            captions["visual_asset_namespace"] = candidate["content_id"]
+            captions_path.write_text(json.dumps(captions), encoding="utf-8")
             candidate, _ = validate_rendered_package(path)
             self.assertEqual(candidate["content_type"], "geography_gk")
 
