@@ -1172,8 +1172,9 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
         "Generate a genuinely different subject within this lane: choose a different real-world subject or mechanism; change the central entity, "
         "setting, conflict, and causal mechanism, not merely the title or wording. "
         "Do not mention or retell the rejected premise. "
-        "Keep claims appropriately qualified; sources are optional. Preserve all "
-        "required scene roles and word limits."
+        "When a source pack is supplied, ground factual claims in it; never invent "
+        "citations or imply that a source lead proves a claim. Preserve all required "
+        "scene roles and word limits."
     )
 
 
