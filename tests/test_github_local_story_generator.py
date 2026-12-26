@@ -1499,7 +1499,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("OPTIONAL SOURCE CONTEXT", factual)
         self.assertIn("Sources are optional for every lane", factual)
         creative = _build_prompt("what_if", [], 42, [{"title": "unrelated source"}])
-        self.assertIn("use any supplied sources as optional context", creative)
+        self.assertIn("Sources are optional for every lane", creative)
         self.assertIn("fiction or a what-if in the hook itself", creative)
         self.assertNotIn("unrelated source", creative)
 
@@ -1513,7 +1513,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                        "observations, and limitations in enough detail for human review.",
         }]
         prompt = _build_prompt("science_explained", [], 42, sources)
-        self.assertIn("DIRECT PUBLISHER SOURCE LEADS", prompt)
+        self.assertIn("OPTIONAL SOURCE CONTEXT", prompt)
         self.assertIn("Single source", prompt)
         self.assertIn("UNVERIFIED", prompt)
 
