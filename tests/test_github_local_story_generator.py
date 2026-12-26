@@ -965,6 +965,13 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "195 and 205 words"):
             validate_candidate(item, lane="surprise", duration_profile=PUBLISHER_SHORT_55_60)
 
+    def test_strict_55_60_profile_prompt_requires_full_narration_budget(self):
+        from astra_v2.caption_duration_profiles import PUBLISHER_SHORT_55_60
+        prompt = _build_prompt("brain_puzzle", [], 42, duration_profile=PUBLISHER_SHORT_55_60)
+        self.assertIn("55–60 SECOND DELIVERY CONTRACT", prompt)
+        self.assertIn("195–205 total spoken words", prompt)
+        self.assertNotIn("There is no fixed total word count", prompt)
+
     def test_creative_direction_is_deterministic_and_varied(self):
         first = creative_direction("brain_puzzle", 12345)
         self.assertEqual(first, creative_direction("brain_puzzle", 12345))
