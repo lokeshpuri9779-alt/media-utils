@@ -226,7 +226,7 @@ jobs:
             --output "output/${{ matrix.lane }}/candidate.json"
             --history data/story_history.jsonl
             --lane "${{ matrix.lane }}"
-            --duration-profile publisher_any_duration_v1
+            --duration-profile publisher_short_55_60_v1
             --seed "${{ github.run_id }}${{ matrix.seed_suffix }}"
           )
           if [[ -f "output/${{ matrix.lane }}/research-sources.json" ]]; then
