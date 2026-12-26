@@ -10,7 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 SCHEMA = "astra.caption.lane_durable_queue.v1"
@@ -131,14 +131,58 @@ def admit_caption_candidate(*, bundle_dir, queue_path, verified_release_authoriz
             or evidence.get("captions_sha256") != captions_hash):
         raise ValueError("caption_queue_media_evidence_digest_mismatch")
     authorization_hash = _digest(Path(release_authorization_path), "caption_queue_release_authorization")
-    preflight = _load(Path(fresh_preflight_path), "caption_queue_fresh_preflight")
+    preflight_path = Path(fresh_preflight_path)
+    preflight = _load(preflight_path, "caption_queue_fresh_preflight")
     snapshot = preflight.get("snapshot")
+    admission = preflight.get("admission")
+    if preflight.get("schema") != "astra.caption.lane_fresh_preflight.v1":
+        raise ValueError("caption_queue_fresh_preflight_schema_invalid")
+    if preflight.get("candidate_id") != candidate_id or preflight.get("authorization_verified") is not True:
+        raise ValueError("caption_queue_fresh_preflight_candidate_or_authorization_invalid")
+    if any(preflight.get(flag) is not False for flag in (
+        "publisher_eligibility_granted", "queue_written", "published")):
+        raise ValueError("caption_queue_fresh_preflight_must_remain_non_publishable")
+    if (not isinstance(admission, dict)
+            or admission.get("schema") != "astra.caption.admission_preflight.v1"
+            or admission.get("content_id") != candidate_id
+            or admission.get("admission_preflight") != "pass"
+            or admission.get("duplicate_history_checked") is not True
+            or admission.get("quota_and_spacing_preflight_checked") is not True
+            or admission.get("live_quota_checked") is not False
+            or admission.get("final_duplicate_check_required") is not True
+            or admission.get("fresh_live_preflight_required") is not True
+            or any(admission.get(flag) is not False for flag in (
+                "production_approved", "production_ready", "publisher_eligible",
+                "queue_written", "published"))):
+        raise ValueError("caption_queue_fresh_admission_preflight_not_clear")
+    if (preflight.get("fresh_duplicate_history_checked") is not True
+            or preflight.get("fresh_internal_daily_quota_and_spacing_checked") is not True
+            or preflight.get("external_platform_quota_checked") is not False
+            or preflight.get("external_platform_duplicate_check_required") is not True):
+        raise ValueError("caption_queue_fresh_preflight_checks_incomplete")
     if not isinstance(current_state_commit, str) or len(current_state_commit) != 40:
         raise ValueError("caption_queue_state_commit_invalid")
-    if not isinstance(snapshot, dict) or snapshot.get("source_commit") != current_state_commit:
+    if (not isinstance(snapshot, dict)
+            or snapshot.get("source_branch") != "astra-state"
+            or snapshot.get("source_commit") != current_state_commit):
         raise ValueError("caption_queue_state_snapshot_stale")
+    try:
+        fetched_at = datetime.fromisoformat(snapshot["fetched_at"].replace("Z", "+00:00"))
+        if fetched_at.tzinfo is None or fetched_at.utcoffset() is None:
+            raise ValueError
+        fetched_at = fetched_at.astimezone(timezone.utc)
+        age_seconds = snapshot["age_seconds"]
+        if type(age_seconds) is not int or not 0 <= age_seconds <= 300:
+            raise ValueError
+        if fetched_at > now + timedelta(minutes=1) or now - fetched_at > timedelta(minutes=5):
+            raise ValueError
+    except (KeyError, AttributeError, TypeError, ValueError, OverflowError):
+        raise ValueError("caption_queue_state_snapshot_freshness_invalid") from None
 
     state = _load(Path(state_path), "caption_queue_state")
+    state_hash = _digest(Path(state_path), "caption_queue_state")
+    if snapshot.get("sha256") != state_hash:
+        raise ValueError("caption_queue_state_snapshot_digest_mismatch")
     duplicate = _load(Path(duplicate_protection_path), "caption_queue_duplicate_protection")
     if (state.get("version") != 2 or not isinstance(state.get("published"), dict)
             or duplicate.get("schema_version") != 1 or not isinstance(duplicate.get("published"), dict)):
@@ -170,7 +214,7 @@ def admit_caption_candidate(*, bundle_dir, queue_path, verified_release_authoriz
         "status": "pending_release_review", "queue_record": record,
         "candidate_sha256": candidate_hash, "video_sha256": video_hash,
         "captions_sha256": captions_hash, "queue_preview_sha256": preview_hash,
-        "release_authorization_sha256": authorization_hash,
+        "release_authorization_sha256": authorization_hash,\n        "fresh_preflight_sha256": _digest(preflight_path, "caption_queue_fresh_preflight"),
         "authorized_by": auth.get("authorized_by"),
         "authorization_expires_at": expiry.astimezone(timezone.utc).isoformat(),
         "admitted_at": now.isoformat(), "source_state_commit": current_state_commit,
