@@ -152,6 +152,7 @@ def sign_caption_lane_publish_authorization(
         "candidate_sha256": evidence["candidate_sha256"],
         "video_sha256": evidence["video_sha256"],
         "captions_sha256": evidence["captions_sha256"],
+        **({"serial_jit_gate_sha256": serial_jit_digest} if require_serial_jit_gate else {}),
         "made_for_kids": made_for_kids,
         "authorized_by": authorized_by,
         "authorized_at": now.isoformat(),
