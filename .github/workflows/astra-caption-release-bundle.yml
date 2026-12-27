@@ -14,7 +14,7 @@ on:
       publish_after_release:
         description: Dispatch the one-item publisher after verification; protected environment approval and all live gates still apply
         required: false
-        default: false
+        default: true
         type: boolean
 
 permissions:
