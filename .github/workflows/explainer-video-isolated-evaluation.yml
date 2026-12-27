@@ -56,7 +56,13 @@ jobs:
 
       - name: Install local readcheck image-analysis dependencies
         run: |
-          python -m pip install --disable-pip-version-check --only-binary=:all: numpy pillow
+          python -m pip install --disable-pip-version-check --only-binary=:all: numpy scipy pillow
+
+      - name: Install local FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -n 1
 
       - name: Verify pinned upstream identity and MIT licence
         run: |
