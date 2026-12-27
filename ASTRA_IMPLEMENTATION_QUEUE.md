@@ -137,7 +137,8 @@ Explicit user approval is required before:
 ## Optional technology integrations — isolated evaluation
 [ ] Review and pin a safe Explainer Video upstream revision/licence/dependency set; smoke-test one 9:16 science explainer without YouTube secrets.
 [ ] Benchmark HyperFrames locally against FFmpeg/Studio using the same scene manifest; retain existing renderer as default and fallback.
-[ ] Evaluate Cinetic Studio v3.1 locally for editable 9:16 motion-design explainers; isolate Python/FFmpeg dependencies and retain existing narration, renderer fallback, and publisher gates.
+[x] Add a pinned, secret-free Cinetic Studio v3.1 isolated GitHub Actions evaluation workflow and contract tests; keep Cinetic dependencies out of production requirements.
+[ ] Execute the Cinetic workflow and inspect the test report, generated package, dependency footprint, and CPU/time usage before deciding whether any skill assets or adapter should be added.
 [ ] Evaluate Agent-Reach as a public trend-discovery-only adapter; route results through existing independent-source and claim-verification gates.
 [ ] Add optional adapter contracts and deterministic tests only after successful isolated benchmarks.
 [ ] Run review-only canaries; do not alter OAuth, upload visibility, release signing, quota, duplicate, spacing, or publisher execution controls.
