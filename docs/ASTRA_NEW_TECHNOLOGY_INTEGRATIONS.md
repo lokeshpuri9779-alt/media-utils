@@ -1,0 +1,126 @@
+# ASTRA optional technology integrations
+
+This document records four approved candidates for isolated evaluation and eventual optional integration. It does not install dependencies, replace the current renderer, alter publishing, or authorize paid services.
+
+## Operating rules
+
+- Keep the current FFmpeg/Studio production path as the default and fallback.
+- Keep YouTube OAuth, publisher credentials, upload visibility, release signatures, quota controls, and one-item publication safeguards unchanged.
+- Keep all three integrations optional. A missing package, failed install, unsupported runner, or failed render must fall back to the current production path.
+- Do not add cloud rendering, paid APIs, hosted credits, or new account requirements. Local/open-source use only, within existing GitHub Actions resource limits.
+- Pin tested versions/commits before production use; review each upstream licence, dependency tree, security posture, and maintenance state.
+- Do not run arbitrary repository install scripts from an untrusted upstream project in a publishing job. Evaluate in a separate workflow/job with no YouTube secrets.
+- No branch-protection prerequisite is introduced.
+
+## Candidates and intended roles
+
+### 1. Explainer Video — visual style/template library
+
+Upstream: https://github.com/doorlessai/explainer-video
+
+Intended ASTRA role:
+- Optional scene/template source for science, geography, history, technology, business explainers, and visualized comparisons.
+- Generate deterministic Three.js/WebGL/Canvas scenes from structured ASTRA story data.
+- Prefer native 9:16 composition; verify 1080x1920 output, safe areas, legibility, narration/caption timing, and render resource use.
+- Import only selected templates/styles and required source files after licence and dependency review; do not copy the entire upstream application into the production runtime by default.
+
+Integration boundary:
+- ASTRA remains responsible for story facts, source provenance, narration, captions, editorial QA, and publishing.
+- Explainer Video supplies optional visual scenes only. It must not replace the story engine, source-verification gate, audio pipeline, or publisher.
+- No style imitation that reproduces protected characters, logos, or channel branding; use original ASTRA visual identities.
+
+### 2. HyperFrames — HTML/CSS/JS scene renderer
+
+Upstream: https://github.com/heygen-com/hyperframes
+
+Intended ASTRA role:
+- Optional renderer for kinetic typography, charts, maps, data-driven explainers, product-style scenes, and reusable web-native motion graphics.
+- Accept a bounded, validated ASTRA scene manifest and render deterministic frames/video locally.
+- Benchmark headless-browser and FFmpeg requirements against the existing FFmpeg/Studio renderer.
+
+Integration boundary:
+- Keep HyperFrames as an experimental renderer adapter, not the global default.
+- Run it without publisher credentials and without network access to arbitrary URLs by default.
+- Only allow local, manifest-listed assets; enforce render timeout, memory/output-size limits, fixed dimensions, and deterministic inputs.
+- Compare visual quality, render time, artifact validity, and runner compatibility against the existing renderer. Retain existing renderer as fallback.
+
+### 3. Cinetic Studio — agent-directed motion design
+
+Upstream: https://github.com/Leonxlnx/cinetic
+
+Current release reviewed: v3.1.0 (released 2026-12-26); pin the exact tested release/commit before any execution.
+
+Intended ASTRA role:
+- Optional motion-design workflow for polished technology/science explainers, launch-style sequences, kinetic typography, compositing, and transitions.
+- Generate an editable project alongside the rendered film so scene timing, artwork, and copy can be revised deterministically.
+- Evaluate the current Cinetic Studio path separately from the repository's legacy Remotion/HyperFrames kit; do not assume they share the same runtime or dependencies.
+- Local rendering uses Python 3.10+, FFmpeg/ffprobe and libx264; optional drawing/audio/review packages include NumPy, SciPy, Skia, HarfBuzz, and OpenCV. Playwright/Chromium is optional for Canvas frame export.
+
+Integration boundary:
+- Cinetic Studio is an agent skill, not a drop-in CLI renderer or a callable ASTRA Python adapter. Its skill instructions need a coding agent to direct the work; the isolated evaluation validates the bundled local motion-design tools, not an autonomous ASTRA end-to-end Short.
+- Treat Cinetic as an optional creative direction/scene-authoring layer, not a replacement for ASTRA's factual story engine, existing Kokoro narration, media licensing, captions, renderer fallback, or publisher.
+- Prefer local rendering only. Do not use external paid music, hosted rendering, or paid APIs; check licences and attribution for all music, fonts, images, and effects before publication.
+- Keep its Python environment isolated from the production publisher. Run smoke tests without YouTube secrets and enforce time, memory, frame-rate, dimensions, and output-size limits.
+- Compare export quality and render cost/time against the current FFmpeg/Studio pipeline. If Cinetic requires heavyweight packages or exceeds free-runner limits, keep it as a manual/offline creative tool rather than a production dependency.
+
+### 4. Agent-Reach — optional trend/research discovery
+
+Upstream: https://github.com/Panniantong/agent-reach
+
+Intended ASTRA role:
+- Optional discovery adapter for public YouTube, Reddit, X, GitHub, and other supported public sources.
+- Produce candidate topic leads, URLs, timestamps, platform/source labels, and retrieval diagnostics.
+- Feed leads into ASTRA's existing source collector and claim-verification process; never treat popularity, search snippets, or an Agent-Reach result as factual evidence.
+
+Integration boundary:
+- Agent-Reach is discovery only. ASTRA's existing independent-source and publisher-authored-context requirements remain authoritative.
+- Use only permitted public access methods and respect platform terms, rate limits, robots/access restrictions, and privacy.
+- No login cookies, personal accounts, private content, credential harvesting, or bypass of access controls.
+- Disable unsupported or blocked source connectors cleanly. No paid API keys or hosted services.
+- Do not let a trend score alone create, approve, or publish a script.
+
+## Proposed adapter contract
+
+Each adapter should expose a small command-line interface and write a versioned JSON result:
+- `capabilities`: supported modes, aspect ratios, and whether the adapter is available.
+- `inputs`: explicit manifest path and local asset paths only.
+- `outputs`: artifact path, renderer/source version, duration, dimensions, and diagnostics.
+- `status`: `success`, `skipped`, or `failed`; never silently substitute fabricated data.
+
+Adapters must not receive YouTube secrets. The existing ASTRA coordinator decides whether an output is eligible for review. The existing release and publishing gates remain separate.
+
+## Evaluation sequence
+
+1. **Repository and licence review:** inspect upstream README, licence, dependency manifests, install scripts, security advisories, and recent maintenance.
+2. **Isolated smoke tests:** use a separate GitHub Actions job with no YouTube secrets; do not change the publishing workflow. Cinetic's pinned v3.1.0 offline suite is wired in `.github/workflows/cinetic-isolated-evaluation.yml`. Run `52169497033` passed: upstream checkout, Python dependencies, MIT licence check, compositor/typography/audio/export suite, and 120 progressive frames + stereo AAC + local-player checks. The 360 KiB verified skill package was uploaded as artifact `17999424944` (outer artifact SHA-256 `872f962ae5ff308d008c8ef92b6523009f29ea2b21320e5ce2356f7375016068`; inner skill ZIP SHA-256 `02002d7b93f9a4eee246006b34746c491c5410167f2be2ded55e5d8ae8942e74`). The artifact expires after seven days. The evaluation runner used Python 3.11, FFmpeg 8.0.1, NumPy 2.4.6, SciPy 1.17.1, skia-python 144.1, uharfbuzz 0.57.0, and OpenCV headless 5.1.0.95. This upstream suite is not yet an ASTRA 1080x1920 sample.
+3. **Explainer Video benchmark:** render one science explainer and one geography/visual comparison in 9:16; inspect frames and check text, safe areas, deterministic output, and CPU/memory/time.
+4. **HyperFrames benchmark:** render equivalent scenes from the same ASTRA manifest; compare output quality and runtime to FFmpeg/Studio. Do not enable cloud rendering.
+5. **Cinetic benchmark:** create one short 9:16 technology explainer with local assets and existing ASTRA narration; inspect editability, typography, motion, audio sync, decoded output, dependencies, runtime, and resource use. Confirm all asset licences/credits.
+6. **Agent-Reach benchmark:** collect a small public topic sample; check source URLs, timestamps, repeatability, rate limits, and whether results can be handed to the existing verification gate.
+7. **Adapter implementation:** add only the smallest useful optional adapters after successful benchmarks. Pin versions and add tests.
+8. **Canary review:** generate review-only artifacts; do not upload or change visibility as part of the canary.
+9. **Production decision:** enable a candidate only if it improves quality or research coverage without violating the ₹0 additional paid-provider budget or existing reliability constraints.
+
+## Acceptance criteria
+
+- Existing tests and current renderer pass unchanged.
+- Missing adapter or upstream outage does not break normal ASTRA production.
+- No new paid provider, cloud render, secret, account, or recurring service is required.
+- Explainer Video, HyperFrames, and Cinetic outputs pass 1080x1920/30fps, audio, caption, safe-area, visual QA, and artifact-integrity checks.
+- Agent-Reach output remains labelled as unverified discovery until independently sourced and verified.
+- No candidate can approve, seal, authorize, or publish a video.
+- No changes to YouTube OAuth, upload visibility, release signing, quota, duplicate, spacing, or publisher execution controls.
+
+## Current status
+
+All four candidates are **approved for isolated evaluation only**. Cinetic's pinned, secret-free evaluation workflow passed on 2026-12-27. A review-only ASTRA handoff exporter and contract tests are committed. Cinetic is not installed into ASTRA's production runtime, and no candidate is production-enabled.
+
+
+## ASTRA-specific Cinetic handoff
+
+`astra_v2/cinetic_handoff.py` exports an already-directed ASTRA scene plan into a JSON handoff and Markdown creative brief. It is intentionally not called by scheduled jobs and cannot render, sign, queue, upload, or publish. It preserves minimum scene durations as minimums, not final narration timing. Tests run inside the isolated Cinetic workflow. See [ASTRA_CINETIC_HANDOFF.md](ASTRA_CINETIC_HANDOFF.md).
+
+
+## Portrait rendering proof
+
+The isolated smoke step passed on 2026-12-27. It calls Cinetic's own `stage.render` path to create a 4-second, 1080x1920, 30 fps, 120-frame H.264 portrait motion-graphics sample; ffprobe confirmed 9:16, progressive yuv420p, BT.709, 30/1 fps, and 4.0 seconds. The 173,988-byte sample is visual-only (no narration/audio), so it is not an ASTRA finished Short. The ASTRA-originated narration/caption/source-metadata comparison remains a separate acceptance item. [Successful run](https://github.com/lokeshpuri9779-alt/media-utils/actions/runs/52170404533).

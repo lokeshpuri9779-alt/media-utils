@@ -1,0 +1,110 @@
+name: ASTRA Cinetic Studio Isolated Evaluation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cinetic-isolated-evaluation.yml'
+      - 'tests/test_cinetic_workflow_contract.py'
+      - 'tests/test_cinetic_handoff.py'
+      - 'astra_v2/cinetic_handoff.py'
+      - 'tools/cinetic_portrait_smoke.py'
+      - 'docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md'
+  pull_request:
+    paths:
+      - '.github/workflows/cinetic-isolated-evaluation.yml'
+      - 'docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cinetic-isolated-evaluation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  cinetic-studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout ASTRA without persisting credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned Cinetic Studio release
+        uses: actions/checkout@v4
+        with:
+          repository: Leonxlnx/cinetic
+          ref: 07e41b240ad41e3831732b2257e491882b6c4ef3
+          path: third_party/cinetic
+          persist-credentials: false
+
+      - name: Set up isolated Python environment
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Test ASTRA Cinetic handoff contract
+        run: python -m unittest discover -s tests -p 'test_cinetic_handoff.py' -v
+
+      - name: Install local rendering prerequisites
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core libegl1 libgl1
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
+
+      - name: Install Cinetic test dependencies only
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: \
+            numpy scipy skia-python uharfbuzz opencv-python-headless
+          python -m pip check
+
+      - name: Verify pinned upstream identity and MIT licence
+        run: |
+          test "$(git -C third_party/cinetic rev-parse HEAD)" = "07e41b240ad41e3831732b2257e491882b6c4ef3"
+          grep -q "MIT License" third_party/cinetic/LICENSE
+          python - <<'PY'
+          from pathlib import Path
+          p = Path("third_party/cinetic/skills/cinetic-studio/SKILL.md")
+          text = p.read_text(encoding="utf-8")
+          assert "Cinetic Studio 3.1" in text
+          assert "license: MIT" in text
+          print("Pinned Cinetic Studio 3.1 skill and MIT package licence verified.")
+          PY
+
+      - name: Run upstream offline compositor, typography, audio and export evaluation
+        run: |
+          mkdir -p runtime-artifacts/cinetic
+          python third_party/cinetic/evals/studio.py \
+            --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+            --pack runtime-artifacts/cinetic/cinetic-studio-verified.zip
+
+      - name: Render and verify a local 9:16 Cinetic visual smoke sample
+        run: |
+          python tools/cinetic_portrait_smoke.py \
+            --scripts third_party/cinetic/skills/cinetic-studio/scripts \
+            --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+            --output runtime-artifacts/cinetic/astra-portrait-smoke.mp4
+
+      - name: Record dependency and artifact evidence
+        if: always()
+        run: |
+          mkdir -p runtime-artifacts/cinetic
+          python -m pip freeze > runtime-artifacts/cinetic/python-dependencies.txt
+          if test -f runtime-artifacts/cinetic/cinetic-studio-verified.zip; then
+            sha256sum runtime-artifacts/cinetic/cinetic-studio-verified.zip \
+              > runtime-artifacts/cinetic/SHA256SUMS.txt
+            ls -lh runtime-artifacts/cinetic/cinetic-studio-verified.zip
+          fi
+
+      - name: Upload isolated evaluation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-cinetic-isolated-evaluation
+          path: runtime-artifacts/cinetic/
+          if-no-files-found: warn
+          retention-days: 7
