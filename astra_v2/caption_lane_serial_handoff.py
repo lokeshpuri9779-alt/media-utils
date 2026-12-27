@@ -125,6 +125,8 @@ def validate_just_in_time_candidate(
     lane = candidate.get("content_type")
     if not isinstance(candidate_id, str) or not candidate_id.strip():
         raise ValueError("serial_jit_candidate_id_invalid")
+    if any(event.get("candidate_id") == candidate_id for event in journal["events"]):
+        raise ValueError("serial_jit_candidate_already_in_journal")
     if lane != expected_lane:
         raise ValueError("serial_jit_candidate_lane_not_next")
     if not isinstance(fresh_preflight, dict):
