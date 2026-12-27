@@ -6345,6 +6345,94 @@
           }
         ]
       }
+    },
+    {
+      "content_id": "rayvan-openrouter-a3d6b1647b7b69988b2e",
+      "story_sha256": "7363eb2e651375474be56759bfcab838ac7406c23d536cc49d79b4c1daf7da98",
+      "approved": false,
+      "issues": [
+        "reviewer_unavailable"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null,
+      "story_snapshot": {
+        "title": "The Fox and the Lantern",
+        "answer": "The fox drops the lantern to free the rabbit, trading light for a friend.",
+        "plot_fingerprint": "867ca1cf72e0a672f8c86cb1288e26d97e7ce34fb2086e4ecf229ef4889b748a",
+        "plot_key": null,
+        "story_beats": [
+          {
+            "speech": "Mine now.",
+            "visual": "fox",
+            "visual_prompt": "A fox drags a lantern across a wooden floor inside a lighthouse. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "Who is there?",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit freezes beneath a stone shelf inside a cave. Environment tag: cave.",
+            "story_environment": "cave",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Come out.",
+            "visual": "fox",
+            "visual_prompt": "A fox steps into a cave mouth holding a glowing lantern. Environment tag: cave.",
+            "story_environment": "cave",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Go away.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit presses against a rock wall inside a cave. Environment tag: cave.",
+            "story_environment": "cave",
+            "story_beat": "build"
+          },
+          {
+            "speech": "I can help.",
+            "visual": "fox",
+            "visual_prompt": "A fox shines a lantern on a narrow crack inside a cave. Environment tag: cave.",
+            "story_environment": "cave",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "Thank you.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit walks toward a lantern beam inside a cave. Environment tag: cave.",
+            "story_environment": "cave",
+            "story_beat": "build"
+          },
+          {
+            "speech": "Help me.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit sits with a paw under a fallen stone inside a cave. Environment tag: cave.",
+            "story_environment": "cave",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "I will stay.",
+            "visual": "fox",
+            "visual_prompt": "A fox nudges a stone with its nose inside a cave. Environment tag: cave.",
+            "story_environment": "cave",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "Go.",
+            "visual": "fox",
+            "visual_prompt": "A fox pushes a stone while a lantern lies on the ground inside a cave. Environment tag: cave.",
+            "story_environment": "cave",
+            "story_beat": "payoff"
+          },
+          {
+            "speech": "Run.",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit hops away from a fox inside a dark cave. Environment tag: cave.",
+            "story_environment": "cave",
+            "story_beat": "payoff"
+          }
+        ]
+      }
     }
   ]
 }
