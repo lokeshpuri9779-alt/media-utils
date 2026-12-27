@@ -164,8 +164,23 @@ def validate_just_in_time_candidate(
         raise ValueError("serial_jit_fresh_duplicate_check_missing")
     if fresh_preflight.get("fresh_internal_daily_quota_and_spacing_checked") is not True:
         raise ValueError("serial_jit_internal_quota_check_missing")
+    if fresh_preflight.get("external_platform_quota_checked") is not False:
+        raise ValueError("serial_jit_preflight_must_not_claim_external_platform_check")
+    if fresh_preflight.get("external_platform_duplicate_check_required") is not True:
+        raise ValueError("serial_jit_external_duplicate_check_required")
+    admission = fresh_preflight.get("admission")
+    if not isinstance(admission, dict) or admission.get("admission_preflight") != "pass":
+        raise ValueError("serial_jit_admission_preflight_not_passed")
     if fresh_preflight.get("publisher_eligibility_granted") is not False:
         raise ValueError("serial_jit_preflight_must_not_grant_publisher_eligibility")
+    if fresh_preflight.get("queue_written") is not False or fresh_preflight.get("published") is not False:
+        raise ValueError("serial_jit_fresh_preflight_must_remain_read_only")
+    authorization_expires = _aware_timestamp(
+        fresh_preflight.get("authorization_expires_at"),
+        "serial_jit_authorization_expires_at",
+    )
+    if authorization_expires <= now:
+        raise ValueError("serial_jit_release_authorization_expired")
     return {
         "schema": "astra.caption.serial_jit_candidate_gate.v1",
         "status": "ready_for_separate_local_platform_observer",
