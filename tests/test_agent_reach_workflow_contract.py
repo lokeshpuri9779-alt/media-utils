@@ -13,6 +13,7 @@ class AgentReachWorkflowContractTests(unittest.TestCase):
         self.assertIn("contents: read", text)
         self.assertIn("persist-credentials: false", text)
         self.assertIn("MIT licence", text)
+        self.assertIn("-c constraints.txt", text)
         self.assertNotIn("secrets.", text)
         self.assertNotIn("YOUTUBE", text.upper())
         self.assertNotIn("agent-reach setup", text)
