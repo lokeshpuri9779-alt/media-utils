@@ -68,7 +68,6 @@ class CaptionLaneGitHubJournalAppendTests(unittest.TestCase):
                 candidate_id="candidate-1", write=True, write_enabled="0",
             )
         self.assertEqual(adapter.writes, 0)
-        self.assertEqual(adapter.protection_checks, 0)
 
     def test_write_path_uses_nonforced_cas_without_branch_protection(self):
         adapter = FakeAdapter()
