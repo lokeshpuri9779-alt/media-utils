@@ -24,6 +24,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from astra_v2.caption_handoff_contract import _canonical
 from astra_v2.caption_lane_platform_preflight import SCHEMA, MIN_SPACING_MINUTES, _read_json
+from astra_v2.caption_lane_serial_handoff import validate_just_in_time_candidate
 
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 API = "https://www.googleapis.com/youtube/v3"
@@ -77,6 +78,7 @@ def observe_and_sign_caption_lane_platform_preflight(
     no_pending_resumable_sessions_confirmed,
     client_id, client_secret, refresh_token,
     observer_private_key_path, observer_public_key_path,
+    serial_journal_path=None, serial_candidate_path=None,
     now=None, client_factory=httpx.Client,
 ):
     now = now or datetime.now(timezone.utc)
@@ -118,7 +120,20 @@ def observe_and_sign_caption_lane_platform_preflight(
         raise ValueError("caption_lane_fresh_preflight_schema_invalid")
     if not isinstance(evidence, dict):
         raise ValueError("caption_lane_preview_evidence_missing")
-    for field in ("candidate_sha256", "video_sha256", "captions_sha256"):
+    if (serial_journal_path is None) != (serial_candidate_path is None):
+        raise ValueError("serial_jit_journal_and_candidate_must_be_supplied_together")
+    serial_jit_digest = None
+    if serial_journal_path is not None:
+        try:
+            journal = json.loads(Path(serial_journal_path).read_text(encoding="utf-8"))
+            candidate = json.loads(Path(serial_candidate_path).read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+            raise ValueError("serial_jit_input_invalid") from exc
+        gate = validate_just_in_time_candidate(journal, fresh, candidate, now=now)
+        if gate.get("candidate_id") != candidate_id:
+            raise ValueError("serial_jit_observer_candidate_mismatch")
+        serial_jit_digest = hashlib.sha256(_canonical(gate)).hexdigest()
+    for field in ("candidate_sha256", "video_sha256", "captions_sha256"): 
         if not re.fullmatch(r"[0-9a-f]{64}", str(evidence.get(field) or "")):
             raise ValueError("caption_lane_preview_digest_invalid:" + field)
 
@@ -242,6 +257,7 @@ def observe_and_sign_caption_lane_platform_preflight(
         "candidate_id": candidate_id,
         "preview_sha256": hashlib.sha256(preview_raw).hexdigest(),
         "fresh_preflight_sha256": hashlib.sha256(fresh_raw).hexdigest(),
+        **({"serial_jit_gate_sha256": serial_jit_digest} if serial_jit_digest else {}),
         "candidate_sha256": evidence["candidate_sha256"],
         "video_sha256": evidence["video_sha256"],
         "captions_sha256": evidence["captions_sha256"],
@@ -295,6 +311,8 @@ def main(argv=None):
     parser.add_argument("--confirm-no-pending-resumable-sessions", action="store_true")
     parser.add_argument("--observer-private-key", required=True)
     parser.add_argument("--observer-public-key", required=True)
+    parser.add_argument("--serial-journal")
+    parser.add_argument("--serial-candidate")
     args = parser.parse_args(argv)
     result = observe_and_sign_caption_lane_platform_preflight(
         bundle_dir=args.bundle, output_path=args.output,
@@ -307,6 +325,8 @@ def main(argv=None):
         refresh_token=os.environ.get("YOUTUBE_REFRESH_TOKEN"),
         observer_private_key_path=args.observer_private_key,
         observer_public_key_path=args.observer_public_key,
+        serial_journal_path=args.serial_journal,
+        serial_candidate_path=args.serial_candidate,
     )
     print("ASTRA_CAPTION_LANE_PLATFORM_OBSERVER=" + json.dumps(result, sort_keys=True))
 
