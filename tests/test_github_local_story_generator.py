@@ -1024,6 +1024,31 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(first, {"temperature": 0.78, "top_p": 0.85, "presence_penalty": 1.5})
         self.assertEqual(second, {"temperature": 0.5, "top_p": 0.85, "presence_penalty": 1.5})
 
+    def test_duplicate_retry_feedback_bans_reused_found_object_business_rescue_archetype(self):
+        from astra_v2.github_local_story_generator import _duplicate_retry_feedback
+        parsed = {
+            "title": "The Forgotten Backup",
+            "premise": (
+                "A single, unmarked hard drive found in a dusty storage bin could change "
+                "the fate of a struggling IT startup by revealing a hidden backup protocol "
+                "for restoring critical data and reactivating dormant cloud infrastructure."
+            ),
+        }
+        history = [{
+            "title": "The Silent Lens",
+            "story_text": (
+                "In a dusty storage unit, a single, unmarked lens found in an old camera bin "
+                "could change the fate of a struggling film restoration shop by revealing "
+                "a hidden mechanism for optimizing preservation and reactivating a forgotten library."
+            ),
+        }]
+        feedback = _duplicate_retry_feedback(
+            parsed, history,
+            ValueError("Content premise is too similar to a recent ASTRA Short"),
+        )
+        self.assertIn("avoid the entire found-object business-rescue plot archetype", feedback.lower())
+        self.assertIn("Change the underlying story structure", feedback)
+
     def test_duplicate_retry_feedback_changes_subject_not_just_title(self):
         from astra_v2.github_local_story_generator import _duplicate_retry_feedback
         parsed = {

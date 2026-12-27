@@ -1145,6 +1145,24 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
                 candidate_history = history[prior_index]
                 if isinstance(candidate_history, dict):
                     matched_history = candidate_history
+        # Similarity can be driven by the full spoken script while the compact
+        # premise metadata differs. Recover the matching plot family directly.
+        if matched_history is None:
+            candidate_text = title + " " + premise + " " + _candidate_story_text(parsed)
+            archetype_patterns = (
+                r"\b(?:unmarked|forgotten|hidden|single)\b.{0,100}\b(?:drive|lens|key|switch|dial|relay|gear|object|artifact|device)\b",
+                r"\b(?:struggling|failing|distressed)\b.{0,80}\b(?:business|company|startup|shop|store)\b",
+                r"\bhidden\b.{0,60}\b(?:mechanism|protocol|system|process|formula|algorithm|method)\b",
+            )
+            for row in history or []:
+                if not isinstance(row, dict):
+                    continue
+                prior_text = str(row.get("story_text") or row.get("premise") or "")
+                if all(re.search(pattern, candidate_text, re.IGNORECASE) and
+                       re.search(pattern, prior_text, re.IGNORECASE)
+                       for pattern in archetype_patterns):
+                    matched_history = row
+                    break
 
     recent_rows = [row for row in history[-5:] if isinstance(row, dict)]
     recent_topics = [
@@ -1165,10 +1183,32 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     anchors = ", ".join(rejected_tokens[:16]) or "the rejected subject"
     recent = " | ".join(recent_topics) or "the rejected candidate"
     conflict_note = f" Exact conflicting historical entry: {conflict}." if conflict else ""
+    archetype_note = ""
+    if matched_history:
+        prior_premise = str(
+            matched_history.get("premise") or matched_history.get("story_text") or ""
+        )
+        candidate_text = title + " " + premise + " " + _candidate_story_text(parsed)
+        # A recurring ASTRA failure mode is a found-object/business-rescue plot:
+        # an obscure object is discovered and supposedly saves a struggling
+        # company by revealing a hidden mechanism, protocol, or optimization.
+        found_object = r"\b(?:unmarked|forgotten|hidden|single)\b.{0,100}\b(?:drive|lens|key|switch|dial|relay|gear|object|artifact|device)\b"
+        business_rescue = r"\b(?:struggling|failing|distressed)\b.{0,80}\b(?:business|company|startup|shop|store)\b"
+        hidden_solution = r"\bhidden\b.{0,60}\b(?:mechanism|protocol|system|process|formula|algorithm|method)\b"
+        if all(re.search(pattern, candidate_text, re.IGNORECASE) and
+               re.search(pattern, prior_premise, re.IGNORECASE)
+               for pattern in (found_object, business_rescue, hidden_solution)):
+            archetype_note = (
+                " Also avoid the entire found-object business-rescue plot archetype: "
+                "do not make a discovered object save a struggling company by revealing "
+                "a hidden mechanism, protocol, system, or optimization. Change the underlying "
+                "story structure, not just the object, setting, business, or wording."
+            )
     return (
         "The previous candidate failed ASTRA's originality gate. "
         f"Do NOT reuse its subject anchors, entities, settings, mechanisms, or close variants: {anchors}. "
         f"Recent topics to avoid: {recent}.{conflict_note} "
+        f"{archetype_note} "
         "Generate a genuinely different subject within this lane: choose a different real-world subject or mechanism; change the central entity, "
         "setting, conflict, and causal mechanism, not merely the title or wording. "
         "Do not mention or retell the rejected premise. "
