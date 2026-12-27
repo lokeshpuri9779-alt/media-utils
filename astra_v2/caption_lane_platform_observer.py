@@ -293,6 +293,7 @@ def observe_and_sign_caption_lane_platform_preflight(
         "operator_daily_limit": daily_limit,
         "pending_api_visible_uploads": pending_visible,
         "operator_confirmed_no_resumable_sessions": True,
+        "serial_jit_gate_bound": serial_jit_digest is not None,
         "expires_at": expires.isoformat(),
         "queue_written": False,
         "published": False,
