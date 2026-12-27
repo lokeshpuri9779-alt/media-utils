@@ -136,7 +136,7 @@ Explicit user approval is required before:
 
 ## Optional technology integrations — isolated evaluation
 [~] Pin Explainer Video v4.0.0 upstream revision/licence/lockfile and add a secret-free local 9:16 evaluation workflow; focused test/render benchmark pending after upstream all-style browser suite timed out.
-[~] Benchmark pinned HyperFrames v0.10.79 locally against FFmpeg/Studio with a self-contained 1080x1920 scene; isolated workflow and contract tests added, render result pending.
+[x] Render and inspect pinned HyperFrames v0.10.79 self-contained 1080x1920/30fps/150-frame portrait sample; lint and ffprobe passed. [ ] Complete same-manifest visual/runtime comparison against FFmpeg/Studio before any production decision.
 [x] Add a pinned, secret-free Cinetic Studio v3.1 isolated GitHub Actions evaluation workflow and contract tests; keep Cinetic dependencies out of production requirements.
 [x] Execute the pinned Cinetic workflow; inspect the passing 120-frame/stereo-AAC suite, verified 360 KiB skill package, dependency footprint, and artifact hashes.
 [x] Add an optional ASTRA-to-Cinetic creative-brief/scene-manifest exporter with contract tests; keep it out of scheduled and publishing workflows.
