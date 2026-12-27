@@ -1,22 +1,21 @@
-name: ASTRA Caption - Nine-Lane Serial YouTube Publisher
+name: ASTRA Caption - Nine-Lane Serial YouTube Publisher (Dry Run Only)
 
 on:
   workflow_dispatch:
     inputs:
       manifest_json:
-        description: Exact nine-entry manifest of sealed release-bundle runs
+        description: Exact nine-entry manifest of sealed release-bundle runs to validate
         required: true
         type: string
-      publish_confirmation:
-        description: Explicitly authorize one public Short per lane, sequentially
+      mode:
+        description: This prototype validates only; live batch dispatch is intentionally unavailable
         required: true
         type: choice
         options:
           - dry_run_only
-          - PUBLISH_ALL_NINE_PUBLIC_SHORTS
 
 permissions:
-  actions: write
+  actions: read
   contents: read
 
 concurrency:
@@ -24,26 +23,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  publish-nine-sequentially:
+  validate-nine-lane-manifest:
     runs-on: ubuntu-24.04
-    timeout-minutes: 360
+    timeout-minutes: 20
     steps:
       - name: Check out ASTRA
         uses: actions/checkout@v4
         with:
           ref: main
 
-      - name: Require main ref and validate confirmation
+      - name: Require main ref and dry-run mode
         env:
-          GH_TOKEN: ${{ github.token }}
-          CONFIRMATION: ${{ inputs.publish_confirmation }}
+          MODE: ${{ inputs.mode }}
         shell: bash
         run: |
           set -euo pipefail
           test "$GITHUB_REF" = "refs/heads/main"
-          if [ "$CONFIRMATION" != "PUBLISH_ALL_NINE_PUBLIC_SHORTS" ]; then
-            echo "Dry-run only: no publisher workflow will be dispatched."
-          fi
+          test "$MODE" = "dry_run_only"
+          echo "Dry-run only: this workflow cannot dispatch publishers or upload Shorts."
 
       - name: Validate manifest and all nine sealed release runs
         env:
@@ -76,77 +73,5 @@ jobs:
               if not any(a.get("name")==expected and a.get("expired") is False for a in artifacts):
                   raise SystemExit("Exact release artifact missing or expired")
           (root/"manifest.json").write_text(json.dumps(manifest,sort_keys=True,indent=2)+"\n")
-          print("All nine sealed release runs and artifacts verified.")
+          print("Dry-run validation passed for all nine sealed release runs and artifacts. No publisher was dispatched.")
           PY
-
-      - name: Dispatch one publisher at a time and verify every public upload
-        if: inputs.publish_confirmation == 'PUBLISH_ALL_NINE_PUBLIC_SHORTS'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          python - <<'PY'
-          import json, os, subprocess, time
-          from datetime import datetime, timezone
-          from pathlib import Path
-          repo=os.environ["GITHUB_REPOSITORY"]
-          root=Path(os.environ["RUNNER_TEMP"])/"astra-nine-publish"
-          manifest=json.loads((root/"manifest.json").read_text())
-          entries={e["lane"]:e for e in manifest["entries"]}
-          lanes=("brain_puzzle","science_explained","india_gk","money_business","mystery","geography_gk","psychology","what_if","trending_topics")
-          completed=[]
-          def api(path):
-              return json.loads(subprocess.check_output(["gh","api",path],text=True))
-          for index,lane in enumerate(lanes,1):
-              entry=entries[lane]
-              started=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-              dispatch_key="astra-nine-lane-"+os.environ["GITHUB_RUN_ID"]+"-"+lane
-              subprocess.run(["gh","workflow","run","astra-caption-lane-publish.yml","--ref","main","-f","source_run_id="+entry["source_run_id"],"-f","bundle_artifact_name="+entry["artifact_name"],"-f","mode=publish_one_public_short","-f","dispatch_key="+dispatch_key],check=True)
-              child=None
-              deadline=time.monotonic()+35*60
-              while time.monotonic()<deadline:
-                  runs=api("repos/"+repo+"/actions/workflows/astra-caption-lane-publish.yml/runs?event=workflow_dispatch&branch=main&per_page=30").get("workflow_runs",[])
-                  matches=[r for r in runs if r.get("created_at","")>=started and r.get("head_branch")=="main" and r.get("display_title")=="ASTRA caption publisher / "+dispatch_key]
-                  if matches:
-                      child=sorted(matches,key=lambda r:r.get("created_at",""),reverse=True)[0]
-                      break
-                  time.sleep(10)
-              if child is None:
-                  raise SystemExit(lane+": publisher run not found; batch halted without retry")
-              run_id=str(child["id"])
-              deadline=time.monotonic()+35*60
-              while time.monotonic()<deadline:
-                  child=api("repos/"+repo+"/actions/runs/"+run_id)
-                  if child.get("status")=="completed":
-                      break
-                  time.sleep(20)
-              else:
-                  raise SystemExit(lane+": publisher timed out; reconcile manually, do not retry")
-              if child.get("conclusion")!="success":
-                  raise SystemExit(lane+": publisher failed or was blocked; remaining lanes halted")
-              artifact="astra-caption-publish-result-"+run_id
-              out=root/"results"/lane
-              out.mkdir(parents=True,exist_ok=False)
-              subprocess.run(["gh","run","download",run_id,"--repo",repo,"--name",artifact,"--dir",str(out)],check=True)
-              receipts=list(out.rglob("caption-lane-upload-result.json"))
-              if len(receipts)!=1:
-                  raise SystemExit(lane+": missing or ambiguous upload receipt; remaining lanes halted")
-              receipt=json.loads(receipts[0].read_text())
-              if receipt.get("status")!="public_upload_confirmed" or receipt.get("published") is not True or receipt.get("privacy_status")!="public" or receipt.get("upload_status")!="processed":
-                  raise SystemExit(lane+": public/processed upload not confirmed; remaining lanes halted")
-              completed.append({"lane":lane,"publisher_run_id":run_id,"publisher_run_url":child.get("html_url"),"video_id":receipt.get("video_id"),"status":"public_upload_confirmed"})
-              (root/"serial-publish-progress.json").write_text(json.dumps({"completed_count":len(completed),"total_count":9,"completed":completed},indent=2)+"\n")
-              print("CONFIRMED "+str(index)+"/9 "+lane+" video_id="+str(receipt.get("video_id")),flush=True)
-          result={"schema":"astra.caption.nine_lane_serial_publish_result.v1","status":"all_nine_public_uploads_confirmed","completed_count":len(completed),"automatic_retry":False,"results":completed}
-          (root/"serial-publish-result.json").write_text(json.dumps(result,sort_keys=True,indent=2)+"\n")
-          PY
-
-      - name: Preserve publication receipts and progress
-        if: always() && inputs.publish_confirmation == 'PUBLISH_ALL_NINE_PUBLIC_SHORTS'
-        uses: actions/upload-artifact@v4
-        with:
-          name: astra-caption-nine-lane-publication-${{ github.run_id }}
-          path: ${{ runner.temp }}/astra-nine-publish/
-          if-no-files-found: warn
-          retention-days: 90
