@@ -55,7 +55,8 @@ jobs:
         run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Install local readcheck image-analysis dependencies
-        run: python -m pip install --disable-pip-version-check --only-binary=:all: numpy pillow
+        run: |
+          python -m pip install --disable-pip-version-check --only-binary=:all: numpy pillow
 
       - name: Verify pinned upstream identity and MIT licence
         run: |
