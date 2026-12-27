@@ -41,6 +41,28 @@ git rev-parse origin/astra-state
 
 Use that exact commit and a newly fetched state snapshot for `caption_lane_fresh_preflight`. The snapshot must be no older than five minutes when the preflight is created. The preflight is read-only and does not grant publication eligibility by itself.
 
+Before invoking the platform observer, validate this one candidate against the
+latest reconciled serial journal. This local gate rejects a stale preflight
+snapshot, a candidate that is not the next lane, an active/stopped prior item,
+or a state commit that does not exactly match the journal's current state
+anchor:
+
+```bash
+git fetch --no-tags origin astra-caption-journal
+git show origin/astra-caption-journal:serial-journal.json > "$STAGING/serial-journal.json"
+python -m astra_v2.caption_lane_serial_handoff \
+  --journal "$STAGING/serial-journal.json" \
+  --fresh-preflight "$STAGING/caption-lane-fresh-preflight.json" \
+  --candidate "$STAGING/candidate.json"
+```
+
+Proceed only when the result is
+`status=ready_for_separate_local_platform_observer` and its lane and
+candidate ID match the staged candidate. This gate is read-only; it does not
+create the platform receipt, sign the final publish authorization, append to
+the journal, or authorize an upload. Repeat it from a newly fetched journal
+and newly fetched `astra-state` snapshot for every subsequent lane.
+
 ### 3. Create fresh platform evidence
 
 Follow `docs/CAPTION_LANE_PLATFORM_OBSERVER_RUNBOOK.md` on the trusted local machine. Use the read-only YouTube OAuth scope, confirm the current Studio daily limit and absence of pending/resumable sessions, and run the observer against this lane's exact staged bundle.
