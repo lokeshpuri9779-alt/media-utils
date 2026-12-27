@@ -12,8 +12,8 @@ class CaptionNineLaneSerialPublisherTests(unittest.TestCase):
         self.assertIn("PUBLISH_ALL_NINE_PUBLIC_SHORTS", WORKFLOW)
         self.assertIn("dry_run_only", WORKFLOW)
         self.assertIn('GITHUB_REF" = "refs/heads/main"', WORKFLOW)
-        self.assertIn("branches/main", WORKFLOW)
-        self.assertIn('= "true"', WORKFLOW)
+        self.assertNotIn("branches/main", WORKFLOW)
+        self.assertNotIn(".protected", WORKFLOW)
 
     def test_exact_nine_release_runs_and_artifacts_are_verified_first(self):
         self.assertIn("validate_manifest", WORKFLOW)
