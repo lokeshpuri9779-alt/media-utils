@@ -59,7 +59,7 @@ jobs:
       - name: Verify pinned upstream identity and MIT licence
         run: |
           test "$(git -C third_party/cinetic rev-parse HEAD)" = "07e41b240ad41e3831732b2257e491882b6c4ef3"
-          grep -q "MIT License" third_party/cinetic/LICENSE.txt
+          grep -q "MIT License" third_party/cinetic/LICENSE
           python - <<'PY'
           from pathlib import Path
           p = Path("third_party/cinetic/skills/cinetic-studio/SKILL.md")
