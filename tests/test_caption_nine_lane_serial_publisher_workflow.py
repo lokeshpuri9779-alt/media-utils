@@ -8,7 +8,7 @@ SINGLE = (ROOT / ".github/workflows/astra-caption-lane-publish.yml").read_text()
 
 
 class CaptionNineLaneSerialPublisherTests(unittest.TestCase):
-    def test_live_batch_requires_explicit_confirmation_and_protected_main(self):
+    def test_live_batch_requires_explicit_confirmation_and_main_ref(self):
         self.assertIn("PUBLISH_ALL_NINE_PUBLIC_SHORTS", WORKFLOW)
         self.assertIn("dry_run_only", WORKFLOW)
         self.assertIn('GITHUB_REF" = "refs/heads/main"', WORKFLOW)
