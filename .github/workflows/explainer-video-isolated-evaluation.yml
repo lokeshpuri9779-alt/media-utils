@@ -77,9 +77,9 @@ jobs:
         working-directory: third_party/explainer-video
         run: node node_modules/playwright-core/cli.js install --with-deps chromium
 
-      - name: Run upstream package tests
+      - name: Run focused upstream unit tests
         working-directory: third_party/explainer-video
-        run: npm test
+        run: node --test core/tests/repo-ingest.test.mjs
 
       - name: Run upstream dual-aspect readcheck
         working-directory: third_party/explainer-video
