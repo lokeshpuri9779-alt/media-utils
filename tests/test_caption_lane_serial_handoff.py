@@ -57,9 +57,14 @@ def valid_jit_inputs(now=None):
             "sha256": "b" * 64,
         },
         "projection_sha256": "c" * 64,
+        "admission": {"admission_preflight": "pass"},
         "fresh_duplicate_history_checked": True,
         "fresh_internal_daily_quota_and_spacing_checked": True,
+        "external_platform_quota_checked": False,
+        "external_platform_duplicate_check_required": True,
         "publisher_eligibility_granted": False,
+        "queue_written": False,
+        "published": False,
     }
     candidate = {
         "candidate_id": "candidate-1",
@@ -162,6 +167,28 @@ class CaptionLaneSerialHandoffTests(unittest.TestCase):
         fresh["snapshot"]["source_commit"] = "d" * 40
         candidate["content_type"] = "science_explained"
         with self.assertRaisesRegex(ValueError, "candidate_already_in_journal"):
+            validate_just_in_time_candidate(journal, fresh, candidate, now=now)
+
+    def test_just_in_time_gate_rejects_expired_release_authorization(self):
+        journal, fresh, candidate, now = valid_jit_inputs()
+        fresh["authorization_expires_at"] = (now - timedelta(seconds=1)).isoformat()
+        with self.assertRaisesRegex(ValueError, "release_authorization_expired"):
+            validate_just_in_time_candidate(journal, fresh, candidate, now=now)
+
+    def test_just_in_time_gate_requires_passed_admission(self):
+        journal, fresh, candidate, now = valid_jit_inputs()
+        fresh["admission"]["admission_preflight"] = "blocked"
+        with self.assertRaisesRegex(ValueError, "admission_preflight_not_passed"):
+            validate_just_in_time_candidate(journal, fresh, candidate, now=now)
+
+    def test_just_in_time_gate_rejects_claimed_external_check_or_write(self):
+        journal, fresh, candidate, now = valid_jit_inputs()
+        fresh["external_platform_quota_checked"] = True
+        with self.assertRaisesRegex(ValueError, "must_not_claim_external_platform_check"):
+            validate_just_in_time_candidate(journal, fresh, candidate, now=now)
+        journal, fresh, candidate, now = valid_jit_inputs()
+        fresh["queue_written"] = True
+        with self.assertRaisesRegex(ValueError, "must_remain_read_only"):
             validate_just_in_time_candidate(journal, fresh, candidate, now=now)
 
 
