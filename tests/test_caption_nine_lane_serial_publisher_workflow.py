@@ -51,5 +51,16 @@ class CaptionNineLaneSerialPublisherTests(unittest.TestCase):
         self.assertIn("caption_lane_state_reconcile", SINGLE)
 
 
+    def test_operator_handoff_requires_fresh_evidence_after_each_reconciliation(self):
+        runbook = (ROOT / "docs/CAPTION_LANE_SERIAL_PUBLISH_RUNBOOK.md").read_text()
+        self.assertIn("55 seconds", runbook)
+        self.assertIn("git rev-parse origin/astra-state", runbook)
+        self.assertIn("Only after reconciliation is confirmed", runbook)
+        self.assertIn("private keys into GitHub", runbook)
+        self.assertIn("ASTRA_CAPTION_LANE_EXECUTE=1", runbook)
+        self.assertIn("The one-item publisher remains enabled", runbook)
+        self.assertIn("Never move to the next lane", runbook)
+
+
 if __name__ == "__main__":
     unittest.main()
