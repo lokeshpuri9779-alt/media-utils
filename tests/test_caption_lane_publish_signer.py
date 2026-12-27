@@ -105,6 +105,14 @@ class CaptionLanePublishSignerTests(unittest.TestCase):
             document["record"]["expires_at"],
             (NOW + timedelta(seconds=40)).isoformat())
 
+    def test_serial_mode_requires_jit_digest_in_verified_platform_receipt(self):
+        p1, p2, p3 = self.patches()
+        with p1, p2, p3, self.assertRaisesRegex(
+                ValueError, "serial_jit_platform_receipt_binding_required"):
+            sign_caption_lane_publish_authorization(
+                **{**self.kwargs, "require_serial_jit_gate": True})
+        self.assertFalse(self.output.exists())
+
     def test_rejects_reused_reviewer_identity_without_writing(self):
         self.kwargs["authorized_by"] = "qa-reviewer"
         p1, p2, p3 = self.patches()
