@@ -133,7 +133,10 @@ class GitHubCLIAdapterTests(unittest.TestCase):
                 __import__("json").dumps(genesis()).encode()).decode()},
             {"sha": "b" * 40, "tree": {"sha": "c" * 40}},
             {"sha": "e" * 40},
-            {"sha": "f" * 40, "tree": [{"path": "serial-journal.json", "mode": "100644", "type": "blob", "sha": "e" * 40}]},
+            {"sha": "f" * 40, "tree": [
+                {"path": "README.md", "mode": "100644", "type": "blob", "sha": "1" * 40},
+                {"path": "serial-journal.json", "mode": "100644", "type": "blob", "sha": "e" * 40},
+            ]},
             {"sha": "d" * 40, "parents": [{"sha": "b" * 40}]},
             {"object": {"sha": "d" * 40}},
             {"object": {"sha": "d" * 40}},
