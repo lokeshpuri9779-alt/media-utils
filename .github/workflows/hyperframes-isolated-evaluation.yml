@@ -1,0 +1,150 @@
+name: ASTRA HyperFrames Isolated Evaluation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hyperframes-isolated-evaluation.yml'
+      - 'tests/test_hyperframes_workflow_contract.py'
+      - 'docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md'
+      - 'ASTRA_IMPLEMENTATION_QUEUE.md'
+  pull_request:
+    paths:
+      - '.github/workflows/hyperframes-isolated-evaluation.yml'
+      - 'tests/test_hyperframes_workflow_contract.py'
+      - 'docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hyperframes-isolated-evaluation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  hyperframes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Checkout ASTRA without persisting credentials
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Checkout pinned HyperFrames identity files
+        uses: actions/checkout@v4
+        with:
+          repository: heygen-com/hyperframes
+          ref: afa289a529646452fb9b69e71abe132c6bcf5f24
+          path: third_party/hyperframes
+          sparse-checkout: |
+            LICENSE
+            packages/cli/package.json
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+
+      - name: Install local FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg
+          ffmpeg -version | head -n 1
+
+      - name: Verify pinned upstream identity, Apache licence and CLI version
+        run: |
+          test "$(git -C third_party/hyperframes rev-parse HEAD)" = "afa289a529646452fb9b69e71abe132c6bcf5f24"
+          grep -q "Apache License" third_party/hyperframes/LICENSE
+          grep -q '"license": "Apache-2.0"' third_party/hyperframes/packages/cli/package.json
+          grep -q '"version": "0.10.79"' third_party/hyperframes/packages/cli/package.json
+
+      - name: Test ASTRA workflow isolation contract
+        run: python -m unittest discover -s tests -p 'test_hyperframes_workflow_contract.py' -v
+
+      - name: Install pinned HyperFrames CLI without lifecycle scripts
+        run: npm install --global --ignore-scripts --no-audit --no-fund hyperframes@0.10.79
+
+      - name: Create self-contained 9:16 motion-graphics composition
+        run: |
+          mkdir -p runtime-artifacts/hyperframes/project
+          npm install --prefix runtime-artifacts/hyperframes/project --no-save --ignore-scripts --no-audit --no-fund gsap@3.14.2
+          cat > runtime-artifacts/hyperframes/project/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=1080,height=1920">
+            <title>ASTRA HyperFrames isolated portrait benchmark</title>
+            <script src="./node_modules/gsap/dist/gsap.min.js"></script>
+            <style>
+              * { box-sizing: border-box; }
+              html, body { margin: 0; width: 1080px; height: 1920px; overflow: hidden; background: #101827; color: #f8fafc; font-family: Arial, sans-serif; }
+              #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: radial-gradient(circle at 50% 38%, #263c5d 0, #101827 58%, #080d16 100%); }
+              .orb { position: absolute; width: 560px; height: 560px; border-radius: 50%; left: 260px; top: 390px; background: radial-gradient(circle at 35% 30%, #8bd5ff, #4267a8 55%, #25345c); opacity: .9; }
+              .eyebrow { position: absolute; top: 220px; width: 100%; text-align: center; color: #8bd5ff; font-size: 30px; letter-spacing: 8px; font-weight: 700; }
+              h1 { position: absolute; top: 1000px; width: 900px; left: 90px; margin: 0; text-align: center; font-size: 92px; line-height: 1.08; font-weight: 800; }
+              .sub { position: absolute; top: 1250px; width: 850px; left: 115px; text-align: center; color: #c4d0e0; font-size: 38px; line-height: 1.35; }
+              .rule { position: absolute; left: 330px; top: 1450px; width: 420px; height: 8px; border-radius: 8px; background: #8bd5ff; transform-origin: left center; }
+            </style>
+          </head>
+          <body>
+            <main id="root" data-composition-id="main" data-start="0" data-duration="5" data-width="1080" data-height="1920">
+              <div class="orb"></div>
+              <div class="eyebrow">ASTRA • VISUAL SYSTEMS</div>
+              <h1 id="headline">Ideas into motion.</h1>
+              <p class="sub" id="subtitle">A local, deterministic portrait render benchmark.</p>
+              <div class="rule" id="rule"></div>
+            </main>
+            <script>
+              window.__timelines = window.__timelines || {};
+              const tl = gsap.timeline({ paused: true });
+              tl.fromTo(".orb", { scale: .35, opacity: 0 }, { scale: 1, opacity: .9, duration: 1.4, ease: "power3.out" }, .15);
+              tl.fromTo("#headline", { y: 90, opacity: 0 }, { y: 0, opacity: 1, duration: .8, ease: "power3.out" }, 1.0);
+              tl.fromTo("#subtitle", { y: 35, opacity: 0 }, { y: 0, opacity: 1, duration: .7 }, 1.8);
+              tl.fromTo("#rule", { scaleX: 0 }, { scaleX: 1, duration: .7, ease: "power2.out" }, 2.3);
+              window.__timelines.main = tl;
+            </script>
+          </body>
+          </html>
+          HTML
+
+      - name: Ensure local Chromium and run CLI diagnostics
+        run: |
+          hyperframes browser ensure
+          hyperframes doctor
+
+      - name: Render review-only portrait MP4 locally
+        run: |
+          cd runtime-artifacts/hyperframes/project
+          hyperframes lint ./index.html --json > ../lint.json
+          hyperframes render -c ./index.html --fps 30 --quality draft --no-browser-gpu --output ../hyperframes-portrait.mp4
+
+      - name: Verify MP4 dimensions, codec, frame rate and duration
+        run: |
+          ffprobe -v error -show_streams -show_format -of json             runtime-artifacts/hyperframes/hyperframes-portrait.mp4             > runtime-artifacts/hyperframes/ffprobe.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path("runtime-artifacts/hyperframes/ffprobe.json").read_text())
+          v = next(s for s in p["streams"] if s["codec_type"] == "video")
+          assert v["codec_name"] == "h264", v
+          assert (v["width"], v["height"]) == (1080, 1920), v
+          assert v["r_frame_rate"] == "30/1", v
+          assert int(v["nb_frames"]) == 150, v
+          assert abs(float(p["format"]["duration"]) - 5) < 0.1, p["format"]
+          assert not any(s["codec_type"] == "audio" for s in p["streams"]), p["streams"]
+          print("HyperFrames 1080x1920/30fps/5s silent MP4 contract passed.")
+          PY
+          sha256sum runtime-artifacts/hyperframes/hyperframes-portrait.mp4             > runtime-artifacts/hyperframes/SHA256SUMS.txt
+
+      - name: Upload isolated evaluation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-hyperframes-isolated-evaluation
+          path: runtime-artifacts/hyperframes/
+          if-no-files-found: warn
+          retention-days: 7
