@@ -1,0 +1,79 @@
+# ASTRA caption-lane serial publishing: operator handoff
+
+## Status and scope
+
+The nine-lane serial publisher prototype is not a safe unattended batch publisher yet. The existing one-item publisher remains the live publishing path. This runbook describes the required human-controlled sequence between one confirmed upload and preparation of the next lane; it does not authorize an upload or replace any signer, observer, reviewer, or protected-environment gate.
+
+The fixed lane order is:
+
+1. `brain_puzzle`
+2. `science_explained`
+3. `india_gk`
+4. `money_business`
+5. `mystery`
+6. `geography_gk`
+7. `psychology`
+8. `what_if`
+9. `trending_topics`
+
+## Why each lane must be prepared just in time
+
+The one-item publisher consumes a one-time attempt and reconciles the result to the durable `astra-state` branch. That reconciliation advances the branch commit. A later lane's fresh-preflight report is bound to the earlier commit and must be rejected as stale. The platform observer receipt is also short-lived (55 seconds) and binds exact media and preview digests. Pre-sealing nine bundles against one state snapshot cannot safely authorize nine sequential uploads.
+
+Never bypass the publisher's current-state comparison, reuse a consumed authorization, reuse a platform receipt, or sign against an old state commit.
+
+## Required sequence for each lane
+
+### 1. Finish review and production approval
+
+Use the existing generation, full-video independent-review, editorial, QA, and production review process. The candidate must be for the exact next lane in the fixed order. Confirm that the candidate ID, MP4, captions, and projection are the same reviewed assets. A review artifact alone is not a release bundle.
+
+### 2. Prepare a fresh local staging bundle
+
+On the trusted local machine, stage the complete bundle required by the release-bundle workflow, including the candidate, MP4, captions, candidate projection, queue previews, signed queue/release authorization, production approval, trusted QA registry, and all required evidence. Do not edit any file after its digest has been reviewed or signed.
+
+Fetch the latest durable state immediately before fresh preflight:
+
+```bash
+git fetch --no-tags origin astra-state
+git rev-parse origin/astra-state
+```
+
+Use that exact commit and a newly fetched state snapshot for `caption_lane_fresh_preflight`. The snapshot must be no older than five minutes when the preflight is created. The preflight is read-only and does not grant publication eligibility by itself.
+
+### 3. Create fresh platform evidence
+
+Follow `docs/CAPTION_LANE_PLATFORM_OBSERVER_RUNBOOK.md` on the trusted local machine. Use the read-only YouTube OAuth scope, confirm the current Studio daily limit and absence of pending/resumable sessions, and run the observer against this lane's exact staged bundle.
+
+The observer private key and OAuth refresh token stay local. Do not put either in GitHub Actions secrets, release artifacts, or this repository. The platform receipt expires after 55 seconds; create the final publish authorization promptly and discard/recreate the receipt if any bound input changes or it expires.
+
+### 4. Create the separate final human publish authorization
+
+Run `python -m astra_v2.caption_lane_publish_signer` locally using the documented required arguments in that module's CLI. The signer must verify the current queue/release authorization and the fresh platform receipt, enforce reviewer independence, and produce a one-use authorization outside the sealed bundle. Keep the private signing key local and protected.
+
+Do not infer or substitute `made_for_kids`; make the required explicit classification. The final authorization is short-lived and bound to the exact queue-write preview and media hashes.
+
+### 5. Seal and publish exactly one item
+
+Upload the complete staging bundle as an artifact from a successful workflow run on this repository's `main` branch. Dispatch `.github/workflows/astra-caption-release-bundle.yml` with that exact source run ID and artifact name. Its `publish_after_release` input defaults to true, but live publication still requires the protected `astra-caption-publication` environment approval, `ASTRA_CAPTION_LANE_EXECUTE=1`, all trusted public keys, complete YouTube OAuth credentials, and the expected channel identity.
+
+The existing publisher consumes the one-time attempt before calling YouTube. Do not retry if the result is ambiguous or a run fails after the attempt is consumed.
+
+### 6. Verify and reconcile before preparing the next lane
+
+A lane is complete only when the publisher result confirms all of the following:
+
+- `status=public_upload_confirmed`
+- `published=true`
+- `privacy_status=public`
+- `upload_status=processed`
+
+Then verify that the publisher reconciled the upload and attempt ledger to `astra-state`. Record the before/after state commit and exact candidate/video IDs in the serial journal. The next lane's fresh-preflight must bind to the new `astra-state` commit, not the previous lane's commit.
+
+Only after reconciliation is confirmed should the next lane be staged, reviewed, observed, and signed. If any upload, readback, or reconciliation is indeterminate, stop the sequence and reconcile manually. Never move to the next lane or automatically retry.
+
+## Automation boundary
+
+The local platform observer and final human signer are intentionally local, separate trust boundaries. The GitHub release-bundle workflow verifies already-created evidence; it does not generate the local observer receipt or final human signature. Do not move private keys into GitHub to remove this pause.
+
+Until a secure, separately reviewed just-in-time signing and observer handoff exists, nine-lane publishing requires a human-controlled preparation/approval cycle for every lane. The one-item publisher remains enabled throughout; this limitation applies to unattended multi-lane orchestration only.
