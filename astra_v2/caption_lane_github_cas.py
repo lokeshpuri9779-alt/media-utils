@@ -185,12 +185,13 @@ class GitHubCLIAdapter:
         if not isinstance(sha, str) or not _COMMIT.fullmatch(sha):
             raise ValueError("github_cas_tree_response_invalid")
         entries = value.get("tree")
-        if (not isinstance(entries, list) or len(entries) != 1
-                or not isinstance(entries[0], dict)
-                or entries[0].get("path") != path
-                or entries[0].get("mode") != "100644"
-                or entries[0].get("type") != "blob"
-                or entries[0].get("sha") != blob_sha):
+        matching = ([entry for entry in entries
+                     if isinstance(entry, dict) and entry.get("path") == path]
+                    if isinstance(entries, list) else [])
+        if (len(matching) != 1
+                or matching[0].get("mode") != "100644"
+                or matching[0].get("type") != "blob"
+                or matching[0].get("sha") != blob_sha):
             raise ValueError("github_cas_tree_entry_response_mismatch")
         return sha
 
