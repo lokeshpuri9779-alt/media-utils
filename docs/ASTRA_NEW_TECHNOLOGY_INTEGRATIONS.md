@@ -57,6 +57,7 @@ Intended ASTRA role:
 - Local rendering uses Python 3.10+, FFmpeg/ffprobe and libx264; optional drawing/audio/review packages include NumPy, SciPy, Skia, HarfBuzz, and OpenCV. Playwright/Chromium is optional for Canvas frame export.
 
 Integration boundary:
+- Cinetic Studio is an agent skill, not a drop-in CLI renderer or a callable ASTRA Python adapter. Its skill instructions need a coding agent to direct the work; the isolated evaluation validates the bundled local motion-design tools, not an autonomous ASTRA end-to-end Short.
 - Treat Cinetic as an optional creative direction/scene-authoring layer, not a replacement for ASTRA's factual story engine, existing Kokoro narration, media licensing, captions, renderer fallback, or publisher.
 - Prefer local rendering only. Do not use external paid music, hosted rendering, or paid APIs; check licences and attribution for all music, fonts, images, and effects before publication.
 - Keep its Python environment isolated from the production publisher. Run smoke tests without YouTube secrets and enforce time, memory, frame-rate, dimensions, and output-size limits.
