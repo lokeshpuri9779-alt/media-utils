@@ -33,7 +33,7 @@ jobs:
         with:
           ref: main
 
-      - name: Require protected main and validate confirmation
+      - name: Require main ref and validate confirmation
         env:
           GH_TOKEN: ${{ github.token }}
           CONFIRMATION: ${{ inputs.publish_confirmation }}
