@@ -1,5 +1,7 @@
 name: ASTRA Caption Lane - One Approved YouTube Upload
 
+run-name: ASTRA caption publisher / ${{ inputs.dispatch_key || 'manual' }}
+
 on:
   # Manual single-item path only. Batch coordinator will own serial dispatch;
   # keeping this manual prevents competing per-bundle workflow_run publishers.
@@ -12,6 +14,10 @@ on:
       bundle_artifact_name:
         description: Exact artifact name containing the complete bundle
         required: true
+        type: string
+      dispatch_key:
+        description: Unique parent-run correlation key for serial orchestration
+        required: false
         type: string
       mode:
         description: Dry-run validation or one public upload

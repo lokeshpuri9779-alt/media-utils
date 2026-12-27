@@ -79,7 +79,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("steps.reserve-attempt.outputs.state_sha", PUBLISH)
         self.assertIn("attempt_ledger_path", (ROOT / "astra_v2/caption_lane_single_upload.py").read_text())
 
-    def test_manual_single_item_mode_remains_protected_and_one_shot(self):
+    def test_manual_single_item_mode_remains_environment_protected_and_one_shot(self):
         self.assertIn("ASTRA_CAPTION_PUBLISH_MODE: ${{ inputs.mode }}", PUBLISH)
         self.assertIn("MODE: ${{ inputs.mode }}", PUBLISH)
         self.assertIn("publish_one_public_short", PUBLISH)
