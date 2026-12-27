@@ -91,7 +91,7 @@ Adapters must not receive YouTube secrets. The existing ASTRA coordinator decide
 ## Evaluation sequence
 
 1. **Repository and licence review:** inspect upstream README, licence, dependency manifests, install scripts, security advisories, and recent maintenance.
-2. **Isolated smoke tests:** use a separate GitHub Actions job with no YouTube secrets; do not change the publishing workflow.
+2. **Isolated smoke tests:** use a separate GitHub Actions job with no YouTube secrets; do not change the publishing workflow. Cinetic's pinned v3.1.0 offline suite is wired in `.github/workflows/cinetic-isolated-evaluation.yml`; it checks the upstream compositor, typography, audio, and export tooling and uploads a short-lived evidence artifact.
 3. **Explainer Video benchmark:** render one science explainer and one geography/visual comparison in 9:16; inspect frames and check text, safe areas, deterministic output, and CPU/memory/time.
 4. **HyperFrames benchmark:** render equivalent scenes from the same ASTRA manifest; compare output quality and runtime to FFmpeg/Studio. Do not enable cloud rendering.
 5. **Cinetic benchmark:** create one short 9:16 technology explainer with local assets and existing ASTRA narration; inspect editability, typography, motion, audio sync, decoded output, dependencies, runtime, and resource use. Confirm all asset licences/credits.
@@ -112,4 +112,4 @@ Adapters must not receive YouTube secrets. The existing ASTRA coordinator decide
 
 ## Current status
 
-All four candidates are **approved for isolated evaluation only**. They are not installed or production-enabled by this document.
+All four candidates are **approved for isolated evaluation only**. Cinetic's pinned, secret-free evaluation workflow and isolation contract test are committed; the workflow has not yet been executed in GitHub Actions. The Cinetic skill is not installed into ASTRA's production runtime, and no candidate is production-enabled.
