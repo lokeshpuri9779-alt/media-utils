@@ -58,7 +58,10 @@ python -m astra_v2.caption_lane_serial_handoff \
 
 Proceed only when the result is
 `status=ready_for_separate_local_platform_observer` and its lane and
-candidate ID match the staged candidate. This gate is read-only; it does not
+candidate ID match the staged candidate. The gate also requires the internal
+admission result to be `pass`, the release authorization to remain unexpired,
+the fresh preflight to leave external-platform checks to the observer, and
+all queue/publish flags to remain false. This gate is read-only; it does not
 create the platform receipt, sign the final publish authorization, append to
 the journal, or authorize an upload. Repeat it from a newly fetched journal
 and newly fetched `astra-state` snapshot for every subsequent lane.
