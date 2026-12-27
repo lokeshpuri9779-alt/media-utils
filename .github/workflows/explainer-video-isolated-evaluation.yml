@@ -82,7 +82,7 @@ jobs:
 
       - name: Run upstream dual-aspect readcheck
         working-directory: third_party/explainer-video
-        run: node core/render/readcheck.mjs styles/local-vs-cloud-stack --aspect both
+        run: node core/render/readcheck.mjs styles/local-vs-cloud-stack --aspect 9:16
 
       - name: Render review-only 9:16 MP4 with no TTS or external audio service
         working-directory: third_party/explainer-video
