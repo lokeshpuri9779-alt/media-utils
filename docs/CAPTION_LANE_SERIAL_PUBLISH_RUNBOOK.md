@@ -74,7 +74,7 @@ The observer private key and OAuth refresh token stay local. Do not put either i
 
 ### 4. Create the separate final human publish authorization
 
-Run `python -m astra_v2.caption_lane_publish_signer` locally using the documented required arguments in that module's CLI. The signer must verify the current queue/release authorization and the fresh platform receipt, enforce reviewer independence, and produce a one-use authorization outside the sealed bundle. Keep the private signing key local and protected.
+Run `python -m astra_v2.caption_lane_publish_signer` locally using the documented required arguments in that module's CLI, and include `--require-serial-jit-gate` for every nine-lane serial candidate. The signer must verify the current queue/release authorization and the fresh platform receipt, reject a receipt without the observer-signed `serial_jit_gate_sha256`, enforce reviewer independence, and produce a one-use authorization outside the sealed bundle. Keep the private signing key local and protected. The flag is optional only for the existing non-serial one-item flow.
 
 Do not infer or substitute `made_for_kids`; make the required explicit classification. The final authorization is short-lived and bound to the exact queue-write preview and media hashes.
 
@@ -101,4 +101,4 @@ Only after reconciliation is confirmed should the next lane be staged, reviewed,
 
 The local platform observer and final human signer are intentionally local, separate trust boundaries. The GitHub release-bundle workflow verifies already-created evidence; it does not generate the local observer receipt or final human signature. Do not move private keys into GitHub to remove this pause.
 
-Until a secure, separately reviewed just-in-time signing and observer handoff exists, nine-lane publishing requires a human-controlled preparation/approval cycle for every lane. The one-item publisher remains enabled throughout; this limitation applies to unattended multi-lane orchestration only.
+The observer now revalidates and signs the serial JIT gate digest, and the final signer can require that binding with `--require-serial-jit-gate`. This closes the local gate-to-observer-to-signer integrity handoff, but it does not automate human review, protected-environment approval, the one-item publisher, readback, or reconciliation. Nine-lane publishing therefore still requires a human-controlled preparation/approval cycle for every lane. The one-item publisher remains enabled throughout; this limitation applies to unattended multi-lane orchestration only.
