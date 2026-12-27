@@ -133,3 +133,13 @@ Explicit user approval is required before:
 - [ ] Confirm this PR's Actions checks and the persisted review bundle after merge.
 - [ ] Review and, where needed, rewrite shortlisted stories; record explicit decisions against final payload hashes.
 - [ ] Confirm a new verified YouTube upload separately from intake/CI success.
+
+## Optional technology integrations — isolated evaluation
+[ ] Review and pin a safe Explainer Video upstream revision/licence/dependency set; smoke-test one 9:16 science explainer without YouTube secrets.
+[ ] Benchmark HyperFrames locally against FFmpeg/Studio using the same scene manifest; retain existing renderer as default and fallback.
+[ ] Evaluate Agent-Reach as a public trend-discovery-only adapter; route results through existing independent-source and claim-verification gates.
+[ ] Add optional adapter contracts and deterministic tests only after successful isolated benchmarks.
+[ ] Run review-only canaries; do not alter OAuth, upload visibility, release signing, quota, duplicate, spacing, or publisher execution controls.
+[ ] Confirm all integrations require no paid API, hosted rendering, new account, or additional recurring cost.
+
+Design and acceptance criteria: [docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md](docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md).
