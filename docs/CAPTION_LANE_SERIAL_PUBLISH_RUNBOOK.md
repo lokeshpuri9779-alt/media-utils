@@ -74,7 +74,7 @@ The observer private key and OAuth refresh token stay local. Do not put either i
 
 ### 4. Create the separate final human publish authorization
 
-Run `python -m astra_v2.caption_lane_publish_signer` locally using the documented required arguments in that module's CLI, and include `--require-serial-jit-gate` for every nine-lane serial candidate. The signer must verify the current queue/release authorization and the fresh platform receipt, reject a receipt without the observer-signed `serial_jit_gate_sha256`, enforce reviewer independence, and produce a one-use authorization outside the sealed bundle. Keep the private signing key local and protected. The flag is optional only for the existing non-serial one-item flow.
+Run `python -m astra_v2.caption_lane_publish_signer` locally using the documented required arguments in that module's CLI, and include `--require-serial-jit-gate` for every nine-lane serial candidate. The signer must verify the current queue/release authorization and the fresh platform receipt, reject a receipt without the observer-signed `serial_jit_gate_sha256`, and carry that exact digest into the signed one-use authorization. The publisher's authorization verifier then compares the signed authorization digest with the separately verified platform receipt, so replacing either side breaks validation. The signer also enforces reviewer independence and produces the one-use authorization outside the sealed bundle. Keep the private signing key local and protected. The flag is optional only for the existing non-serial one-item flow.
 
 Do not infer or substitute `made_for_kids`; make the required explicit classification. The final authorization is short-lived and bound to the exact queue-write preview and media hashes.
 
