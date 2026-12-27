@@ -76,7 +76,7 @@ def main():
         canvas.drawString(headline, 92, 330, title_font, white)
         canvas.drawString("PHOTONS  →  CHARGE  →  CURRENT", 92, 1510, label_font, mint)
         canvas.drawString(caption, 92, 1690, caption_font, white)
-        canvas.drawString("VISUAL-ONLY CINECTIC PORTRAIT TEST", 92, 1820, label_font, muted)
+        canvas.drawString("VISUAL-ONLY CINETIC PORTRAIT TEST", 92, 1820, label_font, muted)
         return gr.rgb(surface.makeImageSnapshot())
 
     args.output.parent.mkdir(parents=True, exist_ok=True)

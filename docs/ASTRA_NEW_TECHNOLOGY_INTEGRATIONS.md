@@ -123,4 +123,4 @@ All four candidates are **approved for isolated evaluation only**. Cinetic's pin
 
 ## Portrait rendering proof
 
-A second isolated smoke step now calls Cinetic's own `stage.render` path to create a 4-second, 1080x1920, 30 fps H.264 portrait motion-graphics sample and verifies its decoded stream with ffprobe. It is intentionally visual-only (no narration/audio) and is not presented as an ASTRA finished Short. The ASTRA-originated narration/caption/source-metadata comparison remains a separate acceptance item.
+The isolated smoke step passed on 2026-12-27. It calls Cinetic's own `stage.render` path to create a 4-second, 1080x1920, 30 fps, 120-frame H.264 portrait motion-graphics sample; ffprobe confirmed 9:16, progressive yuv420p, BT.709, 30/1 fps, and 4.0 seconds. The 173,988-byte sample is visual-only (no narration/audio), so it is not an ASTRA finished Short. The ASTRA-originated narration/caption/source-metadata comparison remains a separate acceptance item. [Successful run](https://github.com/lokeshpuri9779-alt/media-utils/actions/runs/52170404533).

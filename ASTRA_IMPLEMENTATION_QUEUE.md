@@ -140,7 +140,7 @@ Explicit user approval is required before:
 [x] Add a pinned, secret-free Cinetic Studio v3.1 isolated GitHub Actions evaluation workflow and contract tests; keep Cinetic dependencies out of production requirements.
 [x] Execute the pinned Cinetic workflow; inspect the passing 120-frame/stereo-AAC suite, verified 360 KiB skill package, dependency footprint, and artifact hashes.
 [x] Add an optional ASTRA-to-Cinetic creative-brief/scene-manifest exporter with contract tests; keep it out of scheduled and publishing workflows.
-[ ] Run the new local Cinetic 1080x1920/30fps visual-only portrait smoke render and inspect its artifact/ffprobe evidence.
+[x] Render and inspect the Cinetic 1080x1920/30fps, 120-frame, 4-second visual-only portrait sample; ffprobe and frame inspection passed.
 [ ] After visual smoke passes, run an ASTRA-originated sample with real ASTRA narration, captions, and source metadata; compare visual quality, render time, memory, and output integrity against Studio before considering any renderer switch.
 [ ] Evaluate Agent-Reach as a public trend-discovery-only adapter; route results through existing independent-source and claim-verification gates.
 [ ] Add optional adapter contracts and deterministic tests only after successful isolated benchmarks.
