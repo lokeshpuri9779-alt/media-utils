@@ -2,6 +2,12 @@ name: ASTRA Cinetic Studio Isolated Evaluation
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cinetic-isolated-evaluation.yml'
+      - 'tests/test_cinetic_workflow_contract.py'
+      - 'docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md'
   pull_request:
     paths:
       - '.github/workflows/cinetic-isolated-evaluation.yml'
