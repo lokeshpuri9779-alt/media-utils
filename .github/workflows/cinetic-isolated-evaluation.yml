@@ -9,6 +9,7 @@ on:
       - 'tests/test_cinetic_workflow_contract.py'
       - 'tests/test_cinetic_handoff.py'
       - 'astra_v2/cinetic_handoff.py'
+      - 'tools/cinetic_portrait_smoke.py'
       - 'docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md'
   pull_request:
     paths:
@@ -80,6 +81,13 @@ jobs:
           python third_party/cinetic/evals/studio.py \
             --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
             --pack runtime-artifacts/cinetic/cinetic-studio-verified.zip
+
+      - name: Render and verify a local 9:16 Cinetic visual smoke sample
+        run: |
+          python tools/cinetic_portrait_smoke.py \\
+            --scripts third_party/cinetic/skills/cinetic-studio/scripts \\
+            --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \\
+            --output runtime-artifacts/cinetic/astra-portrait-smoke.mp4
 
       - name: Record dependency and artifact evidence
         if: always()

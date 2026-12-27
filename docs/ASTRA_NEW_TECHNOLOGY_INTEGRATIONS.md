@@ -119,3 +119,8 @@ All four candidates are **approved for isolated evaluation only**. Cinetic's pin
 ## ASTRA-specific Cinetic handoff
 
 `astra_v2/cinetic_handoff.py` exports an already-directed ASTRA scene plan into a JSON handoff and Markdown creative brief. It is intentionally not called by scheduled jobs and cannot render, sign, queue, upload, or publish. It preserves minimum scene durations as minimums, not final narration timing. Tests run inside the isolated Cinetic workflow. See [ASTRA_CINETIC_HANDOFF.md](ASTRA_CINETIC_HANDOFF.md).
+
+
+## Portrait rendering proof
+
+A second isolated smoke step now calls Cinetic's own `stage.render` path to create a 4-second, 1080x1920, 30 fps H.264 portrait motion-graphics sample and verifies its decoded stream with ffprobe. It is intentionally visual-only (no narration/audio) and is not presented as an ASTRA finished Short. The ASTRA-originated narration/caption/source-metadata comparison remains a separate acceptance item.
