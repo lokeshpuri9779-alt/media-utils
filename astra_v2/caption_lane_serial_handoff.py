@@ -5,6 +5,7 @@ digest must be independently verified by the calling workflow.
 """
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import re
@@ -70,5 +71,107 @@ def validate_handoff(handoff: dict[str, Any], *, expected_repository: str = REPO
         "journal_event_count": journal_result["event_count"],
         "completed_lanes": journal_result["completed_lanes"],
         "publication_authorized": False,
+        "upload_called": False,
+    }
+
+
+def _aware_timestamp(value: Any, label: str) -> datetime:
+    if not isinstance(value, str):
+        raise ValueError(label + "_invalid")
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except (ValueError, OverflowError) as exc:
+        raise ValueError(label + "_invalid") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() is None:
+        raise ValueError(label + "_timezone_required")
+    return parsed.astimezone(timezone.utc)
+
+
+def validate_just_in_time_candidate(
+    journal: dict[str, Any],
+    fresh_preflight: dict[str, Any],
+    candidate: dict[str, Any],
+    *,
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Bind one lane's fresh preflight to the journal's latest reconciled state.
+
+    This is a local, read-only gate before the platform observer and separate
+    human signer. It never accepts a presealed later-lane snapshot, writes the
+    journal, grants publication eligibility, or invokes an upload.
+    """
+    from astra_v2.caption_lane_batch_state import LANES
+    from astra_v2.caption_lane_serial_journal import validate_serial_journal
+
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None or now.utcoffset() is None:
+        raise ValueError("serial_jit_now_must_be_timezone_aware")
+    now = now.astimezone(timezone.utc)
+    state = validate_serial_journal(journal)
+    if state["stopped_items"]:
+        raise ValueError("serial_jit_blocked_stopped_item")
+    if state["active_items"]:
+        raise ValueError("serial_jit_active_item_must_be_resolved_first")
+    index = len(state["completed_lanes"])
+    if index >= len(LANES):
+        raise ValueError("serial_jit_all_lanes_already_reconciled")
+    expected_lane = LANES[index]
+
+    if not isinstance(candidate, dict):
+        raise ValueError("serial_jit_candidate_invalid")
+    candidate_id = candidate.get("candidate_id")
+    lane = candidate.get("content_type")
+    if not isinstance(candidate_id, str) or not candidate_id.strip():
+        raise ValueError("serial_jit_candidate_id_invalid")
+    if lane != expected_lane:
+        raise ValueError("serial_jit_candidate_lane_not_next")
+    if not isinstance(fresh_preflight, dict):
+        raise ValueError("serial_jit_fresh_preflight_invalid")
+    if fresh_preflight.get("schema") != "astra.caption.lane_fresh_preflight.v1":
+        raise ValueError("serial_jit_fresh_preflight_schema_invalid")
+    if fresh_preflight.get("candidate_id") != candidate_id:
+        raise ValueError("serial_jit_candidate_binding_mismatch")
+    if fresh_preflight.get("authorization_verified") is not True:
+        raise ValueError("serial_jit_release_authorization_not_verified")
+    snapshot = fresh_preflight.get("snapshot")
+    if not isinstance(snapshot, dict) or snapshot.get("source_branch") != "astra-state":
+        raise ValueError("serial_jit_state_snapshot_invalid")
+    source_commit = snapshot.get("source_commit")
+    if not isinstance(source_commit, str) or not _COMMIT.fullmatch(source_commit):
+        raise ValueError("serial_jit_state_commit_invalid")
+    if source_commit != state["current_state_commit"]:
+        raise ValueError("serial_jit_state_commit_stale_or_ahead")
+    fetched_at = _aware_timestamp(snapshot.get("fetched_at"), "serial_jit_snapshot_fetched_at")
+    age = now - fetched_at
+    if age < timedelta(seconds=-60):
+        raise ValueError("serial_jit_snapshot_from_future")
+    if age > timedelta(minutes=5):
+        raise ValueError("serial_jit_snapshot_stale")
+    reported_age = snapshot.get("age_seconds")
+    if (not isinstance(reported_age, int) or isinstance(reported_age, bool)
+            or reported_age < 0 or reported_age > 300
+            or abs(reported_age - int(max(0, age.total_seconds()))) > 2):
+        raise ValueError("serial_jit_snapshot_age_mismatch")
+    if not isinstance(snapshot.get("sha256"), str) or not _SHA.fullmatch(snapshot["sha256"]):
+        raise ValueError("serial_jit_snapshot_digest_invalid")
+    if not isinstance(fresh_preflight.get("projection_sha256"), str) or not _SHA.fullmatch(fresh_preflight["projection_sha256"]):
+        raise ValueError("serial_jit_projection_digest_invalid")
+    if fresh_preflight.get("fresh_duplicate_history_checked") is not True:
+        raise ValueError("serial_jit_fresh_duplicate_check_missing")
+    if fresh_preflight.get("fresh_internal_daily_quota_and_spacing_checked") is not True:
+        raise ValueError("serial_jit_internal_quota_check_missing")
+    if fresh_preflight.get("publisher_eligibility_granted") is not False:
+        raise ValueError("serial_jit_preflight_must_not_grant_publisher_eligibility")
+    return {
+        "schema": "astra.caption.serial_jit_candidate_gate.v1",
+        "status": "ready_for_separate_local_platform_observer",
+        "lane": expected_lane,
+        "candidate_id": candidate_id,
+        "state_commit": source_commit,
+        "completed_lanes": state["completed_lanes"],
+        "platform_observer_required": True,
+        "independent_human_publish_signer_required": True,
+        "publication_authorized": False,
+        "journal_written": False,
         "upload_called": False,
     }
