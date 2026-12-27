@@ -84,9 +84,9 @@ jobs:
 
       - name: Render and verify a local 9:16 Cinetic visual smoke sample
         run: |
-          python tools/cinetic_portrait_smoke.py \\
-            --scripts third_party/cinetic/skills/cinetic-studio/scripts \\
-            --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \\
+          python tools/cinetic_portrait_smoke.py \
+            --scripts third_party/cinetic/skills/cinetic-studio/scripts \
+            --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
             --output runtime-artifacts/cinetic/astra-portrait-smoke.mp4
 
       - name: Record dependency and artifact evidence
