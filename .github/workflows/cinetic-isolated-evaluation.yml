@@ -7,6 +7,8 @@ on:
     paths:
       - '.github/workflows/cinetic-isolated-evaluation.yml'
       - 'tests/test_cinetic_workflow_contract.py'
+      - 'tests/test_cinetic_handoff.py'
+      - 'astra_v2/cinetic_handoff.py'
       - 'docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md'
   pull_request:
     paths:
@@ -42,6 +44,9 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+
+      - name: Test ASTRA Cinetic handoff contract
+        run: python -m unittest discover -s tests -p 'test_cinetic_handoff.py' -v
 
       - name: Install local rendering prerequisites
         run: |

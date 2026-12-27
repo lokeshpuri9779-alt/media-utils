@@ -92,7 +92,7 @@ Adapters must not receive YouTube secrets. The existing ASTRA coordinator decide
 ## Evaluation sequence
 
 1. **Repository and licence review:** inspect upstream README, licence, dependency manifests, install scripts, security advisories, and recent maintenance.
-2. **Isolated smoke tests:** use a separate GitHub Actions job with no YouTube secrets; do not change the publishing workflow. Cinetic's pinned v3.1.0 offline suite is wired in `.github/workflows/cinetic-isolated-evaluation.yml`; it checks the upstream compositor, typography, audio, and export tooling and uploads a short-lived evidence artifact.
+2. **Isolated smoke tests:** use a separate GitHub Actions job with no YouTube secrets; do not change the publishing workflow. Cinetic's pinned v3.1.0 offline suite is wired in `.github/workflows/cinetic-isolated-evaluation.yml`. Run `52169497033` passed: upstream checkout, Python dependencies, MIT licence check, compositor/typography/audio/export suite, and 120 progressive frames + stereo AAC + local-player checks. The 360 KiB verified skill package was uploaded as artifact `17999424944` (outer artifact SHA-256 `872f962ae5ff308d008c8ef92b6523009f29ea2b21320e5ce2356f7375016068`; inner skill ZIP SHA-256 `02002d7b93f9a4eee246006b34746c491c5410167f2be2ded55e5d8ae8942e74`). The artifact expires after seven days. The evaluation runner used Python 3.11, FFmpeg 8.0.1, NumPy 2.4.6, SciPy 1.17.1, skia-python 144.1, uharfbuzz 0.57.0, and OpenCV headless 5.1.0.95. This upstream suite is not yet an ASTRA 1080x1920 sample.
 3. **Explainer Video benchmark:** render one science explainer and one geography/visual comparison in 9:16; inspect frames and check text, safe areas, deterministic output, and CPU/memory/time.
 4. **HyperFrames benchmark:** render equivalent scenes from the same ASTRA manifest; compare output quality and runtime to FFmpeg/Studio. Do not enable cloud rendering.
 5. **Cinetic benchmark:** create one short 9:16 technology explainer with local assets and existing ASTRA narration; inspect editability, typography, motion, audio sync, decoded output, dependencies, runtime, and resource use. Confirm all asset licences/credits.
@@ -113,4 +113,9 @@ Adapters must not receive YouTube secrets. The existing ASTRA coordinator decide
 
 ## Current status
 
-All four candidates are **approved for isolated evaluation only**. Cinetic's pinned, secret-free evaluation workflow and isolation contract test are committed; the workflow has not yet been executed in GitHub Actions. The Cinetic skill is not installed into ASTRA's production runtime, and no candidate is production-enabled.
+All four candidates are **approved for isolated evaluation only**. Cinetic's pinned, secret-free evaluation workflow passed on 2026-12-27. A review-only ASTRA handoff exporter and contract tests are committed. Cinetic is not installed into ASTRA's production runtime, and no candidate is production-enabled.
+
+
+## ASTRA-specific Cinetic handoff
+
+`astra_v2/cinetic_handoff.py` exports an already-directed ASTRA scene plan into a JSON handoff and Markdown creative brief. It is intentionally not called by scheduled jobs and cannot render, sign, queue, upload, or publish. It preserves minimum scene durations as minimums, not final narration timing. Tests run inside the isolated Cinetic workflow. See [ASTRA_CINETIC_HANDOFF.md](ASTRA_CINETIC_HANDOFF.md).

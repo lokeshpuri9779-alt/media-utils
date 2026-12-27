@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import re
 
@@ -61,7 +62,7 @@ def build_handoff(story, scene_plan, *, narration_path=None):
         if not isinstance(raw, dict):
             raise ValueError(f"scene_{index}_must_be_an_object")
         duration = raw.get("min_duration", raw.get("min_duration_seconds", 0))
-        if isinstance(duration, bool) or not isinstance(duration, (int, float)) or duration < 0 or duration > 180:
+        if isinstance(duration, bool) or not isinstance(duration, (int, float)) or not math.isfinite(duration) or duration < 0 or duration > 180:
             raise ValueError(f"scene_{index}_duration_invalid")
         scenes.append({
             "scene_id": f"scene-{index + 1:02d}",

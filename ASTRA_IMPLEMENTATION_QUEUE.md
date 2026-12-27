@@ -138,7 +138,9 @@ Explicit user approval is required before:
 [ ] Review and pin a safe Explainer Video upstream revision/licence/dependency set; smoke-test one 9:16 science explainer without YouTube secrets.
 [ ] Benchmark HyperFrames locally against FFmpeg/Studio using the same scene manifest; retain existing renderer as default and fallback.
 [x] Add a pinned, secret-free Cinetic Studio v3.1 isolated GitHub Actions evaluation workflow and contract tests; keep Cinetic dependencies out of production requirements.
-[ ] Execute the Cinetic workflow and inspect the test report, generated package, dependency footprint, and CPU/time usage before deciding whether any skill assets or adapter should be added.
+[x] Execute the pinned Cinetic workflow; inspect the passing 120-frame/stereo-AAC suite, verified 360 KiB skill package, dependency footprint, and artifact hashes.
+[x] Add an optional ASTRA-to-Cinetic creative-brief/scene-manifest exporter with contract tests; keep it out of scheduled and publishing workflows.
+[ ] Run an ASTRA-originated 1080x1920/30fps Cinetic sample with ASTRA narration, captions, and source metadata; compare visual quality, render time, memory, and output integrity against Studio before considering any renderer switch.
 [ ] Evaluate Agent-Reach as a public trend-discovery-only adapter; route results through existing independent-source and claim-verification gates.
 [ ] Add optional adapter contracts and deterministic tests only after successful isolated benchmarks.
 [ ] Run review-only canaries; do not alter OAuth, upload visibility, release signing, quota, duplicate, spacing, or publisher execution controls.

@@ -49,6 +49,12 @@ class CineticHandoffTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "url_must_be_http"):
             build_handoff(bad_story, self.plan)
 
+    def test_rejects_non_finite_scene_duration(self):
+        import math
+        bad = [dict(self.plan[0], min_duration=math.nan)]
+        with self.assertRaisesRegex(ValueError, 'duration_invalid'):
+            build_handoff(self.story, bad)
+
     def test_write_outputs_are_non_overwriting_and_no_publish(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = write_handoff(self.story, self.plan, Path(tmp) / "handoff")
