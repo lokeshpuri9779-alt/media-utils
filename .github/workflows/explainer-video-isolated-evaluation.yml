@@ -89,10 +89,10 @@ jobs:
       - name: Render review-only 9:16 MP4 with no TTS or external audio service
         working-directory: third_party/explainer-video
         run: |
-          mkdir -p ../runtime-artifacts/explainer-video
+          mkdir -p ../../runtime-artifacts/explainer-video
           node core/cli.mjs render local-vs-cloud-stack \
             --aspect 9:16 --fps 30 --duration 20 --silent \
-            --out ../runtime-artifacts/explainer-video/explainer-video-9x16.mp4
+            --out ../../runtime-artifacts/explainer-video/explainer-video-9x16.mp4
 
       - name: Verify MP4 dimensions, codec, frame rate and duration
         run: |
