@@ -135,7 +135,7 @@ Explicit user approval is required before:
 - [ ] Confirm a new verified YouTube upload separately from intake/CI success.
 
 ## Optional technology integrations — isolated evaluation
-[~] Pin Explainer Video v4.0.0 upstream revision/licence/lockfile and add a secret-free local 9:16 evaluation workflow; focused test/render benchmark pending after upstream all-style browser suite timed out.
+[x] Pin Explainer Video v4.0.0 upstream revision/licence/lockfile; focused upstream unit tests, 9:16 visual readcheck, and isolated 1080x1920/30fps/60-frame H.264 smoke render passed. [ ] Longer-form render, visual comparison against ASTRA FFmpeg/Studio, and editorial/asset rights review remain before production consideration.
 [x] Render and inspect pinned HyperFrames v0.10.79 self-contained 1080x1920/30fps/150-frame portrait sample; lint and ffprobe passed. [ ] Complete same-manifest visual/runtime comparison against FFmpeg/Studio before any production decision.
 [x] Add a pinned, secret-free Cinetic Studio v3.1 isolated GitHub Actions evaluation workflow and contract tests; keep Cinetic dependencies out of production requirements.
 [x] Execute the pinned Cinetic workflow; inspect the passing 120-frame/stereo-AAC suite, verified 360 KiB skill package, dependency footprint, and artifact hashes.
