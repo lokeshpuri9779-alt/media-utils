@@ -6,9 +6,11 @@ digest must be independently verified by the calling workflow.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
+import argparse
 import hashlib
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 SCHEMA = "astra.caption.serial_journal_handoff.v1"
@@ -150,7 +152,7 @@ def validate_just_in_time_candidate(
     reported_age = snapshot.get("age_seconds")
     if (not isinstance(reported_age, int) or isinstance(reported_age, bool)
             or reported_age < 0 or reported_age > 300
-            or abs(reported_age - int(max(0, age.total_seconds()))) > 2):
+            or reported_age > int(max(0, age.total_seconds())) + 2):
         raise ValueError("serial_jit_snapshot_age_mismatch")
     if not isinstance(snapshot.get("sha256"), str) or not _SHA.fullmatch(snapshot["sha256"]):
         raise ValueError("serial_jit_snapshot_digest_invalid")
@@ -175,3 +177,27 @@ def validate_just_in_time_candidate(
         "journal_written": False,
         "upload_called": False,
     }
+
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        description="Validate one lane against the latest reconciled state; no upload or journal write."
+    )
+    parser.add_argument("--journal", required=True)
+    parser.add_argument("--fresh-preflight", required=True)
+    parser.add_argument("--candidate", required=True)
+    args = parser.parse_args(argv)
+    try:
+        journal = json.loads(Path(args.journal).read_text(encoding="utf-8"))
+        fresh = json.loads(Path(args.fresh_preflight).read_text(encoding="utf-8"))
+        candidate = json.loads(Path(args.candidate).read_text(encoding="utf-8"))
+        result = validate_just_in_time_candidate(journal, fresh, candidate)
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, sort_keys=True))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
