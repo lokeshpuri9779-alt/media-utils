@@ -68,9 +68,9 @@ and newly fetched `astra-state` snapshot for every subsequent lane.
 
 ### 3. Create fresh platform evidence
 
-Follow `docs/CAPTION_LANE_PLATFORM_OBSERVER_RUNBOOK.md` on the trusted local machine. Use the read-only YouTube OAuth scope, confirm the current Studio daily limit and absence of pending/resumable sessions, and run the observer against this lane's exact staged bundle.
+Follow `docs/CAPTION_LANE_PLATFORM_OBSERVER_RUNBOOK.md` on the trusted local machine. Use the read-only YouTube OAuth scope, confirm the current Studio daily limit and absence of pending/resumable sessions, and run the observer against this lane's exact staged bundle with both `--serial-journal` and `--serial-candidate`. The observer independently reruns the just-in-time validator against the bundle's fresh-preflight report and those exact local inputs; it signs the resulting gate digest into `platform-preflight.json`. Do not omit these arguments for nine-lane serial publishing. This prevents a separate earlier gate invocation from being swapped out before observation.
 
-The observer private key and OAuth refresh token stay local. Do not put either in GitHub Actions secrets, release artifacts, or this repository. The platform receipt expires after 55 seconds; create the final publish authorization promptly and discard/recreate the receipt if any bound input changes or it expires.
+The observer private key and OAuth refresh token stay local. Do not put either in GitHub Actions secrets, release artifacts, or this repository. The signed serial-gate digest is an integrity binding, not a publication authorization; the separate human signer, protected environment reviewer, and one-item publisher controls remain mandatory. The platform receipt expires after 55 seconds; create the final publish authorization promptly and discard/recreate the receipt if any bound input changes or it expires.
 
 ### 4. Create the separate final human publish authorization
 
