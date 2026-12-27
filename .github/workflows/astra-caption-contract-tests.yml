@@ -238,4 +238,5 @@ jobs:
           python -m unittest discover -s tests -p "test_caption_lane_serial_artifact.py" -v
           python -m unittest discover -s tests -p "test_caption_serial_journal_resume_workflow.py" -v
           python -m unittest discover -s tests -p "test_caption_nine_lane_coordinator_workflow.py" -v
+          python -m unittest discover -s tests -p "test_caption_nine_lane_serial_publisher_workflow.py" -v
           python -m unittest discover -s tests -p "test_caption_lane_recovery.py" -v
