@@ -124,3 +124,8 @@ All four candidates are **approved for isolated evaluation only**. Cinetic's pin
 ## Portrait rendering proof
 
 The isolated smoke step passed on 2026-12-27. It calls Cinetic's own `stage.render` path to create a 4-second, 1080x1920, 30 fps, 120-frame H.264 portrait motion-graphics sample; ffprobe confirmed 9:16, progressive yuv420p, BT.709, 30/1 fps, and 4.0 seconds. The 173,988-byte sample is visual-only (no narration/audio), so it is not an ASTRA finished Short. The ASTRA-originated narration/caption/source-metadata comparison remains a separate acceptance item. [Successful run](https://github.com/lokeshpuri9779-alt/media-utils/actions/runs/52170404533).
+
+
+## Explainer Video isolated evaluation
+
+The upstream repository is pinned to `doorlessai/explainer-video@59c67820c7d50dedc981f2fb9fe688d1c129d707` (MIT). The isolated workflow uses the lockfile-pinned `three@0.170.0` and `playwright-core@1.65.2`, installs npm dependencies with lifecycle scripts disabled, and installs a local Chromium browser. It runs upstream tests, dual-aspect readcheck, and a silent 20-second 1080x1920/30fps render of the generic `local-vs-cloud-stack` demo. The demo's fixed copy contains comparative claims; treat its output as a renderer benchmark only, not publication-ready ASTRA copy. No TTS provider, paid service, API key, or YouTube credential is used.

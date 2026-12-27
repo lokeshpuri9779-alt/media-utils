@@ -135,7 +135,7 @@ Explicit user approval is required before:
 - [ ] Confirm a new verified YouTube upload separately from intake/CI success.
 
 ## Optional technology integrations — isolated evaluation
-[ ] Review and pin a safe Explainer Video upstream revision/licence/dependency set; smoke-test one 9:16 science explainer without YouTube secrets.
+[x] Pin Explainer Video v4.0.0 upstream revision/licence/lockfile and add a secret-free local 9:16 evaluation workflow; benchmark the generic technology template in review-only mode.
 [ ] Benchmark HyperFrames locally against FFmpeg/Studio using the same scene manifest; retain existing renderer as default and fallback.
 [x] Add a pinned, secret-free Cinetic Studio v3.1 isolated GitHub Actions evaluation workflow and contract tests; keep Cinetic dependencies out of production requirements.
 [x] Execute the pinned Cinetic workflow; inspect the passing 120-frame/stereo-AAC suite, verified 360 KiB skill package, dependency footprint, and artifact hashes.
