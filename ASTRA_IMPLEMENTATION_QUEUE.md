@@ -142,7 +142,7 @@ Explicit user approval is required before:
 [x] Add an optional ASTRA-to-Cinetic creative-brief/scene-manifest exporter with contract tests; keep it out of scheduled and publishing workflows.
 [x] Render and inspect the Cinetic 1080x1920/30fps, 120-frame, 4-second visual-only portrait sample; ffprobe and frame inspection passed.
 [ ] After visual smoke passes, run an ASTRA-originated sample with real ASTRA narration, captions, and source metadata; compare visual quality, render time, memory, and output integrity against Studio before considering any renderer switch.
-[ ] Evaluate Agent-Reach as a public trend-discovery-only adapter; route results through existing independent-source and claim-verification gates.
+[~] Evaluate Agent-Reach as a public discovery-only adapter: pinned MIT source, focused public-first/URL-security/channel tests and unauthenticated GitHub API search passed; multi-platform trend freshness and ASTRA source-verification handoff remain pending.
 [ ] Add optional adapter contracts and deterministic tests only after successful isolated benchmarks.
 [ ] Run review-only canaries; do not alter OAuth, upload visibility, release signing, quota, duplicate, spacing, or publisher execution controls.
 [ ] Confirm all integrations require no paid API, hosted rendering, new account, or additional recurring cost.
