@@ -1,7 +1,10 @@
+from datetime import datetime, timedelta, timezone
+
 import unittest
 
 from astra_v2.caption_lane_serial_handoff import (
     SCHEMA, canonical_journal_digest, validate_handoff,
+    validate_just_in_time_candidate,
 )
 from astra_v2.caption_lane_serial_journal import SCHEMA as JOURNAL_SCHEMA
 
