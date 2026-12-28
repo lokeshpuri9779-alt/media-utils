@@ -90,6 +90,35 @@ class RendererRepairQueueTests(unittest.TestCase):
             ))
         self.assertEqual(make_plan.call_count, 1)
 
+    def test_preserves_string_cast_and_nested_character_designs(self):
+        story = {
+            "content_id": "anthology-human-1",
+            "title": "The Shadow That Was Late",
+            "genre": "fiction",
+            "story_cast": ["boy", "delayed shadow"],
+            "visual_bible": {
+                "style": "cinematic storybook",
+                "continuity": "The same hallway and projector recur.",
+                "characters": {
+                    "boy": "one school-age boy in a mustard sweatshirt",
+                    "delayed shadow": "a silhouette matching the boy's clothing",
+                },
+            },
+        }
+        with patch("studio_renderer.make_plan", return_value=[
+            {"scene_id": "anthology-human-1:shot:1", "visual": "door"}
+        ]):
+            result = build_renderer_repair_gap(
+                story, "renderer_incompatible: shot 1: human_actor_not_supported_by_directed_icons"
+            )
+        context = result["story_context"]
+        self.assertEqual(context["story_cast"], ["boy", "delayed shadow"])
+        self.assertEqual(context["visual_bible"]["characters"]["boy"],
+                         "one school-age boy in a mustard sweatshirt")
+        self.assertEqual(context["visual_bible"]["characters"]["delayed shadow"],
+                         "a silhouette matching the boy's clothing")
+        self.assertFalse(result["publication_approval"])
+
     def test_packet_is_review_only_and_never_an_approval_or_asset_receipt(self):
         with patch("studio_renderer.make_plan", return_value=[
             {"scene_id": "exact-scene", "visual": "forest"}
