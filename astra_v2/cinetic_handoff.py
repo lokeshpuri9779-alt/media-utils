@@ -230,7 +230,7 @@ def write_candidate_handoff(candidate, output_dir, *, narration_path=None):
     for path in (json_path, brief_path):
         if path.exists() or path.is_symlink():
             raise FileExistsError("cinetic_handoff_output_exists")
-    json_path.write_text(json.dumps(handoff, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    json_path.write_text(json.dumps(handoff, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     brief_path.write_text(render_brief(handoff), encoding="utf-8")
     return {"status": "review_only_handoff_created", "json": str(json_path),
             "brief": str(brief_path), "scene_count": len(handoff["scenes"]), "published": False}
