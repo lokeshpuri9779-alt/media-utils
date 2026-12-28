@@ -34,16 +34,17 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", COORDINATOR)
 
     def test_documented_batch_schedule_and_parallelism_match_workflow(self):
-        self.assertIn('cron: "17 */3 * * *"', BATCH)
+        self.assertIn('cron: "0,15,30,45 0-2,4-6,8-10,12-14,16-18,20-22 * * *"', BATCH)
+        self.assertIn('cron: "0,20,40 3,7,11,15,19,23 * * *"', BATCH)
         self.assertIn("Select all nine topic lanes", BATCH)
         self.assertIn("max-parallel: 9", BATCH)
         for lane in ("brain_puzzle", "science_explained", "india_gk", "money_business", "mystery", "geography_gk", "psychology", "what_if", "trending_topics"):
             self.assertIn(f'"lane":"{lane}"', BATCH)
         self.assertIn("astra-caption-production-${{ matrix.lane }}", BATCH)
         self.assertIn("astra-caption-history", BATCH)
-        self.assertIn("scheduled eight times daily", QUICKSTART)
+        self.assertIn("90 scheduled batch starts per UTC day", QUICKSTART)
         self.assertIn("all nine topic lanes", QUICKSTART)
-        self.assertIn("17 */3 * * *", RELEASE)
+        self.assertIn("90 scheduled batch starts per UTC day", RELEASE)
         self.assertIn("nine", RELEASE)
         self.assertIn("A cron entry is a requested trigger cadence", RELEASE)
 
