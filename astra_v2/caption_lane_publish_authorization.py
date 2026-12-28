@@ -160,8 +160,18 @@ def verify_caption_lane_publish_authorization(
         "queue_write_preview_sha256", "candidate_sha256", "video_sha256",
         "captions_sha256", "made_for_kids", "authorized_by", "authorized_at", "expires_at",
     }
-    if not isinstance(auth, dict) or set(auth) != required:
+    optional = {"serial_jit_gate_sha256"}
+    if (not isinstance(auth, dict) or not required.issubset(auth)
+            or set(auth) - required - optional):
         raise ValueError("caption_lane_publish_authorization_record_invalid")
+    auth_jit_digest = auth.get("serial_jit_gate_sha256")
+    platform_jit_digest = platform.get("serial_jit_gate_sha256")
+    if auth_jit_digest is not None and not re.fullmatch(r"[0-9a-f]{64}", str(auth_jit_digest)):
+        raise ValueError("caption_lane_publish_authorization_serial_jit_digest_invalid")
+    if platform_jit_digest is not None and auth_jit_digest != platform_jit_digest:
+        raise ValueError("caption_lane_publish_authorization_serial_jit_binding_mismatch")
+    if auth_jit_digest is not None and auth_jit_digest != platform_jit_digest:
+        raise ValueError("caption_lane_publish_authorization_serial_jit_binding_mismatch")
     if (
         auth.get("schema") != SCHEMA
         or auth.get("decision") != "authorize_one_public_caption_upload"

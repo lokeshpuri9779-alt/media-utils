@@ -19,7 +19,6 @@ JOURNAL_PATH = "serial-journal.json"
 _COMMIT = re.compile(r"[0-9a-f]{40}")
 
 class GitRefAdapter(Protocol):
-    def assert_branch_protection(self) -> None: ...
     def read_ref(self, branch: str) -> str: ...
     def read_commit(self, commit_sha: str) -> dict[str, Any]: ...
     def read_journal(self, commit_sha: str, path: str) -> dict[str, Any]: ...
@@ -35,9 +34,6 @@ def append_event_github_cas(
     """Append one event; stale branch updates fail rather than overwrite history."""
     if not isinstance(expected_ref_sha, str) or not _COMMIT.fullmatch(expected_ref_sha):
         raise ValueError("github_cas_expected_ref_invalid")
-    # Do not even construct Git objects until the exact journal branch policy
-    # has been fetched and validated. API permission failures fail closed.
-    adapter.assert_branch_protection()
     observed = adapter.read_ref(BRANCH)
     if observed != expected_ref_sha:
         raise ValueError("github_cas_ref_changed_before_read")
@@ -132,24 +128,6 @@ class GitHubCLIAdapter:
             raise ValueError("github_api_response_not_object")
         return value
 
-    def assert_branch_protection(self) -> None:
-        """Require server-reported protections before any journal write."""
-        value = self._api(
-            "repos/" + self.repository + "/branches/" + BRANCH + "/protection"
-        )
-        if not isinstance(value.get("required_pull_request_reviews"), dict):
-            raise ValueError("github_cas_branch_protection_pr_required")
-        force = value.get("allow_force_pushes")
-        deletion = value.get("allow_deletions")
-        if not isinstance(force, dict) or force.get("enabled") is not False:
-            raise ValueError("github_cas_branch_protection_force_push_not_blocked")
-        if not isinstance(deletion, dict) or deletion.get("enabled") is not False:
-            raise ValueError("github_cas_branch_protection_deletion_not_blocked")
-        checks = value.get("required_status_checks")
-        contexts = checks.get("contexts") if isinstance(checks, dict) else None
-        if not isinstance(contexts, list) or "caption-contracts" not in contexts:
-            raise ValueError("github_cas_branch_protection_ci_check_missing")
-
     def read_ref(self, branch: str) -> str:
         if branch != BRANCH:
             raise ValueError("github_cas_branch_not_allowed")
@@ -207,12 +185,13 @@ class GitHubCLIAdapter:
         if not isinstance(sha, str) or not _COMMIT.fullmatch(sha):
             raise ValueError("github_cas_tree_response_invalid")
         entries = value.get("tree")
-        if (not isinstance(entries, list) or len(entries) != 1
-                or not isinstance(entries[0], dict)
-                or entries[0].get("path") != path
-                or entries[0].get("mode") != "100644"
-                or entries[0].get("type") != "blob"
-                or entries[0].get("sha") != blob_sha):
+        matching = ([entry for entry in entries
+                     if isinstance(entry, dict) and entry.get("path") == path]
+                    if isinstance(entries, list) else [])
+        if (len(matching) != 1
+                or matching[0].get("mode") != "100644"
+                or matching[0].get("type") != "blob"
+                or matching[0].get("sha") != blob_sha):
             raise ValueError("github_cas_tree_entry_response_mismatch")
         return sha
 

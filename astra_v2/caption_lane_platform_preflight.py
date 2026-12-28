@@ -97,8 +97,13 @@ def verify_caption_lane_platform_preflight(
         "minimum_spacing_minutes", "last_public_upload_at",
         "daily_limit_source", "pending_uploads_scope",
     }
-    if not isinstance(record, dict) or set(record) != required:
+    optional = {"serial_jit_gate_sha256"}
+    if (not isinstance(record, dict) or not required.issubset(record)
+            or set(record) - required - optional):
         raise ValueError("platform_preflight_record_schema_invalid")
+    serial_jit_digest = record.get("serial_jit_gate_sha256")
+    if serial_jit_digest is not None and not re.fullmatch(r"[0-9a-f]{64}", str(serial_jit_digest)):
+        raise ValueError("platform_preflight_serial_jit_digest_invalid")
     if record.get("schema") != SCHEMA or record.get("decision") != "platform_preflight_clear":
         raise ValueError("platform_preflight_decision_invalid")
     observer = record.get("observer_id")
@@ -180,6 +185,7 @@ def verify_caption_lane_platform_preflight(
         "candidate_sha256": record["candidate_sha256"],
         "video_sha256": record["video_sha256"],
         "captions_sha256": record["captions_sha256"],
+        "serial_jit_gate_sha256": serial_jit_digest,
         "platform_duplicate_check": "clear",
         "platform_quota_and_spacing_check": "clear",
         "evidence_expires_at": expires.isoformat(),
