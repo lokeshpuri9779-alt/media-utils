@@ -1,14 +1,14 @@
 # ASTRA Shorts runtime policy
 
 New LOKI THE GAME CHANGER caption-only production candidates use the explicit
-`loki_short_target_55_60_v1` profile: encoded runtime must be at least 55 seconds
-and strictly less than 60 seconds. The generator should reach this target through
-useful explanation, concrete details, and natural pacing. It must never pad,
-repeat, slow, or truncate narration merely to hit a duration target.
+`loki_short_max_60_v1` profile: there is no minimum runtime; encoded runtime
+must be positive and may be exactly 60 seconds, but must not exceed 60 seconds.
+The idea determines narration length. The generator must never pad, repeat, slow,
+or truncate narration merely to hit a duration target.
 
 The backward-compatible `publisher_any_duration_v1` profile remains available
-for previously created candidates and accepts any positive runtime below 60
-seconds; it is not the default for new LOKI production runs.
+for previously created candidates and accepts any positive runtime strictly below
+60 seconds; new LOKI production runs use the inclusive 60-second ceiling profile.
 
 Duration validation still checks that the encoded video, audio, and caption
 timelines agree, that captions remain synchronized and readable, and that the
