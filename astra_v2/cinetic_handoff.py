@@ -66,7 +66,7 @@ def build_handoff(story, scene_plan, *, narration_path=None):
             raise ValueError(f"scene_{index}_duration_invalid")
         scenes.append({
             "scene_id": f"scene-{index + 1:02d}",
-            "source_scene_id": _text(raw.get("source_scene_id"), f"scene_{index}_source_scene_id", required=True, limit=200),
+            "source_scene_id": _text(raw.get("source_scene_id") or f"scene_{index + 1:02d}", f"scene_{index}_source_scene_id", required=True, limit=200),
             "headline": _text(raw.get("headline"), f"scene_{index}_headline", required=True),
             "narration": _text(raw.get("speech"), f"scene_{index}_speech", required=True),
             "visual_intent": _text(raw.get("visual"), f"scene_{index}_visual", required=True),
