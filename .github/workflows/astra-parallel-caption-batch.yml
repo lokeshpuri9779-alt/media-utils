@@ -1,11 +1,13 @@
 name: ASTRA Parallel Caption Shorts Batch
 
 on:
-  # Run a complete nine-lane generation batch eight times daily.
-  # Keeping each batch bounded avoids a queue of overlapping five-minute runs.
-  # This workflow never uploads to YouTube.
+  # Target exactly 90 scheduled batch starts per UTC day (18 hours at
+  # four starts/hour and 6 hours at three starts/hour). GitHub may delay or
+  # coalesce scheduled events; actual completed cycles are measured by reports.
+  # Each cycle fans out all nine lanes with max-parallel: 9. No YouTube upload.
   schedule:
-    - cron: "17 */3 * * *"
+    - cron: "0,15,30,45 0-2,4-6,8-10,12-14,16-18,20-22 * * *"
+    - cron: "0,20,40 3,7,11,15,19,23 * * *"
   workflow_dispatch:
     inputs:
       run_cinetic_review:

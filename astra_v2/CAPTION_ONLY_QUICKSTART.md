@@ -4,7 +4,7 @@ ASTRA's caption-only path runs on GitHub-hosted Actions. The cinematic renderer 
 
 ## Workflows
 
-- **ASTRA Parallel Caption Shorts Batch** — scheduled eight times daily at minute 17 every three hours (`17 */3 * * *`), and can also be started manually. Each run fans out across all nine topic lanes (brain puzzle, science, India GK, money/business, mystery, geography, psychology, what-if, and trending topics) on separate runners and aggregates the review packages after rendering. GitHub Actions can still delay scheduled events; verify actual schedule runs and nine-lane artifacts before claiming operational reliability.
+- **ASTRA Parallel Caption Shorts Batch** — 90 scheduled batch starts per UTC day at minute 17 every three hours (`90-cycle schedule`), and can also be started manually. Each run fans out across all nine topic lanes (brain puzzle, science, India GK, money/business, mystery, geography, psychology, what-if, and trending topics) on separate runners and aggregates the review packages after rendering. GitHub Actions can still delay scheduled events; verify actual schedule runs and nine-lane artifacts before claiming operational reliability.
 - **ASTRA Single-Lane Diagnostic** — manually tests one lane end-to-end without writing story history or publishing.
 - **ASTRA Local Story to Caption Short** — manually generates one selected direction and renders a review artifact.
 - **ASTRA Caption-only Render** — renders an existing review candidate from `queue/pending/`.

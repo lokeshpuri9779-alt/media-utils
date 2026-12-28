@@ -26,13 +26,16 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         self.assertNotIn("for attempt in 1 2 3", push_step)
 
 
-    def test_full_batch_runs_are_serialized_at_workflow_level(self):
+    def test_same_lane_retries_are_serialized_without_global_batch_lock(self):
         workflow = Path(
             ".github/workflows/astra-parallel-caption-batch.yml"
         ).read_text(encoding="utf-8")
-        concurrency = workflow.split("concurrency:", 1)[1].split("jobs:", 1)[0]
-        self.assertIn("group: astra-caption-production", concurrency)
-        self.assertIn("cancel-in-progress: false", concurrency)
+        matrix_job = workflow.split("generate-and-render:", 1)[1].split(
+            "aggregate-history:", 1
+        )[0]
+        self.assertIn("group: astra-caption-production-${{ matrix.lane }}", matrix_job)
+        self.assertIn("cancel-in-progress: false", matrix_job)
+        self.assertNotIn("\nconcurrency:\n  group: astra-caption-production\n", workflow)
 
     def test_nine_lane_matrix_keeps_runner_parallelism_bounded(self):
         workflow = Path(
@@ -41,7 +44,7 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         matrix = workflow.split("generate-and-render:", 1)[1].split(
             "steps:", 1
         )[0]
-        self.assertIn("max-parallel: 3", matrix)
+        self.assertIn("max-parallel: 9", matrix)
         for lane in (
             "brain_puzzle", "science_explained", "india_gk",
             "money_business", "mystery", "geography_gk",

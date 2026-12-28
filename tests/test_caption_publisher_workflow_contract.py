@@ -22,7 +22,8 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("rayvan-caption-short-generate-render-review-", REVIEW_RENDER)
 
     def test_nine_lane_generation_is_scheduled_without_upload_permissions(self):
-        self.assertIn('cron: "17 */3 * * *"', BATCH)
+        self.assertIn('cron: "0,15,30,45 0-2,4-6,8-10,12-14,16-18,20-22 * * *"', BATCH)
+        self.assertIn('cron: "0,20,40 3,7,11,15,19,23 * * *"', BATCH)
         self.assertIn("Select all nine topic lanes", BATCH)
         self.assertIn("max-parallel: 9", BATCH)
         self.assertIn("select-all-lanes", BATCH)
@@ -33,7 +34,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         ):
             self.assertIn(lane, BATCH)
         self.assertIn("max-parallel: 9", BATCH)
-        self.assertIn("This workflow never uploads to YouTube.", BATCH)
+        self.assertIn("No YouTube upload.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
 
     def test_batch_lane_registry_matches_generator_and_aggregator(self):
