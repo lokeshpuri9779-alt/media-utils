@@ -64,7 +64,7 @@ def sign_caption_lane_publish_authorization(
     qa_registry_path, qa_public_key, production_public_key,
     platform_receipt_path, platform_public_key, expected_channel_id,
     publish_private_key_path, publish_public_key_path, authorized_by,
-    made_for_kids, now=None,
+    made_for_kids, require_serial_jit_gate=False, now=None,
 ):
     """Create a non-overwriting, short-lived authorization for exactly one upload."""
     now = now or datetime.now(timezone.utc)
@@ -95,6 +95,11 @@ def sign_caption_lane_publish_authorization(
     )
     if platform.get("status") != "caption_lane_platform_preflight_verified_read_only":
         raise ValueError("platform_preflight_not_verified_read_only")
+    serial_jit_digest = platform.get("serial_jit_gate_sha256")
+    if require_serial_jit_gate and (
+            not isinstance(serial_jit_digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", serial_jit_digest)):
+        raise ValueError("serial_jit_platform_receipt_binding_required")
 
     preview_path = root / "caption-lane-queue-write-preview.json"
     preview, preview_raw = _read_json(preview_path, "caption_lane_queue_write_preview")
@@ -152,6 +157,7 @@ def sign_caption_lane_publish_authorization(
         "candidate_sha256": evidence["candidate_sha256"],
         "video_sha256": evidence["video_sha256"],
         "captions_sha256": evidence["captions_sha256"],
+        **({"serial_jit_gate_sha256": serial_jit_digest} if require_serial_jit_gate else {}),
         "made_for_kids": made_for_kids,
         "authorized_by": authorized_by,
         "authorized_at": now.isoformat(),
@@ -220,6 +226,7 @@ def main(argv=None):
     ):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--made-for-kids", choices=("yes", "no"), required=True)
+    parser.add_argument("--require-serial-jit-gate", action="store_true")
     args = parser.parse_args(argv)
     key = lambda path: Path(path).read_text(encoding="ascii").strip()
     result = sign_caption_lane_publish_authorization(
@@ -237,6 +244,7 @@ def main(argv=None):
         publish_public_key_path=args.publish_public_key,
         authorized_by=args.authorized_by,
         made_for_kids=args.made_for_kids == "yes",
+        require_serial_jit_gate=args.require_serial_jit_gate,
     )
     print("ASTRA_CAPTION_LANE_PUBLISH_SIGNED=" + json.dumps(result, sort_keys=True))
 
