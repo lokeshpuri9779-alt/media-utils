@@ -1,5 +1,9 @@
 import os
+import sys
+import tempfile
 import unittest
+from pathlib import Path
+from types import ModuleType
 from unittest.mock import patch
 
 from astra_v2.production_readiness import assess, GATES
@@ -31,7 +35,25 @@ class ProductionReadinessTests(unittest.TestCase):
         }, clear=True):
             result = assess()
         self.assertTrue(result["ai_generation"]["passed"])
-        self.assertEqual(result["ai_generation"]["reason"], "free_provider_enabled")
+        self.assertEqual(result["ai_generation"]["reason"], "free_remote_provider_enabled")
+
+    def test_verified_local_qwen_runtime_passes_generation_capability_gate(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model = Path(directory) / "Qwen3-4B-Q4_K_M.gguf"
+            model.write_bytes(b"test model placeholder")
+            modules = {"llama_cpp": ModuleType("llama_cpp"), "huggingface_hub": ModuleType("huggingface_hub")}
+            with patch.dict(os.environ, {"ASTRA_LOCAL_QWEN_MODEL_PATH": str(model)}, clear=True), patch.dict(sys.modules, modules):
+                result = assess()
+            self.assertTrue(result["ai_generation"]["passed"])
+            self.assertEqual(result["ai_generation"]["reason"], "local_qwen_runtime_verified")
+
+    def test_local_qwen_path_without_runtime_does_not_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            model = Path(directory) / "Qwen3-4B-Q4_K_M.gguf"
+            model.write_bytes(b"test model placeholder")
+            with patch.dict(os.environ, {"ASTRA_LOCAL_QWEN_MODEL_PATH": str(model)}, clear=True), patch.dict(sys.modules, {"llama_cpp": None, "huggingface_hub": None}):
+                result = assess()
+            self.assertFalse(result["ai_generation"]["passed"])
 
     def test_paid_openai_opt_in_alone_does_not_pass_free_provider_gate(self):
         with patch.dict(os.environ, {
@@ -41,7 +63,7 @@ class ProductionReadinessTests(unittest.TestCase):
         }, clear=True):
             result = assess()
         self.assertFalse(result["ai_generation"]["passed"])
-        self.assertEqual(result["ai_generation"]["reason"], "no_free_provider_enabled")
+        self.assertEqual(result["ai_generation"]["reason"], "no_free_provider_enabled_or_local_runtime_unverified")
 
 
 if __name__ == "__main__":
