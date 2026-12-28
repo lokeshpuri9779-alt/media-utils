@@ -108,6 +108,56 @@ def build_handoff(story, scene_plan, *, narration_path=None):
     return handoff
 
 
+
+def build_handoff_from_candidate(candidate, *, narration_path=None):
+    """Adapt a real ASTRA review candidate into a Cinetic handoff without inventing visuals.
+
+    ASTRA's current local generator supplies ordered narration beats, not authored
+    art direction. Each visual_intent is therefore explicitly a direction for
+    Cinetic to visualize the spoken beat literally; it is not represented as an
+    existing or approved asset.
+    """
+    if not isinstance(candidate, dict):
+        raise ValueError("candidate_must_be_an_object")
+    for flag in ("approved", "production_ready", "published"):
+        if candidate.get(flag) is not False:
+            raise ValueError(f"review_candidate_requires_{flag}_false")
+    raw_scenes = candidate.get("performance_scenes")
+    if not isinstance(raw_scenes, list) or not raw_scenes or len(raw_scenes) > 30:
+        raise ValueError("candidate_performance_scenes_must_contain_1_to_30_scenes")
+    scene_plan = []
+    for index, scene in enumerate(raw_scenes, start=1):
+        if not isinstance(scene, dict):
+            raise ValueError(f"candidate_scene_{index}_must_be_an_object")
+        speech = _text(scene.get("speech"), f"candidate_scene_{index}_speech", required=True)
+        role = _text(scene.get("role"), f"candidate_scene_{index}_role", required=True, limit=100)
+        scene_plan.append({
+            "headline": role.replace("_", " ").upper(),
+            "speech": speech,
+            "visual": (
+                "Create a literal, clearly readable visual that illustrates this spoken beat: "
+                + speech
+                + ". Do not add facts, people, locations, numbers, or events not stated in the approved story."
+            ),
+            "label": role.replace("_", " ").upper(),
+            "sub": _text(candidate.get("premise"), "candidate_premise", limit=1000),
+            "min_duration": 0,
+        })
+    sources = candidate.get("research_sources", [])
+    if sources is None:
+        sources = []
+    if not isinstance(sources, list):
+        raise ValueError("candidate_research_sources_must_be_a_list")
+    story = {
+        "title": candidate.get("title"),
+        "genre": candidate.get("lane") or candidate.get("structure_name") or "",
+        "hook": scene_plan[0]["speech"],
+        "question": candidate.get("question") or "",
+        "answer": candidate.get("premise") or "",
+        "sources": sources,
+    }
+    return build_handoff(story, scene_plan, narration_path=narration_path)
+
 def render_brief(handoff):
     story = handoff["story"]
     lines = [
