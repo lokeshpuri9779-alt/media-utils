@@ -168,5 +168,5 @@ Design and acceptance criteria: [docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md](docs
 [x] Carry the generator's explicit editorial evidence classification into the renderer manifest.
 [x] Permit source-free review eligibility only for explicitly non-factual creative lanes; factual/claim-sensitive lanes remain source-required.
 [x] Add regression tests proving the creative exemption works only when all editorial flags match and factual lanes cannot claim it.
-[x] Acceptance workflow passed (run 52230555502; compile + 17 tests).
+[x] Acceptance workflow passed (run 52230555502; compile + 18 tests).
 [ ] Inspect a newly scheduled batch artifact after this change; verify manifest classification, source policy, ffprobe and acceptance report against the actual MP4. Review eligibility is not publication approval.
