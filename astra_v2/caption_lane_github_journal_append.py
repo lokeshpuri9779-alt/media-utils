@@ -2,7 +2,7 @@
 
 Dry-run is the default and never creates Git objects or updates a ref.
 A real append requires both --write and ASTRA_SERIAL_JOURNAL_WRITE=1; the
-GitHub adapter then independently verifies branch protection and uses CAS.
+GitHub adapter uses exact-ref compare-and-swap and post-write readback.
 This module never authorizes publication or invokes YouTube.
 """
 from __future__ import annotations
