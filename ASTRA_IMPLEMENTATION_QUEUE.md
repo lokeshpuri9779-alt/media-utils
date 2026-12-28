@@ -158,3 +158,6 @@ Design and acceptance criteria: [docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md](docs
 [x] Run the isolated acceptance workflow successfully (run 52228528086; compile + six tests passed). [ ] Apply the gate to an ASTRA-originated sample with real narration, captions, and source metadata before deciding whether any optional renderer qualifies.
 
 [x] Harden the renderer gate with required MP4 SHA-256 verification, structural SRT/timing checks, and HTTP(S)-only source URL validation; add regression cases. CI passed on run 52228869384 (compile + 11 tests).
+
+
+[x] Wire the existing nine-lane ASTRA caption batch to produce an MP4 hash/provenance manifest and ffprobe report, then attach a fail-closed renderer acceptance JSON to each review artifact. Acceptance failure is recorded as review-blocked and does not stop artifact upload or alter publishing. [x] Add manifest-builder regression tests (4/4 passed locally); CI workflow updated to run both manifest and gate tests. [ ] Inspect the first scheduled batch artifact containing renderer-acceptance.json and confirm the real-world gate outcome; sources remain mandatory for review eligibility.
