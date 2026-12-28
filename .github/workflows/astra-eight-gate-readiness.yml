@@ -70,9 +70,20 @@ jobs:
           )
           if not isinstance(model, str) or not Path(model).is_file():
               raise SystemExit("Pinned Qwen model is not present in the restored cache")
+          # Match the production generator's CPU runtime settings and execute a
+          # tiny inference so an import-only or ABI-broken runtime cannot pass.
+          llm = Llama(
+              model_path=model, n_ctx=4096, n_threads=2,
+              n_batch=512, verbose=False,
+          )
+          smoke = llm.create_completion(
+              prompt="1 + 1 =", max_tokens=2, temperature=0.0,
+          )
+          if not isinstance(smoke, dict) or not isinstance(smoke.get("choices"), list) or not smoke["choices"]:
+              raise SystemExit("Pinned Qwen runtime did not complete the inference smoke test")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
               env.write(f"ASTRA_LOCAL_QWEN_MODEL_PATH={model}\n")
-          print("Pinned local Qwen model and llama.cpp runtime are available.")
+          print("Pinned local Qwen model loaded and completed a CPU inference smoke test.")
           PY
       - name: Run fail-closed readiness regression tests
         run: python -m unittest discover -s tests -p test_astra_production_readiness.py -v
