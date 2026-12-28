@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from astra_v2.cinetic_handoff import build_handoff, write_handoff, SCHEMA
+from astra_v2.cinetic_handoff import build_handoff, build_handoff_from_candidate, write_handoff, SCHEMA
 
 
 class CineticHandoffTests(unittest.TestCase):
