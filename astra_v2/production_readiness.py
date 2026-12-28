@@ -106,7 +106,6 @@ def _load_optional_json(env_name):
 
 
 def main():
-    story_path = os.getenv("ASTRA_AUDIT_STORY", "").strip()
     story = _load_optional_json("ASTRA_AUDIT_STORY")
     history_path = os.getenv("ASTRA_AUDIT_HISTORY", "data/story_history.jsonl")
     history = _load_story_history(history_path)
