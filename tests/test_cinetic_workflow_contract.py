@@ -35,6 +35,14 @@ class CineticWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("YOUTUBE_TOKEN", batch.upper())
         self.assertNotIn("astra-v2-publish", batch)
 
+    def test_performance_renderer_exports_scene_timing_sidecar_for_canary(self):
+        pipeline = (ROOT / "astra_v2/caption_short_pipeline.py").read_text(encoding="utf-8")
+        contract = (ROOT / "astra_v2/performance_short_contract.py").read_text(encoding="utf-8")
+        self.assertIn("_write_scene_caption_manifest(output_path, result)", pipeline)
+        self.assertIn('"source_scene_id": str(scene.get("scene_id")', contract)
+        self.assertIn('"start": start, "end": end, "caption": caption, "scene_id": scene_id', pipeline)
+        self.assertIn('with_suffix(".captions.json")', pipeline)
+
     def test_upstream_tooling_does_not_enter_production_requirements(self):
         requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
         self.assertNotIn("skia-python", requirements)
