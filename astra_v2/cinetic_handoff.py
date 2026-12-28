@@ -66,6 +66,7 @@ def build_handoff(story, scene_plan, *, narration_path=None):
             raise ValueError(f"scene_{index}_duration_invalid")
         scenes.append({
             "scene_id": f"scene-{index + 1:02d}",
+            "source_scene_id": _text(raw.get("source_scene_id"), f"scene_{index}_source_scene_id", required=True, limit=200),
             "headline": _text(raw.get("headline"), f"scene_{index}_headline", required=True),
             "narration": _text(raw.get("speech"), f"scene_{index}_speech", required=True),
             "visual_intent": _text(raw.get("visual"), f"scene_{index}_visual", required=True),
@@ -133,6 +134,7 @@ def build_handoff_from_candidate(candidate, *, narration_path=None):
         role = _text(scene.get("role"), f"candidate_scene_{index}_role", required=True, limit=100)
         scene_plan.append({
             "headline": role.replace("_", " ").upper(),
+            "source_scene_id": _text(scene.get("scene_id") or scene.get("id") or f"scene_{index:02d}", f"candidate_scene_{index}_source_scene_id", required=True, limit=200),
             "speech": speech,
             "visual": (
                 "Create a literal, clearly readable visual that illustrates this spoken beat: "
