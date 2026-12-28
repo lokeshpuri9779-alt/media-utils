@@ -1,6 +1,7 @@
 """Render an opt-in Cinetic review MP4 from an ASTRA handoff, narration and timed SRT."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -185,6 +186,7 @@ def _write_srt_from_astra_manifest(manifest_path, handoff_path, destination):
             or manifest.get("caption_coverage_complete") is not True
             or manifest.get("scene_caption_coverage_complete") is not True
             or manifest.get("fps") != 30
+            or not re.fullmatch(r"[0-9a-f]{64}", str(manifest.get("source_video_sha256") or ""))
             or not isinstance(rows, list) or not rows):
         raise ValueError("astra_caption_manifest_missing_complete_burned_in_cues")
     scenes = handoff.get("scenes") or []
@@ -224,6 +226,10 @@ def render_from_astra_mp4(handoff_path, source_mp4, captions_json, output_path, 
     source_mp4 = Path(source_mp4)
     if not source_mp4.is_file():
         raise FileNotFoundError("astra_source_mp4_missing")
+    manifest = json.loads(Path(captions_json).read_text(encoding="utf-8"))
+    actual_digest = hashlib.sha256(source_mp4.read_bytes()).hexdigest()
+    if manifest.get("source_video_sha256") != actual_digest:
+        raise ValueError("caption_manifest_source_mp4_checksum_mismatch")
     with tempfile.TemporaryDirectory(prefix="astra-cinetic-source-") as tmp:
         audio = Path(tmp) / "astra-narration.wav"
         srt = Path(tmp) / "astra-captions.srt"
