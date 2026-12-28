@@ -44,6 +44,11 @@ jobs:
         with:
           ref: main
 
+      - name: Install ffprobe for signed bundle duration verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Verify source run identity
         env:
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}

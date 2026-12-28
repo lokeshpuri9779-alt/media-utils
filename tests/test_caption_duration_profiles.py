@@ -1,7 +1,8 @@
 import unittest
 
 from astra_v2.caption_duration_profiles import (
-    LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, profile_for, validate_duration_profile,
+    LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, LOKI_SHORT_MAX_60,
+    profile_for, validate_duration_profile,
 )
 
 
@@ -25,11 +26,25 @@ class CaptionDurationProfileTests(unittest.TestCase):
             self.assertTrue(result["valid"])
             self.assertTrue(result["within_profile"])
 
-    def test_publisher_any_duration_has_no_short_length_band(self):
+    def test_publisher_any_duration_has_no_minimum_but_stays_under_60(self):
         candidate = {"caption_duration_profile": PUBLISHER_ANY_DURATION}
-        for duration in (0.01, 35, 60, 180, 3600, 1_000_000_000_000):
+        for duration in (0.001, 1, 35, 59.999):
             result = validate_duration_profile(candidate, duration)
             self.assertTrue(result["within_profile"])
+            self.assertFalse(result["publisher_eligible"])
+        for duration in (60, 60.001, 180):
+            self.assertFalse(validate_duration_profile(candidate, duration)["within_profile"])
+
+    def test_loki_shorts_have_no_minimum_and_strictly_under_60_second_ceiling(self):
+        candidate = {"caption_duration_profile": LOKI_SHORT_MAX_60}
+        for duration in (0.001, 0.1, 1, 5, 15, 35, 59.999):
+            result = validate_duration_profile(candidate, duration)
+            self.assertTrue(result["within_profile"])
+            self.assertFalse(result["production_approved"])
+            self.assertFalse(result["publisher_eligible"])
+        for duration in (0, -0.001, 60, 60.001, 180):
+            result = validate_duration_profile(candidate, duration)
+            self.assertFalse(result["within_profile"])
             self.assertFalse(result["publisher_eligible"])
 
     def test_unknown_profile_fails_closed(self):

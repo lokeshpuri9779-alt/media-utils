@@ -15,9 +15,13 @@ COORDINATOR = (ROOT / ".github/workflows/astra-caption-nine-lane-coordinator.yml
 
 
 class AstraDocumentationContractTests(unittest.TestCase):
-    def test_runtime_policy_does_not_impose_a_fixed_short_duration(self):
+    def test_loki_policy_has_no_minimum_and_inclusive_60_second_ceiling(self):
+        self.assertIn("loki_short_max_60_v1", RUNTIME)
+        self.assertIn("no minimum runtime", RUNTIME)
+        self.assertIn("no longer\nthan 60 seconds", RUNTIME)
+        self.assertIn("exactly 60.000 seconds is valid", RUNTIME)
         self.assertIn("publisher_any_duration_v1", RUNTIME)
-        self.assertIn("There is no universal 50–60 second target", RUNTIME)
+        self.assertIn("--duration-profile loki_short_max_60_v1", BATCH)
         self.assertNotIn("All production Shorts must finish", RUNTIME)
 
     def test_release_docs_do_not_claim_bundle_auto_publishes(self):

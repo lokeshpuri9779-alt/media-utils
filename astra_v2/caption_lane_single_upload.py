@@ -14,6 +14,8 @@ import json
 import os
 from pathlib import Path
 import re
+import subprocess
+import math
 import time
 
 from astra_v2.caption_lane_publish_authorization import (
@@ -31,6 +33,23 @@ def _sha256(path: Path) -> str:
         for chunk in iter(lambda: stream.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def probe_video_duration(path: str | Path) -> float:
+    """Read the encoded MP4 duration and enforce the global Shorts ceiling."""
+    try:
+        result = subprocess.run(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+             "-of", "json", str(path)],
+            check=True, capture_output=True, text=True, timeout=20,
+        )
+        duration = float(json.loads(result.stdout)["format"]["duration"])
+    except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError,
+            json.JSONDecodeError) as exc:
+        raise ValueError("caption_lane_video_duration_probe_failed") from exc
+    if not math.isfinite(duration) or duration <= 0 or duration >= 60:
+        raise ValueError("caption_lane_video_duration_must_be_under_60_seconds")
+    return duration
 
 
 def _write_once(path: Path, value: dict) -> None:
@@ -147,6 +166,9 @@ def publish_caption_lane_once(
     for field, digest in actual.items():
         if digest != evidence.get(field):
             raise ValueError("caption_lane_upload_file_digest_mismatch:" + field)
+    # Enforce the platform-wide Shorts limit against the actual encoded file,
+    # independently of legacy candidate profile metadata or signed receipts.
+    probe_video_duration(video_path)
     candidate = json.loads(candidate_path.read_text(encoding="utf-8"))
     if candidate.get("content_id") != candidate_id:
         raise ValueError("caption_lane_source_candidate_identity_mismatch")

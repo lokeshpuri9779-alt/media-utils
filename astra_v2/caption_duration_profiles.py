@@ -6,11 +6,14 @@ import math
 LEGACY_REVIEW = "legacy_review_28_40_v1"
 PUBLISHER_SHORT = "publisher_short_50_60_v1"  # legacy identifier retained for existing signed bundles
 PUBLISHER_ANY_DURATION = "publisher_any_duration_v1"
+LOKI_SHORT_MAX_60 = "loki_short_max_60_v1"
 PROFILES = {
     LEGACY_REVIEW: (28.0, 40.0, True, True),
     PUBLISHER_SHORT: (45.0, 65.0, False, False),
     # No minimum duration; Shorts must remain strictly below 60 seconds.
     PUBLISHER_ANY_DURATION: (0.0, 60.0, False, False),
+    # LOKI Shorts: positive duration, strictly below 60 seconds, no minimum.
+    LOKI_SHORT_MAX_60: (0.0, 60.0, False, False),
 }
 
 

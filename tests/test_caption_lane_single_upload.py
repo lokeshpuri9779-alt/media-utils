@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from astra_v2.caption_lane_single_upload import publish_caption_lane_once
+from astra_v2.caption_lane_single_upload import publish_caption_lane_once, probe_video_duration
 from astra_v2.caption_lane_attempt_ledger import reserve_upload_attempt
 
 NOW = datetime(2026, 12, 13, 12, 0, tzinfo=timezone.utc)
@@ -84,8 +84,14 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         }
         self.fake = FakeYoutube(CHANNEL)
         self.ledger_path = self.root / "astra_caption_upload_attempts.json"
+        self.duration_patch = patch(
+            "astra_v2.caption_lane_single_upload.probe_video_duration",
+            return_value=12.5,
+        )
+        self.duration_patch.start()
 
     def tearDown(self):
+        self.duration_patch.stop()
         self.tmp.cleanup()
 
     def reserve_attempt(self):
@@ -130,6 +136,12 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                 attempt_ledger_path=self.ledger_path if execute and self.ledger_path.exists() else None,
                 **kwargs,
             )
+
+    def test_duration_just_below_60_seconds_is_accepted_for_review(self):
+        self.duration_patch.return_value = 59.999
+        result = self.call()
+        self.assertEqual(result["status"], "dry_run_ready_no_upload")
+        self.assertEqual(self.fake.upload_calls, 0)
 
     def test_dry_run_does_not_authorize_or_upload(self):
         result = self.call()
@@ -264,6 +276,21 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "durable_attempt_ledger_required"):
                 self.call(execute=True, reserve=False)
         self.assertEqual(self.fake.upload_calls, 0)
+
+
+
+class CaptionVideoDurationProbeTests(unittest.TestCase):
+    def test_exactly_60_seconds_is_rejected(self):
+        fake_result = type("ProbeResult", (), {"stdout": json.dumps({"format": {"duration": "60.0"}})})()
+        with mock_patch("astra_v2.caption_lane_single_upload.subprocess.run", return_value=fake_result):
+            with self.assertRaisesRegex(ValueError, "video_duration_must_be_under_60_seconds"):
+                probe_video_duration("candidate.mp4")
+
+    def test_duration_over_60_seconds_is_rejected(self):
+        fake_result = type("ProbeResult", (), {"stdout": json.dumps({"format": {"duration": "60.001"}})})()
+        with mock_patch("astra_v2.caption_lane_single_upload.subprocess.run", return_value=fake_result):
+            with self.assertRaisesRegex(ValueError, "video_duration_must_be_under_60_seconds"):
+                probe_video_duration("candidate.mp4")
 
 
 if __name__ == "__main__":
