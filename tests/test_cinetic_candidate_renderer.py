@@ -48,15 +48,15 @@ class CineticCandidateRendererTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             srt = Path(tmp) / "captions.srt"
             srt.write_text(
-                "1\n00:00:00,000 --> 00:00:01,000\nSunlight arrives.\n\n"
-                "2\n00:00:01,000 --> 00:00:02,000\nCharge begins to move.\n",
+                "1\\n00:00:00,000 --> 00:00:01,000\\nSunlight arrives.\\n\\n"
+                "2\\n00:00:01,000 --> 00:00:02,000\\nCharge begins to move.\\n",
                 encoding="utf-8")
             cues = parse_srt(srt)
             self.assertEqual(len(cues), 2)
             self.assertEqual(cues[1]["start"], 1.0)
             srt.write_text(
-                "1\n00:00:00,000 --> 00:00:01,500\nOne.\n\n"
-                "2\n00:00:01,000 --> 00:00:02,000\nTwo.\n",
+                "1\\n00:00:00,000 --> 00:00:01,500\\nOne.\\n\\n"
+                "2\\n00:00:01,000 --> 00:00:02,000\\nTwo.\\n",
                 encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "overlapping"):
                 parse_srt(srt)
@@ -75,12 +75,15 @@ class CineticCandidateRendererTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "astra-short.mp4"
+            output.write_bytes(b"test-rendered-mp4-bytes")
             result = _write_scene_caption_manifest(str(output), report)
             sidecar = json.loads(output.with_suffix(".captions.json").read_text(encoding="utf-8"))
             self.assertEqual(result["scene_count"], 2)
             self.assertTrue(sidecar["caption_coverage_complete"])
             self.assertEqual(sidecar["captions"][1]["scene_id"], "explain")
             self.assertEqual(sidecar["captions"][1]["start"], 2.8)
+            self.assertEqual(sidecar["source_video_sha256"],
+                             hashlib.sha256(output.read_bytes()).hexdigest())
 
     def test_studio_scene_timeline_rejects_missing_source_scene_identity(self):
         report = {
