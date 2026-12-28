@@ -5,6 +5,7 @@ This is a local operator-invoked workflow. It does not upload or publish.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -76,6 +77,7 @@ def _write_scene_caption_manifest(output_path: str, report: dict) -> dict:
         "schema_version": 1,
         "source_renderer": report.get("renderer"),
         "fps": 30,
+        "source_video_sha256": hashlib.sha256(Path(output_path).read_bytes()).hexdigest(),
         "burned_in": True,
         "caption_coverage_complete": qa.get("covered_scenes") == qa.get("scene_count"),
         "scene_caption_coverage_complete": len(rows) == qa.get("scene_count"),
