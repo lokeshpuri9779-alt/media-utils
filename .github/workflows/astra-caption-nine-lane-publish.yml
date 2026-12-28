@@ -1,0 +1,77 @@
+name: ASTRA Caption - Nine-Lane Serial YouTube Publisher (Dry Run Only)
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_json:
+        description: Exact nine-entry manifest of sealed release-bundle runs to validate
+        required: true
+        type: string
+      mode:
+        description: This prototype validates only; live batch dispatch is intentionally unavailable
+        required: true
+        type: choice
+        options:
+          - dry_run_only
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: astra-v2-nine-lane-publish-orchestrator
+  cancel-in-progress: false
+
+jobs:
+  validate-nine-lane-manifest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out ASTRA
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Require main ref and dry-run mode
+        env:
+          MODE: ${{ inputs.mode }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/main"
+          test "$MODE" = "dry_run_only"
+          echo "Dry-run only: this workflow cannot dispatch publishers or upload Shorts."
+
+      - name: Validate manifest and all nine sealed release runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MANIFEST_JSON: ${{ inputs.manifest_json }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/astra-nine-publish"
+          printf '%s' "$MANIFEST_JSON" > "$RUNNER_TEMP/astra-nine-publish/manifest-input.json"
+          python - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          from astra_v2.caption_lane_batch_manifest import validate_manifest
+          root = Path(os.environ["RUNNER_TEMP"]) / "astra-nine-publish"
+          manifest = validate_manifest(json.loads((root / "manifest-input.json").read_text()))
+          repo = os.environ["GITHUB_REPOSITORY"]
+          wf = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/workflows/astra-caption-release-bundle.yml"],text=True))
+          if wf.get("path") != ".github/workflows/astra-caption-release-bundle.yml":
+              raise SystemExit("Dedicated release-bundle workflow identity invalid")
+          for entry in manifest["entries"]:
+              run = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs/{entry['source_run_id']}"],text=True))
+              if run.get("workflow_id") != wf.get("id") or run.get("status") != "completed" or run.get("conclusion") != "success":
+                  raise SystemExit("Unverified or unsuccessful release source run: "+entry["source_run_id"])
+              if run.get("head_branch") != "main" or (run.get("head_repository") or {}).get("full_name") != repo:
+                  raise SystemExit("Release source must be this repository's main branch")
+              expected = "astra-caption-release-bundle-" + entry["source_run_id"]
+              if entry["artifact_name"] != expected:
+                  raise SystemExit("Release artifact name mismatch")
+              artifacts = json.loads(subprocess.check_output(["gh","api",f"repos/{repo}/actions/runs/{entry['source_run_id']}/artifacts"],text=True)).get("artifacts",[])
+              if not any(a.get("name")==expected and a.get("expired") is False for a in artifacts):
+                  raise SystemExit("Exact release artifact missing or expired")
+          (root/"manifest.json").write_text(json.dumps(manifest,sort_keys=True,indent=2)+"\n")
+          print("Dry-run validation passed for all nine sealed release runs and artifacts. No publisher was dispatched.")
+          PY
