@@ -112,5 +112,50 @@ class EditorialReviewerTests(unittest.TestCase):
         self.assertIn("ai_editorial_rejection", result["issues"])
 
 
+
+    def test_openrouter_free_review_uses_only_the_free_router_and_manifest_gate(self):
+        import json
+        response = {"choices": [{"finish_reason": "stop", "message": {
+            "content": '{"decision":"approve","reasons":["Clear causal narrative"]}'
+        }}]}
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_FREE_CONFIRMED": "0",
+            "ASTRA_GROQ_FREE_CONFIRMED": "0",
+            "ASTRA_OPENROUTER_ENABLED": "1",
+            "OPENROUTER_API_KEY": "test-openrouter-key",
+            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
+        }, clear=True), patch(
+            "astra_v2.independent_editorial_reviewer.candidate_issues", return_value=[]
+        ), patch(
+            "astra_v2.independent_editorial_reviewer.review_decision", return_value=[]
+        ) as gate:
+            def transport(request):
+                self.assertEqual(request.full_url, "https://openrouter.ai/api/v1/chat/completions")
+                self.assertEqual(request.get_header("Authorization"), "Bearer test-openrouter-key")
+                body = json.loads(request.data.decode("utf-8"))
+                self.assertEqual(body["model"], "openrouter/free")
+                self.assertEqual(body["response_format"], {"type": "json_object"})
+                return response
+            result = assess(self.story, transport=transport)
+        self.assertTrue(result["approved"])
+        self.assertIn("Openrouter", result["record"]["reviewer"])
+        self.assertEqual(result["record"]["review_model"], "openrouter/free")
+        gate.assert_called_once()
+
+    def test_openrouter_review_fails_closed_without_key_or_free_model(self):
+        with patch.dict(os.environ, {
+            "ASTRA_GEMINI_FREE_CONFIRMED": "0",
+            "ASTRA_GROQ_FREE_CONFIRMED": "0",
+            "ASTRA_OPENROUTER_ENABLED": "1",
+            "OPENROUTER_API_KEY": "test-openrouter-key",
+            "ASTRA_OPENROUTER_MODEL": "paid/model",
+        }, clear=True), patch(
+            "astra_v2.independent_editorial_reviewer.candidate_issues", return_value=[]
+        ):
+            result = assess(self.story, transport=lambda request: self.fail("must fail closed"))
+        self.assertFalse(result["approved"])
+        self.assertEqual(result["issues"], ["reviewer_unavailable"])
+        self.assertIsNone(result["record"])
+
 if __name__ == "__main__":
     unittest.main()
