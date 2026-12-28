@@ -93,7 +93,11 @@ class PerformanceShortContractTests(unittest.TestCase):
         self.assertEqual(len(to_renderer_beats(normalized)), 7)
 
     def test_adapts_to_seven_studio_scenes_without_approval(self):
-        beats = to_renderer_beats(sample_outline())
+        outline = sample_outline()
+        outline["scenes"][0]["scene_id"] = "rayvan_hook"
+        beats = to_renderer_beats(outline)
+        self.assertEqual(beats[0]["source_scene_id"], "rayvan_hook")
+        self.assertEqual(beats[1]["source_scene_id"], "scene_02")
         self.assertEqual(len(beats), 7)
         self.assertEqual(beats[0]["duration"], 7.5)
         self.assertEqual(beats[0]["story_beat"], "reveal")
