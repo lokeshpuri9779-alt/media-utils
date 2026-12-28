@@ -27,3 +27,22 @@ The input scene plan must contain `headline`, `speech`, and `visual` for each sc
 - Preserve ASTRA narration and scene order unless an editor explicitly approves a change.
 - No YouTube OAuth, publishing credentials, signing keys, upload queue, or publishing action is available to this module.
 - The exporter is optional and is not invoked by scheduled workflows.
+
+
+## ASTRA-rendered canary path
+
+`tools/cinetic_candidate_renderer.py` now has a strict source-MP4 mode. It consumes the already-rendered ASTRA MP4 and its matching `.captions.json` sidecar, extracts the original narration audio stream, and maps Cinetic scene changes from the sidecar's exact `scene_id` and caption timestamps. It does not synthesize replacement narration or estimate scene boundaries from word counts.
+
+Example:
+
+```bash
+python tools/cinetic_candidate_renderer.py \
+  --handoff runtime-artifacts/cinetic-handoff/cinetic-handoff.json \
+  --source-mp4 output/science_explained/rayvan-short.mp4 \
+  --captions-json output/science_explained/rayvan-short.captions.json \
+  --scripts third_party/cinetic/skills/cinetic-studio/scripts \
+  --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+  --output runtime-artifacts/cinetic/review-only-cinetic.mp4
+```
+
+The handoff preserves the source ASTRA scene IDs so the caption sidecar can be matched without guessing. The source MP4 must contain a decodable, non-silent narration stream, and every handoff scene must have caption timing coverage. The output is review-only and still requires the renderer acceptance gate and human visual/editorial review. The isolated CI test uses synthetic fixture media to validate the mechanics; it is not evidence that a live ASTRA production artifact has already passed the Cinetic canary.
