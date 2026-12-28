@@ -68,7 +68,7 @@ class RendererAcceptanceGateTests(unittest.TestCase):
         probe = json.loads(json.dumps(self.probe))
         probe["format"]["duration"] = "59.999"
         result = evaluate(probe, self.manifest, self.artifact)
-        self.assertNotIn("short_duration_must_not_exceed_60_seconds", result["issues"])
+        self.assertNotIn("short_duration_must_be_under_60_seconds", result["issues"])
 
     def test_silent_visual_smoke_is_blocked(self):
         silent = dict(self.probe)
