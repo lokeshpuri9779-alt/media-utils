@@ -34,7 +34,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         ):
             self.assertIn(lane, BATCH)
         self.assertIn("max-parallel: 9", BATCH)
-        self.assertIn("This workflow never uploads to YouTube.", BATCH)
+        self.assertIn("No YouTube upload.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
 
     def test_batch_lane_registry_matches_generator_and_aggregator(self):
