@@ -16,7 +16,7 @@ from html import unescape
 from pathlib import Path
 
 from astra_v2.caption_duration_profiles import (
-    LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, LOKI_SHORT_TARGET, PROFILES,
+    LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, LOKI_SHORT_MAX_60, PROFILES,
 )
 from astra_v2.trend_source_collector import _substantive_summary
 from urllib.parse import urlsplit
@@ -1025,7 +1025,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "NARRATIVE CONTINUITY: each scene must logically continue the previous scene; use clear referents, explain why each event follows, and make the final explanation resolve the exact question raised by the hook. Every sentence must be complete when read aloud, and every scene's final spoken sentence must end with natural terminal punctuation. Remove repeated ideas, filler, contradictions, unexplained jumps, and claims that do not follow from the setup. ",
         "PAYOFF AND ENDING: resolve the curiosity promised by the hook. End with a specific debate question, choice, or loop-friendly final thought only when it naturally fits; do not append generic engagement bait to every Short. ",
         "Keep narration concise but coherent at a steady, natural 0.95x voice rate. Do not write in disconnected caption-sized fragments; write for one uninterrupted narrator performance with natural sentence punctuation. ",
-        ("LOKI SHORT LENGTH TARGET: aim for 55–59.9 seconds of naturally spoken narration, usually about 145–160 words at this voice rate. Develop the explanation with useful specifics and examples; never pad, repeat, slow the voice, or add filler to reach the target. The encoded render must pass the same 55–59.9 second gate. " if duration_profile == LOKI_SHORT_TARGET else ""),
+        ("LOKI SHORT RUNTIME: there is no minimum duration. Let the idea determine the natural narration length; the encoded render may be any positive duration up to and including 60 seconds. Never pad, repeat, slow the voice, or add filler to reach a target. " if duration_profile == LOKI_SHORT_TARGET else ""),
         "Create deliberate cadence: alternate short punchy lines with occasional longer explanatory lines; never make every sentence or beat the same length. ",
         "Open immediately with surprise, danger, contradiction, a bold question, or an intriguing result. Avoid slow introductions and background exposition before the hook. ",
         "Every beat must change the situation or the viewer's understanding. Escalate stakes or curiosity beat by beat; end most non-final beats on a reveal, unanswered question, decision, or sharp turn. ",
