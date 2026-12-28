@@ -171,6 +171,7 @@ def to_renderer_beats(outline: dict) -> list:
             raise ValueError("performance_scene_environment_mismatch")
         beats.append({
             "headline": scene["headline"],
+            "source_scene_id": str(scene.get("scene_id") or scene.get("id") or f"scene_{len(beats) + 1:02d}"),
             "speech": scene["speech"],
             "visual": scene["visual"],
             "label": scene["label"],
