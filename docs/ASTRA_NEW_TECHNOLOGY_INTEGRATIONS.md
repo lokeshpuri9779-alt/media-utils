@@ -153,3 +153,10 @@ This closes a contract gap but does **not** mean the optional Explainer Video, H
 ### Gate hardening — 2026-12-28
 
 The acceptance contract now requires a manifest-supplied SHA-256 for the rendered MP4 and compares it to the actual file bytes. Sidecar mode validates SRT cue numbering/shape, timestamps, monotonic cue order, nonempty caption text, and that cue end-times stay within the probed video duration (250 ms tolerance). Source URLs must be HTTP(S). Regression coverage now includes hash absence/mismatch, malformed and out-of-range captions, and non-HTTP source URLs. This strengthens package integrity checks; it still does not prove spoken-word alignment, caption readability, source claim truth, or full audiovisual quality. The workflow remains isolated and review-only.
+
+
+### ASTRA caption batch acceptance wiring — 2026-12-28
+
+The nine-lane caption batch now attempts to create `renderer-manifest.json` from the generated candidate, rendered MP4 and optional `research-sources.json`. It records the MP4 SHA-256, candidate story identity, renderer identity and burned-in caption mode; it does not invent missing sources. The workflow runs `ffprobe` and the fail-closed acceptance gate, then includes `renderer-acceptance.json` in the review artifact. A blocked gate is retained as a review finding (`continue-on-error`); it does not prevent the review artifact from uploading, approve the candidate, write a production queue, or invoke the publisher. This is intentional because the gate is a review eligibility signal, not a production workflow control.
+
+The new manifest builder has four local regression tests passing. The isolated acceptance workflow now includes the builder tests and is configured to run when either the gate, builder, tests, or nine-lane workflow changes. First live scheduled artifact inspection is still pending; factual/source eligibility will correctly remain blocked when the optional source collector returns no usable source records.
