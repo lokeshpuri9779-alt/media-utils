@@ -75,7 +75,7 @@ class CineticCandidateRendererTests(unittest.TestCase):
 
     @unittest.skipUnless(__import__("os").environ.get("ASTRA_CINETIC_INTEGRATION") == "1",
                          "requires pinned Cinetic runtime and FFmpeg")
-    def test_renders_from_source_mp4_audio_and_exact_ast ra_caption_timing(self):
+    def test_renders_from_source_mp4_audio_and_exact_astra_caption_timing(self):
         repo = Path(__file__).resolve().parents[1]
         scripts = repo / "third_party/cinetic/skills/cinetic-studio/scripts"
         font = Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf")
