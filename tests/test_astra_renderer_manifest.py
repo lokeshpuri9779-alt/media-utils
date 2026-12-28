@@ -27,12 +27,26 @@ class AstraRendererManifestTests(unittest.TestCase):
     def test_builds_burned_caption_manifest_with_hash_and_sources(self):
         sources = self.root / "sources.json"
         sources.write_text(json.dumps([
-            {"title": "Publisher article", "url": "https://example.org/story", "summary": "ignored"}
+            {
+                "title": "Publisher article",
+                "url": "https://example.org/story",
+                "publisher": "Example News",
+                "publisher_domain": "example.org",
+                "published": "2026-12-28T05:00:00+00:00",
+                "summary": "A source-authored context paragraph for human verification.",
+            }
         ]), encoding="utf-8")
         result = build(str(self.candidate), str(self.video), str(sources))
         self.assertEqual(result["story_id"], "astra-story-42")
         self.assertEqual(result["caption_mode"], "burned_in")
-        self.assertEqual(result["sources"], [{"title": "Publisher article", "url": "https://example.org/story"}])
+        self.assertEqual(result["sources"], [{
+            "title": "Publisher article",
+            "url": "https://example.org/story",
+            "publisher": "Example News",
+            "publisher_domain": "example.org",
+            "published": "2026-12-28T05:00:00+00:00",
+            "summary": "A source-authored context paragraph for human verification.",
+        }])
         self.assertEqual(result["artifact_sha256"], hashlib.sha256(self.video.read_bytes()).hexdigest())
         self.assertFalse(result["published"])
 
