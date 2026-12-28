@@ -23,7 +23,8 @@ from urllib.parse import urlsplit
 
 
 def _stream_chat_completion(llm, messages, response_format=None, *, grammar=None,
-                            temperature, top_p, presence_penalty, max_tokens, attempt_label):
+                            temperature, top_p, presence_penalty, max_tokens, attempt_label,
+                            seed: int | None = None):
     """Stream local inference, reusing a precompiled grammar when supplied."""
     started = time.monotonic()
     fragments = []
@@ -37,6 +38,7 @@ def _stream_chat_completion(llm, messages, response_format=None, *, grammar=None
         top_p=top_p,
         presence_penalty=presence_penalty,
         max_tokens=max_tokens,
+        **({"seed": seed} if seed is not None else {}),
         stream=True,
     )
     for chunk in stream:
@@ -1584,6 +1586,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             **sampling,
             max_tokens=MAX_GENERATION_TOKENS,
             attempt_label=f"Generation attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
+            seed=seed + attempt,
         )
         choices = result.get("choices") or []
         choice = choices[0] if choices else {}
@@ -1600,6 +1603,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 **_generation_sampling_parameters(attempt, retry_feedback),
                 max_tokens=MAX_JSON_FALLBACK_TOKENS,
                 attempt_label=f"JSON fallback attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
+                seed=seed + attempt,
             )
             fallback_choices = fallback.get("choices") or []
             fallback_choice = fallback_choices[0] if fallback_choices else {}

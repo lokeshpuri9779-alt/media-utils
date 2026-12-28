@@ -1162,9 +1162,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         _stream_chat_completion(
             llm, [], None, grammar=grammar,
             temperature=0.7, top_p=0.9, presence_penalty=0.0,
-            max_tokens=16, attempt_label="grammar reuse test",
+            max_tokens=16, attempt_label="grammar reuse test", seed=314159,
         )
         self.assertIs(llm.kwargs["grammar"], grammar)
+        self.assertEqual(llm.kwargs["seed"], 314159)
         self.assertNotIn("response_format", llm.kwargs)
 
     def test_novelty_retry_does_not_reinclude_rejected_candidate(self):
