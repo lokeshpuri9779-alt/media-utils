@@ -41,7 +41,7 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         matrix = workflow.split("generate-and-render:", 1)[1].split(
             "steps:", 1
         )[0]
-        self.assertIn("max-parallel: 3", matrix)
+        self.assertIn("max-parallel: 9", matrix)
         for lane in (
             "brain_puzzle", "science_explained", "india_gk",
             "money_business", "mystery", "geography_gk",
