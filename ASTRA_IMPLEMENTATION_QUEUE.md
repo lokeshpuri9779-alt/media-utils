@@ -161,3 +161,12 @@ Design and acceptance criteria: [docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md](docs
 
 
 [x] Wire the existing nine-lane ASTRA caption batch to produce an MP4 hash/provenance manifest and ffprobe report, then attach a fail-closed renderer acceptance JSON to each review artifact. Acceptance failure is recorded as review-blocked and does not stop artifact upload or alter publishing. [x] Preserve source title, URL, publisher, publisher domain, publication time, and source-authored summary in the review manifest; add regression coverage. CI run 52229585898 was queued for the adapter/test change. [x] Add a daily 13:17 UTC schedule to the lightweight renderer acceptance contract workflow, retaining push/PR and manual triggers. Push-triggered CI run 52230014239 was queued at the time of this update. [ ] Inspect the first scheduled batch artifact containing renderer-acceptance.json and confirm the real-world gate outcome; sources remain mandatory for review eligibility.
+
+
+## Creative-lane renderer provenance policy — 2026-12-28
+
+[x] Carry the generator's explicit editorial evidence classification into the renderer manifest.
+[x] Permit source-free review eligibility only for explicitly non-factual creative lanes; factual/claim-sensitive lanes remain source-required.
+[x] Add regression tests proving the creative exemption works only when all editorial flags match and factual lanes cannot claim it.
+[x] Acceptance workflow passed (run 52230555502; compile + 17 tests).
+[ ] Inspect a newly scheduled batch artifact after this change; verify manifest classification, source policy, ffprobe and acceptance report against the actual MP4. Review eligibility is not publication approval.
