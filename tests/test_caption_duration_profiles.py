@@ -1,7 +1,8 @@
 import unittest
 
 from astra_v2.caption_duration_profiles import (
-    LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, profile_for, validate_duration_profile,
+    LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, LOKI_SHORT_TARGET,
+    profile_for, validate_duration_profile,
 )
 
 
@@ -30,6 +31,18 @@ class CaptionDurationProfileTests(unittest.TestCase):
         for duration in (0.01, 35, 60, 180, 3600, 1_000_000_000_000):
             result = validate_duration_profile(candidate, duration)
             self.assertTrue(result["within_profile"])
+            self.assertFalse(result["publisher_eligible"])
+
+    def test_loki_production_target_requires_55_to_under_60_seconds(self):
+        candidate = {"caption_duration_profile": LOKI_SHORT_TARGET}
+        for duration in (54.999, 60, 60.001):
+            result = validate_duration_profile(candidate, duration)
+            self.assertFalse(result["within_profile"])
+            self.assertFalse(result["publisher_eligible"])
+        for duration in (55, 57.5, 59.999):
+            result = validate_duration_profile(candidate, duration)
+            self.assertTrue(result["within_profile"])
+            self.assertFalse(result["production_approved"])
             self.assertFalse(result["publisher_eligible"])
 
     def test_unknown_profile_fails_closed(self):
