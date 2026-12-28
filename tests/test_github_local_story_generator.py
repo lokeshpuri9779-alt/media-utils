@@ -253,7 +253,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "title": "India Constitution Day history and significance",
             "summary": "Constitution Day marks the adoption of India's Constitution in 1949 by the Constituent Assembly.",
         }]
-        validate_india_gk_source_alignment(candidate, unrelated_sources, "india_gk")
+        with self.assertRaisesRegex(ValueError, "not named in any supplied source"):
+            validate_india_gk_source_alignment(candidate, unrelated_sources, "india_gk")
         aligned_sources = [{
             "title": "The Himalayas and ancient Indian geography",
             "summary": "The Himalayas form the northern mountain arc of India and influence climate, rivers, and historical trade routes.",
@@ -1878,6 +1879,40 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("very first spoken hook", prompt)
         self.assertNotIn("OPTIONAL SOURCE CONTEXT", prompt)
 
+
+    def test_science_explainer_generation_gate_rejects_unrelated_sources(self):
+        candidate = {
+            "title": "Quantum Computing for Drug Discovery",
+            "premise": "Quantum methods may help model molecular interactions.",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Can quantum computing help drug discovery?"},
+                {"role": "surprising_fact", "speech": "Researchers study molecular interactions."},
+            ],
+        }
+        unrelated = [{
+            "title": "Mistral AI launches research unit",
+            "summary": "The company will develop open tools for researchers.",
+        }]
+        with self.assertRaisesRegex(ValueError, "no relevant source lead"):
+            require_science_source_alignment(candidate, unrelated, "science_explained")
+
+    def test_science_explainer_generation_gate_accepts_topical_source_lead(self):
+        candidate = {
+            "title": "Photosynthesis Captures Light",
+            "premise": "Chlorophyll absorbs light during photosynthesis.",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "How do plants capture light?"},
+                {"role": "surprising_fact", "speech": "Chlorophyll absorbs light during photosynthesis."},
+            ],
+        }
+        sources = [{
+            "title": "Photosynthesis: how chlorophyll captures light",
+            "summary": "Plants use chlorophyll to absorb light energy during photosynthesis.",
+        }]
+        result = require_science_source_alignment(candidate, sources, "science_explained")
+        self.assertEqual(result["status"], "possible_lexical_overlap_for_review")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
 
     def test_science_source_lexical_mismatch_is_advisory(self):
         candidate = {"title": "Why Ice Floats", "premise": "Ice is less dense than liquid water."}
