@@ -142,6 +142,89 @@ class CaptionLanePlatformObserverTests(unittest.TestCase):
         self.assertEqual(verified["platform_duplicate_check"], "clear")
         self.assertFalse(verified["published"])
 
+    def test_serial_jit_gate_is_revalidated_and_bound_into_signed_receipt(self):
+        from datetime import timedelta
+        from astra_v2.caption_lane_serial_journal import SCHEMA as JOURNAL_SCHEMA
+
+        journal_path = self.root / "serial-journal.json"
+        candidate_path = self.root / "candidate.json"
+        journal_path.write_text(json.dumps({
+            "schema": JOURNAL_SCHEMA,
+            "initial_state_commit": "a" * 40,
+            "events": [],
+        }))
+        candidate_path.write_text(json.dumps({
+            "candidate_id": "candidate-1",
+            "content_type": "brain_puzzle",
+        }))
+        self.fresh.update({
+            "authorization_verified": True,
+            "authorization_expires_at": (NOW + timedelta(minutes=10)).isoformat(),
+            "snapshot": {
+                "source_branch": "astra-state",
+                "source_commit": "a" * 40,
+                "fetched_at": (NOW - timedelta(seconds=30)).isoformat(),
+                "age_seconds": 30,
+                "sha256": "d" * 64,
+            },
+            "projection_sha256": "e" * 64,
+            "admission": {"admission_preflight": "pass"},
+            "fresh_duplicate_history_checked": True,
+            "fresh_internal_daily_quota_and_spacing_checked": True,
+            "external_platform_duplicate_check_required": True,
+        })
+        (self.bundle / "caption-lane-fresh-preflight.json").write_text(json.dumps(self.fresh))
+        result = self.observe(
+            serial_journal_path=journal_path,
+            serial_candidate_path=candidate_path,
+        )
+        self.assertTrue(result["serial_jit_gate_bound"])
+        verified = verify_caption_lane_platform_preflight(
+            bundle_dir=self.bundle, receipt_path=self.output,
+            trusted_public_key=self.public_path.read_text(),
+            expected_channel_id=CHANNEL, now=NOW,
+        )
+        self.assertRegex(verified["serial_jit_gate_sha256"], r"^[0-9a-f]{64}$")
+
+    def test_serial_jit_gate_rejects_wrong_next_lane_before_youtube_observation(self):
+        from datetime import timedelta
+        from astra_v2.caption_lane_serial_journal import SCHEMA as JOURNAL_SCHEMA
+
+        journal_path = self.root / "serial-journal.json"
+        candidate_path = self.root / "candidate.json"
+        journal_path.write_text(json.dumps({
+            "schema": JOURNAL_SCHEMA,
+            "initial_state_commit": "a" * 40,
+            "events": [],
+        }))
+        candidate_path.write_text(json.dumps({
+            "candidate_id": "candidate-1",
+            "content_type": "science_explained",
+        }))
+        self.fresh.update({
+            "authorization_verified": True,
+            "authorization_expires_at": (NOW + timedelta(minutes=10)).isoformat(),
+            "snapshot": {
+                "source_branch": "astra-state",
+                "source_commit": "a" * 40,
+                "fetched_at": (NOW - timedelta(seconds=30)).isoformat(),
+                "age_seconds": 30,
+                "sha256": "d" * 64,
+            },
+            "projection_sha256": "e" * 64,
+            "admission": {"admission_preflight": "pass"},
+            "fresh_duplicate_history_checked": True,
+            "fresh_internal_daily_quota_and_spacing_checked": True,
+            "external_platform_duplicate_check_required": True,
+        })
+        (self.bundle / "caption-lane-fresh-preflight.json").write_text(json.dumps(self.fresh))
+        with self.assertRaisesRegex(ValueError, "candidate_lane_not_next"):
+            self.observe(
+                serial_journal_path=journal_path,
+                serial_candidate_path=candidate_path,
+            )
+        self.assertFalse(self.output.exists())
+
     def test_requires_manual_studio_quota_and_pending_session_attestations(self):
         with self.assertRaisesRegex(ValueError, "daily_limit_confirmation_required"):
             self.observe(studio_daily_limit_confirmed=False)
