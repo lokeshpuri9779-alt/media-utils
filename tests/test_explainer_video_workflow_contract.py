@@ -13,6 +13,8 @@ class ExplainerVideoWorkflowContractTests(unittest.TestCase):
         self.assertIn("contents: read", text)
         self.assertIn("persist-credentials: false", text)
         self.assertIn("npm ci --ignore-scripts", text)
+        self.assertIn("node --test core/tests/repo-ingest.test.mjs", text)
+        self.assertNotIn("npm test", text)
         self.assertIn("--silent", text)
         self.assertNotIn("secrets.", text)
         self.assertNotIn("OPENSPEAKER_API_KEY", text)

@@ -41,12 +41,9 @@ the source run and trusted signatures, checks the durable state snapshot, and
 emits one immutable artifact named
 `astra-caption-release-bundle-<run-id>`.
 
-A successful sealed bundle does **not** trigger publication. The separate
-one-item caption publisher is also manually dispatched. The nine-lane
-coordinator is a manual, dry-run validation workflow: it checks source-run
-identity, artifacts, signatures and state snapshots, but does not load YouTube
-credentials, dispatch the publisher, or upload. A serial coordinator that
-automatically advances signed bundles through publication is not implemented.
+A successful sealed bundle can trigger the existing one-item publisher through `ASTRA Caption Release Publish Coordinator`. The coordinator runs after the release-bundle workflow, verifies the successful `main`-branch producer and its exact release/publish-intent artifacts, and dispatches one publisher run only when `publish_after_release` is true (the release workflow input defaults to true). The coordinator does not itself upload; the one-item publisher still performs all signature, fresh-state, channel, duplicate, quota, spacing, one-time authorization, and protected-environment checks.
+
+This is an automatic **single-item handoff**, not a serial multi-item queue. The nine-lane dry-run workflow in the serial-publishing prototype only checks nine sealed run/artifact identities; it does not dispatch publishers. A state-aware serial coordinator that prepares fresh evidence and advances to the next candidate only after confirmed publication and durable reconciliation is not implemented. Do not pre-seal nine candidates against one state snapshot: each later candidate's preflight and platform receipt must be fresh after the previous candidate changes durable state.
 
 The one-item publisher rechecks source workflow identity, exact artifact name,
 signatures, fresh state, channel identity, recent-upload duplicates, and
