@@ -5,8 +5,49 @@ This is a review gate only. It never renders, queues, signs, uploads, or publish
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import re
 from pathlib import Path
+
+
+_TIMESTAMP = re.compile(r"^(\d{2}):(\d{2}):(\d{2}),(\d{3})$")
+
+
+def _srt_seconds(value: str) -> float | None:
+    match = _TIMESTAMP.fullmatch(value)
+    if not match:
+        return None
+    hours, minutes, seconds, millis = (int(part) for part in match.groups())
+    if minutes >= 60 or seconds >= 60:
+        return None
+    return hours * 3600 + minutes * 60 + seconds + millis / 1000
+
+
+def _validate_srt(path: Path, duration: float) -> str | None:
+    """Validate cue structure, monotonic timing, nonempty text and media bounds."""
+    try:
+        content = path.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError):
+        return "caption_sidecar_unreadable"
+    blocks = [block.strip() for block in re.split(r"\r?\n\s*\r?\n", content) if block.strip()]
+    if not blocks:
+        return "caption_sidecar_invalid"
+    previous_end = 0.0
+    for block in blocks:
+        lines = [line.strip() for line in block.splitlines() if line.strip()]
+        if len(lines) < 3 or not lines[0].isdigit() or "-->" not in lines[1]:
+            return "caption_sidecar_invalid"
+        start_text, end_text = (part.strip() for part in lines[1].split("-->", 1))
+        start, end = _srt_seconds(start_text), _srt_seconds(end_text)
+        if start is None or end is None or end <= start or start < previous_end - 0.05:
+            return "caption_timing_invalid"
+        if end > duration + 0.25:
+            return "caption_exceeds_video_duration"
+        if not any(any(character.isalnum() for character in line) for line in lines[2:]):
+            return "caption_text_missing"
+        previous_end = end
+    return None
 
 
 def evaluate(probe: dict, manifest: dict, artifact_path: str | Path) -> dict:
@@ -34,8 +75,16 @@ def evaluate(probe: dict, manifest: dict, artifact_path: str | Path) -> dict:
         issues.append("supported_audio_codec_required")
 
     artifact = Path(artifact_path)
+    artifact_digest = None
     if not artifact.is_file() or artifact.stat().st_size <= 10_000:
         issues.append("rendered_artifact_missing_or_too_small")
+    else:
+        artifact_digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+    expected_digest = manifest.get("artifact_sha256")
+    if not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-fA-F]{64}", expected_digest):
+        issues.append("artifact_sha256_required")
+    elif artifact_digest is not None and artifact_digest.lower() != expected_digest.lower():
+        issues.append("artifact_sha256_mismatch")
 
     try:
         duration = float((probe.get("format") or {}).get("duration") or 0)
@@ -44,22 +93,28 @@ def evaluate(probe: dict, manifest: dict, artifact_path: str | Path) -> dict:
     if duration <= 0:
         issues.append("positive_duration_required")
 
-    caption_path = manifest.get("captions_path")
     caption_mode = manifest.get("caption_mode")
     if caption_mode not in {"burned_in", "sidecar"}:
         issues.append("caption_mode_must_be_burned_in_or_sidecar")
     if caption_mode == "sidecar":
-        sidecar = Path(caption_path) if caption_path else None
+        caption_path = manifest.get("captions_path")
+        sidecar = Path(caption_path) if isinstance(caption_path, str) and caption_path else None
         if sidecar is None or not sidecar.is_file():
             issues.append("caption_sidecar_missing")
         elif sidecar.suffix.lower() != ".srt" or sidecar.stat().st_size == 0:
             issues.append("caption_sidecar_invalid")
+        else:
+            caption_issue = _validate_srt(sidecar, duration)
+            if caption_issue:
+                issues.append(caption_issue)
 
     sources = manifest.get("sources")
     if not isinstance(sources, list) or not sources:
         issues.append("source_provenance_required")
-    elif any(not isinstance(x, dict) or not x.get("url") or not x.get("title") for x in sources):
-        issues.append("each_source_requires_title_and_url")
+    elif any(not isinstance(x, dict) or not x.get("url") or not x.get("title")
+             or not str(x.get("url")).lower().startswith(("https://", "http://"))
+             for x in sources):
+        issues.append("each_source_requires_title_and_http_url")
 
     if not manifest.get("story_id"):
         issues.append("astra_story_id_required")
@@ -80,6 +135,7 @@ def evaluate(probe: dict, manifest: dict, artifact_path: str | Path) -> dict:
             "audio_stream_count": len(audios),
             "caption_mode": caption_mode,
             "source_count": len(sources) if isinstance(sources, list) else 0,
+            "artifact_sha256": artifact_digest,
         },
     }
 
