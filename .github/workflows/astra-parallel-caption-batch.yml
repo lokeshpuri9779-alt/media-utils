@@ -245,9 +245,7 @@ jobs:
       - name: Bind final ASTRA MP4 digest to caption manifest for Cinetic
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_cinetic_review }}
         run: |
-          python tools/bind_astra_caption_manifest.py \\
-            --manifest "output/${{ matrix.lane }}/rayvan-short.captions.json" \\
-            --video "output/${{ matrix.lane }}/rayvan-short.mp4"
+          python tools/bind_astra_caption_manifest.py --manifest "output/${{ matrix.lane }}/rayvan-short.captions.json" --video "output/${{ matrix.lane }}/rayvan-short.mp4"
 
       - name: Check out pinned Cinetic Studio for optional canary
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_cinetic_review }}
