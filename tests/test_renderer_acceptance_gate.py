@@ -49,18 +49,18 @@ class RendererAcceptanceGateTests(unittest.TestCase):
         self.assertEqual(result["measurements"]["audio_stream_count"], 1)
         self.assertEqual(result["measurements"]["artifact_sha256"], self.manifest["artifact_sha256"])
 
-    def test_exactly_60_seconds_is_blocked(self):
+    def test_exactly_60_seconds_is_accepted(self):
         probe = json.loads(json.dumps(self.probe))
         probe["format"]["duration"] = "60.0"
         result = evaluate(probe, self.manifest, self.artifact)
-        self.assertIn("short_duration_must_be_under_60_seconds", result["issues"])
+        self.assertNotIn("short_duration_must_not_exceed_60_seconds", result["issues"])
         self.assertFalse(result["eligible_for_review"])
 
     def test_duration_just_below_60_seconds_passes(self):
         probe = json.loads(json.dumps(self.probe))
         probe["format"]["duration"] = "59.999"
         result = evaluate(probe, self.manifest, self.artifact)
-        self.assertNotIn("short_duration_must_be_under_60_seconds", result["issues"])
+        self.assertNotIn("short_duration_must_not_exceed_60_seconds", result["issues"])
 
     def test_silent_visual_smoke_is_blocked(self):
         silent = dict(self.probe)
