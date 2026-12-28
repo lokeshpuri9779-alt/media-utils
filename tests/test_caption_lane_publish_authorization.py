@@ -175,5 +175,50 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
             self.call()
 
 
+    def test_accepts_matching_serial_jit_digest(self):
+        digest = "f" * 64
+        self.write_auth(serial_jit_gate_sha256=digest)
+        p1, _ = self.patch_upstream()
+        with p1, patch(
+            "astra_v2.caption_lane_publish_authorization.verify_caption_lane_platform_preflight",
+            return_value={"status": "caption_lane_platform_preflight_verified_read_only",
+                          "candidate_id": "candidate-1", "channel_id": CHANNEL,
+                          "candidate_sha256": "a"*64, "video_sha256": "b"*64,
+                          "captions_sha256": "c"*64,
+                          "serial_jit_gate_sha256": digest,
+                          "evidence_expires_at": "2026-12-13T12:00:50+00:00"},
+        ):
+            result = self.call()
+        self.assertTrue(result["one_public_upload_authorized"])
+
+    def test_rejects_missing_serial_jit_digest_in_authorization(self):
+        digest = "f" * 64
+        p1, _ = self.patch_upstream()
+        with p1, patch(
+            "astra_v2.caption_lane_publish_authorization.verify_caption_lane_platform_preflight",
+            return_value={"status": "caption_lane_platform_preflight_verified_read_only",
+                          "candidate_id": "candidate-1", "channel_id": CHANNEL,
+                          "candidate_sha256": "a"*64, "video_sha256": "b"*64,
+                          "captions_sha256": "c"*64,
+                          "serial_jit_gate_sha256": digest,
+                          "evidence_expires_at": "2026-12-13T12:00:50+00:00"},
+        ), self.assertRaisesRegex(ValueError, "serial_jit_binding_mismatch"):
+            self.call()
+
+    def test_rejects_mismatched_serial_jit_digest(self):
+        self.write_auth(serial_jit_gate_sha256="e" * 64)
+        p1, _ = self.patch_upstream()
+        with p1, patch(
+            "astra_v2.caption_lane_publish_authorization.verify_caption_lane_platform_preflight",
+            return_value={"status": "caption_lane_platform_preflight_verified_read_only",
+                          "candidate_id": "candidate-1", "channel_id": CHANNEL,
+                          "candidate_sha256": "a"*64, "video_sha256": "b"*64,
+                          "captions_sha256": "c"*64,
+                          "serial_jit_gate_sha256": "f" * 64,
+                          "evidence_expires_at": "2026-12-13T12:00:50+00:00"},
+        ), self.assertRaisesRegex(ValueError, "serial_jit_binding_mismatch"):
+            self.call()
+
+
 if __name__ == "__main__":
     unittest.main()

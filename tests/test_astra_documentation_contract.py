@@ -15,11 +15,11 @@ COORDINATOR = (ROOT / ".github/workflows/astra-caption-nine-lane-coordinator.yml
 
 
 class AstraDocumentationContractTests(unittest.TestCase):
-    def test_loki_policy_has_no_minimum_and_inclusive_60_second_ceiling(self):
+    def test_loki_policy_has_no_minimum_and_strict_60_second_ceiling(self):
         self.assertIn("loki_short_max_60_v1", RUNTIME)
         self.assertIn("There is no minimum duration.", RUNTIME)
-        self.assertIn("runtime strictly shorter than 60 seconds", RUNTIME)
-        self.assertIn("exactly 60.000 seconds is invalid", RUNTIME)
+        self.assertIn("strictly shorter than 60 seconds", RUNTIME)
+        self.assertIn("Exactly\n60.000 seconds is invalid", RUNTIME)
         self.assertIn("publisher_any_duration_v1", RUNTIME)
         self.assertIn("--duration-profile loki_short_max_60_v1", BATCH)
         self.assertNotIn("All production Shorts must finish", RUNTIME)
@@ -41,10 +41,10 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("astra-caption-history", BATCH)
         self.assertIn("scheduled eight times daily", QUICKSTART)
         self.assertIn("all nine topic lanes", QUICKSTART)
-        self.assertIn('three hours (`17 */3 * * *)', RELEASE)
-        self.assertIn("Each workflow run selects exactly", RELEASE)
+        self.assertIn("minute 17 every three hours (`17 */3 * * *`)", RELEASE)
+        self.assertIn("selects exactly the nine topic lanes", RELEASE)
         self.assertIn("A cron entry is a requested trigger cadence", RELEASE)
-        self.assertIn("Each workflow run selects exactly", RELEASE)
+        self.assertIn("selects exactly the nine topic lanes", RELEASE)
 
     def test_docs_do_not_claim_current_branch_protection(self):
         self.assertIn("both `main` and", COORDINATOR_DESIGN)

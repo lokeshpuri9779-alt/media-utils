@@ -15,7 +15,6 @@ class FakeAdapter:
         self.journal = genesis()
         self.pending = None
         self.writes = 0
-        self.protection_checks = 0
 
     def read_ref(self, branch):
         assert branch == "astra-caption-journal"
@@ -24,9 +23,6 @@ class FakeAdapter:
     def read_journal(self, sha, path):
         assert sha == self.ref and path == "serial-journal.json"
         return self.journal
-
-    def assert_branch_protection(self):
-        self.protection_checks += 1
 
     def read_commit(self, sha):
         return {"tree_sha": "c" * 40}
@@ -63,7 +59,6 @@ class CaptionLaneGitHubJournalAppendTests(unittest.TestCase):
         self.assertFalse(result["publication_authorized"])
         self.assertFalse(result["upload_called"])
         self.assertEqual(adapter.writes, 0)
-        self.assertEqual(adapter.protection_checks, 0)
 
     def test_write_requires_explicit_environment_gate(self):
         adapter = FakeAdapter()
@@ -73,9 +68,8 @@ class CaptionLaneGitHubJournalAppendTests(unittest.TestCase):
                 candidate_id="candidate-1", write=True, write_enabled="0",
             )
         self.assertEqual(adapter.writes, 0)
-        self.assertEqual(adapter.protection_checks, 0)
 
-    def test_write_path_uses_protected_nonforced_cas(self):
+    def test_write_path_uses_nonforced_cas_without_branch_protection(self):
         adapter = FakeAdapter()
         result = prepare_append(
             adapter, event="item_accepted", lane="brain_puzzle",
@@ -84,7 +78,7 @@ class CaptionLaneGitHubJournalAppendTests(unittest.TestCase):
         self.assertEqual(result["mode"], "write")
         self.assertTrue(result["write_performed"])
         self.assertEqual(adapter.writes, 1)
-        self.assertEqual(adapter.protection_checks, 1)
+        self.assertFalse(hasattr(adapter, "assert_branch_protection"))
         self.assertFalse(result["publication_authorized"])
         self.assertFalse(result["upload_called"])
 

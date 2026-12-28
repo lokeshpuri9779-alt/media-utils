@@ -4,8 +4,8 @@
 
 The `ASTRA Parallel Caption Shorts Batch` workflow is configured to run eight
 times daily at minute 17 every three hours (`17 */3 * * *`). Each workflow run
-fans out across all nine lanes in parallel and aggregates the available review
-packages into one batch report:
+selects exactly the nine topic lanes and fans them out in parallel, then
+aggregates the available review packages into one batch report:
 
 1. `brain_puzzle`
 2. `science_explained`
@@ -39,23 +39,27 @@ The dedicated `ASTRA Caption Release Bundle - Verify and Seal` workflow is
 manually dispatched. It accepts one complete signed candidate bundle, verifies
 the source run and trusted signatures, checks the durable state snapshot, and
 emits one immutable artifact named
-`astra-caption-release-bundle-<run-id>`.
+`astra-caption-release-bundle-<run-id>`. Sealing a bundle does **not** trigger publication.
 
-A successful sealed bundle does **not** trigger publication. The separate
-one-item caption publisher is also manually dispatched. The nine-lane
-coordinator is a manual, dry-run validation workflow: it checks source-run
-identity, artifacts, signatures and state snapshots, but does not load YouTube
-credentials, dispatch the publisher, or upload. A serial coordinator that
-automatically advances signed bundles through publication is not implemented.
+The existing one-item publisher is manually dispatched and remains a separate,
+fail-closed operation. It rechecks source workflow identity, exact artifact
+name, signatures, fresh state, channel identity, recent-upload duplicates,
+quota, spacing, and one-time authorization. It makes at most one upload
+attempt and reconciles only a confirmed public, processed upload to the durable
+state and duplicate ledgers. Do not fan out nine live publisher runs
+concurrently. An uncertain outcome must stop and require YouTube Studio
+readback.
 
-The one-item publisher rechecks source workflow identity, exact artifact name,
-signatures, fresh state, channel identity, recent-upload duplicates, and
-one-time authorization. It makes at most one upload attempt and reconciles only
-a confirmed public, processed upload to the durable state and duplicate
-ledgers. Do not fan out nine live publisher runs concurrently. A future serial
-coordinator must wait for each confirmed upload and durable reconciliation
-before starting the next; an uncertain outcome must stop the queue and require
-YouTube Studio readback.
+The nine-lane coordinator is a manual, dry-run validation workflow. It verifies
+nine sealed run/artifact identities and the associated signed bundles; it does
+not dispatch publishers, invoke YouTube upload APIs, or publish. The serial
+journal resume workflow is also manual and read-only. A state-aware serial
+coordinator that obtains fresh independently approved evidence for each next
+candidate, uploads one at a time, verifies public and processed readback, and
+reconciles durable state before advancing is not implemented. Do not pre-seal
+nine candidates against one state snapshot: each later candidate's preflight
+and platform receipt must be fresh after the previous candidate changes
+durable state.
 
 ## Live execution gate
 
@@ -90,11 +94,11 @@ publisher eligibility, queue admission, or upload authorization.
 The generation workflow requests one complete nine-lane review batch every
 three hours. It does not promise exact start times or successful completion of
 every lane; individual job results and the aggregate report are authoritative.
-Release sealing and publishing are separate gated steps, and
-the publisher currently handles one individually authorized upload per
-dispatch. The legacy publisher's five-minute minimum upload interval also
-limits that path to at most 12 uploads per hour. Do not advertise the target of
-nine uploads every five minutes as supported by the current architecture.
+Release sealing and publishing are separate gated steps, and the publisher
+currently handles one individually authorized upload per manual dispatch.
+The legacy publisher's five-minute minimum upload interval also limits that
+path to at most 12 uploads per hour. Do not advertise the target of nine
+uploads every five minutes as supported by the current architecture.
 
 ## CI contract coverage
 
