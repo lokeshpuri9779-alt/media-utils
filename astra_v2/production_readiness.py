@@ -13,6 +13,19 @@ GATES = (
 )
 
 
+def local_qwen_runtime_enabled():
+    """Return true only when the pinned local Qwen model and inference runtime are present."""
+    model_path = os.getenv("ASTRA_LOCAL_QWEN_MODEL_PATH", "").strip()
+    if not model_path or not Path(model_path).is_file():
+        return False
+    try:
+        import llama_cpp  # noqa: F401
+        import huggingface_hub  # noqa: F401
+    except ImportError:
+        return False
+    return True
+
+
 def assess(story=None, history=(), video_path=None, publication=None, metrics=None):
     # Match the production router: a configured free provider is the relevant
     # generation capability. The OpenAI creative module represents an
@@ -23,10 +36,16 @@ def assess(story=None, history=(), video_path=None, publication=None, metrics=No
     from astra_v2.shorts_novelty import is_near_duplicate
     from astra_v2.story_planning import planning_issues
     result = {key: {"passed": False, "reason": "not_verified"} for key in GATES}
-    provider_ready = free_provider_enabled()
+    remote_provider_ready = free_provider_enabled()
+    local_provider_ready = local_qwen_runtime_enabled()
+    provider_ready = remote_provider_ready or local_provider_ready
     result["ai_generation"] = {
         "passed": provider_ready,
-        "reason": "free_provider_enabled" if provider_ready else "no_free_provider_enabled",
+        "reason": (
+            "free_remote_provider_enabled" if remote_provider_ready
+            else "local_qwen_runtime_verified" if local_provider_ready
+            else "no_free_provider_enabled_or_local_runtime_unverified"
+        ),
     }
     if isinstance(story, dict):
         issues = editorial_issues(story, history)
