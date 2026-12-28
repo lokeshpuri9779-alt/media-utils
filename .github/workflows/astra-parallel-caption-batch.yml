@@ -7,6 +7,12 @@ on:
   schedule:
     - cron: "2-59/5 * * * *"
   workflow_dispatch:
+    inputs:
+      run_cinetic_review:
+        description: "Create an additional Cinetic review-only variant from the generated ASTRA Short"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -240,6 +246,62 @@ jobs:
           timeout --verbose --signal=TERM --kill-after=30s 8m python -m astra_v2.caption_short_pipeline \
             --candidate "output/${{ matrix.lane }}/candidate.json" \
             --output "output/${{ matrix.lane }}/rayvan-short.mp4"
+
+      - name: Check out pinned Cinetic Studio for optional canary
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_cinetic_review }}
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          repository: Leonxlnx/cinetic
+          ref: 07e41b240ad41e3831732b2257e491882b6c4ef3
+          path: third_party/cinetic
+          persist-credentials: false
+
+      - name: Render optional Cinetic canary from this ASTRA candidate
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_cinetic_review }}
+        continue-on-error: true
+        env:
+          ASTRA_CINETIC_INTEGRATION: "1"
+        run: |
+          set -euo pipefail
+          test -f third_party/cinetic/skills/cinetic-studio/scripts/stage.py
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ffmpeg fonts-dejavu-core libegl1 libgl1
+          python -m pip install --disable-pip-version-check --only-binary=:all: numpy scipy skia-python uharfbuzz opencv-python-headless
+          python -m pip check
+          lane="${{ matrix.lane }}"
+          root="output/$lane"
+          mkdir -p "$root/cinetic"
+          python -m astra_v2.cinetic_handoff \
+            --candidate-json "$root/candidate.json" \
+            --output-dir "$root/cinetic/handoff"
+          python tools/cinetic_candidate_renderer.py \
+            --handoff "$root/cinetic/handoff/cinetic-handoff.json" \
+            --source-mp4 "$root/rayvan-short.mp4" \
+            --captions-json "$root/rayvan-short.captions.json" \
+            --scripts third_party/cinetic/skills/cinetic-studio/scripts \
+            --font /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf \
+            --output "$root/cinetic/cinetic-review.mp4"
+          python tools/astra_renderer_manifest.py \
+            --candidate "$root/candidate.json" \
+            --video "$root/cinetic/cinetic-review.mp4" \
+            --sources "$root/research-sources.json" \
+            --output "$root/cinetic/cinetic-renderer-manifest.json"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("output/${{ matrix.lane }}/cinetic/cinetic-renderer-manifest.json")
+          manifest = json.loads(path.read_text(encoding="utf-8"))
+          manifest["renderer"] = "cinetic_candidate_renderer"
+          path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\\n", encoding="utf-8")
+          PY
+          ffprobe -v error -show_streams -show_format -of json \
+            "$root/cinetic/cinetic-review.mp4" > "$root/cinetic/cinetic-ffprobe.json"
+          python tools/renderer_acceptance_gate.py \
+            --probe "$root/cinetic/cinetic-ffprobe.json" \
+            --manifest "$root/cinetic/cinetic-renderer-manifest.json" \
+            --artifact "$root/cinetic/cinetic-review.mp4" \
+            --output "$root/cinetic/cinetic-renderer-acceptance.json"
 
       - name: Prepare renderer acceptance evidence
         if: always() && hashFiles('output/${{ matrix.lane }}/candidate.json', 'output/${{ matrix.lane }}/rayvan-short.mp4') != ''
