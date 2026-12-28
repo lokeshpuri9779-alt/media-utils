@@ -32,15 +32,18 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", COORDINATOR)
 
     def test_documented_batch_schedule_and_parallelism_match_workflow(self):
-        self.assertIn('cron: "2-59/5 * * * *"', BATCH)
-        self.assertIn("Each run handles one lane", BATCH)
+        self.assertIn('cron: "17 */3 * * *"', BATCH)
+        self.assertIn("Select all nine topic lanes", BATCH)
+        self.assertIn("max-parallel: 9", BATCH)
+        for lane in ("brain_puzzle", "science_explained", "india_gk", "money_business", "mystery", "geography_gk", "psychology", "what_if", "trending_topics"):
+            self.assertIn(f'"lane":"{lane}"', BATCH)
         self.assertIn("astra-caption-production-${{ matrix.lane }}", BATCH)
         self.assertIn("astra-caption-history", BATCH)
-        self.assertIn("scheduled every five minutes", QUICKSTART)
-        self.assertIn("one lane per run", QUICKSTART)
-        self.assertIn('five-minute cron trigger (`2-59/5 * * * *`)', RELEASE)
+        self.assertIn("scheduled eight times daily", QUICKSTART)
+        self.assertIn("all nine topic lanes", QUICKSTART)
+        self.assertIn('three hours (`17 */3 * * *)', RELEASE)
         self.assertIn("Each workflow run selects exactly", RELEASE)
-        self.assertIn("An offset five-minute cron is a requested trigger cadence", RELEASE)
+        self.assertIn("A cron entry is a requested trigger cadence", RELEASE)
         self.assertIn("Each workflow run selects exactly", RELEASE)
 
     def test_docs_do_not_claim_current_branch_protection(self):
