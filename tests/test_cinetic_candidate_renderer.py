@@ -21,7 +21,8 @@ class CineticCandidateRendererTests(unittest.TestCase):
             "question": "What starts the flow?",
             "performance_scenes": [
                 {"scene_id": "hook", "role": "curiosity_hook",
-                 "speech": "Sunlight reaches the cell."},
+                 "speech": "Sunlight reaches the cell.",
+                 "visual_prompt": "A solar cell receives sunlight; close-up of light reaching the panel."},
                 {"scene_id": "explain", "role": "explanation",
                  "speech": "Photons transfer energy to electrons."},
             ],
@@ -92,6 +93,8 @@ class CineticCandidateRendererTests(unittest.TestCase):
 
     def test_astra_manifest_maps_scene_ids_to_exact_caption_boundaries(self):
         handoff = build_handoff_from_candidate(self._candidate())
+        self.assertEqual(handoff["scenes"][0]["visual_intent"],
+                         "A solar cell receives sunlight; close-up of light reaching the panel.")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             handoff_path = root / "handoff.json"
