@@ -52,6 +52,48 @@ def _visual_subshot_durations(duration: float, max_shot_seconds: float = 1.0) ->
     return durations
 
 
+def _allocate_visual_frame_counts(durations: list[float], total_frames: int,
+                                  fps: int = FPS, max_frames: int = FPS) -> list[int]:
+    """Allocate exact total output frames across subshots without per-clip truncation."""
+    if (not isinstance(durations, list) or not durations
+            or isinstance(total_frames, bool) or not isinstance(total_frames, int)
+            or isinstance(fps, bool) or not isinstance(fps, int) or fps <= 0
+            or isinstance(max_frames, bool) or not isinstance(max_frames, int)
+            or max_frames <= 0 or total_frames < len(durations)):
+        raise ValueError("Invalid visual frame allocation inputs")
+    values = [float(value) for value in durations]
+    if any(not math.isfinite(value) or value <= 0 for value in values):
+        raise ValueError("Visual shot durations must be finite and positive")
+    quotas = [value / sum(values) * total_frames for value in values]
+    frames = [max(1, min(max_frames, math.floor(value))) for value in quotas]
+    difference = total_frames - sum(frames)
+    if difference > 0:
+        order = sorted(range(len(frames)), key=lambda i: (quotas[i] - frames[i], -i), reverse=True)
+        while difference:
+            changed = False
+            for index in order:
+                if frames[index] < max_frames:
+                    frames[index] += 1
+                    difference -= 1
+                    changed = True
+                    if difference == 0: break
+            if not changed: raise ValueError("Unable to distribute target frames across visual shots")
+    elif difference < 0:
+        order = sorted(range(len(frames)), key=lambda i: (quotas[i] - frames[i], i))
+        while difference:
+            changed = False
+            for index in order:
+                if frames[index] > 1:
+                    frames[index] -= 1
+                    difference += 1
+                    changed = True
+                    if difference == 0: break
+            if not changed: raise ValueError("Unable to reduce visual shots to target frame count")
+    if sum(frames) != total_frames or any(value < 1 or value > max_frames for value in frames):
+        raise ValueError("Visual frame allocation failed its exact-count contract")
+    return frames
+
+
 def _final_assembly_command(segment_list: Path, concat_path: Path, target: Path) -> list[str]:
     """Normalize concatenated caption segments into one timestamp-stable MP4."""
     return [
@@ -446,12 +488,25 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         visual_shots = []
         visual_asset_fingerprints = []
         print(f"ASTRA_RENDER_STAGE=visual_encode_start captions={len(chunks)}", flush=True)
+        all_visual_durations = []
+        caption_visual_ranges = []
+        for duration in durations:
+            start_index = len(all_visual_durations)
+            all_visual_durations.extend(_visual_subshot_durations(duration))
+            caption_visual_ranges.append((start_index, len(all_visual_durations)))
+        total_video_frames = max(len(all_visual_durations), int(round(audio_duration * FPS)))
+        allocated_frame_counts = _allocate_visual_frame_counts(
+            all_visual_durations, total_video_frames, fps=FPS, max_frames=FPS
+        )
         for index, (phrase, duration) in enumerate(zip(chunks, durations)):
             pause = pauses[index] if index < len(pauses) else 0.0
-            segment_duration = duration + pause
+            range_start, range_end = caption_visual_ranges[index]
+            shot_frame_counts = allocated_frame_counts[range_start:range_end]
+            shot_durations = [frames / FPS for frames in shot_frame_counts]
+            segment_duration = sum(shot_durations) + pause
             row = caption_rows[index]
             manifest.append({"caption": phrase, "start": round(cursor, 3),
-                             "end": round(cursor + duration, 3),
+                             "end": round(cursor + sum(shot_durations), 3),
                              "visual": "unique_procedural_scene_plate_with_floating_caption",
                              "caption_style": resolved_caption_style,
                              "scene_index": row["scene_index"],
@@ -460,9 +515,9 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                           "editorial": "1.05", "neon": "1.07", "paper": "1.04"}[resolved_caption_style]
             zoom_step = "0.0005" if resolved_caption_style in {"control", "paper"} else "0.0008"
             fade_duration = 0.24 if resolved_caption_style in {"cinematic", "editorial"} else 0.14
-            shot_durations = _visual_subshot_durations(segment_duration)
             visual_cursor = cursor
-            for sub_index, shot_duration in enumerate(shot_durations):
+            for sub_index, (shot_duration, shot_frame_count) in enumerate(
+                    zip(shot_durations, shot_frame_counts)):
                 visual_index = index * 100 + sub_index
                 frame = work / f"caption-frame-{index:04d}-{sub_index:02d}.png"
                 segment = work / f"segment-{index:04d}-{sub_index:02d}.mp4"
@@ -500,7 +555,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                 segment_command = [
                     get_ffmpeg_exe(), "-y",
                     "-loop", "1", "-framerate", str(FPS), "-i", str(frame),
-                    "-t", f"{shot_duration:.6f}", "-an",
+                    "-frames:v", str(shot_frame_count), "-an",
                     "-vf", ",".join(filters),
                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                     "-r", str(FPS), "-pix_fmt", "yuv420p", str(segment),
