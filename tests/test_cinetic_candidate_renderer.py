@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from astra_v2.cinetic_handoff import build_handoff_from_candidate
+from astra_v2.caption_short_pipeline import _write_scene_caption_manifest
 from tools.cinetic_candidate_renderer import (
     _write_srt_from_astra_manifest,
     parse_srt,
@@ -56,6 +57,38 @@ class CineticCandidateRendererTests(unittest.TestCase):
                 encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "overlapping"):
                 parse_srt(srt)
+
+    def test_studio_scene_timeline_exports_exact_caption_sidecar(self):
+        report = {
+            "fps": 30, "duration": 6.0, "renderer": "studio-test",
+            "caption_qa": {"status": "pass", "burned_in": True,
+                           "covered_scenes": 2, "scene_count": 2},
+            "scenes": [
+                {"source_scene_id": "hook", "speech": "Sunlight reaches the cell.",
+                 "start": 0.0, "end": 2.8},
+                {"source_scene_id": "explain", "speech": "Photons transfer energy.",
+                 "start": 2.8, "end": 6.0},
+            ],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "astra-short.mp4"
+            result = _write_scene_caption_manifest(str(output), report)
+            sidecar = json.loads(output.with_suffix(".captions.json").read_text(encoding="utf-8"))
+            self.assertEqual(result["scene_count"], 2)
+            self.assertTrue(sidecar["caption_coverage_complete"])
+            self.assertEqual(sidecar["captions"][1]["scene_id"], "explain")
+            self.assertEqual(sidecar["captions"][1]["start"], 2.8)
+
+    def test_studio_scene_timeline_rejects_missing_source_scene_identity(self):
+        report = {
+            "fps": 30, "duration": 2.0, "renderer": "studio-test",
+            "caption_qa": {"status": "pass", "burned_in": True,
+                           "covered_scenes": 1, "scene_count": 1},
+            "scenes": [{"speech": "A caption.", "start": 0.0, "end": 2.0}],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(ValueError, "timeline_invalid"):
+                _write_scene_caption_manifest(str(Path(tmp) / "astra.mp4"), report)
 
     def test_astra_manifest_maps_scene_ids_to_exact_caption_boundaries(self):
         handoff = build_handoff_from_candidate(self._candidate())
