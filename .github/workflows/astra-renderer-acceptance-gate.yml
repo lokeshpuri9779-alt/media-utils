@@ -1,0 +1,32 @@
+name: ASTRA Renderer Artifact Acceptance Gate
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tools/renderer_acceptance_gate.py'
+      - 'tests/test_renderer_acceptance_gate.py'
+      - '.github/workflows/astra-renderer-acceptance-gate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'tools/renderer_acceptance_gate.py'
+      - 'tests/test_renderer_acceptance_gate.py'
+      - '.github/workflows/astra-renderer-acceptance-gate.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Compile acceptance gate
+        run: python -m py_compile tools/renderer_acceptance_gate.py
+      - name: Test complete and incomplete renderer packages
+        run: python -m unittest tests.test_renderer_acceptance_gate -v
