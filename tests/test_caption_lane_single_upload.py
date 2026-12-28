@@ -143,6 +143,12 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
         self.assertEqual(result["status"], "dry_run_ready_no_upload")
         self.assertEqual(self.fake.upload_calls, 0)
 
+    def test_duration_over_60_seconds_is_rejected_before_any_upload(self):
+        self.duration_patch.return_value = 60.001
+        with self.assertRaisesRegex(ValueError, "video_duration_must_be_at_most_60_seconds"):
+            self.call()
+        self.assertEqual(self.fake.upload_calls, 0)
+
     def test_duration_just_below_60_seconds_is_accepted_for_review(self):
         self.duration_patch.return_value = 59.999
         result = self.call()
