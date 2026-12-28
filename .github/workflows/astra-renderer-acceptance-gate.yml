@@ -6,6 +6,8 @@ on:
     paths:
       - 'tools/renderer_acceptance_gate.py'
       - 'tests/test_renderer_acceptance_gate.py'
+      - 'tools/astra_renderer_manifest.py'
+      - 'tests/test_astra_renderer_manifest.py'
       - '.github/workflows/astra-renderer-acceptance-gate.yml'
   push:
     branches: [main]
@@ -28,5 +30,7 @@ jobs:
           python-version: '3.12'
       - name: Compile acceptance gate
         run: python -m py_compile tools/renderer_acceptance_gate.py
-      - name: Test complete and incomplete renderer packages
-        run: python -m unittest tests.test_renderer_acceptance_gate -v
+      - name: Test ASTRA review manifest and renderer acceptance contracts
+        run: |
+          python -m unittest tests.test_astra_renderer_manifest -v
+          python -m unittest tests.test_renderer_acceptance_gate -v
