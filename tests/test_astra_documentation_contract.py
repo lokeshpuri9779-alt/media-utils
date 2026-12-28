@@ -15,16 +15,18 @@ COORDINATOR = (ROOT / ".github/workflows/astra-caption-nine-lane-coordinator.yml
 
 
 class AstraDocumentationContractTests(unittest.TestCase):
-    def test_runtime_policy_does_not_impose_a_fixed_short_duration(self):
+    def test_loki_policy_has_no_minimum_and_inclusive_60_second_ceiling(self):
+        self.assertIn("loki_short_max_60_v1", RUNTIME)
+        self.assertIn("There is no minimum duration.", RUNTIME)
+        self.assertIn("runtime strictly shorter than 60 seconds", RUNTIME)
+        self.assertIn("exactly 60.000 seconds is invalid", RUNTIME)
         self.assertIn("publisher_any_duration_v1", RUNTIME)
-        self.assertIn("There is no universal 50–60 second target", RUNTIME)
+        self.assertIn("--duration-profile loki_short_max_60_v1", BATCH)
         self.assertNotIn("All production Shorts must finish", RUNTIME)
 
-    def test_release_docs_distinguish_single_item_handoff_from_serial_dry_run(self):
-        self.assertIn("A successful sealed bundle can trigger the existing one-item publisher", RELEASE)
-        self.assertIn("automatic **single-item handoff**", RELEASE)
-        self.assertIn("nine-lane dry-run workflow", RELEASE)
-        self.assertIn("it does not dispatch publishers", RELEASE)
+    def test_release_docs_do_not_claim_bundle_auto_publishes(self):
+        self.assertIn("does **not** trigger publication", RELEASE)
+        self.assertIn("manual, dry-run validation workflow", RELEASE)
         self.assertIn("workflow_dispatch:", RELEASE_WORKFLOW)
         self.assertNotIn("workflow_run:", RELEASE_WORKFLOW)
         self.assertIn("workflow_dispatch:", COORDINATOR)
