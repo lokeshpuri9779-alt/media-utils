@@ -16,7 +16,7 @@ The `ASTRA Parallel Caption Shorts Batch` workflow is configured to run eight ti
 
 A cron entry is a requested trigger cadence, not a guarantee that a batch starts exactly on time. GitHub may delay or coalesce scheduled runs, and individual lane jobs can fail independently. Verify actual `schedule` events, all nine lane job results, and the aggregate report on the current main revision before claiming that the batch is operating reliably.
 
-The workflow prepares shared model/runtime caches and renders all nine lanes per batch. This is not video preloading and does not create a publication queue. The caption batch workflow does not receive YouTube OAuth credentials and does not upload videos.
+The workflow prepares shared model/runtime caches and renders all nine lanes per batch. At the configured cadence this increases runner and dependency-cache activity substantially; scheduled starts may overlap, while per-lane concurrency groups serialize runs for the same lane. This is not video preloading and does not create a publication queue. The caption batch workflow does not receive YouTube OAuth credentials and does not upload videos.
 
 ## Release and publication boundary
 
