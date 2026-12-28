@@ -11,6 +11,8 @@ on:
       - 'tests/test_cinetic_candidate_renderer.py'
       - 'tools/cinetic_candidate_renderer.py'
       - 'astra_v2/cinetic_handoff.py'
+      - 'astra_v2/caption_short_pipeline.py'
+      - 'astra_v2/performance_short_contract.py'
       - 'tools/cinetic_portrait_smoke.py'
       - 'docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md'
   pull_request:
