@@ -137,9 +137,13 @@ def build_handoff_from_candidate(candidate, *, narration_path=None):
             "source_scene_id": _text(scene.get("scene_id") or scene.get("id") or f"scene_{index:02d}", f"candidate_scene_{index}_source_scene_id", required=True, limit=200),
             "speech": speech,
             "visual": (
-                "Create a literal, clearly readable visual that illustrates this spoken beat: "
-                + speech
-                + ". Do not add facts, people, locations, numbers, or events not stated in the approved story."
+                _text(scene.get("visual_prompt") or scene.get("visual"),
+                      f"candidate_scene_{index}_visual_prompt", limit=2000)
+                or (
+                    "Create a literal, clearly readable visual that illustrates this spoken beat: "
+                    + speech
+                    + ". Do not add facts, people, locations, numbers, or events not stated in the approved story."
+                )
             ),
             "label": role.replace("_", " ").upper(),
             "sub": _text(candidate.get("premise"), "candidate_premise", limit=1000),
