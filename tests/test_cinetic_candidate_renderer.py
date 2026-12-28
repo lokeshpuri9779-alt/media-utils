@@ -48,15 +48,15 @@ class CineticCandidateRendererTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             srt = Path(tmp) / "captions.srt"
             srt.write_text(
-                "1\\n00:00:00,000 --> 00:00:01,000\\nSunlight arrives.\\n\\n"
-                "2\\n00:00:01,000 --> 00:00:02,000\\nCharge begins to move.\\n",
+                "1\n00:00:00,000 --> 00:00:01,000\nSunlight arrives.\n\n"
+                "2\n00:00:01,000 --> 00:00:02,000\nCharge begins to move.\n",
                 encoding="utf-8")
             cues = parse_srt(srt)
             self.assertEqual(len(cues), 2)
             self.assertEqual(cues[1]["start"], 1.0)
             srt.write_text(
-                "1\\n00:00:00,000 --> 00:00:01,500\\nOne.\\n\\n"
-                "2\\n00:00:01,000 --> 00:00:02,000\\nTwo.\\n",
+                "1\n00:00:00,000 --> 00:00:01,500\nOne.\n\n"
+                "2\n00:00:01,000 --> 00:00:02,000\nTwo.\n",
                 encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "overlapping"):
                 parse_srt(srt)
