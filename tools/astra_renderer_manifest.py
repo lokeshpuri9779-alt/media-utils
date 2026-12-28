@@ -27,10 +27,22 @@ def build(candidate_path: str, video_path: str, sources_path: str | None = None)
         for row in loaded:
             if not isinstance(row, dict):
                 continue
-            sources.append({
+            source = {
                 "title": str(row.get("title") or "").strip(),
                 "url": str(row.get("url") or "").strip(),
-            })
+            }
+            # Preserve source-attributed context from trend_source_collector.
+            # The acceptance gate still requires title + HTTP(S) URL; these
+            # extra fields make human provenance review useful without
+            # treating RSS summaries as independently verified facts.
+            for key in ("publisher", "publisher_domain", "published"):
+                value = str(row.get(key) or "").strip()
+                if value:
+                    source[key] = value[:300]
+            summary = str(row.get("summary") or "").strip()
+            if summary:
+                source["summary"] = summary[:500]
+            sources.append(source)
     return {
         "story_id": story_id.strip(),
         "renderer": "astra_caption_short_pipeline",
