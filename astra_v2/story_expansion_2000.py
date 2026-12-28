@@ -1,8 +1,9 @@
-"""2,000 deterministic four-beat *editorial story candidates* for ASTRA.
+"""4,800 deterministic four-beat *editorial story candidates* for ASTRA.
 
-42 written causal premises x 10 animal duos x 10 settings = 4,200.
-NOT 3,600 independently authored plots. Not production-approved or publishable.
-The exact plot mechanism remains visible for reviewers to reject repetitions.
+48 written causal premises x 10 animal duos x 10 settings = 4,800.
+These are structured review candidates, not 4,800 independently authored plots.
+Not production-approved or publishable. The exact plot mechanism remains visible
+for reviewers to reject repetitions and cosmetic variants.
 """
 from __future__ import annotations
 
