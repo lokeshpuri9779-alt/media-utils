@@ -19,7 +19,7 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("loki_short_max_60_v1", RUNTIME)
         self.assertIn("There is no minimum duration.", RUNTIME)
         self.assertIn("strictly shorter than 60 seconds", RUNTIME)
-        self.assertIn("Exactly\\n60.000 seconds is invalid", RUNTIME)
+        self.assertIn("Exactly\n60.000 seconds is invalid", RUNTIME)
         self.assertIn("publisher_any_duration_v1", RUNTIME)
         self.assertIn("--duration-profile loki_short_max_60_v1", BATCH)
         self.assertNotIn("All production Shorts must finish", RUNTIME)
