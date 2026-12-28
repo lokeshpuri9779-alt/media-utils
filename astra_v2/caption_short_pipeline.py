@@ -84,7 +84,7 @@ def _write_scene_caption_manifest(output_path: str, report: dict) -> dict:
     if not manifest["caption_coverage_complete"] or not manifest["scene_caption_coverage_complete"]:
         raise ValueError("studio_scene_caption_coverage_incomplete")
     destination = Path(output_path).with_suffix(".captions.json")
-    destination.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n",
+    destination.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n",
                            encoding="utf-8")
     return {"path": str(destination), "scene_count": len(rows), "fps": 30}
 
