@@ -50,6 +50,45 @@ def _write_review_report(output_path: str, report: dict) -> dict:
     return report
 
 
+
+def _write_scene_caption_manifest(output_path: str, report: dict) -> dict:
+    """Export the exact Studio scene timeline for an opt-in downstream renderer."""
+    scenes = report.get("scenes")
+    qa = report.get("caption_qa") or {}
+    if (report.get("fps") != 30 or qa.get("status") != "pass"
+            or qa.get("burned_in") is not True or not isinstance(scenes, list)
+            or not scenes):
+        raise ValueError("studio_scene_caption_manifest_prerequisites_failed")
+    rows = []
+    seen = set()
+    previous_end = 0.0
+    for index, scene in enumerate(scenes, start=1):
+        scene_id = str(scene.get("source_scene_id") or "").strip()
+        caption = " ".join(str(scene.get("speech") or "").split())
+        start, end = float(scene.get("start", -1)), float(scene.get("end", -1))
+        if (not scene_id or scene_id in seen or not caption or start < previous_end - 0.01
+                or end <= start or end > float(report.get("duration", 0)) + 0.25):
+            raise ValueError(f"studio_scene_caption_timeline_invalid_{index}")
+        seen.add(scene_id)
+        rows.append({"start": start, "end": end, "caption": caption, "scene_id": scene_id})
+        previous_end = end
+    manifest = {
+        "schema_version": 1,
+        "source_renderer": report.get("renderer"),
+        "fps": 30,
+        "burned_in": True,
+        "caption_coverage_complete": qa.get("covered_scenes") == qa.get("scene_count"),
+        "scene_caption_coverage_complete": len(rows) == qa.get("scene_count"),
+        "captions": rows,
+    }
+    if not manifest["caption_coverage_complete"] or not manifest["scene_caption_coverage_complete"]:
+        raise ValueError("studio_scene_caption_coverage_incomplete")
+    destination = Path(output_path).with_suffix(".captions.json")
+    destination.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\\n",
+                           encoding="utf-8")
+    return {"path": str(destination), "scene_count": len(rows), "fps": 30}
+
+
 def _build_performance_story_review(candidate: dict, source: Path, output_path: str,
                                     voice: str, speed: float) -> dict:
     """Render a validated performance story through Studio without approval side effects."""
@@ -102,8 +141,10 @@ def _build_performance_story_review(candidate: dict, source: Path, output_path: 
 
     from astra_v2.caption_only_renderer import _verify_mp4_streams
     _verify_mp4_streams(Path(output_path))
+    caption_manifest = _write_scene_caption_manifest(output_path, result)
     report = {
         "schema_version": 2,
+        "caption_manifest": caption_manifest,
         "candidate_id": candidate.get("content_id") or candidate.get("candidate_id"),
         "title": candidate.get("title"),
         "source": str(source),
