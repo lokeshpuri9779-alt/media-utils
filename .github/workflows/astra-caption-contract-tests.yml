@@ -73,9 +73,13 @@ on:
       - "tests/test_caption_lane_state_reconcile.py"
       - "tests/test_caption_handoff_contract.py"
       - "tests/test_caption_production_projection_integration.py"
+      - "tools/bind_astra_caption_manifest.py"
+      - "tests/test_bind_astra_caption_manifest.py"
       - "astra_v2/github_local_story_generator.py"
       - "astra_v2/trend_source_collector.py"
       - "tests/test_github_local_story_generator.py"
+      - "tools/bind_astra_caption_manifest.py"
+      - "tests/test_bind_astra_caption_manifest.py"
       - "tests/test_trend_source_collector_queries.py"
       - "tests/test_caption_production_approval.py"
       - "tests/test_caption_scene_coverage.py"
@@ -188,6 +192,8 @@ jobs:
         run: python -m pip install --disable-pip-version-check "cryptography==46.0.1" "httpx==0.28.1"
       - name: Compile caption contract modules
         run: python -m compileall -q astra_v2
+      - name: Verify Cinetic caption checksum binding
+        run: python -m unittest discover -s tests -p "test_bind_astra_caption_manifest.py" -v
       - name: Verify optional source enrichment behavior
         run: python -m unittest discover -s tests -p "test_trend_source_collector_queries.py" -v
       - name: Verify source-free generation and optional-source regressions
