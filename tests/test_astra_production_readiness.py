@@ -6,7 +6,7 @@ from pathlib import Path
 from types import ModuleType
 from unittest.mock import patch
 
-from astra_v2.production_readiness import assess, GATES
+from astra_v2.production_readiness import assess, GATES, _load_story_history
 from astra_v2.autonomous_story_proposals import proposal
 
 
@@ -16,6 +16,31 @@ class ProductionReadinessTests(unittest.TestCase):
         self.assertEqual(set(GATES), set(result) - {"end_to_end_verified"})
         self.assertFalse(result["end_to_end_verified"])
         self.assertFalse(result["youtube_publication"]["passed"])
+
+    def test_story_history_loader_reads_jsonl_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "history.jsonl"
+            history_path.write_text(
+                '{"content_id":"old-1","premise":"first"}\\n'
+                '{"content_id":"old-2","premise":"second"}\\n',
+                encoding="utf-8",
+            )
+            history = _load_story_history(history_path)
+        self.assertEqual([item["content_id"] for item in history], ["old-1", "old-2"])
+
+    def test_story_history_loader_fails_closed_on_malformed_json(self):
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "history.jsonl"
+            history_path.write_text('{"content_id":"ok"}\\nnot-json\\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "line 2"):
+                _load_story_history(history_path)
+
+    def test_story_history_loader_rejects_non_object_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            history_path = Path(directory) / "history.jsonl"
+            history_path.write_text('[]\\n', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "JSON object"):
+                _load_story_history(history_path)
 
     def test_unreviewed_proposals_cannot_be_approved(self):
         result = assess(proposal(0))
