@@ -42,9 +42,9 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("scheduled eight times daily", QUICKSTART)
         self.assertIn("all nine topic lanes", QUICKSTART)
         self.assertIn("minute 17 every three hours (`17 */3 * * *`)", RELEASE)
-        self.assertIn("Each workflow run selects exactly", RELEASE)
+        self.assertIn("selects exactly the nine topic lanes", RELEASE)
         self.assertIn("A cron entry is a requested trigger cadence", RELEASE)
-        self.assertIn("Each workflow run selects exactly", RELEASE)
+        self.assertIn("selects exactly the nine topic lanes", RELEASE)
 
     def test_docs_do_not_claim_current_branch_protection(self):
         self.assertIn("both `main` and", COORDINATOR_DESIGN)
