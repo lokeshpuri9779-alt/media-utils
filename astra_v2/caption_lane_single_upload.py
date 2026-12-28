@@ -47,8 +47,8 @@ def probe_video_duration(path: str | Path) -> float:
     except (OSError, subprocess.SubprocessError, KeyError, TypeError, ValueError,
             json.JSONDecodeError) as exc:
         raise ValueError("caption_lane_video_duration_probe_failed") from exc
-    if not math.isfinite(duration) or duration <= 0 or duration > 60:
-        raise ValueError("caption_lane_video_duration_must_be_at_most_60_seconds")
+    if not math.isfinite(duration) or duration <= 0 or duration >= 60:
+        raise ValueError("caption_lane_video_duration_must_be_strictly_under_60_seconds")
     return duration
 
 
