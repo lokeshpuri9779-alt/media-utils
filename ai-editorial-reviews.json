@@ -6433,6 +6433,108 @@
           }
         ]
       }
+    },
+    {
+      "content_id": "rayvan-openrouter-fd138be3728a00cc9f23",
+      "story_sha256": "4f48331a1ff3077bd1cff173545cad249dfd28b2067d6e4ce9499d972492ee50",
+      "approved": false,
+      "issues": [
+        "reviewer_unavailable"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null,
+      "story_snapshot": {
+        "title": "The Fox, the Bell, and the Borrowed Sun",
+        "answer": "The fox discovers the bell's clapper is missing and uses a sun-warmed stone to ring the bell, guiding the lost boats home.",
+        "plot_fingerprint": "1058f8cd180307b4127e2dd83cbcbbb12cf5a322426a3b076168b49af699fab8",
+        "plot_key": null,
+        "story_beats": [
+          {
+            "speech": "\"No ring. No boats. Not good.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox stands on the lighthouse gallery, ears pricked toward a silent bell, fog swallowing the harbor below. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "\"Clapper's gone. Just a hole where it hung.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox noses the inside rim of the lighthouse bell, revealing an empty loop where the clapper should hang. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"If it fell, it's on the rocks. Or in the water.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox picks its way down slick lighthouse steps, scanning the rocky shore for a lost clapper. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"Saw something shiny roll past. Too fast to catch.\"",
+            "visual": "otter",
+            "visual_prompt": "An otter surfaces in the harbor, pointing a wet paw toward the channel where a glint vanished. Environment tag: harbor.",
+            "story_environment": "harbor",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"Boats are out there. They need the bell.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox stands at the lighthouse rail as fog rolls over the harbor, hiding any sign of returning boats. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"Not a clapper. But it rings.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox nudges a smooth sun-warmed stone from the lighthouse path, testing its weight against the bell's rim. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "\"Too soft. Again.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox swings the stone against the bell in the lighthouse; a dull thud sounds, and the fox flinches at the weak note. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "\"The bell rang best when the wind pushed it. From the sea side.\"",
+            "visual": "otter",
+            "visual_prompt": "An otter clings to the harbor dock, gesturing toward the seaward side of the lighthouse as wind gusts. Environment tag: harbor.",
+            "story_environment": "harbor",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "\"Wind's with me. One good swing.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox braces on the seaward side of the lighthouse gallery, stone raised, waiting for a gust to carry the strike. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "payoff"
+          },
+          {
+            "speech": "\"There. Loud and clear.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox strikes the bell with the stone in the lighthouse as wind pushes; the bell swings and a clear ring rolls out over the fog. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "payoff"
+          },
+          {
+            "speech": "\"They heard it. They're turning.\"",
+            "visual": "otter",
+            "visual_prompt": "An otter watches from the harbor as distant boat lights swing toward the lighthouse through thinning fog. Environment tag: harbor.",
+            "story_environment": "harbor",
+            "story_beat": "payoff"
+          },
+          {
+            "speech": "\"Not a clapper. But it'll do till the real one's found.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox sets the warm stone beside the bell in the lighthouse, ears relaxed, as the lighthouse beam sweeps the clearing harbor. Environment tag: lighthouse.",
+            "story_environment": "lighthouse",
+            "story_beat": "payoff"
+          }
+        ]
+      }
     }
   ]
 }
