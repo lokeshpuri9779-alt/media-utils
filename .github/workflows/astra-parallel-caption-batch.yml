@@ -246,7 +246,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
-          python -m tools.astra_renderer_manifest \
+          python tools/astra_renderer_manifest.py \
             --candidate "output/${{ matrix.lane }}/candidate.json" \
             --video "output/${{ matrix.lane }}/rayvan-short.mp4" \
             --sources "output/${{ matrix.lane }}/research-sources.json" \
@@ -259,7 +259,7 @@ jobs:
         if: always() && hashFiles('output/${{ matrix.lane }}/renderer-manifest.json', 'output/${{ matrix.lane }}/ffprobe.json') != ''
         continue-on-error: true
         run: |
-          python -m tools.renderer_acceptance_gate \
+          python tools/renderer_acceptance_gate.py \
             --probe "output/${{ matrix.lane }}/ffprobe.json" \
             --manifest "output/${{ matrix.lane }}/renderer-manifest.json" \
             --artifact "output/${{ matrix.lane }}/rayvan-short.mp4" \
