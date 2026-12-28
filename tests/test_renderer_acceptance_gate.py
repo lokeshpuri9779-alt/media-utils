@@ -54,13 +54,14 @@ class RendererAcceptanceGateTests(unittest.TestCase):
         probe["format"]["duration"] = "60.0"
         result = evaluate(probe, self.manifest, self.artifact)
         self.assertNotIn("short_duration_must_not_exceed_60_seconds", result["issues"])
-        self.assertFalse(result["eligible_for_review"])
+        self.assertTrue(result["eligible_for_review"])
 
     def test_duration_over_60_seconds_is_blocked(self):
         probe = json.loads(json.dumps(self.probe))
         probe["format"]["duration"] = "60.001"
         result = evaluate(probe, self.manifest, self.artifact)
         self.assertIn("short_duration_must_not_exceed_60_seconds", result["issues"])
+        self.assertFalse(result["eligible_for_review"])
 
     def test_duration_just_below_60_seconds_passes(self):
         probe = json.loads(json.dumps(self.probe))
