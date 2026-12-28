@@ -6535,6 +6535,108 @@
           }
         ]
       }
+    },
+    {
+      "content_id": "rayvan-openrouter-b109e295b4ed5fb6d291",
+      "story_sha256": "779999a268e0e5430893bfbb9ed3bcba74acc357141a9080b302532494dbf2b3",
+      "approved": false,
+      "issues": [
+        "review_failed:ValueError"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null,
+      "story_snapshot": {
+        "title": "The Fox, the Rabbit, and the Borrowed Bell",
+        "answer": "The fox answers by giving up the bell to the rabbit, who uses it to call the fox back from the storm.",
+        "plot_fingerprint": "126c9aecc1abef55a6ba3061daaa133121ae911b92f4a98fee5b0bd1fdce3ae9",
+        "plot_key": null,
+        "story_beats": [
+          {
+            "speech": "\"That's not my bell!\"",
+            "visual": "fox",
+            "visual_prompt": "A fox in a village square at dusk, paw pressed against a small brass bell that swings on a post, eyes wide as the bell rings twice.",
+            "story_environment": "village",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "\"My key was on the hook. Now the hook's bare.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit in a village square at dusk, nose twitching as it points a paw at an empty hook on a wooden post beside the bell.",
+            "story_environment": "village",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"I'll ring the bell. You'll hear it and come running.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox in a village square at dusk, lifting a paw toward the brass bell while glancing back at a rabbit.",
+            "story_environment": "village",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"The bell's for the whole village. Not for one lost key.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit in a village square at dusk, ears flat, shaking its head at the fox beside the bell post.",
+            "story_environment": "village",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"Too late. I already rang it.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox in a village square at dusk, pulling a cord attached to the brass bell, the bell tilted mid-swing.",
+            "story_environment": "village",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "\"Who's ringing that bell?\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit in a village square at dusk, turning toward a cluster of lit windows as a distant door creaks open.",
+            "story_environment": "village",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"I thought the bell would bring help. It brought eyes.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox in a village square at dusk, crouching low beside the bell post as shadows lengthen across the cobbles.",
+            "story_environment": "village",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "\"Give me the bell. I'll ring it when I mean it.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit in a village square at dusk, reaching up to take the brass bell from the fox's paw.",
+            "story_environment": "village",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"It's yours. But I'm not staying to watch.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox in a village square at dusk, turning away from the rabbit and the bell, tail low as it walks toward the lane.",
+            "story_environment": "village",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"The wind's picking up. The lane will flood.\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit in a village square at dusk, clutching the brass bell to its chest as dark clouds gather above the rooftops.",
+            "story_environment": "village",
+            "story_beat": "build"
+          },
+          {
+            "speech": "\"Fox! Come back!\"",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit in a village square at dusk, swinging the brass bell hard, mouth open in a shout toward the lane.",
+            "story_environment": "village",
+            "story_beat": "payoff"
+          },
+          {
+            "speech": "\"You rang it for me.\"",
+            "visual": "fox",
+            "visual_prompt": "A fox in a village square at dusk, splashing back through a shallow puddle toward the rabbit and the ringing bell.",
+            "story_environment": "village",
+            "story_beat": "payoff"
+          }
+        ]
+      }
     }
   ]
 }
