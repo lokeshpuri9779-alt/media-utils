@@ -38,6 +38,9 @@ class CineticCandidateRendererTests(unittest.TestCase):
             handoff_path.write_text(json.dumps(handoff), encoding="utf-8")
             manifest_path.write_text(json.dumps({
                 "burned_in": True,
+                "caption_coverage_complete": True,
+                "scene_caption_coverage_complete": True,
+                "fps": 30,
                 "captions": [
                     {"start": 0.0, "end": 1.2, "caption": "Sunlight reaches", "scene_id": "hook"},
                     {"start": 1.2, "end": 2.8, "caption": "the cell.", "scene_id": "hook"},
