@@ -1,6 +1,6 @@
 """2,000 deterministic four-beat *editorial story candidates* for ASTRA.
 
-42 written causal premises x 10 animal duos x 10 settings = 4,200.
+54 written causal premises x 10 animal duos x 10 settings = 5,400.
 NOT 3,600 independently authored plots. Not production-approved or publishable.
 The exact plot mechanism remains visible for reviewers to reject repetitions.
 """
@@ -151,6 +151,55 @@ MECHANISMS = (
  ("forgotten-recipe", "The Recipe With No Measurements", "the bakery found an old festival recipe with every ingredient listed but no quantities", "they doubled their first mixture, but the dough became too heavy to rise", "faint flour marks on the original measuring bowl showed where each ingredient had once been filled", "tested the bowl marks in a small batch and baked enough bread for the festival"),
  ("vanishing-footbridge", "The Footbridge That Seemed to Move", "travelers reported that the wooden footbridge appeared farther downstream each morning", "they planted a sign beside it, but the sign seemed to shift too", "the bank was eroding beneath the signposts while the bridge remained anchored in place", "closed the unsafe approach and marked a stable route until the bank could be reinforced"),
  ("whistling-roof", "The Roof That Whistled", "a high whistle from the school roof interrupted every outdoor lesson", "they shut the classroom windows, but the whistle continued whenever a breeze rose", "a loose roof vent had a narrow gap that made the wind sing through it", "secured the vent from a safe maintenance platform and brought the class back outside"),
+ ("orchard-siphon", "The Orchard That Ran Dry", "the upper orchard rows stayed dry while the lower trees stood in muddy pools",
+  "they opened the main gate wider, but the lower channel flooded before water reached the hill",
+  "a trapped pocket of air had broken the siphon at the highest bend in the pipe",
+  "released the air at the high bend and balanced the flow so every tree received water"),
+ ("stage-counterweight", "The Curtain That Would Not Rise", "the village play's curtain remained stuck just before the opening scene",
+  "they pulled harder on the rope, but the curtain tilted and its wooden rail began to creak",
+  "one counterweight had slipped behind its guide and was rubbing against the backstage frame",
+  "freed the counterweight from the guide and tested the curtain slowly before the audience entered"),
+ ("resonant-rope", "The Bridge That Sang", "a footbridge made a loud humming sound whenever the evening breeze crossed the valley",
+  "they tightened every visible knot, but the humming grew louder as the wind strengthened",
+  "the long handrail rope was vibrating at the same rhythm as the gusts passing through the posts",
+  "added safe spacers between the rope and posts and checked that the bridge stayed steady"),
+ ("compass-iron", "The Compass Beside the Cart", "the rescue compass pointed away from the marked trail whenever volunteers carried it near the supply cart",
+  "they turned the map around, but the needle still swung toward the wrong hillside",
+  "a heavy iron axle beside the compass was pulling its magnetic needle off direction",
+  "moved the compass away from the cart and verified the trail with distant landmarks"),
+ ("frozen-gutter", "The Rain Barrel That Stayed Empty", "a rain barrel remained empty although the roof was wet after a long shower",
+  "they carried buckets from the well, but the barrel still received no rainwater",
+  "a thick leaf mat had blocked the narrow gutter before it reached the downpipe",
+  "cleared the gutter from a safe platform and watched the next rain fill the barrel"),
+ ("beacon-lens", "The Beacon With a Blurred Signal", "the harbor beacon looked bright nearby but ships could barely see its signal offshore",
+  "they replaced the lamp, but the distant light remained scattered and weak",
+  "salt spray had coated the outer lens with a cloudy film that spread the beam",
+  "cleaned the lens and checked the focused signal from the marked shore lookout"),
+ ("seed-clock", "The Greenhouse Clock That Rushed", "the greenhouse watering clock opened its valves long before the seedlings needed water",
+  "they reset its hands, but the valves opened early again the following morning",
+  "the clock's spring had been wound too tightly and was advancing faster than its dial",
+  "adjusted the spring against a measured timer and confirmed the next watering cycle"),
+ ("drainage-gate", "The Pond That Overflowed", "the garden pond overflowed even though the rain had stopped and its inlet was closed",
+  "they lowered the inlet gate, but water continued rising from the far bank",
+  "a small drainage flap had jammed shut beneath a layer of fallen gravel",
+  "cleared the drainage flap from the bank and watched the pond return to its safe level"),
+ ("shadow-marker", "The Sundial That Lost Noon", "the village sundial showed noon at the wrong time after a new shelter was built nearby",
+  "they moved the dial into brighter sunlight, but its shadow still crossed the markings incorrectly",
+  "the shelter roof was casting a second narrow shadow across the dial's upright marker",
+  "relocated the sundial beyond the roof shadow and compared its reading with the town clock"),
+ ("woven-net", "The Net That Would Not Hold", "the market's new carrying net dropped small fruit through its center during the harvest",
+  "they pulled its outer knots tighter, but the middle opening stayed wide",
+  "the strands had been woven in parallel rows instead of crossing at each meeting point",
+  "rewove the center with crossing strands and tested it with a small basket of fruit"),
+ ("warm-stone", "The Seedling Tray That Stayed Cold", "young seedlings wilted in one greenhouse tray while nearby plants grew normally",
+  "they added more water, but the leaves drooped further by the next morning",
+  "the tray rested against a cold stone wall that chilled its soil overnight",
+  "moved the tray onto an insulated bench and checked the soil temperature before watering again"),
+ ("echo-pipe", "The Fountain That Spoke Twice", "the courtyard fountain made two sharp knocks each time its pump started",
+  "they slowed the pump, but the paired knocks returned whenever the water pressure rose",
+  "a loose pipe bracket let the water line strike the stone channel at each pressure change",
+  "secured the bracket with a padded support and tested the fountain through several starts"),
+
 )
 
 def candidate_records():
