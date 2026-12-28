@@ -8,6 +8,8 @@ on:
       - '.github/workflows/cinetic-isolated-evaluation.yml'
       - 'tests/test_cinetic_workflow_contract.py'
       - 'tests/test_cinetic_handoff.py'
+      - 'tests/test_cinetic_candidate_renderer.py'
+      - 'tools/cinetic_candidate_renderer.py'
       - 'astra_v2/cinetic_handoff.py'
       - 'tools/cinetic_portrait_smoke.py'
       - 'docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md'
@@ -61,6 +63,12 @@ jobs:
           python -m pip install --disable-pip-version-check --only-binary=:all: \
             numpy scipy skia-python uharfbuzz opencv-python-headless
           python -m pip check
+
+      - name: Render ASTRA candidate with Cinetic, narration and timed captions
+        env:
+          ASTRA_CINETIC_INTEGRATION: "1"
+        run: |
+          python -m unittest discover -s tests -p 'test_cinetic_candidate_renderer.py' -v
 
       - name: Verify pinned upstream identity and MIT licence
         run: |
