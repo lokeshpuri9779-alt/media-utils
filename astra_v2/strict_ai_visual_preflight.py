@@ -23,9 +23,11 @@ def require_reviewed_story_art(story, *, environ=None):
     manifest = story.get("reviewed_art_manifest")
     requires_reviewed_art = story.get("requires_reviewed_ai_visuals") is True
     if not requires_reviewed_art and not manifest:
-        # Built-in solo/duo/ensemble/directed Studio scenes are eligible only
-        # after the unified renderer's separate per-shot compatibility check.
-        # This is not an exemption for unsupported actors or interactions.
+        # The exemption is safe only when the publication workflow has enabled
+        # the unified renderer, whose publication-boundary check validates
+        # every authored shot. Without that independent check, fail closed.
+        if env.get("ASTRA_UNIFIED_STORY_ENGINE", "0") != "1":
+            raise ValueError("reviewed_ai_visual_manifest_required")
         return False
     if not manifest:
         raise ValueError("reviewed_ai_visual_manifest_required")
