@@ -13,7 +13,19 @@ class StrictVisualPreflightTests(unittest.TestCase):
             "art_direction_status": "requires_artwork_review",
         }
         self.assertFalse(require_reviewed_story_art(
-            story, environ={"ASTRA_REQUIRE_REVIEWED_AI_VISUALS": "1"}))
+            story, environ={
+                "ASTRA_REQUIRE_REVIEWED_AI_VISUALS": "1",
+                "ASTRA_UNIFIED_STORY_ENGINE": "1",
+            }))
+
+    def test_builtin_scene_without_unified_renderer_still_requires_manifest(self):
+        story = {
+            "genre": "fiction",
+            "content_id": "fallback-scene-1",
+        }
+        with self.assertRaisesRegex(ValueError, "reviewed_ai_visual_manifest_required"):
+            require_reviewed_story_art(
+                story, environ={"ASTRA_REQUIRE_REVIEWED_AI_VISUALS": "1"})
 
     def test_explicit_ai_art_requirement_still_fails_without_manifest(self):
         with self.assertRaisesRegex(ValueError, "reviewed_ai_visual_manifest_required"):
