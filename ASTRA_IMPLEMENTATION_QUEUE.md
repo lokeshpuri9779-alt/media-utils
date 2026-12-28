@@ -155,4 +155,4 @@ Design and acceptance criteria: [docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md](docs
 [x] Add an isolated, fail-closed artifact acceptance gate for ASTRA-originated renderer outputs (portrait H.264, 30fps, AAC-compatible narration, captions, source provenance, story/renderer identity, artifact integrity).
 [x] Add regression tests proving silent visual-only smoke renders and incomplete caption/provenance packages are blocked.
 [x] Add a separate secret-free GitHub Actions contract workflow; no publisher/OAuth/visibility behavior changed.
-[ ] Run the new workflow and then apply the gate to an ASTRA-originated sample with real narration, captions, and source metadata before deciding whether any optional renderer qualifies.
+[x] Run the isolated acceptance workflow successfully (run 52228528086; compile + six tests passed). [ ] Apply the gate to an ASTRA-originated sample with real narration, captions, and source metadata before deciding whether any optional renderer qualifies.
