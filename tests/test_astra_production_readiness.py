@@ -21,8 +21,8 @@ class ProductionReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             history_path = Path(directory) / "history.jsonl"
             history_path.write_text(
-                '{"content_id":"old-1","premise":"first"}\\n'
-                '{"content_id":"old-2","premise":"second"}\\n',
+                '{"content_id":"old-1","premise":"first"}\n'
+                '{"content_id":"old-2","premise":"second"}\n',
                 encoding="utf-8",
             )
             history = _load_story_history(history_path)
@@ -31,14 +31,14 @@ class ProductionReadinessTests(unittest.TestCase):
     def test_story_history_loader_fails_closed_on_malformed_json(self):
         with tempfile.TemporaryDirectory() as directory:
             history_path = Path(directory) / "history.jsonl"
-            history_path.write_text('{"content_id":"ok"}\\nnot-json\\n', encoding="utf-8")
+            history_path.write_text('{"content_id":"ok"}\nnot-json\n', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "line 2"):
                 _load_story_history(history_path)
 
     def test_story_history_loader_rejects_non_object_records(self):
         with tempfile.TemporaryDirectory() as directory:
             history_path = Path(directory) / "history.jsonl"
-            history_path.write_text('[]\\n', encoding="utf-8")
+            history_path.write_text('[]\n', encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "JSON object"):
                 _load_story_history(history_path)
 
