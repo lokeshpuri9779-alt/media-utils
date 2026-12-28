@@ -59,6 +59,11 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Install ffprobe for final Shorts duration verification
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
       - name: Validate source run identity and publication mode
         env:
           SOURCE_RUN_ID: ${{ inputs.source_run_id }}
