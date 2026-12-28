@@ -21,6 +21,19 @@ class CineticWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("astra-v2-publish", text)
         self.assertNotIn("workflow_run:", text)
 
+    def test_batch_cinetic_canary_is_explicitly_opt_in_and_review_only(self):
+        batch = (ROOT / ".github/workflows/astra-parallel-caption-batch.yml").read_text(encoding="utf-8")
+        self.assertIn("run_cinetic_review:", batch)
+        self.assertIn("default: false", batch)
+        self.assertIn("inputs.run_cinetic_review", batch)
+        self.assertIn("--source-mp4", batch)
+        self.assertIn("--captions-json", batch)
+        self.assertIn("renderer_acceptance_gate.py", batch)
+        self.assertIn("continue-on-error: true", batch)
+        self.assertIn("persist-credentials: false", batch)
+        self.assertNotIn("YOUTUBE", batch.upper())
+        self.assertNotIn("astra-v2-publish", batch)
+
     def test_upstream_tooling_does_not_enter_production_requirements(self):
         requirements = (ROOT / "requirements.txt").read_text(encoding="utf-8")
         self.assertNotIn("skia-python", requirements)
