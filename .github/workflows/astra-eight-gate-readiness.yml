@@ -38,11 +38,19 @@ jobs:
         id: runtime-cache
         with:
           path: wheelhouse/
-          key: astra-story-runtime-wheelhouse-v2-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
-      - name: Install cached local inference runtime
+          key: astra-story-runtime-wheelhouse-v3-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
+      - name: Build Ubuntu 24 compatible local inference wheelhouse on cache miss
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        env:
+          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_AVX512=OFF -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_OPENMP=ON
+          CMAKE_BUILD_PARALLEL_LEVEL: "2"
+          FORCE_CMAKE: "1"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build
+          python -m pip wheel --disable-pip-version-check --no-cache-dir --no-binary=llama-cpp-python --wheel-dir wheelhouse -r requirements-story-engine-portable.txt
+      - name: Install local inference runtime from the compatible wheelhouse
         id: install-local-runtime
-        if: steps.runtime-cache.outputs.cache-hit == 'true'
-        continue-on-error: true
         run: python -m pip install --disable-pip-version-check --no-index --find-links wheelhouse -r requirements-story-engine-portable.txt
       - name: Verify the pinned local Qwen model is cached and loadable
         if: steps.qwen-cache.outputs.cache-hit == 'true' && steps.install-local-runtime.outcome == 'success'
