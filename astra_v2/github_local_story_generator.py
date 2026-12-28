@@ -260,7 +260,7 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             raise ValueError(
                 "money_business cannot use invented researchers or theoretical models as factual proof"
             )
-        if re.search(r"\b(?:fictional startup|fictional company|what if|imagine a startup|suppose a company)\b", all_speech, re.IGNORECASE):
+        if re.search(r"\b(?:fictional (?:startup|company|dashboard|business|scenario|dilemma)|what if|imagine a startup|suppose a company)\b", all_speech, re.IGNORECASE):
             raise ValueError("money_business production lane must use a generic real-world business explanation, not a fictional dilemma")
         fabricated_metrics = re.search(r"\b(?:revenue|profit|sales|market share|conversion)\b.{0,50}\b\d+(?:\.\d+)?\s*(?:%|percent|million|billion)\b", all_speech, re.IGNORECASE)
         if fabricated_metrics:
