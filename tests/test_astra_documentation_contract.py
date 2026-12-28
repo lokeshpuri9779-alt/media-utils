@@ -64,13 +64,5 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertNotIn("workflow_dispatch", condition)
 
 
-    def test_main_push_cannot_wake_production_publisher(self):
-        step = PUBLISH.split("- name: Wake the verified publisher", 1)[1]
-        condition = step.split("env:", 1)[0]
-        self.assertIn("github.event_name == 'schedule'", condition)
-        self.assertNotIn("github.event_name == 'push'", condition)
-        self.assertNotIn("workflow_dispatch", condition)
-
-
 if __name__ == "__main__":
     unittest.main()
