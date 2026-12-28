@@ -2,7 +2,7 @@
 
 ## Generation schedule and lanes
 
-The `ASTRA Parallel Caption Shorts Batch` workflow is configured to run eight times daily at minute 17 every three hours (`17 */3 * * *`). Each workflow run selects exactly nine lanes and fans them out in parallel, then aggregates the available review packages into one batch report:
+The `ASTRA Parallel Caption Shorts Batch` workflow is configured to run eight times daily, three hours (`17 */3 * * *`) apart, at minute 17. Each workflow run selects exactly nine lanes and fans them out in parallel, then aggregates the available review packages into one batch report:
 
 1. `brain_puzzle`
 2. `science_explained`
