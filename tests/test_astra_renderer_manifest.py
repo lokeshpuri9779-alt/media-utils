@@ -53,6 +53,19 @@ class AstraRendererManifestTests(unittest.TestCase):
     def test_missing_source_file_is_empty_not_fabricated(self):
         result = build(str(self.candidate), str(self.video), str(self.root / "missing.json"))
         self.assertEqual(result["sources"], [])
+        self.assertEqual(result["source_policy"], "required")
+
+    def test_explicit_creative_editorial_evidence_allows_source_exemption(self):
+        candidate = json.loads(self.candidate.read_text())
+        candidate["editorial_evidence"] = {
+            "classification": "creative_lane",
+            "source_context_status": "not_applicable",
+            "human_fact_check_required": False,
+            "publication_blocked": False,
+        }
+        self.candidate.write_text(json.dumps(candidate))
+        result = build(str(self.candidate), str(self.video))
+        self.assertEqual(result["source_policy"], "creative_nonfactual_exempt")
 
     def test_approved_candidate_is_rejected(self):
         candidate = json.loads(self.candidate.read_text())
