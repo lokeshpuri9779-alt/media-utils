@@ -48,8 +48,12 @@ def evaluate(probe: dict, manifest: dict, artifact_path: str | Path) -> dict:
     caption_mode = manifest.get("caption_mode")
     if caption_mode not in {"burned_in", "sidecar"}:
         issues.append("caption_mode_must_be_burned_in_or_sidecar")
-    if caption_mode == "sidecar" and (not caption_path or not Path(caption_path).is_file()):
-        issues.append("caption_sidecar_missing")
+    if caption_mode == "sidecar":
+        sidecar = Path(caption_path) if caption_path else None
+        if sidecar is None or not sidecar.is_file():
+            issues.append("caption_sidecar_missing")
+        elif sidecar.suffix.lower() != ".srt" or sidecar.stat().st_size == 0:
+            issues.append("caption_sidecar_invalid")
 
     sources = manifest.get("sources")
     if not isinstance(sources, list) or not sources:
@@ -58,7 +62,7 @@ def evaluate(probe: dict, manifest: dict, artifact_path: str | Path) -> dict:
         issues.append("each_source_requires_title_and_url")
 
     if not manifest.get("story_id"):
-        issues.append("ast ra_story_id_required".replace(" ", ""))
+        issues.append("astra_story_id_required")
     if not manifest.get("renderer"):
         issues.append("renderer_identity_required")
 
