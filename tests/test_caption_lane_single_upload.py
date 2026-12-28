@@ -280,15 +280,16 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
 
 
 class CaptionVideoDurationProbeTests(unittest.TestCase):
-    def test_exactly_60_seconds_is_accepted(self):
+    def test_exactly_60_seconds_is_rejected(self):
         fake_result = type("ProbeResult", (), {"stdout": json.dumps({"format": {"duration": "60.0"}})})()
         with mock_patch("astra_v2.caption_lane_single_upload.subprocess.run", return_value=fake_result):
-            self.assertEqual(probe_video_duration("candidate.mp4"), 60.0)
+            with self.assertRaisesRegex(ValueError, "video_duration_must_be_strictly_under_60_seconds"):
+                probe_video_duration("candidate.mp4")
 
     def test_duration_over_60_seconds_is_rejected(self):
         fake_result = type("ProbeResult", (), {"stdout": json.dumps({"format": {"duration": "60.001"}})})()
         with mock_patch("astra_v2.caption_lane_single_upload.subprocess.run", return_value=fake_result):
-            with self.assertRaisesRegex(ValueError, "video_duration_must_be_at_most_60_seconds"):
+            with self.assertRaisesRegex(ValueError, "video_duration_must_be_strictly_under_60_seconds"):
                 probe_video_duration("candidate.mp4")
 
 
