@@ -1,7 +1,7 @@
 name: ASTRA Caption Lane - One Approved YouTube Upload
 
 on:
-  # Manual single-item path only. Batch coordinator will own serial dispatch;
+  # One-item publisher. The release-bundle coordinator auto-dispatches one sealed candidate;
   # keeping this manual prevents competing per-bundle workflow_run publishers.
   workflow_dispatch:
     inputs:
@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   publish-caption-short:
-    # Manual single-item publisher; serial batch coordinator is not enabled yet.
+    # One candidate per run. Nine-lane serial batch workflow remains dry-run-only.
     name: Verify and optionally publish one caption-only Short
     runs-on: ubuntu-24.04
     timeout-minutes: 15
