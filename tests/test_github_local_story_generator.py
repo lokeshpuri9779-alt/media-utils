@@ -498,7 +498,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         validate_lane_content(candidate, "what_if")
 
-    def test_money_business_requires_a_clearly_hypothetical_opening(self):
+    def test_money_business_rejects_fictional_dilemma(self):
         candidate = {
             "title": "The Warehouse Choice",
             "premise": "A fictional startup compares two warehouse strategies.",
@@ -508,7 +508,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 {"role": "prediction", "speech": "The team tests both plans before committing its budget."},
             ],
         }
-        validate_lane_content(candidate, "money_business")
+        with self.assertRaisesRegex(ValueError, "generic real-world business explanation"):
+            validate_lane_content(candidate, "money_business")
 
     def test_money_business_rejects_invented_research_authority(self):
         candidate = {
@@ -524,11 +525,11 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invented researchers or theoretical models"):
             validate_lane_content(candidate, "money_business")
 
-    def test_mystery_prompt_explicitly_labels_fiction(self):
+    def test_mystery_prompt_uses_generic_production_contract(self):
         prompt = _build_prompt("mystery", [], 42)
-        self.assertIn("MYSTERY FICTION CONTRACT", prompt)
-        self.assertIn("fictional mystery", prompt)
-        self.assertIn("first spoken hook", prompt)
+        self.assertIn("MYSTERY PRODUCTION CONTRACT", prompt)
+        self.assertIn("real-world mystery explainer", prompt)
+        self.assertIn("Do not invent missing people", prompt)
 
     def test_mystery_hook_without_fiction_label_is_rejected(self):
         roles = STRUCTURES.get("mystery", ROLES)
@@ -538,10 +539,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 for role in roles
             ]
         }
-        with self.assertRaisesRegex(ValueError, "mystery opening hook must explicitly label"):
-            validate_lane_content(candidate, "mystery")
+        validate_lane_content(candidate, "mystery")
 
-    def test_mystery_hook_with_fiction_label_passes(self):
+    def test_mystery_rejects_fictional_story_framing(self):
         roles = STRUCTURES.get("mystery", ROLES)
         candidate = {
             "performance_scenes": [
@@ -552,7 +552,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 for index, role in enumerate(roles)
             ]
         }
-        validate_lane_content(candidate, "mystery")
+        with self.assertRaisesRegex(ValueError, "must explain a real-world question"):
+            validate_lane_content(candidate, "mystery")
 
     def test_prompt_prioritizes_first_words_hook_and_readable_caption_rhythm(self):
         prompt = _build_prompt("mystery", [], 1)
@@ -1854,7 +1855,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 {"role": "why_it_matters", "speech": "The cheaper route is not always the better business choice."},
             ],
         }
-        with self.assertRaisesRegex(ValueError, "opening hook must explicitly frame"):
+        with self.assertRaisesRegex(ValueError, "generic real-world business explanation"):
             validate_lane_content(candidate, "money_business")
 
     def test_money_business_rejects_algorithm_weight_pseudoscience(self):
@@ -1872,10 +1873,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cannot claim a physical scale"):
             validate_lane_content(candidate, "money_business")
 
-    def test_money_business_prompt_marks_the_scenario_as_fiction(self):
+    def test_money_business_prompt_uses_generic_production_contract(self):
         prompt = _build_prompt("money_business", [], 42, [])
-        self.assertIn("MONEY & BUSINESS FICTION CONTRACT", prompt)
-        self.assertIn("very first spoken hook", prompt)
+        self.assertIn("MONEY & BUSINESS PRODUCTION CONTRACT", prompt)
+        self.assertIn("generic, practical business explainer", prompt)
         self.assertNotIn("OPTIONAL SOURCE CONTEXT", prompt)
 
 
