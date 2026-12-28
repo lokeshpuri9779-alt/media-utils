@@ -5,7 +5,7 @@ import wave
 from pathlib import Path
 
 from astra_v2.cinetic_handoff import build_handoff_from_candidate
-from tools.cinetic_candidate_renderer import parse_srt, render, _write_srt_from_astra_manifest
+from tools.cinetic_candidate_renderer import parse_srt, render, _write_srt_from_astra_manifest, _write_srt_from_astra_manifest
 
 
 class CineticCandidateRendererTests(unittest.TestCase):
@@ -20,6 +20,34 @@ class CineticCandidateRendererTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "overlapping"):
                 parse_srt(srt)
 
+    def test_astra_manifest_maps_scene_ids_to_exact_caption_boundaries(self):
+        candidate = {
+            "title": "Timing test", "premise": "A test premise.",
+            "performance_scenes": [
+                {"scene_id": "hook", "role": "curiosity_hook", "speech": "Sunlight reaches the cell."},
+                {"scene_id": "explain", "role": "explanation", "speech": "Photons transfer energy to electrons."},
+            ],
+            "approved": False, "production_ready": False, "published": False,
+        }
+        handoff = build_handoff_from_candidate(candidate)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            handoff_path = root / "handoff.json"
+            manifest_path = root / "captions.json"
+            srt_path = root / "captions.srt"
+            handoff_path.write_text(json.dumps(handoff), encoding="utf-8")
+            manifest_path.write_text(json.dumps({
+                "burned_in": True,
+                "captions": [
+                    {"start": 0.0, "end": 1.2, "caption": "Sunlight reaches", "scene_id": "hook"},
+                    {"start": 1.2, "end": 2.8, "caption": "the cell.", "scene_id": "hook"},
+                    {"start": 2.8, "end": 4.5, "caption": "Photons transfer energy", "scene_id": "explain"},
+                    {"start": 4.5, "end": 6.0, "caption": "to electrons.", "scene_id": "explain"},
+                ],
+            }), encoding="utf-8")
+            timings = _write_srt_from_astra_manifest(manifest_path, handoff_path, srt_path)
+            self.assertEqual(timings, [{"start": 0.0, "end": 2.8}, {"start": 2.8, "end": 6.0}])
+            self.assertEqual(len(parse_srt(srt_path)), 4)
     def test_astra_manifest_maps_scene_ids_to_exact_caption_boundaries(self):
         candidate = {
             "title": "Timing test", "premise": "A test premise.",
