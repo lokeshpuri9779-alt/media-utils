@@ -109,7 +109,17 @@ def evaluate(probe: dict, manifest: dict, artifact_path: str | Path) -> dict:
                 issues.append(caption_issue)
 
     sources = manifest.get("sources")
-    if not isinstance(sources, list) or not sources:
+    editorial = manifest.get("editorial_evidence") or {}
+    creative_source_exempt = (
+        manifest.get("source_policy") == "creative_nonfactual_exempt"
+        and editorial.get("classification") == "creative_lane"
+        and editorial.get("source_context_status") == "not_applicable"
+        and editorial.get("human_fact_check_required") is False
+        and editorial.get("publication_blocked") is False
+    )
+    if not isinstance(sources, list):
+        issues.append("source_list_required")
+    elif not sources and not creative_source_exempt:
         issues.append("source_provenance_required")
     elif any(not isinstance(x, dict) or not x.get("url") or not x.get("title")
              or not str(x.get("url")).lower().startswith(("https://", "http://"))
@@ -135,6 +145,7 @@ def evaluate(probe: dict, manifest: dict, artifact_path: str | Path) -> dict:
             "audio_stream_count": len(audios),
             "caption_mode": caption_mode,
             "source_count": len(sources) if isinstance(sources, list) else 0,
+            "source_policy": manifest.get("source_policy", "required"),
             "artifact_sha256": artifact_digest,
         },
     }
