@@ -80,9 +80,9 @@ Do not infer or substitute `made_for_kids`; make the required explicit classific
 
 ### 5. Seal and publish exactly one item
 
-Upload the complete staging bundle as an artifact from a successful workflow run on this repository's `main` branch. Dispatch `.github/workflows/astra-caption-release-bundle.yml` with that exact source run ID and artifact name. Its `publish_after_release` input defaults to true, but live publication still requires the protected `astra-caption-publication` environment approval, `ASTRA_CAPTION_LANE_EXECUTE=1`, all trusted public keys, complete YouTube OAuth credentials, and the expected channel identity.
+Upload the complete staging bundle as an artifact from a successful workflow run on this repository's `main` branch. Manually dispatch `.github/workflows/astra-caption-release-bundle.yml` with that exact source run ID and artifact name. Its `publish_after_release` input defaults to true. After a successful seal, `ASTRA Caption Release Publish Coordinator` automatically dispatches the one-item publisher when the signed publish-intent artifact says true. Do not also manually dispatch the publisher for the same release.
 
-The existing publisher consumes the one-time attempt before calling YouTube. Do not retry if the result is ambiguous or a run fails after the attempt is consumed.
+Live publication still requires the protected `astra-caption-publication` environment approval, `ASTRA_CAPTION_LANE_EXECUTE=1`, all trusted public keys, complete YouTube OAuth credentials, and the expected channel identity. The coordinator does not bypass or satisfy these gates. The publisher consumes the one-time attempt before calling YouTube. Do not retry if the result is ambiguous or a run fails after the attempt is consumed.
 
 ### 6. Verify and reconcile before preparing the next lane
 
