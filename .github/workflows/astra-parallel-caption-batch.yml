@@ -1,11 +1,11 @@
 name: ASTRA Parallel Caption Shorts Batch
 
 on:
-  # Schedule every five minutes, offset two minutes past the hour to avoid the top-of-hour queue peak.
-  # Each run handles one lane; nine topics rotate across successive scheduled runs.
+  # Run a complete nine-lane generation batch eight times daily.
+  # Keeping each batch bounded avoids a queue of overlapping five-minute runs.
   # This workflow never uploads to YouTube.
   schedule:
-    - cron: "2-59/5 * * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       run_cinetic_review:
@@ -125,27 +125,21 @@ jobs:
                   temporary.replace(target)
           PY
 
-  select-next-lane:
-    name: Select one topic for this production cycle
+  select-all-lanes:
+    name: Select all nine topics for this production cycle
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
     steps:
-      - name: Rotate through the nine topic lanes
+      - name: Select all nine topic lanes
         id: select
         shell: bash
         run: |
-          lanes=(brain_puzzle science_explained india_gk money_business mystery geography_gk psychology what_if trending_topics)
-          suffixes=(11 23 37 49 61 73 83 97 109)
-          index=$(( (${{ github.run_number }} - 1) % 9 ))
-          lane="${lanes[$index]}"
-          suffix="${suffixes[$index]}"
-          echo "Selected one lane for this cycle: $lane"
-          echo "matrix={\"include\":[{\"lane\":\"$lane\",\"seed_suffix\":\"$suffix\"}]}" >> "$GITHUB_OUTPUT"
+          echo 'matrix={"include":[{"lane":"brain_puzzle","seed_suffix":"11"},{"lane":"science_explained","seed_suffix":"23"},{"lane":"india_gk","seed_suffix":"37"},{"lane":"money_business","seed_suffix":"49"},{"lane":"mystery","seed_suffix":"61"},{"lane":"geography_gk","seed_suffix":"73"},{"lane":"psychology","seed_suffix":"83"},{"lane":"what_if","seed_suffix":"97"},{"lane":"trending_topics","seed_suffix":"109"}]}' >> "$GITHUB_OUTPUT"
 
   generate-and-render:
     name: Generate ${{ matrix.lane }} Short
-    needs: [warm-model-caches, select-next-lane]
+    needs: [warm-model-caches, select-all-lanes]
     # Serialize retries for the same lane without blocking the other eight lanes.
     concurrency:
       group: astra-caption-production-${{ matrix.lane }}
@@ -154,9 +148,9 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      # One CPU-heavy topic per run; the selector rotates across all nine lanes.
-      max-parallel: 1
-      matrix: ${{ fromJSON(needs.select-next-lane.outputs.matrix) }}
+      # Use separate GitHub-hosted runners so all nine lanes finish in one bounded batch.
+      max-parallel: 9
+      matrix: ${{ fromJSON(needs.select-all-lanes.outputs.matrix) }}
     steps:
       - name: Check out ASTRA
         uses: actions/checkout@v4
@@ -343,7 +337,7 @@ jobs:
   aggregate-history:
     name: Merge originality history and batch report
     needs: generate-and-render
-    # Keep shared history updates serialized when five-minute runs overlap.
+    # Keep shared history updates serialized if scheduled batches ever overlap.
     concurrency:
       group: astra-caption-history
       cancel-in-progress: false
