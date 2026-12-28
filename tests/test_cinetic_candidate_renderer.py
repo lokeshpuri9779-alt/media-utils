@@ -54,12 +54,13 @@ class CineticCandidateRendererTests(unittest.TestCase):
                 "1\n00:00:00,000 --> 00:00:01,400\nSunlight reaches the cell.\n\n"
                 "2\n00:00:01,400 --> 00:00:02,900\nPhotons transfer energy to electrons.\n",
                 encoding="utf-8")
-            report = render(handoff_path, audio, srt, output, scripts, font)
+            report = render(handoff_path, audio, srt, output, scripts, font, scene_timings=[{"start": 0.0, "end": 1.4}, {"start": 1.4, "end": 3.0}])
             self.assertEqual(report["status"], "review_only_cinetic_render_pass")
             self.assertFalse(report["published"])
             self.assertEqual(report["video_codec"], "h264")
             self.assertEqual(report["audio_codec"], "aac")
             self.assertEqual(report["caption_cues"], 2)
+            self.assertEqual(report["scene_timing_source"], "astra_caption_manifest_exact_scene_ids_and_timestamps")
             self.assertTrue(output.is_file())
             self.assertTrue(output.with_suffix(".render.json").is_file())
 
