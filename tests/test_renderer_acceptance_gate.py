@@ -39,7 +39,7 @@ class RendererAcceptanceGateTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_complete_ast ra_originated_portrait_package_passes(self):
+    def test_complete_astra_originated_portrait_package_passes(self):
         result = evaluate(self.probe, self.manifest, self.artifact)
         self.assertEqual(result["status"], "pass")
         self.assertTrue(result["eligible_for_review"])
