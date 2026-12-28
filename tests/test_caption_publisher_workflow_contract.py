@@ -22,18 +22,17 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("rayvan-caption-short-generate-render-review-", REVIEW_RENDER)
 
     def test_nine_lane_generation_is_scheduled_without_upload_permissions(self):
-        self.assertIn('cron: "2-59/5 * * * *"', BATCH)
-        self.assertIn("Each run handles one lane", BATCH)
-        self.assertIn("max-parallel: 1", BATCH)
-        self.assertIn("select-next-lane", BATCH)
-        self.assertIn("github.run_number", BATCH)
+        self.assertIn('cron: "17 */3 * * *"', BATCH)
+        self.assertIn("Select all nine topic lanes", BATCH)
+        self.assertIn("max-parallel: 9", BATCH)
+        self.assertIn("select-all-lanes", BATCH)
         for lane in (
             "brain_puzzle", "science_explained", "india_gk",
             "money_business", "mystery", "geography_gk",
             "psychology", "what_if", "trending_topics",
         ):
             self.assertIn(lane, BATCH)
-        self.assertIn("max-parallel: 1", BATCH)
+        self.assertIn("max-parallel: 9", BATCH)
         self.assertIn("This workflow never uploads to YouTube.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
 
@@ -106,7 +105,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
 
     def test_generation_jobs_have_bounded_runtime_and_cancellation_policy(self):
         self.assertIn("cancel-in-progress: false", BATCH)
-        self.assertIn("max-parallel: 1", BATCH)
+        self.assertIn("max-parallel: 9", BATCH)
         self.assertIn("timeout-minutes: 55", BATCH)
         self.assertIn("20m", BATCH)
         self.assertIn("8m", BATCH)
