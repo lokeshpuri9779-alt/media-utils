@@ -12,8 +12,8 @@ PROFILES = {
     PUBLISHER_SHORT: (45.0, 65.0, False, False),
     # No minimum duration; Shorts must remain strictly below 60 seconds.
     PUBLISHER_ANY_DURATION: (0.0, 60.0, False, False),
-    # LOKI THE GAME CHANGER: no minimum; 60s is an inclusive ceiling.
-    LOKI_SHORT_MAX_60: (0.0, 60.0, False, True),
+    # All Shorts: positive duration, strictly below 60 seconds, no minimum.
+    LOKI_SHORT_MAX_60: (0.0, 60.0, False, False),
 }
 
 
