@@ -15,8 +15,6 @@ class FakeGitHub:
         self.commit_parent = None
         self.commit = "d" * 40
         self.pending_journal = None
-    def assert_branch_protection(self):
-        return None
     def read_ref(self, branch):
         assert branch == BRANCH
         return self.ref
@@ -56,16 +54,13 @@ class CaptionLaneGitHubCASTests(unittest.TestCase):
         self.assertFalse(result["publication_authorized"])
         self.assertFalse(result["upload_called"])
 
-    def test_append_fails_before_reading_ref_when_branch_protection_is_missing(self):
-        class Unprotected(FakeGitHub):
-            def assert_branch_protection(self):
-                raise ValueError("github_cas_branch_protection_force_push_not_blocked")
-        api = Unprotected()
-        with self.assertRaisesRegex(ValueError, "force_push_not_blocked"):
-            append_event_github_cas(api, expected_ref_sha=api.ref,
-                expected_journal_digest=canonical_journal_digest(api.journal),
-                event="item_accepted", lane="brain_puzzle", candidate_id="c1")
-        self.assertIsNone(api.pending_journal)
+    def test_append_does_not_require_branch_protection(self):
+        api = FakeGitHub()
+        result = append_event_github_cas(api, expected_ref_sha=api.ref,
+            expected_journal_digest=canonical_journal_digest(api.journal),
+            event="item_accepted", lane="brain_puzzle", candidate_id="c1")
+        self.assertEqual(result["new_ref_sha"], "d" * 40)
+        self.assertIs(api.updated_force, False)
 
     def test_stale_expected_ref_is_rejected_before_write(self):
         api = FakeGitHub()
@@ -104,25 +99,20 @@ if __name__ == "__main__":
     unittest.main()
 
 class GitHubCLIAdapterTests(unittest.TestCase):
-    def test_adapter_accepts_only_required_branch_protection_policy(self):
+    def test_adapter_reads_journal_ref_without_branch_protection_request(self):
         from unittest.mock import patch
         from types import SimpleNamespace
         from astra_v2.caption_lane_github_cas import GitHubCLIAdapter
-        import json
-        valid = {"required_pull_request_reviews": {},
-                 "allow_force_pushes": {"enabled": False},
-                 "allow_deletions": {"enabled": False},
-                 "required_status_checks": {"contexts": ["caption-contracts"]}}
         api = GitHubCLIAdapter()
-        with patch("subprocess.run", return_value=SimpleNamespace(
-            returncode=0, stdout=json.dumps(valid), stderr="")):
-            api.assert_branch_protection()
-        invalid = dict(valid)
-        invalid["allow_force_pushes"] = {"enabled": True}
-        with patch("subprocess.run", return_value=SimpleNamespace(
-            returncode=0, stdout=json.dumps(invalid), stderr="")):
-            with self.assertRaisesRegex(ValueError, "force_push_not_blocked"):
-                api.assert_branch_protection()
+        calls = []
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            import json
+            return SimpleNamespace(returncode=0,
+                stdout=json.dumps({"object": {"sha": "b" * 40}}), stderr="")
+        with patch("subprocess.run", side_effect=fake_run):
+            self.assertEqual(api.read_ref("astra-caption-journal"), "b" * 40)
+        self.assertFalse(any("protection" in " ".join(call) for call in calls))
 
     def test_adapter_rejects_other_repository_and_branch(self):
         from astra_v2.caption_lane_github_cas import GitHubCLIAdapter
@@ -138,15 +128,15 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         from astra_v2.caption_lane_github_cas import GitHubCLIAdapter
         api = GitHubCLIAdapter()
         responses = [
-            {"required_pull_request_reviews": {}, "allow_force_pushes": {"enabled": False},
-             "allow_deletions": {"enabled": False},
-             "required_status_checks": {"contexts": ["caption-contracts"]}},
             {"object": {"sha": "b" * 40}},
             {"path": "serial-journal.json", "type": "file", "encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(genesis()).encode()).decode()},
             {"sha": "b" * 40, "tree": {"sha": "c" * 40}},
             {"sha": "e" * 40},
-            {"sha": "f" * 40, "tree": [{"path": "serial-journal.json", "mode": "100644", "type": "blob", "sha": "e" * 40}]},
+            {"sha": "f" * 40, "tree": [
+                {"path": "README.md", "mode": "100644", "type": "blob", "sha": "1" * 40},
+                {"path": "serial-journal.json", "mode": "100644", "type": "blob", "sha": "e" * 40},
+            ]},
             {"sha": "d" * 40, "parents": [{"sha": "b" * 40}]},
             {"object": {"sha": "d" * 40}},
             {"object": {"sha": "d" * 40}},
@@ -224,9 +214,6 @@ class GitHubCLIAdapterTests(unittest.TestCase):
         from astra_v2.caption_lane_github_cas import GitHubCLIAdapter
         api = GitHubCLIAdapter()
         responses = [
-            {"required_pull_request_reviews": {}, "allow_force_pushes": {"enabled": False},
-             "allow_deletions": {"enabled": False},
-             "required_status_checks": {"contexts": ["caption-contracts"]}},
             {"object": {"sha": "b" * 40}},
             {"path": "serial-journal.json", "type": "file", "encoding": "base64", "content": __import__("base64").b64encode(
                 __import__("json").dumps(genesis()).encode()).decode()},
