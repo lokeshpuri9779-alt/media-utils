@@ -2,10 +2,10 @@
 
 ## Generation schedule and lanes
 
-The `ASTRA Parallel Caption Shorts Batch` workflow is configured with a
-five-minute cron trigger (`2-59/5 * * * *`), offset two minutes past the hour to avoid the top-of-hour queue peak. Each workflow run selects exactly
-one lane, then generates one review package. The nine lanes rotate using the
-GitHub Actions run number:
+The `ASTRA Parallel Caption Shorts Batch` workflow is configured to run eight
+times daily at minute 17 every three hours (`17 */3 * * *`). Each workflow run
+fans out across all nine lanes in parallel and aggregates the available review
+packages into one batch report:
 
 1. `brain_puzzle`
 2. `science_explained`
@@ -17,16 +17,14 @@ GitHub Actions run number:
 8. `what_if`
 9. `trending_topics`
 
-An offset five-minute cron is a requested trigger cadence, not a guarantee that a
-Short completes every five minutes. GitHub may delay or coalesce scheduled
-runs, and generation can take longer than the interval. Pushes to selected
-pipeline files and manual dispatches can also start generation runs; these
-runs consume workflow run numbers and therefore affect lane rotation. Verify
-actual `schedule` events on the current main revision before claiming that
-the cron is operating reliably.
+A cron entry is a requested trigger cadence, not a guarantee that a batch
+starts exactly on time. GitHub may delay or coalesce scheduled runs, and
+individual lane jobs can fail independently. Verify actual `schedule` events,
+all nine lane job results, and the aggregate report on the current main revision
+before claiming that the batch is operating reliably.
 
-The workflow prepares shared model/runtime caches and renders one lane per
-run. This is not video preloading and does not create a publication queue.
+The workflow prepares shared model/runtime caches and renders all nine lanes
+per batch. This is not video preloading and does not create a publication queue.
 The caption batch workflow does not receive YouTube OAuth credentials and
 does not upload videos.
 
@@ -89,10 +87,10 @@ publisher eligibility, queue admission, or upload authorization.
 
 ## Throughput limits
 
-The generation workflow can request one lane run every five minutes, but it
-does not promise one completed Short every five minutes. It cannot deliver
-nine published Shorts every five minutes: generation produces one review
-package per run, release sealing and publishing are separate manual steps, and
+The generation workflow requests one complete nine-lane review batch every
+three hours. It does not promise exact start times or successful completion of
+every lane; individual job results and the aggregate report are authoritative.
+Release sealing and publishing are separate gated steps, and
 the publisher currently handles one individually authorized upload per
 dispatch. The legacy publisher's five-minute minimum upload interval also
 limits that path to at most 12 uploads per hour. Do not advertise the target of
