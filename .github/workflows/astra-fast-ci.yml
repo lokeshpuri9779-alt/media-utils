@@ -77,6 +77,7 @@ jobs:
       - name: Verify per-shot production asset usage evidence
         run: |
           python -m unittest discover -s tests -p 'test_astra_asset_usage_evidence.py' -v
+          python -m unittest discover -s tests -p 'test_astra_visual_review_queue.py' -v
           python -m unittest discover -s tests -p 'test_astra_artwork_gap_queue.py' -v
           python -m unittest discover -s tests -p 'test_astra_story_asset_preflight.py' -v
           python -m unittest discover -s tests -p 'test_astra_studio_scene_location.py' -v
