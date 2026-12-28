@@ -137,12 +137,6 @@ class CaptionLaneSingleUploadTests(unittest.TestCase):
                 **kwargs,
             )
 
-    def test_exactly_60_seconds_is_accepted_for_review_without_upload(self):
-        self.duration_patch.return_value = 60.0
-        result = self.call()
-        self.assertEqual(result["status"], "dry_run_ready_no_upload")
-        self.assertEqual(self.fake.upload_calls, 0)
-
     def test_exactly_60_seconds_is_rejected_before_any_upload(self):
         self.duration_patch.return_value = 60.0
         with self.assertRaisesRegex(ValueError, "video_duration_must_be_under_60_seconds"):
