@@ -157,4 +157,4 @@ Design and acceptance criteria: [docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md](docs
 [x] Add a separate secret-free GitHub Actions contract workflow; no publisher/OAuth/visibility behavior changed.
 [x] Run the isolated acceptance workflow successfully (run 52228528086; compile + six tests passed). [ ] Apply the gate to an ASTRA-originated sample with real narration, captions, and source metadata before deciding whether any optional renderer qualifies.
 
-[x] Harden the renderer gate with required MP4 SHA-256 verification, structural SRT/timing checks, and HTTP(S)-only source URL validation; add regression cases. CI re-run pending for the hardening commit.
+[x] Harden the renderer gate with required MP4 SHA-256 verification, structural SRT/timing checks, and HTTP(S)-only source URL validation; add regression cases. CI passed on run 52228869384 (compile + 11 tests).
