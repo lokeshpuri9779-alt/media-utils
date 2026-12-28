@@ -1,7 +1,8 @@
-"""Fail-closed preflight for story-specific AI visuals.
+"""Fail-closed preflight for explicitly required AI-generated story visuals.
 
-Opt-in strict mode prevents generic procedural fallback when the publisher
-requires independently reviewed scene illustrations.
+Renderer-validated built-in Studio scenes do not require an AI-art manifest.
+When a story explicitly requires reviewed AI artwork, the full scene manifest
+remains mandatory and is independently checked by the renderer.
 """
 from __future__ import annotations
 import os
@@ -15,7 +16,17 @@ def require_reviewed_story_art(story, *, environ=None):
         raise ValueError("story_required_for_strict_visuals")
     if story.get("genre") != "fiction":
         return False
+
+    # A supplied manifest is always passed to the renderer for exact
+    # content/scene/hash/approval validation, whether or not the story flag
+    # was set. Never treat its mere presence as proof of approval here.
     manifest = story.get("reviewed_art_manifest")
+    requires_reviewed_art = story.get("requires_reviewed_ai_visuals") is True
+    if not requires_reviewed_art and not manifest:
+        # Built-in solo/duo/ensemble/directed Studio scenes are eligible only
+        # after the unified renderer's separate per-shot compatibility check.
+        # This is not an exemption for unsupported actors or interactions.
+        return False
     if not manifest:
         raise ValueError("reviewed_ai_visual_manifest_required")
     if not story.get("content_id"):
