@@ -354,6 +354,52 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Never omit visual_prompt", correction)
         self.assertIn("Never use human actors", correction)
 
+    def test_openrouter_directed_scene_contract_failures_get_bounded_correction_attempt(self):
+        markers = (
+            "human_actor_not_supported_by_directed_icons",
+            "embodied_character_not_supported_by_directed_icons",
+            "unsupported_mechanical_rig_action_requires_scene_art",
+            "unsupported_scene_scale_action_requires_scene_art",
+            "unsupported_simultaneous_prop_motion_requires_scene_art",
+            "signal_graphic_does_not_depict_narrated_event",
+            "subject_icon_cannot_depict_narrated_interaction",
+        )
+        data = {
+            "title": "The Museum Guard",
+            "beats": [
+                {
+                    "speech": "A museum guard watches a fox beside the stream.",
+                    "visual": "fox",
+                    "visual_prompt": "A fox standing beside a stream in the forest.",
+                    "story_environment": "forest",
+                },
+                {
+                    "speech": "The fox follows the stream through the forest.",
+                    "visual": "fox",
+                    "visual_prompt": "A fox following a stream in the forest.",
+                    "story_environment": "forest",
+                },
+            ],
+        }
+        for marker in markers:
+            with self.subTest(marker=marker):
+                with patch.dict(os.environ, {
+                    "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
+                    "ASTRA_OMNIROUTE_ORDER": "openrouter",
+                    "ASTRA_OPENROUTER_MODEL": "openrouter/free",
+                }, clear=True):
+                    with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
+                        with patch("astra_v2.omniroute._validate", side_effect=[
+                            ValueError("OpenRouter " + marker),
+                            {"title": "validated"},
+                        ]):
+                            result = omniroute.generate(set(), set())
+                self.assertEqual(result, {"title": "validated"})
+                self.assertEqual(request.call_count, 2)
+                correction = request.call_args_list[1].kwargs["retry_guidance"]
+                self.assertIn("Never use human actors", correction)
+                self.assertIn("unsupported interactions", correction)
+
     def test_openrouter_empty_response_logs_shape_without_content(self):
         import json
         class Response:
