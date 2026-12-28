@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from astra_v2.cinetic_handoff import build_handoff, build_handoff_from_candidate, write_handoff, SCHEMA
+from astra_v2.cinetic_handoff import build_handoff, build_handoff_from_candidate, write_candidate_handoff, write_handoff, SCHEMA
 
 
 class CineticHandoffTests(unittest.TestCase):
@@ -91,6 +91,29 @@ class CineticHandoffTests(unittest.TestCase):
         candidate["performance_scenes"] = [{"role": "hook", "speech": ""}]
         with self.assertRaisesRegex(ValueError, "speech_required"):
             build_handoff_from_candidate(candidate)
+
+    def test_writes_candidate_json_and_editorial_brief(self):
+        candidate = {
+            "title": "A solar cell explainer",
+            "premise": "Photons transfer energy to electrons in a semiconductor.",
+            "question": "How does current begin?",
+            "lane": "science_explained",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Sunlight reaches the cell."},
+                {"role": "explanation", "speech": "Photons transfer energy to electrons."},
+            ],
+            "research_sources": [],
+            "approved": False, "production_ready": False, "published": False,
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            result = write_candidate_handoff(candidate, Path(tmp) / "candidate")
+            self.assertFalse(result["published"])
+            document = json.loads(Path(result["json"]).read_text(encoding="utf-8"))
+            brief = Path(result["brief"]).read_text(encoding="utf-8")
+            self.assertEqual(document["scenes"][0]["narration"], candidate["performance_scenes"][0]["speech"])
+            self.assertIn("Review-only. Do not publish.", brief)
+            with self.assertRaisesRegex(FileExistsError, "already_exists"):
+                write_candidate_handoff(candidate, Path(tmp) / "candidate")
 
     def test_write_outputs_are_non_overwriting_and_no_publish(self):
         with tempfile.TemporaryDirectory() as tmp:
