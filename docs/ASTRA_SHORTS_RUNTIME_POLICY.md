@@ -1,8 +1,8 @@
 # ASTRA Shorts runtime policy
 
-New LOKI caption-only Shorts must have a positive encoded runtime no longer
-than 60 seconds. There is no minimum runtime; exactly 60.000 seconds is valid,
-and anything above 60 seconds is invalid.
+A new LOKI caption-only Short must have a positive encoded runtime no longer
+than 60 seconds. There is no minimum duration; exactly 60.000 seconds is valid,
+and any runtime above 60 seconds is invalid.
 
 New LOKI THE GAME CHANGER candidates use the explicit
 `loki_short_max_60_v1` profile. Natural narration and the idea determine the
@@ -10,10 +10,10 @@ runtime. The generator must never pad, repeat, slow, or truncate narration merel
 to reach a duration target.
 
 The backward-compatible `publisher_any_duration_v1` profile retains its
-existing strict under-60-second rule; the inclusive ceiling applies to the new
-`loki_short_max_60_v1` profile. The legacy `publisher_short_50_60_v1` profile
-remains available only for verifying previously issued signed artifacts; it
-must not be used to authorize a new Short that is 60 seconds or longer.
+existing strict under-60-second rule. The legacy `publisher_short_50_60_v1`
+profile remains available only for verifying previously issued signed
+artifacts; it must not be used to authorize a new Short that is 60 seconds or
+longer.
 
 Duration validation checks the measured encoded media runtime. Caption, audio,
 and video timelines must agree; captions must remain synchronized and readable.

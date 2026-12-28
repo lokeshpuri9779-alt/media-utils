@@ -20,7 +20,7 @@ permissions:
 jobs:
   warm-model-caches:
     name: Prepare shared model caches
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
       - name: Check out ASTRA
@@ -52,7 +52,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: wheelhouse/
-          key: astra-story-runtime-wheelhouse-v2-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
+          key: astra-story-runtime-wheelhouse-v3-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
 
       - name: Build portable story runtime wheelhouse on cache miss
         if: steps.story-wheelhouse-cache.outputs.cache-hit != 'true'
@@ -127,7 +127,7 @@ jobs:
 
   select-all-lanes:
     name: Select all nine topics for this production cycle
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
     steps:
@@ -144,7 +144,7 @@ jobs:
     concurrency:
       group: astra-caption-production-${{ matrix.lane }}
       cancel-in-progress: false
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 55
     strategy:
       fail-fast: false
@@ -342,7 +342,7 @@ jobs:
       group: astra-caption-history
       cancel-in-progress: false
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write

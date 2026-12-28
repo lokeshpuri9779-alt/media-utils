@@ -13,6 +13,20 @@ GATES = (
 )
 
 
+def local_qwen_runtime_enabled():
+    """Return true only when the pinned local Qwen model and inference runtime are present."""
+    model_path = os.getenv("ASTRA_LOCAL_QWEN_MODEL_PATH", "").strip()
+    if not model_path or not Path(model_path).is_file():
+        return False
+    try:
+        import llama_cpp  # noqa: F401
+        import huggingface_hub  # noqa: F401
+    except Exception:
+        # Native llama.cpp libraries can fail to load because of ABI/glibc mismatch.
+        return False
+    return True
+
+
 def assess(story=None, history=(), video_path=None, publication=None, metrics=None):
     # Match the production router: a configured free provider is the relevant
     # generation capability. The OpenAI creative module represents an
@@ -23,10 +37,16 @@ def assess(story=None, history=(), video_path=None, publication=None, metrics=No
     from astra_v2.shorts_novelty import is_near_duplicate
     from astra_v2.story_planning import planning_issues
     result = {key: {"passed": False, "reason": "not_verified"} for key in GATES}
-    provider_ready = free_provider_enabled()
+    remote_provider_ready = free_provider_enabled()
+    local_provider_ready = local_qwen_runtime_enabled()
+    provider_ready = remote_provider_ready or local_provider_ready
     result["ai_generation"] = {
         "passed": provider_ready,
-        "reason": "free_provider_enabled" if provider_ready else "no_free_provider_enabled",
+        "reason": (
+            "free_remote_provider_enabled" if remote_provider_ready
+            else "local_qwen_runtime_verified" if local_provider_ready
+            else "no_free_provider_enabled_or_local_runtime_unverified"
+        ),
     }
     if isinstance(story, dict):
         issues = editorial_issues(story, history)
@@ -56,10 +76,49 @@ def assess(story=None, history=(), video_path=None, publication=None, metrics=No
     return result
 
 
+def _load_story_history(path):
+    """Load the durable JSONL novelty history; malformed records fail closed."""
+    history = []
+    source = Path(path)
+    if not source.is_file():
+        return history
+    for line_number, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            item = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"invalid story history JSON on line {line_number}") from exc
+        if not isinstance(item, dict):
+            raise ValueError(f"story history line {line_number} must be a JSON object")
+        history.append(item)
+    return history
+
+
+def _load_optional_json(env_name):
+    path = os.getenv(env_name, "").strip()
+    if not path:
+        return None
+    value = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"{env_name} must point to a JSON object")
+    return value
+
+
 def main():
-    story_path = os.getenv("ASTRA_AUDIT_STORY", "")
-    story = json.loads(Path(story_path).read_text()) if story_path else None
-    result = assess(story=story, video_path=os.getenv("ASTRA_AUDIT_VIDEO"))
+    story = _load_optional_json("ASTRA_AUDIT_STORY")
+    history_path = os.getenv("ASTRA_AUDIT_HISTORY", "data/story_history.jsonl")
+    history = _load_story_history(history_path)
+    result = assess(
+        story=story,
+        history=history,
+        video_path=os.getenv("ASTRA_AUDIT_VIDEO"),
+    )
+    result["evidence_inputs"] = {
+        "story_supplied": story is not None,
+        "history_records_loaded": len(history),
+        "video_supplied": bool(os.getenv("ASTRA_AUDIT_VIDEO")),
+    }
     target = Path(os.getenv("ASTRA_AUDIT_OUTPUT", "runtime-health/production_readiness.json"))
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(json.dumps(result, indent=2))

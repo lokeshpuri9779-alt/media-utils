@@ -21,12 +21,70 @@ permissions:
 jobs:
   readiness:
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
+      - name: Restore pinned Qwen model cache without downloading
+        uses: actions/cache/restore@v4
+        id: qwen-cache
+        with:
+          path: ~/.cache/huggingface/hub
+          key: astra-qwen3-4b-q4km-bc640142c66e1fdd
+      - name: Restore portable local inference runtime wheelhouse
+        uses: actions/cache/restore@v4
+        id: runtime-cache
+        with:
+          path: wheelhouse/
+          key: astra-story-runtime-wheelhouse-v3-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
+      - name: Build Ubuntu 24 compatible local inference wheelhouse on cache miss
+        if: steps.runtime-cache.outputs.cache-hit != 'true'
+        env:
+          CMAKE_ARGS: -DGGML_NATIVE=OFF -DGGML_AVX=ON -DGGML_AVX2=ON -DGGML_AVX512=OFF -DGGML_FMA=ON -DGGML_F16C=ON -DGGML_OPENMP=ON
+          CMAKE_BUILD_PARALLEL_LEVEL: "2"
+          FORCE_CMAKE: "1"
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build
+          python -m pip wheel --disable-pip-version-check --no-cache-dir --no-binary=llama-cpp-python --wheel-dir wheelhouse -r requirements-story-engine-portable.txt
+      - name: Install local inference runtime from the compatible wheelhouse
+        id: install-local-runtime
+        run: python -m pip install --disable-pip-version-check --no-index --find-links wheelhouse -r requirements-story-engine-portable.txt
+      - name: Verify the pinned local Qwen model is cached and loadable
+        if: steps.qwen-cache.outputs.cache-hit == 'true' && steps.install-local-runtime.outcome == 'success'
+        continue-on-error: true
+        env:
+          HF_HOME: /home/runner/.cache/huggingface
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          from huggingface_hub import try_to_load_from_cache
+          from llama_cpp import Llama
+          model = try_to_load_from_cache(
+              repo_id="Qwen/Qwen3-4B-GGUF",
+              filename="Qwen3-4B-Q4_K_M.gguf",
+              revision="bc640142c66e1fdd12af0bd68f40445458f3869b",
+          )
+          if not isinstance(model, str) or not Path(model).is_file():
+              raise SystemExit("Pinned Qwen model is not present in the restored cache")
+          # Match the production generator's CPU runtime settings and execute a
+          # tiny inference so an import-only or ABI-broken runtime cannot pass.
+          llm = Llama(
+              model_path=model, n_ctx=4096, n_threads=2,
+              n_batch=512, verbose=False,
+          )
+          smoke = llm.create_completion(
+              prompt="1 + 1 =", max_tokens=2, temperature=0.0,
+          )
+          if not isinstance(smoke, dict) or not isinstance(smoke.get("choices"), list) or not smoke["choices"]:
+              raise SystemExit("Pinned Qwen runtime did not complete the inference smoke test")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"ASTRA_LOCAL_QWEN_MODEL_PATH={model}\n")
+          print("Pinned local Qwen model loaded and completed a CPU inference smoke test.")
+          PY
       - name: Run fail-closed readiness regression tests
         run: python -m unittest discover -s tests -p test_astra_production_readiness.py -v
       - name: Generate eight-gate readiness report
