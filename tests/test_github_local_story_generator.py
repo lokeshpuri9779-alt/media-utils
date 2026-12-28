@@ -1366,6 +1366,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         )
         self.assertIn("Exact conflicting historical entry", feedback)
         self.assertIn("The Silent Switch", feedback)
+        self.assertIn("exact title", feedback.lower())
+        self.assertIn("completely different title", feedback.lower())
         self.assertIn("mountain", feedback.lower())
         self.assertIn("factory", feedback.lower())
         self.assertIn("different real-world subject or mechanism", feedback)
