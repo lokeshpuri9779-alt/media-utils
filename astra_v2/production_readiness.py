@@ -21,7 +21,8 @@ def local_qwen_runtime_enabled():
     try:
         import llama_cpp  # noqa: F401
         import huggingface_hub  # noqa: F401
-    except ImportError:
+    except Exception:
+        # Native llama.cpp libraries can fail to load because of ABI/glibc mismatch.
         return False
     return True
 
