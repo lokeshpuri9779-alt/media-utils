@@ -35,14 +35,14 @@ class CaptionDurationProfileTests(unittest.TestCase):
         for duration in (60, 60.001, 180):
             self.assertFalse(validate_duration_profile(candidate, duration)["within_profile"])
 
-    def test_loki_shorts_have_no_minimum_and_inclusive_60_second_ceiling(self):
+    def test_loki_shorts_have_no_minimum_and_strictly_under_60_second_ceiling(self):
         candidate = {"caption_duration_profile": LOKI_SHORT_MAX_60}
-        for duration in (0.001, 0.1, 1, 5, 15, 35, 59.999, 60):
+        for duration in (0.001, 0.1, 1, 5, 15, 35, 59.999):
             result = validate_duration_profile(candidate, duration)
             self.assertTrue(result["within_profile"])
             self.assertFalse(result["production_approved"])
             self.assertFalse(result["publisher_eligible"])
-        for duration in (0, -0.001, 60.001, 180):
+        for duration in (0, -0.001, 60, 60.001, 180):
             result = validate_duration_profile(candidate, duration)
             self.assertFalse(result["within_profile"])
             self.assertFalse(result["publisher_eligible"])
