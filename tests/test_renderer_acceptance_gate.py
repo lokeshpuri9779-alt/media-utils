@@ -76,6 +76,21 @@ class RendererAcceptanceGateTests(unittest.TestCase):
         result = evaluate(self.probe, manifest, self.artifact)
         self.assertIn("source_provenance_required", result["issues"])
 
+    def test_explicit_nonfactual_creative_lane_can_be_reviewed_without_sources(self):
+        manifest = dict(self.manifest, sources=[], source_policy="creative_nonfactual_exempt",
+            editorial_evidence={"classification":"creative_lane","source_context_status":"not_applicable",
+            "human_fact_check_required":False,"publication_blocked":False})
+        result = evaluate(self.probe, manifest, self.artifact)
+        self.assertEqual(result["status"], "pass")
+        self.assertFalse(result["eligible_for_publish"])
+
+    def test_factual_lane_cannot_claim_creative_source_exemption(self):
+        manifest = dict(self.manifest, sources=[], source_policy="creative_nonfactual_exempt",
+            editorial_evidence={"classification":"factual_lane","source_context_status":"not_applicable",
+            "human_fact_check_required":False,"publication_blocked":False})
+        result = evaluate(self.probe, manifest, self.artifact)
+        self.assertIn("source_provenance_required", result["issues"])
+
     def test_non_http_source_is_blocked(self):
         manifest = dict(self.manifest, sources=[{"title": "Bad", "url": "file:///private"}])
         result = evaluate(self.probe, manifest, self.artifact)
