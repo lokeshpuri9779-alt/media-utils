@@ -1,3 +1,4 @@
+import hashlib
 import json
 import tempfile
 import unittest
@@ -31,6 +32,7 @@ class RendererAcceptanceGateTests(unittest.TestCase):
         self.manifest = {
             "story_id": "science-001",
             "renderer": "ffmpeg_native",
+            "artifact_sha256": hashlib.sha256(self.artifact.read_bytes()).hexdigest(),
             "caption_mode": "sidecar",
             "captions_path": str(self.srt),
             "sources": [{"title": "Primary source", "url": "https://example.org/source"}],
@@ -45,6 +47,7 @@ class RendererAcceptanceGateTests(unittest.TestCase):
         self.assertTrue(result["eligible_for_review"])
         self.assertFalse(result["eligible_for_publish"])
         self.assertEqual(result["measurements"]["audio_stream_count"], 1)
+        self.assertEqual(result["measurements"]["artifact_sha256"], self.manifest["artifact_sha256"])
 
     def test_silent_visual_smoke_is_blocked(self):
         silent = dict(self.probe)
@@ -58,10 +61,36 @@ class RendererAcceptanceGateTests(unittest.TestCase):
         result = evaluate(self.probe, manifest, self.artifact)
         self.assertIn("caption_sidecar_missing", result["issues"])
 
+    def test_malformed_caption_timing_is_blocked(self):
+        self.srt.write_text("1\n00:00:02,000 --> 00:00:01,000\nBAD TIMING\n", encoding="utf-8")
+        result = evaluate(self.probe, self.manifest, self.artifact)
+        self.assertIn("caption_timing_invalid", result["issues"])
+
+    def test_caption_beyond_video_duration_is_blocked(self):
+        self.srt.write_text("1\n00:00:03,500 --> 00:00:04,500\nTOO LONG\n", encoding="utf-8")
+        result = evaluate(self.probe, self.manifest, self.artifact)
+        self.assertIn("caption_exceeds_video_duration", result["issues"])
+
     def test_missing_source_provenance_is_blocked(self):
         manifest = dict(self.manifest, sources=[])
         result = evaluate(self.probe, manifest, self.artifact)
         self.assertIn("source_provenance_required", result["issues"])
+
+    def test_non_http_source_is_blocked(self):
+        manifest = dict(self.manifest, sources=[{"title": "Bad", "url": "file:///private"}])
+        result = evaluate(self.probe, manifest, self.artifact)
+        self.assertIn("each_source_requires_title_and_http_url", result["issues"])
+
+    def test_artifact_hash_mismatch_is_blocked(self):
+        manifest = dict(self.manifest, artifact_sha256="0" * 64)
+        result = evaluate(self.probe, manifest, self.artifact)
+        self.assertIn("artifact_sha256_mismatch", result["issues"])
+
+    def test_artifact_hash_is_required(self):
+        manifest = dict(self.manifest)
+        manifest.pop("artifact_sha256")
+        result = evaluate(self.probe, manifest, self.artifact)
+        self.assertIn("artifact_sha256_required", result["issues"])
 
     def test_wrong_aspect_ratio_and_frame_rate_are_blocked(self):
         probe = json.loads(json.dumps(self.probe))
