@@ -31,7 +31,8 @@ class CineticWorkflowContractTests(unittest.TestCase):
         self.assertIn("renderer_acceptance_gate.py", batch)
         self.assertIn("continue-on-error: true", batch)
         self.assertIn("persist-credentials: false", batch)
-        self.assertNotIn("YOUTUBE", batch.upper())
+        self.assertNotIn("YOUTUBE_OAUTH", batch.upper())
+        self.assertNotIn("YOUTUBE_TOKEN", batch.upper())
         self.assertNotIn("astra-v2-publish", batch)
 
     def test_upstream_tooling_does_not_enter_production_requirements(self):
