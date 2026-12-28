@@ -215,16 +215,45 @@ def write_handoff(story, scene_plan, output_dir, *, narration_path=None):
     return {"status": "review_only_handoff_created", "json": str(json_path), "brief": str(brief_path), "scene_count": len(handoff["scenes"]), "published": False}
 
 
+
+def write_candidate_handoff(candidate, output_dir, *, narration_path=None):
+    """Persist an ASTRA candidate as a review-only Cinetic handoff package."""
+    destination = Path(output_dir)
+    if destination.exists() and (destination / "cinetic-handoff.json").exists():
+        raise FileExistsError("cinetic_handoff_already_exists")
+    destination.mkdir(parents=True, exist_ok=True)
+    if destination.is_symlink():
+        raise ValueError("output_directory_must_not_be_symlink")
+    handoff = build_handoff_from_candidate(candidate, narration_path=narration_path)
+    json_path = destination / "cinetic-handoff.json"
+    brief_path = destination / "CINETIC_BRIEF.md"
+    for path in (json_path, brief_path):
+        if path.exists() or path.is_symlink():
+            raise FileExistsError("cinetic_handoff_output_exists")
+    json_path.write_text(json.dumps(handoff, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    brief_path.write_text(render_brief(handoff), encoding="utf-8")
+    return {"status": "review_only_handoff_created", "json": str(json_path),
+            "brief": str(brief_path), "scene_count": len(handoff["scenes"]), "published": False}
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--story-json", type=Path, required=True)
-    parser.add_argument("--scene-plan-json", type=Path, required=True)
+    parser.add_argument("--story-json", type=Path)
+    parser.add_argument("--scene-plan-json", type=Path)
+    parser.add_argument("--candidate-json", type=Path)
     parser.add_argument("--output-dir", type=Path, required=True)
     parser.add_argument("--narration-path")
     args = parser.parse_args(argv)
-    story = json.loads(args.story_json.read_text(encoding="utf-8"))
-    plan = json.loads(args.scene_plan_json.read_text(encoding="utf-8"))
-    result = write_handoff(story, plan, args.output_dir, narration_path=args.narration_path)
+    if args.candidate_json:
+        if args.story_json or args.scene_plan_json:
+            parser.error("--candidate-json cannot be combined with --story-json or --scene-plan-json")
+        candidate = json.loads(args.candidate_json.read_text(encoding="utf-8"))
+        result = write_candidate_handoff(candidate, args.output_dir, narration_path=args.narration_path)
+    else:
+        if not args.story_json or not args.scene_plan_json:
+            parser.error("provide --candidate-json or both --story-json and --scene-plan-json")
+        story = json.loads(args.story_json.read_text(encoding="utf-8"))
+        plan = json.loads(args.scene_plan_json.read_text(encoding="utf-8"))
+        result = write_handoff(story, plan, args.output_dir, narration_path=args.narration_path)
     print("ASTRA_CINETIC_HANDOFF=" + json.dumps(result, sort_keys=True))
 
 
