@@ -241,6 +241,30 @@ jobs:
             --candidate "output/${{ matrix.lane }}/candidate.json" \
             --output "output/${{ matrix.lane }}/rayvan-short.mp4"
 
+      - name: Prepare renderer acceptance evidence
+        if: always() && hashFiles('output/${{ matrix.lane }}/candidate.json', 'output/${{ matrix.lane }}/rayvan-short.mp4') != ''
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m tools.astra_renderer_manifest \
+            --candidate "output/${{ matrix.lane }}/candidate.json" \
+            --video "output/${{ matrix.lane }}/rayvan-short.mp4" \
+            --sources "output/${{ matrix.lane }}/research-sources.json" \
+            --output "output/${{ matrix.lane }}/renderer-manifest.json"
+          ffprobe -v error -show_streams -show_format -of json \
+            "output/${{ matrix.lane }}/rayvan-short.mp4" \
+            > "output/${{ matrix.lane }}/ffprobe.json"
+
+      - name: Evaluate renderer artifact for human review only
+        if: always() && hashFiles('output/${{ matrix.lane }}/renderer-manifest.json', 'output/${{ matrix.lane }}/ffprobe.json') != ''
+        continue-on-error: true
+        run: |
+          python -m tools.renderer_acceptance_gate \
+            --probe "output/${{ matrix.lane }}/ffprobe.json" \
+            --manifest "output/${{ matrix.lane }}/renderer-manifest.json" \
+            --artifact "output/${{ matrix.lane }}/rayvan-short.mp4" \
+            --output "output/${{ matrix.lane }}/renderer-acceptance.json"
+
       - name: Upload this lane's review package
         if: always()
         uses: actions/upload-artifact@v4
