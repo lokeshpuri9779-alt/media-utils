@@ -23,9 +23,10 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
 
     def test_nine_lane_generation_is_scheduled_without_upload_permissions(self):
         self.assertIn('cron: "17 */3 * * *"', BATCH)
-        self.assertIn("Select all nine topic lanes", BATCH)
+        self.assertIn("complete nine-lane generation batch", BATCH)
         self.assertIn("max-parallel: 9", BATCH)
         self.assertIn("select-all-lanes", BATCH)
+        self.assertIn("github.run_id", BATCH)
         for lane in (
             "brain_puzzle", "science_explained", "india_gk",
             "money_business", "mystery", "geography_gk",

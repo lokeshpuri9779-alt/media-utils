@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, _generation_sampling_parameters, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
+from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, _generation_sampling_parameters, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, require_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -253,7 +253,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "title": "India Constitution Day history and significance",
             "summary": "Constitution Day marks the adoption of India's Constitution in 1949 by the Constituent Assembly.",
         }]
-        validate_india_gk_source_alignment(candidate, unrelated_sources, "india_gk")
+        with self.assertRaisesRegex(ValueError, "not named in any supplied source"):
+            validate_india_gk_source_alignment(candidate, unrelated_sources, "india_gk")
         aligned_sources = [{
             "title": "The Himalayas and ancient Indian geography",
             "summary": "The Himalayas form the northern mountain arc of India and influence climate, rivers, and historical trade routes.",
@@ -1510,6 +1511,40 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }]
         result = validate_science_source_alignment(candidate, sources, "science_explained")
         self.assertEqual(result["status"], "no_lexical_match_found")
+        self.assertTrue(result["human_review_required"])
+        self.assertFalse(result["automated_verification"])
+
+    def test_science_explainer_generation_gate_rejects_unrelated_sources(self):
+        candidate = {
+            "title": "Quantum Computing for Drug Discovery",
+            "premise": "Quantum methods may help model molecular interactions.",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Can quantum computing help drug discovery?"},
+                {"role": "surprising_fact", "speech": "Researchers study molecular interactions."},
+            ],
+        }
+        unrelated = [{
+            "title": "Mistral AI launches research unit",
+            "summary": "The company will develop open tools for researchers.",
+        }]
+        with self.assertRaisesRegex(ValueError, "no relevant source lead"):
+            require_science_source_alignment(candidate, unrelated, "science_explained")
+
+    def test_science_explainer_generation_gate_accepts_topical_source_lead(self):
+        candidate = {
+            "title": "Photosynthesis Captures Light",
+            "premise": "Chlorophyll absorbs light during photosynthesis.",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "How do plants capture light?"},
+                {"role": "surprising_fact", "speech": "Chlorophyll absorbs light during photosynthesis."},
+            ],
+        }
+        sources = [{
+            "title": "Photosynthesis: how chlorophyll captures light",
+            "summary": "Plants use chlorophyll to absorb light energy during photosynthesis.",
+        }]
+        result = require_science_source_alignment(candidate, sources, "science_explained")
+        self.assertEqual(result["status"], "possible_lexical_overlap_for_review")
         self.assertTrue(result["human_review_required"])
         self.assertFalse(result["automated_verification"])
 
