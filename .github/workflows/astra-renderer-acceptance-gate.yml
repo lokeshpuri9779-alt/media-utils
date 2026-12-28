@@ -1,6 +1,9 @@
 name: ASTRA Renderer Artifact Acceptance Gate
 
 on:
+  # Daily contract check independent of code pushes; lightweight and secret-free.
+  schedule:
+    - cron: "17 13 * * *"
   workflow_dispatch:
   pull_request:
     paths:
