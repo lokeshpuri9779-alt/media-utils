@@ -55,6 +55,43 @@ class CineticHandoffTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'duration_invalid'):
             build_handoff(self.story, bad)
 
+    def test_adapts_real_review_candidate_without_inventing_scene_assets(self):
+        candidate = {
+            "content_id": "rayvan-test123",
+            "title": "A simple solar cell explainer",
+            "premise": "Photons can free charge carriers in a semiconductor.",
+            "question": "What happens next?",
+            "lane": "science_explained",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "Sunlight reaches the solar cell."},
+                {"role": "explanation", "speech": "Photons transfer energy to electrons."},
+            ],
+            "research_sources": [],
+            "approved": False,
+            "production_ready": False,
+            "published": False,
+        }
+        handoff = build_handoff_from_candidate(candidate, narration_path="voice/narration.wav")
+        self.assertEqual(handoff["story"]["title"], candidate["title"])
+        self.assertEqual(handoff["scenes"][0]["narration"], candidate["performance_scenes"][0]["speech"])
+        self.assertIn(candidate["performance_scenes"][0]["speech"], handoff["scenes"][0]["visual_intent"])
+        self.assertEqual(handoff["scenes"][1]["scene_id"], "scene-02")
+        self.assertEqual(handoff["story"]["sources"], [])
+        self.assertEqual(handoff["status"], "review_only_cinematic_handoff")
+
+    def test_candidate_adapter_rejects_publishable_or_incomplete_candidate(self):
+        candidate = {
+            "title": "A review story", "premise": "A sufficiently detailed premise.",
+            "performance_scenes": [{"role": "hook", "speech": "A spoken line."}],
+            "approved": True, "production_ready": False, "published": False,
+        }
+        with self.assertRaisesRegex(ValueError, "approved_false"):
+            build_handoff_from_candidate(candidate)
+        candidate["approved"] = False
+        candidate["performance_scenes"] = [{"role": "hook", "speech": ""}]
+        with self.assertRaisesRegex(ValueError, "speech_required"):
+            build_handoff_from_candidate(candidate)
+
     def test_write_outputs_are_non_overwriting_and_no_publish(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = write_handoff(self.story, self.plan, Path(tmp) / "handoff")
