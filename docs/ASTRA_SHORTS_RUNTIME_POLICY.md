@@ -2,7 +2,7 @@
 
 A new LOKI caption-only Short must have a positive encoded runtime, with a
 runtime strictly shorter than 60 seconds. There is no minimum duration.
-Exactly 60.000 seconds is invalid, and anything above 60 seconds is invalid.
+exactly 60.000 seconds is invalid. Anything above 60 seconds is invalid.
 
 New LOKI THE GAME CHANGER candidates use the explicit
 `loki_short_max_60_v1` profile. Natural narration and the idea determine the
