@@ -43,11 +43,30 @@ def build(candidate_path: str, video_path: str, sources_path: str | None = None)
             if summary:
                 source["summary"] = summary[:500]
             sources.append(source)
+    editorial = candidate.get("editorial_evidence") or {}
+    classification = str(editorial.get("classification") or "")
+    source_context_status = str(editorial.get("source_context_status") or "")
+    human_fact_check_required = editorial.get("human_fact_check_required")
+    publication_blocked = editorial.get("publication_blocked")
+    # Exempt only explicitly classified non-factual creative stories.
+    creative_source_exempt = (
+        classification == "creative_lane"
+        and source_context_status == "not_applicable"
+        and human_fact_check_required is False
+        and publication_blocked is False
+    )
     return {
         "story_id": story_id.strip(),
         "renderer": "astra_caption_short_pipeline",
         "caption_mode": "burned_in",
         "sources": sources,
+        "editorial_evidence": {
+            "classification": classification,
+            "source_context_status": source_context_status,
+            "human_fact_check_required": human_fact_check_required,
+            "publication_blocked": publication_blocked,
+        },
+        "source_policy": "creative_nonfactual_exempt" if creative_source_exempt else "required",
         "artifact_sha256": hashlib.sha256(video_file.read_bytes()).hexdigest(),
         "review_only": True,
         "production_ready": False,
