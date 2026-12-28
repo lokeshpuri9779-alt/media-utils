@@ -181,8 +181,12 @@ def _write_srt_from_astra_manifest(manifest_path, handoff_path, destination):
     manifest = json.loads(Path(manifest_path).read_text(encoding="utf-8"))
     handoff = json.loads(Path(handoff_path).read_text(encoding="utf-8"))
     rows = manifest.get("captions")
-    if manifest.get("burned_in") is not True or not isinstance(rows, list) or not rows:
-        raise ValueError("astra_caption_manifest_missing_burned_in_cues")
+    if (manifest.get("burned_in") is not True
+            or manifest.get("caption_coverage_complete") is not True
+            or manifest.get("scene_caption_coverage_complete") is not True
+            or manifest.get("fps") != 30
+            or not isinstance(rows, list) or not rows):
+        raise ValueError("astra_caption_manifest_missing_complete_burned_in_cues")
     scenes = handoff.get("scenes") or []
     source_ids = [str(x.get("source_scene_id") or "") for x in scenes]
     if not source_ids or not all(source_ids) or len(set(source_ids)) != len(source_ids):
