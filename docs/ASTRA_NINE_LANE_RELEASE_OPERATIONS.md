@@ -4,8 +4,8 @@
 
 The `ASTRA Parallel Caption Shorts Batch` workflow is configured to run eight
 times daily at minute 17 every three hours (`17 */3 * * *`). Each workflow run
-fans out across all nine lanes in parallel and aggregates the available review
-packages into one batch report:
+selects exactly nine lanes and fans them out in parallel, then aggregates the
+available review packages into one batch report:
 
 1. `brain_puzzle`
 2. `science_explained`
