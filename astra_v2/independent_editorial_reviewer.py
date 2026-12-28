@@ -13,19 +13,20 @@ from astra_v2.production_story_gate import candidate_issues
 
 
 def _reviewer_config(model=None, api_key=None):
-    """Select only a provider whose zero-cost tier was explicitly confirmed."""
-    if os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") == "1":
-        return (
-            "gemini",
-            model or os.getenv("ASTRA_EDITORIAL_REVIEW_MODEL", "gemini-3.8-flash"),
-            api_key if api_key is not None else os.getenv("GEMINI_API_KEY"),
-        )
-    if os.getenv("ASTRA_GROQ_FREE_CONFIRMED") == "1":
-        return (
-            "groq",
-            model or os.getenv("ASTRA_GROQ_MODEL", "llama-3.3-70b-versatile"),
-            api_key if api_key is not None else os.getenv("GROQ_API_KEY"),
-        )
+    """Select a configured zero-spend reviewer; OpenRouter is pinned to free routes."""
+    gemini_key = api_key if api_key is not None else os.getenv("GEMINI_API_KEY")
+    if os.getenv("ASTRA_GEMINI_FREE_CONFIRMED") == "1" and gemini_key:
+        return ("gemini", model or os.getenv("ASTRA_EDITORIAL_REVIEW_MODEL", "gemini-3.8-flash"), gemini_key)
+
+    groq_key = api_key if api_key is not None else os.getenv("GROQ_API_KEY")
+    if os.getenv("ASTRA_GROQ_FREE_CONFIRMED") == "1" and groq_key:
+        return ("groq", model or os.getenv("ASTRA_GROQ_MODEL", "llama-3.3-70b-versatile"), groq_key)
+
+    openrouter_key = api_key if api_key is not None else os.getenv("OPENROUTER_API_KEY")
+    openrouter_model = model or os.getenv("ASTRA_OPENROUTER_MODEL", "openrouter/free")
+    if (os.getenv("ASTRA_OPENROUTER_ENABLED") == "1" and openrouter_key
+            and (openrouter_model == "openrouter/free" or openrouter_model.endswith(":free"))):
+        return ("openrouter", openrouter_model, openrouter_key)
     return None
 
 
@@ -47,7 +48,7 @@ def _review_request(provider, model, api_key, prompt):
             method="POST",
             headers={"x-goog-api-key": api_key, "Content-Type": "application/json"},
         )
-    if provider == "groq":
+    if provider in ("groq", "openrouter"):
         payload = {
             "model": model,
             "messages": [
@@ -58,11 +59,18 @@ def _review_request(provider, model, api_key, prompt):
             "max_tokens": 1200,
             "response_format": {"type": "json_object"},
         }
+        endpoint = ("https://api.groq.com/openai/v1/chat/completions"
+                    if provider == "groq" else
+                    "https://openrouter.ai/api/v1/chat/completions")
+        headers = {"Authorization": "Bearer " + api_key, "Content-Type": "application/json"}
+        if provider == "openrouter":
+            headers.update({
+                "HTTP-Referer": "https://github.com/lokeshpuri9779-alt/media-utils",
+                "X-Title": "ASTRA independent editorial review",
+            })
         return urllib.request.Request(
-            "https://api.groq.com/openai/v1/chat/completions",
-            data=json.dumps(payload).encode("utf-8"),
-            method="POST",
-            headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"},
+            endpoint, data=json.dumps(payload).encode("utf-8"),
+            method="POST", headers=headers,
         )
     raise ValueError("unsupported_editorial_review_provider")
 
@@ -98,8 +106,17 @@ def assess(story, history=(), *, model=None, api_key=None, transport=None):
     if not api_key:
         return {"approved": False, "issues": ["reviewer_unavailable"], "record": None}
     import re
-    if not re.fullmatch(r"[A-Za-z0-9._-]{1,120}", model):
+    valid_model = (
+        re.fullmatch(r"[A-Za-z0-9._/-]{1,120}(?::free)?", model)
+        if provider == "openrouter"
+        else re.fullmatch(r"[A-Za-z0-9._-]{1,120}", model)
+    )
+    if not valid_model:
         raise ValueError("invalid_reviewer_model")
+    if provider == "openrouter" and not (
+        model == "openrouter/free" or model.endswith(":free")
+    ):
+        raise ValueError("openrouter_editorial_review_requires_free_model")
 
     prompt = (
         "You are an independent editorial reviewer. Assess the ENTIRE story for "
