@@ -92,8 +92,8 @@ def evaluate(probe: dict, manifest: dict, artifact_path: str | Path) -> dict:
         duration = 0
     if duration <= 0:
         issues.append("positive_duration_required")
-    elif duration >= 60:
-        issues.append("short_duration_must_be_under_60_seconds")
+    elif duration > 60:
+        issues.append("short_duration_must_not_exceed_60_seconds")
 
     caption_mode = manifest.get("caption_mode")
     if caption_mode not in {"burned_in", "sidecar"}:
