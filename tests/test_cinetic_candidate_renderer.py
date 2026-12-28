@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import tempfile
@@ -33,6 +34,7 @@ class CineticCandidateRendererTests(unittest.TestCase):
     def _manifest(self):
         return {
             "fps": 30,
+            "source_video_sha256": "0" * 64,
             "burned_in": True,
             "caption_coverage_complete": True,
             "scene_caption_coverage_complete": True,
@@ -131,6 +133,9 @@ class CineticCandidateRendererTests(unittest.TestCase):
                 "-c:v", "libx264", "-pix_fmt", "yuv420p", "-c:a", "aac",
                 "-shortest", str(source_mp4),
             ], check=True)
+            manifest = self._manifest()
+            manifest["source_video_sha256"] = hashlib.sha256(source_mp4.read_bytes()).hexdigest()
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
             report = render_from_astra_mp4(
                 handoff_path, source_mp4, manifest_path, output, scripts, font)
             self.assertEqual(report["status"], "review_only_cinetic_render_pass")
