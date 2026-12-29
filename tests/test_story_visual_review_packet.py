@@ -1146,6 +1146,11 @@ class OfflineReviewHtmlTests(unittest.TestCase):
         ]
         source = snapshot(story, plan)
         receipt, manifest = evidence(source)
+        receipt["shots"][0].update({
+            "scene": "workshop", "status": "composited", "pixel_changed": True,
+            "asset": {"id": "workshop-bg-01", "path": "art/workshop.png",
+                      "sha256": "c" * 64, "license": "CC0", "source": "verified-pack"},
+        })
         frame_names = ["review-frame-01.png", "review-frame-02.png"]
         decoded = []
         with tempfile.TemporaryDirectory() as folder:
