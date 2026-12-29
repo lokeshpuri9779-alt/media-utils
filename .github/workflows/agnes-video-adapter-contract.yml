@@ -2,7 +2,6 @@ name: Agnes video adapter contract
 
 on:
   push:
-    branches: [main]
     paths:
       - "astra_v2/agnes_video_adapter.py"
       - "tests/test_agnes_video_adapter.py"
