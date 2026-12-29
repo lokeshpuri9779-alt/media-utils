@@ -620,6 +620,38 @@ def build_packet(source, asset_receipt, contact_manifest):
     }
 
 
+
+def _html_escape(value):
+    """Escape untrusted story text before placing it in the offline review page."""
+    import html
+    return html.escape(value if isinstance(value, str) else "", quote=True)
+
+
+def _render_review_html(packet, contact_sheet_name):
+    """Build a portable, offline beat-by-beat review page; never approve visuals."""
+    cards = []
+    for beat in packet.get("beats", []):
+        evidence = beat.get("scene_visual_evidence", {})
+        frame = evidence.get("decoded_frame", {})
+        decoded = frame.get("decoded_image") if isinstance(frame, dict) else None
+        image_html = ""
+        if isinstance(decoded, dict):
+            name = decoded.get("filename")
+            if isinstance(name, str) and Path(name).name == name:
+                image_html = f'<img class="frame" src="{_html_escape(name)}" alt="Decoded frame for beat {_html_escape(str(beat.get("beat", "")))}">'
+        if not image_html:
+            image_html = '<p class="missing">No timestamp-verified individual frame is available for this beat.</p>'
+        cards.append(f"""<article class="beat"><h2>Beat {_html_escape(str(beat.get('beat', '')))}</h2>
+<p class="time">{_html_escape(str(frame.get('timestamp_seconds', 'Not aligned')))} seconds · {_html_escape(str(frame.get('alignment', 'not_established')))}</p>
+{image_html}<h3>Narration</h3><p>{_html_escape(beat.get('speech'))}</p>
+<h3>Intended visual</h3><p>{_html_escape(beat.get('visual_prompt') or beat.get('planned_visual') or 'Not supplied')}</p>
+<h3>Scene review</h3><p>{_html_escape(str(beat.get('visual_relevance_review', {}).get('priority', 'standard')))} priority · human verdict: pending</p>
+</article>""")
+    return ("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASTRA visual review</title>
+<style>body{font:16px system-ui;max-width:1000px;margin:24px auto;padding:0 16px;background:#f5f5f5;color:#171717}.notice{padding:12px;background:#fff3cd;border:1px solid #e5cf83}.beat{background:white;padding:18px;margin:18px 0;border:1px solid #ddd;border-radius:10px}.frame,.sheet{display:block;max-width:100%;max-height:720px;object-fit:contain;background:#111}.time,.missing{color:#555}h2{margin-bottom:4px}</style>
+<h1>ASTRA — beat-by-beat visual review</h1><p class="notice">Human inspection required. Sampled frames do not prove full-scene motion or semantic match. Publication approval: false.</p>
+<h2>Contact sheet</h2><img class="sheet" src=""" + '"' + _html_escape(contact_sheet_name) + '"' + """ alt="Decoded contact sheet">""" + "".join(cards) + "</html>")
+
 def write_packet(source, asset_receipt, contact_manifest, output_path, *, contact_sheet_path):
     """Only write a packet when the actual contact JPEG matches its SHA256."""
     packet = build_packet(source, asset_receipt, contact_manifest)
@@ -654,8 +686,11 @@ def write_packet(source, asset_receipt, contact_manifest, output_path, *, contac
     # Use the same directory as the already persisted contact sheet.
     dest.write_text(json.dumps(packet, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
                     encoding="utf-8")
+    html_path = dest.with_suffix(".html")
+    html_path.write_text(_render_review_html(packet, image.name), encoding="utf-8")
     return {
         "path": str(dest),
+        "html_review_path": str(html_path),
         "content_id": packet["content_id"],
         "story_sha256": packet["story_sha256"],
         "source_mp4_sha256": packet["source_mp4_sha256"],
