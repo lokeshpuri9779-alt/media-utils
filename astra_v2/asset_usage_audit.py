@@ -196,6 +196,22 @@ def fiction_preload_coverage_rejection(candidate):
     return None
 
 
+def _load_agnes_candidate_clip_receipts():
+    """Load an explicitly supplied, bounded local receipt index; never fetch URLs."""
+    configured = os.getenv("ASTRA_AGNES_CLIP_RECEIPTS")
+    if not configured:
+        return None
+    path = Path(configured)
+    if path.is_symlink() or not path.is_file() or path.stat().st_size > 256 * 1024:
+        raise ValueError("invalid_agnes_candidate_receipt_index")
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if (not isinstance(payload, dict) or payload.get("schema_version") != 1
+            or payload.get("provider") != "agnes"
+            or not isinstance(payload.get("clips"), list)):
+        raise ValueError("invalid_agnes_candidate_receipt_index")
+    return payload["clips"]
+
+
 def finish(video_path, *, renderer, expected_shots=None):
     """After encoding succeeds, link the actual MP4 hash to each shot decision."""
     state = _ACTIVE.get()
@@ -305,6 +321,7 @@ def finish(video_path, *, renderer, expected_shots=None):
                         json.loads(Path(evidence["manifest"]).read_text(encoding="utf-8")),
                         Path(evidence["path"]).with_suffix(".story-review.json"),
                         contact_sheet_path=evidence["path"],
+                        candidate_clip_receipts=_load_agnes_candidate_clip_receipts(),
                     )
                     print("ASTRA_STORY_VISUAL_REVIEW_PACKET=" + json.dumps(
                         packet, sort_keys=True), flush=True)
