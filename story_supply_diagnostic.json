@@ -45,8 +45,8 @@
   "blocked": 192,
   "eligible": 81,
   "history_records": 2054,
-  "latest_production_outcome": "quality_skip",
-  "latest_production_reason": "no_approved_original_story_available",
+  "latest_production_outcome": "failure",
+  "latest_production_reason": "story_publisher_history_untrusted",
   "read_only": true,
   "status": "approved_candidates_present",
   "structurally_eligible_not_necessarily_approved": 81
