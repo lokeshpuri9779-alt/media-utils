@@ -52,8 +52,11 @@ class AutonomousStoryProposalTests(unittest.TestCase):
         self.assertTrue(all(item["production_ready"] is False for item in candidates))
         self.assertTrue(all(item["title"] != f"Unreviewed story proposal {i + 1}"
                             for i, item in enumerate(candidates)))
-        self.assertTrue(all(item["title"].startswith("The ") and "Mystery of the" in item["title"]
-                            for item in candidates))
+        titles = [item["title"] for item in candidates]
+        self.assertTrue(all(title.startswith("The ") and "Mystery of the" in title
+                            for title in titles))
+        self.assertTrue(all(" #" in title for title in titles))
+        self.assertEqual(len(titles), len(set(titles)))
 
     def test_added_plot_axes_expand_story_supply_variation(self):
         candidates = [proposal(index) for index in range(1200)]
