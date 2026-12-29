@@ -111,9 +111,14 @@ jobs:
             -f ref=main
           echo 'ASTRA_QUEUE_CHECK=pending_status_poller_wake_sent'
 
+      - name: Report disabled automatic publisher wake
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && steps.active.outputs.dispatch == 'true' && vars.ASTRA_AUTOMATIC_PUBLISH_ENABLED != '1'
+        run: echo 'ASTRA_QUEUE_CHECK=automatic_publisher_wake_disabled_by_default'
+
       - name: Wake the verified publisher
-        # Only the five-minute schedule may wake production. Pushes are validation-only.
-        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && steps.active.outputs.dispatch == 'true'
+        # Automatic uploads require an explicit repository variable; default is OFF.
+        # Pushes and manual diagnostic runs never wake production.
+        if: github.event_name == 'schedule' && github.ref == 'refs/heads/main' && vars.ASTRA_AUTOMATIC_PUBLISH_ENABLED == '1' && steps.active.outputs.dispatch == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
