@@ -7,7 +7,7 @@
  * retries, never falls back to another provider, and refuses any model not
  * explicitly marked isFree=true by the current roster.
  */
-const BASE = (process.env.KILO_BASE ?? "https://ai-gateway.kilo.ai/api/v1").replace(/\\/+$/, "");
+const BASE = (process.env.KILO_BASE ?? "https://ai-gateway.kilo.ai/api/v1").replace(/\/+$/, "");
 const timeout = AbortSignal.timeout(45_000);
 
 function fail(message, status) {
