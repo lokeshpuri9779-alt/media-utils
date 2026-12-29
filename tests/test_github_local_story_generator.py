@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, _generation_sampling_parameters, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, require_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
+from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, _generation_sampling_parameters, MAX_GENERATION_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, _source_alignment_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, require_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -1965,10 +1965,39 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("SCIENCE SOURCE ALIGNMENT", science_prompt)
         self.assertIn("explicitly named", science_prompt)
         self.assertIn("INDIA GK SOURCE ALIGNMENT", india_prompt)
-        self.assertIn("precise answer entity must appear by name", india_prompt)
+        self.assertIn("answer entity FIRST", india_prompt)
         for prompt in (science_prompt, india_prompt):
             self.assertIn("PUBLISHER SOURCE LEADS (UNVERIFIED; NOT PROOF)", prompt)
             self.assertIn("human verification", prompt)
+
+
+    def test_science_source_retry_names_available_leads(self):
+        feedback = _source_alignment_retry_feedback(
+            "science_explained",
+            [{"title": "Quantum physics proposes a new way to study biology",
+              "summary": "Researchers explore quantum physics and biological systems."}],
+            ValueError("Science explainer has no relevant source lead"),
+        )
+        self.assertIn("ONE exact scientific topic", feedback)
+        self.assertIn("Quantum physics proposes a new way to study biology", feedback)
+        self.assertIn("do not fabricate", feedback)
+
+    def test_india_gk_source_retry_requires_verbatim_answer_entity(self):
+        feedback = _source_alignment_retry_feedback(
+            "india_gk",
+            [{"title": "Bharatvarsha: what Varsha means",
+              "summary": "An explainer on the term Bharatvarsha."}],
+            ValueError("India GK answer is not named in any supplied source title or summary"),
+        )
+        self.assertIn("answer entity FIRST", feedback)
+        self.assertIn("verbatim", feedback)
+        self.assertIn("Bharatvarsha: what Varsha means", feedback)
+
+    def test_source_retry_does_not_apply_to_other_errors_or_lanes(self):
+        self.assertIsNone(_source_alignment_retry_feedback(
+            "science_explained", [], ValueError("different validation issue")))
+        self.assertIsNone(_source_alignment_retry_feedback(
+            "psychology", [], ValueError("Science explainer has no relevant source lead")))
 
 
 if __name__ == "__main__":
