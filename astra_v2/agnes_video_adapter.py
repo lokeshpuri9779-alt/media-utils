@@ -97,7 +97,7 @@ def submit_clip(prompt, *, duration=5, width=DEFAULT_WIDTH, height=DEFAULT_HEIGH
 
 
 def wait_for_clip(task_id, *, poll_interval=30, timeout_seconds=1800, sleep=time.sleep,
-                  monotonic=time.monotonic):
+                  monotonic=time.monotonic, cancel_check=None):
     """Poll one submitted task and return its remote URL; caller validates/downloads it."""
     if not isinstance(task_id, str) or not task_id.strip() or len(task_id) > 256:
         raise ValueError("invalid task identifier")
@@ -106,6 +106,8 @@ def wait_for_clip(task_id, *, poll_interval=30, timeout_seconds=1800, sleep=time
     started = monotonic()
     endpoint = API_BASE + "/agnesapi?video_id=" + urllib.parse.quote(task_id, safe="")
     while monotonic() - started <= timeout_seconds:
+        if cancel_check is not None and cancel_check():
+            raise RuntimeError("Agnes video generation cancelled")
         result = _request_json(endpoint, timeout=30)
         status = str(result.get("status", "")).lower()
         if status == "completed":
