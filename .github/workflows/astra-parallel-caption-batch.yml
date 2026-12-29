@@ -142,9 +142,11 @@ jobs:
   generate-and-render:
     name: Generate ${{ matrix.lane }} Short
     needs: [warm-model-caches, select-all-lanes]
-    # Serialize retries for the same lane without blocking the other eight lanes.
+    # Preserve every same-lane scheduled job in a bounded FIFO-style queue.
+    # GitHub permits up to 100 pending jobs per concurrency group.
     concurrency:
       group: astra-caption-production-${{ matrix.lane }}
+      queue: max
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 55
@@ -348,6 +350,7 @@ jobs:
     # Keep shared history updates serialized if scheduled batches ever overlap.
     concurrency:
       group: astra-caption-history
+      queue: max
       cancel-in-progress: false
     if: always()
     runs-on: ubuntu-24.04
