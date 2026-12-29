@@ -110,20 +110,21 @@ STRUCTURE_NAMES = {
 FACTUAL_EXPLAINER_LANES = {"science_explained", "geography_gk", "psychology", "india_gk"}
 
 MYSTERY_FICTION_PROMPT = (
-    "MYSTERY FICTION CONTRACT: This lane is invented microfiction, not a real case. "
-    "The first spoken hook must explicitly say 'fictional mystery' or 'this is a fictional story'. "
-    "Use invented people, places, clues and events. Never imply a real missing person, real crime, "
-    "real investigation, or real evidence. Plant every clue before the reveal and make the solution "
-    "follow logically from the clues shown in the Short. "
+    "MYSTERY PRODUCTION CONTRACT: Create a generic, real-world mystery explainer, not invented microfiction. "
+    "Use an everyday puzzling observation, a known natural or practical phenomenon, or a clearly established question. "
+    "Explain what is known and distinguish facts from uncertainty. Do not invent missing people, crimes, investigations, "
+    "evidence, named experts, dates, statistics, or dramatic incidents. Do not imply an unsourced mystery is a real case. "
+    "Build curiosity, reveal the explanation clearly, and finish with why it matters. "
 )
 
 MONEY_BUSINESS_PROMPT = (
-    "MONEY & BUSINESS FICTION CONTRACT: Write a clearly fictional business dilemma, not a factual case study. "
-    "The very first spoken hook must explicitly say 'what if', 'imagine', or 'suppose'. "
-    "Keep invented companies, products, measurements, market conditions, outcomes, and financial figures inside that hypothetical. "
-    "Never imply that a physical instrument can measure software, an algorithm, or AI efficiency unless describing a real, valid measurement. "
-    "Do not invent industry standards, percentages, revenue, losses, investor claims, or market statistics as real facts. "
-    "Build the story around a plausible business decision and finish with a practical lesson that follows from the scenario. "
+    "MONEY & BUSINESS PRODUCTION CONTRACT: Create a generic, practical business explainer grounded in established "
+    "business principles such as cash flow, inventory turnover, unit economics, customer retention, pricing, working "
+    "capital, distribution, or operational efficiency. Explain one principle through a realistic everyday business "
+    "situation without inventing a named company, founder, event, financial result, study, expert, percentage, revenue "
+    "figure, or market statistic. Keep illustrative examples generic and never present hypothetical numbers as real "
+    "evidence. Never imply that a physical instrument can measure software, an algorithm, or AI efficiency. "
+    "Finish with a useful decision rule or practical takeaway. "
 )
 
 FACTUAL_LANE_PROMPT = (
@@ -263,9 +264,11 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             raise ValueError(
                 "money_business cannot use invented researchers or theoretical models as factual proof"
             )
-        first_speech = str(scenes[0].get("speech") or "") if isinstance(scenes[0], dict) else ""
-        if not re.search(r"\b(?:what if|imagine|suppose)\b", first_speech, re.IGNORECASE):
-            raise ValueError("money_business opening hook must explicitly frame the story as hypothetical")
+        if re.search(r"\b(?:fictional (?:startup|company|dashboard|business|scenario|dilemma)|what if|imagine a startup|suppose a company)\b", all_speech, re.IGNORECASE):
+            raise ValueError("money_business production lane must use a generic real-world business explanation, not a fictional dilemma")
+        fabricated_metrics = re.search(r"\b(?:revenue|profit|sales|market share|conversion)\b.{0,50}\b\d+(?:\.\d+)?\s*(?:%|percent|million|billion)\b", all_speech, re.IGNORECASE)
+        if fabricated_metrics:
+            raise ValueError("money_business cannot present invented business metrics as real evidence")
         return
     if lane == "what_if":
         if not isinstance(scenes, list) or len(scenes) != len(WHAT_IF_ROLES):
@@ -278,12 +281,13 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
                 )
         return
     if lane == "mystery":
-        first_speech = str(scenes[0].get("speech") or "") if isinstance(scenes, list) and scenes else ""
-        if not re.search(
-            r"\bfictional\s+(?:mystery|story)\b|\bthis is fiction\b",
-            first_speech, re.IGNORECASE,
-        ):
-            raise ValueError("mystery opening hook must explicitly label the story as fictional")
+        if not isinstance(scenes, list) or len(scenes) != len(ROLES):
+            raise ValueError("mystery requires the complete seven-beat production structure")
+        all_speech = " ".join(str(scene.get("speech") or "") for scene in scenes if isinstance(scene, dict))
+        if re.search(r"\b(?:real missing person|real crime|police investigation|official investigation|researchers discovered|scientists proved|a new study shows)\b", all_speech, re.IGNORECASE):
+            raise ValueError("mystery cannot invent or imply an unsourced real-world case or authority")
+        if re.search(r"\b(?:fictional mystery|this is a fictional story)\b", all_speech, re.IGNORECASE):
+            raise ValueError("mystery production lane must explain a real-world question, not generate fiction")
         return
     narration = " ".join(
         str(scene.get("speech") or "")
@@ -488,7 +492,7 @@ SOURCED_FACTUAL_LANES = {
 
 LANES = {
     "surprise": "Original microfiction with a surprising, earned payoff.",
-    "mystery": "A clearly labelled fictional fair-play mystery with invented characters, planted clues and a logical reveal.",
+    "mystery": "A generic real-world mystery explainer: introduce a puzzling observation, explain what is known, and deliver an evidence-aware reveal.",
     "sci-fi": "Grounded science-fiction built around one striking, understandable idea.",
     "emotional": "An emotionally resonant story with a specific human choice and earned payoff.",
     "thriller": "A tense, escalating thriller with a ticking clock and clever resolution.",
@@ -504,7 +508,7 @@ LANES = {
     "riddle": "A clever, original riddle with a satisfying, unambiguous answer.",
     "quick_quiz": "A fast three-question quiz with clear answers and a memorable explanation.",
     "psychology": "Create a factual explainer about exactly one established cognitive or behavioural concept. Name the concept explicitly in the first two spoken scenes; choose from confirmation bias, anchoring bias, availability heuristic, loss aversion, cognitive dissonance, change blindness, working memory, selective attention, the Zeigarnik effect, the spacing effect, false memory, social proof, or the spotlight effect. Use a concrete everyday example and explain the mechanism accurately. Do not build a fictional mystery, hidden-object plot, secret mechanism, struggling-business rescue, or invented historical anecdote. Do not invent studies, researchers, experiments, brain scans, diagnoses, percentages, statistics, or precise measurements; any empirical claim must be supported by a supplied publisher source.",
-    "money_business": "A clearly labelled fictional business dilemma with a plausible decision, escalating trade-offs and a practical lesson. The opening must explicitly say what if, imagine, or suppose; never present invented measurements, companies, financial figures or events as real.",
+    "money_business": "A practical business explainer about one established principle, using a generic everyday example and a useful decision rule; no invented companies, financial results or research claims.",
     "tech_explained": "A futuristic tech concept, AI what-if, or imaginative invention scenario with a strong reveal.",
     "india_gk": "Create a factual India general-knowledge quiz using established history, geography, civics, culture, science, or heritage. Give one precise, unambiguous answer and explain why it is correct. Never invent a mystery, event, person, place, or alternate history.",
     "space_facts": "A jaw-dropping space scenario, cosmic mystery, or astronomy-inspired thought experiment.",
