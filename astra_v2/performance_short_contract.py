@@ -15,8 +15,8 @@ SCENE_ROLES = (
 )
 MIN_SCENES = 4
 MAX_SCENES = 12
-MIN_SECONDS = 12.0
-MAX_SECONDS = 180.0
+MIN_SECONDS = 0.0
+MAX_SECONDS = 60.0
 MIN_SCORE = 80
 RENDERER_PROPS = (
     "box", "book", "ball", "flower", "lantern", "key", "bell",
@@ -88,7 +88,7 @@ def validate_short_outline(outline: dict, history=()) -> dict:
         if scene.get("role") not in SCENE_ROLES:
             raise ValueError(f"scene_{index}_role_invalid")
         duration = scene.get("duration_seconds")
-        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not 1.0 <= duration <= 30.0:
+        if not isinstance(duration, (int, float)) or isinstance(duration, bool) or not 0.0 < duration <= 30.0:
             raise ValueError(f"scene_{index}_duration_invalid")
         scene_durations.append(float(duration))
         for field in ("narration", "action", "visual_prompt", "camera", "environment", "headline", "speech", "label"):
@@ -118,7 +118,7 @@ def validate_short_outline(outline: dict, history=()) -> dict:
     if scenes[0].get("role") not in ("hook", "reveal") or scenes[-1].get("role") not in ("payoff", "cta"):
         raise ValueError("short_opening_or_payoff_role_invalid")
     total = math.fsum(scene_durations)
-    if not MIN_SECONDS < total < MAX_SECONDS:
+    if not MIN_SECONDS < total <= MAX_SECONDS:
         raise ValueError("short_duration_out_of_range")
 
     scorecard = outline.get("scorecard")
@@ -193,12 +193,12 @@ def to_renderer_beats(outline: dict) -> list:
 
 
 def validate_rendered_duration(duration_seconds: float) -> None:
-    """Reject actual voice/video timelines unless strictly between 50 and 60 seconds."""
+    """Allow any positive Short duration up to and including 60 seconds."""
     try:
         duration = float(duration_seconds)
     except (TypeError, ValueError):
         raise ValueError("rendered_duration_invalid")
-    if not MIN_SECONDS < duration < MAX_SECONDS:
+    if not MIN_SECONDS < duration <= MAX_SECONDS:
         raise ValueError("rendered_duration_out_of_range")
 
 
