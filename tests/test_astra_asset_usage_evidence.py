@@ -105,7 +105,7 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         with Image.open(self.root / "art" / "forest-art.png") as artwork:
             decoded = artwork.convert("RGB")
             expected_pixels = hashlib.sha256(
-                str(decoded.size).encode("ascii") + b"\\0" + decoded.tobytes()
+                str(decoded.size).encode("ascii") + b"\0" + decoded.tobytes()
             ).hexdigest()
         self.assertEqual(report["shots"][0]["asset"]["decoded_rgb_sha256"],
                          expected_pixels)
