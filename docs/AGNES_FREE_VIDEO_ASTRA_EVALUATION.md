@@ -37,7 +37,8 @@ Relevant upstream implementation: `core/api/agnes_video.py`.
 
 ## Acceptance sequence
 
-- [ ] Implement adapter contract tests with mocked HTTP; no live credentials in CI.
+- [x] Add a disabled-by-default clip adapter and mocked HTTP contract tests; no live credentials in CI.
+- [ ] Confirm the secret-free contract workflow passes.
 - [ ] Verify disabled-by-default behavior and explicit free-tier confirmation.
 - [ ] Verify request payload bounds, polling timeout, cancellation, safe error handling, and no credential leakage.
 - [ ] After user supplies/authorizes a valid key, run one manually triggered, single-clip canary only.
@@ -47,4 +48,4 @@ Relevant upstream implementation: `core/api/agnes_video.py`.
 
 ## Scope exclusion
 
-This evaluation does not vendor the upstream app, install its full dependency set, call Agnes from GitHub Actions, alter the default renderer, approve visual content, or publish videos.
+This evaluation does not vendor the upstream app, install its full dependency set, call Agnes from GitHub Actions, alter the default renderer, approve visual content, or publish videos. The new contract workflow exercises mocked HTTP only.
