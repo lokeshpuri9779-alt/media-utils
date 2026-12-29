@@ -291,6 +291,65 @@ def _shot_asset_evidence(shot):
     }
 
 
+def _decoded_frame_reuse_diagnostics(contact_manifest):
+    """Count exact repeated decoded samples only when their manifest is aligned."""
+    samples = contact_manifest.get("samples")
+    count = contact_manifest.get("sample_count")
+    times = contact_manifest.get("sample_times_seconds")
+    empty = {
+        "sample_count": 0,
+        "unique_decoded_frame_hashes": 0,
+        "repeated_decoded_frames": 0,
+        "adjacent_repeated_decoded_frames": 0,
+    }
+    if samples is None:
+        return {"status": "not_available", **empty,
+                "interpretation": "No per-sample decoded-pixel fingerprints were supplied."}
+    if (type(count) is not int or not isinstance(samples, list)
+            or len(samples) != count or not isinstance(times, list)
+            or len(times) != count):
+        return {"status": "not_aligned", **empty,
+                "interpretation": "Malformed sample manifest; no repetition is inferred."}
+    hashes = []
+    for index, sample in enumerate(samples, 1):
+        if not isinstance(sample, dict):
+            return {"status": "not_aligned", **empty,
+                    "interpretation": "Malformed sample manifest; no repetition is inferred."}
+        digest = sample.get("decoded_rgb_sha256")
+        requested = sample.get("requested_time_seconds")
+        decoded_time = sample.get("decoded_time_seconds")
+        width, height = sample.get("width"), sample.get("height")
+        valid_hash = (isinstance(digest, str) and len(digest) == 64
+                      and all(char in "0123456789abcdef" for char in digest))
+        valid_times = (
+            type(requested) in (int, float) and math.isfinite(requested)
+            and type(decoded_time) in (int, float) and math.isfinite(decoded_time)
+            and type(times[index - 1]) in (int, float)
+            and abs(requested - times[index - 1]) <= 0.001
+            and 0 <= decoded_time <= 3600
+        )
+        if (type(sample.get("index")) is not int or sample["index"] != index
+                or not valid_hash or not valid_times
+                or type(width) is not int or width < 1
+                or type(height) is not int or height < 1):
+            return {"status": "not_aligned", **empty,
+                    "interpretation": "Malformed sample manifest; no repetition is inferred."}
+        hashes.append(digest)
+    unique = set(hashes)
+    adjacent = sum(1 for left, right in zip(hashes, hashes[1:]) if left == right)
+    return {
+        "status": "sample_manifest_validated",
+        "sample_count": len(hashes),
+        "unique_decoded_frame_hashes": len(unique),
+        "repeated_decoded_frames": max(0, len(hashes) - len(unique)),
+        "adjacent_repeated_decoded_frames": adjacent,
+        "interpretation": (
+            "Exact decoded RGB frame-pixel identity among sampled timestamps only. "
+            "Different hashes do not establish semantic or perceptual difference."
+        ),
+    }
+
+
 def build_packet(source, asset_receipt, contact_manifest):
     """Validate evidence identities; the only review decision is unverified."""
     if not isinstance(source, dict) or source.get("status") != "captured":
@@ -603,6 +662,7 @@ def build_packet(source, asset_receipt, contact_manifest):
         "frame_sample_count": count,
         "sample_times_seconds": times,
         "background_reuse_diagnostics": background_reuse_diagnostics,
+        "decoded_frame_reuse_diagnostics": _decoded_frame_reuse_diagnostics(contact_manifest),
         "sample_alignment": "planned_storybeat_midpoints" if aligned else "not_established",
         "review_status": "pending_independent_visual_inspection",
         "review_blockers": review_blockers,
