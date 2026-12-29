@@ -118,7 +118,7 @@ class WatchdogTests(TestCase):
 
     def test_recent_manual_dispatch_counts_as_caption_activity(self):
         result, dispatch = self.run_watchdog([
-            self.run_record("2026-10-22T11:30:00Z", event="workflow_dispatch")
+            self.run_record("2026-10-22T11:50:00Z", event="workflow_dispatch")
         ])
         self.assertFalse(result["alert"])
         dispatch.assert_not_called()
@@ -133,7 +133,7 @@ class WatchdogTests(TestCase):
 
     def test_recent_failure_waits_for_retry_delay(self):
         result, dispatch = self.run_watchdog([
-            self.run_record("2026-10-22T11:40:00Z", conclusion="failure")
+            self.run_record("2026-10-22T11:46:00Z", conclusion="failure")
         ])
         self.assertFalse(result["alert"])
         dispatch.assert_not_called()
