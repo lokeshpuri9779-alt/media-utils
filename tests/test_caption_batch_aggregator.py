@@ -811,7 +811,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "TRY 1,900, THB 2,000, IDR 2,100, PHP 2,200, MYR 2,300, "
                 "SEK 2,400, NOK 2,500, DKK 2,600, PLN 2,700, RUB 2,800, "
                 "TWD 2,900, PKR 3,000, BDT 3,100, LKR 3,200, NGN 3,300 "
-                "and KES 3,400, while the rate changed by 18.5%, rose by 1,000%, and reached 12,500.5%."
+                "and KES 3,400, while the rate changed by 18.5%, rose by 1,000%, and reached 12,500.5%. "
+                "Malformed values 1,00%, 12,34,567%, 1,000.5,6%, and abc18.5% must not match."
             ),
             "performance_scenes": [],
         }]
