@@ -755,12 +755,14 @@ def render_github_step_summary(report):
 
     run_id = safe_token(report.get("run_id"), r"[0-9]{1,24}", "unknown")
     batch_result = safe_token(report.get("batch_result"), r"[a-z_]{1,32}", "unknown")
+    batch_complete = report.get("batch_complete")
+    batch_complete = batch_complete if type(batch_complete) is bool else False
     lines = [
         "## ASTRA caption batch — nine-lane diagnostics",
         "",
         f"- Run: `{run_id}`",
         f"- Batch result: `{batch_result}`",
-        f"- Batch complete: `{bool(report.get('batch_complete'))}`",
+        f"- Batch complete: `{batch_complete}`",
         "",
         "| Lane | Status | Candidate files | Verified packages | Rejected packages | Reason |",
         "|---|---|---:|---:|---:|---|",
