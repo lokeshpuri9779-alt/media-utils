@@ -126,26 +126,58 @@ def preflight_fiction_backgrounds(plan, *, genre):
                 "shot_count": len(plan), "missing_shots": [],
                 "semantic_quality": "not_verified", "publication_approval": False}
 
-    # Exactly the same scene analyser and verified, portrait-format asset
-    # selector as the real Studio compositor. Cache decisions by scene so
-    # repeated environments do not revalidate the complete pack per shot.
-    scene_has_art = {}
+    # Match the production compositor's scene/style filters and 50-item
+    # candidate limit. Count planned demand per scene so a one-image scene is
+    # visible before encoding rather than being mistaken for diverse coverage.
+    scene_inventory = {}
     missing = []
     for index, shot in enumerate(plan, 1):
         scene = analyze_story_scene(shot)["scene"]
         if scene is None:
             missing.append({"shot": index, "reason": "scene_unresolved"})
             continue
-        if scene not in scene_has_art:
-            scene_has_art[scene] = bool(select_assets(
-                root, kind="background", tags=(scene,),
-                video_format="shorts", limit=1))
-        if not scene_has_art[scene]:
+        if scene not in scene_inventory:
+            selected_style = (
+                os.getenv("ASTRA_ASSET_PACK_STYLE") if scene == "observatory" else None
+            ) or ("graphic-novel-illustration" if scene == "observatory" else None)
+            selector_args = {
+                "kind": "background", "tags": (scene,),
+                "video_format": "shorts", "limit": 50,
+            }
+            if selected_style is not None:
+                selector_args["style"] = selected_style
+            candidates = select_assets(root, **selector_args)
+            if not candidates and selected_style is not None:
+                selector_args.pop("style", None)
+                candidates = select_assets(root, **selector_args)
+            scene_inventory[scene] = {
+                "planned_shots": 0,
+                "candidate_backgrounds": len(candidates),
+            }
+        scene_inventory[scene]["planned_shots"] += 1
+        if not scene_inventory[scene]["candidate_backgrounds"]:
             missing.append({"shot": index, "reason": "no_matching_background",
                             "scene": scene})
+    for scene, inventory in scene_inventory.items():
+        demand = inventory["planned_shots"]
+        capacity = inventory["candidate_backgrounds"]
+        inventory["minimum_reuse_shots"] = max(0, demand - capacity)
+        inventory["capacity_status"] = (
+            "no_candidates" if capacity == 0 else
+            "reuse_expected" if demand > capacity else
+            "candidate_capacity_covers_demand"
+        )
     return {"status": "blocked" if missing else "possible",
             "reason": "missing_backgrounds" if missing else "verified_matches_available",
             "shot_count": len(plan), "missing_shots": missing,
+            "background_diversity_preflight": {
+                "per_scene": dict(sorted(scene_inventory.items())),
+                "interpretation": (
+                    "Candidate-pool capacity only. It predicts minimum file reuse "
+                    "when planned shots exceed eligible candidates; it does not "
+                    "prove different depicted content, semantic fit, or approval."
+                ),
+            },
             "semantic_quality": "not_verified", "publication_approval": False}
 
 

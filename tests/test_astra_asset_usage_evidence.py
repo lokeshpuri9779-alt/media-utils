@@ -188,7 +188,33 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(report["missing_shots"], [])
         self.assertEqual(report["semantic_quality"], "not_verified")
         self.assertFalse(report["publication_approval"])
-        selector.assert_called_once()
+        capacity = report["background_diversity_preflight"]["per_scene"]["forest"]
+        self.assertEqual(capacity, {
+            "planned_shots": 2,
+            "candidate_backgrounds": 1,
+            "minimum_reuse_shots": 1,
+            "capacity_status": "reuse_expected",
+        })
+        self.assertIn("does not", report["background_diversity_preflight"]["interpretation"])
+        selector.assert_called_once_with(
+            self.root, kind="background", tags=("forest",),
+            video_format="shorts", limit=50)
+
+    def test_observatory_preflight_uses_compositor_style_then_same_scene_fallback(self):
+        with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
+            with patch("astra_v2.quality_asset_selector.select_assets",
+                       side_effect=[[], [{"id": "observatory-art"}]]) as selector:
+                report = preflight_fiction_backgrounds([
+                    {"story_environment": "observatory"},
+                ], genre="fiction")
+        self.assertEqual(report["status"], "possible")
+        self.assertEqual(
+            report["background_diversity_preflight"]["per_scene"]["observatory"]
+            ["candidate_backgrounds"], 1)
+        self.assertEqual(selector.call_count, 2)
+        self.assertEqual(selector.call_args_list[0].kwargs["style"],
+                         "graphic-novel-illustration")
+        self.assertNotIn("style", selector.call_args_list[1].kwargs)
 
     def test_background_preflight_rejects_unresolved_scene_without_guessing(self):
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
