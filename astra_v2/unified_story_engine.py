@@ -91,6 +91,37 @@ def validate_story_shot(shot):
             "Unified Studio: unsupported animal actor requires verified scene artwork: "
             + unsupported_animal.group(0).lower()
         )
+    declared_cast = shot.get("story_cast")
+    if isinstance(declared_cast, (tuple, list)):
+        # Human, robot, abstract and other authored non-animal cast members
+        # are not entries in the animal puppet library. Route those scenes to
+        # the directed compositor, which still requires exact verified scene
+        # artwork; never stringify them into animal actors or generic icons.
+        names = tuple(
+            str(member).lower().strip()
+            for member in declared_cast
+            if isinstance(member, str)
+        )
+        malformed = (
+            len(names) != len(declared_cast)
+            or len(names) > 8
+            or len(names) != len(set(names))
+            or any(not name for name in names)
+        )
+        if malformed:
+            _resolved_cast(shot)  # Preserve the existing fail-closed validation.
+        if any(name not in ACTORS for name in names):
+            from astra_v2.directed_scene_contract import (
+                directed_scene_issue, validate_directed_scene,
+            )
+            issue = directed_scene_issue(shot)
+            if issue:
+                validate_directed_scene(shot)
+                return "directed"
+            raise CreativeReject(
+                "Unified Studio: unsupported cast requires verified scene artwork"
+            )
+
     cast = _resolved_cast(shot)
     if cast:
         # A supported animal in the same shot must not hide an unsupported

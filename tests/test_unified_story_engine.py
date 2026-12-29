@@ -104,6 +104,48 @@ class UnifiedEngineTests(unittest.TestCase):
         with self.assertRaises(CreativeReject):
             validate_story_shot(shot)
 
+    def test_authored_non_animal_cast_routes_only_through_verified_art_gate(self):
+        shot = {
+            "story_title": "The Shadow That Was Late",
+            "story_cast": ("boy", "delayed shadow"),
+            "speech": "His shadow kept moving five seconds after he stopped.",
+            "visual_prompt": "A boy in a mustard sweatshirt stands beside his delayed shadow.",
+        }
+        with patch(
+            "astra_v2.directed_scene_contract.directed_scene_issue",
+            return_value="human_actor_not_supported_by_directed_icons",
+        ), patch(
+            "astra_v2.directed_scene_contract.validate_directed_scene"
+        ) as verify_art:
+            self.assertEqual(validate_story_shot(shot), "directed")
+            verify_art.assert_called_once_with(shot)
+
+    def test_non_animal_cast_without_scene_art_is_rejected(self):
+        shot = {
+            "story_cast": ("repair robot", "townspeople"),
+            "speech": "The robot repairs the weather vane.",
+            "visual_prompt": "A teal robot repairs a weather vane.",
+        }
+        with patch(
+            "astra_v2.directed_scene_contract.directed_scene_issue",
+            return_value="subject_icon_cannot_depict_narrated_interaction",
+        ), patch(
+            "astra_v2.directed_scene_contract.validate_directed_scene",
+            side_effect=CreativeReject("Directed scene requires verified scene artwork"),
+        ) as verify_art:
+            with self.assertRaisesRegex(CreativeReject, "verified scene artwork"):
+                validate_story_shot(shot)
+            verify_art.assert_called_once_with(shot)
+
+    def test_non_animal_cast_without_a_recognized_scene_issue_fails_closed(self):
+        shot = {"story_cast": ("fallen stars",), "speech": "The stars glow."}
+        with patch(
+            "astra_v2.directed_scene_contract.directed_scene_issue",
+            return_value=None,
+        ):
+            with self.assertRaisesRegex(CreativeReject, "unsupported cast requires verified scene artwork"):
+                validate_story_shot(shot)
+
     def test_invalid_explicit_cast_is_never_replaced(self):
         for cast in (("fox", "rabbit", "unknown"),
                      ("fox", "fox"), ("fox",) * 9, "fox"):

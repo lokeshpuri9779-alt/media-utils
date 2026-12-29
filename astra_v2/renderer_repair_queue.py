@@ -23,6 +23,26 @@ def _text(value, limit=240):
     return " ".join(value.split())[:limit]
 
 
+def _bounded_visual_value(value, *, depth=0):
+    """Keep authored nested visual metadata without copying unbounded input."""
+    if depth > 2:
+        return None
+    if isinstance(value, str):
+        return _text(value, 400)
+    if isinstance(value, list):
+        items = [_bounded_visual_value(item, depth=depth + 1) for item in value[:12]]
+        return [item for item in items if item not in (None, "", [], {})]
+    if isinstance(value, dict):
+        result = {}
+        for key, item in list(value.items())[:24]:
+            name = _text(key, 64)
+            bounded = _bounded_visual_value(item, depth=depth + 1)
+            if name and bounded not in (None, "", [], {}):
+                result[name] = bounded
+        return result
+    return None
+
+
 def _bounded_context(story):
     context = {
         "content_id": _text(story.get("content_id"), 96),
@@ -33,18 +53,16 @@ def _bounded_context(story):
     }
     bible = story.get("visual_bible")
     if isinstance(bible, dict):
-        context["visual_bible"] = {
-            _text(k, 48): _text(v, 180) for k, v in list(bible.items())[:16]
-            if _text(k, 48) and _text(v, 180)
-        }
+        context["visual_bible"] = _bounded_visual_value(bible)
     cast = story.get("story_cast")
     if isinstance(cast, list):
         context["story_cast"] = [
+            _text(row, 180) if isinstance(row, str) else
             {k: _text(row.get(k), 180) for k in
              ("character_id", "name", "species", "appearance", "clothing",
               "personality", "role", "visual_description")
              if _text(row.get(k), 180)}
-            for row in cast[:12] if isinstance(row, dict)
+            for row in cast[:12] if isinstance(row, (str, dict))
         ]
     beats = story.get("story_beats")
     if isinstance(beats, list):
