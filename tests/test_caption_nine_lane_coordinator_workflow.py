@@ -59,6 +59,15 @@ class CaptionNineLaneCoordinatorWorkflowTests(unittest.TestCase):
         self.assertIn("--platform-public-key", WORKFLOW)
         self.assertIn("verified_count", WORKFLOW)
 
+    def test_serial_jit_binding_is_mandatory_for_every_lane(self):
+        self.assertIn("--require-serial-jit-gate", WORKFLOW)
+        self.assertIn("require_serial_jit_gate", (
+            ROOT / "astra_v2/caption_lane_single_upload.py"
+        ).read_text())
+        self.assertIn("require_serial_jit_gate=require_serial_jit_gate", (
+            ROOT / "astra_v2/caption_lane_single_upload.py"
+        ).read_text())
+
     def test_coordinator_plans_one_next_item_from_verified_journal_snapshot(self):
         readback = WORKFLOW.index("Verify durable serial journal branch before batch validation")
         planner = WORKFLOW.index("Plan next serial journal acceptance without writing")
