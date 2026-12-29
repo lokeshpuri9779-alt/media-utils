@@ -190,7 +190,7 @@ def _cached_pack_background(root_path, scene, identity, video_format, size, shot
         decoded = source.convert("RGB")
         chosen = dict(chosen)
         chosen["decoded_rgb_sha256"] = hashlib.sha256(
-            str(decoded.size).encode("ascii") + b"\\0" + decoded.tobytes()
+            str(decoded.size).encode("ascii") + b"\0" + decoded.tobytes()
         ).hexdigest()
         backdrop = ImageOps.fit(decoded, size,
                                 method=Image.Resampling.LANCZOS)
