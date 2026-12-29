@@ -778,7 +778,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             "premise": "A 2023 study found a new effect.",
             "performance_scenes": [
                 {"speech": "Researchers discovered it."},
-                {"speech": "The project cost $975 million."},
+                {"speech": "The project cost $975 million and the reported coordinates are 19.4326, -99.1332."},
             ],
         }, {
             "content_type": "mystery",
@@ -792,7 +792,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertEqual(
             {flag["type"] for flag in findings[0]["flags"]},
             {"research_or_discovery_claim", "precise_financial_or_statistical_claim",
-             "specific_year_or_date_claim"},
+             "specific_year_or_date_claim", "coordinate_like_claim"},
         )
         self.assertTrue(findings[0]["human_review_recommended"])
         self.assertFalse(findings[0]["publication_blocked"])
