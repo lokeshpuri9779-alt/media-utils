@@ -53,7 +53,6 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("github.event.workflow_run.conclusion == 'success'", coordinator)
         self.assertIn("publish_after_release", RELEASE)
         self.assertIn("default: false", RELEASE)
-        self.assertIn("default: false", RELEASE)
         self.assertIn("astra-caption-publish-intent-", RELEASE)
         self.assertIn('if [ "$publish" != "true" ]', coordinator)
         self.assertIn("gh workflow run astra-caption-lane-publish.yml", coordinator)
