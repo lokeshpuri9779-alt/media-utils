@@ -797,6 +797,27 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertTrue(findings[0]["human_review_recommended"])
         self.assertFalse(findings[0]["publication_blocked"])
 
+
+    def test_financial_claim_diagnostics_cover_currency_formats_and_percentages(self):
+        candidates = [{
+            "content_type": "science_explained",
+            "content_id": "financial-format-variants",
+            "premise": (
+                "The estimates are $975 million, INR 12,500, Rs. 8 lakh, "
+                "and ₹4.5 crore, while the rate changed by 18.5%."
+            ),
+            "performance_scenes": [],
+        }]
+        findings = claim_language_diagnostics(candidates)
+        self.assertEqual(len(findings), 1)
+        financial = next(
+            flag for flag in findings[0]["flags"]
+            if flag["type"] == "precise_financial_or_statistical_claim"
+        )
+        self.assertEqual(financial["match_count"], 5)
+        self.assertTrue(findings[0]["human_review_recommended"])
+        self.assertFalse(findings[0]["publication_blocked"])
+
     def test_coordinate_claim_diagnostics_cover_slash_and_signed_pairs(self):
         candidates = [{
             "content_type": "science_explained",
