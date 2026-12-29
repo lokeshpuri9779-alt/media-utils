@@ -91,7 +91,6 @@ def _schema() -> dict:
 def _prompt(history=(), creative_brief="") -> str:
     from astra_v2.openai_creative import VISUALS
     from astra_v2.visual_artifact_library import SCENES
-    from astra_v2.performance_short_contract import MIN_SECONDS, MAX_SECONDS
     exclusions = []
     for item in list(history)[-20:]:
         if isinstance(item, dict):
@@ -107,8 +106,9 @@ def _prompt(history=(), creative_brief="") -> str:
         "final image. Use a flexible 4–12 scenes, selecting the count that best serves the "
         "story rather than padding to a template. The opening role must be hook or reveal; "
         "the final role must be payoff or cta; use valid intermediate roles as needed. "
-        "Total duration must be strictly greater than 12 and less than 180 seconds; choose "
-        "natural scene durations that add up cleanly. Keep narration proportionate to each "
+        "Aim for 55–60 seconds when the story supports it, but there is NO minimum duration; "
+        "any positive total up to and including 60 seconds is valid. Never pad a story to reach "
+        "the target. Choose natural scene durations that add up cleanly. Keep narration proportionate to each "
         "scene, without padding or abrupt cuts. Every scene must materially change the "
         "situation. No filler, repeated "
         "actions, interchangeable dialogue, unexplained coincidence or recycled plot "

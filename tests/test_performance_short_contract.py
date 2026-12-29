@@ -132,31 +132,33 @@ class PerformanceShortContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "story_prop_not_visible"):
             validate_short_outline(outline)
 
-    def test_outline_duration_must_be_strictly_between_12_and_180_seconds(self):
+    def test_outline_duration_has_no_minimum_and_maxes_at_60_seconds(self):
         outline = sample_outline()
         for scene in outline["scenes"]:
             scene["duration_seconds"] = 12.1 / 7
         self.assertTrue(validate_short_outline(outline)["valid"])
         for scene in outline["scenes"]:
-            scene["duration_seconds"] = 12.0 / 7
-        with self.assertRaisesRegex(ValueError, "short_duration_out_of_range"):
-            validate_short_outline(outline)
-        for scene in outline["scenes"]:
-            scene["duration_seconds"] = 179.9 / 7
+            scene["duration_seconds"] = 0.1
         self.assertTrue(validate_short_outline(outline)["valid"])
         for scene in outline["scenes"]:
-            scene["duration_seconds"] = 180.0 / 7
+            scene["duration_seconds"] = 60.0 / len(outline["scenes"])
+        self.assertTrue(validate_short_outline(outline)["valid"])
+        for scene in outline["scenes"]:
+            scene["duration_seconds"] = 60.1 / len(outline["scenes"])
         with self.assertRaisesRegex(ValueError, "short_duration_out_of_range"):
             validate_short_outline(outline)
+        outline["scenes"][0]["duration_seconds"] = 0
+        with self.assertRaisesRegex(ValueError, "scene_1_duration_invalid"):
+            validate_short_outline(outline)
 
-    def test_actual_rendered_duration_is_hard_limited(self):
-        validate_rendered_duration(52.5)
-        validate_rendered_duration(12.1)
-        validate_rendered_duration(179.9)
-        with self.assertRaisesRegex(ValueError, "rendered_duration_out_of_range"):
-            validate_rendered_duration(180.0)
-        with self.assertRaisesRegex(ValueError, "rendered_duration_out_of_range"):
-            validate_rendered_duration(12.0)
+    def test_actual_rendered_duration_has_no_minimum_and_maxes_at_60(self):
+        for duration in (0.001, 0.1, 1.0, 12.1, 34.0, 55.0, 59.999, 60.0):
+            validate_rendered_duration(duration)
+        for duration in (0, -0.001, 60.001, 180.0):
+            with self.subTest(duration=duration), self.assertRaisesRegex(
+                ValueError, "rendered_duration_out_of_range"
+            ):
+                validate_rendered_duration(duration)
 
     def test_rejects_four_beat_legacy_story(self):
         outline = sample_outline()
