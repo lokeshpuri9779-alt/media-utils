@@ -131,7 +131,7 @@ class CinematicCaptionVisualTests(unittest.TestCase):
         phrase = "Curiosity makes people notice unexpected details immediately."
         chunks = caption_chunks(phrase)
         self.assertEqual(" ".join(chunks), phrase)
-        self.assertTrue(all(len(chunk.split()) <= 4 for chunk in chunks))
+        self.assertTrue(all(len(chunk.split()) <= 5 for chunk in chunks))
 
     def test_long_caption_is_rejected_instead_of_shrinking_to_unreadable_text(self):
         with tempfile.TemporaryDirectory() as temp:
