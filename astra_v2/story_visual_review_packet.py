@@ -676,7 +676,8 @@ def build_packet(source, asset_receipt, contact_manifest, *, candidate_clip_rece
 def write_packet(source, asset_receipt, contact_manifest, output_path, *, contact_sheet_path,
                  candidate_clip_receipts=None):
     """Only write a packet when the actual contact JPEG matches its SHA256."""
-    packet = build_packet(source, asset_receipt, contact_manifest,\n                          candidate_clip_receipts=candidate_clip_receipts)
+    packet = build_packet(source, asset_receipt, contact_manifest,
+                          candidate_clip_receipts=candidate_clip_receipts)
     image = Path(contact_sheet_path)
     if not image.is_file() or image.stat().st_size == 0:
         raise ValueError("contact_sheet_missing")
