@@ -91,7 +91,6 @@ def _schema() -> dict:
 def _prompt(history=(), creative_brief="") -> str:
     from astra_v2.openai_creative import VISUALS
     from astra_v2.visual_artifact_library import SCENES
-    from astra_v2.performance_short_contract import MIN_SECONDS, MAX_SECONDS
     exclusions = []
     for item in list(history)[-20:]:
         if isinstance(item, dict):
