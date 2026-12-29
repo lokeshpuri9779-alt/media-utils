@@ -106,6 +106,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         wardrobe_images, wardrobe_metadata = load_reference_entries(
             wardrobe_reference_artwork, "wardrobe_id", "wardrobe")
         panel_items_count = len(character_images) + len(wardrobe_images)
+        decoded_frames = []
         sample_rows = max(2, (frame_count + 1) // 2)
         panel_height = max(1280, sample_rows * 640, panel_items_count * 320)
         sheet = Image.new("RGB", (1080 if panel_items_count else 720, panel_height),
@@ -125,6 +126,17 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
                 if selected is None:
                     raise RuntimeError("missing_decoded_frame")
                 shot = selected.to_image().convert("RGB")
+                # Persist the full-resolution decoded sample beside the contact
+                # sheet so reviewers can inspect each beat independently.
+                frame_name = f"{output.stem}-frame-{i + 1:02d}.png"
+                frame_path = output.parent / frame_name
+                shot.save(frame_path, format="PNG", optimize=True)
+                frame_digest = hashlib.sha256(frame_path.read_bytes()).hexdigest()
+                decoded_frames.append({
+                    "frame_index": i + 1, "timestamp_seconds": timestamp,
+                    "filename": frame_name, "sha256": frame_digest,
+                    "width": shot.width, "height": shot.height,
+                })
                 shot.thumbnail((360, 640), Image.Resampling.LANCZOS)
                 tile = Image.new("RGB", (360, 640), (0, 0, 0))
                 tile.paste(shot, ((360 - shot.width) // 2, (640 - shot.height) // 2))
@@ -170,6 +182,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         "sample_times_seconds": times,
         "sample_strategy": strategy,
         "sample_count": frame_count,
+        "decoded_frames": decoded_frames,
         "reference_artwork": (character_metadata[0] if len(character_metadata) == 1 else character_metadata) or {"status": "not_configured"},
         "wardrobe_reference_artwork": (wardrobe_metadata[0] if len(wardrobe_metadata) == 1 else wardrobe_metadata) or {"status": "not_configured"},
         "visual_review": "required",
