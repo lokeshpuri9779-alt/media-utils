@@ -22,6 +22,21 @@ The previous workflows remain available for manual recovery only.
 - astra-v2-publish.yml: serialized 30-minute schedule with backup trigger,
   with push/PR development CI kept disabled.
 
+## Fiction visual eligibility
+
+The publisher keeps `ASTRA_REQUIRE_REVIEWED_AI_VISUALS=1`, but the
+manifest requirement is now selective. Built-in Studio scenes may proceed
+without an AI-art manifest only after the unified renderer's per-shot
+compatibility checks pass. Unsupported animal actors, unsupported human or
+mechanical actions, and directed scenes that require verified artwork remain
+blocked by renderer eligibility. A story that sets
+`requires_reviewed_ai_visuals: true` must provide a complete reviewed
+manifest; any supplied manifest is still checked for exact story/scene
+identity, coverage, asset hashes and approval by the renderer.
+
+This relaxes a redundant global manifest gate; it does not approve a story,
+replace Creative Director/media QA, or authorize an upload.
+
 ## Outcomes
 published: API confirms public + processed.
 processing: accepted as public but video still processing.
