@@ -142,7 +142,7 @@ jobs:
   generate-and-render:
     name: Generate ${{ matrix.lane }} Short
     needs: [warm-model-caches, select-all-lanes]
-    # Preserve every same-lane scheduled job in a bounded FIFO-style queue.
+    # Preserve pending same-lane scheduled jobs in a bounded queue.
     # GitHub permits up to 100 pending jobs per concurrency group.
     concurrency:
       group: astra-caption-production-${{ matrix.lane }}
