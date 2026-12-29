@@ -11,6 +11,8 @@ import json
 import math
 from pathlib import Path
 
+from astra_v2.scene_visual_relevance_review import build_scene_visual_relevance_review
+
 MAX_BEATS = 24
 MAX_SHOTS = 48
 MAX_FIELD_CHARS = 600
@@ -471,6 +473,7 @@ def build_packet(source, asset_receipt, contact_manifest):
                 _text(shot.get("status")) if isinstance(shot, dict) else "not_aligned"
             ),
             "scene_asset_evidence": _shot_asset_evidence(shot),
+            "visual_relevance_review": build_scene_visual_relevance_review(beat, shot),
             "contact_sheet_frame_index": i if aligned else None,
             # Scene-specific pointer; only attach a decoded frame when its
             # timestamp is proven to match this beat's shot midpoint.
