@@ -797,6 +797,25 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertTrue(findings[0]["human_review_recommended"])
         self.assertFalse(findings[0]["publication_blocked"])
 
+    def test_coordinate_claim_diagnostics_cover_slash_and_signed_pairs(self):
+        candidates = [{
+            "content_type": "science_explained",
+            "content_id": "coordinate-variants",
+            "premise": "The survey marker is at +19.4326 / -99.1332.",
+            "performance_scenes": [
+                {"speech": "A second marker is at 28.6139, 77.2090."},
+            ],
+        }]
+        findings = claim_language_diagnostics(candidates)
+        self.assertEqual(len(findings), 1)
+        coordinate = next(
+            flag for flag in findings[0]["flags"]
+            if flag["type"] == "coordinate_like_claim"
+        )
+        self.assertEqual(coordinate["match_count"], 2)
+        self.assertTrue(findings[0]["human_review_recommended"])
+        self.assertFalse(findings[0]["publication_blocked"])
+
     def test_claim_source_overlap_diagnostics_are_retrieval_only_and_advisory(self):
         candidates = [{
             "content_type": "science_explained",
