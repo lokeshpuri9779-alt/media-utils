@@ -176,6 +176,8 @@ on:
       - "tests/test_caption_lane_single_upload.py"
       - "tests/test_caption_lane_state_reconcile.py"
       - "tests/test_caption_production_projection_integration.py"
+      - "tests/test_caption_batch_history_workflow.py"
+      - ".github/workflows/astra-parallel-caption-batch.yml"
 
 permissions:
   contents: read
