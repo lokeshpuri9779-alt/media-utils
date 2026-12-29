@@ -1,0 +1,74 @@
+name: OFM standalone local API smoke test
+
+on:
+  push:
+    branches:
+      - "feature/ofm-standalone-runner-smoke"
+    paths:
+      - ".github/workflows/ofm-standalone-smoke.yml"
+      - "docs/OFM_STANDALONE_ASTRA_EVALUATION.md"
+  pull_request:
+    paths:
+      - ".github/workflows/ofm-standalone-smoke.yml"
+      - "docs/OFM_STANDALONE_ASTRA_EVALUATION.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  local-api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OFM_COMMIT: c7a2562d69cfe7e40e406ca353035b128a0abf86
+      OFM_PORT: "18900"
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Check out pinned OFM source
+        run: |
+          git clone --filter=blob:none https://github.com/Ebony-Vinyl/dsh-our-free-model.git "$RUNNER_TEMP/ofm"
+          git -C "$RUNNER_TEMP/ofm" checkout --detach "$OFM_COMMIT"
+          test "$(git -C "$RUNNER_TEMP/ofm" rev-parse HEAD)" = "$OFM_COMMIT"
+      - name: Install dependencies without lifecycle scripts
+        working-directory: ${{ runner.temp }}/ofm
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Start isolated local service and verify authenticated API
+        shell: bash
+        run: |
+          set -euo pipefail
+          DATA_DIR="$RUNNER_TEMP/ofm-data"
+          LOG_FILE="$RUNNER_TEMP/ofm-service.log"
+          mkdir -p "$DATA_DIR"
+          node "$RUNNER_TEMP/ofm/packages/standalone/cli.mjs" \
+            --port "$OFM_PORT" --data-dir "$DATA_DIR" --no-refresh --no-native \
+            >"$LOG_FILE" 2>&1 &
+          SERVICE_PID=$!
+          cleanup() {
+            kill "$SERVICE_PID" 2>/dev/null || true
+            wait "$SERVICE_PID" 2>/dev/null || true
+            rm -rf "$DATA_DIR"
+          }
+          trap cleanup EXIT
+          for attempt in $(seq 1 40); do
+            if curl --silent --fail "http://127.0.0.1:$OFM_PORT/health" > "$RUNNER_TEMP/ofm-health.json"; then
+              break
+            fi
+            if ! kill -0 "$SERVICE_PID" 2>/dev/null; then
+              cat "$LOG_FILE"
+              exit 1
+            fi
+            sleep 1
+          done
+          node -e "const h=require(process.env.RUNNER_TEMP+'/ofm-health.json'); if(h.product!=='standalone') process.exit(1)"
+          KEY_FILE="$DATA_DIR/settings.json"
+          test -s "$KEY_FILE"
+          OFM_KEY="$(node -e "const s=require(process.argv[1]); if(typeof s.forwardKey!=='string'||!s.forwardKey.startsWith('ofm-')) process.exit(1); process.stdout.write(s.forwardKey)" "$KEY_FILE")"
+          curl --silent --show-error --fail \
+            -H "Authorization: Bearer $OFM_KEY" \
+            "http://127.0.0.1:$OFM_PORT/v1/models" > "$RUNNER_TEMP/ofm-models.json"
+          node -e "const m=require(process.env.RUNNER_TEMP+'/ofm-models.json'); if(!Array.isArray(m.data)) process.exit(1); console.log('OFM local API contract passed; model rows:',m.data.length)"
+          unset OFM_KEY
