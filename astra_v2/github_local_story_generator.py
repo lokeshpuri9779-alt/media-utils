@@ -928,13 +928,14 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
                   retry_candidate: dict | None = None) -> str:
     recent = [
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
-        for row in history[-5:]
+        for row in history[-20:]
     ]
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
         "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
-        "curiosity and viewer retention the priority. Sources are optional for every lane; "
-        "use any supplied source context as background, never as a prerequisite. "
+        "curiosity and viewer retention the priority. Creative-fiction lanes do not require sources. "
+        "For sourced factual lanes, use supplied publisher leads to choose a directly relevant topic; "
+        "a source lead is not proof, and factual claims still require human verification. "
         "Never invent real-world proof: no fabricated studies, researchers, journals, experts, experiments, "
         "discoveries, historical quotations, named institutions, news events, viral statistics or market data. "
         "If a real-world claim is uncertain, qualify it, keep it general, or frame the scenario as hypothetical. "
@@ -945,11 +946,22 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "not only in the premise field. Never present invented events as genuine breaking news. "
     )
     source_context = (
-        "OPTIONAL SOURCE CONTEXT (UNVERIFIED; NOT REQUIRED). "
-        "Treat these records as optional background; do not treat them as verification. "
-        "Do not invent statistics, studies, experts, or causal mechanisms."
+        "PUBLISHER SOURCE LEADS (UNVERIFIED; NOT PROOF). "
+        "Choose a topic directly named or clearly described by these leads. "
+        "Do not treat them as verification. Do not invent statistics, studies, experts, or causal mechanisms."
         + chr(10) + json.dumps(_compact_prompt_sources(sources), ensure_ascii=False)
         if sources and lane in SOURCED_FACTUAL_LANES else ""
+    )
+    source_alignment_rule = (
+        "SCIENCE SOURCE ALIGNMENT: Choose one established scientific mechanism or phenomenon that is explicitly named "
+        "or directly described in at least one supplied publisher source title or summary. Use the source only to select "
+        "a relevant topic; do not claim it verifies details. If no supplied source is relevant, do not invent a loosely "
+        "related topic. "
+        if lane == "science_explained" else
+        "INDIA GK SOURCE ALIGNMENT: The precise answer entity must appear by name in at least one supplied publisher "
+        "source title or summary. Select the question from a source that names the answer; do not choose an answer first "
+        "and hope unrelated source text overlaps. "
+        if lane == "india_gk" else ""
     )
     puzzle_rule = (
         "BRAIN PUZZLE SOLVABILITY CONTRACT: This must be a genuine, self-contained puzzle, not a mystery story or fantasy reveal. "
@@ -1011,6 +1023,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         WHAT_IF_PROMPT if lane == "what_if" else "",
         evidence_rule,
         source_context,
+        source_alignment_rule,
         puzzle_rule,
         "The scene keys are a machine-checked contract, not suggestions. Under performance_scenes, create exactly one object for EVERY listed role key, spelled character-for-character. ",
         "Each role object contains only its speech field. Never omit, duplicate, rename, or merge roles. The system will order the keyed scenes into the required sequence. ",
@@ -1041,7 +1054,10 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "There is no fixed total word count or per-scene word target. Let narration be as short or long as the idea needs; never add filler or cut useful content to hit a count. Include a viewer question only when it improves the ending; it may be any length. ",
         "Never invent real-world studies, surveys, statistics, expert quotes, breaking events, discoveries, or scientific breakthroughs. ",
         "Do not write 'a new study shows', 'recent research proves', or 'scientists discovered' unless the exact claim is genuinely established and supplied in the prompt. ",
-        "Sources are optional for every lane. Never invent real-world facts, studies, statistics, events, or proof. ",
+        ("For this sourced factual lane, the supplied publisher leads must directly match the selected topic and answer entity; "
+         "if they do not, choose a different source-supported topic. The leads are unverified and are not proof. "
+         if lane in {"science_explained", "india_gk"} else
+         "Sources are optional for creative lanes. Never invent real-world facts, studies, statistics, events, or proof. "),
         "For an imagined premise, explicitly say 'imagine', 'what if', or 'in this fictional scenario' in the spoken narration BEFORE any invented detail, and keep every later claim inside that hypothetical frame. ",
         "Never include run IDs, timestamps, or arbitrary 10-digit numeric strings in titles or narration. ",
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. ",
