@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from astra_v2.asset_usage_audit import (begin, finish, fiction_compositor_coverage_rejection,
+from astra_v2.asset_usage_audit import (_visual_diversity_summary, begin, finish, fiction_compositor_coverage_rejection,
                                         fiction_preload_coverage_rejection, preflight_fiction_backgrounds)
 from astra_v2.visual_artifact_backdrop import apply_pack_background
 from astra_errors import CreativeReject, StoryBackgroundPreflightReject
@@ -44,6 +44,35 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.environment.start()
         self.addCleanup(self.environment.stop)
 
+    def test_visual_diversity_summary_counts_exact_reuse_without_semantic_claims(self):
+        digest_a = "a" * 64
+        digest_b = "b" * 64
+        shots = [
+            {"scene": "forest", "asset": {"sha256": digest_a}},
+            {"scene": "forest", "asset": {"sha256": digest_a}},
+            {"scene": "forest", "asset": {"sha256": digest_b}},
+            {"scene": "railway", "asset": {"sha256": digest_b}},
+            {"scene": "railway", "asset": None},
+        ]
+        report = _visual_diversity_summary(shots)
+        self.assertEqual(report["shots_with_hash_verified_background"], 4)
+        self.assertEqual(report["unique_background_asset_hashes"], 2)
+        self.assertEqual(report["reused_background_shots"], 2)
+        self.assertEqual(report["adjacent_repeated_backgrounds"], 1)
+        self.assertEqual(report["background_asset_diversity_ratio"], 0.5)
+        self.assertEqual(report["per_scene"]["forest"]["unique_asset_hashes"], 2)
+        self.assertEqual(report["per_scene"]["forest"]["reused_shots"], 1)
+        self.assertIn("do not prove", report["interpretation"])
+
+    def test_visual_diversity_summary_ignores_unverified_hashes(self):
+        report = _visual_diversity_summary([
+            {"scene": "forest", "asset": {"id": "no-hash"}},
+            {"scene": "forest", "asset": {"sha256": "not-a-digest"}},
+        ])
+        self.assertEqual(report["shots_with_hash_verified_background"], 0)
+        self.assertEqual(report["unique_background_asset_hashes"], 0)
+        self.assertEqual(report["background_asset_diversity_ratio"], 0.0)
+        self.assertEqual(report["per_scene"], {})
     def video(self):
         path = self.root / "short.mp4"
         path.write_bytes(b"test encoded media bytes")
