@@ -110,6 +110,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         panel_height = max(1280, sample_rows * 640, panel_items_count * 320)
         sheet = Image.new("RGB", (1080 if panel_items_count else 720, panel_height),
                           (24, 24, 24))
+        decoded_samples = []
         for i, timestamp in enumerate(times):
             try:
                 offset = int(timestamp / float(video_stream.time_base))
@@ -125,6 +126,19 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
                 if selected is None:
                     raise RuntimeError("missing_decoded_frame")
                 shot = selected.to_image().convert("RGB")
+                decoded_samples.append({
+                    "index": i + 1,
+                    "requested_time_seconds": timestamp,
+                    "decoded_time_seconds": (
+                        round(float(selected.pts * video_stream.time_base), 6)
+                        if selected.pts is not None else None
+                    ),
+                    "width": shot.width,
+                    "height": shot.height,
+                    "decoded_rgb_sha256": hashlib.sha256(
+                        str(shot.size).encode("ascii") + b"\\0" + shot.tobytes()
+                    ).hexdigest(),
+                })
                 shot.thumbnail((360, 640), Image.Resampling.LANCZOS)
                 tile = Image.new("RGB", (360, 640), (0, 0, 0))
                 tile.paste(shot, ((360 - shot.width) // 2, (640 - shot.height) // 2))
@@ -170,6 +184,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
         "sample_times_seconds": times,
         "sample_strategy": strategy,
         "sample_count": frame_count,
+        "samples": decoded_samples,
         "reference_artwork": (character_metadata[0] if len(character_metadata) == 1 else character_metadata) or {"status": "not_configured"},
         "wardrobe_reference_artwork": (wardrobe_metadata[0] if len(wardrobe_metadata) == 1 else wardrobe_metadata) or {"status": "not_configured"},
         "visual_review": "required",
