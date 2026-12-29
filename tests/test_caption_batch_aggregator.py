@@ -800,7 +800,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
 
     def test_financial_claim_diagnostics_cover_currency_formats_and_percentages(self):
         candidates = [{
-            "content_type": "money_business",
+            "content_type": "science_explained",
             "content_id": "financial-format-variants",
             "premise": (
                 "The estimates are $975 million, INR 12,500, Rs. 8 lakh, "
