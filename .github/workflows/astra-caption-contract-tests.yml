@@ -50,6 +50,7 @@ on:
       - "tests/test_caption_lane_serial_store.py"
       - "tests/test_caption_lane_serial_journal.py"
       - "astra_v2/caption_lane_serial_handoff.py"
+      - "astra_v2/caption_lane_serial_handoff.py"
       - "tests/test_caption_lane_serial_handoff.py"
       - "tests/test_caption_lane_batch_manifest.py"
       - "tests/test_caption_lane_batch_state.py"

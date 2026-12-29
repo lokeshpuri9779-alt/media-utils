@@ -105,6 +105,31 @@ class CaptionLanePublishSignerTests(unittest.TestCase):
             document["record"]["expires_at"],
             (NOW + timedelta(seconds=40)).isoformat())
 
+    def test_serial_mode_requires_jit_digest_in_verified_platform_receipt(self):
+        p1, p2, p3 = self.patches()
+        with p1, p2, p3, self.assertRaisesRegex(
+                ValueError, "serial_jit_platform_receipt_binding_required"):
+            sign_caption_lane_publish_authorization(
+                **{**self.kwargs, "require_serial_jit_gate": True})
+        self.assertFalse(self.output.exists())
+
+    def test_serial_mode_carries_jit_digest_into_signed_authorization(self):
+        digest = "f" * 64
+        p1, _, p3 = self.patches()
+        platform = patch(
+            "astra_v2.caption_lane_publish_signer.verify_caption_lane_platform_preflight",
+            return_value={"status": "caption_lane_platform_preflight_verified_read_only",
+                          "candidate_id": "candidate-1", "channel_id": CHANNEL,
+                          "candidate_sha256": "a" * 64, "video_sha256": "b" * 64,
+                          "captions_sha256": "c" * 64,
+                          "serial_jit_gate_sha256": digest,
+                          "evidence_expires_at": (NOW + timedelta(seconds=40)).isoformat()})
+        with p1, platform, p3:
+            sign_caption_lane_publish_authorization(
+                **{**self.kwargs, "require_serial_jit_gate": True})
+        document = json.loads(self.output.read_text(encoding="utf-8"))
+        self.assertEqual(document["record"]["serial_jit_gate_sha256"], digest)
+
     def test_rejects_reused_reviewer_identity_without_writing(self):
         self.kwargs["authorized_by"] = "qa-reviewer"
         p1, p2, p3 = self.patches()

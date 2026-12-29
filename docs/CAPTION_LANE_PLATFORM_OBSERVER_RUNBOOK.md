@@ -101,10 +101,12 @@ python -m astra_v2.caption_lane_platform_observer \
   --confirm-studio-daily-limit \
   --confirm-no-pending-resumable-sessions \
   --observer-private-key "$HOME/astra-caption-observer-private.pem" \
-  --observer-public-key "$HOME/astra-caption-observer-public-key.base64"
+  --observer-public-key "$HOME/astra-caption-observer-public-key.base64" \
+  --serial-journal "$STAGING/serial-journal.json" \
+  --serial-candidate "$STAGING/candidate.json"
 ```
 
-The daily limit in this example is illustrative only; enter the actual value verified in Studio. Store the public-key file as one base64 line, without PEM headers.
+The daily limit in this example is illustrative only; enter the actual value verified in Studio. Store the public-key file as one base64 line, without PEM headers. For nine-lane serial work, supply both serial arguments: the observer independently reruns the just-in-time validator against the journal, candidate, and exact fresh-preflight file, then includes the resulting gate digest in its signed receipt. Supplying only one serial argument is rejected. The arguments remain optional for the existing non-serial one-item observer path.
 
 A successful result reports `caption_lane_platform_preflight_signed_read_only`. The receipt expires after 55 seconds. Treat it as one-use evidence: do not reuse it after any candidate, preview, fresh-preflight, media, channel, or durable-state change. Re-run the complete fresh-preflight and observer sequence if it expires or any bound input changes.
 
@@ -120,7 +122,7 @@ python -m astra_v2.caption_lane_platform_preflight \
   --expected-channel-id UCc9fHSuRnqq_C2C0DpLyRRg
 ```
 
-The verifier also checks that the receipt is fresh and that its preview/fresh-report/media hashes match the bundle.
+The verifier also checks that the receipt is fresh and that its preview/fresh-report/media hashes match the bundle. When present, the optional `serial_jit_gate_sha256` field is covered by the observer's Ed25519 signature; the observer computes it only after revalidating the journal-bound next-lane gate.
 
 ## Important workflow integration note
 
