@@ -286,7 +286,7 @@ def _visual_diversity_summary(shots):
     for row, digest in asset_rows:
         scene = row.get("scene") or "unresolved"
         bucket = per_scene.setdefault(scene, {
-            "shots_with_asset": 0, "asset_hashes": set(), "decoded_pixel_hashes": set()
+            "shots_with_asset": 0, "decoded_pixel_shots": 0, "asset_hashes": set(), "decoded_pixel_hashes": set()
         })
         bucket["shots_with_asset"] += 1
         bucket["asset_hashes"].add(digest)
@@ -295,6 +295,7 @@ def _visual_diversity_summary(shots):
         bucket = per_scene.setdefault(scene, {
             "shots_with_asset": 0, "asset_hashes": set(), "decoded_pixel_hashes": set()
         })
+        bucket["decoded_pixel_shots"] += 1
         bucket["decoded_pixel_hashes"].add(digest)
     return {
         "shots_with_hash_verified_background": len(asset_rows),
@@ -310,10 +311,11 @@ def _visual_diversity_summary(shots):
             "shots_with_asset": values["shots_with_asset"],
             "unique_asset_hashes": len(values["asset_hashes"]),
             "reused_shots": max(0, values["shots_with_asset"] - len(values["asset_hashes"])),
+            "shots_with_decoded_pixel_fingerprint": values["decoded_pixel_shots"],
             "unique_decoded_pixel_variants": len(values["decoded_pixel_hashes"]),
             "decoded_pixel_reused_shots": max(
-                0, values["shots_with_asset"] - len(values["decoded_pixel_hashes"])
-            ) if values["decoded_pixel_hashes"] else 0,
+                0, values["decoded_pixel_shots"] - len(values["decoded_pixel_hashes"])
+            ),
         } for scene, values in sorted(per_scene.items())},
         "interpretation": (
             "File hashes and exact decoded RGB pixel fingerprints only. Different "
