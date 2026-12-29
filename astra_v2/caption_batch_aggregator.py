@@ -771,7 +771,7 @@ def render_github_step_summary(report):
         row = diagnostics.get(lane)
         row = row if isinstance(row, dict) else {}
         status = row.get("status")
-        status = status if status in allowed_statuses else "unknown"
+        status = status if isinstance(status, str) and status in allowed_statuses else "unknown"
         if status in status_counts:
             status_counts[status] += 1
         candidates = safe_count(row.get("candidate_files_found"))
