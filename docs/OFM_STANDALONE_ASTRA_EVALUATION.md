@@ -29,9 +29,19 @@ key. Keep it bound to loopback for the runner test.
 
 The upstream privacy/network documentation says inference payloads are sent to
 the selected upstream lane/provider. Model listing is distinct from inference.
-Do not send private prompts, account credentials, or user data through an
-unverified free lane. Free model availability, quotas, provider terms, and
-retention are not guaranteed by the open-source code.
+Free-lane terms are not uniform: Kilo's current Auto Free documentation warns
+that prompts and outputs may be logged by upstream providers and used to improve
+their services; OpenCode's free catalog also describes model-specific trial
+and feedback-collection arrangements. A keyless endpoint is therefore not a
+privacy guarantee. Review the exact model card and upstream terms immediately
+before any live canary; do not assume today's roster or terms remain valid.
+
+ASTRA may send only non-sensitive, public-source-derived task material to a
+model whose current terms permit the intended use. Never send private prompts,
+account credentials, personal identifiers, private repository contents, secrets,
+or unpublished business information through an unverified free lane. Free model
+availability, quotas, provider terms, and retention are not guaranteed by the
+open-source code.
 
 ## Next acceptance gates
 
