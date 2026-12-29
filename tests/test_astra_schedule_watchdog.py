@@ -85,6 +85,28 @@ class WatchdogTests(TestCase):
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
+    def test_recovery_waits_for_planned_interval_plus_five_minute_grace(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T11:34:00Z")
+        ])
+        self.assertEqual(result["threshold_minutes"], 25)
+        self.assertEqual(result["recovery_reason"], "caption_activity_gap")
+        self.assertTrue(result["recovery_dispatched"])
+        dispatch.assert_called_once_with()
+
+    def test_failed_recovery_cooldown_is_bounded_to_twenty_minutes(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record(
+                "2026-10-22T11:44:00Z",
+                event="workflow_dispatch",
+                conclusion="failure",
+            )
+        ])
+        self.assertEqual(result["recovery_reason"], "recent_caption_failure")
+        self.assertEqual(result["recovery_cooldown_minutes"], 20)
+        self.assertEqual(result["recovery_skipped_reason"], "recovery_cooldown_active")
+        dispatch.assert_not_called()
+
     def test_active_caption_run_blocks_duplicate_recovery(self):
         result, dispatch = self.run_watchdog([
             self.run_record("2026-10-22T05:00:00Z", status="in_progress", conclusion=None)
