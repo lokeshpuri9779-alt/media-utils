@@ -126,9 +126,9 @@ def preflight_fiction_backgrounds(plan, *, genre):
                 "shot_count": len(plan), "missing_shots": [],
                 "semantic_quality": "not_verified", "publication_approval": False}
 
-    # Match the production compositor's scene/style filters and 50-item
-    # candidate limit. Count planned demand per scene so a one-image scene is
-    # visible before encoding rather than being mistaken for diverse coverage.
+    # Match production scene/style filters and candidate limit. Fingerprint
+    # decoded RGB pixels so re-encoded copies do not inflate visual capacity.
+    from PIL import Image
     scene_inventory = {}
     missing = []
     for index, shot in enumerate(plan, 1):
@@ -150,9 +150,30 @@ def preflight_fiction_backgrounds(plan, *, genre):
             if not candidates and selected_style is not None:
                 selector_args.pop("style", None)
                 candidates = select_assets(root, **selector_args)
+            pixel_fingerprints = set()
+            fingerprint_unknown = 0
+            confirmed_pixel_duplicates = 0
+            for candidate in candidates:
+                try:
+                    with Image.open(root / candidate["path"]) as artwork:
+                        decoded = artwork.convert("RGB")
+                        fingerprint = hashlib.sha256(
+                            str(decoded.size).encode("ascii") + b"\\0" + decoded.tobytes()
+                        ).hexdigest()
+                except (OSError, KeyError, TypeError, ValueError):
+                    # Unknown pixels do not count as distinct visual variants.
+                    fingerprint_unknown += 1
+                    continue
+                if fingerprint in pixel_fingerprints:
+                    confirmed_pixel_duplicates += 1
+                else:
+                    pixel_fingerprints.add(fingerprint)
             scene_inventory[scene] = {
                 "planned_shots": 0,
                 "candidate_backgrounds": len(candidates),
+                "unique_decoded_pixel_variants": len(pixel_fingerprints),
+                "confirmed_pixel_duplicate_candidates": confirmed_pixel_duplicates,
+                "candidate_pixel_fingerprints_unavailable": fingerprint_unknown,
             }
         scene_inventory[scene]["planned_shots"] += 1
         if not scene_inventory[scene]["candidate_backgrounds"]:
@@ -173,9 +194,9 @@ def preflight_fiction_backgrounds(plan, *, genre):
             "background_diversity_preflight": {
                 "per_scene": dict(sorted(scene_inventory.items())),
                 "interpretation": (
-                    "Candidate-pool capacity only. It predicts minimum file reuse "
-                    "when planned shots exceed eligible candidates; it does not "
-                    "prove different depicted content, semantic fit, or approval."
+                    "Candidate-pool capacity and exact decoded RGB duplicates only. "
+                    "Different pixel fingerprints do not prove different depicted "
+                    "content, semantic fit, or approval."
                 ),
             },
             "semantic_quality": "not_verified", "publication_approval": False}
