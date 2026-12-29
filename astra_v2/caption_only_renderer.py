@@ -67,7 +67,7 @@ def _final_assembly_command(segment_list: Path, concat_path: Path, target: Path)
     ]
 
 
-def caption_chunks(text: str, max_words: int = 4) -> list[str]:
+def caption_chunks(text: str, max_words: int = 5) -> list[str]:
     """Split into compact, readable cards while preserving exact narration order."""
     words = re.findall(r"\S+", str(text).strip())
     sentences, current = [], []
