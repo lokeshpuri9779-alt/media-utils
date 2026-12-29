@@ -39,6 +39,14 @@ class ContactSheetTests(unittest.TestCase):
             self.assertEqual(manifest["semantic_quality"], "not_verified")
             self.assertFalse(manifest["publication_approval"])
             self.assertEqual(len(manifest["sample_times_seconds"]), 4)
+            self.assertEqual(len(manifest["samples"]), 4)
+            for index, sample in enumerate(manifest["samples"], 1):
+                self.assertEqual(sample["index"], index)
+                self.assertEqual(sample["requested_time_seconds"],
+                                 manifest["sample_times_seconds"][index - 1])
+                self.assertEqual(len(sample["decoded_rgb_sha256"]), 64)
+                self.assertGreater(sample["width"], 0)
+                self.assertGreater(sample["height"], 0)
             self.assertEqual(result["source_mp4_sha256"], manifest["source_mp4_sha256"])
             import hashlib
             self.assertEqual(manifest["contact_sheet_sha256"],
