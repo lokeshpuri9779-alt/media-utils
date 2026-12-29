@@ -1046,6 +1046,28 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertFalse(packet["publication_triggered"])
 
 
+class NarrationSceneConflictTests(unittest.TestCase):
+    def test_workshop_narration_with_space_compositor_scene_is_high_priority(self):
+        from astra_v2.scene_visual_relevance_review import build_scene_visual_relevance_review
+        beat = {"speech": "Imagine a forgotten inventor's workshop."}
+        shot = {"scene": "space", "asset": {"id": "orbital-art", "path": "art/orbit.png", "sha256": "a" * 64}}
+        review = build_scene_visual_relevance_review(beat, shot)
+        self.assertEqual(review["priority"], "high")
+        self.assertIn("narration_scene_compositor_scene_mismatch", review["reason_codes"])
+        self.assertEqual(review["comparison_context"]["narration_scene_hint"], "workshop")
+        self.assertEqual(review["human_verdict"], "pending")
+        self.assertFalse(review["automated_semantic_verdict"])
+        self.assertFalse(review["publication_approval"])
+
+    def test_matching_narration_and_compositor_scene_does_not_add_conflict_flag(self):
+        from astra_v2.scene_visual_relevance_review import build_scene_visual_relevance_review
+        beat = {"speech": "Imagine a forgotten inventor's workshop."}
+        shot = {"scene": "workshop", "asset": {"id": "workshop-art", "path": "art/workshop.png", "sha256": "b" * 64}}
+        review = build_scene_visual_relevance_review(beat, shot)
+        self.assertNotIn("narration_scene_compositor_scene_mismatch", review["reason_codes"])
+        self.assertEqual(review["human_verdict"], "pending")
+
+
 if __name__ == "__main__":
     unittest.main()
 
