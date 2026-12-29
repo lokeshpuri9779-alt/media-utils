@@ -145,6 +145,7 @@ on:
       - ".github/workflows/astra-caption-lane-publish.yml"
       - ".github/workflows/astra-caption-lane-recover.yml"
       - ".github/workflows/astra-caption-release-bundle.yml"
+      - "tests/test_caption_publisher_workflow_contract.py"
       - ".github/workflows/astra-caption-nine-lane-coordinator.yml"
       - "tests/test_caption_nine_lane_coordinator_workflow.py"
       - "astra_v2/caption_lane_serial_artifact.py"
