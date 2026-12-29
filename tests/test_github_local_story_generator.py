@@ -1592,10 +1592,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "publisher": "Example Publisher",
             "summary": "A substantive source summary that is included for prompt construction.",
         }])
-        self.assertIn("OPTIONAL SOURCE CONTEXT", factual)
-        self.assertIn("Sources are optional for every lane", factual)
+        self.assertIn("PUBLISHER SOURCE LEADS", factual)
+        self.assertIn("SCIENCE SOURCE ALIGNMENT", factual)
         creative = _build_prompt("what_if", [], 42, [{"title": "unrelated source"}])
-        self.assertIn("Sources are optional for every lane", creative)
+        self.assertIn("Creative-fiction lanes do not require sources", creative)
         self.assertIn("fiction or a what-if in the hook itself", creative)
         self.assertNotIn("unrelated source", creative)
 
@@ -1609,7 +1609,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                        "observations, and limitations in enough detail for human review.",
         }]
         prompt = _build_prompt("science_explained", [], 42, sources)
-        self.assertIn("OPTIONAL SOURCE CONTEXT", prompt)
+        self.assertIn("PUBLISHER SOURCE LEADS", prompt)
         self.assertIn("Single source", prompt)
         self.assertIn("UNVERIFIED", prompt)
 
@@ -1766,7 +1766,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                        "context and limitations in enough detail for independent review.",
         }]
         prompt = _build_prompt("science_explained", [], 42, sources)
-        self.assertIn("OPTIONAL SOURCE CONTEXT", prompt)
+        self.assertIn("PUBLISHER SOURCE LEADS", prompt)
         self.assertIn("Do not invent statistics, studies, experts, or causal mechanisms", prompt)
 
     def test_direct_publisher_source_context_is_compacted_for_the_local_context_window(self):
@@ -1940,6 +1940,35 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(result["status"], "no_lexical_match_found")
         self.assertTrue(result["human_review_required"])
         self.assertFalse(result["automated_verification"])
+
+
+    def test_prompt_avoids_twenty_most_recent_topics_not_only_five(self):
+        history = [
+            {"title": f"Earlier title {index}", "premise": f"Earlier premise {index}"}
+            for index in range(25)
+        ]
+        prompt = _build_prompt("mystery", history, 42)
+        self.assertIn("Earlier title 5", prompt)
+        self.assertIn("Earlier title 24", prompt)
+        self.assertIn("Earlier premise 5", prompt)
+        self.assertIn("Earlier premise 24", prompt)
+        self.assertNotIn("Earlier title 4", prompt)
+        self.assertNotIn("Earlier premise 4", prompt)
+
+    def test_science_and_india_gk_prompts_require_direct_source_alignment(self):
+        sources = [{
+            "title": "Photosynthesis and the Himalayas",
+            "summary": "Chlorophyll absorbs light during photosynthesis. The Himalayas form India's northern mountain arc.",
+        }]
+        science_prompt = _build_prompt("science_explained", [], 42, sources)
+        india_prompt = _build_prompt("india_gk", [], 42, sources)
+        self.assertIn("SCIENCE SOURCE ALIGNMENT", science_prompt)
+        self.assertIn("explicitly named", science_prompt)
+        self.assertIn("INDIA GK SOURCE ALIGNMENT", india_prompt)
+        self.assertIn("precise answer entity must appear by name", india_prompt)
+        for prompt in (science_prompt, india_prompt):
+            self.assertIn("PUBLISHER SOURCE LEADS (UNVERIFIED; NOT PROOF)", prompt)
+            self.assertIn("human verification", prompt)
 
 
 if __name__ == "__main__":
