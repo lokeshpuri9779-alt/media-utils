@@ -38,7 +38,7 @@ class AgnesVideoAdapterTests(unittest.TestCase):
 
         def fake_open(request, timeout):
             captured["url"] = request.full_url
-            captured["headers"] = dict(request.header_items())
+            captured["authorization"] = request.get_header("Authorization")
             captured["payload"] = json.loads(request.data.decode())
             captured["timeout"] = timeout
             return Response(b'{"video_id":"task-123"}')
@@ -54,7 +54,8 @@ class AgnesVideoAdapterTests(unittest.TestCase):
         self.assertEqual(captured["payload"]["num_frames"], 121)
         self.assertEqual(captured["payload"]["width"], 768)
         self.assertEqual(captured["payload"]["height"], 1152)
-        self.assertNotIn("test-secret", repr(captured))
+        self.assertEqual(captured["authorization"], "Bearer test-secret")
+        self.assertNotIn("test-secret", repr(captured["payload"]))
 
     def test_rejects_unsupported_duration_and_dimensions_before_network(self):
         with patch.object(adapter.urllib.request, "urlopen") as opened:
