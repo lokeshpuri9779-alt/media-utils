@@ -550,13 +550,34 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     verified = []
     rejected = []
     package_checks = []
+    lane_candidate_files = {lane: [] for lane in REQUIRED_BATCH_LANES}
+    unassigned_candidate_files = []
     for path in candidate_paths:
+        lane = None
+        try:
+            raw_candidate = _read_json(path)
+            raw_lane = raw_candidate.get("content_type")
+            if raw_lane in REQUIRED_BATCH_LANES:
+                lane = raw_lane
+        except (OSError, ValueError, json.JSONDecodeError):
+            raw_candidate = None
+        if lane is None:
+            try:
+                relative_parts = path.relative_to(batch_dir).parts[:-1]
+            except ValueError:
+                relative_parts = ()
+            lane = next((part for part in reversed(relative_parts)
+                         if part in REQUIRED_BATCH_LANES), None)
+        if lane is not None:
+            lane_candidate_files[lane].append(str(path))
+        else:
+            unassigned_candidate_files.append(str(path))
         try:
             candidate, package = validate_rendered_package(path)
             verified.append(candidate)
             package_checks.append({**package, "lane": candidate["content_type"]})
         except (OSError, ValueError, json.JSONDecodeError) as exc:
-            rejected.append({"candidate": str(path), "reason": str(exc)})
+            rejected.append({"candidate": str(path), "lane": lane, "reason": str(exc)})
 
     verified_lanes = [package["lane"] for package in package_checks]
     lane_counts = {lane: verified_lanes.count(lane) for lane in set(verified_lanes)}
@@ -648,6 +669,31 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
             encoding="utf-8",
         )
 
+    lane_diagnostics = {}
+    for lane in REQUIRED_BATCH_LANES:
+        lane_files = lane_candidate_files[lane]
+        lane_verified = lane_counts.get(lane, 0)
+        lane_rejected = [item for item in rejected if item.get("lane") == lane]
+        if not lane_files:
+            status = "no_candidate"
+            reason = "no_candidate_file_in_batch_artifacts"
+        elif len(lane_files) > 1:
+            status = "duplicate_candidates"
+            reason = "multiple_candidate_files_for_required_lane"
+        elif lane_verified:
+            status = "verified"
+            reason = "rendered_package_verified"
+        else:
+            status = "package_rejected"
+            reason = "candidate_package_failed_validation"
+        lane_diagnostics[lane] = {
+            "status": status,
+            "reason": reason,
+            "candidate_files_found": len(lane_files),
+            "verified_packages": lane_verified,
+            "rejected_packages": lane_rejected,
+        }
+
     report = {
         "run_id": str(run_id),
         "batch_result": batch_result,
@@ -656,6 +702,8 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "required_lanes": list(REQUIRED_BATCH_LANES),
         "verified_lanes": sorted(verified_lanes),
         "missing_lanes": missing_lanes,
+        "lane_diagnostics": lane_diagnostics,
+        "unassigned_candidate_files": unassigned_candidate_files,
         "unexpected_lanes": unexpected_lanes,
         "duplicate_lanes": duplicate_lanes,
         "batch_complete": batch_complete,
