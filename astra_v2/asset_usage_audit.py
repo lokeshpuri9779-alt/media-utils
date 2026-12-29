@@ -291,7 +291,7 @@ def _visual_diversity_summary(shots):
     for row, digest in pixel_rows:
         scene = row.get("scene") or "unresolved"
         bucket = per_scene.setdefault(scene, {
-            "shots_with_asset": 0, "asset_hashes": set(), "decoded_pixel_hashes": set()
+            "shots_with_asset": 0, "decoded_pixel_shots": 0, "asset_hashes": set(), "decoded_pixel_hashes": set()
         })
         bucket["decoded_pixel_shots"] += 1
         bucket["decoded_pixel_hashes"].add(digest)
