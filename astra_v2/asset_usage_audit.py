@@ -89,7 +89,7 @@ def observe(shot_number, analysis, status, identity, *, asset=None, before=None,
     }
     if asset is not None:
         decision["asset"] = {
-            k: asset[k] for k in ("id", "path", "sha256", "license", "source", "artist")
+            k: asset[k] for k in ("id", "path", "sha256", "decoded_rgb_sha256", "license", "source", "artist")
             if k in asset
         }
         if before is None or after is None:
@@ -252,41 +252,74 @@ def fiction_preload_coverage_rejection(candidate):
 
 
 def _visual_diversity_summary(shots):
-    """Summarize exact background-asset reuse; never infer visual semantics."""
+    """Summarize exact file and decoded-pixel reuse; never infer visual semantics."""
     asset_rows = []
+    pixel_rows = []
     shot_hashes = []
+    shot_pixel_hashes = []
     for row in shots:
         asset = row.get("asset") if isinstance(row, dict) else None
         digest = asset.get("sha256") if isinstance(asset, dict) else None
+        pixel_digest = asset.get("decoded_rgb_sha256") if isinstance(asset, dict) else None
         valid = (isinstance(digest, str) and len(digest) == 64
                  and all(char in "0123456789abcdef" for char in digest.lower()))
+        pixel_valid = (isinstance(pixel_digest, str) and len(pixel_digest) == 64
+                       and all(char in "0123456789abcdef" for char in pixel_digest.lower()))
         shot_hashes.append(digest.lower() if valid else None)
+        shot_pixel_hashes.append(pixel_digest.lower() if pixel_valid else None)
         if valid:
             asset_rows.append((row, digest.lower()))
+        if pixel_valid:
+            pixel_rows.append((row, pixel_digest.lower()))
     unique_hashes = {digest for _, digest in asset_rows}
+    unique_pixel_hashes = {digest for _, digest in pixel_rows}
     adjacent_repeats = sum(
         1 for index in range(1, len(shot_hashes))
         if shot_hashes[index] is not None and shot_hashes[index] == shot_hashes[index - 1]
     )
+    adjacent_pixel_repeats = sum(
+        1 for index in range(1, len(shot_pixel_hashes))
+        if shot_pixel_hashes[index] is not None
+        and shot_pixel_hashes[index] == shot_pixel_hashes[index - 1]
+    )
     per_scene = {}
     for row, digest in asset_rows:
         scene = row.get("scene") or "unresolved"
-        bucket = per_scene.setdefault(scene, {"shots_with_asset": 0, "asset_hashes": set()})
+        bucket = per_scene.setdefault(scene, {
+            "shots_with_asset": 0, "asset_hashes": set(), "decoded_pixel_hashes": set()
+        })
         bucket["shots_with_asset"] += 1
         bucket["asset_hashes"].add(digest)
+    for row, digest in pixel_rows:
+        scene = row.get("scene") or "unresolved"
+        bucket = per_scene.setdefault(scene, {
+            "shots_with_asset": 0, "asset_hashes": set(), "decoded_pixel_hashes": set()
+        })
+        bucket["decoded_pixel_hashes"].add(digest)
     return {
         "shots_with_hash_verified_background": len(asset_rows),
         "unique_background_asset_hashes": len(unique_hashes),
         "reused_background_shots": max(0, len(asset_rows) - len(unique_hashes)),
         "adjacent_repeated_backgrounds": adjacent_repeats,
         "background_asset_diversity_ratio": round(len(unique_hashes) / len(asset_rows), 4) if asset_rows else 0.0,
+        "shots_with_decoded_pixel_fingerprint": len(pixel_rows),
+        "unique_decoded_background_pixel_hashes": len(unique_pixel_hashes),
+        "reused_decoded_pixel_shots": max(0, len(pixel_rows) - len(unique_pixel_hashes)),
+        "adjacent_repeated_decoded_backgrounds": adjacent_pixel_repeats,
         "per_scene": {scene: {
             "shots_with_asset": values["shots_with_asset"],
             "unique_asset_hashes": len(values["asset_hashes"]),
             "reused_shots": max(0, values["shots_with_asset"] - len(values["asset_hashes"])),
+            "unique_decoded_pixel_variants": len(values["decoded_pixel_hashes"]),
+            "decoded_pixel_reused_shots": max(
+                0, values["shots_with_asset"] - len(values["decoded_pixel_hashes"])
+            ) if values["decoded_pixel_hashes"] else 0,
         } for scene, values in sorted(per_scene.items())},
-        "interpretation": ("Exact asset-file hash repetition only. Different hashes do not prove "
-                           "different depicted content, and repetition is diagnostic rather than approval."),
+        "interpretation": (
+            "File hashes and exact decoded RGB pixel fingerprints only. Different "
+            "decoded fingerprints do not prove different depicted content; these "
+            "metrics are diagnostic rather than semantic approval."
+        ),
     }
 
 
