@@ -305,7 +305,7 @@ def _decoded_frame_reuse_diagnostics(contact_manifest):
     if samples is None:
         return {"status": "not_available", **empty,
                 "interpretation": "No per-sample decoded-pixel fingerprints were supplied."}
-    if (type(count) is not int or not isinstance(samples, list)
+    if (type(count) is not int or count < 1 or not isinstance(samples, list)
             or len(samples) != count or not isinstance(times, list)
             or len(times) != count):
         return {"status": "not_aligned", **empty,
@@ -326,7 +326,9 @@ def _decoded_frame_reuse_diagnostics(contact_manifest):
             and type(decoded_time) in (int, float) and math.isfinite(decoded_time)
             and type(times[index - 1]) in (int, float)
             and abs(requested - times[index - 1]) <= 0.001
-            and 0 <= decoded_time <= 3600
+            and 0 <= requested <= 3600
+            and decoded_time + 0.001 >= requested
+            and decoded_time <= 3600
         )
         if (type(sample.get("index")) is not int or sample["index"] != index
                 or not valid_hash or not valid_times
