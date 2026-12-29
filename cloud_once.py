@@ -22,11 +22,14 @@ MIN_UPLOAD_INTERVAL_MINUTES = max(1, int(os.environ.get("ASTRA_MIN_UPLOAD_INTERV
 CHANNELS_PATH = Path("channels.json")
 
 def channel_profile() -> dict:
-    key = (os.environ.get("ASTRA_CHANNEL") or "rayvan").strip().lower()
+    from channel_state import canonical_channel_key
+
+    requested = (os.environ.get("ASTRA_CHANNEL") or "rayvan").strip().lower()
+    key = canonical_channel_key(requested)
     data = json.loads(CHANNELS_PATH.read_text(encoding="utf-8"))
     profile = (data.get("channels") or {}).get(key)
     if not profile:
-        raise RuntimeError(f"Unknown ASTRA_CHANNEL profile: {key}")
+        raise RuntimeError(f"Unknown ASTRA_CHANNEL profile: {requested}")
     if not profile.get("publish_enabled", False):
         raise RuntimeError(f"Publishing disabled for channel profile: {key}")
     return profile

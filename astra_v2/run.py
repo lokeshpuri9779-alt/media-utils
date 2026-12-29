@@ -17,8 +17,11 @@ from astra_v2.publication_quality import publication_rejection
 
 
 def channel_config():
+    from channel_state import canonical_channel_key
+
     cfg = read_json("channels.json")
-    key = os.getenv("ASTRA_CHANNEL", cfg.get("default", "rayvan"))
+    requested = os.getenv("ASTRA_CHANNEL", cfg.get("default", "rayvan"))
+    key = canonical_channel_key(requested)
     channel = (cfg.get("channels") or {}).get(key)
     if not channel or not channel.get("publish_enabled", False):
         raise RuntimeError("Invalid or disabled publishing channel.")
