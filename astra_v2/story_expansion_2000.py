@@ -1,6 +1,6 @@
-"""5,300 deterministic four-beat *editorial story candidates* for ASTRA.
+"""6,000 deterministic four-beat *editorial story candidates* for ASTRA.
 
-53 written causal premises x 10 animal duos x 10 settings = 5,300.
+60 written causal premises x 10 animal duos x 10 settings = 6,000.
 These are structured review candidates, not 4,800 independently authored plots.
 Not production-approved or publishable. The exact plot mechanism remains visible
 for reviewers to reject repetitions and cosmetic variants.
