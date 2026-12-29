@@ -1127,3 +1127,50 @@ class DecodedFrameEvidenceTests(unittest.TestCase):
         })
         with self.assertRaisesRegex(ValueError, "invalid_decoded_frame_evidence"):
             build_packet(source, receipt, manifest)
+
+
+class OfflineReviewHtmlTests(unittest.TestCase):
+    def test_packet_writes_escaped_per_beat_html_with_verified_frame_links(self):
+        story = original_story()
+        story["story_beats"][0]["speech"] = '<script>alert("x")</script> The fox sees the clock.'
+        plan = [
+            {"start": 0.0, "duration": 0.4},
+            {"start": 0.4, "duration": 0.4},
+        ]
+        source = snapshot(story, plan)
+        receipt, manifest = evidence(source)
+        frame_names = ["review-frame-01.png", "review-frame-02.png"]
+        decoded = []
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            sheet = root / "review.jpg"
+            sheet.write_bytes(b"contact sheet fixture")
+            for index, name in enumerate(frame_names, 1):
+                frame = root / name
+                frame.write_bytes(f"frame-{index}".encode())
+                decoded.append({
+                    "frame_index": index,
+                    "timestamp_seconds": [0.2, 0.6][index - 1],
+                    "filename": name,
+                    "sha256": hashlib.sha256(frame.read_bytes()).hexdigest(),
+                    "width": 1080,
+                    "height": 1920,
+                })
+            manifest.update({
+                "sample_count": 2,
+                "sample_times_seconds": [0.2, 0.6],
+                "sample_strategy": "planned_beat_midpoints",
+                "decoded_frames": decoded,
+            })
+            manifest["contact_sheet_sha256"] = hashlib.sha256(sheet.read_bytes()).hexdigest()
+            sheet.with_suffix(".json").write_text(json.dumps(manifest), encoding="utf-8")
+            output = root / "packet.json"
+            result = write_packet(source, receipt, manifest, output,
+                                  contact_sheet_path=sheet)
+            html = Path(result["html_review_path"]).read_text(encoding="utf-8")
+            self.assertIn('src="review-frame-01.png"', html)
+            self.assertIn('src="review-frame-02.png"', html)
+            self.assertIn("&lt;script&gt;", html)
+            self.assertNotIn("<script>alert", html)
+            self.assertIn("Publication approval: false", html)
+            self.assertEqual(json.loads(output.read_text())["publication_approval"], False)
