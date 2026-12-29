@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "day": "2026-12-29",
+  "day": "2026-12-30",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 0,
   "confirmed_today": 0,
@@ -17218,11 +17218,11 @@
   "pending": {},
   "last_outcome": "failure",
   "last_error": "story_publisher_history_untrusted",
-  "last_preflight_at": "2026-12-29T11:47:03.097090+00:00",
+  "last_preflight_at": "2026-12-29T19:16:00.513998+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-29T11:47:31.117132+00:00",
+    "at": "2026-12-29T19:16:44.142449+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -34759,7 +34759,7 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-29T11:47:31.117074+00:00",
+    "at": "2026-12-29T19:16:44.142376+00:00",
     "publication_outcome": "failure",
     "publication_reason": "story_publisher_history_untrusted",
     "character_memory": "not_reported",
@@ -34770,13 +34770,13 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-29T11:47:31.117125+00:00",
+    "at": "2026-12-29T19:16:44.142440+00:00",
     "history_file_present": true,
     "publication_outcome": "failure",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-29T11:47:30.873280+00:00",
+    "at": "2026-12-29T19:16:43.357379+00:00",
     "outcome": "failure",
     "reason": "story_publisher_history_untrusted",
     "content_id": "",
@@ -34784,7 +34784,7 @@
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-29T11:47:31.116347+00:00",
+    "at": "2026-12-29T19:16:44.141453+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "failure",
@@ -34796,7 +34796,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-29T11:47:31.117001+00:00",
+    "at": "2026-12-29T19:16:44.142302+00:00",
     "collection_status": "missing_diagnostics",
     "publish_step": "failure",
     "selection_source": "unknown",
