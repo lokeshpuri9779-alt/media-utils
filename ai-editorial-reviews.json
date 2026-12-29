@@ -6637,6 +6637,66 @@
           }
         ]
       }
+    },
+    {
+      "content_id": "rayvan-openrouter-0e07adcab35bc2169ee2",
+      "story_sha256": "8bf6fdd92ff2bd8f55f8bc3efaec43fc98c1663cb5f5f96379473c1445ec6496",
+      "approved": false,
+      "issues": [
+        "review_failed:ValueError"
+      ],
+      "record": null,
+      "causal_repeat_evidence": null,
+      "story_snapshot": {
+        "title": "The Fox and the Bell That Would Not Ring",
+        "answer": "The fox discovers that the bell's clapper is jammed by a lodged acorn, which he dislodges by rolling a heavy stone into the bell's support post, causing the clapper to swing free and ring out, alerting the village to the coming storm.",
+        "plot_fingerprint": "11c12494b57b65e04760dc94e6a4275d4be938c67d5909abff960c583a4869ac",
+        "plot_key": null,
+        "story_beats": [
+          {
+            "speech": "The fox's ears flatten. 'That bell should have rung an hour ago.'",
+            "visual": "fox",
+            "visual_prompt": "A fox stands on a cobblestone path in a village, staring up at a tall wooden bell tower with a silent bronze bell hanging inside. Environment tag: village.",
+            "story_environment": "village",
+            "story_beat": "reveal"
+          },
+          {
+            "speech": "The fox sniffs the bell rope. 'Something's stuck. I can smell oak.'",
+            "visual": "fox",
+            "visual_prompt": "A fox sniffs the frayed end of a bell rope hanging from a village bell tower, a small acorn visible on the ground nearby. Environment tag: village.",
+            "story_environment": "village",
+            "story_beat": "build"
+          },
+          {
+            "speech": "The rabbit thumps a hind foot. 'Storm's coming. The bell must ring.'",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit stands on a grassy hill overlooking a village, pointing a paw toward dark clouds gathering on the horizon. Environment tag: village.",
+            "story_environment": "village",
+            "story_beat": "build"
+          },
+          {
+            "speech": "The fox peers inside the bell. 'There. An acorn wedged the clapper.'",
+            "visual": "fox",
+            "visual_prompt": "A fox balances on a wooden beam inside a village bell tower, peering closely at a bronze bell where a small acorn is jammed against the clapper. Environment tag: village.",
+            "story_environment": "village",
+            "story_beat": "mechanism"
+          },
+          {
+            "speech": "The rabbit's nose twitches. 'Roll a stone at the post. The shake might free it.'",
+            "visual": "rabbit",
+            "visual_prompt": "A rabbit pushes a round stone across the village square toward the base of the bell tower, the fox watching from above. Environment tag: village.",
+            "story_environment": "village",
+            "story_beat": "twist"
+          },
+          {
+            "speech": "The fox grins. 'That's it! The clapper's free!'",
+            "visual": "fox",
+            "visual_prompt": "A fox leaps down from the bell tower as the bronze bell swings and rings loudly, the acorn falling to the ground below. Environment tag: village.",
+            "story_environment": "village",
+            "story_beat": "payoff"
+          }
+        ]
+      }
     }
   ]
 }
