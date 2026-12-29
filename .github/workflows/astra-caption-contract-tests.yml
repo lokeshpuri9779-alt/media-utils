@@ -15,6 +15,7 @@ on:
       - "astra_v2/caption_lane_platform_observer.py"
       - "astra_v2/caption_lane_release_authorization.py"
       - "astra_v2/caption_lane_publish_authorization.py"
+      - "tests/test_caption_lane_publish_authorization.py"
       - "astra_v2/caption_lane_publish_signer.py"
       - "astra_v2/caption_lane_single_upload.py"
       - "astra_v2/caption_lane_state_reconcile.py"
