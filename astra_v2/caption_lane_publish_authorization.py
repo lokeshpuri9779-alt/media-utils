@@ -59,7 +59,7 @@ def verify_caption_lane_publish_authorization(
     queue_authorization_path, release_public_key, independent_public_key,
     editorial_public_key, qa_registry_path, qa_public_key,
     production_public_key, platform_receipt_path, platform_public_key,
-    expected_channel_id, now=None,
+    expected_channel_id, require_serial_jit_gate=False, now=None,
 ):
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None or now.utcoffset() is None:
@@ -168,6 +168,11 @@ def verify_caption_lane_publish_authorization(
     platform_jit_digest = platform.get("serial_jit_gate_sha256")
     if auth_jit_digest is not None and not re.fullmatch(r"[0-9a-f]{64}", str(auth_jit_digest)):
         raise ValueError("caption_lane_publish_authorization_serial_jit_digest_invalid")
+    if require_serial_jit_gate and (
+            not isinstance(platform_jit_digest, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", platform_jit_digest)
+            or auth_jit_digest != platform_jit_digest):
+        raise ValueError("caption_lane_publish_authorization_serial_jit_binding_required")
     if platform_jit_digest is not None and auth_jit_digest != platform_jit_digest:
         raise ValueError("caption_lane_publish_authorization_serial_jit_binding_mismatch")
     if auth_jit_digest is not None and auth_jit_digest != platform_jit_digest:
