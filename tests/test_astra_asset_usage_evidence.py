@@ -48,10 +48,10 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         digest_a = "a" * 64
         digest_b = "b" * 64
         shots = [
-            {"scene": "forest", "asset": {"sha256": digest_a}},
-            {"scene": "forest", "asset": {"sha256": digest_a}},
-            {"scene": "forest", "asset": {"sha256": digest_b}},
-            {"scene": "railway", "asset": {"sha256": digest_b}},
+            {"scene": "forest", "asset": {"sha256": digest_a, "decoded_rgb_sha256": digest_a}},
+            {"scene": "forest", "asset": {"sha256": digest_a, "decoded_rgb_sha256": digest_a}},
+            {"scene": "forest", "asset": {"sha256": digest_b, "decoded_rgb_sha256": digest_b}},
+            {"scene": "railway", "asset": {"sha256": digest_b, "decoded_rgb_sha256": digest_b}},
             {"scene": "railway", "asset": None},
         ]
         report = _visual_diversity_summary(shots)
@@ -60,8 +60,13 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(report["reused_background_shots"], 2)
         self.assertEqual(report["adjacent_repeated_backgrounds"], 2)
         self.assertEqual(report["background_asset_diversity_ratio"], 0.5)
+        self.assertEqual(report["shots_with_decoded_pixel_fingerprint"], 4)
+        self.assertEqual(report["unique_decoded_background_pixel_hashes"], 2)
+        self.assertEqual(report["reused_decoded_pixel_shots"], 2)
+        self.assertEqual(report["adjacent_repeated_decoded_backgrounds"], 2)
         self.assertEqual(report["per_scene"]["forest"]["unique_asset_hashes"], 2)
         self.assertEqual(report["per_scene"]["forest"]["reused_shots"], 1)
+        self.assertEqual(report["per_scene"]["forest"]["decoded_pixel_reused_shots"], 1)
         self.assertIn("do not prove", report["interpretation"])
 
     def test_visual_diversity_summary_ignores_unverified_hashes(self):
@@ -97,6 +102,13 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(report["shots"][0]["asset"]["id"], "forest-art")
         expected = hashlib.sha256((self.root / "art" / "forest-art.png").read_bytes()).hexdigest()
         self.assertEqual(report["shots"][0]["asset"]["sha256"], expected)
+        with Image.open(self.root / "art" / "forest-art.png") as artwork:
+            decoded = artwork.convert("RGB")
+            expected_pixels = hashlib.sha256(
+                str(decoded.size).encode("ascii") + b"\0" + decoded.tobytes()
+            ).hexdigest()
+        self.assertEqual(report["shots"][0]["asset"]["decoded_rgb_sha256"],
+                         expected_pixels)
         self.assertTrue(report["shots"][0]["pixel_changed"])
         self.assertIsNone(report["shots"][1]["asset"])
         self.assertEqual(report["video_sha256"], hashlib.sha256(b"test encoded media bytes").hexdigest())
@@ -203,22 +215,6 @@ class AssetUsageEvidenceTests(unittest.TestCase):
             self.root, kind="background", tags=("forest",),
             video_format="shorts", limit=50)
 
-    def test_observatory_preflight_uses_compositor_style_then_same_scene_fallback(self):
-        with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
-            with patch("astra_v2.quality_asset_selector.select_assets",
-                       side_effect=[[], [{"id": "observatory-art"}]]) as selector:
-                report = preflight_fiction_backgrounds([
-                    {"story_environment": "observatory"},
-                ], genre="fiction")
-        self.assertEqual(report["status"], "possible")
-        self.assertEqual(
-            report["background_diversity_preflight"]["per_scene"]["observatory"]
-            ["candidate_backgrounds"], 1)
-        self.assertEqual(selector.call_count, 2)
-        self.assertEqual(selector.call_args_list[0].kwargs["style"],
-                         "graphic-novel-illustration")
-        self.assertNotIn("style", selector.call_args_list[1].kwargs)
-
     def test_preflight_detects_reencoded_duplicate_background_pixels(self):
         duplicate_path = self.root / "art" / "forest-art-reencoded.png"
         Image.new("RGB", (360, 640), (145, 185, 75)).save(
@@ -245,6 +241,22 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(forest["candidate_pixel_fingerprints_unavailable"], 0)
         self.assertEqual(forest["minimum_reuse_shots"], 0)
         self.assertFalse(report["publication_approval"])
+
+    def test_observatory_preflight_uses_compositor_style_then_same_scene_fallback(self):
+        with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
+            with patch("astra_v2.quality_asset_selector.select_assets",
+                       side_effect=[[], [{"id": "observatory-art", "path": "art/forest-art.png"}]]) as selector:
+                report = preflight_fiction_backgrounds([
+                    {"story_environment": "observatory"},
+                ], genre="fiction")
+        self.assertEqual(report["status"], "possible")
+        self.assertEqual(
+            report["background_diversity_preflight"]["per_scene"]["observatory"]
+            ["candidate_backgrounds"], 1)
+        self.assertEqual(selector.call_count, 2)
+        self.assertEqual(selector.call_args_list[0].kwargs["style"],
+                         "graphic-novel-illustration")
+        self.assertNotIn("style", selector.call_args_list[1].kwargs)
 
     def test_background_preflight_rejects_unresolved_scene_without_guessing(self):
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
