@@ -321,7 +321,8 @@ CLAIM_LANGUAGE_PATTERNS = {
     ),
     "precise_financial_or_statistical_claim": re.compile(
         r"(?:\$|₹|£|€|¥|\b(?:USD|INR|GBP|EUR|JPY|CNY|CAD|AUD|CHF|NZD|SGD|HKD|KRW|BRL|MXN|ZAR|AED|SAR|TRY|THB|IDR|PHP|MYR|SEK|NOK|DKK|PLN|RUB|TWD|PKR|BDT|LKR|NGN|KES|Rs\.?)\s*)\s*\d[\d,.]*\s*(?:million|billion|crore|lakh|thousand)?"
-        r"|\b\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*%|\b\d+(?:\.\d+)?\s*%",
+        r"|(?<![\w,.])\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*%(?![\d,.])"
+        r"|(?<![\w,.])\d+(?:\.\d+)?\s*%(?![\d,.])",
         re.IGNORECASE,
     ),
     "specific_year_or_date_claim": re.compile(r"\b(?:19|20)\d{2}\b"),
