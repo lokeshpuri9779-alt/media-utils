@@ -125,6 +125,14 @@ class CinematicCaptionVisualTests(unittest.TestCase):
                 )
                 self.assertTrue(path.is_file())
 
+    def test_caption_chunks_limit_cards_to_four_words(self):
+        from astra_v2.caption_only_renderer import caption_chunks
+
+        phrase = "Curiosity makes people notice unexpected details immediately."
+        chunks = caption_chunks(phrase)
+        self.assertEqual(" ".join(chunks), phrase)
+        self.assertTrue(all(len(chunk.split()) <= 4 for chunk in chunks))
+
     def test_long_caption_is_rejected_instead_of_shrinking_to_unreadable_text(self):
         with tempfile.TemporaryDirectory() as temp:
             phrase = " ".join(["unreasonablylongword"] * 30)
