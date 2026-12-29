@@ -21,7 +21,7 @@ class WatchdogTests(TestCase):
         self.now = dt.datetime(2026, 10, 22, 12, tzinfo=dt.timezone.utc)
 
     def run_watchdog(self, runs, *, event="schedule", ref="refs/heads/main",
-                     auto="1", max_gap=190, failure_retry=15, cooldown=180,
+                     auto="1", max_gap=25, failure_retry=15, cooldown=20,
                      upstream_branch="", upstream_workflow="", dispatch_result=True):
         env = {
             "GITHUB_EVENT_NAME": event,
@@ -63,8 +63,8 @@ class WatchdogTests(TestCase):
         content = workflow.read_text(encoding="utf-8")
         self.assertIn("cron: '4-59/5 * * * *'", content)
         self.assertIn("ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml", content)
-        self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '190'", content)
-        self.assertIn("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES: '180'", content)
+        self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '25'", content)
+        self.assertIn("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES: '20'", content)
         self.assertIn("ASTRA_WATCHDOG_AUTO_RECOVERY: '1'", content)
         self.assertIn("ASTRA Caption Batch Stale-Run Reaper", content)
 
