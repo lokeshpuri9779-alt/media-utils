@@ -20,6 +20,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
     """Sample actual decoded frames; align all authored beats when timings exist."""
     video = Path(video_path)
     output = Path(output_path)
+    output.parent.mkdir(parents=True, exist_ok=True)
     if not video.is_file() or video.stat().st_size == 0:
         raise ValueError("missing_nonempty_video")
     if frame_count is None:
