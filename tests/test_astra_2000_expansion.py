@@ -42,10 +42,10 @@ class ExpandedInventoryTests(unittest.TestCase):
             digests.append(hashlib.sha256(im.tobytes()).hexdigest())
         self.assertEqual(len(set(digests)),len(MOTIFS))
 
-    def test_exact_4800_causal_draft_records(self):
+    def test_exact_6000_causal_draft_records(self):
         plots=candidate_records()
-        self.assertEqual(candidate_count(),4800)
-        self.assertEqual(len(plots),4800)
+        self.assertEqual(candidate_count(),6000)
+        self.assertEqual(len(plots),6000)
         self.assertEqual(len({p[0] for p in plots}),4800)
         self.assertEqual(len({p[1] for p in plots}),4800)
         from astra_v2.story_forge import plot_fingerprint
