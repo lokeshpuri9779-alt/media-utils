@@ -1109,11 +1109,18 @@ class DecodedFrameEvidenceTests(unittest.TestCase):
     def test_decoded_frame_timestamp_mismatch_is_rejected(self):
         story = original_story()
         plan = [
-            {"start": 0.0, "duration": 0.4},
-            {"start": 0.4, "duration": 0.4},
+            {"start": 0.0, "duration": 0.4, "story_subject": "fox",
+             "story_action": "inspect", "visual": "A fox inspects a clock."},
+            {"start": 0.4, "duration": 0.4, "story_subject": "fox",
+             "story_action": "reach", "visual": "A fox reaches for a key."},
         ]
         source = snapshot(story, plan)
         receipt, manifest = evidence(source)
+        receipt["shots"][0].update({
+            "scene": "workshop", "status": "composited", "pixel_changed": True,
+            "asset": {"id": "workshop-bg-01", "path": "art/workshop.png",
+                      "sha256": "c" * 64, "license": "CC0", "source": "verified-pack"},
+        })
         manifest.update({
             "sample_count": 2,
             "sample_times_seconds": [0.2, 0.6],
@@ -1173,4 +1180,9 @@ class OfflineReviewHtmlTests(unittest.TestCase):
             self.assertIn("&lt;script&gt;", html)
             self.assertNotIn("<script>alert", html)
             self.assertIn("Publication approval: false", html)
+            self.assertIn("Planned action", html)
+            self.assertIn("inspect", html)
+            self.assertIn("workshop-bg-01", html)
+            self.assertIn("c" * 64, html)
+            self.assertIn("pixel changed: True", html)
             self.assertEqual(json.loads(output.read_text())["publication_approval"], False)
