@@ -226,6 +226,7 @@ def verify_caption_lane_publish_authorization(
         "authorized_by": signer,
         "made_for_kids": auth["made_for_kids"],
         "expires_at": expires_at.isoformat(),
+        "serial_jit_gate_sha256": auth_jit_digest,
         "one_public_upload_authorized": True,
         "automatic_retry_authorized": False,
         "queue_written": False,
