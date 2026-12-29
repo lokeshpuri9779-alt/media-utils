@@ -1048,3 +1048,60 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DecodedFrameEvidenceTests(unittest.TestCase):
+    def test_timestamp_aligned_beats_receive_individual_hash_pinned_frame_refs(self):
+        story = original_story()
+        plan = [
+            {"start": 0.0, "duration": 0.4, "story_subject": "fox"},
+            {"start": 0.4, "duration": 0.4, "story_subject": "fox"},
+        ]
+        source = snapshot(story, plan)
+        receipt, manifest = evidence(source)
+        manifest.update({
+            "sample_count": 2,
+            "sample_times_seconds": [0.2, 0.6],
+            "sample_strategy": "planned_beat_midpoints",
+            "decoded_frames": [
+                {"frame_index": 1, "timestamp_seconds": 0.2,
+                 "filename": "review-frame-01.png", "sha256": "c" * 64,
+                 "width": 1080, "height": 1920},
+                {"frame_index": 2, "timestamp_seconds": 0.6,
+                 "filename": "review-frame-02.png", "sha256": "d" * 64,
+                 "width": 1080, "height": 1920},
+            ],
+        })
+        packet = build_packet(source, receipt, manifest)
+        first = packet["beats"][0]["scene_visual_evidence"]["decoded_frame"]
+        second = packet["beats"][1]["scene_visual_evidence"]["decoded_frame"]
+        self.assertEqual(first["alignment"], "timestamp_verified")
+        self.assertEqual(first["decoded_image"]["filename"], "review-frame-01.png")
+        self.assertEqual(first["decoded_image"]["sha256"], "c" * 64)
+        self.assertEqual(second["decoded_image"]["filename"], "review-frame-02.png")
+        self.assertNotEqual(first["decoded_image"]["filename"], second["decoded_image"]["filename"])
+        self.assertEqual(packet["review_status"], "pending_independent_visual_inspection")
+        self.assertFalse(packet["publication_approval"])
+        self.assertFalse(packet["publication_triggered"])
+
+    def test_decoded_frame_timestamp_mismatch_is_rejected(self):
+        story = original_story()
+        plan = [
+            {"start": 0.0, "duration": 0.4},
+            {"start": 0.4, "duration": 0.4},
+        ]
+        source = snapshot(story, plan)
+        receipt, manifest = evidence(source)
+        manifest.update({
+            "sample_count": 2,
+            "sample_times_seconds": [0.2, 0.6],
+            "sample_strategy": "planned_beat_midpoints",
+            "decoded_frames": [
+                {"frame_index": 1, "timestamp_seconds": 0.2,
+                 "filename": "frame-01.png", "sha256": "c" * 64},
+                {"frame_index": 2, "timestamp_seconds": 0.9,
+                 "filename": "frame-02.png", "sha256": "d" * 64},
+            ],
+        })
+        with self.assertRaisesRegex(ValueError, "invalid_decoded_frame_evidence"):
+            build_packet(source, receipt, manifest)
