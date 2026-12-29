@@ -294,6 +294,22 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "out-of-order timing"):
                 validate_rendered_package(candidate_path)
 
+    def test_aggregator_reports_lane_level_missing_and_rejected_reasons(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            batch = root / "batch"
+            write_package(batch, "mystery", content_type="mystery")
+            rejected_path = write_package(batch, "india_gk", content_type="india_gk")
+            rejected_path.with_name("rayvan-short.mp4").unlink()
+            report = aggregate_batch(root / "history.jsonl", batch, 901, "success")
+            self.assertEqual(report["lane_diagnostics"]["mystery"]["status"], "verified")
+            self.assertEqual(report["lane_diagnostics"]["mystery"]["reason"], "rendered_package_verified")
+            self.assertEqual(report["lane_diagnostics"]["india_gk"]["status"], "package_rejected")
+            self.assertIn("rendered MP4 is missing", report["lane_diagnostics"]["india_gk"]["rejected_packages"][0]["reason"])
+            self.assertEqual(report["lane_diagnostics"]["brain_puzzle"]["status"], "no_candidate")
+            self.assertEqual(report["lane_diagnostics"]["brain_puzzle"]["reason"], "no_candidate_file_in_batch_artifacts")
+            self.assertEqual(len(report["lane_diagnostics"]), len(report["required_lanes"]))
+
     def test_cli_entrypoint_executes_aggregation(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
