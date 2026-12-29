@@ -5,7 +5,7 @@ from unittest.mock import patch
 from pathlib import Path
 
 from astra_v2.caption_batch_aggregator import (
-    aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
+    REQUIRED_BATCH_LANES, aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
     cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics,
     claim_language_diagnostics, claim_source_overlap_diagnostics,
     source_alignment_manifest, accepted_unique_candidates, main, render_github_step_summary,
@@ -331,7 +331,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                     "rejected_packages": [{"reason": "missing video"}],
                 },
                 "india_gk": {
-                    "status": "|malicious|",
+                    "status": ["|malicious|"],
                     "reason": "|inject|",
                     "candidate_files_found": "4",
                     "verified_packages": True,
