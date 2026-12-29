@@ -316,6 +316,14 @@ class WatchdogTests(unittest.TestCase):
         state["pending"]["video"] = {"uploaded_at": (now - timedelta(hours=5)).isoformat()}
         self.assertEqual(assess(state, now)[0], "unhealthy")
 
+    def test_watchdog_reports_missing_approved_story_as_blocked_not_runtime_failure(self):
+        from astra_v2.health import assess
+        now = datetime(2026, 10, 9, 12, 0, tzinfo=timezone.utc)
+        state = state_for_day(None, now)
+        state["last_outcome"] = "quality_skip"
+        state["last_workflow_result"] = {"reason": "no_approved_original_story_available"}
+        self.assertEqual(assess(state, now), ("blocked", "no_approved_original_story_available"))
+
     def test_watchdog_respects_initial_grace(self):
         from astra_v2.health import assess
         now = datetime(2026, 10, 9, 12, 0, tzinfo=timezone.utc)

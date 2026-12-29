@@ -31,7 +31,7 @@ def assess(state, now=None):
         and isinstance(last_result, dict)
         and last_result.get("reason") == "no_approved_original_story_available"
     ):
-        return "unhealthy", "no_approved_original_story_available"
+        return "blocked", "no_approved_original_story_available"
     published = state.get("published", {})
     if not isinstance(published, dict) or any(not isinstance(item, dict) for item in published.values()):
         return "unhealthy", "published_journal_invalid"

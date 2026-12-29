@@ -41,7 +41,7 @@ class PublisherHealthJournalTests(unittest.TestCase):
         }
         self.assertEqual(
             assess(state, now),
-            ("unhealthy", "no_approved_original_story_available"),
+            ("blocked", "no_approved_original_story_available"),
         )
 
 
