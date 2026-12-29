@@ -805,7 +805,10 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             "premise": (
                 "The estimates are $975 million, INR 12,500, Rs. 8 lakh, "
                 "₹4.5 crore, £1,200, €2.4 million, ¥5,000, GBP 900, "
-                "EUR 2, JPY 3,000 and CNY 600, while the rate changed by 18.5%."
+                "EUR 2, JPY 3,000, CNY 600, CAD 700, AUD 800, CHF 900, "
+                "NZD 1,000, SGD 1,100, HKD 1,200, KRW 1,300, BRL 1,400, "
+                "MXN 1,500, ZAR 1,600, AED 1,700 and SAR 1,800, "
+                "while the rate changed by 18.5%."
             ),
             "performance_scenes": [],
         }]
@@ -815,7 +818,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             flag for flag in findings[0]["flags"]
             if flag["type"] == "precise_financial_or_statistical_claim"
         )
-        self.assertEqual(financial["match_count"], 12)
+        self.assertEqual(financial["match_count"], 24)
         self.assertTrue(findings[0]["human_review_recommended"])
         self.assertFalse(findings[0]["publication_blocked"])
 
