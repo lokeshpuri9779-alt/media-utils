@@ -294,6 +294,48 @@ class DurableStoryLedgerTests(unittest.TestCase):
         self.assertFalse(result["ready"])
         self.assertEqual(state["pending"]["p"]["plot_fingerprint"], "")
 
+    def test_reconstructs_malformed_legacy_hash_from_complete_story_beats(self):
+        import hashlib
+        import re
+        from astra_v2.story_ledger import (
+            audit_committed_state, migrate_valid_fingerprints,
+            repair_reconstructable_legacy_fingerprints,
+        )
+        beats = [
+            {"speech": "A storm flooded the old railway crossing beside Otter's village."},
+            {"speech": "She watched the water rise against a fallen branch tangled in the signal cable."},
+            {"speech": "The cable was still attached to the old warning mechanism."},
+            {"speech": "She lifted a red lantern and waved until the pilot stopped short."},
+        ]
+        narration = " ".join(beat["speech"] for beat in beats).casefold()
+        normalized = " ".join(re.sub(r"[^a-z0-9 ]", " ", narration).split())
+        expected = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+        state = {"reserved": {"legacy": {
+            "plot_fingerprint": "flooded_railway_crossing_branch_signal_cable_bell_lantern_rescue",
+            "story_beats": beats,
+        }}}
+        self.assertEqual(repair_reconstructable_legacy_fingerprints(state), 1)
+        self.assertEqual(state["reserved"]["legacy"]["plot_fingerprint"], expected)
+        self.assertEqual(audit_committed_state(state)["valid"], 1)
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "ledger.json"
+            result = migrate_valid_fingerprints(path, state)
+            self.assertEqual(result["archive"]["archived"], [expected])
+
+    def test_does_not_repair_malformed_hash_without_complete_narration(self):
+        from astra_v2.story_ledger import (
+            StoryLedgerError, migrate_valid_fingerprints,
+            repair_reconstructable_legacy_fingerprints,
+        )
+        state = {"reserved": {"legacy": {
+            "plot_fingerprint": "not-a-sha256",
+            "story_beats": [{"speech": "Only one beat"}],
+        }}}
+        self.assertEqual(repair_reconstructable_legacy_fingerprints(state), 0)
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(StoryLedgerError, "history_untrusted"):
+                migrate_valid_fingerprints(Path(directory) / "ledger.json", state)
+
     def test_legacy_migration_imports_valid_only_and_reports_missing(self):
         from astra_v2.story_ledger import migrate_valid_fingerprints
         with tempfile.TemporaryDirectory() as directory:
