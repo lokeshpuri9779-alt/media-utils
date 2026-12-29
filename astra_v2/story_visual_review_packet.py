@@ -681,6 +681,25 @@ def write_packet(source, asset_receipt, contact_manifest, output_path, *, contac
                 frame_hash = hashlib.sha256(frame_path.read_bytes()).hexdigest()
                 if frame_hash != item.get("sha256"):
                     raise ValueError("decoded_frame_hash_mismatch")
+    # Every individual frame linked by the review packet must exist and
+    # match its pinned digest, even when a legacy caller omitted the sidecar.
+    for beat in packet.get("beats", []):
+        frame = beat.get("scene_visual_evidence", {}).get("decoded_frame", {})
+        decoded_image = frame.get("decoded_image") if isinstance(frame, dict) else None
+        if decoded_image is None:
+            continue
+        if not isinstance(decoded_image, dict):
+            raise ValueError("invalid_decoded_frame_evidence")
+        frame_name, expected_hash = decoded_image.get("filename"), decoded_image.get("sha256")
+        if (not isinstance(frame_name, str) or Path(frame_name).name != frame_name
+                or not isinstance(expected_hash, str) or len(expected_hash) != 64
+                or any(ch not in "0123456789abcdef" for ch in expected_hash)):
+            raise ValueError("invalid_decoded_frame_evidence")
+        frame_path = image.parent / frame_name
+        if not frame_path.is_file() or frame_path.is_symlink():
+            raise ValueError("decoded_frame_missing")
+        if hashlib.sha256(frame_path.read_bytes()).hexdigest() != expected_hash:
+            raise ValueError("decoded_frame_hash_mismatch")
     dest = Path(output_path)
     dest.parent.mkdir(parents=True, exist_ok=True)
     # Use the same directory as the already persisted contact sheet.
