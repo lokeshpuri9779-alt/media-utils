@@ -49,6 +49,52 @@ class VisualReviewQueueTests(unittest.TestCase):
         self.assertFalse(result["publication_approval"])
         self.assertTrue(result["read_only"])
 
+    def test_complete_repair_packet_is_attached_without_approval(self):
+        story = {
+            "content_id": "fox-bridge-02",
+            "title": "The Fox and the Bridge",
+            "story_beats": [{"speech": "Mara secures the bridge cable."}],
+        }
+        issue = ("publication_renderer_incompatible: shot 1: Directed scene "
+                 "requires verified scene artwork: human_actor_not_supported_by_directed_icons")
+        packet = {
+            "content_id": "fox-bridge-02",
+            "story_context": {"story_cast": [{"name": "Mara", "clothing": "blue coat"}]},
+            "missing_shots": [{
+                "shot": 1,
+                "authored_context": {
+                    "source": "unmodified_story_input",
+                    "authored_fields": {"speech": "Mara secures the bridge cable."},
+                    "review_only": True,
+                },
+            }],
+            "publication_approval": False,
+            "semantic_quality": "not_verified",
+            "repair_status": "manual_scene_and_art_review_required",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            state, history = self._history_files(folder)
+            with patch("astra_v2.visual_review_queue.load_history", return_value=[]), \\
+                 patch("astra_v2.visual_review_queue.catalog", return_value=[story]), \\
+                 patch("astra_v2.visual_review_queue.candidate_issues", return_value=[issue]), \\
+                 patch("astra_v2.renderer_repair_queue.build_renderer_repair_gap",
+                       return_value=packet) as build_packet:
+                result = review_queue(state, history)
+        build_packet.assert_called_once_with(
+            story,
+            "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        )
+        self.assertEqual(result["repair_packet_count"], 1)
+        repair = result["stories"][0]["repair_packet"]
+        self.assertEqual(repair["story_context"]["story_cast"][0]["name"], "Mara")
+        self.assertEqual(repair["missing_shots"][0]["authored_context"]["authored_fields"]["speech"],
+                         "Mara secures the bridge cable.")
+        self.assertFalse(repair["publication_approval"])
+        self.assertEqual(repair["semantic_quality"], "not_verified")
+        self.assertEqual(repair["repair_status"], "manual_scene_and_art_review_required")
+        self.assertFalse(result["publication_approval"])
+        self.assertTrue(result["read_only"])
+
     def test_visual_variety_review_remains_available(self):
         story = {
             "content_id": "owl-library-01", "title": "The Owl's Library",
