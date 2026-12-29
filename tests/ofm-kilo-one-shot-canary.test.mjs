@@ -81,3 +81,22 @@ test("does not retry or fall back after an inference rejection", async () => {
   assert.deepEqual(result.requests.map(x => x.url), ["/models", "/chat/completions"]);
   assert.match(result.stderr, /no retry or fallback was attempted/);
 });
+
+test("does not send inference when the model roster is rate-limited", async () => {
+  const result = await runWithServer((_req, res) => json(res, 429, { error: "synthetic rate limit" }));
+  assert.equal(result.code, 1);
+  assert.equal(result.requests.length, 1);
+  assert.equal(result.requests[0].url, "/models");
+  assert.match(result.stderr, /Model roster request rejected \(HTTP 429\); no inference sent/);
+});
+
+test("refuses to follow a model-roster redirect", async () => {
+  const result = await runWithServer((_req, res) => {
+    res.writeHead(302, { location: "/redirect-target" });
+    res.end();
+  });
+  assert.equal(result.code, 1);
+  assert.equal(result.requests.length, 1);
+  assert.equal(result.requests[0].url, "/models");
+  assert.doesNotMatch(result.requests.map(x => x.url).join(" "), /redirect-target|chat\/completions/);
+});
