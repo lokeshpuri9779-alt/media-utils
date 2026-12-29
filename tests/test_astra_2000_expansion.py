@@ -46,10 +46,10 @@ class ExpandedInventoryTests(unittest.TestCase):
         plots=candidate_records()
         self.assertEqual(candidate_count(),6000)
         self.assertEqual(len(plots),6000)
-        self.assertEqual(len({p[0] for p in plots}),4800)
-        self.assertEqual(len({p[1] for p in plots}),4800)
+        self.assertEqual(len({p[0] for p in plots}),6000)
+        self.assertEqual(len({p[1] for p in plots}),6000)
         from astra_v2.story_forge import plot_fingerprint
-        self.assertEqual(len({plot_fingerprint(p[3]) for p in plots}),4800)
+        self.assertEqual(len({plot_fingerprint(p[3]) for p in plots}),6000)
         for key,title,genre,beats in plots:
             self.assertEqual(len(beats),4)
             self.assertTrue(all(len(x[1].split())>=9 for x in beats))
