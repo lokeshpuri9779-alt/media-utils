@@ -1,0 +1,35 @@
+name: Agnes clip provenance contract
+
+on:
+  push:
+    paths:
+      - "astra_v2/agnes_clip_provenance.py"
+      - "astra_v2/agnes_clip_validation.py"
+      - "tests/test_agnes_clip_provenance.py"
+      - ".github/workflows/agnes-clip-provenance-contract.yml"
+  pull_request:
+    paths:
+      - "astra_v2/agnes_clip_provenance.py"
+      - "astra_v2/agnes_clip_validation.py"
+      - "tests/test_agnes_clip_provenance.py"
+      - ".github/workflows/agnes-clip-provenance-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  provenance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install bounded image decoder dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Compile and test offline provenance receipts
+        run: |
+          python -m py_compile astra_v2/agnes_clip_provenance.py astra_v2/agnes_clip_validation.py tests/test_agnes_clip_provenance.py
+          python -m unittest tests.test_agnes_clip_provenance -v
