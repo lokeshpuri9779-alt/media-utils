@@ -105,11 +105,43 @@ def long_upload_due(state, now, spacing_hours=24):
     return not latest or now - max(latest) >= timedelta(hours=spacing_hours)
 
 
+def restore_story_fingerprint_ledger(state, path=None):
+    """Migrate verified publisher identities and verify the durable archive."""
+    from astra_v2.story_ledger import migrate_valid_fingerprints, verify_restored_archive
+
+    target = path or os.getenv(
+        "ASTRA_STORY_FINGERPRINT_LEDGER_PATH", "astra_story_fingerprints.json"
+    )
+    migrated = migrate_valid_fingerprints(target, state)
+    verified = verify_restored_archive(target, state)
+    return {
+        "path": str(target),
+        "coverage": migrated["coverage"],
+        "complete": migrated["complete"],
+        "verified": verified["verified"],
+        "archived_count": verified["archived_count"],
+    }
+
+
+def archive_reserved_story_identity(path, record):
+    """Archive a valid identity before transfer; legacy missing hashes stay visible."""
+    from astra_v2.story_ledger import archive_lifecycle_record
+
+    fingerprint = record.get("plot_fingerprint") if isinstance(record, dict) else None
+    if not fingerprint:
+        return {"archived": False, "reason": "missing_fingerprint"}
+    result = archive_lifecycle_record(path, record, "reserved")
+    return {"archived": True, "archived_count": len(result["archived"])}
+
+
 def run():
     state = state_for_day(read_json(STATE_FILE))
     report = {"at": utcnow().isoformat(), "outcome": "starting",
               "video_url": None, "channel": None}
     try:
+        ledger_status = restore_story_fingerprint_ledger(state)
+        report["story_fingerprint_ledger"] = ledger_status
+        print("ASTRA_STORY_FINGERPRINT_LEDGER=" + json.dumps(ledger_status, sort_keys=True))
         channel_name, expected_id = channel_config()
         report["channel"] = channel_name
         with Youtube(expected_id) as youtube:
@@ -399,6 +431,14 @@ def run():
                 }
                 state["last_attempt_at"] = utcnow().isoformat()
                 state["attempts"] += 1
+                ledger_path = os.getenv(
+                    "ASTRA_STORY_FINGERPRINT_LEDGER_PATH", "astra_story_fingerprints.json"
+                )
+                ledger_record = state["reserved"][cid]
+                ledger_result = archive_reserved_story_identity(ledger_path, ledger_record)
+                print("ASTRA_STORY_FINGERPRINT_RESERVATION=" + json.dumps(
+                    {"content_id": cid, **ledger_result}, sort_keys=True
+                ))
                 write_json(STATE_FILE, state)
                 video_id = youtube.upload(
                     video, title, description, candidate["synthetic"],

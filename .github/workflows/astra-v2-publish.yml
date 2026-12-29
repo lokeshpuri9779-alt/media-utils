@@ -112,6 +112,14 @@ jobs:
             rm -f astra_story_history.json
             echo 'ASTRA_STORY_HISTORY_RESTORE=missing'
           fi
+          # Restore the durable plot-fingerprint archive across ephemeral runners.
+          if git cat-file -e origin/astra-state:astra_story_fingerprints.json 2>/dev/null; then
+            git show origin/astra-state:astra_story_fingerprints.json > astra_story_fingerprints.json
+            echo 'ASTRA_STORY_FINGERPRINT_LEDGER_RESTORE=present'
+          else
+            rm -f astra_story_fingerprints.json
+            echo 'ASTRA_STORY_FINGERPRINT_LEDGER_RESTORE=missing_first_migration'
+          fi
           # The legacy state branch previously contained a zero-byte performance
           # file. Restore the last valid main-branch snapshot instead of erasing
           # the learning history on every scheduler invocation.
@@ -632,6 +640,25 @@ jobs:
           PY
             cp astra_story_history.json "$WORKTREE/astra_story_history.json"
           fi
+          # Persist only a validated fingerprint archive that covers every known
+          # committed publisher identity. Legacy records without hashes remain
+          # reported as incomplete; they are not assigned fabricated identities.
+          if [ -f astra_story_fingerprints.json ]; then
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          from astra_v2.story_ledger import read_ledger, verify_restored_archive
+          state = json.loads(Path('astra_v2_state.json').read_text(encoding='utf-8'))
+          archive = read_ledger('astra_story_fingerprints.json')
+          verified = verify_restored_archive('astra_story_fingerprints.json', state)
+          print('ASTRA_STORY_FINGERPRINT_LEDGER_CHECKPOINT=' + json.dumps({
+              'archived_count': len(archive['archived']),
+              'coverage': verified['coverage'],
+              'verified': verified['verified'],
+          }, sort_keys=True))
+          PY
+            cp astra_story_fingerprints.json "$WORKTREE/astra_story_fingerprints.json"
+          fi
           if [ -f character-continuity.json ]; then
             python - <<'PY'
           from astra_v2.character_snapshot import read_snapshot
@@ -648,6 +675,7 @@ jobs:
             done
             if [ -f character-continuity.json ]; then git add -- character-continuity.json; fi
             if [ -f astra_story_history.json ]; then git add -- astra_story_history.json; fi
+            if [ -f astra_story_fingerprints.json ]; then git add -- astra_story_fingerprints.json; fi
             if [ -s ai-reviewed-stories.json ] && [ -s ai-reviewed-decisions.json ]; then
               git add -- ai-reviewed-stories.json ai-reviewed-decisions.json
             fi
