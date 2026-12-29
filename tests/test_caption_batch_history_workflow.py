@@ -58,14 +58,18 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         matrix = workflow.split("generate-and-render:", 1)[1].split(
             "steps:", 1
         )[0]
+        selector = workflow.split("select-all-lanes:", 1)[1].split(
+            "generate-and-render:", 1
+        )[0]
         self.assertIn("max-parallel: 9", matrix)
+        self.assertIn("matrix: ${{ fromJSON(needs.select-all-lanes.outputs.matrix) }}", matrix)
         for lane in (
             "brain_puzzle", "science_explained", "india_gk",
             "money_business", "mystery", "geography_gk",
             "psychology", "what_if", "trending_topics",
         ):
             with self.subTest(lane=lane):
-                self.assertIn(f"lane: {lane}", matrix)
+                self.assertIn(f'"lane":"{lane}"', selector)
 
 
     def test_aggregation_uses_bundled_imageio_ffmpeg_instead_of_slow_apt_install(self):
