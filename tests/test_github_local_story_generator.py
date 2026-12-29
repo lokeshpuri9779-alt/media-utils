@@ -1942,5 +1942,34 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertFalse(result["automated_verification"])
 
 
+    def test_prompt_avoids_twenty_most_recent_topics_not_only_five(self):
+        history = [
+            {"title": f"Earlier title {index}", "premise": f"Earlier premise {index}"}
+            for index in range(25)
+        ]
+        prompt = _build_prompt("mystery", history, 42)
+        self.assertIn("Earlier title 5", prompt)
+        self.assertIn("Earlier title 24", prompt)
+        self.assertIn("Earlier premise 5", prompt)
+        self.assertIn("Earlier premise 24", prompt)
+        self.assertNotIn("Earlier title 4", prompt)
+        self.assertNotIn("Earlier premise 4", prompt)
+
+    def test_science_and_india_gk_prompts_require_direct_source_alignment(self):
+        sources = [{
+            "title": "Photosynthesis and the Himalayas",
+            "summary": "Chlorophyll absorbs light during photosynthesis. The Himalayas form India's northern mountain arc.",
+        }]
+        science_prompt = _build_prompt("science_explained", [], 42, sources)
+        india_prompt = _build_prompt("india_gk", [], 42, sources)
+        self.assertIn("SCIENCE SOURCE ALIGNMENT", science_prompt)
+        self.assertIn("explicitly named", science_prompt)
+        self.assertIn("INDIA GK SOURCE ALIGNMENT", india_prompt)
+        self.assertIn("precise answer entity must appear by name", india_prompt)
+        for prompt in (science_prompt, india_prompt):
+            self.assertIn("PUBLISHER SOURCE LEADS (UNVERIFIED; NOT PROOF)", prompt)
+            self.assertIn("human verification", prompt)
+
+
 if __name__ == "__main__":
     unittest.main()
