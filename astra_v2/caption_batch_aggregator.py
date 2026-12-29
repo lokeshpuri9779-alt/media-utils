@@ -327,7 +327,7 @@ CLAIM_LANGUAGE_PATTERNS = {
     "specific_year_or_date_claim": re.compile(r"\b(?:19|20)\d{2}\b"),
     "coordinate_like_claim": re.compile(
         r"(?<![\w.])[-+]?(?:[0-8]?\d|90)\.\d{3,}\s*[,/]\s*"
-        r"[-+]?(?:1[0-7]\d|180|[0-9]?\d)\.\d{3,}(?![\w.])"
+        r"[-+]?(?:1[0-7]\d|180|[0-9]?\d)\.\d{3,}(?!\w|\.\d)"
     ),
 }
 
