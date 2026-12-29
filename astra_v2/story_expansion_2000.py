@@ -181,7 +181,7 @@ MECHANISMS = (
   "they replaced the lamp, but the distant light remained scattered and weak",
   "salt spray had coated the outer lens with a cloudy film that spread the beam",
   "cleaned the lens and checked the focused signal from the marked shore lookout"),
- ("seed-clock", "The Greenhouse Clock That Rushed", "the greenhouse watering clock opened its valves long before the seedlings needed water",
+ ("greenhouse-seed-clock", "The Greenhouse Clock That Rushed", "the greenhouse watering clock opened its valves long before the seedlings needed water",
   "they reset its hands, but the valves opened early again the following morning",
   "the clock's spring had been wound too tightly and was advancing faster than its dial",
   "adjusted the spring against a measured timer and confirmed the next watering cycle"),
