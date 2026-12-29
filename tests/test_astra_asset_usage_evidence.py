@@ -78,6 +78,17 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(report["unique_background_asset_hashes"], 0)
         self.assertEqual(report["background_asset_diversity_ratio"], 0.0)
         self.assertEqual(report["per_scene"], {})
+    def test_decoded_pixel_only_evidence_is_counted_without_file_hash(self):
+        report = _visual_diversity_summary([{
+            "scene": "forest",
+            "asset": {"decoded_rgb_sha256": "c" * 64},
+        }])
+        self.assertEqual(report["shots_with_hash_verified_background"], 0)
+        self.assertEqual(report["shots_with_decoded_pixel_fingerprint"], 1)
+        self.assertEqual(report["unique_decoded_background_pixel_hashes"], 1)
+        self.assertEqual(
+            report["per_scene"]["forest"]["shots_with_decoded_pixel_fingerprint"], 1)
+
     def video(self):
         path = self.root / "short.mp4"
         path.write_bytes(b"test encoded media bytes")
