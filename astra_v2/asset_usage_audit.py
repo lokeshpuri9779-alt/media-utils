@@ -194,9 +194,8 @@ def preflight_fiction_backgrounds(plan, *, genre):
             "background_diversity_preflight": {
                 "per_scene": dict(sorted(scene_inventory.items())),
                 "interpretation": (
-                    "Candidate-pool capacity and exact decoded RGB duplicates only; this does not "
-                    "Different pixel fingerprints do not prove different depicted "
-                    "content, semantic fit, or approval."
+                    "Candidate-pool capacity and exact decoded RGB duplicates only. This does not "
+                    "prove different depicted content, semantic fit, or approval."
                 ),
             },
             "semantic_quality": "not_verified", "publication_approval": False}

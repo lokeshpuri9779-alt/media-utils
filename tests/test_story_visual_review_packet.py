@@ -85,6 +85,57 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertEqual(packet["review_status"], "pending_independent_visual_inspection")
         self.assertFalse(packet["publication_approval"])
 
+    def test_decoded_frame_reuse_diagnostics_validate_sample_manifest(self):
+        story = original_story()
+        source = snapshot(story)
+        receipt, manifest = evidence(source)
+        hashes = ["a" * 64, "a" * 64, "b" * 64, "a" * 64]
+        manifest["samples"] = [{
+            "index": index,
+            "requested_time_seconds": timestamp,
+            "decoded_time_seconds": timestamp + 0.01,
+            "width": 720,
+            "height": 1280,
+            "decoded_rgb_sha256": digest,
+        } for index, (timestamp, digest) in enumerate(
+            zip(manifest["sample_times_seconds"], hashes), 1)]
+        packet = build_packet(source, receipt, manifest)
+        diagnostics = packet["decoded_frame_reuse_diagnostics"]
+        self.assertEqual(diagnostics["status"], "sample_manifest_validated")
+        self.assertEqual(diagnostics["sample_count"], 4)
+        self.assertEqual(diagnostics["unique_decoded_frame_hashes"], 2)
+        self.assertEqual(diagnostics["repeated_decoded_frames"], 2)
+        self.assertEqual(diagnostics["adjacent_repeated_decoded_frames"], 1)
+        self.assertIn("sampled timestamps only", diagnostics["interpretation"])
+        self.assertFalse(packet["publication_approval"])
+
+        manifest["samples"][1]["index"] = 1
+        invalid_packet = build_packet(source, receipt, manifest)
+        invalid = invalid_packet["decoded_frame_reuse_diagnostics"]
+        self.assertEqual(invalid["status"], "not_aligned")
+        self.assertEqual(invalid["sample_count"], 0)
+        self.assertEqual(invalid["repeated_decoded_frames"], 0)
+        self.assertFalse(invalid_packet["publication_approval"])
+
+        manifest["samples"][1]["index"] = 2
+        manifest["samples"][0]["decoded_time_seconds"] = (
+            manifest["samples"][0]["requested_time_seconds"] - 0.1)
+        early_frame_packet = build_packet(source, receipt, manifest)
+        self.assertEqual(
+            early_frame_packet["decoded_frame_reuse_diagnostics"]["status"],
+            "not_aligned")
+        self.assertFalse(early_frame_packet["publication_approval"])
+
+    def test_decoded_frame_reuse_diagnostics_are_optional_for_legacy_manifests(self):
+        story = original_story()
+        source = snapshot(story)
+        receipt, manifest = evidence(source)
+        packet = build_packet(source, receipt, manifest)
+        diagnostics = packet["decoded_frame_reuse_diagnostics"]
+        self.assertEqual(diagnostics["status"], "not_available")
+        self.assertEqual(diagnostics["sample_count"], 0)
+        self.assertFalse(packet["publication_approval"])
+
     def test_background_reuse_is_not_inferred_when_shot_order_is_invalid(self):
         story = original_story()
         source = snapshot(story)
