@@ -641,11 +641,22 @@ def _render_review_html(packet, contact_sheet_name):
                 image_html = f'<img class="frame" src="{_html_escape(name)}" alt="Decoded frame for beat {_html_escape(str(beat.get("beat", "")))}">'
         if not image_html:
             image_html = '<p class="missing">No timestamp-verified individual frame is available for this beat.</p>'
+        asset_evidence = beat.get("scene_asset_evidence", {})
+        asset = asset_evidence.get("asset") if isinstance(asset_evidence, dict) else {}
+        asset = asset if isinstance(asset, dict) else {}
+        relevance = beat.get("visual_relevance_review", {})
+        reasons = relevance.get("reason_codes", []) if isinstance(relevance, dict) else []
+        reason_text = ", ".join(str(item) for item in reasons) if reasons else "No metadata warning; human comparison still required."
         cards.append(f"""<article class="beat"><h2>Beat {_html_escape(str(beat.get('beat', '')))}</h2>
 <p class="time">{_html_escape(str(frame.get('timestamp_seconds', 'Not aligned')))} seconds · {_html_escape(str(frame.get('alignment', 'not_established')))}</p>
 {image_html}<h3>Narration</h3><p>{_html_escape(beat.get('speech'))}</p>
 <h3>Intended visual</h3><p>{_html_escape(beat.get('visual_prompt') or beat.get('planned_visual') or 'Not supplied')}</p>
-<h3>Scene review</h3><p>{_html_escape(str(beat.get('visual_relevance_review', {}).get('priority', 'standard')))} priority · human verdict: pending</p>
+<h3>Planned action</h3><p>{_html_escape(beat.get('planned_action') or 'Not supplied')} · subject: {_html_escape(beat.get('planned_subject') or 'Not supplied')}</p>
+<h3>Compositor evidence</h3><p>Scene: {_html_escape(asset_evidence.get('scene') if isinstance(asset_evidence, dict) else '') or 'not recorded'} · status: {_html_escape(asset_evidence.get('compositor_status') if isinstance(asset_evidence, dict) else '') or 'unknown'} · pixel changed: {_html_escape(str(asset_evidence.get('pixel_changed') if isinstance(asset_evidence, dict) else None))}</p>
+<p>Asset: {_html_escape(asset.get('id') or 'not recorded')} · {_html_escape(asset.get('path') or '')}</p>
+<p>Asset SHA-256: {_html_escape(asset.get('sha256') or 'not available')}</p>
+<h3>Scene review</h3><p>{_html_escape(str(relevance.get('priority', 'standard') if isinstance(relevance, dict) else 'standard'))} priority · human verdict: pending</p>
+<p>Review signals: {_html_escape(reason_text)}</p>
 </article>""")
     return ("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASTRA visual review</title>
 <style>body{font:16px system-ui;max-width:1000px;margin:24px auto;padding:0 16px;background:#f5f5f5;color:#171717}.notice{padding:12px;background:#fff3cd;border:1px solid #e5cf83}.beat{background:white;padding:18px;margin:18px 0;border:1px solid #ddd;border-radius:10px}.frame,.sheet{display:block;max-width:100%;max-height:720px;object-fit:contain;background:#111}.time,.missing{color:#555}h2{margin-bottom:4px}</style>
