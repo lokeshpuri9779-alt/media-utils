@@ -81,6 +81,12 @@ class AgnesVideoAdapterTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "invalid video URL"):
                 adapter.wait_for_clip("task-123", sleep=lambda _: None)
 
+    def test_wait_honors_cancellation_before_polling(self):
+        with patch.object(adapter.urllib.request, "urlopen") as opened:
+            with self.assertRaisesRegex(RuntimeError, "cancelled"):
+                adapter.wait_for_clip("task-123", cancel_check=lambda: True)
+        opened.assert_not_called()
+
     def test_failed_task_does_not_leak_provider_payload(self):
         with patch.object(adapter.urllib.request, "urlopen",
                           return_value=Response(b'{"status":"failed","error":"private details"}')):
