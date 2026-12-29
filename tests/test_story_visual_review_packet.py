@@ -1046,5 +1046,148 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertFalse(packet["publication_triggered"])
 
 
+class NarrationSceneConflictTests(unittest.TestCase):
+    def test_workshop_narration_with_space_compositor_scene_is_high_priority(self):
+        from astra_v2.scene_visual_relevance_review import build_scene_visual_relevance_review
+        beat = {"speech": "Imagine a forgotten inventor's workshop."}
+        shot = {"scene": "space", "asset": {"id": "orbital-art", "path": "art/orbit.png", "sha256": "a" * 64}}
+        review = build_scene_visual_relevance_review(beat, shot)
+        self.assertEqual(review["priority"], "high")
+        self.assertIn("narration_scene_compositor_scene_mismatch", review["reason_codes"])
+        self.assertEqual(review["comparison_context"]["narration_scene_hint"], "workshop")
+        self.assertEqual(review["human_verdict"], "pending")
+        self.assertFalse(review["automated_semantic_verdict"])
+        self.assertFalse(review["publication_approval"])
+
+    def test_matching_narration_and_compositor_scene_does_not_add_conflict_flag(self):
+        from astra_v2.scene_visual_relevance_review import build_scene_visual_relevance_review
+        beat = {"speech": "Imagine a forgotten inventor's workshop."}
+        shot = {"scene": "workshop", "asset": {"id": "workshop-art", "path": "art/workshop.png", "sha256": "b" * 64}}
+        review = build_scene_visual_relevance_review(beat, shot)
+        self.assertNotIn("narration_scene_compositor_scene_mismatch", review["reason_codes"])
+        self.assertEqual(review["human_verdict"], "pending")
+
+
 if __name__ == "__main__":
     unittest.main()
+
+
+class DecodedFrameEvidenceTests(unittest.TestCase):
+    def test_timestamp_aligned_beats_receive_individual_hash_pinned_frame_refs(self):
+        story = original_story()
+        plan = [
+            {"start": 0.0, "duration": 0.4, "story_subject": "fox"},
+            {"start": 0.4, "duration": 0.4, "story_subject": "fox"},
+        ]
+        source = snapshot(story, plan)
+        receipt, manifest = evidence(source)
+        manifest.update({
+            "sample_count": 2,
+            "sample_times_seconds": [0.2, 0.6],
+            "sample_strategy": "planned_beat_midpoints",
+            "decoded_frames": [
+                {"frame_index": 1, "timestamp_seconds": 0.2,
+                 "filename": "review-frame-01.png", "sha256": "c" * 64,
+                 "width": 1080, "height": 1920},
+                {"frame_index": 2, "timestamp_seconds": 0.6,
+                 "filename": "review-frame-02.png", "sha256": "d" * 64,
+                 "width": 1080, "height": 1920},
+            ],
+        })
+        packet = build_packet(source, receipt, manifest)
+        first = packet["beats"][0]["scene_visual_evidence"]["decoded_frame"]
+        second = packet["beats"][1]["scene_visual_evidence"]["decoded_frame"]
+        self.assertEqual(first["alignment"], "timestamp_verified")
+        self.assertEqual(first["decoded_image"]["filename"], "review-frame-01.png")
+        self.assertEqual(first["decoded_image"]["sha256"], "c" * 64)
+        self.assertEqual(second["decoded_image"]["filename"], "review-frame-02.png")
+        self.assertNotEqual(first["decoded_image"]["filename"], second["decoded_image"]["filename"])
+        self.assertEqual(packet["review_status"], "pending_independent_visual_inspection")
+        self.assertFalse(packet["publication_approval"])
+        self.assertFalse(packet["publication_triggered"])
+
+    def test_decoded_frame_timestamp_mismatch_is_rejected(self):
+        story = original_story()
+        plan = [
+            {"start": 0.0, "duration": 0.4, "story_subject": "fox",
+             "story_action": "inspect", "visual": "A fox inspects a clock."},
+            {"start": 0.4, "duration": 0.4, "story_subject": "fox",
+             "story_action": "reach", "visual": "A fox reaches for a key."},
+        ]
+        source = snapshot(story, plan)
+        receipt, manifest = evidence(source)
+        receipt["shots"][0].update({
+            "scene": "workshop", "status": "composited", "pixel_changed": True,
+            "asset": {"id": "workshop-bg-01", "path": "art/workshop.png",
+                      "sha256": "c" * 64, "license": "CC0", "source": "verified-pack"},
+        })
+        manifest.update({
+            "sample_count": 2,
+            "sample_times_seconds": [0.2, 0.6],
+            "sample_strategy": "planned_beat_midpoints",
+            "decoded_frames": [
+                {"frame_index": 1, "timestamp_seconds": 0.2,
+                 "filename": "frame-01.png", "sha256": "c" * 64},
+                {"frame_index": 2, "timestamp_seconds": 0.9,
+                 "filename": "frame-02.png", "sha256": "d" * 64},
+            ],
+        })
+        with self.assertRaisesRegex(ValueError, "invalid_decoded_frame_evidence"):
+            build_packet(source, receipt, manifest)
+
+
+class OfflineReviewHtmlTests(unittest.TestCase):
+    def test_packet_writes_escaped_per_beat_html_with_verified_frame_links(self):
+        story = original_story()
+        story["story_beats"][0]["speech"] = '<script>alert("x")</script> The fox sees the clock.'
+        plan = [
+            {"start": 0.0, "duration": 0.4},
+            {"start": 0.4, "duration": 0.4},
+        ]
+        source = snapshot(story, plan)
+        receipt, manifest = evidence(source)
+        receipt["shots"][0].update({
+            "scene": "workshop", "status": "composited", "pixel_changed": True,
+            "asset": {"id": "workshop-bg-01", "path": "art/workshop.png",
+                      "sha256": "c" * 64, "license": "CC0", "source": "verified-pack"},
+        })
+        frame_names = ["review-frame-01.png", "review-frame-02.png"]
+        decoded = []
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            sheet = root / "review.jpg"
+            sheet.write_bytes(b"contact sheet fixture")
+            for index, name in enumerate(frame_names, 1):
+                frame = root / name
+                frame.write_bytes(f"frame-{index}".encode())
+                decoded.append({
+                    "frame_index": index,
+                    "timestamp_seconds": [0.2, 0.6][index - 1],
+                    "filename": name,
+                    "sha256": hashlib.sha256(frame.read_bytes()).hexdigest(),
+                    "width": 1080,
+                    "height": 1920,
+                })
+            manifest.update({
+                "sample_count": 2,
+                "sample_times_seconds": [0.2, 0.6],
+                "sample_strategy": "planned_beat_midpoints",
+                "decoded_frames": decoded,
+            })
+            manifest["contact_sheet_sha256"] = hashlib.sha256(sheet.read_bytes()).hexdigest()
+            sheet.with_suffix(".json").write_text(json.dumps(manifest), encoding="utf-8")
+            output = root / "packet.json"
+            result = write_packet(source, receipt, manifest, output,
+                                  contact_sheet_path=sheet)
+            html = Path(result["html_review_path"]).read_text(encoding="utf-8")
+            self.assertIn('src="review-frame-01.png"', html)
+            self.assertIn('src="review-frame-02.png"', html)
+            self.assertIn("&lt;script&gt;", html)
+            self.assertNotIn("<script>alert", html)
+            self.assertIn("Publication approval: false", html)
+            self.assertIn("Planned action", html)
+            self.assertIn("inspect", html)
+            self.assertIn("workshop-bg-01", html)
+            self.assertIn("c" * 64, html)
+            self.assertIn("pixel changed: True", html)
+            self.assertEqual(json.loads(output.read_text())["publication_approval"], False)

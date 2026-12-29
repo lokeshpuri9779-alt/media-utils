@@ -6,6 +6,8 @@ context and flags missing evidence for a reviewer; it never approves visuals.
 """
 from __future__ import annotations
 
+from astra_v2.visual_artifact_backdrop import analyze_story_scene
+
 
 def _bounded(value, limit=600):
     return value.strip()[:limit] if isinstance(value, str) else ""
@@ -23,10 +25,15 @@ def build_scene_visual_relevance_review(beat, shot):
                   and all(char in "0123456789abcdef" for char in asset_hash))
     evidence_complete = bool(asset_id and asset_path and hash_valid)
     reasons = []
+    narration_scene = analyze_story_scene({"speech": beat.get("speech")})["scene"]
+    compositor_scene = _bounded(shot.get("scene"), 80) if shot else ""
     if shot is None:
         reasons.append("shot_not_aligned_to_story_beat")
     elif not evidence_complete:
         reasons.append("scene_specific_asset_provenance_incomplete")
+    # Metadata conflict signal only; it makes no claim about decoded pixels.
+    if narration_scene and compositor_scene and narration_scene != compositor_scene:
+        reasons.append("narration_scene_compositor_scene_mismatch")
     return {
         "review_required": True,
         "status": ("evidence_attached_pending_human_comparison"
@@ -40,7 +47,8 @@ def build_scene_visual_relevance_review(beat, shot):
             ),
             "planned_visual": _bounded(beat.get("planned_visual")),
             "planned_subject": _bounded(beat.get("planned_subject")),
-            "compositor_scene": _bounded(shot.get("scene")) if shot else "",
+            "compositor_scene": compositor_scene,
+            "narration_scene_hint": narration_scene,
             "compositor_scene_source": _bounded(shot.get("scene_source")) if shot else "",
             "compositor_matched_term": _bounded(shot.get("matched_term")) if shot else "",
             "asset_id": asset_id or None,

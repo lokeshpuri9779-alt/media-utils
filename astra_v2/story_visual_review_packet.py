@@ -389,6 +389,24 @@ def build_packet(source, asset_receipt, contact_manifest):
     )
     if strategy == "planned_beat_midpoints" and not aligned:
         raise ValueError("storybeat_frame_timestamps_mismatch")
+    decoded_frames = contact_manifest.get("decoded_frames")
+    decoded_frame_map = {}
+    if decoded_frames is not None:
+        if not isinstance(decoded_frames, list) or len(decoded_frames) != count:
+            raise ValueError("invalid_decoded_frame_evidence")
+        for index, item in enumerate(decoded_frames, 1):
+            if (not isinstance(item, dict)
+                    or item.get("frame_index") != index
+                    or type(item.get("timestamp_seconds")) not in (int, float)
+                    or abs(float(item["timestamp_seconds"]) - float(times[index - 1])) > 0.001
+                    or not isinstance(item.get("filename"), str)
+                    or Path(item["filename"]).name != item["filename"]
+                    or not item["filename"].lower().endswith(".png")
+                    or not isinstance(item.get("sha256"), str)
+                    or len(item["sha256"]) != 64
+                    or any(ch not in "0123456789abcdef" for ch in item["sha256"])):
+                raise ValueError("invalid_decoded_frame_evidence")
+            decoded_frame_map[index] = item
     # Bind receipt entries by their explicit shot number, never by list order.
     # Missing, duplicate, or malformed shot numbers make scene evidence unaligned.
     shot_map = {}
@@ -485,10 +503,18 @@ def build_packet(source, asset_receipt, contact_manifest):
                     "contact_sheet_frame_index": i,
                     "timestamp_seconds": times[i - 1],
                     "alignment": "timestamp_verified",
+                    "decoded_image": ({
+                        "filename": decoded_frame_map[i]["filename"],
+                        "sha256": decoded_frame_map[i]["sha256"],
+                        "width": decoded_frame_map[i].get("width"),
+                        "height": decoded_frame_map[i].get("height"),
+                        "integrity": "sha256_verified_when_packet_written",
+                    } if i in decoded_frame_map else None),
                 } if aligned else {
                     "contact_sheet_frame_index": None,
                     "timestamp_seconds": None,
                     "alignment": "not_established",
+                    "decoded_image": None,
                 }),
                 "character_reference": {
                     "expected_id": beat.get("authored_character_bible_id") or None,
@@ -594,6 +620,49 @@ def build_packet(source, asset_receipt, contact_manifest):
     }
 
 
+
+def _html_escape(value):
+    """Escape untrusted story text before placing it in the offline review page."""
+    import html
+    return html.escape(value if isinstance(value, str) else "", quote=True)
+
+
+def _render_review_html(packet, contact_sheet_name):
+    """Build a portable, offline beat-by-beat review page; never approve visuals."""
+    cards = []
+    for beat in packet.get("beats", []):
+        evidence = beat.get("scene_visual_evidence", {})
+        frame = evidence.get("decoded_frame", {})
+        decoded = frame.get("decoded_image") if isinstance(frame, dict) else None
+        image_html = ""
+        if isinstance(decoded, dict):
+            name = decoded.get("filename")
+            if isinstance(name, str) and Path(name).name == name:
+                image_html = f'<img class="frame" src="{_html_escape(name)}" alt="Decoded frame for beat {_html_escape(str(beat.get("beat", "")))}">'
+        if not image_html:
+            image_html = '<p class="missing">No timestamp-verified individual frame is available for this beat.</p>'
+        asset_evidence = beat.get("scene_asset_evidence", {})
+        asset = asset_evidence.get("asset") if isinstance(asset_evidence, dict) else {}
+        asset = asset if isinstance(asset, dict) else {}
+        relevance = beat.get("visual_relevance_review", {})
+        reasons = relevance.get("reason_codes", []) if isinstance(relevance, dict) else []
+        reason_text = ", ".join(str(item) for item in reasons) if reasons else "No metadata warning; human comparison still required."
+        cards.append(f"""<article class="beat"><h2>Beat {_html_escape(str(beat.get('beat', '')))}</h2>
+<p class="time">{_html_escape(str(frame.get('timestamp_seconds', 'Not aligned')))} seconds · {_html_escape(str(frame.get('alignment', 'not_established')))}</p>
+{image_html}<h3>Narration</h3><p>{_html_escape(beat.get('speech'))}</p>
+<h3>Intended visual</h3><p>{_html_escape(beat.get('visual_prompt') or beat.get('planned_visual') or 'Not supplied')}</p>
+<h3>Planned action</h3><p>{_html_escape(beat.get('planned_action') or 'Not supplied')} · subject: {_html_escape(beat.get('planned_subject') or 'Not supplied')}</p>
+<h3>Compositor evidence</h3><p>Scene: {_html_escape(asset_evidence.get('scene') if isinstance(asset_evidence, dict) else '') or 'not recorded'} · status: {_html_escape(asset_evidence.get('compositor_status') if isinstance(asset_evidence, dict) else '') or 'unknown'} · pixel changed: {_html_escape(str(asset_evidence.get('pixel_changed') if isinstance(asset_evidence, dict) else None))}</p>
+<p>Asset: {_html_escape(asset.get('id') or 'not recorded')} · {_html_escape(asset.get('path') or '')}</p>
+<p>Asset SHA-256: {_html_escape(asset.get('sha256') or 'not available')}</p>
+<h3>Scene review</h3><p>{_html_escape(str(relevance.get('priority', 'standard') if isinstance(relevance, dict) else 'standard'))} priority · human verdict: pending</p>
+<p>Review signals: {_html_escape(reason_text)}</p>
+</article>""")
+    return ("""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ASTRA visual review</title>
+<style>body{font:16px system-ui;max-width:1000px;margin:24px auto;padding:0 16px;background:#f5f5f5;color:#171717}.notice{padding:12px;background:#fff3cd;border:1px solid #e5cf83}.beat{background:white;padding:18px;margin:18px 0;border:1px solid #ddd;border-radius:10px}.frame,.sheet{display:block;max-width:100%;max-height:720px;object-fit:contain;background:#111}.time,.missing{color:#555}h2{margin-bottom:4px}</style>
+<h1>ASTRA — beat-by-beat visual review</h1><p class="notice">Human inspection required. Sampled frames do not prove full-scene motion or semantic match. Publication approval: false.</p>
+<h2>Contact sheet</h2><img class="sheet" src=""" + '"' + _html_escape(contact_sheet_name) + '"' + """ alt="Decoded contact sheet">""" + "".join(cards) + "</html>")
+
 def write_packet(source, asset_receipt, contact_manifest, output_path, *, contact_sheet_path):
     """Only write a packet when the actual contact JPEG matches its SHA256."""
     packet = build_packet(source, asset_receipt, contact_manifest)
@@ -606,13 +675,52 @@ def write_packet(source, asset_receipt, contact_manifest, output_path, *, contac
             digest.update(chunk)
     if digest.hexdigest() != packet["contact_sheet_sha256"]:
         raise ValueError("contact_sheet_hash_mismatch")
+    manifest_path = image.with_suffix(".json")
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        decoded = manifest.get("decoded_frames") if isinstance(manifest, dict) else None
+        if decoded is not None:
+            for item in decoded:
+                if not isinstance(item, dict):
+                    raise ValueError("invalid_decoded_frame_evidence")
+                frame_name = item.get("filename")
+                if not isinstance(frame_name, str) or Path(frame_name).name != frame_name:
+                    raise ValueError("invalid_decoded_frame_evidence")
+                frame_path = image.parent / frame_name
+                if not frame_path.is_file() or frame_path.is_symlink():
+                    raise ValueError("decoded_frame_missing")
+                frame_hash = hashlib.sha256(frame_path.read_bytes()).hexdigest()
+                if frame_hash != item.get("sha256"):
+                    raise ValueError("decoded_frame_hash_mismatch")
+    # Every individual frame linked by the review packet must exist and
+    # match its pinned digest, even when a legacy caller omitted the sidecar.
+    for beat in packet.get("beats", []):
+        frame = beat.get("scene_visual_evidence", {}).get("decoded_frame", {})
+        decoded_image = frame.get("decoded_image") if isinstance(frame, dict) else None
+        if decoded_image is None:
+            continue
+        if not isinstance(decoded_image, dict):
+            raise ValueError("invalid_decoded_frame_evidence")
+        frame_name, expected_hash = decoded_image.get("filename"), decoded_image.get("sha256")
+        if (not isinstance(frame_name, str) or Path(frame_name).name != frame_name
+                or not isinstance(expected_hash, str) or len(expected_hash) != 64
+                or any(ch not in "0123456789abcdef" for ch in expected_hash)):
+            raise ValueError("invalid_decoded_frame_evidence")
+        frame_path = image.parent / frame_name
+        if not frame_path.is_file() or frame_path.is_symlink():
+            raise ValueError("decoded_frame_missing")
+        if hashlib.sha256(frame_path.read_bytes()).hexdigest() != expected_hash:
+            raise ValueError("decoded_frame_hash_mismatch")
     dest = Path(output_path)
     dest.parent.mkdir(parents=True, exist_ok=True)
     # Use the same directory as the already persisted contact sheet.
     dest.write_text(json.dumps(packet, sort_keys=True, indent=2, ensure_ascii=False) + "\n",
                     encoding="utf-8")
+    html_path = dest.with_suffix(".html")
+    html_path.write_text(_render_review_html(packet, image.name), encoding="utf-8")
     return {
         "path": str(dest),
+        "html_review_path": str(html_path),
         "content_id": packet["content_id"],
         "story_sha256": packet["story_sha256"],
         "source_mp4_sha256": packet["source_mp4_sha256"],
