@@ -953,14 +953,14 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         if sources and lane in SOURCED_FACTUAL_LANES else ""
     )
     source_alignment_rule = (
-        "SCIENCE SOURCE ALIGNMENT: Choose one established scientific mechanism or phenomenon that is explicitly named "
-        "or directly described in at least one supplied publisher source title or summary. Use the source only to select "
-        "a relevant topic; do not claim it verifies details. If no supplied source is relevant, do not invent a loosely "
-        "related topic. "
+        "SCIENCE SOURCE ALIGNMENT: Choose ONLY one specific scientific topic explicitly named or directly described "
+        "in a supplied source title or summary. Name that exact topic in the opening scene. Do not substitute an "
+        "adjacent subject from general knowledge. The source is a lead, not verification; qualify claims and preserve "
+        "human fact-checking. If no lead supports a science topic, do not invent one. "
         if lane == "science_explained" else
-        "INDIA GK SOURCE ALIGNMENT: The precise answer entity must appear by name in at least one supplied publisher "
-        "source title or summary. Select the question from a source that names the answer; do not choose an answer first "
-        "and hope unrelated source text overlaps. "
+        "INDIA GK SOURCE ALIGNMENT: Choose the answer entity FIRST from a proper name or term explicitly present "
+        "in a supplied publisher source title or summary. The answer-reveal scene must state that exact entity verbatim; "
+        "write the question around it. Do not infer a related answer from general knowledge or use an unrelated source. "
         if lane == "india_gk" else ""
     )
     puzzle_rule = (
@@ -1356,6 +1356,39 @@ def validate_science_source_alignment(candidate: dict, sources: list[dict], lane
     return {"status": "no_lexical_match_found", "human_review_required": True, "automated_verification": False}
 
 
+def _source_alignment_retry_feedback(lane: str, sources: list[dict], error: Exception) -> str | None:
+    """Turn factual-lane source failures into concrete source-first retry instructions."""
+    message = str(error)
+    leads = [
+        {"title": str(item.get("title") or "")[:180],
+         "summary": str(item.get("summary") or "")[:260]}
+        for item in (sources or []) if isinstance(item, dict)
+        and (item.get("title") or item.get("summary"))
+    ][:10]
+    if lane == "science_explained" and "no relevant source lead" in message:
+        if not leads:
+            return (
+                "The previous science topic had no source support. No usable source leads are available. "
+                "Do not invent a scientific topic or claim; use only a topic explicitly present in supplied context."
+            )
+        return (
+            "The previous science topic failed source alignment. Start over from ONE exact scientific topic "
+            "explicitly named or described in these source leads; do not choose an adjacent subject from general "
+            "knowledge. Name the selected topic clearly in the opening scene. If none supports a science explainer, "
+            "do not fabricate one. Available source leads: "
+            + json.dumps(leads, ensure_ascii=False)
+        )
+    if lane == "india_gk" and "answer is not named in any supplied source" in message:
+        return (
+            "The previous India GK answer was not supported. Choose the answer entity FIRST from a proper name "
+            "or term explicitly present in a source title or summary, then write the question around that exact "
+            "entity. The answer-reveal scene must state the same entity verbatim. Do not infer a related answer "
+            "from general knowledge. If no answer entity is explicitly named, do not invent a quiz. Available "
+            "source leads: " + json.dumps(leads, ensure_ascii=False)
+        )
+    return None
+
+
 def require_science_source_alignment(candidate: dict, sources: list[dict], lane: str) -> dict:
     """Fail generation when a science explainer has no topical source lead.
 
@@ -1684,6 +1717,9 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             duplicate_repair = _duplicate_retry_feedback(parsed, history, exc)
             if duplicate_repair:
                 retry_feedback = duplicate_repair
+            source_repair = _source_alignment_retry_feedback(lane, sources, exc)
+            if source_repair:
+                retry_feedback = source_repair
             # Give the model an arithmetic repair instruction when scene lines
             # are valid individually but the complete spoken script misses this profile's budget.
             if isinstance(parsed, dict) and "Complete spoken script must be" in str(exc):
