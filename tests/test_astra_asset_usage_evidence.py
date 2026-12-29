@@ -48,10 +48,10 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         digest_a = "a" * 64
         digest_b = "b" * 64
         shots = [
-            {"scene": "forest", "asset": {"sha256": digest_a}},
-            {"scene": "forest", "asset": {"sha256": digest_a}},
-            {"scene": "forest", "asset": {"sha256": digest_b}},
-            {"scene": "railway", "asset": {"sha256": digest_b}},
+            {"scene": "forest", "asset": {"sha256": digest_a, "decoded_rgb_sha256": digest_a}},
+            {"scene": "forest", "asset": {"sha256": digest_a, "decoded_rgb_sha256": digest_a}},
+            {"scene": "forest", "asset": {"sha256": digest_b, "decoded_rgb_sha256": digest_b}},
+            {"scene": "railway", "asset": {"sha256": digest_b, "decoded_rgb_sha256": digest_b}},
             {"scene": "railway", "asset": None},
         ]
         report = _visual_diversity_summary(shots)
@@ -60,8 +60,13 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(report["reused_background_shots"], 2)
         self.assertEqual(report["adjacent_repeated_backgrounds"], 2)
         self.assertEqual(report["background_asset_diversity_ratio"], 0.5)
+        self.assertEqual(report["shots_with_decoded_pixel_fingerprint"], 4)
+        self.assertEqual(report["unique_decoded_background_pixel_hashes"], 2)
+        self.assertEqual(report["reused_decoded_pixel_shots"], 2)
+        self.assertEqual(report["adjacent_repeated_decoded_backgrounds"], 2)
         self.assertEqual(report["per_scene"]["forest"]["unique_asset_hashes"], 2)
         self.assertEqual(report["per_scene"]["forest"]["reused_shots"], 1)
+        self.assertEqual(report["per_scene"]["forest"]["decoded_pixel_reused_shots"], 1)
         self.assertIn("do not prove", report["interpretation"])
 
     def test_visual_diversity_summary_ignores_unverified_hashes(self):
@@ -97,6 +102,13 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(report["shots"][0]["asset"]["id"], "forest-art")
         expected = hashlib.sha256((self.root / "art" / "forest-art.png").read_bytes()).hexdigest()
         self.assertEqual(report["shots"][0]["asset"]["sha256"], expected)
+        with Image.open(self.root / "art" / "forest-art.png") as artwork:
+            decoded = artwork.convert("RGB")
+            expected_pixels = hashlib.sha256(
+                str(decoded.size).encode("ascii") + b"\\0" + decoded.tobytes()
+            ).hexdigest()
+        self.assertEqual(report["shots"][0]["asset"]["decoded_rgb_sha256"],
+                         expected_pixels)
         self.assertTrue(report["shots"][0]["pixel_changed"])
         self.assertIsNone(report["shots"][1]["asset"])
         self.assertEqual(report["video_sha256"], hashlib.sha256(b"test encoded media bytes").hexdigest())
