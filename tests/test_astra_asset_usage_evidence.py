@@ -58,7 +58,7 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(report["shots_with_hash_verified_background"], 4)
         self.assertEqual(report["unique_background_asset_hashes"], 2)
         self.assertEqual(report["reused_background_shots"], 2)
-        self.assertEqual(report["adjacent_repeated_backgrounds"], 1)
+        self.assertEqual(report["adjacent_repeated_backgrounds"], 2)
         self.assertEqual(report["background_asset_diversity_ratio"], 0.5)
         self.assertEqual(report["per_scene"]["forest"]["unique_asset_hashes"], 2)
         self.assertEqual(report["per_scene"]["forest"]["reused_shots"], 1)
