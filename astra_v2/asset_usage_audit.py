@@ -196,6 +196,45 @@ def fiction_preload_coverage_rejection(candidate):
     return None
 
 
+def _visual_diversity_summary(shots):
+    """Summarize exact background-asset reuse; never infer visual semantics."""
+    asset_rows = []
+    shot_hashes = []
+    for row in shots:
+        asset = row.get("asset") if isinstance(row, dict) else None
+        digest = asset.get("sha256") if isinstance(asset, dict) else None
+        valid = (isinstance(digest, str) and len(digest) == 64
+                 and all(char in "0123456789abcdef" for char in digest.lower()))
+        shot_hashes.append(digest.lower() if valid else None)
+        if valid:
+            asset_rows.append((row, digest.lower()))
+    unique_hashes = {digest for _, digest in asset_rows}
+    adjacent_repeats = sum(
+        1 for index in range(1, len(shot_hashes))
+        if shot_hashes[index] is not None and shot_hashes[index] == shot_hashes[index - 1]
+    )
+    per_scene = {}
+    for row, digest in asset_rows:
+        scene = row.get("scene") or "unresolved"
+        bucket = per_scene.setdefault(scene, {"shots_with_asset": 0, "asset_hashes": set()})
+        bucket["shots_with_asset"] += 1
+        bucket["asset_hashes"].add(digest)
+    return {
+        "shots_with_hash_verified_background": len(asset_rows),
+        "unique_background_asset_hashes": len(unique_hashes),
+        "reused_background_shots": max(0, len(asset_rows) - len(unique_hashes)),
+        "adjacent_repeated_backgrounds": adjacent_repeats,
+        "background_asset_diversity_ratio": round(len(unique_hashes) / len(asset_rows), 4) if asset_rows else 0.0,
+        "per_scene": {scene: {
+            "shots_with_asset": values["shots_with_asset"],
+            "unique_asset_hashes": len(values["asset_hashes"]),
+            "reused_shots": max(0, values["shots_with_asset"] - len(values["asset_hashes"])),
+        } for scene, values in sorted(per_scene.items())},
+        "interpretation": ("Exact asset-file hash repetition only. Different hashes do not prove "
+                           "different depicted content, and repetition is diagnostic rather than approval."),
+    }
+
+
 def finish(video_path, *, renderer, expected_shots=None):
     """After encoding succeeds, link the actual MP4 hash to each shot decision."""
     state = _ACTIVE.get()
@@ -231,6 +270,7 @@ def finish(video_path, *, renderer, expected_shots=None):
         "asset_coverage_ratio": round(counts.get("composited", 0) / count, 4) if count else 0.0,
         "asset_coverage_status": "none" if not counts.get("composited", 0) else ("full" if counts.get("composited", 0) == count else "partial"),
         "statuses": counts,
+        "visual_diversity": _visual_diversity_summary(shots),
         "video_sha256": h.hexdigest(),
         "video_bytes": path.stat().st_size,
         "evidence_scope": (

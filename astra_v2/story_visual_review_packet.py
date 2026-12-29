@@ -12,6 +12,7 @@ import math
 from pathlib import Path
 
 from astra_v2.scene_visual_relevance_review import build_scene_visual_relevance_review
+from astra_v2.asset_usage_audit import _visual_diversity_summary
 
 MAX_BEATS = 24
 MAX_SHOTS = 48
@@ -423,6 +424,12 @@ def build_packet(source, asset_receipt, contact_manifest):
         and shot_count == len(source["beats"])
     )
     aligned = aligned and shot_map_valid
+    ordered_receipt_shots = ([shot_map[index] for index in range(1, shot_count + 1)]
+                             if shot_map_valid else [])
+    background_reuse_diagnostics = {
+        "status": "aligned_shot_order" if shot_map_valid else "not_aligned",
+        **_visual_diversity_summary(ordered_receipt_shots),
+    }
     # Uniform samples are NOT guaranteed to align with story shots, even
     # when their count happens to match the storyboard beat count.
     rows = []
@@ -595,6 +602,7 @@ def build_packet(source, asset_receipt, contact_manifest):
         "rendered_shot_count": shot_count,
         "frame_sample_count": count,
         "sample_times_seconds": times,
+        "background_reuse_diagnostics": background_reuse_diagnostics,
         "sample_alignment": "planned_storybeat_midpoints" if aligned else "not_established",
         "review_status": "pending_independent_visual_inspection",
         "review_blockers": review_blockers,
