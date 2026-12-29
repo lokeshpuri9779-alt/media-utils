@@ -47,6 +47,19 @@ class CaptionChunkTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 _visual_subshot_durations(value)
 
+    def test_visual_frame_allocation_preserves_exact_total_frames(self):
+        from astra_v2.caption_only_renderer import _allocate_visual_frame_counts
+        durations = [36.792 / 52] * 52
+        frames = _allocate_visual_frame_counts(durations, round(36.792 * 30))
+        self.assertEqual(sum(frames), 1104)
+        self.assertTrue(all(1 <= value <= 30 for value in frames))
+        self.assertAlmostEqual(sum(frames) / 30, 36.8, places=6)
+
+    def test_visual_frame_allocation_rejects_impossible_targets(self):
+        from astra_v2.caption_only_renderer import _allocate_visual_frame_counts
+        with self.assertRaises(ValueError):
+            _allocate_visual_frame_counts([0.5, 0.5], 1)
+
     def test_scene_visual_context_is_stable_across_caption_chunks(self):
         from unittest.mock import patch
 
