@@ -217,7 +217,8 @@ class AssetUsageEvidenceTests(unittest.TestCase):
 
     def test_preflight_detects_reencoded_duplicate_background_pixels(self):
         duplicate_path = self.root / "art" / "forest-art-reencoded.png"
-        Image.new("RGB", (360, 640), (145, 185, 75)).save(duplicate_path)
+        Image.new("RGB", (360, 640), (145, 185, 75)).save(
+            duplicate_path, compress_level=0)
         manifest_path = self.root / "art" / "manifest.json"
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         original = next(row for row in manifest["assets"] if row["id"] == "forest-art")
