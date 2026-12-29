@@ -67,6 +67,24 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
             self.assertEqual(beat["narrated_action_visible"], "not_verified")
             self.assertEqual(beat["character_visible"], "not_verified")
 
+    def test_background_reuse_diagnostics_reach_human_review_packet(self):
+        story = original_story()
+        source = snapshot(story)
+        receipt, manifest = evidence(source)
+        digest = "d" * 64
+        for shot in receipt["shots"]:
+            shot["asset"] = {"id": "same-bg", "sha256": digest}
+        packet = build_packet(source, receipt, manifest)
+        reuse = packet["background_reuse_diagnostics"]
+        self.assertEqual(reuse["status"], "aligned_shot_order")
+        self.assertEqual(reuse["shots_with_hash_verified_background"], 2)
+        self.assertEqual(reuse["unique_background_asset_hashes"], 1)
+        self.assertEqual(reuse["reused_background_shots"], 1)
+        self.assertEqual(reuse["adjacent_repeated_backgrounds"], 1)
+        self.assertIn("different depicted content", reuse["interpretation"])
+        self.assertEqual(packet["review_status"], "pending_independent_visual_inspection")
+        self.assertFalse(packet["publication_approval"])
+
     def test_scene_asset_evidence_is_reported_per_beat_with_bounded_provenance(self):
         story = original_story()
         story["story_beats"][0]["story_environment"] = "forest"
