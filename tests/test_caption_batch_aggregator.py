@@ -314,7 +314,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         report = {
             "run_id": "901",
             "batch_result": "success",
-            "batch_complete": False,
+            "batch_complete": "false",
             "lane_diagnostics": {
                 "brain_puzzle": {
                     "status": "verified",
@@ -345,6 +345,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertIn("`verified`", summary)
         self.assertIn("`package_rejected`", summary)
         self.assertIn("`unknown`", summary)
+        self.assertIn("- Batch complete: `False`", summary)
         self.assertIn("`unavailable`", summary)
         self.assertNotIn("|malicious|", summary)
         self.assertNotIn("|inject|", summary)
