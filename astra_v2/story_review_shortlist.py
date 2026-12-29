@@ -16,9 +16,12 @@ def shortlist(ledger_path, review_path, output_path, limit=25):
         raise ValueError("Invalid proposal or audit report")
     if len(proposals) != len(assessments):
         raise ValueError("Proposal/audit count mismatch")
-    selected = []
+    # Build newest-first queues per genre, then round-robin across genres.
+    # This prevents a large single-genre cohort from monopolizing the human
+    # review packet while preserving recency within each genre.
+    by_genre = {}
+    genre_order = []
     seen_titles = set()
-    # Prefer the newest proposals while retaining full ledger/audit identity checks.
     for story, audit in zip(reversed(proposals), reversed(assessments)):
         if not isinstance(story, dict) or not isinstance(audit, dict):
             raise ValueError("Invalid proposal or audit entry")
@@ -35,7 +38,11 @@ def shortlist(ledger_path, review_path, output_path, limit=25):
         if not title_key or title_key in seen_titles:
             continue
         seen_titles.add(title_key)
-        selected.append({
+        genre = str(story.get("genre") or "unspecified").strip().casefold() or "unspecified"
+        if genre not in by_genre:
+            by_genre[genre] = []
+            genre_order.append(genre)
+        by_genre[genre].append({
             "content_id": story.get("content_id"),
             "story_sha256": story_digest(story),
             "title": story.get("title"),
@@ -51,7 +58,19 @@ def shortlist(ledger_path, review_path, output_path, limit=25):
             "production_ready": False,
             "eligible_for_automatic_publishing": False,
         })
-        if len(selected) >= limit:
+    selected = []
+    genre_offsets = {genre: 0 for genre in genre_order}
+    while len(selected) < limit:
+        added = False
+        for genre in genre_order:
+            offset = genre_offsets[genre]
+            if offset < len(by_genre[genre]):
+                selected.append(by_genre[genre][offset])
+                genre_offsets[genre] += 1
+                added = True
+                if len(selected) >= limit:
+                    break
+        if not added:
             break
     # Expose reused narration across otherwise distinct story titles for editorial review.
     # Diagnostic only: this does not approve, reject, or publish candidates.
@@ -233,6 +252,12 @@ def shortlist(ledger_path, review_path, output_path, limit=25):
         "source_proposal_count": len(proposals),
         "review_candidates": selected,
         "candidate_count": len(selected),
+        "genre_counts": dict(sorted(
+            __import__("collections").Counter(
+                str(entry.get("genre") or "unspecified").strip().casefold() or "unspecified"
+                for entry in selected
+            ).items()
+        )),
         "approved_for_production": 0,
         "publication_enabled": False,
     }
