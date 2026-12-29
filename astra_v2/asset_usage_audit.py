@@ -159,7 +159,7 @@ def preflight_fiction_backgrounds(plan, *, genre):
                     with Image.open(root / candidate["path"]) as artwork:
                         decoded = artwork.convert("RGB")
                         fingerprint = hashlib.sha256(
-                            str(decoded.size).encode("ascii") + b"\\0" + decoded.tobytes()
+                            str(decoded.size).encode("ascii") + b"\0" + decoded.tobytes()
                         ).hexdigest()
                 except (OSError, KeyError, TypeError, ValueError):
                     # Keep unknown candidates in capacity, but never call them
