@@ -523,7 +523,7 @@ def proposal(index):
     # The dimensions rotate at different strides; this produces a large
     # deterministic combination space without claiming every draft is unique.
     # Use compact, searchable story titles rather than generic inventory labels.
-    title = f"The {visual.capitalize()} Mystery of the {setting.split()[-1].capitalize()}"
+    title = f"The {visual.capitalize()} Mystery of the {setting.split()[-1].capitalize()} — {role.title()} #{index + 1:04d}"
     # One mystery, one evidence trail, one resolution. Pressure arcs vary the
     # conflict (deadline, disputed evidence, costly shortcut, false lead) while
     # every beat remains causally attached to the opening anomaly.
