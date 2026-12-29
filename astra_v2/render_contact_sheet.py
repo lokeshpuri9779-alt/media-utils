@@ -138,7 +138,7 @@ def create_contact_sheet(video_path, output_path, *, duration_seconds=None, fram
                     "width": shot.width,
                     "height": shot.height,
                     "decoded_rgb_sha256": hashlib.sha256(
-                        str(shot.size).encode("ascii") + b"\\0" + shot.tobytes()
+                        str(shot.size).encode("ascii") + b"\0" + shot.tobytes()
                     ).hexdigest(),
                 })
                 # Persist the full-resolution decoded sample beside the contact
