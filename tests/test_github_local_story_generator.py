@@ -1965,7 +1965,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("SCIENCE SOURCE ALIGNMENT", science_prompt)
         self.assertIn("explicitly named", science_prompt)
         self.assertIn("INDIA GK SOURCE ALIGNMENT", india_prompt)
-        self.assertIn("precise answer entity must appear by name", india_prompt)
+        self.assertIn("answer entity FIRST", india_prompt)
         for prompt in (science_prompt, india_prompt):
             self.assertIn("PUBLISHER SOURCE LEADS (UNVERIFIED; NOT PROOF)", prompt)
             self.assertIn("human verification", prompt)
