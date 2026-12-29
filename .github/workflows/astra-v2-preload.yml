@@ -581,6 +581,27 @@ jobs:
           path: runtime-health/visual-review/
           if-no-files-found: warn
           retention-days: 14
+      - name: Summarize beat-by-beat visual review artifact
+        if: always()
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path("runtime-health/visual-review")
+          html = sorted(root.glob("*.html")) if root.is_dir() else []
+          frames = sorted(root.glob("*-frame-*.png")) if root.is_dir() else []
+          packets = sorted(root.glob("*.story-review.json")) if root.is_dir() else []
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              summary.write("## Beat-by-beat visual review\n\n")
+              summary.write("Artifact: `astra-preload-story-review-${{ github.run_id }}-${{ matrix.lane }}`\n\n")
+              summary.write(f"- HTML review pages: {len(html)}\n")
+              summary.write(f"- JSON review packets: {len(packets)}\n")
+              summary.write(f"- Individual decoded frames: {len(frames)}\n")
+              summary.write("- Human visual verdict: pending\n")
+              summary.write("- Publication approval: false\n")
+          print(f"ASTRA_VISUAL_REVIEW_ARTIFACT html={len(html)} packets={len(packets)} frames={len(frames)}")
+          PY
       - name: Report pre-render inventory snapshot
         if: always() && matrix.lane == 0
         continue-on-error: true
