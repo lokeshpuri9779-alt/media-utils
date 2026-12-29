@@ -2,6 +2,7 @@
 
 This adapter intentionally does not join scheduled generation or publishing.
 """
+import ipaddress
 import json
 import os
 import time
@@ -96,6 +97,32 @@ def submit_clip(prompt, *, duration=5, width=DEFAULT_WIDTH, height=DEFAULT_HEIGH
             "width": width, "height": height, "status": "submitted"}
 
 
+def _validated_public_video_url(value):
+    """Accept only public HTTPS URLs suitable for a later, separately guarded fetch."""
+    if not isinstance(value, str) or len(value) > 4096:
+        raise RuntimeError("Agnes returned an invalid video URL")
+    try:
+        parsed = urllib.parse.urlsplit(value)
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError:
+        raise RuntimeError("Agnes returned an invalid video URL") from None
+    if (parsed.scheme != "https" or not hostname or parsed.username is not None
+            or parsed.password is not None or port not in (None, 443)
+            or parsed.fragment or any(ord(char) < 33 for char in value)):
+        raise RuntimeError("Agnes returned an invalid video URL")
+    host = hostname.rstrip(".").lower()
+    if host in {"localhost", "localhost.localdomain"} or "." not in host:
+        raise RuntimeError("Agnes returned a non-public video URL")
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        address = None
+    if address is not None and not address.is_global:
+        raise RuntimeError("Agnes returned a non-public video URL")
+    return value
+
+
 def wait_for_clip(task_id, *, poll_interval=30, timeout_seconds=1800, sleep=time.sleep,
                   monotonic=time.monotonic, cancel_check=None):
     """Poll one submitted task and return its remote URL; caller validates/downloads it."""
@@ -116,9 +143,7 @@ def wait_for_clip(task_id, *, poll_interval=30, timeout_seconds=1800, sleep=time
                          or result.get("url") or data.get("video_url") or data.get("url"))
             if not isinstance(video_url, str):
                 raise RuntimeError("Agnes completed task did not contain a video URL")
-            parsed = urllib.parse.urlparse(video_url)
-            if parsed.scheme not in ("https", "http") or not parsed.netloc:
-                raise RuntimeError("Agnes returned an invalid video URL")
+            video_url = _validated_public_video_url(video_url)
             return {"task_id": task_id, "status": "completed", "video_url": video_url}
         if status == "failed":
             raise RuntimeError("Agnes video generation failed")
