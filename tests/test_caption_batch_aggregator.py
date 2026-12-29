@@ -816,6 +816,41 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         self.assertTrue(findings[0]["human_review_recommended"])
         self.assertFalse(findings[0]["publication_blocked"])
 
+
+    def test_coordinate_claim_diagnostics_respect_geographic_boundaries(self):
+        candidates = [{
+            "content_type": "science_explained",
+            "content_id": "coordinate-boundaries",
+            "premise": (
+                "Boundary pairs are 90.0000, 180.0000 and "
+                "-90.0000, -180.0000. Out-of-range pairs are "
+                "91.0000, 181.0000 and -91.0000, -181.0000."
+            ),
+            "performance_scenes": [],
+        }]
+        findings = claim_language_diagnostics(candidates)
+        self.assertEqual(len(findings), 1)
+        coordinate = next(
+            flag for flag in findings[0]["flags"]
+            if flag["type"] == "coordinate_like_claim"
+        )
+        self.assertEqual(coordinate["match_count"], 2)
+        self.assertTrue(findings[0]["human_review_recommended"])
+        self.assertFalse(findings[0]["publication_blocked"])
+
+    def test_coordinate_claim_diagnostics_ignore_out_of_range_and_low_precision_pairs(self):
+        candidates = [{
+            "content_type": "science_explained",
+            "content_id": "not-coordinate-pairs",
+            "premise": (
+                "These values are not valid coordinate pairs: "
+                "91.0000, 45.0000; 45.0000, 181.0000; "
+                "19.43, 99.13."
+            ),
+            "performance_scenes": [],
+        }]
+        self.assertEqual(claim_language_diagnostics(candidates), [])
+
     def test_claim_source_overlap_diagnostics_are_retrieval_only_and_advisory(self):
         candidates = [{
             "content_type": "science_explained",
