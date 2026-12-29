@@ -804,7 +804,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             "content_id": "financial-format-variants",
             "premise": (
                 "The estimates are $975 million, INR 12,500, Rs. 8 lakh, "
-                "and ₹4.5 crore, while the rate changed by 18.5%."
+                "₹4.5 crore, £1,200, €2.4 million, ¥5,000, GBP 900, "
+                "EUR 2, JPY 3,000 and CNY 600, while the rate changed by 18.5%."
             ),
             "performance_scenes": [],
         }]
@@ -814,7 +815,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             flag for flag in findings[0]["flags"]
             if flag["type"] == "precise_financial_or_statistical_claim"
         )
-        self.assertEqual(financial["match_count"], 5)
+        self.assertEqual(financial["match_count"], 12)
         self.assertTrue(findings[0]["human_review_recommended"])
         self.assertFalse(findings[0]["publication_blocked"])
 
