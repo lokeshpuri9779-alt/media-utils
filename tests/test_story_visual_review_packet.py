@@ -117,6 +117,15 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertEqual(invalid["repeated_decoded_frames"], 0)
         self.assertFalse(invalid_packet["publication_approval"])
 
+        manifest["samples"][1]["index"] = 2
+        manifest["samples"][0]["decoded_time_seconds"] = (
+            manifest["samples"][0]["requested_time_seconds"] - 0.1)
+        early_frame_packet = build_packet(source, receipt, manifest)
+        self.assertEqual(
+            early_frame_packet["decoded_frame_reuse_diagnostics"]["status"],
+            "not_aligned")
+        self.assertFalse(early_frame_packet["publication_approval"])
+
     def test_decoded_frame_reuse_diagnostics_are_optional_for_legacy_manifests(self):
         story = original_story()
         source = snapshot(story)
