@@ -107,8 +107,12 @@ def long_upload_due(state, now, spacing_hours=24):
 
 def restore_story_fingerprint_ledger(state, path=None):
     """Migrate verified publisher identities and verify the durable archive."""
-    from astra_v2.story_ledger import migrate_valid_fingerprints, verify_restored_archive
+    from astra_v2.story_ledger import (
+        migrate_valid_fingerprints, repair_reconstructable_legacy_fingerprints,
+        verify_restored_archive,
+    )
 
+    repaired = repair_reconstructable_legacy_fingerprints(state)
     target = path or os.getenv(
         "ASTRA_STORY_FINGERPRINT_LEDGER_PATH", "astra_story_fingerprints.json"
     )
@@ -117,6 +121,7 @@ def restore_story_fingerprint_ledger(state, path=None):
     return {
         "path": str(target),
         "coverage": migrated["coverage"],
+        "reconstructed_legacy_fingerprints": repaired,
         "complete": migrated["complete"],
         "verified": verified["verified"],
         "archived_count": verified["archived_count"],
