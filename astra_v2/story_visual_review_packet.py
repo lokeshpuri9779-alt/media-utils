@@ -389,6 +389,24 @@ def build_packet(source, asset_receipt, contact_manifest):
     )
     if strategy == "planned_beat_midpoints" and not aligned:
         raise ValueError("storybeat_frame_timestamps_mismatch")
+    decoded_frames = contact_manifest.get("decoded_frames")
+    decoded_frame_map = {}
+    if decoded_frames is not None:
+        if not isinstance(decoded_frames, list) or len(decoded_frames) != count:
+            raise ValueError("invalid_decoded_frame_evidence")
+        for index, item in enumerate(decoded_frames, 1):
+            if (not isinstance(item, dict)
+                    or item.get("frame_index") != index
+                    or type(item.get("timestamp_seconds")) not in (int, float)
+                    or abs(float(item["timestamp_seconds"]) - float(times[index - 1])) > 0.001
+                    or not isinstance(item.get("filename"), str)
+                    or Path(item["filename"]).name != item["filename"]
+                    or not item["filename"].lower().endswith(".png")
+                    or not isinstance(item.get("sha256"), str)
+                    or len(item["sha256"]) != 64
+                    or any(ch not in "0123456789abcdef" for ch in item["sha256"])):
+                raise ValueError("invalid_decoded_frame_evidence")
+            decoded_frame_map[index] = item
     # Bind receipt entries by their explicit shot number, never by list order.
     # Missing, duplicate, or malformed shot numbers make scene evidence unaligned.
     shot_map = {}
@@ -485,10 +503,18 @@ def build_packet(source, asset_receipt, contact_manifest):
                     "contact_sheet_frame_index": i,
                     "timestamp_seconds": times[i - 1],
                     "alignment": "timestamp_verified",
+                    "decoded_image": ({
+                        "filename": decoded_frame_map[i]["filename"],
+                        "sha256": decoded_frame_map[i]["sha256"],
+                        "width": decoded_frame_map[i].get("width"),
+                        "height": decoded_frame_map[i].get("height"),
+                        "integrity": "sha256_verified_when_packet_written",
+                    } if i in decoded_frame_map else None),
                 } if aligned else {
                     "contact_sheet_frame_index": None,
                     "timestamp_seconds": None,
                     "alignment": "not_established",
+                    "decoded_image": None,
                 }),
                 "character_reference": {
                     "expected_id": beat.get("authored_character_bible_id") or None,
@@ -606,6 +632,23 @@ def write_packet(source, asset_receipt, contact_manifest, output_path, *, contac
             digest.update(chunk)
     if digest.hexdigest() != packet["contact_sheet_sha256"]:
         raise ValueError("contact_sheet_hash_mismatch")
+    manifest_path = image.with_suffix(".json")
+    if manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        decoded = manifest.get("decoded_frames") if isinstance(manifest, dict) else None
+        if decoded is not None:
+            for item in decoded:
+                if not isinstance(item, dict):
+                    raise ValueError("invalid_decoded_frame_evidence")
+                frame_name = item.get("filename")
+                if not isinstance(frame_name, str) or Path(frame_name).name != frame_name:
+                    raise ValueError("invalid_decoded_frame_evidence")
+                frame_path = image.parent / frame_name
+                if not frame_path.is_file() or frame_path.is_symlink():
+                    raise ValueError("decoded_frame_missing")
+                frame_hash = hashlib.sha256(frame_path.read_bytes()).hexdigest()
+                if frame_hash != item.get("sha256"):
+                    raise ValueError("decoded_frame_hash_mismatch")
     dest = Path(output_path)
     dest.parent.mkdir(parents=True, exist_ok=True)
     # Use the same directory as the already persisted contact sheet.
