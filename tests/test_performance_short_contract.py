@@ -132,7 +132,7 @@ class PerformanceShortContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "story_prop_not_visible"):
             validate_short_outline(outline)
 
-    def test_outline_duration_must_be_strictly_between_12_and_180_seconds(self):
+    def test_outline_duration_has_no_minimum_and_maxes_at_60_seconds(self):
         outline = sample_outline()
         for scene in outline["scenes"]:
             scene["duration_seconds"] = 12.1 / 7
