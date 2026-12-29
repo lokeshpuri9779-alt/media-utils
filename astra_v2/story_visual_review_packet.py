@@ -290,7 +290,79 @@ def _shot_asset_evidence(shot):
     }
 
 
-def build_packet(source, asset_receipt, contact_manifest):
+def _candidate_clip_evidence(records, shot_count):
+    """Validate Agnes source clips as separate candidate evidence, never final-MP4 proof."""
+    if records is None:
+        return {}
+    if not isinstance(records, list) or len(records) > MAX_SHOTS:
+        raise ValueError("invalid_agnes_candidate_clip_receipts")
+    observed = {}
+    for row in records:
+        if not isinstance(row, dict) or type(row.get("shot_index")) is not int:
+            raise ValueError("invalid_agnes_candidate_clip_receipt_identity")
+        shot_index = row["shot_index"]
+        receipt = row.get("receipt")
+        if not 1 <= shot_index <= shot_count or shot_index in observed:
+            raise ValueError("duplicate_or_out_of_range_agnes_candidate_clip")
+        if (not isinstance(receipt, dict) or receipt.get("schema_version") != 1
+                or receipt.get("provider") != "agnes"
+                or receipt.get("visual_review_status") != "pending"
+                or receipt.get("publication_approved") is not False):
+            raise ValueError("invalid_agnes_candidate_clip_receipt")
+        model, task_id = receipt.get("model"), receipt.get("task_id")
+        candidate = receipt.get("candidate")
+        samples = receipt.get("decoded_frame_samples")
+        if (not isinstance(model, str) or not model.strip() or len(model) > 128
+                or not isinstance(task_id, str) or not task_id.strip() or len(task_id) > 256
+                or not isinstance(candidate, dict) or not isinstance(samples, list)
+                or len(samples) != 3):
+            raise ValueError("invalid_agnes_candidate_clip_metadata")
+        file_hash = candidate.get("file_sha256")
+        size = candidate.get("size_bytes")
+        duration = candidate.get("duration_seconds")
+        width, height = candidate.get("width"), candidate.get("height")
+        if (not isinstance(file_hash, str) or len(file_hash) != 64
+                or any(c not in "0123456789abcdef" for c in file_hash)
+                or type(size) is not int or size <= 0
+                or type(duration) not in (int, float) or not math.isfinite(duration)
+                or not 1 <= duration <= 15
+                or type(width) is not int or type(height) is not int
+                or not 256 <= width <= 1920 or not 256 <= height <= 1920):
+            raise ValueError("invalid_agnes_candidate_clip_media")
+        sample_rows = []
+        for index, sample in enumerate(samples):
+            if (not isinstance(sample, dict) or sample.get("sample_index") != index
+                    or type(sample.get("requested_timestamp_seconds")) not in (int, float)
+                    or not math.isfinite(sample["requested_timestamp_seconds"])
+                    or not 0 <= sample["requested_timestamp_seconds"] <= duration
+                    or sample.get("width") != width or sample.get("height") != height):
+                raise ValueError("invalid_agnes_candidate_clip_sample")
+            fingerprint = sample.get("decoded_rgb_sha256")
+            if (not isinstance(fingerprint, str) or len(fingerprint) != 64
+                    or any(c not in "0123456789abcdef" for c in fingerprint)):
+                raise ValueError("invalid_agnes_candidate_clip_fingerprint")
+            sample_rows.append({
+                "sample_index": index,
+                "requested_timestamp_seconds": sample["requested_timestamp_seconds"],
+                "width": width, "height": height,
+                "decoded_rgb_sha256": fingerprint,
+            })
+        observed[shot_index] = {
+            "provider": "agnes", "model": model.strip(), "task_id": task_id.strip(),
+            "candidate_file_sha256": file_hash, "candidate_size_bytes": size,
+            "candidate_duration_seconds": duration, "width": width, "height": height,
+            "container": _text(candidate.get("container")) or None,
+            "video_codec": _text(candidate.get("video_codec")) or None,
+            "audio_streams": candidate.get("audio_streams")
+                if type(candidate.get("audio_streams")) is int else None,
+            "decoded_frame_samples": sample_rows,
+            "visual_review_status": "pending", "publication_approved": False,
+            "association_scope": "planned_shot_index_only; candidate is not part of final MP4 evidence",
+        }
+    return observed
+
+
+def build_packet(source, asset_receipt, contact_manifest, *, candidate_clip_receipts=None):
     """Validate evidence identities; the only review decision is unverified."""
     if not isinstance(source, dict) or source.get("status") != "captured":
         raise ValueError("storyboard_snapshot_unavailable")
@@ -407,6 +479,7 @@ def build_packet(source, asset_receipt, contact_manifest):
     aligned = aligned and shot_map_valid
     # Uniform samples are NOT guaranteed to align with story shots, even
     # when their count happens to match the storyboard beat count.
+    candidate_evidence = _candidate_clip_evidence(candidate_clip_receipts, shot_count)
     rows = []
     review_blockers = []
     for beat in source["beats"]:
@@ -469,6 +542,7 @@ def build_packet(source, asset_receipt, contact_manifest):
             })
         rows.append({
             **beat,
+            "agnes_candidate_clip": candidate_evidence.get(i),
             "asset_shot_status": (
                 _text(shot.get("status")) if isinstance(shot, dict) else "not_aligned"
             ),
@@ -568,6 +642,11 @@ def build_packet(source, asset_receipt, contact_manifest):
         "story_beat_count": len(rows),
         "rendered_shot_count": shot_count,
         "frame_sample_count": count,
+        "agnes_candidate_clip_evidence": [
+            {"shot_index": index, **candidate_evidence[index]}
+            for index in sorted(candidate_evidence)
+        ],
+        "agnes_candidate_clip_count": len(candidate_evidence),
         "sample_times_seconds": times,
         "sample_alignment": "planned_storybeat_midpoints" if aligned else "not_established",
         "review_status": "pending_independent_visual_inspection",
@@ -594,9 +673,11 @@ def build_packet(source, asset_receipt, contact_manifest):
     }
 
 
-def write_packet(source, asset_receipt, contact_manifest, output_path, *, contact_sheet_path):
+def write_packet(source, asset_receipt, contact_manifest, output_path, *, contact_sheet_path,
+                 candidate_clip_receipts=None):
     """Only write a packet when the actual contact JPEG matches its SHA256."""
-    packet = build_packet(source, asset_receipt, contact_manifest)
+    packet = build_packet(source, asset_receipt, contact_manifest,
+                          candidate_clip_receipts=candidate_clip_receipts)
     image = Path(contact_sheet_path)
     if not image.is_file() or image.stat().st_size == 0:
         raise ValueError("contact_sheet_missing")

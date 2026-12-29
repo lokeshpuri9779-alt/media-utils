@@ -1046,5 +1046,107 @@ class StoryVisualReviewPacketTests(unittest.TestCase):
         self.assertFalse(packet["publication_triggered"])
 
 
+    def test_agnes_candidate_receipts_attach_to_planned_shots_without_becoming_mp4_proof(self):
+        source = snapshot(original_story(), [
+            {"start": 0.0, "duration": 0.4},
+            {"start": 0.4, "duration": 0.4},
+        ])
+        receipt, manifest = evidence(source)
+        clip = {
+            "schema_version": 1, "provider": "agnes",
+            "model": "agnes-video-v2.0", "task_id": "synthetic-task-1",
+            "candidate": {
+                "path": "/tmp/candidate.mp4", "size_bytes": 1234,
+                "file_sha256": "c" * 64, "duration_seconds": 5.0,
+                "width": 768, "height": 1152, "container": "mov",
+                "video_codec": "h264", "audio_streams": 1,
+            },
+            "decoded_frame_samples": [
+                {"sample_index": i, "requested_timestamp_seconds": t,
+                 "width": 768, "height": 1152,
+                 "decoded_rgb_sha256": chr(100 + i) * 64}
+                for i, t in enumerate((0.0, 2.5, 4.9))
+            ],
+            "visual_review_status": "pending", "publication_approved": False,
+        }
+        packet = build_packet(
+            source, receipt, manifest,
+            candidate_clip_receipts=[{"shot_index": 2, "receipt": clip}],
+        )
+        self.assertEqual(packet["agnes_candidate_clip_count"], 1)
+        self.assertEqual(packet["agnes_candidate_clip_evidence"][0]["shot_index"], 2)
+        self.assertIsNone(packet["agnes_candidate_clip_evidence"][0].get("candidate_path"))
+        self.assertEqual(packet["beats"][1]["agnes_candidate_clip"]["task_id"],
+                         "synthetic-task-1")
+        self.assertIsNone(packet["beats"][0]["agnes_candidate_clip"])
+        self.assertEqual(packet["beats"][1]["agnes_candidate_clip"]["association_scope"],
+                         "planned_shot_index_only; candidate is not part of final MP4 evidence")
+        self.assertEqual(packet["source_mp4_sha256"], receipt["video_sha256"])
+        self.assertNotEqual(packet["source_mp4_sha256"],
+                            packet["agnes_candidate_clip_evidence"][0]["candidate_file_sha256"])
+        self.assertEqual(packet["agnes_candidate_clip_evidence"][0]["visual_review_status"],
+                         "pending")
+        self.assertFalse(packet["agnes_candidate_clip_evidence"][0]["publication_approved"])
+        self.assertFalse(packet["publication_approval"])
+        self.assertFalse(packet["publication_triggered"])
+
+    def test_invalid_agnes_candidate_receipts_fail_closed(self):
+        source = snapshot(original_story())
+        receipt, manifest = evidence(source)
+        valid = {
+            "schema_version": 1, "provider": "agnes",
+            "model": "agnes-video-v2.0", "task_id": "task",
+            "candidate": {
+                "size_bytes": 10, "file_sha256": "c" * 64,
+                "duration_seconds": 5.0, "width": 768, "height": 1152,
+            },
+            "decoded_frame_samples": [
+                {"sample_index": i, "requested_timestamp_seconds": t,
+                 "width": 768, "height": 1152,
+                 "decoded_rgb_sha256": "d" * 64}
+                for i, t in enumerate((0.0, 2.5, 4.9))
+            ],
+            "visual_review_status": "pending", "publication_approved": False,
+        }
+        invalids = [
+            {"shot_index": 1, "receipt": {**valid, "publication_approved": True}},
+            {"shot_index": 1, "receipt": {**valid, "provider": "other"}},
+            {"shot_index": 1, "receipt": {**valid, "candidate": {
+                **valid["candidate"], "file_sha256": "not-a-hash"}}},
+            {"shot_index": 1, "receipt": {**valid, "decoded_frame_samples": []}},
+            {"shot_index": 3, "receipt": valid},
+        ]
+        for candidate in invalids:
+            with self.subTest(candidate=candidate), self.assertRaises(ValueError):
+                build_packet(source, receipt, manifest,
+                             candidate_clip_receipts=[candidate])
+        with self.assertRaisesRegex(ValueError, "duplicate_or_out_of_range"):
+            build_packet(source, receipt, manifest, candidate_clip_receipts=[
+                {"shot_index": 1, "receipt": valid},
+                {"shot_index": 1, "receipt": valid},
+            ])
+
+    def test_agnes_receipt_index_is_opt_in_local_and_size_bounded(self):
+        from astra_v2.asset_usage_audit import _load_agnes_candidate_clip_receipts
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("ASTRA_AGNES_CLIP_RECEIPTS", None)
+            self.assertIsNone(_load_agnes_candidate_clip_receipts())
+        with tempfile.TemporaryDirectory() as folder:
+            index = Path(folder) / "receipts.json"
+            index.write_text(json.dumps({
+                "schema_version": 1, "provider": "agnes", "clips": [],
+            }))
+            with patch.dict(os.environ, {"ASTRA_AGNES_CLIP_RECEIPTS": str(index)}):
+                self.assertEqual(_load_agnes_candidate_clip_receipts(), [])
+                index.write_text(json.dumps({
+                    "schema_version": 2, "provider": "agnes", "clips": [],
+                }))
+                with self.assertRaisesRegex(ValueError, "invalid_agnes_candidate_receipt_index"):
+                    _load_agnes_candidate_clip_receipts()
+                index.write_text("x" * (256 * 1024 + 1))
+                with self.assertRaisesRegex(ValueError, "invalid_agnes_candidate_receipt_index"):
+                    _load_agnes_candidate_clip_receipts()
+
+
 if __name__ == "__main__":
     unittest.main()
