@@ -199,22 +199,19 @@ def fiction_preload_coverage_rejection(candidate):
 def _visual_diversity_summary(shots):
     """Summarize exact background-asset reuse; never infer visual semantics."""
     asset_rows = []
+    shot_hashes = []
     for row in shots:
         asset = row.get("asset") if isinstance(row, dict) else None
         digest = asset.get("sha256") if isinstance(asset, dict) else None
-        if (isinstance(digest, str) and len(digest) == 64
-                and all(char in "0123456789abcdef" for char in digest.lower())):
+        valid = (isinstance(digest, str) and len(digest) == 64
+                 and all(char in "0123456789abcdef" for char in digest.lower()))
+        shot_hashes.append(digest.lower() if valid else None)
+        if valid:
             asset_rows.append((row, digest.lower()))
     unique_hashes = {digest for _, digest in asset_rows}
     adjacent_repeats = sum(
-        1 for index in range(1, len(shots))
-        if (isinstance(shots[index - 1], dict)
-            and isinstance(shots[index], dict)
-            and isinstance(shots[index - 1].get("asset"), dict)
-            and isinstance(shots[index].get("asset"), dict)
-            and shots[index - 1]["asset"].get("sha256")
-                == shots[index]["asset"].get("sha256")
-            and shots[index].get("asset", {}).get("sha256") is not None)
+        1 for index in range(1, len(shot_hashes))
+        if shot_hashes[index] is not None and shot_hashes[index] == shot_hashes[index - 1]
     )
     per_scene = {}
     for row, digest in asset_rows:
