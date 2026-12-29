@@ -136,6 +136,29 @@ class CaptionLanePublishAuthorizationTests(unittest.TestCase):
         ), self.assertRaisesRegex(ValueError, "platform_media_digest_mismatch:video_sha256"):
             self.call()
 
+    def test_serial_mode_rejects_missing_platform_jit_binding(self):
+        p1, p2 = self.patch_upstream()
+        with p1, p2, self.assertRaisesRegex(
+                ValueError, "serial_jit_binding_required"):
+            self.call(require_serial_jit_gate=True)
+
+    def test_serial_mode_accepts_matching_platform_jit_binding(self):
+        digest = "f" * 64
+        self.write_auth(serial_jit_gate_sha256=digest)
+        p1, _ = self.patch_upstream()
+        p2 = patch(
+            "astra_v2.caption_lane_publish_authorization.verify_caption_lane_platform_preflight",
+            return_value={"status": "caption_lane_platform_preflight_verified_read_only",
+                          "candidate_id": "candidate-1", "channel_id": CHANNEL,
+                          "candidate_sha256": "a"*64, "video_sha256": "b"*64,
+                          "captions_sha256": "c"*64,
+                          "serial_jit_gate_sha256": digest,
+                          "evidence_expires_at": "2026-12-13T12:00:50+00:00"},
+        )
+        with p1, p2:
+            result = self.call(require_serial_jit_gate=True)
+        self.assertEqual(result["serial_jit_gate_sha256"], digest)
+
     def test_rejects_reviewer_identity_reuse(self):
         self.write_auth(authorized_by="qa-person")
         p1, p2 = self.patch_upstream()
