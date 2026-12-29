@@ -106,6 +106,13 @@ class PerformanceShortGeneratorTests(unittest.TestCase):
         self.assertNotIn("all seven scenes", prompt)
         self.assertIn("A transition_question may be omitted", prompt)
 
+    def test_prompt_targets_55_to_60_seconds_without_a_minimum_or_padding(self):
+        prompt = _prompt()
+        self.assertIn("Aim for 55–60 seconds when the story supports it", prompt)
+        self.assertIn("NO minimum duration", prompt)
+        self.assertIn("any positive total up to and including 60 seconds", prompt)
+        self.assertIn("Never pad a story to reach the target", prompt)
+
     def test_generator_returns_review_only_candidate(self):
         payload = valid_payload()
         response = {"candidates": [{"finishReason": "STOP", "content": {
