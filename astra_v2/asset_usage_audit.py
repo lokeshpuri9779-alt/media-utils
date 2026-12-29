@@ -127,8 +127,9 @@ def preflight_fiction_backgrounds(plan, *, genre):
                 "semantic_quality": "not_verified", "publication_approval": False}
 
     # Match the production compositor's scene/style filters and 50-item
-    # candidate limit. Count planned demand per scene so a one-image scene is
-    # visible before encoding rather than being mistaken for diverse coverage.
+    # candidate limit. Fingerprint decoded RGB pixels (not file hashes) so
+    # byte-different re-encodings of the same artwork do not inflate diversity.
+    from PIL import Image
     scene_inventory = {}
     missing = []
     for index, shot in enumerate(plan, 1):
@@ -150,9 +151,31 @@ def preflight_fiction_backgrounds(plan, *, genre):
             if not candidates and selected_style is not None:
                 selector_args.pop("style", None)
                 candidates = select_assets(root, **selector_args)
+            pixel_fingerprints = set()
+            fingerprint_unknown = 0
+            confirmed_pixel_duplicates = 0
+            for candidate in candidates:
+                try:
+                    with Image.open(root / candidate["path"]) as artwork:
+                        decoded = artwork.convert("RGB")
+                        fingerprint = hashlib.sha256(
+                            str(decoded.size).encode("ascii") + b"\\0" + decoded.tobytes()
+                        ).hexdigest()
+                except (OSError, KeyError, TypeError, ValueError):
+                    # Keep unknown candidates in capacity, but never call them
+                    # distinct visual variants without decoded-pixel evidence.
+                    fingerprint_unknown += 1
+                    continue
+                if fingerprint in pixel_fingerprints:
+                    confirmed_pixel_duplicates += 1
+                else:
+                    pixel_fingerprints.add(fingerprint)
             scene_inventory[scene] = {
                 "planned_shots": 0,
                 "candidate_backgrounds": len(candidates),
+                "unique_decoded_pixel_variants": len(pixel_fingerprints),
+                "confirmed_pixel_duplicate_candidates": confirmed_pixel_duplicates,
+                "candidate_pixel_fingerprints_unavailable": fingerprint_unknown,
             }
         scene_inventory[scene]["planned_shots"] += 1
         if not scene_inventory[scene]["candidate_backgrounds"]:
