@@ -75,6 +75,22 @@ class AgnesVideoAdapterTests(unittest.TestCase):
             result = adapter.wait_for_clip("task-123", poll_interval=1, sleep=lambda _: None)
         self.assertEqual(result["video_url"], "https://cdn.example/video.mp4")
 
+    def test_wait_rejects_http_and_private_or_credentialed_urls(self):
+        urls = [
+            "http://cdn.example/video.mp4",
+            "https://127.0.0.1/video.mp4",
+            "https://192.168.1.20/video.mp4",
+            "https://localhost/video.mp4",
+            "https://user:pass@cdn.example/video.mp4",
+            "https://cdn.example:8443/video.mp4",
+        ]
+        for url in urls:
+            with self.subTest(url=url):
+                payload = json.dumps({"status": "completed", "video_url": url}).encode()
+                with patch.object(adapter.urllib.request, "urlopen", return_value=Response(payload)):
+                    with self.assertRaisesRegex(RuntimeError, "video URL"):
+                        adapter.wait_for_clip("task-123", sleep=lambda _: None)
+
     def test_wait_rejects_non_http_url(self):
         with patch.object(adapter.urllib.request, "urlopen",
                           return_value=Response(b'{"status":"completed","video_url":"file:///tmp/x.mp4"}')):
