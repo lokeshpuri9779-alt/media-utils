@@ -192,6 +192,9 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(capacity, {
             "planned_shots": 2,
             "candidate_backgrounds": 1,
+            "unique_decoded_pixel_variants": 1,
+            "confirmed_pixel_duplicate_candidates": 0,
+            "candidate_pixel_fingerprints_unavailable": 0,
             "minimum_reuse_shots": 1,
             "capacity_status": "reuse_expected",
         })
