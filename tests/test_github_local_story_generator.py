@@ -907,6 +907,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Avoid generic AI defaults and repeated tropes", prompt)
         self.assertIn("LOKI THE GAME CHANGER", prompt)
 
+    def test_loki_short_runtime_has_optional_55_to_60_target_and_no_minimum(self):
+        from astra_v2.caption_duration_profiles import LOKI_SHORT_MAX_60
+        prompt = _build_prompt("brain_puzzle", [], 42, duration_profile=LOKI_SHORT_MAX_60)
+        self.assertIn("aim for 55–60 seconds when the idea supports it", prompt)
+        self.assertIn("there is no minimum duration", prompt)
+        self.assertIn("must be positive and no longer than 60 seconds", prompt)
+        self.assertIn("Never pad", prompt)
+
     def test_batch_aggregator_applies_source_triage_only_to_claim_sensitive_lanes(self):
         from astra_v2.caption_batch_aggregator import source_alignment_manifest
 
