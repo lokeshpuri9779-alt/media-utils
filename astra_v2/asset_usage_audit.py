@@ -233,6 +233,8 @@ def _visual_diversity_summary(shots):
         "interpretation": ("Exact asset-file hash repetition only. Different hashes do not prove "
                            "different depicted content, and repetition is diagnostic rather than approval."),
     }
+
+
 def finish(video_path, *, renderer, expected_shots=None):
     """After encoding succeeds, link the actual MP4 hash to each shot decision."""
     state = _ACTIVE.get()
