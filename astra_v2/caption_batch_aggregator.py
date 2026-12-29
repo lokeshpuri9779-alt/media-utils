@@ -320,7 +320,7 @@ CLAIM_LANGUAGE_PATTERNS = {
         re.IGNORECASE,
     ),
     "precise_financial_or_statistical_claim": re.compile(
-        r"(?:\$|\b(?:USD|INR|Rs\.?|₹)\s*)\s*\d[\d,.]*\s*(?:million|billion|crore|lakh|thousand)?"
+        r"(?:\$|₹|\b(?:USD|INR|Rs\.?)\s*)\s*\d[\d,.]*\s*(?:million|billion|crore|lakh|thousand)?"
         r"|\b\d+(?:\.\d+)?\s*%",
         re.IGNORECASE,
     ),
