@@ -21,7 +21,7 @@ class WatchdogTests(TestCase):
         self.now = dt.datetime(2026, 10, 22, 12, tzinfo=dt.timezone.utc)
 
     def run_watchdog(self, runs, *, event="schedule", ref="refs/heads/main",
-                     auto="1", max_gap=190, failure_retry=15, cooldown=180,
+                     auto="1", max_gap=25, failure_retry=15, cooldown=20,
                      upstream_branch="", upstream_workflow="", dispatch_result=True):
         env = {
             "GITHUB_EVENT_NAME": event,
@@ -63,8 +63,8 @@ class WatchdogTests(TestCase):
         content = workflow.read_text(encoding="utf-8")
         self.assertIn("cron: '4-59/5 * * * *'", content)
         self.assertIn("ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml", content)
-        self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '190'", content)
-        self.assertIn("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES: '180'", content)
+        self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '25'", content)
+        self.assertIn("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES: '20'", content)
         self.assertIn("ASTRA_WATCHDOG_AUTO_RECOVERY: '1'", content)
         self.assertIn("ASTRA Caption Batch Stale-Run Reaper", content)
 
@@ -85,6 +85,28 @@ class WatchdogTests(TestCase):
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
+    def test_recovery_waits_for_planned_interval_plus_five_minute_grace(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T11:34:00Z")
+        ])
+        self.assertEqual(result["threshold_minutes"], 25)
+        self.assertEqual(result["recovery_reason"], "caption_activity_gap")
+        self.assertTrue(result["recovery_dispatched"])
+        dispatch.assert_called_once_with()
+
+    def test_failed_recovery_cooldown_is_bounded_to_twenty_minutes(self):
+        result, dispatch = self.run_watchdog([
+            self.run_record(
+                "2026-10-22T11:44:00Z",
+                event="workflow_dispatch",
+                conclusion="failure",
+            )
+        ])
+        self.assertEqual(result["recovery_reason"], "recent_caption_failure")
+        self.assertEqual(result["recovery_cooldown_minutes"], 20)
+        self.assertEqual(result["recovery_skipped_reason"], "recovery_cooldown_active")
+        dispatch.assert_not_called()
+
     def test_active_caption_run_blocks_duplicate_recovery(self):
         result, dispatch = self.run_watchdog([
             self.run_record("2026-10-22T05:00:00Z", status="in_progress", conclusion=None)
@@ -96,7 +118,7 @@ class WatchdogTests(TestCase):
 
     def test_recent_manual_dispatch_counts_as_caption_activity(self):
         result, dispatch = self.run_watchdog([
-            self.run_record("2026-10-22T11:30:00Z", event="workflow_dispatch")
+            self.run_record("2026-10-22T11:50:00Z", event="workflow_dispatch")
         ])
         self.assertFalse(result["alert"])
         dispatch.assert_not_called()
@@ -111,7 +133,7 @@ class WatchdogTests(TestCase):
 
     def test_recent_failure_waits_for_retry_delay(self):
         result, dispatch = self.run_watchdog([
-            self.run_record("2026-10-22T11:40:00Z", conclusion="failure")
+            self.run_record("2026-10-22T11:46:00Z", conclusion="failure")
         ])
         self.assertFalse(result["alert"])
         dispatch.assert_not_called()

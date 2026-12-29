@@ -11,9 +11,9 @@ import urllib.request
 API = "https://api.github.com"
 OWNER_REPO = os.environ["GITHUB_REPOSITORY"]
 WORKFLOW = os.environ.get("ASTRA_CAPTION_WORKFLOW", "astra-parallel-caption-batch.yml")
-MAX_GAP_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_MAX_GAP_MINUTES", "190"))
+MAX_GAP_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_MAX_GAP_MINUTES", "25"))
 FAILURE_RETRY_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES", "45"))
-RECOVERY_COOLDOWN_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES", "180"))
+RECOVERY_COOLDOWN_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES", "20"))
 NOW = dt.datetime.now(dt.timezone.utc)
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
 RECOVERABLE_EVENTS = {"schedule", "workflow_dispatch", "push"}
