@@ -79,7 +79,7 @@ def publish_caption_lane_once(
     queue_authorization_path, release_public_key, independent_public_key,
     editorial_public_key, qa_registry_path, qa_public_key,
     production_public_key, platform_receipt_path, platform_public_key,
-    expected_channel_id, execute=False, now=None, youtube_factory=Youtube,
+    expected_channel_id, execute=False, require_serial_jit_gate=False, now=None, youtube_factory=Youtube,
     processing_poll_attempts=20, processing_poll_interval_seconds=15,
     attempt_ledger_path=None,
 ):
@@ -106,7 +106,7 @@ def publish_caption_lane_once(
         production_public_key=production_public_key,
         platform_receipt_path=platform_receipt_path,
         platform_public_key=platform_public_key,
-        expected_channel_id=expected_channel_id, now=now,
+        expected_channel_id=expected_channel_id, require_serial_jit_gate=require_serial_jit_gate, now=now,
     )
     if authorization.get("status") != "caption_lane_single_upload_authorization_verified":
         raise ValueError("single_upload_authorization_not_verified")
@@ -235,6 +235,7 @@ def publish_caption_lane_once(
             platform_receipt_path=platform_receipt_path,
             platform_public_key=platform_public_key,
             expected_channel_id=expected_channel_id,
+            require_serial_jit_gate=require_serial_jit_gate,
             now=datetime.now(timezone.utc),
         )
         if (final_authorization.get("attempt_id") != attempt_id
@@ -339,6 +340,7 @@ def main(argv=None):
     parser.add_argument("--platform-receipt", required=True)
     parser.add_argument("--platform-public-key", required=True)
     parser.add_argument("--expected-channel-id", required=True)
+    parser.add_argument("--require-serial-jit-gate", action="store_true")
     parser.add_argument("--attempt-ledger")
     parser.add_argument("--execute", action="store_true")
     args = parser.parse_args(argv)
@@ -355,6 +357,7 @@ def main(argv=None):
         platform_receipt_path=args.platform_receipt,
         platform_public_key=key(args.platform_public_key),
         expected_channel_id=args.expected_channel_id, execute=args.execute,
+        require_serial_jit_gate=args.require_serial_jit_gate,
         attempt_ledger_path=args.attempt_ledger,
     )
     print("ASTRA_CAPTION_LANE_PUBLISH=" + json.dumps(result, sort_keys=True))
