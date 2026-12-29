@@ -1,6 +1,12 @@
 name: OFM standalone local API smoke test
 
 on:
+  push:
+    branches:
+      - "feature/ofm-standalone-runner-smoke"
+    paths:
+      - ".github/workflows/ofm-standalone-smoke.yml"
+      - "docs/OFM_STANDALONE_ASTRA_EVALUATION.md"
   pull_request:
     paths:
       - ".github/workflows/ofm-standalone-smoke.yml"
