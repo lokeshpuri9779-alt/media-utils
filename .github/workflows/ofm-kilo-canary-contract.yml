@@ -1,0 +1,25 @@
+name: OFM Kilo canary offline contract tests
+
+on:
+  pull_request:
+    paths:
+      - "scripts/ofm-kilo-one-shot-canary.mjs"
+      - "tests/ofm-kilo-one-shot-canary.test.mjs"
+      - ".github/workflows/ofm-kilo-canary-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19.0"
+      - name: Verify canary behavior using localhost only
+        run: node --test tests/ofm-kilo-one-shot-canary.test.mjs
+      - name: Check canary syntax
+        run: node --check scripts/ofm-kilo-one-shot-canary.mjs
