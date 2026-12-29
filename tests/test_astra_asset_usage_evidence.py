@@ -179,7 +179,7 @@ class AssetUsageEvidenceTests(unittest.TestCase):
     def test_background_preflight_reports_possible_not_approved(self):
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
             with patch("astra_v2.quality_asset_selector.select_assets",
-                       return_value=[{"id": "forest-art"}]) as selector:
+                       return_value=[{"id": "forest-art", "path": "art/forest-art.png"}]) as selector:
                 report = preflight_fiction_backgrounds([
                     {"story_environment": "forest"},
                     {"story_environment": "forest"},
@@ -232,7 +232,7 @@ class AssetUsageEvidenceTests(unittest.TestCase):
     def test_observatory_preflight_uses_compositor_style_then_same_scene_fallback(self):
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
             with patch("astra_v2.quality_asset_selector.select_assets",
-                       side_effect=[[], [{"id": "observatory-art"}]]) as selector:
+                       side_effect=[[], [{"id": "observatory-art", "path": "art/forest-art.png"}]]) as selector:
                 report = preflight_fiction_backgrounds([
                     {"story_environment": "observatory"},
                 ], genre="fiction")
