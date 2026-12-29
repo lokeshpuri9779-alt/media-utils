@@ -1,6 +1,7 @@
 """Produce a bounded, non-publishing editorial shortlist from audited proposals."""
 import json
 import os
+from collections import Counter
 from pathlib import Path
 from astra_v2.editorial_approval_manifest import story_digest
 
@@ -253,7 +254,7 @@ def shortlist(ledger_path, review_path, output_path, limit=25):
         "review_candidates": selected,
         "candidate_count": len(selected),
         "genre_counts": dict(sorted(
-            __import__("collections").Counter(
+            Counter(
                 str(entry.get("genre") or "unspecified").strip().casefold() or "unspecified"
                 for entry in selected
             ).items()
