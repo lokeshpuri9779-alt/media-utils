@@ -35,7 +35,21 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         )[0]
         self.assertIn("group: astra-caption-production-${{ matrix.lane }}", matrix_job)
         self.assertIn("cancel-in-progress: false", matrix_job)
+        self.assertIn("queue: max", matrix_job)
         self.assertNotIn("\nconcurrency:\n  group: astra-caption-production\n", workflow)
+
+    def test_lane_and_history_queues_preserve_pending_work(self):
+        workflow = Path(
+            ".github/workflows/astra-parallel-caption-batch.yml"
+        ).read_text(encoding="utf-8")
+        matrix_job = workflow.split("generate-and-render:", 1)[1].split(
+            "aggregate-history:", 1
+        )[0]
+        history_job = workflow.split("aggregate-history:", 1)[1]
+        self.assertIn("queue: max", matrix_job)
+        self.assertIn("queue: max", history_job)
+        self.assertIn("group: astra-caption-history", history_job)
+        self.assertIn("cancel-in-progress: false", history_job)
 
     def test_nine_lane_matrix_keeps_runner_parallelism_bounded(self):
         workflow = Path(
