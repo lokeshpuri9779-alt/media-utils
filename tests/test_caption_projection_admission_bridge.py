@@ -27,8 +27,11 @@ class CaptionProjectionAdmissionBridgeTests(unittest.TestCase):
             "synthetic": True,
             "media": "rayvan-short.mp4",
             "caption_qa": {"status": "pass", "burned_in": True,
-                           "covered_scenes": 3, "scene_count": 3,
-                           "covered_words": 20},
+                           "coverage_scope": "whole_video_caption_track",
+                           "caption_coverage_complete": True,
+                           "caption_phrases": 8, "covered_words": 20,
+                           "failures": [], "scene_coverage_complete": True,
+                           "scene_count": 3},
             "approved": False, "production_ready": False, "published": False,
         }
         self.projection = {
@@ -42,7 +45,7 @@ class CaptionProjectionAdmissionBridgeTests(unittest.TestCase):
                 k: True for k in ("content_id", "title", "description", "genre",
                                   "format", "renderer", "synthetic", "media",
                                   "caption_qa")
-            },
+            } | {"caption_qa.scene_coverage_complete": True},
             "publication_rejection": "not_production_ready",
             "production_approved": False, "production_ready": False,
             "publisher_eligible": False, "queue_written": False,
@@ -67,6 +70,7 @@ class CaptionProjectionAdmissionBridgeTests(unittest.TestCase):
             "candidate_sha256": "a" * 64,
             "video_sha256": "b" * 64,
             "captions_sha256": "c" * 64,
+            "caption_qa": self.candidate["caption_qa"],
             "production_approved": False,
             "production_ready": False,
             "publisher_eligible": False,
@@ -96,6 +100,24 @@ class CaptionProjectionAdmissionBridgeTests(unittest.TestCase):
         for key in ("production_approved", "production_ready", "publisher_eligible",
                     "queue_written", "published"):
             self.assertIs(report[key], False)
+
+    def test_rejects_incomplete_scene_coverage(self):
+        self.projection["publisher_required_fields_present"][
+            "caption_qa.scene_coverage_complete"
+        ] = False
+        (self.root / "publisher-candidate-projection.json").write_text(
+            json.dumps(self.projection), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "required_fields_incomplete"):
+            self._build()
+
+    def test_rejects_candidate_scene_qa_not_bound_to_signed_receipt(self):
+        self.projection["publisher_candidate_projection"]["caption_qa"][
+            "scene_coverage_complete"
+        ] = False
+        (self.root / "publisher-candidate-projection.json").write_text(
+            json.dumps(self.projection), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "scene_qa_not_bound_to_signed_receipt"):
+            self._build()
 
     def test_rejects_projection_that_claims_publishability(self):
         self.projection["publisher_candidate_projection"]["production_ready"] = True
