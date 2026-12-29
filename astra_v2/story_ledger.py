@@ -5,6 +5,8 @@ supply the ledger path and explicitly persist fingerprints after their own
 lifecycle decision. Corrupt ledgers fail closed rather than being overwritten.
 """
 import json
+import hashlib
+import re
 import fcntl
 import contextlib
 import os
@@ -171,6 +173,53 @@ def audit_committed_state(state):
                 result["valid"] += 1
     result["ready"] = result["records"] == result["valid"]
     return result
+
+
+
+def repair_reconstructable_legacy_fingerprints(state):
+    """Rebuild only malformed non-empty hashes from complete committed narration.
+
+    Older publisher state contains one known legacy record whose fingerprint
+    field was populated with a human-readable plot slug. Reconstructing from
+    the stored narration preserves its duplicate identity without guessing.
+    Missing fingerprints remain missing; conflicts and incomplete narration
+    still fail closed in the normal audit.
+    """
+    if not isinstance(state, dict):
+        raise StoryLedgerError("story_publisher_state_invalid")
+    repaired = 0
+    for status in ("reserved", "pending", "published"):
+        records = state.get(status, {})
+        if not isinstance(records, dict):
+            raise StoryLedgerError("story_publisher_state_invalid")
+        for record in records.values():
+            if not isinstance(record, dict):
+                continue
+            fp = record.get("plot_fingerprint")
+            if not isinstance(fp, str) or not fp or (
+                len(fp) == 64 and all(char in "0123456789abcdef" for char in fp)
+            ):
+                continue
+            alias = record.get("plot_hash")
+            if alias is not None and alias != fp:
+                continue
+            beats = record.get("story_beats")
+            if not isinstance(beats, list) or len(beats) < 3:
+                continue
+            speeches = [beat.get("speech") for beat in beats if isinstance(beat, dict)]
+            if len(speeches) != len(beats) or any(
+                not isinstance(speech, str) or not speech.strip()
+                for speech in speeches
+            ):
+                continue
+            narration = " ".join(speeches).casefold()
+            normalized = " ".join(re.sub(r"[^a-z0-9 ]", " ", narration).split())
+            rebuilt = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+            record["plot_fingerprint"] = rebuilt
+            if alias is not None:
+                record["plot_hash"] = rebuilt
+            repaired += 1
+    return repaired
 
 
 def migrate_valid_fingerprints(path, state):
