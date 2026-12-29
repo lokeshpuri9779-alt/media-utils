@@ -8,7 +8,7 @@ from astra_v2.caption_batch_aggregator import (
     aggregate_batch, validate_rendered_package, cross_lane_similarity_diagnostics,
     cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics,
     claim_language_diagnostics, claim_source_overlap_diagnostics,
-    source_alignment_manifest, accepted_unique_candidates, main,
+    source_alignment_manifest, accepted_unique_candidates, main, render_github_step_summary,
 )
 from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint, _words
 
@@ -309,6 +309,46 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             self.assertEqual(report["lane_diagnostics"]["brain_puzzle"]["status"], "no_candidate")
             self.assertEqual(report["lane_diagnostics"]["brain_puzzle"]["reason"], "no_candidate_file_in_batch_artifacts")
             self.assertEqual(len(report["lane_diagnostics"]), len(report["required_lanes"]))
+
+    def test_github_step_summary_reports_all_lanes_and_sanitizes_untrusted_fields(self):
+        report = {
+            "run_id": "901",
+            "batch_result": "success",
+            "batch_complete": False,
+            "lane_diagnostics": {
+                "brain_puzzle": {
+                    "status": "verified",
+                    "reason": "rendered_package_verified",
+                    "candidate_files_found": 1,
+                    "verified_packages": 1,
+                    "rejected_packages": [],
+                },
+                "science_explained": {
+                    "status": "package_rejected",
+                    "reason": "candidate_package_failed_validation",
+                    "candidate_files_found": 1,
+                    "verified_packages": 0,
+                    "rejected_packages": [{"reason": "missing video"}],
+                },
+                "india_gk": {
+                    "status": "|malicious|",
+                    "reason": "|inject|",
+                    "candidate_files_found": "4",
+                    "verified_packages": True,
+                    "rejected_packages": "not-a-list",
+                },
+            },
+        }
+        summary = render_github_step_summary(report)
+        for lane in REQUIRED_BATCH_LANES:
+            self.assertIn(f"`{lane}`", summary)
+        self.assertIn("`verified`", summary)
+        self.assertIn("`package_rejected`", summary)
+        self.assertIn("`unknown`", summary)
+        self.assertIn("`unavailable`", summary)
+        self.assertNotIn("|malicious|", summary)
+        self.assertNotIn("|inject|", summary)
+        self.assertIn("does not publish to YouTube", summary)
 
     def test_cli_entrypoint_executes_aggregation(self):
         with tempfile.TemporaryDirectory() as temp:
