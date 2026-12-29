@@ -807,8 +807,11 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "₹4.5 crore, £1,200, €2.4 million, ¥5,000, GBP 900, "
                 "EUR 2, JPY 3,000, CNY 600, CAD 700, AUD 800, CHF 900, "
                 "NZD 1,000, SGD 1,100, HKD 1,200, KRW 1,300, BRL 1,400, "
-                "MXN 1,500, ZAR 1,600, AED 1,700 and SAR 1,800, "
-                "while the rate changed by 18.5%."
+                "MXN 1,500, ZAR 1,600, AED 1,700, SAR 1,800, "
+                "TRY 1,900, THB 2,000, IDR 2,100, PHP 2,200, MYR 2,300, "
+                "SEK 2,400, NOK 2,500, DKK 2,600, PLN 2,700, RUB 2,800, "
+                "TWD 2,900, PKR 3,000, BDT 3,100, LKR 3,200, NGN 3,300 "
+                "and KES 3,400, while the rate changed by 18.5%."
             ),
             "performance_scenes": [],
         }]
@@ -818,7 +821,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             flag for flag in findings[0]["flags"]
             if flag["type"] == "precise_financial_or_statistical_claim"
         )
-        self.assertEqual(financial["match_count"], 24)
+        self.assertEqual(financial["match_count"], 40)
         self.assertTrue(findings[0]["human_review_recommended"])
         self.assertFalse(findings[0]["publication_blocked"])
 
