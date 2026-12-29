@@ -74,9 +74,9 @@ class VisualReviewQueueTests(unittest.TestCase):
         }
         with tempfile.TemporaryDirectory() as folder:
             state, history = self._history_files(folder)
-            with patch("astra_v2.visual_review_queue.load_history", return_value=[]), \\
-                 patch("astra_v2.visual_review_queue.catalog", return_value=[story]), \\
-                 patch("astra_v2.visual_review_queue.candidate_issues", return_value=[issue]), \\
+            with patch("astra_v2.visual_review_queue.load_history", return_value=[]), \
+                 patch("astra_v2.visual_review_queue.catalog", return_value=[story]), \
+                 patch("astra_v2.visual_review_queue.candidate_issues", return_value=[issue]), \
                  patch("astra_v2.renderer_repair_queue.build_renderer_repair_gap",
                        return_value=packet) as build_packet:
                 result = review_queue(state, history)
