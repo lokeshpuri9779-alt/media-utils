@@ -391,6 +391,27 @@ jobs:
             --run-id "${{ github.run_id }}" \
             --batch-result "${{ needs.generate-and-render.result }}"
 
+      - name: Publish nine-lane diagnostics to Actions summary
+        if: always()
+        env:
+          REPORT_PATH: batch-output/batch-report.json
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from astra_v2.caption_batch_aggregator import render_github_step_summary
+
+          report_path = Path(os.environ["REPORT_PATH"])
+          try:
+              report = json.loads(report_path.read_text(encoding="utf-8"))
+          except (OSError, json.JSONDecodeError):
+              report = {}
+          summary = render_github_step_summary(report)
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
+              output.write(summary)
+          PY
+
       - name: Commit shared originality history without rebasing stale proposals
         run: |
           git config user.name "github-actions[bot]"

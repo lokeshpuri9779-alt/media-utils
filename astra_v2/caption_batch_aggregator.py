@@ -737,6 +737,73 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     return report
 
 
+def render_github_step_summary(report):
+    """Render bounded, injection-safe per-lane diagnostics for GitHub Actions."""
+    report = report if isinstance(report, dict) else {}
+    diagnostics = report.get("lane_diagnostics")
+    diagnostics = diagnostics if isinstance(diagnostics, dict) else {}
+    allowed_statuses = {
+        "verified", "package_rejected", "no_candidate", "duplicate_candidates",
+    }
+
+    def safe_count(value):
+        return value if type(value) is int and value >= 0 else 0
+
+    def safe_token(value, pattern, fallback="unavailable"):
+        value = str(value) if isinstance(value, (str, int)) else ""
+        return value if re.fullmatch(pattern, value) else fallback
+
+    run_id = safe_token(report.get("run_id"), r"[0-9]{1,24}", "unknown")
+    batch_result = safe_token(report.get("batch_result"), r"[a-z_]{1,32}", "unknown")
+    batch_complete = report.get("batch_complete")
+    batch_complete = batch_complete if type(batch_complete) is bool else False
+    lines = [
+        "## ASTRA caption batch — nine-lane diagnostics",
+        "",
+        f"- Run: `{run_id}`",
+        f"- Batch result: `{batch_result}`",
+        f"- Batch complete: `{batch_complete}`",
+        "",
+        "| Lane | Status | Candidate files | Verified packages | Rejected packages | Reason |",
+        "|---|---|---:|---:|---:|---|",
+    ]
+    status_counts = {status: 0 for status in allowed_statuses}
+    total_candidates = total_verified = total_rejected = 0
+    for lane in REQUIRED_BATCH_LANES:
+        row = diagnostics.get(lane)
+        row = row if isinstance(row, dict) else {}
+        status = row.get("status")
+        status = status if isinstance(status, str) and status in allowed_statuses else "unknown"
+        if status in status_counts:
+            status_counts[status] += 1
+        candidates = safe_count(row.get("candidate_files_found"))
+        verified = safe_count(row.get("verified_packages"))
+        rejected = row.get("rejected_packages")
+        rejected_count = len(rejected) if isinstance(rejected, list) else 0
+        reason = safe_token(row.get("reason"), r"[a-z0-9_]{1,80}")
+        total_candidates += candidates
+        total_verified += verified
+        total_rejected += rejected_count
+        lines.append(
+            f"| `{lane}` | `{status}` | {candidates} | {verified} | "
+            f"{rejected_count} | `{reason}` |"
+        )
+    lines.extend([
+        "",
+        "**Totals:** "
+        f"{status_counts['verified']} verified lanes; "
+        f"{status_counts['package_rejected']} rejected; "
+        f"{status_counts['no_candidate']} with no candidate; "
+        f"{status_counts['duplicate_candidates']} with duplicate candidates. "
+        f"Files: {total_candidates}; verified packages: {total_verified}; "
+        f"rejected packages: {total_rejected}.",
+        "",
+        "Review-only diagnostics. Human editorial review remains required; "
+        "this workflow does not publish to YouTube.",
+    ])
+    return "\n".join(lines) + "\n"
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--history", required=True)
