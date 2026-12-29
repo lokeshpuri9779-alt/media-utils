@@ -179,7 +179,7 @@ class AssetUsageEvidenceTests(unittest.TestCase):
     def test_background_preflight_reports_possible_not_approved(self):
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
             with patch("astra_v2.quality_asset_selector.select_assets",
-                       return_value=[{"id": "forest-art"}]) as selector:
+                       return_value=[{"id": "forest-art", "path": "art/forest-art.png"}]) as selector:
                 report = preflight_fiction_backgrounds([
                     {"story_environment": "forest"},
                     {"story_environment": "forest"},
@@ -215,6 +215,33 @@ class AssetUsageEvidenceTests(unittest.TestCase):
         self.assertEqual(selector.call_args_list[0].kwargs["style"],
                          "graphic-novel-illustration")
         self.assertNotIn("style", selector.call_args_list[1].kwargs)
+
+    def test_preflight_detects_reencoded_duplicate_background_pixels(self):
+        duplicate_path = self.root / "art" / "forest-art-reencoded.png"
+        Image.new("RGB", (360, 640), (145, 185, 75)).save(
+            duplicate_path, compress_level=0)
+        manifest_path = self.root / "art" / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        original = next(row for row in manifest["assets"] if row["id"] == "forest-art")
+        duplicate = dict(original)
+        duplicate.update({
+            "id": "forest-art-reencoded",
+            "path": "art/forest-art-reencoded.png",
+        })
+        manifest["assets"].append(duplicate)
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+        with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
+            report = preflight_fiction_backgrounds([
+                {"story_environment": "forest"},
+            ], genre="fiction")
+        forest = report["background_diversity_preflight"]["per_scene"]["forest"]
+        self.assertEqual(forest["candidate_backgrounds"], 2)
+        self.assertEqual(forest["unique_decoded_pixel_variants"], 1)
+        self.assertEqual(forest["confirmed_pixel_duplicate_candidates"], 1)
+        self.assertEqual(forest["candidate_pixel_fingerprints_unavailable"], 0)
+        self.assertEqual(forest["minimum_reuse_shots"], 0)
+        self.assertFalse(report["publication_approval"])
 
     def test_background_preflight_rejects_unresolved_scene_without_guessing(self):
         with patch.dict(os.environ, {"ASTRA_ASSET_PACK_ROOT": str(self.root)}):
