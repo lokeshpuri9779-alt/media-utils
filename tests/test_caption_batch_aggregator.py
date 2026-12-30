@@ -1257,6 +1257,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             git(initial, "add", "data/story_history.jsonl")
             git(initial, "commit", "-m", "Initialize story history")
             git(initial, "push", "-u", "origin", "main")
+            git(root, "--git-dir", str(remote), "symbolic-ref", "HEAD", "refs/heads/main")
 
             git(root, "clone", str(remote), str(batch))
             git(root, "clone", str(remote), str(publisher))
