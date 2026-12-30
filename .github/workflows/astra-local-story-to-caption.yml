@@ -46,7 +46,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: astra-caption-history
+  group: astra-shared-state-writer
+  queue: max
   cancel-in-progress: false
 
 jobs:
