@@ -65,6 +65,12 @@ def _parse_history_jsonl(text: str, source: str = "history") -> list[tuple[str, 
             raise ValueError(f"{source}: line {line_number} has an invalid story fingerprint")
         if len(set(fingerprints)) > 1:
             raise ValueError(f"{source}: line {line_number} has conflicting story fingerprints")
+        assets = row.get("visual_asset_fingerprints", [])
+        if (not isinstance(assets, list)
+                or any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
+                       for value in assets)
+                or len(set(assets)) != len(assets)):
+            raise ValueError(f"{source}: line {line_number} has invalid visual asset fingerprints")
         fingerprint = fingerprints[0] if fingerprints else _fingerprint(premise)
         parsed.append((fingerprint, row))
     return parsed
@@ -81,6 +87,13 @@ def _merge_duplicate_history_rows(left: dict, right: dict, fingerprint: str) -> 
             merged[key] = incoming
             continue
         current = merged[key]
+        if key == "visual_asset_fingerprints":
+            if (not isinstance(current, list) or not isinstance(incoming, list)
+                    or any(not isinstance(item, str) or not re.fullmatch(r"[0-9a-f]{64}", item)
+                           for item in current + incoming)):
+                raise ValueError(f"invalid visual asset fingerprints for {fingerprint}")
+            merged[key] = sorted(set(current) | set(incoming))
+            continue
         if current == incoming:
             continue
         current_empty = current in (None, "", [], {})
@@ -98,12 +111,6 @@ def _merge_duplicate_history_rows(left: dict, right: dict, fingerprint: str) -> 
             if current not in rank or incoming not in rank:
                 raise ValueError(f"conflicting history status for fingerprint {fingerprint}")
             merged[key] = max((current, incoming), key=lambda value: rank[value])
-            continue
-        if key == "visual_asset_fingerprints":
-            if (not isinstance(current, list) or not isinstance(incoming, list)
-                    or any(not isinstance(item, str) for item in current + incoming)):
-                raise ValueError(f"invalid visual asset fingerprints for {fingerprint}")
-            merged[key] = sorted(set(current) | set(incoming))
             continue
         raise ValueError(f"conflicting history field {key!r} for fingerprint {fingerprint}")
     return merged
