@@ -1038,6 +1038,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotEqual(_generation_seed(1234, 1, feedback), _generation_seed(1234, 2, feedback))
         self.assertEqual(_generation_seed(1234, 1, "Malformed JSON"), 1235)
 
+    def test_prompt_and_completion_share_novelty_seed_stream(self):
+        from astra_v2.github_local_story_generator import _generation_seed
+        feedback = "The previous candidate failed ASTRA's originality gate."
+        seed = 900
+        attempt = 2
+        selected = _generation_seed(seed, attempt, feedback)
+        self.assertEqual(selected, seed + 1_000_003 + attempt * 97)
+        self.assertNotEqual(selected, seed + attempt)
+
     def test_non_novelty_retries_keep_existing_sampling_policy(self):
         first = _generation_sampling_parameters(0, None)
         second = _generation_sampling_parameters(1, "The JSON was malformed.")
