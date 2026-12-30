@@ -62,7 +62,7 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("lane: [0, 1, 2, 3, 4, 5, 6, 7, 8]", preload)
         self.assertIn("ASTRA_PRELOAD_LANES: '9'", preload)
         self.assertIn("cancel-in-progress: false", preload)
-        self.assertIn("group: astra-v2-publishing", publisher)
+        self.assertIn("group: astra-shared-state-writer", publisher)
         self.assertIn("cancel-in-progress: false", publisher)
         watchdog = read(ROOT / ".github/workflows/astra-schedule-watchdog.yml")
         self.assertIn("ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml", watchdog)
@@ -187,7 +187,7 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("reconcile_pending(youtube, state, channel_name)", controller)
         self.assertNotIn("youtube.upload(", controller)
         self.assertNotIn("make_candidate(", controller)
-        self.assertIn("group: astra-v2-publishing", workflow)
+        self.assertIn("group: astra-shared-state-writer", workflow)
         self.assertIn("cancel-in-progress: false", workflow)
 
     def test_longform_publishing_is_enabled_but_remains_quality_gated(self):
@@ -212,7 +212,7 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertNotIn("astra-v2-preload.yml", workflow)
         self.assertNotIn("actions: write", workflow)
         self.assertIn("Confirm preload remains disabled", workflow)
-        self.assertIn("group: astra-v2-publishing", workflow)
+        self.assertIn("group: astra-shared-state-writer", workflow)
         self.assertIn("cancel-in-progress: false", workflow)
         self.assertNotIn("youtube.upload(", controller)
         self.assertNotIn("make_candidate(", controller)
