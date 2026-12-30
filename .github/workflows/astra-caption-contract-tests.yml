@@ -75,6 +75,8 @@ on:
       - "tests/test_caption_lane_state_reconcile.py"
       - "tests/test_caption_handoff_contract.py"
       - "tests/test_caption_production_projection_integration.py"
+      - "astra_v2/caption_batch_aggregator.py"
+      - "tests/test_caption_batch_aggregator.py"
       - "tests/test_caption_batch_history_workflow.py"
       - ".github/workflows/astra-parallel-caption-batch.yml"
       - "tools/bind_astra_caption_manifest.py"
@@ -176,6 +178,8 @@ on:
       - "tests/test_caption_lane_single_upload.py"
       - "tests/test_caption_lane_state_reconcile.py"
       - "tests/test_caption_production_projection_integration.py"
+      - "astra_v2/caption_batch_aggregator.py"
+      - "tests/test_caption_batch_aggregator.py"
       - "tests/test_caption_batch_history_workflow.py"
       - ".github/workflows/astra-parallel-caption-batch.yml"
 
@@ -205,8 +209,10 @@ jobs:
         run: python -m unittest discover -s tests -p "test_trend_source_collector_queries.py" -v
       - name: Verify source-free generation and optional-source regressions
         run: python -m unittest discover -s tests -p "test_github_local_story_generator.py" -v
-      - name: Verify scheduled caption queue retention
-        run: python -m unittest discover -s tests -p "test_caption_batch_history_workflow.py" -v
+      - name: Verify scheduled caption queue retention and deterministic history merge
+        run: |
+          python -m unittest discover -s tests -p "test_caption_batch_history_workflow.py" -v
+          python -m unittest discover -s tests -p "test_caption_batch_aggregator.py" -v
       - name: Verify authenticated serial journal readback
         run: python -m unittest discover -s tests -p "test_caption_lane_github_journal_check.py" -v
       - name: Verify signed caption handoff and QA projection
