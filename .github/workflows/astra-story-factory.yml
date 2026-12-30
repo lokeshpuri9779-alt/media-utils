@@ -12,7 +12,8 @@ permissions:
   contents: write
   actions: read
 concurrency:
-  group: astra-story-factory
+  group: astra-shared-state-writer
+  queue: max
   cancel-in-progress: false
 jobs:
   replenish:

@@ -20,7 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     concurrency:
-      group: astra-gemini-proposal-batch
+      group: astra-shared-state-writer
+      queue: max
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4

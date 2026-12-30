@@ -41,7 +41,7 @@ class AstraDocumentationContractTests(unittest.TestCase):
         for lane in ("brain_puzzle", "science_explained", "india_gk", "money_business", "mystery", "geography_gk", "psychology", "what_if", "trending_topics"):
             self.assertIn(f'"lane":"{lane}"', BATCH)
         self.assertIn("astra-caption-production-${{ matrix.lane }}", BATCH)
-        self.assertIn("astra-caption-history", BATCH)
+        self.assertIn("astra-shared-state-writer", BATCH)
         self.assertIn("90 scheduled batch starts per UTC day", QUICKSTART)
         self.assertIn("all nine topic lanes", QUICKSTART)
         self.assertIn("90 scheduled batch starts per UTC day", RELEASE)

@@ -8,7 +8,8 @@ on:
     types: [astra-publish-due]
 
 concurrency:
-  group: astra-v2-publishing
+  group: astra-shared-state-writer
+  queue: max
   cancel-in-progress: false
 
 permissions:

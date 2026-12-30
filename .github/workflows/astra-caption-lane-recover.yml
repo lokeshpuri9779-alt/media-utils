@@ -17,7 +17,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: astra-v2-publishing
+  group: astra-shared-state-writer
+  queue: max
   cancel-in-progress: false
 
 jobs:

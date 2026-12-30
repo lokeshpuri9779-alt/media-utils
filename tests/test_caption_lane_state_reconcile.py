@@ -92,11 +92,11 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
             with self.subTest(workflow=workflow):
                 source = (workflow_root / workflow).read_text(encoding="utf-8")
                 match = re.search(
-                    r"(?ms)^concurrency:\s*\n\s+group:\s*([^\n]+)\n\s+cancel-in-progress:\s*(true|false)",
+                    r"(?ms)^concurrency:\s*\n\s+group:\s*([^\n]+)\n(?:\s+queue:\s*max\n)?\s+cancel-in-progress:\s*(true|false)",
                     source,
                 )
                 self.assertIsNotNone(match, "workflow must declare explicit concurrency")
-                self.assertEqual(match.group(1).strip(), "astra-v2-publishing")
+                self.assertEqual(match.group(1).strip(), "astra-shared-state-writer")
                 self.assertEqual(match.group(2).strip(), "false")
 
     def test_updates_both_ledgers_and_daily_count(self):
