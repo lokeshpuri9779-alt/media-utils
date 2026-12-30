@@ -1,4 +1,5 @@
 import json
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -1216,6 +1217,96 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         fingerprints = {json.loads(line)["fingerprint"] for line in retried.splitlines()}
 
         self.assertEqual(fingerprints, {row["fingerprint"] for row in rows})
+
+    def test_competing_publisher_and_batch_git_pushes_both_survive_retry(self):
+        from astra_v2.caption_batch_aggregator import merge_story_history_files
+
+        def git(cwd, *args, check=True):
+            return subprocess.run(
+                ["git", *args], cwd=cwd, check=check,
+                capture_output=True, text=True,
+            )
+
+        def commit_identity(cwd):
+            git(cwd, "config", "user.name", "ASTRA test")
+            git(cwd, "config", "user.email", "astra-test@example.invalid")
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            remote = root / "remote.git"
+            initial = root / "initial"
+            batch = root / "batch"
+            publisher = root / "publisher"
+            git(root, "init", "--bare", str(remote))
+            git(root, "clone", str(remote), str(initial))
+            commit_identity(initial)
+            git(initial, "checkout", "-b", "main")
+
+            def record(title, premise):
+                return {
+                    "title": title, "premise": premise,
+                    "fingerprint": _fingerprint(premise),
+                }
+
+            base = record("Base", "The base story about a lighthouse.")
+            batch_record = record("Batch", "The batch story about a mountain observatory.")
+            publisher_record = record("Publisher", "The publisher story about a river crossing.")
+            history = initial / "data" / "story_history.jsonl"
+            history.parent.mkdir(parents=True)
+            history.write_text(json.dumps(base) + "\\n", encoding="utf-8")
+            git(initial, "add", "data/story_history.jsonl")
+            git(initial, "commit", "-m", "Initialize story history")
+            git(initial, "push", "-u", "origin", "main")
+
+            git(root, "clone", str(remote), str(batch))
+            git(root, "clone", str(remote), str(publisher))
+            commit_identity(batch)
+            commit_identity(publisher)
+
+            batch_history = batch / "data" / "story_history.jsonl"
+            batch_history.write_text(
+                json.dumps(base) + "\\n" + json.dumps(batch_record) + "\\n",
+                encoding="utf-8",
+            )
+            git(batch, "add", "data/story_history.jsonl")
+            git(batch, "commit", "-m", "Caption batch appends story")
+
+            publisher_history = publisher / "data" / "story_history.jsonl"
+            publisher_history.write_text(
+                json.dumps(base) + "\\n" + json.dumps(publisher_record) + "\\n",
+                encoding="utf-8",
+            )
+            git(publisher, "add", "data/story_history.jsonl")
+            git(publisher, "commit", "-m", "Publisher appends story")
+            git(publisher, "push", "origin", "HEAD:main")
+
+            proposed = root / "batch-proposal.jsonl"
+            proposed.write_text(batch_history.read_text(encoding="utf-8"), encoding="utf-8")
+            stale_push = git(batch, "push", "origin", "HEAD:main", check=False)
+            self.assertNotEqual(stale_push.returncode, 0, "stale batch push must be rejected")
+
+            git(batch, "fetch", "origin", "main")
+            git(batch, "reset", "--hard", "origin/main")
+            remote_snapshot = root / "remote-history.jsonl"
+            remote_snapshot.write_text(
+                git(batch, "show", "origin/main:data/story_history.jsonl").stdout,
+                encoding="utf-8",
+            )
+            merge_story_history_files(
+                remote_snapshot, proposed, batch / "data" / "story_history.jsonl"
+            )
+            git(batch, "add", "data/story_history.jsonl")
+            git(batch, "commit", "-m", "Retry merged ASTRA story history")
+            git(batch, "push", "origin", "HEAD:main")
+
+            durable = git(root, "--git-dir", str(remote), "show", "main:data/story_history.jsonl").stdout
+            durable_fingerprints = {
+                json.loads(line)["fingerprint"] for line in durable.splitlines()
+            }
+            self.assertEqual(
+                durable_fingerprints,
+                {base["fingerprint"], batch_record["fingerprint"], publisher_record["fingerprint"]},
+            )
 
     def test_invalid_history_still_produces_lane_report_and_blocks_persistence(self):
         with tempfile.TemporaryDirectory() as temp:
