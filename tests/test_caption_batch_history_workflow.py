@@ -27,7 +27,7 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         self.assertIn("merge_story_history_files", push_step)
         self.assertIn("git push origin HEAD:main", push_step)
         self.assertNotIn("git rebase origin/main", push_step)
-        self.assertIn("status=failed_retry_exhausted", push_step)
+        self.assertIn('write_status "failed_retry_exhausted"', push_step)
 
 
     def test_same_lane_retries_are_serialized_without_global_batch_lock(self):
