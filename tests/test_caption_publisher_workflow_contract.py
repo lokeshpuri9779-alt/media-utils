@@ -38,12 +38,32 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("No YouTube upload.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
 
-    def test_all_direct_story_history_writers_share_one_concurrency_group(self):
-        aggregate = BATCH.split("  aggregate-history:", 1)[1]
-        self.assertIn("group: astra-caption-history", aggregate)
-        self.assertIn("group: astra-caption-history", SINGLE_LANE)
-        self.assertIn("cancel-in-progress: false", aggregate)
-        self.assertIn("cancel-in-progress: false", SINGLE_LANE)
+    def test_all_astra_shared_state_writers_share_one_queued_concurrency_group(self):
+        writer_workflows = (
+            ".github/workflows/astra-parallel-caption-batch.yml",
+            ".github/workflows/astra-local-story-to-caption.yml",
+            ".github/workflows/astra-v2-publish.yml",
+            ".github/workflows/astra-v2-pending-status-poller.yml",
+            ".github/workflows/astra-caption-lane-publish.yml",
+            ".github/workflows/astra-caption-lane-recover.yml",
+            ".github/workflows/astra-v2-reconcile-failed-preload.yml",
+            ".github/workflows/astra-story-factory.yml",
+            ".github/workflows/astra-story-proposals.yml",
+            ".github/workflows/astra-gemini-proposal-batch.yml",
+            ".github/workflows/astra-recover-gemini-inventory.yml",
+            ".github/workflows/astra-editorial-candidate-report.yml",
+        )
+        for path in writer_workflows:
+            with self.subTest(workflow=path):
+                source = (ROOT / path).read_text(encoding="utf-8")
+                self.assertIn("group: astra-shared-state-writer", source)
+                self.assertIn("queue: max", source)
+                self.assertIn("cancel-in-progress: false", source)
+
+    def test_nine_lane_coordinator_shares_state_lock(self):
+        coordinator = (ROOT / ".github/workflows/astra-caption-nine-lane-coordinator.yml").read_text()
+        self.assertIn("group: astra-shared-state-writer", coordinator)
+        self.assertIn("queue: max", coordinator)
 
     def test_batch_lane_registry_matches_generator_and_aggregator(self):
         expected = {
