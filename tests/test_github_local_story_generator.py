@@ -1994,17 +1994,20 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertFalse(result["automated_verification"])
 
 
-    def test_prompt_avoids_twenty_most_recent_topics_not_only_five(self):
+    def test_prompt_includes_all_historical_titles_but_only_eight_recent_premises(self):
         history = [
             {"title": f"Earlier title {index}", "premise": f"Earlier premise {index}"}
             for index in range(25)
         ]
         prompt = _build_prompt("mystery", history, 42)
-        self.assertIn("Earlier title 5", prompt)
+        # All old titles remain visible because validation checks the full ledger.
+        self.assertIn("Earlier title 4", prompt)
+        self.assertIn("Earlier title 16", prompt)
         self.assertIn("Earlier title 24", prompt)
-        self.assertIn("Earlier premise 5", prompt)
+        # Detailed premise context is bounded to the latest eight records.
+        self.assertIn("Earlier premise 17", prompt)
         self.assertIn("Earlier premise 24", prompt)
-        self.assertNotIn("Earlier title 4", prompt)
+        self.assertNotIn("Earlier premise 16", prompt)
         self.assertNotIn("Earlier premise 4", prompt)
 
     def test_science_and_india_gk_prompts_require_direct_source_alignment(self):
