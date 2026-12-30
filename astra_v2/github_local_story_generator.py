@@ -477,10 +477,10 @@ MODEL_REPO = "Qwen/Qwen3-4B-GGUF"
 MODEL_REVISION = "bc640142c66e1fdd12af0bd68f40445458f3869b"
 MODEL_FILE = "Qwen3-4B-Q4_K_M.gguf"
 MAX_GENERATION_ATTEMPTS = 4
-MAX_GENERATION_TOKENS = 640
+MAX_GENERATION_TOKENS = 896
 # Reserve output capacity beyond the largest observed prompt (4,059 tokens).
 MODEL_CONTEXT_TOKENS = 6144
-MAX_JSON_FALLBACK_TOKENS = 360
+MAX_JSON_FALLBACK_TOKENS = 512
 STOPWORDS = set("a an and are as at be been before but by for from had has have he her his in into is it its of on or our she that the their them then there they this to was were when where which while who with would you your".split())
 
 SOURCED_FACTUAL_LANES = {
