@@ -233,7 +233,7 @@ jobs:
           if [[ -f "output/${{ matrix.lane }}/research-sources.json" ]]; then
             args+=(--sources-file "output/${{ matrix.lane }}/research-sources.json")
           fi
-          timeout --verbose --signal=TERM --kill-after=30s 20m \
+          timeout --verbose --signal=TERM --kill-after=30s 35m \
             python -m astra_v2.github_local_story_generator "${args[@]}"
 
       - name: Recheck editorial contract before rendering
