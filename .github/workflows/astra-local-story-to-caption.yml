@@ -46,7 +46,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: astra-caption-production
+  group: astra-caption-history
   cancel-in-progress: false
 
 jobs:
