@@ -1030,6 +1030,14 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual({first["top_p"], second["top_p"], third["top_p"]}, {0.95})
         self.assertEqual({first["presence_penalty"], second["presence_penalty"], third["presence_penalty"]}, {1.8})
 
+    def test_novelty_retries_use_separate_deterministic_seed_stream(self):
+        from astra_v2.github_local_story_generator import _generation_seed
+        feedback = "The previous candidate failed ASTRA's originality gate."
+        self.assertEqual(_generation_seed(1234, 1, feedback), 1234 + 1_000_003 + 97)
+        self.assertEqual(_generation_seed(1234, 2, feedback), 1234 + 1_000_003 + 194)
+        self.assertNotEqual(_generation_seed(1234, 1, feedback), _generation_seed(1234, 2, feedback))
+        self.assertEqual(_generation_seed(1234, 1, "Malformed JSON"), 1235)
+
     def test_non_novelty_retries_keep_existing_sampling_policy(self):
         first = _generation_sampling_parameters(0, None)
         second = _generation_sampling_parameters(1, "The JSON was malformed.")
