@@ -927,6 +927,50 @@ def _compact_prompt_sources(sources: list[dict] | None, limit: int = 4) -> list[
     return compact
 
 
+def _historical_title_exclusions(history: list[dict], limit: int = 100) -> list[str]:
+    """Return a compact blacklist prioritizing repeated and then recent titles."""
+    if limit <= 0:
+        return []
+    entries = {}
+    for index, row in enumerate(history or []):
+        if not isinstance(row, dict):
+            continue
+        title = " ".join(str(row.get("title") or "").split())
+        normalized = title.casefold()
+        if not normalized:
+            continue
+        entry = entries.setdefault(normalized, {"title": title, "count": 0, "last_index": index})
+        entry["count"] += 1
+        entry["last_index"] = index
+        entry["title"] = title
+
+    selected = []
+    seen = set()
+    repeated = sorted(
+        (item for item in entries.values() if item["count"] > 1),
+        key=lambda item: (-item["count"], -item["last_index"], item["title"].casefold()),
+    )
+    for item in repeated:
+        normalized = item["title"].casefold()
+        if normalized not in seen:
+            selected.append(item["title"])
+            seen.add(normalized)
+            if len(selected) >= limit:
+                return selected
+
+    for row in reversed(history or []):
+        if not isinstance(row, dict):
+            continue
+        title = " ".join(str(row.get("title") or "").split())
+        normalized = title.casefold()
+        if normalized and normalized not in seen:
+            selected.append(title)
+            seen.add(normalized)
+            if len(selected) >= limit:
+                break
+    return selected
+
+
 def _build_prompt(lane: str, history: list[dict], seed: int,
                   sources: list[dict] | None = None,
                   retry_feedback: str | None = None,
@@ -936,6 +980,7 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
         for row in history[-20:]
     ]
+    historical_title_exclusions = _historical_title_exclusions(history)
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
         "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
@@ -1071,6 +1116,10 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "If a viewer question is included, make it natural and relevant. Use a specific title and accurate premise; there are no title or premise word-count gates. ",
         "Do not repeat or closely imitate these recent ASTRA topics: ",
         json.dumps(recent, ensure_ascii=False),
+        ". GLOBAL TITLE EXCLUSIONS: These titles have already appeared in ASTRA history. "
+        "Do not reuse them, lightly reword them, or retain their distinctive title phrase; "
+        "choose a different title concept. ",
+        json.dumps(historical_title_exclusions, ensure_ascii=False),
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. ",
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. ",
         "Each key maps to an object containing only speech. Do not omit any role or stop early. ",
