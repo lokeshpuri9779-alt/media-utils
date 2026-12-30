@@ -133,6 +133,15 @@ class CinematicCaptionVisualTests(unittest.TestCase):
         self.assertEqual(" ".join(chunks), phrase)
         self.assertTrue(all(len(chunk.split()) <= 5 for chunk in chunks))
 
+    def test_dense_but_readable_caption_fits_without_failing_the_render(self):
+        with tempfile.TemporaryDirectory() as temp:
+            phrase = "Societies influenced each other despite geographic separation."
+            path = create_floating_caption(phrase, Path(temp) / "caption.png")
+            self.assertTrue(path.is_file())
+            with Image.open(path) as image:
+                self.assertEqual(image.size, (WIDTH, HEIGHT))
+                self.assertIsNotNone(image.getchannel("A").getbbox())
+
     def test_long_caption_is_rejected_instead_of_shrinking_to_unreadable_text(self):
         with tempfile.TemporaryDirectory() as temp:
             phrase = " ".join(["unreasonablylongword"] * 30)

@@ -500,7 +500,7 @@ def create_floating_caption(phrase: str, output: str | Path, index: int = 0) -> 
             current = candidate
     if current:
         lines.append(current)
-    while len(lines) > 2 and font_size > 48:
+    while len(lines) > 2 and font_size > 36:
         font_size -= 4
         font = _font(font_size)
         lines, current = [], ""
