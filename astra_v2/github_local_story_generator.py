@@ -1285,6 +1285,17 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     )
 
 
+def _generation_seed(seed: int, attempt: int, retry_feedback: str | None) -> int:
+    """Use a separate deterministic seed stream after originality rejection."""
+    novelty_retry = bool(
+        retry_feedback and "failed ASTRA's originality gate" in retry_feedback
+    )
+    if novelty_retry:
+        # Separate novelty search from the initial generation's adjacent seeds.
+        return seed + 1_000_003 + attempt * 97
+    return seed + attempt
+
+
 def _generation_sampling_parameters(attempt: int, retry_feedback: str | None) -> dict:
     """Increase creative exploration after an originality rejection without relaxing gates."""
     novelty_retry = bool(
@@ -1676,7 +1687,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
             **sampling,
             max_tokens=MAX_GENERATION_TOKENS,
             attempt_label=f"Generation attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
-            seed=seed + attempt,
+            seed=_generation_seed(seed, attempt, retry_feedback),
         )
         choices = result.get("choices") or []
         choice = choices[0] if choices else {}
