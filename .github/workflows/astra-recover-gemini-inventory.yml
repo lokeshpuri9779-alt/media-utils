@@ -1,6 +1,10 @@
 name: Recover Gemini reviewed inventory
 on:
   workflow_dispatch:
+concurrency:
+  group: astra-shared-state-writer
+  queue: max
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
