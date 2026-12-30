@@ -48,7 +48,7 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         history_job = workflow.split("aggregate-history:", 1)[1]
         self.assertIn("queue: max", matrix_job)
         self.assertIn("queue: max", history_job)
-        self.assertIn("group: astra-caption-history", history_job)
+        self.assertIn("group: astra-shared-state-writer", history_job)
         self.assertIn("cancel-in-progress: false", history_job)
 
     def test_nine_lane_matrix_keeps_runner_parallelism_bounded(self):
