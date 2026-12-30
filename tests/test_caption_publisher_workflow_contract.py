@@ -108,7 +108,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("cancel-in-progress: false", BATCH)
         self.assertIn("max-parallel: 9", BATCH)
         self.assertIn("timeout-minutes: 55", BATCH)
-        self.assertIn("20m", BATCH)
+        self.assertIn("35m", BATCH)
         self.assertIn("8m", BATCH)
         self.assertIn("timeout-minutes: 35", BATCH)
         self.assertIn("timeout-minutes: 10", BATCH)
