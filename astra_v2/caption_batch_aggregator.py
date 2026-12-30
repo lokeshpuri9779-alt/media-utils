@@ -18,6 +18,7 @@ from astra_v2.caption_duration_profiles import (
 )
 from astra_v2.github_local_story_generator import (
     LANES,
+    _fingerprint,
     accepted_unique_candidates,
     editorial_evidence_status,
     validate_candidate,
@@ -37,6 +38,130 @@ def _read_json(path: Path) -> dict:
     if not isinstance(value, dict):
         raise ValueError("expected a JSON object")
     return value
+
+
+
+def _parse_history_jsonl(text: str, source: str = "history") -> list[tuple[str, dict]]:
+    """Parse every nonblank history line and require a stable story identity."""
+    parsed = []
+    for line_number, line in enumerate(str(text).splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{source}: corrupt JSON on line {line_number}") from exc
+        if not isinstance(row, dict):
+            raise ValueError(f"{source}: line {line_number} must be a JSON object")
+        premise = row.get("premise")
+        if not isinstance(premise, str) or not premise.strip():
+            raise ValueError(f"{source}: line {line_number} is missing a non-empty premise")
+        fingerprints = [
+            value for value in (row.get("fingerprint"), row.get("premise_fingerprint"))
+            if value not in (None, "")
+        ]
+        if any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
+               for value in fingerprints):
+            raise ValueError(f"{source}: line {line_number} has an invalid story fingerprint")
+        if len(set(fingerprints)) > 1:
+            raise ValueError(f"{source}: line {line_number} has conflicting story fingerprints")
+        assets = row.get("visual_asset_fingerprints", [])
+        if (not isinstance(assets, list)
+                or any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value)
+                       for value in assets)
+                or len(set(assets)) != len(assets)):
+            raise ValueError(f"{source}: line {line_number} has invalid visual asset fingerprints")
+        computed_fingerprint = _fingerprint(premise)
+        if fingerprints and fingerprints[0] != computed_fingerprint:
+            raise ValueError(f"{source}: line {line_number} story fingerprint does not match its premise")
+        fingerprint = fingerprints[0] if fingerprints else computed_fingerprint
+        parsed.append((fingerprint, row))
+    return parsed
+
+
+def _merge_duplicate_history_rows(left: dict, right: dict, fingerprint: str) -> dict:
+    """Merge duplicate story records without silently discarding conflicting data."""
+    merged = dict(left)
+    for key in sorted(set(left) | set(right)):
+        if key not in right:
+            continue
+        incoming = right[key]
+        if key not in merged or merged[key] in (None, "", [], {}):
+            merged[key] = incoming
+            continue
+        current = merged[key]
+        if key == "visual_asset_fingerprints":
+            if (not isinstance(current, list) or not isinstance(incoming, list)
+                    or any(not isinstance(item, str) or not re.fullmatch(r"[0-9a-f]{64}", item)
+                           for item in current + incoming)):
+                raise ValueError(f"invalid visual asset fingerprints for {fingerprint}")
+            merged[key] = sorted(set(current) | set(incoming))
+            continue
+        if current == incoming:
+            continue
+        current_empty = current in (None, "", [], {})
+        incoming_empty = incoming in (None, "", [], {})
+        if current_empty and incoming_empty:
+            merged[key] = min((current, incoming), key=lambda value: json.dumps(value, sort_keys=True))
+            continue
+        if current_empty:
+            merged[key] = incoming
+            continue
+        if incoming_empty:
+            continue
+        if key == "status":
+            rank = {"pending_render": 0, "render_verified": 1}
+            if current not in rank or incoming not in rank:
+                raise ValueError(f"conflicting history status for fingerprint {fingerprint}")
+            merged[key] = max((current, incoming), key=lambda value: rank[value])
+            continue
+        raise ValueError(f"conflicting history field {key!r} for fingerprint {fingerprint}")
+    return merged
+
+
+def merge_story_history_jsonl(remote_text: str, proposed_text: str) -> str:
+    """Deterministically union remote and proposed history by stable story hash.
+
+    Malformed records and incompatible duplicate records fail closed. A verified
+    render upgrades a pending registration; visual asset hashes are unioned.
+    """
+    by_fingerprint = {}
+    for source, text in (("remote history", remote_text), ("proposed history", proposed_text)):
+        for fingerprint, row in _parse_history_jsonl(text, source):
+            row = dict(row)
+            existing = by_fingerprint.get(fingerprint)
+            if existing is None:
+                by_fingerprint[fingerprint] = row
+            else:
+                by_fingerprint[fingerprint] = _merge_duplicate_history_rows(
+                    existing, row, fingerprint
+                )
+            canonical = by_fingerprint[fingerprint]
+            canonical_fingerprint = canonical.get("fingerprint")
+            premise_fingerprint = canonical.get("premise_fingerprint")
+            if canonical_fingerprint not in (None, "", fingerprint):
+                raise ValueError(f"conflicting fingerprint for story {fingerprint}")
+            if premise_fingerprint not in (None, "", fingerprint):
+                raise ValueError(f"conflicting premise fingerprint for story {fingerprint}")
+            canonical["fingerprint"] = fingerprint
+    return "".join(
+        json.dumps(by_fingerprint[fingerprint], ensure_ascii=False, sort_keys=True) + "\n"
+        for fingerprint in sorted(by_fingerprint)
+    )
+
+
+def merge_story_history_files(remote_path: str | Path, proposed_path: str | Path,
+                              output_path: str | Path) -> int:
+    """Merge two JSONL snapshots into output_path; return the unique record count."""
+    remote_path = Path(remote_path)
+    proposed_path = Path(proposed_path)
+    output_path = Path(output_path)
+    remote_text = remote_path.read_text(encoding="utf-8") if remote_path.exists() else ""
+    proposed_text = proposed_path.read_text(encoding="utf-8") if proposed_path.exists() else ""
+    merged = merge_story_history_jsonl(remote_text, proposed_text)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(merged, encoding="utf-8")
+    return len([line for line in merged.splitlines() if line.strip()])
 
 
 def probe_video_duration(video_path: Path) -> float:
@@ -538,18 +663,19 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
     batch_dir.mkdir(parents=True, exist_ok=True)
 
     history_rows = []
+    history_error = None
     if history_path.exists():
-        for line_number, line in enumerate(history_path.read_text(encoding="utf-8").splitlines(), 1):
-            if not line.strip():
-                continue
-            try:
-                row = json.loads(line)
-            except json.JSONDecodeError as exc:
-                raise ValueError(f"Corrupt history JSON on line {line_number}") from exc
-            if not isinstance(row, dict):
-                raise ValueError(f"Originality history line {line_number} must be a JSON object")
-            if row.get("premise"):
-                history_rows.append(row)
+        try:
+            history_rows = [
+                row for _, row in _parse_history_jsonl(
+                    history_path.read_text(encoding="utf-8"), str(history_path)
+                )
+            ]
+        except (OSError, ValueError) as exc:
+            # Keep lane diagnostics and the review artifact available even when
+            # durable history is corrupt. Persistence remains blocked below.
+            history_error = str(exc)
+            history_rows = []
 
     candidate_paths = sorted(batch_dir.glob("**/candidate.json"))
     verified = []
@@ -658,7 +784,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         }
         for candidate in accepted
     ]
-    if added:
+    if added and history_error is None:
         for row in added:
             matches = [
                 index for index in pending_registration_indexes
@@ -730,9 +856,18 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "verified_packages": package_checks,
         "review_only": True,
         "published": False,
-        "history_merge_blocked": not bool(added),
+        "lane_render_status": "complete" if batch_complete else "partial_or_failed",
+        "history_comparison_available": history_error is None,
+        "history_persistence_status": (
+            "blocked_invalid_history" if history_error
+            else "pending_persistence" if added
+            else "no_change"
+        ),
+        "history_persistence_error": history_error,
+        "history_merge_blocked": bool(history_error) or not bool(added),
         "history_merge_status": (
-            "recorded_verified_unique_candidates" if added
+            "blocked_invalid_history" if history_error
+            else "recorded_verified_unique_candidates" if added
             else "no_verified_unique_candidates_to_record"
         ),
     }

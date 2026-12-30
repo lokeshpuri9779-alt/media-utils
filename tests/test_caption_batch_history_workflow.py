@@ -13,17 +13,21 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         )
         self.assertLess(refresh, aggregate)
 
-    def test_stale_history_proposals_are_not_rebased_and_retried(self):
+    def test_stale_history_proposals_are_merged_against_latest_remote_on_retry(self):
         workflow = Path(
             ".github/workflows/astra-parallel-caption-batch.yml"
         ).read_text(encoding="utf-8")
         push_step = workflow.split(
-            "- name: Commit shared originality history without rebasing stale proposals",
+            "- name: Persist shared originality history with deterministic merge and retry",
             1,
-        )[1]
+        )[1].split("- name: Record history persistence outcome", 1)[0]
+        self.assertIn("for attempt in 1 2 3", push_step)
+        self.assertIn("git fetch origin main", push_step)
+        self.assertIn("git reset --hard origin/main", push_step)
+        self.assertIn("merge_story_history_files", push_step)
         self.assertIn("git push origin HEAD:main", push_step)
         self.assertNotIn("git rebase origin/main", push_step)
-        self.assertNotIn("for attempt in 1 2 3", push_step)
+        self.assertIn('write_status "failed_retry_exhausted"', push_step)
 
 
     def test_same_lane_retries_are_serialized_without_global_batch_lock(self):
@@ -84,6 +88,20 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
         self.assertIn("imageio_ffmpeg.get_ffmpeg_exe()", bootstrap)
         self.assertIn('echo "$RUNNER_TEMP/astra-ffmpeg-bin" >> "$GITHUB_PATH"', bootstrap)
         self.assertNotIn("apt-get", bootstrap)
+
+    def test_batch_report_separates_render_success_from_history_persistence(self):
+        workflow = Path(
+            ".github/workflows/astra-parallel-caption-batch.yml"
+        ).read_text(encoding="utf-8")
+        outcome = workflow.split(
+            "- name: Record history persistence outcome in batch report",
+            1,
+        )[1].split("- name: Publish final history persistence status", 1)[0]
+        self.assertIn("if: always()", outcome)
+        self.assertIn('report["history_persistence_status"] = status', outcome)
+        self.assertIn('report["history_persistence_succeeded"]', outcome)
+        self.assertIn('report["review_only"] = True', outcome)
+        self.assertIn('report["published"] = False', outcome)
 
     def test_batch_report_upload_survives_history_push_failure(self):
         workflow = Path(

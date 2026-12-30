@@ -1,4 +1,5 @@
 import json
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -9,6 +10,7 @@ from astra_v2.caption_batch_aggregator import (
     cross_lane_title_collision_diagnostics, editorial_evidence_diagnostics,
     claim_language_diagnostics, claim_source_overlap_diagnostics,
     source_alignment_manifest, accepted_unique_candidates, main, render_github_step_summary,
+    merge_story_history_jsonl,
 )
 from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES, _fingerprint, _words
 
@@ -1117,6 +1119,215 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             claim["classification"] == "human_source_review_required"
             for claim in manifest["claims"]
         ))
+
+
+    def test_deterministic_history_merge_preserves_concurrent_additions(self):
+        from astra_v2.caption_batch_aggregator import merge_story_history_jsonl
+
+        first_premise = "A lighthouse keeper records unusual tides."
+        second_premise = "A student maps a hidden underground river."
+        first = {"title": "Lighthouse Tides", "premise": first_premise,
+                 "fingerprint": _fingerprint(first_premise)}
+        second = {"title": "Hidden River", "premise": second_premise,
+                  "fingerprint": _fingerprint(second_premise)}
+        remote = json.dumps(first) + "\n"
+        proposed = json.dumps(first) + "\n" + json.dumps(second) + "\n"
+
+        merged = merge_story_history_jsonl(remote, proposed)
+        rows = [json.loads(line) for line in merged.splitlines()]
+
+        self.assertEqual(len(rows), 2)
+        self.assertEqual(
+            {row["fingerprint"] for row in rows},
+            {first["fingerprint"], second["fingerprint"]},
+        )
+        self.assertEqual(
+            merged,
+            merge_story_history_jsonl(proposed, remote),
+            "union output must not depend on input order",
+        )
+
+    def test_duplicate_history_hashes_upgrade_status_and_union_visual_assets(self):
+        from astra_v2.caption_batch_aggregator import merge_story_history_jsonl
+
+        premise = "A lighthouse keeper records unusual tides."
+        fingerprint = _fingerprint(premise)
+        pending = {
+            "title": "Lighthouse Tides", "premise": premise,
+            "fingerprint": fingerprint, "content_id": "rayvan-" + fingerprint[:20],
+            "status": "pending_render", "visual_asset_fingerprints": ["b" * 64],
+        }
+        verified = {
+            "title": "Lighthouse Tides", "premise": premise,
+            "fingerprint": fingerprint, "content_id": "rayvan-" + fingerprint[:20],
+            "status": "render_verified", "visual_asset_fingerprints": ["a" * 64],
+        }
+
+        merged = merge_story_history_jsonl(
+            json.dumps(pending) + "\n", json.dumps(verified) + "\n"
+        )
+        rows = [json.loads(line) for line in merged.splitlines()]
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["status"], "render_verified")
+        self.assertEqual(rows[0]["visual_asset_fingerprints"], ["a" * 64, "b" * 64])
+
+    def test_history_merge_rejects_malformed_or_unidentifiable_records(self):
+        from astra_v2.caption_batch_aggregator import merge_story_history_jsonl
+
+        malformed = (
+            "{not-json}\n",
+            json.dumps(["not", "an", "object"]) + "\n",
+            json.dumps({"title": "Missing premise"}) + "\n",
+            json.dumps({"title": "Bad hash", "premise": "A story", "fingerprint": "bad"}) + "\n",
+            json.dumps({"title": "Mismatched hash", "premise": "A story", "fingerprint": "a" * 64}) + "\n",
+        )
+        for content in malformed:
+            with self.subTest(content=content):
+                with self.assertRaises(ValueError):
+                    merge_story_history_jsonl("", content)
+
+    def test_history_merge_fails_closed_on_conflicting_duplicate_fields(self):
+        from astra_v2.caption_batch_aggregator import merge_story_history_jsonl
+
+        premise = "A lighthouse keeper records unusual tides."
+        fingerprint = _fingerprint(premise)
+        left = {"title": "Lighthouse Tides", "premise": premise,
+                "fingerprint": fingerprint, "content_id": "rayvan-" + fingerprint[:20]}
+        right = {**left, "content_id": "different-content-id"}
+        with self.assertRaisesRegex(ValueError, "conflicting history field"):
+            merge_story_history_jsonl(json.dumps(left), json.dumps(right))
+
+    def test_retry_merge_after_remote_update_preserves_both_writers(self):
+        from astra_v2.caption_batch_aggregator import merge_story_history_jsonl
+
+        rows = []
+        for title, premise in (
+            ("Base", "The base story about a lighthouse."),
+            ("Batch", "The batch story about a mountain observatory."),
+            ("Publisher", "The publisher story about a river crossing."),
+        ):
+            rows.append({"title": title, "premise": premise, "fingerprint": _fingerprint(premise)})
+        base = json.dumps(rows[0]) + "\n"
+        proposed = merge_story_history_jsonl(base, base + json.dumps(rows[1]) + "\n")
+        # Simulate a competing publisher commit arriving before the batch push.
+        updated_remote = base + json.dumps(rows[2]) + "\n"
+
+        retried = merge_story_history_jsonl(updated_remote, proposed)
+        fingerprints = {json.loads(line)["fingerprint"] for line in retried.splitlines()}
+
+        self.assertEqual(fingerprints, {row["fingerprint"] for row in rows})
+
+    def test_competing_publisher_and_batch_git_pushes_both_survive_retry(self):
+        from astra_v2.caption_batch_aggregator import merge_story_history_files
+
+        def git(cwd, *args, check=True):
+            return subprocess.run(
+                ["git", *args], cwd=cwd, check=check,
+                capture_output=True, text=True,
+            )
+
+        def commit_identity(cwd):
+            git(cwd, "config", "user.name", "ASTRA test")
+            git(cwd, "config", "user.email", "astra-test@example.invalid")
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            remote = root / "remote.git"
+            initial = root / "initial"
+            batch = root / "batch"
+            publisher = root / "publisher"
+            git(root, "init", "--bare", str(remote))
+            git(root, "clone", str(remote), str(initial))
+            commit_identity(initial)
+            git(initial, "checkout", "-b", "main")
+
+            def record(title, premise):
+                return {
+                    "title": title, "premise": premise,
+                    "fingerprint": _fingerprint(premise),
+                }
+
+            base = record("Base", "The base story about a lighthouse.")
+            batch_record = record("Batch", "The batch story about a mountain observatory.")
+            publisher_record = record("Publisher", "The publisher story about a river crossing.")
+            history = initial / "data" / "story_history.jsonl"
+            history.parent.mkdir(parents=True)
+            history.write_text(json.dumps(base) + "\n", encoding="utf-8")
+            git(initial, "add", "data/story_history.jsonl")
+            git(initial, "commit", "-m", "Initialize story history")
+            git(initial, "push", "-u", "origin", "main")
+            git(root, "--git-dir", str(remote), "symbolic-ref", "HEAD", "refs/heads/main")
+
+            git(root, "clone", str(remote), str(batch))
+            git(root, "clone", str(remote), str(publisher))
+            commit_identity(batch)
+            commit_identity(publisher)
+
+            batch_history = batch / "data" / "story_history.jsonl"
+            batch_history.write_text(
+                json.dumps(base) + "\n" + json.dumps(batch_record) + "\n",
+                encoding="utf-8",
+            )
+            git(batch, "add", "data/story_history.jsonl")
+            git(batch, "commit", "-m", "Caption batch appends story")
+
+            publisher_history = publisher / "data" / "story_history.jsonl"
+            publisher_history.write_text(
+                json.dumps(base) + "\n" + json.dumps(publisher_record) + "\n",
+                encoding="utf-8",
+            )
+            git(publisher, "add", "data/story_history.jsonl")
+            git(publisher, "commit", "-m", "Publisher appends story")
+            git(publisher, "push", "origin", "HEAD:main")
+
+            proposed = root / "batch-proposal.jsonl"
+            proposed.write_text(batch_history.read_text(encoding="utf-8"), encoding="utf-8")
+            stale_push = git(batch, "push", "origin", "HEAD:main", check=False)
+            self.assertNotEqual(stale_push.returncode, 0, "stale batch push must be rejected")
+
+            git(batch, "fetch", "origin", "main")
+            git(batch, "reset", "--hard", "origin/main")
+            remote_snapshot = root / "remote-history.jsonl"
+            remote_snapshot.write_text(
+                git(batch, "show", "origin/main:data/story_history.jsonl").stdout,
+                encoding="utf-8",
+            )
+            merge_story_history_files(
+                remote_snapshot, proposed, batch / "data" / "story_history.jsonl"
+            )
+            git(batch, "add", "data/story_history.jsonl")
+            git(batch, "commit", "-m", "Retry merged ASTRA story history")
+            git(batch, "push", "origin", "HEAD:main")
+
+            durable = git(root, "--git-dir", str(remote), "show", "main:data/story_history.jsonl").stdout
+            durable_fingerprints = {
+                json.loads(line)["fingerprint"] for line in durable.splitlines()
+            }
+            self.assertEqual(
+                durable_fingerprints,
+                {base["fingerprint"], batch_record["fingerprint"], publisher_record["fingerprint"]},
+            )
+
+    def test_invalid_history_still_produces_lane_report_and_blocks_persistence(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            batch = root / "batch"
+            write_package(batch, "lane-one")
+            history = root / "history.jsonl"
+            malformed_history = "{not-json}\n"
+            history.write_text(malformed_history, encoding="utf-8")
+
+            report = aggregate_batch(history, batch, 808, "success")
+
+            self.assertEqual(report["rendered_packages_verified"], 1)
+            self.assertEqual(report["lane_render_status"], "partial_or_failed")
+            self.assertFalse(report["history_comparison_available"])
+            self.assertEqual(report["history_persistence_status"], "blocked_invalid_history")
+            self.assertTrue(report["history_merge_blocked"])
+            self.assertTrue(report["history_persistence_error"])
+            self.assertEqual(history.read_text(encoding="utf-8"), malformed_history)
+            self.assertTrue((batch / "batch-report.json").is_file())
 
 
 if __name__ == "__main__":
