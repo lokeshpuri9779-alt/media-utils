@@ -71,7 +71,10 @@ def _parse_history_jsonl(text: str, source: str = "history") -> list[tuple[str, 
                        for value in assets)
                 or len(set(assets)) != len(assets)):
             raise ValueError(f"{source}: line {line_number} has invalid visual asset fingerprints")
-        fingerprint = fingerprints[0] if fingerprints else _fingerprint(premise)
+        computed_fingerprint = _fingerprint(premise)
+        if fingerprints and fingerprints[0] != computed_fingerprint:
+            raise ValueError(f"{source}: line {line_number} story fingerprint does not match its premise")
+        fingerprint = fingerprints[0] if fingerprints else computed_fingerprint
         parsed.append((fingerprint, row))
     return parsed
 
