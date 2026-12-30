@@ -14,7 +14,8 @@ permissions:
 
 concurrency:
   # Share the publisher lock so dry-run coordination cannot overlap a live single-item upload.
-  group: astra-v2-publishing
+  group: astra-shared-state-writer
+  queue: max
   cancel-in-progress: false
 
 jobs:
