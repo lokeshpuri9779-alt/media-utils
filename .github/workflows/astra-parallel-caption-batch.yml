@@ -419,21 +419,142 @@ jobs:
               output.write(summary)
           PY
 
-      - name: Commit shared originality history without rebasing stale proposals
+      - name: Persist shared originality history with deterministic merge and retry
+        id: persist_history
+        shell: bash
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if [ -s data/story_history.jsonl ]; then
-            git add data/story_history.jsonl
-            if ! git diff --cached --quiet; then
-              git commit -m "Record ASTRA parallel batch story fingerprints"
-              # A concurrent main update must fail this non-forced push. Never
-              # rebase an already-deduplicated history proposal onto newer history.
-              git push origin HEAD:main
-            fi
-          else
-            echo "No successful candidates; originality history unchanged."
+          set -euo pipefail
+          report="batch-output/batch-report.json"
+          proposed="$RUNNER_TEMP/astra-proposed-story-history.jsonl"
+          remote="$RUNNER_TEMP/astra-remote-story-history.jsonl"
+
+          if [ ! -s "$report" ]; then
+            echo "status=aggregation_failed" >> "$GITHUB_OUTPUT"
+            echo "::error::Batch report missing; refusing to persist unverified history."
+            exit 1
           fi
+          history_status="$(python - "$report" <<'PY'
+          import json, sys
+          from pathlib import Path
+          report = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          print(report.get("history_persistence_status", "unknown"))
+          PY
+          )"
+          if [ "$history_status" = "blocked_invalid_history" ]; then
+            echo "status=blocked_invalid_history" >> "$GITHUB_OUTPUT"
+            echo "::error::Existing story history is malformed; preserving it and blocking persistence."
+            exit 1
+          fi
+          if [ "$history_status" = "no_change" ]; then
+            echo "status=no_change" >> "$GITHUB_OUTPUT"
+            echo "No verified unique story records need persistence."
+            exit 0
+          fi
+          if [ "$history_status" != "pending_persistence" ] || [ ! -s data/story_history.jsonl ]; then
+            echo "status=aggregation_failed" >> "$GITHUB_OUTPUT"
+            echo "::error::Aggregator did not produce a valid proposed history."
+            exit 1
+          fi
+
+          # Keep the batch proposal outside the worktree: each retry starts from
+          # the newest remote main and unions that snapshot with these records.
+          cp data/story_history.jsonl "$proposed"
+          for attempt in 1 2 3; do
+            if ! git fetch origin main; then
+              echo "::warning::Could not fetch main on persistence attempt $attempt."
+              sleep "$attempt"
+              continue
+            fi
+            git reset --hard origin/main
+            if git cat-file -e origin/main:data/story_history.jsonl 2>/dev/null; then
+              git show origin/main:data/story_history.jsonl > "$remote"
+            else
+              : > "$remote"
+            fi
+            if ! python - "$remote" "$proposed" data/story_history.jsonl <<'PY'
+          import sys
+          from astra_v2.caption_batch_aggregator import merge_story_history_files
+          count = merge_story_history_files(sys.argv[1], sys.argv[2], sys.argv[3])
+          print("ASTRA_MERGED_UNIQUE_HISTORY_RECORDS=" + str(count))
+          PY
+            then
+              echo "status=merge_validation_failed" >> "$GITHUB_OUTPUT"
+              echo "::error::Deterministic history merge rejected malformed or conflicting records."
+              exit 1
+            fi
+            git add -- data/story_history.jsonl
+            if git diff --cached --quiet; then
+              echo "status=no_change" >> "$GITHUB_OUTPUT"
+              echo "Remote history already contains every proposed story fingerprint."
+              exit 0
+            fi
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            if ! git commit -m "Record ASTRA parallel batch story fingerprints"; then
+              echo "status=persistence_failed" >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
+            if git push origin HEAD:main; then
+              echo "status=persisted" >> "$GITHUB_OUTPUT"
+              echo "ASTRA_HISTORY_PERSISTENCE=persisted"
+              exit 0
+            fi
+            echo "::warning::Main advanced or push failed on attempt $attempt; rebuilding from latest remote."
+            sleep "$attempt"
+          done
+          echo "status=failed_retry_exhausted" >> "$GITHUB_OUTPUT"
+          echo "::error::History persistence failed after three fresh-remote merge attempts."
+          exit 1
+
+      - name: Record history persistence outcome in batch report
+        if: always()
+        env:
+          PERSISTENCE_STATUS: ${{ steps.persist_history.outputs.status }}
+          BATCH_RESULT: ${{ needs.generate-and-render.result }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report_path = Path("batch-output/batch-report.json")
+          if report_path.is_file():
+              try:
+                  report = json.loads(report_path.read_text(encoding="utf-8"))
+              except (OSError, json.JSONDecodeError):
+                  report = {}
+          else:
+              report = {}
+          status = os.environ.get("PERSISTENCE_STATUS") or "aggregation_failed"
+          report.setdefault("run_id", os.environ["RUN_ID"])
+          report.setdefault("batch_result", os.environ.get("BATCH_RESULT", "unknown"))
+          report.setdefault("candidate_files_found", 0)
+          report.setdefault("rendered_packages_verified", 0)
+          report.setdefault("batch_complete", False)
+          report.setdefault("lane_render_status", "partial_or_failed")
+          report["history_persistence_status"] = status
+          report["history_persistence_succeeded"] = status in {"persisted", "no_change"}
+          report["review_only"] = True
+          report["published"] = False
+          report_path.parent.mkdir(parents=True, exist_ok=True)
+          report_path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print("ASTRA_LANE_RENDER_STATUS=" + str(report["lane_render_status"]))
+          print("ASTRA_HISTORY_PERSISTENCE_STATUS=" + status)
+          PY
+
+      - name: Publish final history persistence status to Actions summary
+        if: always()
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("batch-output/batch-report.json")
+          report = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as output:
+              output.write("\\n## History persistence\\n\\n")
+              output.write("- Lane render status: `" + str(report.get("lane_render_status", "unknown")) + "`\\n")
+              output.write("- History persistence status: `" + str(report.get("history_persistence_status", "unknown")) + "`\\n")
+              output.write("- Published: `false` (review-only)\\n")
+          PY
 
       - name: Upload batch report
         if: always()
