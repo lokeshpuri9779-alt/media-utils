@@ -125,6 +125,20 @@ class CinematicCaptionVisualTests(unittest.TestCase):
                 )
                 self.assertTrue(path.is_file())
 
+    def test_caption_chunks_split_by_actual_width_before_rendering(self):
+        from astra_v2.caption_only_renderer import caption_chunks
+
+        phrase = " ".join(["supercalifragilisticexpialidocious"] * 5) + "."
+        chunks = caption_chunks(phrase)
+        self.assertEqual(" ".join(chunks), phrase)
+        self.assertGreater(len(chunks), 1)
+        with tempfile.TemporaryDirectory() as temp:
+            for index, chunk in enumerate(chunks):
+                path = create_floating_caption(
+                    chunk, Path(temp) / f"width-caption-{index}.png", index
+                )
+                self.assertTrue(path.is_file())
+
     def test_caption_chunks_limit_cards_to_four_words(self):
         from astra_v2.caption_only_renderer import caption_chunks
 
