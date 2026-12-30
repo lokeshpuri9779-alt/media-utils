@@ -48,5 +48,3 @@ class ProtagonistIdentityTests(unittest.TestCase):
         self.assertNotIn("story_protagonist", story)
         self.assertEqual(story["story_beats"][0]["visual"], "door")
 
-
-if __.result?.commit_sha){} 
