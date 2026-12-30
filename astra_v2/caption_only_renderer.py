@@ -135,11 +135,11 @@ def caption_chunks(text: str, max_words: int = 5) -> list[str]:
     """Split narration into compact cards that fit the renderer's two-line limit."""
     if isinstance(max_words, bool) or not isinstance(max_words, int) or max_words < 1:
         raise ValueError("Maximum caption words must be a positive integer")
-    words = re.findall(r"\\S+", str(text).strip())
+    words = re.findall(r"\S+", str(text).strip())
     sentences, current = [], []
     for word in words:
         current.append(word)
-        if re.search(r"[.!?][\"')\\]]*$", word):
+        if re.search(r"[.!?][\"')\]]*$", word):
             sentences.append(current)
             current = []
     if current:
