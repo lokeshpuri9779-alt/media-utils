@@ -114,7 +114,7 @@ def actor_action_tracks(shot, cast):
         and authored_shot_action.strip().lower() != "idle"
     )
     inferred = (
-        infer_actor_actions(shot.get("speech), cast)
+        infer_actor_actions(shot.get("speech"), cast)
         if raw is None and not has_explicit_shot_action else {}
     )
     if not isinstance(raw, dict):
