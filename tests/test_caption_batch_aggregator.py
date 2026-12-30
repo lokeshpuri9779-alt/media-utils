@@ -1179,6 +1179,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             json.dumps(["not", "an", "object"]) + "\\n",
             json.dumps({"title": "Missing premise"}) + "\\n",
             json.dumps({"title": "Bad hash", "premise": "A story", "fingerprint": "bad"}) + "\\n",
+            json.dumps({"title": "Mismatched hash", "premise": "A story", "fingerprint": "a" * 64}) + "\\n",
         )
         for content in malformed:
             with self.subTest(content=content):
