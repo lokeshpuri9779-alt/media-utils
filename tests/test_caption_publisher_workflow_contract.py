@@ -7,6 +7,7 @@ from astra_v2.github_local_story_generator import LANES, ENGAGEMENT_FORMATS
 
 ROOT = Path(__file__).resolve().parents[1]
 BATCH = (ROOT / ".github/workflows/astra-parallel-caption-batch.yml").read_text()
+SINGLE_LANE = (ROOT / ".github/workflows/astra-local-story-to-caption.yml").read_text()
 PUBLISH = (ROOT / ".github/workflows/astra-caption-lane-publish.yml").read_text()
 RELEASE = (ROOT / ".github/workflows/astra-caption-release-bundle.yml").read_text()
 COORDINATOR = (ROOT / ".github/workflows/astra-caption-release-publish-coordinator.yml").read_text()
@@ -36,6 +37,13 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("max-parallel: 9", BATCH)
         self.assertIn("No YouTube upload.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
+
+    def test_all_direct_story_history_writers_share_one_concurrency_group(self):
+        aggregate = BATCH.split("  aggregate-history:", 1)[1]
+        self.assertIn("group: astra-caption-history", aggregate)
+        self.assertIn("group: astra-caption-history", SINGLE_LANE)
+        self.assertIn("cancel-in-progress: false", aggregate)
+        self.assertIn("cancel-in-progress: false", SINGLE_LANE)
 
     def test_batch_lane_registry_matches_generator_and_aggregator(self):
         expected = {
