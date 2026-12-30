@@ -1,8 +1,8 @@
 """Read-only queue of authored stories needing visual scene review.
 
-Renderer-incompatible scenes are emitted as scene-scoped art requests. The
-queue never rewrites, approves, or publishes a story; a generated background
-alone is not treated as character/action evidence.
+Renderer-incompatible scenes are emitted as scene-scoped art requests and,
+when the renderer can resolve the exact shot plan, a complete bounded repair
+packet. The queue never rewrites, approves, or publishes a story.
 """
 import json
 import os
