@@ -1415,7 +1415,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             {"title": "recent one"},
         ]
         exclusions = _historical_title_exclusions(history, limit=4)
-        self.assertEqual(exclusions[0], "Old Repeated Title")
+        self.assertIn("Old Repeated Title", exclusions)
+        self.assertLess(exclusions.index("Old Repeated Title"), exclusions.index("Earlier Unique Title"))
         self.assertIn("Recent Two", exclusions)
         self.assertIn("recent one", exclusions)
         self.assertEqual(len({title.casefold() for title in exclusions}), len(exclusions))
@@ -2032,8 +2033,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Earlier title 24", prompt)
         self.assertIn("Earlier premise 5", prompt)
         self.assertIn("Earlier premise 24", prompt)
-        self.assertNotIn("Earlier title 4", prompt)
-        self.assertNotIn("Earlier premise 4", prompt)
+        self.assertIn("Earlier title 4", prompt)  # Full-history title blacklist.
+        self.assertNotIn("Earlier premise 4", prompt)  # Premise context stays limited to 20 rows.
 
     def test_science_and_india_gk_prompts_require_direct_source_alignment(self):
         sources = [{
