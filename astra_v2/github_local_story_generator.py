@@ -1660,7 +1660,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
         attempt_started = time.monotonic()
         print(f"[ASTRA] Generation attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS} started", flush=True)
         prompt = _build_prompt(
-            lane, history, seed + attempt, sources, retry_feedback, duration_profile,
+            lane, history, _generation_seed(seed, attempt, retry_feedback), sources, retry_feedback, duration_profile,
             retry_candidate=retry_candidate,
         )
         try:
@@ -1704,7 +1704,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 **_generation_sampling_parameters(attempt, retry_feedback),
                 max_tokens=MAX_JSON_FALLBACK_TOKENS,
                 attempt_label=f"JSON fallback attempt {attempt + 1}/{MAX_GENERATION_ATTEMPTS}",
-                seed=seed + attempt,
+                seed=_generation_seed(seed, attempt, retry_feedback),
             )
             fallback_choices = fallback.get("choices") or []
             fallback_choice = fallback_choices[0] if fallback_choices else {}
