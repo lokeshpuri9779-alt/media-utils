@@ -6,6 +6,7 @@ All outputs remain subject to the existing full render and publication gates.
 """
 import hashlib
 import re
+from astra_v2.openai_creative import VISUALS
 from astra_v2.story_action_motion import infer_actor_actions
 from astra_v2.pillow_duo_stories import PLOTS as PILLOW_DUO_PLOTS
 from astra_v2.editorial_batch_oct2026 import PLOTS as EDITORIAL_OCT2026_PLOTS
@@ -968,6 +969,22 @@ STORY_ENVIRONMENTS = {
 }
 
 
+
+def _protagonist_visual_for_key(key):
+    """Return a supported animal only when the authored ID names it explicitly.
+
+    The legacy four-tuple visual value is a scene/prop cue (door, ship, book,
+    forest), not a character tag. Keep that cue intact and carry protagonist
+    identity in its own field. Unknown or unsupported IDs remain untagged.
+    """
+    normalized = str(key or "").casefold()
+    for species in sorted(VISUALS, key=len, reverse=True):
+        slug = species.replace(" ", "-")
+        if normalized == slug or normalized.startswith(slug + "-"):
+            return species
+    return None
+
+
 def catalog(excluded_ids=None, excluded_titles=None, limit=512, excluded_plot_hashes=None, history=None, include_drafts=False, include_expansion=False):
     excluded = set(excluded_ids or ())
     titles = {str(t).casefold().strip() for t in (excluded_titles or ())}
@@ -991,6 +1008,7 @@ def catalog(excluded_ids=None, excluded_titles=None, limit=512, excluded_plot_ha
     else:
         expanded = []
     for key, title, genre, beats in (AUTHORED_BATCH_DEC19_2026 + AUTHORED_BATCH_DEC11_2026 + AUTHORED_BATCH_RUNWAY_DEC2026 + AUTHORED_BATCH_DURATION_READY + AUTHORED_BATCH_526 + AUTHORED_BATCH_473 + AUTHORED_BATCH_424 + AUTHORED_BATCH_423 + AUTHORED_BATCH_422 + AUTHORED_BATCH_421 + AUTHORED_BATCH_420 + AUTHORED_BATCH_407 + AUTHORED_BATCH_364 + AUTHORED_BATCH_341 + AUTHORED_REPLENISHMENT_OCT2026 + PILLOW_DUO_PLOTS + PLOTS + REWRITTEN_PLOTS + NEW_AUTHORED_PLOTS + EDITORIAL_OCT2026_PLOTS + CROSSGENRE_DIRECTED_24 + (draft_catalog() if include_drafts else []) + expanded):
+        protagonist_visual = _protagonist_visual_for_key(key)
         # Reject malformed or weak authored arcs before any expensive render.
         if len(beats) != 4 or any(not isinstance(b, (tuple, list)) or len(b) != 4 for b in beats):
             continue
@@ -1007,6 +1025,7 @@ def catalog(excluded_ids=None, excluded_titles=None, limit=512, excluded_plot_ha
         seen_plots.add(fingerprint)
         result.append({
             "genre": "fiction", "kind": ("authored_causal_story" if key in AUTHORED_KEYS else "unreviewed_causal_draft"),
+            **({"story_protagonist": protagonist_visual} if protagonist_visual else {}),
             **({"story_environment": STORY_ENVIRONMENTS[key]} if key in STORY_ENVIRONMENTS else {}),
             "production_ready": key in AUTHORED_KEYS, "content_id": cid,
             "plot_fingerprint": fingerprint,

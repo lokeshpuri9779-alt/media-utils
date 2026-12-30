@@ -38,6 +38,12 @@ def select_subject(story, shot):
         if directed_characters:
             return directed_characters[0]
         return directed_matches[0][1]
+    # The authored story key supplies a stable protagonist independently of
+    # the legacy scene/prop cue. A character explicitly named in this beat
+    # still wins above; pronoun-only beats retain the authored lead.
+    protagonist = str(story.get("story_protagonist") or "").strip().lower()
+    if protagonist in characters:
+        return protagonist
     # A validated species tag is authoritative when it is explicitly present
     # in the visual prompt. This keeps the renderer's actor aligned with the
     # generation contract even if narration mentions a different animal first.
