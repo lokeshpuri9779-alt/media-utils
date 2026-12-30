@@ -81,7 +81,17 @@ def _merge_duplicate_history_rows(left: dict, right: dict, fingerprint: str) -> 
             merged[key] = incoming
             continue
         current = merged[key]
-        if incoming in (None, "", [], {}) or current == incoming:
+        if current == incoming:
+            continue
+        current_empty = current in (None, "", [], {})
+        incoming_empty = incoming in (None, "", [], {})
+        if current_empty and incoming_empty:
+            merged[key] = min((current, incoming), key=lambda value: json.dumps(value, sort_keys=True))
+            continue
+        if current_empty:
+            merged[key] = incoming
+            continue
+        if incoming_empty:
             continue
         if key == "status":
             rank = {"pending_render": 0, "render_verified": 1}
@@ -94,15 +104,6 @@ def _merge_duplicate_history_rows(left: dict, right: dict, fingerprint: str) -> 
                     or any(not isinstance(item, str) for item in current + incoming)):
                 raise ValueError(f"invalid visual asset fingerprints for {fingerprint}")
             merged[key] = sorted(set(current) | set(incoming))
-            continue
-        if key in {"title", "premise", "story_text"}:
-            variants_key = key + "_variants"
-            variants = set(merged.get(variants_key) or [])
-            if not all(isinstance(item, str) for item in variants):
-                raise ValueError(f"invalid {variants_key} for fingerprint {fingerprint}")
-            variants.update((str(current), str(incoming)))
-            merged[variants_key] = sorted(variants)
-            merged[key] = sorted(variants)[0]
             continue
         raise ValueError(f"conflicting history field {key!r} for fingerprint {fingerprint}")
     return merged
