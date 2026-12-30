@@ -96,7 +96,7 @@ class CaptionLaneStateReconcileTests(unittest.TestCase):
                     source,
                 )
                 self.assertIsNotNone(match, "workflow must declare explicit concurrency")
-                self.assertEqual(match.group(1).strip(), "astra-v2-publishing")
+                self.assertEqual(match.group(1).strip(), "astra-shared-state-writer")
                 self.assertEqual(match.group(2).strip(), "false")
 
     def test_updates_both_ledgers_and_daily_count(self):
