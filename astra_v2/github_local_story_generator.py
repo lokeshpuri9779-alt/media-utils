@@ -932,9 +932,24 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
                   retry_feedback: str | None = None,
                   duration_profile: str = LEGACY_REVIEW,
                   retry_candidate: dict | None = None) -> str:
+    # The validator rejects title reuse against the complete history, so the
+    # model must see every historical title, not only the recent premise window.
+    recent_history = [row for row in history[-8:] if isinstance(row, dict)]
     recent = [
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
-        for row in history[-20:]
+        for row in recent_history
+    ]
+    recent_titles = {
+        " ".join(str(row.get("title") or "").split()).casefold()
+        for row in recent_history
+    }
+    historical_titles = list(dict.fromkeys(
+        " ".join(str(row.get("title") or "").split())
+        for row in history
+        if isinstance(row, dict) and str(row.get("title") or "").strip()
+    ))
+    older_title_exclusions = [
+        title for title in historical_titles if title.casefold() not in recent_titles
     ]
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
@@ -1069,8 +1084,10 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "Make every line add new information; avoid filler, generic moral lessons, and generic calls to action. ",
         "Do not default every format to a quiz or rhetorical question; use the selected treatment naturally. ",
         "If a viewer question is included, make it natural and relevant. Use a specific title and accurate premise; there are no title or premise word-count gates. ",
-        "Do not repeat or closely imitate these recent ASTRA topics: ",
+        "Do not repeat or closely imitate these recent ASTRA topics (titles and premises): ",
         json.dumps(recent, ensure_ascii=False),
+        ". These are ALL previously used ASTRA titles outside that recent window; never reuse, lightly edit, or paraphrase any of them: ",
+        json.dumps(older_title_exclusions, ensure_ascii=False),
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. ",
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. ",
         "Each key maps to an object containing only speech. Do not omit any role or stop early. ",
