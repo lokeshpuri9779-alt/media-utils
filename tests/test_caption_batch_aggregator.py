@@ -1130,8 +1130,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                  "fingerprint": _fingerprint(first_premise)}
         second = {"title": "Hidden River", "premise": second_premise,
                   "fingerprint": _fingerprint(second_premise)}
-        remote = json.dumps(first) + "\\n"
-        proposed = json.dumps(first) + "\\n" + json.dumps(second) + "\\n"
+        remote = json.dumps(first) + "\n"
+        proposed = json.dumps(first) + "\n" + json.dumps(second) + "\n"
 
         merged = merge_story_history_jsonl(remote, proposed)
         rows = [json.loads(line) for line in merged.splitlines()]
@@ -1164,7 +1164,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         }
 
         merged = merge_story_history_jsonl(
-            json.dumps(pending) + "\\n", json.dumps(verified) + "\\n"
+            json.dumps(pending) + "\n", json.dumps(verified) + "\n"
         )
         rows = [json.loads(line) for line in merged.splitlines()]
 
@@ -1176,11 +1176,11 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
         from astra_v2.caption_batch_aggregator import merge_story_history_jsonl
 
         malformed = (
-            "{not-json}\\n",
-            json.dumps(["not", "an", "object"]) + "\\n",
-            json.dumps({"title": "Missing premise"}) + "\\n",
-            json.dumps({"title": "Bad hash", "premise": "A story", "fingerprint": "bad"}) + "\\n",
-            json.dumps({"title": "Mismatched hash", "premise": "A story", "fingerprint": "a" * 64}) + "\\n",
+            "{not-json}\n",
+            json.dumps(["not", "an", "object"]) + "\n",
+            json.dumps({"title": "Missing premise"}) + "\n",
+            json.dumps({"title": "Bad hash", "premise": "A story", "fingerprint": "bad"}) + "\n",
+            json.dumps({"title": "Mismatched hash", "premise": "A story", "fingerprint": "a" * 64}) + "\n",
         )
         for content in malformed:
             with self.subTest(content=content):
@@ -1208,10 +1208,10 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             ("Publisher", "The publisher story about a river crossing."),
         ):
             rows.append({"title": title, "premise": premise, "fingerprint": _fingerprint(premise)})
-        base = json.dumps(rows[0]) + "\\n"
-        proposed = merge_story_history_jsonl(base, base + json.dumps(rows[1]) + "\\n")
+        base = json.dumps(rows[0]) + "\n"
+        proposed = merge_story_history_jsonl(base, base + json.dumps(rows[1]) + "\n")
         # Simulate a competing publisher commit arriving before the batch push.
-        updated_remote = base + json.dumps(rows[2]) + "\\n"
+        updated_remote = base + json.dumps(rows[2]) + "\n"
 
         retried = merge_story_history_jsonl(updated_remote, proposed)
         fingerprints = {json.loads(line)["fingerprint"] for line in retried.splitlines()}
@@ -1253,7 +1253,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             publisher_record = record("Publisher", "The publisher story about a river crossing.")
             history = initial / "data" / "story_history.jsonl"
             history.parent.mkdir(parents=True)
-            history.write_text(json.dumps(base) + "\\n", encoding="utf-8")
+            history.write_text(json.dumps(base) + "\n", encoding="utf-8")
             git(initial, "add", "data/story_history.jsonl")
             git(initial, "commit", "-m", "Initialize story history")
             git(initial, "push", "-u", "origin", "main")
@@ -1266,7 +1266,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
 
             batch_history = batch / "data" / "story_history.jsonl"
             batch_history.write_text(
-                json.dumps(base) + "\\n" + json.dumps(batch_record) + "\\n",
+                json.dumps(base) + "\n" + json.dumps(batch_record) + "\n",
                 encoding="utf-8",
             )
             git(batch, "add", "data/story_history.jsonl")
@@ -1274,7 +1274,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
 
             publisher_history = publisher / "data" / "story_history.jsonl"
             publisher_history.write_text(
-                json.dumps(base) + "\\n" + json.dumps(publisher_record) + "\\n",
+                json.dumps(base) + "\n" + json.dumps(publisher_record) + "\n",
                 encoding="utf-8",
             )
             git(publisher, "add", "data/story_history.jsonl")
@@ -1315,7 +1315,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             batch = root / "batch"
             write_package(batch, "lane-one")
             history = root / "history.jsonl"
-            malformed_history = "{not-json}\\n"
+            malformed_history = "{not-json}\n"
             history.write_text(malformed_history, encoding="utf-8")
 
             report = aggregate_batch(history, batch, 808, "success")
