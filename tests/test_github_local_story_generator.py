@@ -1404,6 +1404,34 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("The Lighthouse That Signaled Back", feedback)
         self.assertIn("lighthouse", feedback)
 
+    def test_historical_title_exclusions_prioritize_old_repeated_titles_and_recent_titles(self):
+        from astra_v2.github_local_story_generator import _historical_title_exclusions
+        history = [
+            {"title": "Old Repeated Title"},
+            {"title": "Old Repeated Title"},
+            {"title": "Earlier Unique Title"},
+            {"title": "Recent One"},
+            {"title": "Recent Two"},
+            {"title": "recent one"},
+        ]
+        exclusions = _historical_title_exclusions(history, limit=4)
+        self.assertEqual(exclusions[0], "Old Repeated Title")
+        self.assertIn("Recent Two", exclusions)
+        self.assertIn("recent one", exclusions)
+        self.assertEqual(len({title.casefold() for title in exclusions}), len(exclusions))
+        self.assertEqual(_historical_title_exclusions(history, limit=0), [])
+
+    def test_prompt_includes_compact_full_history_title_exclusions(self):
+        history = [
+            {"title": "A Legacy Duplicate Title"},
+            {"title": "A Legacy Duplicate Title"},
+            {"title": "A Recent Topic", "premise": "A short premise."},
+        ]
+        prompt = _build_prompt("surprise", history, 17)
+        self.assertIn("GLOBAL TITLE EXCLUSIONS", prompt)
+        self.assertIn("A Legacy Duplicate Title", prompt)
+        self.assertIn("A Recent Topic", prompt)
+
     def test_duplicate_title_retry_feedback_names_conflicting_history_entry(self):
         from astra_v2.github_local_story_generator import _duplicate_retry_feedback
         parsed = {
