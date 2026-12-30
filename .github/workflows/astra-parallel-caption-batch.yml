@@ -424,12 +424,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          persistence_status_written=0
+          write_status() {
+            echo "status=$1" >> "$GITHUB_OUTPUT"
+            persistence_status_written=1
+          }
+          trap 'result=$?; if [ "$result" -ne 0 ] && [ "$persistence_status_written" -eq 0 ]; then write_status "persistence_failed"; fi' EXIT
           report="batch-output/batch-report.json"
           proposed="$RUNNER_TEMP/astra-proposed-story-history.jsonl"
           remote="$RUNNER_TEMP/astra-remote-story-history.jsonl"
 
           if [ ! -s "$report" ]; then
-            echo "status=aggregation_failed" >> "$GITHUB_OUTPUT"
+            write_status "aggregation_failed"
             echo "::error::Batch report missing; refusing to persist unverified history."
             exit 1
           fi
@@ -441,17 +447,17 @@ jobs:
           PY
           )"
           if [ "$history_status" = "blocked_invalid_history" ]; then
-            echo "status=blocked_invalid_history" >> "$GITHUB_OUTPUT"
+            write_status "blocked_invalid_history"
             echo "::error::Existing story history is malformed; preserving it and blocking persistence."
             exit 1
           fi
           if [ "$history_status" = "no_change" ]; then
-            echo "status=no_change" >> "$GITHUB_OUTPUT"
+            write_status "no_change"
             echo "No verified unique story records need persistence."
             exit 0
           fi
           if [ "$history_status" != "pending_persistence" ] || [ ! -s data/story_history.jsonl ]; then
-            echo "status=aggregation_failed" >> "$GITHUB_OUTPUT"
+            write_status "aggregation_failed"
             echo "::error::Aggregator did not produce a valid proposed history."
             exit 1
           fi
@@ -478,31 +484,31 @@ jobs:
           print("ASTRA_MERGED_UNIQUE_HISTORY_RECORDS=" + str(count))
           PY
             then
-              echo "status=merge_validation_failed" >> "$GITHUB_OUTPUT"
+              write_status "merge_validation_failed"
               echo "::error::Deterministic history merge rejected malformed or conflicting records."
               exit 1
             fi
             git add -- data/story_history.jsonl
             if git diff --cached --quiet; then
-              echo "status=no_change" >> "$GITHUB_OUTPUT"
+              write_status "no_change"
               echo "Remote history already contains every proposed story fingerprint."
               exit 0
             fi
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             if ! git commit -m "Record ASTRA parallel batch story fingerprints"; then
-              echo "status=persistence_failed" >> "$GITHUB_OUTPUT"
+              write_status "persistence_failed"
               exit 1
             fi
             if git push origin HEAD:main; then
-              echo "status=persisted" >> "$GITHUB_OUTPUT"
+              write_status "persisted"
               echo "ASTRA_HISTORY_PERSISTENCE=persisted"
               exit 0
             fi
             echo "::warning::Main advanced or push failed on attempt $attempt; rebuilding from latest remote."
             sleep "$attempt"
           done
-          echo "status=failed_retry_exhausted" >> "$GITHUB_OUTPUT"
+          write_status "failed_retry_exhausted"
           echo "::error::History persistence failed after three fresh-remote merge attempts."
           exit 1
 
