@@ -113,8 +113,28 @@ def _final_assembly_command(segment_list: Path, concat_path: Path, target: Path)
     ]
 
 
+def _caption_fits_two_lines(words: list[str], max_width: int = 900,
+                              font_size: int = 36) -> bool:
+    """Mirror the floating-caption renderer's narrowest permitted text layout."""
+    probe = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    font = _font(font_size)
+    lines, current = [], ""
+    for word in words:
+        candidate = f"{current} {word}".strip()
+        if probe.textbbox((0, 0), candidate, font=font)[2] > max_width and current:
+            lines.append(current)
+            current = word
+        else:
+            current = candidate
+    if current:
+        lines.append(current)
+    return len(lines) <= 2
+
+
 def caption_chunks(text: str, max_words: int = 5) -> list[str]:
-    """Split into compact, readable cards while preserving exact narration order."""
+    """Split narration into compact cards that fit the renderer's two-line limit."""
+    if isinstance(max_words, bool) or not isinstance(max_words, int) or max_words < 1:
+        raise ValueError("Maximum caption words must be a positive integer")
     words = re.findall(r"\S+", str(text).strip())
     sentences, current = [], []
     for word in words:
@@ -133,10 +153,19 @@ def caption_chunks(text: str, max_words: int = 5) -> list[str]:
         sizes = [base + 1] * extra + [base] * (group_count - extra)
         offset = 0
         for size in sizes:
-            chunks.append(" ".join(sentence[offset:offset + size]))
+            group = sentence[offset:offset + size]
             offset += size
+            # Preserve sentence order and balanced grouping, but split any
+            # card that would exceed two lines at the minimum readable size.
+            pending = [group]
+            while pending:
+                part = pending.pop(0)
+                if len(part) > 1 and not _caption_fits_two_lines(part):
+                    midpoint = len(part) // 2
+                    pending[0:0] = [part[:midpoint], part[midpoint:]]
+                else:
+                    chunks.append(" ".join(part))
     return [chunk for chunk in chunks if chunk]
-
 
 def _caption_durations(chunks: list[str], audio_duration: float) -> list[float]:
     """Estimate caption windows over one uninterrupted narration performance."""
