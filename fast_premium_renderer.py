@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-import json, math, subprocess, tempfile, time, re
+import json, math, os, subprocess, tempfile, time, re
 from pathlib import Path
 from PIL import Image
 
@@ -161,6 +161,58 @@ def _scene_preflight(plan: list[dict], resolved: list[dict]) -> dict:
     }
 
 
+def _framing_filter(fit: str) -> str:
+    # Static framing only: no Ken Burns, zoom or camera pan.
+    if fit in {'contain', 'wide'}:
+        return ("scale=1080:1920:force_original_aspect_ratio=decrease,"
+                "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x05080e")
+    return "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"
+
+
+def single_pass_command(ff, sources, durations, fits, ass, audio, out):
+    """One-encode alternative to per-scene clips + ASS re-encode.
+
+    The default path encodes every scene to libx264 CRF19, stream-copies the
+    concat, then re-encodes the whole video at CRF19 to burn ASS captions:
+    two lossy generations and roughly twice the encoder work. This builder
+    applies the identical per-scene framing/fades in a filtergraph, concats
+    in-filter, burns the same ASS file and encodes once at the same
+    preset/CRF. Opt-in only (ASTRA_FAST_PREMIUM_SINGLE_PASS=1) until it has
+    production A/B evidence; the default path is unchanged.
+    """
+    sources = [str(s) for s in sources]
+    durations = [float(d) for d in durations]
+    fits = [str(f or 'cover') for f in fits]
+    if not sources or not (len(sources) == len(durations) == len(fits)):
+        raise ValueError('single_pass_command needs equal non-empty scene lists')
+    if any(not math.isfinite(d) or d <= 0 for d in durations):
+        raise ValueError('single_pass_command durations must be positive')
+    cmd = [ff, '-hide_banner', '-loglevel', 'error', '-y']
+    for src, dur in zip(sources, durations):
+        cmd += ['-loop', '1', '-framerate', str(FPS), '-t', f'{dur:.3f}',
+                '-i', src]
+    cmd += ['-i', str(audio)]
+    chains = []
+    for i, (dur, fit) in enumerate(zip(durations, fits)):
+        fade_out = max(0.0, dur - 0.12)
+        chains.append(
+            f"[{i}:v]{_framing_filter(fit)},fps={FPS},"
+            f"trim=duration={dur:.3f},setpts=PTS-STARTPTS,"
+            f"fade=t=in:st=0:d=0.10,fade=t=out:st={fade_out:.3f}:d=0.12,"
+            f"format=yuv420p,settb=AVTB,setsar=1[v{i}]")
+    ass_filter = str(ass).replace('\\', '/').replace(':', '\\:')
+    chains.append(''.join(f'[v{i}]' for i in range(len(sources)))
+                  + f'concat=n={len(sources)}:v=1:a=0[vc]')
+    chains.append(f"[vc]ass='{ass_filter}'[vout]")
+    cmd += ['-filter_complex', ';'.join(chains),
+            '-map', '[vout]', '-map', f'{len(sources)}:a',
+            '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
+            '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
+            '-af', 'loudnorm=I=-14:TP=-1.0:LRA=7',
+            '-movflags', '+faststart', '-shortest', str(out)]
+    return cmd
+
+
 def render_fast_premium(out: Path, story: dict | None = None) -> dict:
     wall_start=time.perf_counter()
     story=story or next(x for x in catalog() if x.get('production_ready'))
@@ -196,7 +248,7 @@ def render_fast_premium(out: Path, story: dict | None = None) -> dict:
         audio=td/'mix.wav'
         audio_info=score_audio(plan,duration,genre,audio)
         ass=td/'captions.ass'; _write_ass(plan,ass)
-        clips=[]
+        scenes=[]
         for i,(shot,item) in enumerate(zip(plan,resolved)):
             src=_visual_input(item)
             dur=max(.25,float(shot['duration']))
@@ -212,51 +264,51 @@ def render_fast_premium(out: Path, story: dict | None = None) -> dict:
                 draw_visual(im,shot,float(shot['start'])+u,u,THEMES[genre][2])
                 im.save(still,'PNG')
                 src=str(still)
-            frames=max(1,int(math.ceil(dur*FPS)))
-            clip=td/f'scene-{i:02d}.mp4'
-            # Static framing only: no Ken Burns, zoom or camera pan.
             fit=str(shot.get('media_fit') or item.get('media_fit') or 'cover')
-            if fit in {'contain','wide'}:
-                framing=(
-                    "scale=1080:1920:force_original_aspect_ratio=decrease,"
-                    "pad=1080:1920:(ow-iw)/2:(oh-ih)/2:color=0x05080e"
-                )
-            else:
-                framing=(
-                    "scale=1080:1920:force_original_aspect_ratio=increase,"
-                    "crop=1080:1920"
-                )
+            scenes.append((src,dur,fit))
 
-            fade_out=max(0.0,dur-0.12)
-            vf=(
-                f"{framing},fps={FPS},"
-                f"fade=t=in:st=0:d=0.10,"
-                f"fade=t=out:st={fade_out:.3f}:d=0.12,"
-                f"format=yuv420p"
-            )
-            cmd=[ff,'-hide_banner','-loglevel','error','-y','-loop','1','-i',src,
-                 '-vf',vf,'-t',f'{dur:.3f}','-an','-c:v','libx264','-preset','veryfast',
-                 '-crf','19','-pix_fmt','yuv420p',str(clip)]
+        single_pass=os.environ.get('ASTRA_FAST_PREMIUM_SINGLE_PASS','0')=='1'
+        if single_pass:
+            # Opt-in: identical framing/fades/ASS/encoder settings, one
+            # lossy encode instead of per-scene encode + ASS re-encode.
+            subprocess.run(single_pass_command(
+                ff,[s[0] for s in scenes],[s[1] for s in scenes],
+                [s[2] for s in scenes],ass,audio,out),check=True)
+        else:
+            clips=[]
+            for i,(src,dur,fit) in enumerate(scenes):
+                clip=td/f'scene-{i:02d}.mp4'
+                fade_out=max(0.0,dur-0.12)
+                vf=(
+                    f"{_framing_filter(fit)},fps={FPS},"
+                    f"fade=t=in:st=0:d=0.10,"
+                    f"fade=t=out:st={fade_out:.3f}:d=0.12,"
+                    f"format=yuv420p"
+                )
+                cmd=[ff,'-hide_banner','-loglevel','error','-y','-loop','1','-i',src,
+                     '-vf',vf,'-t',f'{dur:.3f}','-an','-c:v','libx264','-preset','veryfast',
+                     '-crf','19','-pix_fmt','yuv420p',str(clip)]
+                subprocess.run(cmd,check=True)
+                clips.append(clip)
+
+            concat=td/'concat.txt'
+            concat.write_text(''.join(f"file '{p.as_posix()}'\n" for p in clips),encoding='utf-8')
+            silent=td/'silent.mp4'
+            subprocess.run([ff,'-hide_banner','-loglevel','error','-y','-f','concat','-safe','0',
+                            '-i',str(concat),'-c','copy',str(silent)],check=True)
+
+            # Burn ASS captions and mux the already-generated neural voice/music mix.
+            ass_filter=str(ass).replace('\\','/').replace(':','\\:')
+            cmd=[ff,'-hide_banner','-loglevel','error','-y','-i',str(silent),'-i',str(audio),
+                 '-vf',f"ass='{ass_filter}'",'-map','0:v','-map','1:a','-c:v','libx264',
+                 '-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
+                 '-af','loudnorm=I=-14:TP=-1.0:LRA=7','-movflags','+faststart','-shortest',str(out)]
             subprocess.run(cmd,check=True)
-            clips.append(clip)
-
-        concat=td/'concat.txt'
-        concat.write_text(''.join(f"file '{p.as_posix()}'\n" for p in clips),encoding='utf-8')
-        silent=td/'silent.mp4'
-        subprocess.run([ff,'-hide_banner','-loglevel','error','-y','-f','concat','-safe','0',
-                        '-i',str(concat),'-c','copy',str(silent)],check=True)
-
-        # Burn ASS captions and mux the already-generated neural voice/music mix.
-        ass_filter=str(ass).replace('\\','/').replace(':','\\:')
-        cmd=[ff,'-hide_banner','-loglevel','error','-y','-i',str(silent),'-i',str(audio),
-             '-vf',f"ass='{ass_filter}'",'-map','0:v','-map','1:a','-c:v','libx264',
-             '-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
-             '-af','loudnorm=I=-14:TP=-1.0:LRA=7','-movflags','+faststart','-shortest',str(out)]
-        subprocess.run(cmd,check=True)
 
     wall_seconds=round(time.perf_counter()-wall_start,3)
     return {
         'renderer':'ffmpeg-native-premium-v2',
+        'encode_passes':1 if single_pass else 2,
         'duration':round(duration,3),
         'render_wall_seconds':wall_seconds,
         'realtime_factor':round(wall_seconds/max(duration,.001),3),

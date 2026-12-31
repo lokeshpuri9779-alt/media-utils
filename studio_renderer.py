@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 import wave
 from functools import lru_cache
-from threading import local
+from threading import local, Lock
 
 import httpx
 import numpy as np
@@ -1726,12 +1726,57 @@ def prepare_media_cache(resolved, cache_dir='asset_cache'):
         out.append(r)
     return out
 
+# Fitted-media cache: composite_cached_asset runs per frame, but the fitted
+# result depends only on the cached file identity + fit mode + box. Caching
+# it avoids re-decoding and LANCZOS-resizing the same image ~1800 times per
+# Short. Cached images are read-only paste sources. ASTRA_ASSET_CACHE=0
+# disables it. Bounded; cleared wholesale when full (few assets per render).
+_FITTED_MEDIA_CACHE={}
+_FITTED_MEDIA_LOCK=Lock()
+_FITTED_MEDIA_CACHE_MAX=24
+
+
+def _fitted_cached_media(path,mode,box):
+    bw,bh=box[2]-box[0],box[3]-box[1]
+    cache_key=None
+    if os.environ.get('ASTRA_ASSET_CACHE','1')!='0':
+        try:
+            st=os.stat(path)
+            cache_key=(path,st.st_ino,st.st_size,st.st_mtime_ns,mode,box)
+        except OSError:
+            cache_key=None
+        if cache_key is not None:
+            with _FITTED_MEDIA_LOCK:
+                hit=_FITTED_MEDIA_CACHE.get(cache_key)
+            if hit is not None:
+                return hit
+    media=Image.open(path).convert('RGB')
+    if mode in {'contain','wide'}:
+        scale=min(bw/media.width,bh/media.height)
+        nw,nh=max(1,int(media.width*scale)),max(1,int(media.height*scale))
+        media=media.resize((nw,nh),Image.Resampling.LANCZOS)
+        stage=Image.new('RGB',(bw,bh),(5,8,14))
+        stage.paste(media,((bw-nw)//2,(bh-nh)//2))
+        media=stage
+    else:
+        scale=max(bw/media.width,bh/media.height)
+        nw,nh=max(1,int(media.width*scale)),max(1,int(media.height*scale))
+        media=media.resize((nw,nh),Image.Resampling.LANCZOS)
+        x=max(0,(nw-bw)//2); y=max(0,(nh-bh)//2)
+        media=media.crop((x,y,x+bw,y+bh))
+    if cache_key is not None:
+        with _FITTED_MEDIA_LOCK:
+            if len(_FITTED_MEDIA_CACHE)>=_FITTED_MEDIA_CACHE_MAX:
+                _FITTED_MEDIA_CACHE.clear()
+            _FITTED_MEDIA_CACHE[cache_key]=media
+    return media
+
+
 def composite_cached_asset(im,item,t=0.0,u=0.0,shot=None):
     """Composite only a previously validated cached image; malformed assets fail safely."""
     path=item.get('cache_image','')
     if not path or not os.path.isfile(path): return im
     try:
-        media=Image.open(path).convert('RGB')
         # Premium media occupies most of the vertical canvas. Diagrams and full
         # celestial discs use contain-fit so important information is never cropped.
         mode=str(item.get('media_fit') or 'cover')
@@ -1742,24 +1787,46 @@ def composite_cached_asset(im,item,t=0.0,u=0.0,shot=None):
             box=(0,165,1080,1505) if mode=='wide' else (0,125,1080,1515)
         else:
             box=(24,540,1056,1180) if mode=='wide' else (40,350,1040,1370)
-        bw,bh=box[2]-box[0],box[3]-box[1]
-        if mode in {'contain','wide'}:
-            scale=min(bw/media.width,bh/media.height)
-            nw,nh=max(1,int(media.width*scale)),max(1,int(media.height*scale))
-            media=media.resize((nw,nh),Image.Resampling.LANCZOS)
-            stage=Image.new('RGB',(bw,bh),(5,8,14))
-            stage.paste(media,((bw-nw)//2,(bh-nh)//2))
-            media=stage
-        else:
-            scale=max(bw/media.width,bh/media.height)
-            nw,nh=max(1,int(media.width*scale)),max(1,int(media.height*scale))
-            media=media.resize((nw,nh),Image.Resampling.LANCZOS)
-            x=max(0,(nw-bw)//2); y=max(0,(nh-bh)//2)
-            media=media.crop((x,y,x+bw,y+bh))
+        media=_fitted_cached_media(path,mode,box)
         im.paste(media,(box[0],box[1]))
     except Exception:
         return im
     return im
+
+
+# Encoder tuning (opt-in; production defaults unchanged).
+# Defaults preserve the historical single-threaded libx264 fast/CRF18 encode
+# exactly. Operators on free 2-vCPU runners may opt in via environment:
+#   ASTRA_ENCODER_THREADS=2     x264 threads (1-4)
+#   ASTRA_ENCODER_PRESET=veryfast  one of veryfast/faster/fast/medium
+#   ASTRA_ENCODER_CRF=18        16-19 only: never below the quality the
+#                               current fast-premium path already ships
+#                               (CRF19), so tuning cannot silently degrade
+#                               output below existing QA-accepted quality.
+_ENCODER_PRESETS=('veryfast','faster','fast','medium')
+
+
+def encoder_settings(frame_workers=1):
+    """Validated x264 settings; invalid opt-ins fail closed with ValueError."""
+    raw_threads=os.environ.get('ASTRA_ENCODER_THREADS','1')
+    try:
+        threads=int(raw_threads)
+    except (TypeError,ValueError) as exc:
+        raise ValueError('ASTRA_ENCODER_THREADS must be an integer') from exc
+    if not 1<=threads<=4:
+        raise ValueError('ASTRA_ENCODER_THREADS must be between 1 and 4')
+    preset=os.environ.get('ASTRA_ENCODER_PRESET','fast')
+    if preset not in _ENCODER_PRESETS:
+        raise ValueError('ASTRA_ENCODER_PRESET must be one of '+','.join(_ENCODER_PRESETS))
+    raw_crf=os.environ.get('ASTRA_ENCODER_CRF','18')
+    try:
+        crf=int(raw_crf)
+    except (TypeError,ValueError) as exc:
+        raise ValueError('ASTRA_ENCODER_CRF must be an integer') from exc
+    if not 16<=crf<=19:
+        raise ValueError('ASTRA_ENCODER_CRF must be between 16 and 19 (quality guardrail)')
+    return {'preset':preset,'crf':crf,'threads':threads,
+            'frame_workers':int(frame_workers)}
 
 
 def ingest_authorized_media(item, candidate, cache_dir='asset_cache'):
@@ -2146,13 +2213,17 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
         ffmpeg_wait_seconds=0.0
         from astra_v2.parallel_frame_renderer import configured_frame_workers, ordered_parallel_map
         frame_workers=configured_frame_workers()
-        # Keep the single ordered encoder at one thread in both serial and
-        # parallel modes; this avoids CPU oversubscription and makes A/B output
-        # comparison independent of encoder thread scheduling.
+        # Keep the single ordered encoder at one thread by default in both
+        # serial and parallel modes; this avoids CPU oversubscription and
+        # makes A/B output comparison independent of encoder thread
+        # scheduling. encoder_settings() only changes this on explicit
+        # ASTRA_ENCODER_* opt-in, within quality guardrails.
+        encoder=encoder_settings(frame_workers)
         cmd=[get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y',
              '-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','pipe:0',
-             '-i',str(audio),'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf','18',
-             '-threads','1','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
+             '-i',str(audio),'-map','0:v','-map','1:a','-c:v','libx264',
+             '-preset',encoder['preset'],'-crf',str(encoder['crf']),
+             '-threads',str(encoder['threads']),'-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
              '-af','loudnorm=I=-14:TP=-1.0:LRA=7','-movflags','+faststart','-shortest',str(out)]
         def compose_frame(index):
             frame_started=_time.perf_counter()
@@ -2220,6 +2291,7 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
                 'frame_composition_seconds':round(frame_composition_seconds,3),
                 'frame_render_wall_seconds':round(frame_render_wall_seconds,3),
                 'frame_worker_count':frame_workers,
+                'encoder':encoder,
                 'frame_source_sha256':frame_source_digest.hexdigest(),
                 'frame_pipe_write_seconds':round(frame_pipe_write_seconds,3),
                 'ffmpeg_finalize_seconds':round(ffmpeg_wait_seconds,3),
