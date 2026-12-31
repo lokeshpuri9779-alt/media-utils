@@ -429,6 +429,26 @@ class OmniRouteTests(unittest.TestCase):
                 self.assertIn("Never use human actors", correction)
                 self.assertIn("unsupported interactions", correction)
 
+
+    def test_openrouter_missing_narration_gets_bounded_correction_attempt(self):
+        data = {"title": "A Quiet Forest", "beats": []}
+        with patch.dict(os.environ, {
+            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
+            "ASTRA_OMNIROUTE_ORDER": "openrouter",
+            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
+        }, clear=True):
+            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
+                with patch("astra_v2.omniroute._validate", side_effect=[
+                    ValueError("OpenRouter narration is missing"),
+                    {"title": "validated"},
+                ]):
+                    result = omniroute.generate(set(), set())
+        self.assertEqual(result, {"title": "validated"})
+        self.assertEqual(request.call_count, 2)
+        correction = request.call_args_list[1].kwargs["retry_guidance"]
+        self.assertIn("Every beat MUST include", correction)
+        self.assertIn("speech", correction)
+
     def test_openrouter_empty_response_logs_shape_without_content(self):
         import json
         class Response:
@@ -482,6 +502,26 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("one concrete, simple visible action", correction)
         self.assertIn("Environment tag: <story_environment>", correction)
         self.assertIn("never omit visual_prompt", correction)
+
+
+    def test_groq_missing_narration_gets_bounded_correction_attempt(self):
+        data = {"title": "A Quiet Forest", "beats": []}
+        with patch.dict(os.environ, {
+            "ASTRA_GROQ_ENABLED": "1", "GROQ_API_KEY": "test",
+            "ASTRA_GROQ_FREE_CONFIRMED": "1",
+            "ASTRA_OMNIROUTE_ORDER": "groq",
+        }, clear=True):
+            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
+                with patch("astra_v2.omniroute._validate", side_effect=[
+                    ValueError("Groq narration is missing"),
+                    {"title": "validated"},
+                ]):
+                    result = omniroute.generate(set(), set())
+        self.assertEqual(result, {"title": "validated"})
+        self.assertEqual(request.call_count, 2)
+        correction = request.call_args_list[1].kwargs["retry_guidance"]
+        self.assertIn("Every beat MUST include", correction)
+        self.assertIn("speech", correction)
 
     def test_groq_enabled_only_after_free_plan_confirmation(self):
         with patch.dict(os.environ, {

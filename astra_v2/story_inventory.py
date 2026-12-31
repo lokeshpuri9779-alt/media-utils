@@ -15,13 +15,35 @@ def inventory(publisher_path="astra_v2_state.json", story_path="astra_story_hist
     reasons = Counter()
     approved = []
     seen = list(history)
+    # Structural/editorial checks do not replace exact publication identity
+    # checks. Keep the runway calculation aligned with story_inventory_audit.
+    seen_ids = {
+        str(item.get("content_id"))
+        for item in history
+        if isinstance(item, dict) and item.get("content_id")
+    }
+    seen_titles = {
+        str(item.get("title")).casefold().strip()
+        for item in history
+        if isinstance(item, dict) and item.get("title")
+    }
     for story in stories:
         issues = candidate_issues(story, seen)
+        content_id = str(story.get("content_id") or "")
+        title = str(story.get("title") or "").casefold().strip()
+        if content_id and content_id in seen_ids:
+            issues.append("already_used_content_id")
+        if title and title in seen_titles:
+            issues.append("already_used_title")
         if issues:
-            reasons.update(issues)
+            reasons.update(set(issues))
         else:
-            approved.append(story["content_id"])
+            approved.append(content_id)
             seen.append(story)
+            if content_id:
+                seen_ids.add(content_id)
+            if title:
+                seen_titles.add(title)
     return {
         "authored_candidates": len(stories),
         "history_records": len(history),

@@ -342,6 +342,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                     except ValueError as exc:
                         reason = str(exc)
                         environment_error = "story_environment must appear in visual_prompt" in reason
+                        narration_error = "narration is missing" in reason
                         visual_contract_error = any(marker in reason for marker in (
                             "requires a concrete visual_prompt",
                             "visual tag does not match the depicted animal",
@@ -357,7 +358,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "signal_graphic_does_not_depict_narrated_event",
                             "subject_icon_cannot_depict_narrated_interaction",
                         ))
-                        if attempt < 2 and (environment_error or visual_contract_error):
+                        if attempt < 2 and (environment_error or narration_error or visual_contract_error):
                             retry_guidance = _visual_retry_guidance(data, reason)
                             print("ASTRA_GROQ_VALIDATION_RETRY=" + str(attempt + 1))
                             continue
@@ -388,6 +389,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                     except ValueError as exc:
                         reason = str(exc)
                         environment_error = "story_environment must appear in visual_prompt" in reason
+                        narration_error = "narration is missing" in reason
                         visual_contract_error = any(marker in reason for marker in (
                             "requires a concrete visual_prompt",
                             "visual tag does not match the depicted animal",
@@ -403,9 +405,11 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "signal_graphic_does_not_depict_narrated_event",
                             "subject_icon_cannot_depict_narrated_interaction",
                         ))
-                        if attempt < 2 and (environment_error or visual_contract_error):
+                        if attempt < 2 and (environment_error or narration_error or visual_contract_error):
                             if environment_error:
                                 print("ASTRA_OPENROUTER_ENVIRONMENT_TAG_RETRY=" + str(attempt + 1))
+                            if narration_error:
+                                print("ASTRA_OPENROUTER_NARRATION_RETRY=" + str(attempt + 1))
                             if visual_contract_error:
                                 print("ASTRA_OPENROUTER_VISUAL_CONTRACT_RETRY=" + str(attempt + 1))
                             retry_guidance = _visual_retry_guidance(data, reason)

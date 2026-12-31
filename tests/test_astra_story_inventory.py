@@ -4,6 +4,7 @@ from unittest.mock import patch
 
 from astra_v2.story_forge import PILLOW_DUO_PLOTS, PLOTS, REWRITTEN_PLOTS, NEW_AUTHORED_PLOTS, EDITORIAL_OCT2026_PLOTS, CROSSGENRE_DIRECTED_24, AUTHORED_REPLENISHMENT_OCT2026, AUTHORED_BATCH_341, AUTHORED_BATCH_364, AUTHORED_BATCH_407, AUTHORED_BATCH_420, AUTHORED_BATCH_421, AUTHORED_BATCH_422, AUTHORED_BATCH_423, AUTHORED_BATCH_424, AUTHORED_BATCH_473, AUTHORED_BATCH_526, AUTHORED_BATCH_DURATION_READY, AUTHORED_BATCH_RUNWAY_DEC2026, AUTHORED_BATCH_DEC11_2026, AUTHORED_BATCH_DEC19_2026, DRAFT_CAUSAL_ARCS, DRAFT_PROBLEMS, catalog, draft_catalog, editorial_screen, plot_fingerprint
 from astra_v2.publication_quality import publication_rejection
+from astra_v2.story_inventory import inventory as story_inventory
 
 
 class StoryInventoryTests(unittest.TestCase):
@@ -257,6 +258,27 @@ class StoryInventoryTests(unittest.TestCase):
         first = catalog(limit=2000, include_drafts=True)[-1]
         later = catalog(limit=2000, include_drafts=True, history=[first])
         self.assertNotIn(first["content_id"], {x["content_id"] for x in later})
+
+
+    def test_runway_inventory_excludes_used_ids_and_titles(self):
+        history = [
+            {"content_id": "used-id", "title": "Used Title"},
+        ]
+        stories = [
+            {"content_id": "used-id", "title": "Fresh title"},
+            {"content_id": "fresh-id", "title": "Used Title"},
+            {"content_id": "new-id", "title": "Fresh story"},
+            {"content_id": "new-id", "title": "Second title for same ID"},
+        ]
+        with patch("astra_v2.story_inventory.load_history", return_value=history), \
+             patch("astra_v2.story_inventory.catalog", return_value=stories), \
+             patch("astra_v2.story_inventory.candidate_issues", return_value=[]):
+            result = story_inventory("publisher.json", "stories.json")
+
+        self.assertEqual(result["eligible_after_history_and_editorial"], 1)
+        self.assertEqual(result["eligible_content_ids"], ["new-id"])
+        self.assertEqual(result["block_reasons"]["already_used_content_id"], 2)
+        self.assertEqual(result["block_reasons"]["already_used_title"], 1)
 
 
 if __name__ == "__main__":
