@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, _generation_sampling_parameters, MAX_GENERATION_TOKENS, MODEL_CONTEXT_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, _brain_puzzle_answer_retry_feedback, _source_alignment_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, require_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
+from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, _generation_sampling_parameters, MAX_GENERATION_TOKENS, MODEL_CONTEXT_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _brain_puzzle_answer_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, _brain_puzzle_answer_retry_feedback, _source_alignment_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, require_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -1187,12 +1187,12 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_scene_lengths_are_not_a_rejection_criterion(self):
         parsed = {"performance_scenes": [{"role": "hook", "speech": " ".join(["natural"] * 40)}]}
-        self.assertIsNone(_scene_length_retry_feedback(
+        self.assertIsNone(_brain_puzzle_answer_retry_feedback(
             parsed, ValueError("Scene 1 narration must contain 12–15 words")
         ))
 
-    def test_scene_length_retry_feedback_ignores_unrelated_validation_errors(self):
-        self.assertIsNone(_scene_length_retry_feedback(
+    def test_brain_puzzle_answer_retry_feedback_ignores_unrelated_validation_errors(self):
+        self.assertIsNone(_brain_puzzle_answer_retry_feedback(
             sample(), ValueError("Premise must be recoverable as 35–90 words")
         ))
 
@@ -2177,8 +2177,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 "astra_v2.github_local_story_generator._duplicate_retry_feedback",
                 side_effect=["Do not reuse The Lighthouse That Signaled Back.", None],
             ), patch(
-                "astra_v2.github_local_story_generator._scene_length_retry_feedback",
-                return_value="Repair the scene lengths without changing the topic.",
+                "astra_v2.github_local_story_generator._brain_puzzle_answer_retry_feedback",
+                return_value="Repair the specialized answer structure without changing the topic.",
             ):
                 result = generate(
                     str(output),
@@ -2191,7 +2191,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertEqual(result["title"], candidate["title"])
             self.assertEqual(len(captured_feedback), 2)
             self.assertIsNone(captured_feedback[0])
-            self.assertIn("Repair the scene lengths", captured_feedback[1])
+            self.assertIn("Repair the specialized answer structure", captured_feedback[1])
             self.assertIn("The Lighthouse That Signaled Back", captured_feedback[1])
             self.assertIn("every previously rejected candidate", captured_feedback[1])
             self.assertTrue(output.exists())
