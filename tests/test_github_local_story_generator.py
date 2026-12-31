@@ -161,6 +161,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn('begin with the exact spoken words "The answer is:"', prompt)
         self.assertIn("one concrete answer", prompt)
 
+    def test_prompt_includes_older_titles_beyond_the_recent_history_window(self):
+        history = [
+            {"title": f"Archived title {index:03d}", "premise": f"Premise {index:03d}"}
+            for index in range(100)
+        ]
+        prompt = _build_prompt("mystery", history, 42)
+        self.assertIn("Archived title 000", prompt)
+        self.assertIn("Archived title 099", prompt)
+
     def test_factual_explainer_lanes_require_real_world_content(self):
         for lane in FACTUAL_EXPLAINER_LANES:
             with self.subTest(lane=lane):
