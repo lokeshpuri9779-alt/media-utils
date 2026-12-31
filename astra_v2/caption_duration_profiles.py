@@ -10,10 +10,15 @@ LOKI_SHORT_MAX_60 = "loki_short_max_60_v1"
 # Explicit 55-60s target profile. Additive: signed profiles above are never
 # mutated, so existing bundles keep validating under their original identifier.
 PUBLISHER_SHORT_55_60 = "publisher_short_55_60_v1"
+# Explicit 45-60s volume+retention profile. Additive/opt-in like the 55-60s
+# profile above: signed/existing profiles are never mutated, and the absent-
+# profile default remains LEGACY_REVIEW.
+PUBLISHER_SHORT_45_60 = "publisher_short_45_60_v1"
 PROFILES = {
     LEGACY_REVIEW: (28.0, 40.0, True, True),
     PUBLISHER_SHORT: (45.0, 65.0, False, False),
     PUBLISHER_SHORT_55_60: (55.0, 60.0, True, True),
+    PUBLISHER_SHORT_45_60: (45.0, 60.0, True, True),
     # No minimum duration; Shorts must remain strictly below 60 seconds.
     PUBLISHER_ANY_DURATION: (0.0, 60.0, False, False),
     # LOKI Shorts: positive duration, inclusive 60-second maximum, no minimum.

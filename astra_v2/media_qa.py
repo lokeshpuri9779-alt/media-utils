@@ -9,7 +9,9 @@ publication approval; it only states what the artifact measurably is.
 Profiles are additive: the current production profile describes what the
 renderers emit today (1080x1920, 30 fps, <=60 s). The target profile encodes
 the requested Shorts spec (1080x1920, 60 fps, 55-60 s) so renders can be
-validated against it before any production default is flipped.
+validated against it before any production default is flipped. The volume
+profile is an opt-in 1080x1920, 30 fps, 45-60 s alternative for
+volume+retention testing; it likewise changes no production default.
 """
 from __future__ import annotations
 
@@ -42,9 +44,22 @@ PROFILES = {
         "loudness_min_lufs": -16.0, "loudness_max_lufs": -12.0,
         "true_peak_max_dbtp": -1.0,
     },
+    # Opt-in volume+retention profile (45-60 s at 30 fps). Additive only:
+    # selected explicitly via --profile / validate_*; never the default.
+    # Loudness bounds match the target profile, so it fails closed on
+    # out-of-bounds or unmeasurable loudness exactly as that profile does.
+    "shorts_volume_1080x1920_30fps_45_60_v1": {
+        "width": 1080, "height": 1920, "fps": 30.0, "fps_tolerance": 0.01,
+        "min_duration_seconds": 45.0, "min_inclusive": True,
+        "max_duration_seconds": 60.0, "max_inclusive": True,
+        "video_codec": "h264", "pixel_format": "yuv420p", "audio_codec": "aac",
+        "loudness_min_lufs": -16.0, "loudness_max_lufs": -12.0,
+        "true_peak_max_dbtp": -1.0,
+    },
 }
 DEFAULT_PROFILE = "shorts_1080x1920_30fps_max60_v1"
 TARGET_PROFILE = "shorts_target_1080x1920_60fps_55_60_v1"
+VOLUME_PROFILE = "shorts_volume_1080x1920_30fps_45_60_v1"
 
 
 class MediaQAError(RuntimeError):
