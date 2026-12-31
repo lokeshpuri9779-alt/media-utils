@@ -2,29 +2,6 @@
   "schema_version": 1,
   "events": [
     {
-      "at": "2026-10-31T07:56:29.945173+00:00",
-      "stage": "render",
-      "element": "studio_render",
-      "outcome": "pass",
-      "evidence": {
-        "duration": 26.2,
-        "renderer": "studio-7.3.1"
-      },
-      "proposed_action": "",
-      "candidate_id": "rayvan-gemini-fea1ea56db017aae57dd"
-    },
-    {
-      "at": "2026-10-31T08:38:16.906624+00:00",
-      "stage": "quality",
-      "element": "candidate_selection",
-      "outcome": "fail",
-      "evidence": {
-        "reason": "no_approved_original_story_available"
-      },
-      "proposed_action": "Diagnose story supply and creative gate failures",
-      "candidate_id": ""
-    },
-    {
       "at": "2026-10-31T08:53:14.977930+00:00",
       "stage": "quality",
       "element": "candidate_selection",
@@ -7305,6 +7282,39 @@
       },
       "proposed_action": "Diagnose story supply and creative gate failures",
       "candidate_id": ""
+    },
+    {
+      "at": "2026-12-31T23:33:05.265765+00:00",
+      "stage": "quality",
+      "element": "creative_director",
+      "outcome": "pass",
+      "evidence": {
+        "scores": {
+          "hook": 90.0,
+          "retention": 92.0,
+          "visual": 100.0,
+          "pacing": 100.0,
+          "audio": 97.95,
+          "captions": 98.56,
+          "novelty": 100.0,
+          "coherence": 92.0,
+          "technical": 100.0
+        }
+      },
+      "proposed_action": "",
+      "candidate_id": "rayvan-openrouter-2e9817c0c012eb155516"
+    },
+    {
+      "at": "2026-12-31T23:33:05.274017+00:00",
+      "stage": "render",
+      "element": "studio_render",
+      "outcome": "pass",
+      "evidence": {
+        "duration": 22.433,
+        "renderer": "studio-7.3.1"
+      },
+      "proposed_action": "",
+      "candidate_id": "rayvan-openrouter-2e9817c0c012eb155516"
     }
   ],
   "stage_counts": {
@@ -7413,8 +7423,8 @@
       "regressed": 0
     },
     "quality": {
-      "pass": 64,
-      "fail": 471,
+      "pass": 65,
+      "fail": 470,
       "skip": 0,
       "unknown": 0,
       "improved": 0,
