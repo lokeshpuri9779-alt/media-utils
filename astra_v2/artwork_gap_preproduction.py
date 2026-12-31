@@ -12,10 +12,17 @@ import json
 import os
 from pathlib import Path
 
+from astra_v2.character_consistency import (
+    conditioning_record,
+    reference_image_sha256,
+    validate_seed,
+)
 from astra_v2.omniroute_image_assets import (
+    _call_generator,
     configured_free_image_providers,
     generate_free_image_with_failover,
     image_quality_report,
+    provider_conditioning_support,
     store_asset,
 )
 
@@ -94,7 +101,8 @@ def _cached_asset(root, request):
     return {**saved, "quality": quality}
 
 
-def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=None):
+def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=None,
+                          character_seed=None, reference_image=None):
     """Prepare a dry-run manifest or generate a bounded set of review-only images."""
     if (not isinstance(packet, dict)
             or packet.get("kind") != "astra_independent_scene_artwork_review_packet"
@@ -111,6 +119,8 @@ def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=Non
         raise ValueError("invalid_generation_limit")
     if type(execute) is not bool:
         raise ValueError("invalid_execution_mode")
+    validate_seed(character_seed)
+    reference_sha256 = reference_image_sha256(reference_image)
 
     root = Path(root).resolve()
     requests, seen = [], set()
@@ -159,6 +169,12 @@ def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=Non
         attempted = False
         try:
             cached = _cached_asset(root, request)
+            if cached is not None and (character_seed is not None
+                                       or reference_sha256 is not None):
+                saved_conditioning = cached.get("character_conditioning") or {}
+                if (saved_conditioning.get("character_seed") != character_seed
+                        or saved_conditioning.get("reference_image_sha256") != reference_sha256):
+                    cached = None  # regenerate under the requested conditioning
             if cached is not None:
                 output.append({**base, **cached, "status": "cached_review_only",
                                "provider_submitted": False, "asset_generated": True,
@@ -175,27 +191,44 @@ def preproduce_gap_packet(packet, root, *, limit=3, execute=False, generator=Non
                                "provider_submitted": False, "asset_generated": False,
                                "approved": False, "production_ready": False})
                 continue
+            seed_applied = reference_applied = False
             if provider is generate_free_image_with_failover:
                 # One budget unit is one actual provider request, including failover.
                 attempt_counter = []
                 image_bytes = provider(
                     request["prompt"], max_attempts=limit - calls,
                     attempt_counter=attempt_counter,
+                    **({"seed": character_seed} if character_seed is not None else {}),
+                    **({"reference_image": reference_image}
+                       if reference_image is not None else {}),
                 )
                 calls += len(attempt_counter)
                 attempted = bool(attempt_counter)
+                if image_bytes is not None:
+                    support = [provider_conditioning_support(config)
+                               for config, _ in configured_free_image_providers()]
+                    if support:
+                        seed_applied = all(s["seed"] for s in support)
+                        reference_applied = all(s["reference_image"] for s in support)
             else:
                 # Injected test/custom providers represent one request per call.
                 calls += 1
                 attempted = True
-                image_bytes = provider(request["prompt"])
+                image_bytes, seed_applied, reference_applied = _call_generator(
+                    provider, request["prompt"], seed=character_seed,
+                    reference_image=reference_image)
             if image_bytes is None:
                 output.append({**base, "status": "provider_not_configured",
                                "provider_submitted": attempted, "asset_generated": False,
                                "approved": False, "production_ready": False})
                 continue
-            asset = store_asset(image_bytes, root, kind="scene",
-                                prompt=request["prompt"], source="omniroute")
+            asset = store_asset(
+                image_bytes, root, kind="scene", prompt=request["prompt"],
+                source="omniroute",
+                conditioning=conditioning_record(
+                    seed=character_seed, reference_sha256=reference_sha256,
+                    seed_applied=seed_applied,
+                    reference_applied=reference_applied))
             saved = {**asset, "prompt_sha256": request["prompt_sha256"]}
             _atomic_json(root / "requests" / ("gap-" + request["request_sha256"] + ".json"),
                          saved)

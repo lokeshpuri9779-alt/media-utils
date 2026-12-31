@@ -7,8 +7,11 @@ from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
 
 from astra_v2.control import (
-    QUOTA_REASONS, REPORT_FILE, STATE_FILE, due, quota_resume, parse_time,
-    read_json, read_state_strict, state_for_day, utcnow, write_json,
+    PENDING_TTL_SECONDS, QUOTA_REASONS, REPORT_FILE, RESERVATION_TTL_SECONDS,
+    STATE_FILE, begin_upload_attempt, dead_letter_record, due,
+    indeterminate_reservations, mark_upload_attempt, persist_state_verified,
+    quota_resume, parse_time, read_json, read_state_strict, state_for_day,
+    sweep_stale_jobs, utcnow, write_json,
 )
 from astra_v2.creative import CreativeSkip, make_candidate
 from astra_v2.youtube import Youtube, YoutubeError
@@ -31,6 +34,8 @@ def channel_config():
 def reconcile(youtube, state):
     verified = []
     for video_id, item in list(state["pending"].items()):
+        if not isinstance(item, dict):
+            continue  # malformed record: sweep_stale_jobs dead-letters it
         status = youtube.status(video_id)
         visibility = status.get("privacyStatus")
         processing = status.get("uploadStatus")
@@ -68,9 +73,19 @@ def reconcile(youtube, state):
             del state["pending"][video_id]
             verified.append(video_id)
         elif visibility == "private" or processing in ("failed", "rejected", "deleted"):
-            state.setdefault("needs_review", {})[video_id] = {
-                "reason": "video_not_public_or_processing_failed", "observed_at": utcnow().isoformat()
+            review = {
+                "reason": "video_not_public_or_processing_failed",
+                "observed_at": utcnow().isoformat(),
+                "content_id": item.get("content_id") if isinstance(item, dict) else None,
             }
+            state.setdefault("needs_review", {})[video_id] = review
+            # Terminal outcome: route to the dead-letter queue with the full
+            # pending record preserved. Never auto-retry this content ID;
+            # its reservation tombstone remains in place.
+            dead_letter_record(
+                state, f"pending:{video_id}", kind="pending",
+                reason="video_not_public_or_processing_failed",
+                record=item, content_id=review["content_id"], video_id=video_id)
             del state["pending"][video_id]
     return verified
 
@@ -139,10 +154,32 @@ def archive_reserved_story_identity(path, record):
     return {"archived": True, "archived_count": len(result["archived"])}
 
 
+def _ttl_seconds_env(name, default, minimum, maximum):
+    try:
+        value = int(os.getenv(name, "") or default)
+    except ValueError:
+        return default
+    return min(maximum, max(minimum, value))
+
+
 def run():
     state = state_for_day(read_state_strict(STATE_FILE))
     report = {"at": utcnow().isoformat(), "outcome": "starting",
               "video_url": None, "channel": None}
+    reservation_ttl = _ttl_seconds_env(
+        "ASTRA_RESERVATION_TTL_SECONDS", RESERVATION_TTL_SECONDS, 300, 86400)
+    pending_ttl = _ttl_seconds_env(
+        "ASTRA_PENDING_TTL_SECONDS", PENDING_TTL_SECONDS, 3600, 30 * 86400)
+    # Dead-letter stale reservations before anything else. Pending uploads
+    # are swept only after reconcile() below gives YouTube one last chance
+    # to confirm them. Sweeping never requeues: tombstones stay reserved.
+    report["dead_lettered"] = sweep_stale_jobs(
+        state, reservation_ttl_seconds=reservation_ttl,
+        pending_ttl_seconds=pending_ttl, include_pending=False)
+    report["indeterminate_reservations"] = indeterminate_reservations(state)
+    upload_attempt_id = None
+    upload_started = False
+    upload_accepted = False
     try:
         ledger_status = restore_story_fingerprint_ledger(state)
         report["story_fingerprint_ledger"] = ledger_status
@@ -152,6 +189,9 @@ def run():
         with Youtube(expected_id) as youtube:
             youtube_channel = youtube.authorize()
             report["confirmed_prior"] = reconcile(youtube, state)
+            report["dead_lettered"] += sweep_stale_jobs(
+                state, reservation_ttl_seconds=reservation_ttl,
+                pending_ttl_seconds=pending_ttl, include_pending=True)
             # Learn from real YouTube views/likes/comments on a bounded cadence,
             # even if this scheduled slot is not due to publish. This is
             # observation, never purchased traffic or artificial engagement.
@@ -201,7 +241,13 @@ def run():
             )
             protected_ids = protected_content_ids(*history_args)
             previous_ids = set(state["published"]) | set(state.get("reserved", {}))
-            previous_ids.update(item.get("content_id", "") for item in state["pending"].values())
+            previous_ids.update(item.get("content_id", "") for item in state["pending"].values()
+                                if isinstance(item, dict))
+            # Dead-lettered content IDs stay blocked pending manual
+            # reconciliation; expiry is never a retry signal.
+            previous_ids.update(entry.get("content_id", "")
+                                for entry in (state.get("dead_letter") or {}).values()
+                                if isinstance(entry, dict))
             previous_ids.update(protected_ids)
             print("ASTRA_QUEUE_EXCLUSIONS=" + json.dumps({"state_ids": len(previous_ids), "youtube_ids": len(live_ids), "anthology_matches": [{"content_id": cid, "state": cid in previous_ids, "youtube": cid in live_ids} for cid in ("rayvan-anthology-90c111ee3cab7400", "rayvan-anthology-535144f2435abf94")]}))
             with tempfile.TemporaryDirectory(prefix="astra-v2-") as temp:
@@ -425,15 +471,17 @@ def run():
                     renew_before_upload(candidate["warehouse_claim"])
                 # Reserve identity and interval BEFORE upload; never auto-retry an
                 # indeterminate transfer as this risks a duplicate public video.
-                state.setdefault("reserved", {})[cid] = {
-                    "at": utcnow().isoformat(), "title": title, "format": candidate["format"],
+                # The attempt-ledger entry must be provably durable (atomic
+                # write + fsync + strict read-back) before the transfer
+                # starts; persist_state_verified raises otherwise.
+                upload_attempt_id = begin_upload_attempt(state, cid, {
+                    "title": title, "format": candidate["format"],
                     "plot_key": candidate.get("plot_key", ""),
                     "plot_fingerprint": candidate.get("plot_fingerprint", ""),
                     "story_beats": candidate.get("story_beats") or [],
                     **{key: candidate[key] for key in ("central_conflict", "decisive_choice", "resolution") if candidate.get(key)},
                     "renderer": candidate.get("renderer") or "unknown",
-                    "result": "transfer_pending",
-                }
+                }, ttl_seconds=reservation_ttl)
                 state["last_attempt_at"] = utcnow().isoformat()
                 state["attempts"] += 1
                 ledger_path = os.getenv(
@@ -444,14 +492,20 @@ def run():
                 print("ASTRA_STORY_FINGERPRINT_RESERVATION=" + json.dumps(
                     {"content_id": cid, **ledger_result}, sort_keys=True
                 ))
-                write_json(STATE_FILE, state)
+                persist_state_verified(STATE_FILE, state, content_id=cid,
+                                       attempt_id=upload_attempt_id)
+                upload_started = True
                 video_id = youtube.upload(
                     video, title, description, candidate["synthetic"],
                     made_for_kids=candidate.get("made_for_kids"))
-                state["reserved"][cid]["result"] = "accepted"
+                upload_accepted = True
+                mark_upload_attempt(state, upload_attempt_id, "accepted",
+                                    video_id=video_id)
                 state["pending"][video_id] = {
                     "content_id": cid, "title": title, "day": state["day"],
+                    "attempt_id": upload_attempt_id,
                     "uploaded_at": utcnow().isoformat(),
+                    "expires_at": (utcnow() + timedelta(seconds=pending_ttl)).isoformat(),
                     "genre": candidate["genre"], "format": candidate["format"],
                     "plot_key": candidate.get("plot_key", ""),
                     "plot_fingerprint": candidate.get("plot_fingerprint", ""),
@@ -459,7 +513,9 @@ def run():
                     **{key: candidate[key] for key in ("central_conflict", "decisive_choice", "resolution") if candidate.get(key)},
                     "renderer": candidate.get("renderer") or "unknown",
                 }
-                write_json(STATE_FILE, state)
+                persist_state_verified(STATE_FILE, state, content_id=cid,
+                                       attempt_id=upload_attempt_id,
+                                       video_id=video_id)
                 # Transfer may have taken most of the lease. Extend ownership
                 # before checking YouTube status and recording publication.
                 # If renewal fails, retain accepted upload evidence and stop:
@@ -495,6 +551,14 @@ def run():
                 )
                 return report
     except YoutubeError as exc:
+        if upload_started and not upload_accepted and upload_attempt_id:
+            # A quota rejection is a known outcome; any other transfer error
+            # is indeterminate. Both dead-letter and stay duplicate-blocked:
+            # never auto-retry an upload whose outcome is not proven absent.
+            mark_upload_attempt(
+                state, upload_attempt_id,
+                "rejected_quota" if exc.reason in QUOTA_REASONS else "indeterminate",
+                reason=str(exc))
         state["last_error"] = str(exc)
         if exc.reason in QUOTA_REASONS:
             state["blocked_until"] = quota_resume(utcnow(), exc.reason).isoformat()
@@ -504,6 +568,9 @@ def run():
         report.update(outcome="failure", reason=str(exc))
         raise
     except Exception as exc:
+        if upload_started and not upload_accepted and upload_attempt_id:
+            mark_upload_attempt(state, upload_attempt_id, "indeterminate",
+                                reason=str(exc))
         state["last_error"] = str(exc)[:300]
         report.update(outcome="failure", reason=str(exc)[:300])
         raise
@@ -524,6 +591,7 @@ def run():
             attempts_today=state["attempts"],
             confirmed_today=state["confirmed_today"],
             pending=len(state["pending"]),
+            dead_letter=len(state.get("dead_letter") or {}),
             blocked_until=state.get("blocked_until") or None,
         )
         write_json(REPORT_FILE, report)

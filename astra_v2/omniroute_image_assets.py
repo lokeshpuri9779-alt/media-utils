@@ -16,6 +16,13 @@ import urllib.error
 
 from PIL import Image, ImageFilter, ImageOps
 
+from astra_v2.character_consistency import (
+    conditioning_record,
+    reference_image_mime,
+    reference_image_sha256,
+    validate_seed,
+)
+
 MAX_BYTES = 12 * 1024 * 1024
 
 
@@ -33,26 +40,73 @@ def image_endpoint():
     return endpoint, model
 
 
-def generate_image(prompt, *, requester=None, config=None, api_key=None):
+def _provider_kind(endpoint):
+    if endpoint.startswith("https://generativelanguage.googleapis.com/") and ":generateContent" in endpoint:
+        return "native_gemini"
+    if endpoint.startswith("https://api.cloudflare.com/client/v4/accounts/") and "/ai/run/" in endpoint:
+        return "cloudflare"
+    return "openai_compatible"
+
+
+def provider_conditioning_support(config):
+    """Which character-conditioning inputs a provider payload can carry.
+
+    Seed: Cloudflare FLUX ``seed``, Gemini ``generationConfig.seed`` and the
+    OpenAI-compatible ``seed`` field. Reference image: only native Gemini
+    accepts an inline image part here; other providers ignore it and callers
+    record that via :func:`conditioning_record` instead of assuming it.
+    """
+    if not config:
+        return {"seed": False, "reference_image": False}
+    kind = _provider_kind(config[0])
+    return {"seed": True, "reference_image": kind == "native_gemini"}
+
+
+def generate_image(prompt, *, requester=None, config=None, api_key=None,
+                   seed=None, reference_image=None):
+    """Generate one image. ``seed``/``reference_image`` are opt-in character
+    conditioning: omitted (the default) the payload is exactly as before;
+    supplied, they are threaded where the provider supports them and ignored
+    (for the caller to record) where it does not."""
+    validate_seed(seed)
+    reference_mime = reference_image_mime(reference_image)
+    if reference_image is not None and len(reference_image) > MAX_BYTES:
+        raise ValueError("Reference image too large")
     config = image_endpoint() if config is None else config
     if config is None:
         return None
     endpoint, model = config
-    native_gemini = endpoint.startswith("https://generativelanguage.googleapis.com/") and ":generateContent" in endpoint
-    cloudflare = endpoint.startswith("https://api.cloudflare.com/client/v4/accounts/") and "/ai/run/" in endpoint
+    kind = _provider_kind(endpoint)
+    native_gemini = kind == "native_gemini"
+    cloudflare = kind == "cloudflare"
     if cloudflare:
         if model != "@cf/black-forest-labs/flux-1-schnell" or not endpoint.endswith("/ai/run/" + model):
             raise ValueError("Cloudflare endpoint/model mismatch or unsupported model")
         if len(prompt) > 2048:
             raise ValueError("Cloudflare image prompt exceeds 2048 characters; refusing silent truncation")
-        payload = json.dumps({"prompt": prompt, "steps": 4}).encode()
+        body = {"prompt": prompt, "steps": 4}
+        if seed is not None:
+            body["seed"] = seed
+        payload = json.dumps(body).encode()
     elif native_gemini:
-        payload = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
-                              "generationConfig": {"responseModalities": ["IMAGE"],
-                                                   "imageConfig": {"aspectRatio": "9:16"}}}).encode()
+        parts = []
+        if reference_image is not None:
+            parts.append({"inlineData": {
+                "mimeType": reference_mime,
+                "data": base64.b64encode(bytes(reference_image)).decode()}})
+        parts.append({"text": prompt})
+        generation_config = {"responseModalities": ["IMAGE"],
+                             "imageConfig": {"aspectRatio": "9:16"}}
+        if seed is not None:
+            generation_config["seed"] = seed
+        payload = json.dumps({"contents": [{"parts": parts}],
+                              "generationConfig": generation_config}).encode()
     else:
-        payload = json.dumps({"model": model, "prompt": prompt, "size": "1024x1536",
-                              "response_format": "b64_json"}).encode()
+        body = {"model": model, "prompt": prompt, "size": "1024x1536",
+                "response_format": "b64_json"}
+        if seed is not None:
+            body["seed"] = seed
+        payload = json.dumps(body).encode()
     headers = {"Content-Type": "application/json"}
     key = os.getenv("ASTRA_OMNI_IMAGE_API_KEY", "") if api_key is None else api_key
     if key:
@@ -224,7 +278,18 @@ def _save_cooldowns(root, data):
         temporary.unlink(missing_ok=True)
 
 
-def _free_image_with_cooldown(prompt, root, *, max_attempts, attempt_counter):
+def _conditioning_kwargs(seed, reference_image):
+    # Omit unset conditioning entirely so default calls are unchanged.
+    kwargs = {}
+    if seed is not None:
+        kwargs["seed"] = seed
+    if reference_image is not None:
+        kwargs["reference_image"] = reference_image
+    return kwargs
+
+
+def _free_image_with_cooldown(prompt, root, *, max_attempts, attempt_counter,
+                              seed=None, reference_image=None):
     """Fail closed on quota exhaustion; cooldown survives runs if root is persisted."""
     providers = configured_free_image_providers()
     if not providers:
@@ -240,7 +305,8 @@ def _free_image_with_cooldown(prompt, root, *, max_attempts, attempt_counter):
         remaining += 1
         attempt_counter.append(1)
         try:
-            return generate_image(prompt, config=config, api_key=key)
+            return generate_image(prompt, config=config, api_key=key,
+                                  **_conditioning_kwargs(seed, reference_image))
         except ValueError as exc:
             if not str(exc).startswith("Image provider HTTP 429"):
                 raise
@@ -249,7 +315,8 @@ def _free_image_with_cooldown(prompt, root, *, max_attempts, attempt_counter):
     raise ValueError("Image provider HTTP 429 (all configured free providers in cooldown)")
 
 
-def generate_free_image_with_failover(prompt, *, requester=None, max_attempts=None, attempt_counter=None):
+def generate_free_image_with_failover(prompt, *, requester=None, max_attempts=None, attempt_counter=None,
+                                      seed=None, reference_image=None):
     """Attempt the next explicitly free provider only on HTTP 429."""
     providers = configured_free_image_providers()
     if not providers:
@@ -260,7 +327,8 @@ def generate_free_image_with_failover(prompt, *, requester=None, max_attempts=No
         if attempt_counter is not None:
             attempt_counter.append(1)
         try:
-            return generate_image(prompt, requester=requester, config=config, api_key=key)
+            return generate_image(prompt, requester=requester, config=config, api_key=key,
+                                  **_conditioning_kwargs(seed, reference_image))
         except ValueError as exc:
             if not str(exc).startswith("Image provider HTTP 429") or index == len(providers) - 1:
                 raise
@@ -367,7 +435,28 @@ def pad_square_scene_for_review(image_bytes, root):
 
 
 
-def store_asset(image_bytes, root, *, kind, prompt, source="omniroute"):
+def _call_generator(generator, prompt, *, seed=None, reference_image=None):
+    """Call an injected generator, threading conditioning only if it accepts it.
+
+    Returns ``(image, seed_applied, reference_applied)``. A legacy
+    prompt-only generator is called exactly as before and the conditioning
+    is reported as not applied rather than silently assumed.
+    """
+    if seed is None and reference_image is None:
+        return generator(prompt), False, False
+    import inspect
+    parameters = inspect.signature(generator).parameters
+    accepts_kwargs = any(p.kind is inspect.Parameter.VAR_KEYWORD
+                         for p in parameters.values())
+    kwargs = {}
+    if seed is not None and (accepts_kwargs or "seed" in parameters):
+        kwargs["seed"] = seed
+    if reference_image is not None and (accepts_kwargs or "reference_image" in parameters):
+        kwargs["reference_image"] = reference_image
+    return generator(prompt, **kwargs), "seed" in kwargs, "reference_image" in kwargs
+
+
+def store_asset(image_bytes, root, *, kind, prompt, source="omniroute", conditioning=None):
     if kind not in ("scene", "character", "prop", "background", "thumbnail"):
         raise ValueError("Unsupported asset kind")
     dimensions = validate_png(image_bytes, kind)
@@ -388,20 +477,31 @@ def store_asset(image_bytes, root, *, kind, prompt, source="omniroute"):
             temporary.replace(location)
         finally:
             temporary.unlink(missing_ok=True)
-    return {"sha256": digest, "path": str(location.relative_to(root)),
-            "kind": kind, "source": source, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
-            "dimensions": dimensions, "quality": quality, "approved": False, "production_ready": False}
+    asset = {"sha256": digest, "path": str(location.relative_to(root)),
+             "kind": kind, "source": source, "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
+             "dimensions": dimensions, "quality": quality, "approved": False, "production_ready": False}
+    if conditioning is not None:
+        # Reproducibility only: seed + reference hash, never approval.
+        asset["character_conditioning"] = conditioning
+    return asset
 
 
-def preproduce(queue, root, *, generator=generate_free_image_with_failover, limit=3):
+def preproduce(queue, root, *, generator=generate_free_image_with_failover, limit=3,
+               character_seed=None, reference_image=None):
     """Bound provider calls while retaining every scene and resuming cached work.
 
     Cache keys include the full narrative, bible, scene and provider/model. This
     does not assert that repeated text prompts guarantee visual consistency.
+
+    ``character_seed``/``reference_image`` (or a per-request ``character_seed``
+    from art direction) condition every scene on the same character where the
+    provider supports it; omitted, behaviour and cache keys are unchanged.
     """
     from astra_v2.story_art_direction import illustration_requests
     if not isinstance(limit, int) or not 1 <= limit <= 10:
         raise ValueError("Invalid generation limit")
+    validate_seed(character_seed)
+    reference_sha256 = reference_image_sha256(reference_image)
     root = Path(root).resolve()
     cache = root / "requests"
     cache.mkdir(parents=True, exist_ok=True)
@@ -439,11 +539,23 @@ def preproduce(queue, root, *, generator=generate_free_image_with_failover, limi
             requests = [request for request in requests if request.get("scene_id") in allowed]
         for request in requests:
             prompt = request.pop("prompt")
-            provider = [[config[0], config[1]] for config, _ in configured_free_image_providers()]
-            key = hashlib.sha256(json.dumps([provider, prompt]).encode()).hexdigest()
+            seed = validate_seed(request.get("character_seed", character_seed))
+            providers = configured_free_image_providers()
+            provider = [[config[0], config[1]] for config, _ in providers]
+            key_material = [provider, prompt]
+            if seed is not None or reference_sha256 is not None:
+                key_material.append({"character_seed": seed,
+                                     "reference_image_sha256": reference_sha256})
+            key = hashlib.sha256(json.dumps(key_material).encode()).hexdigest()
             record = cache / (key + ".json")
             row = {**request, "request_sha256": key,
                    "approved": False, "production_ready": False}
+            # Requested conditioning is recorded even before generation;
+            # applied flags are only set once a provider consumes it.
+            conditioning = conditioning_record(
+                seed=seed, reference_sha256=reference_sha256)
+            if conditioning is not None:
+                row["character_conditioning"] = conditioning
             try:
                 if record.is_file():
                     saved = json.loads(record.read_text())
@@ -460,6 +572,12 @@ def preproduce(queue, root, *, generator=generate_free_image_with_failover, limi
                         raise ValueError("Cached asset prompt mismatch")
                     if saved.get("kind") != "scene":
                         raise ValueError("Cached asset kind mismatch")
+                    saved_conditioning = saved.get("character_conditioning")
+                    if conditioning is not None and (
+                            not isinstance(saved_conditioning, dict)
+                            or saved_conditioning.get("character_seed") != seed
+                            or saved_conditioning.get("reference_image_sha256") != reference_sha256):
+                        raise ValueError("Cached asset conditioning mismatch")
                     if saved.get("adaptation"):
                         if saved["adaptation"] != "square_to_portrait_review_padding_v1":
                             raise ValueError("Unknown cached scene adaptation")
@@ -474,7 +592,8 @@ def preproduce(queue, root, *, generator=generate_free_image_with_failover, limi
                             if saved.get("source_dimensions") != {"width": original.width, "height": original.height}:
                                 raise ValueError("Cached square source metadata mismatch")
                     row.update({k: saved[k] for k in ("sha256", "path", "kind", "source", "prompt_sha256", "dimensions",
-                                                      "adaptation", "source_sha256", "source_path", "source_dimensions") if k in saved})
+                                                      "adaptation", "source_sha256", "source_path", "source_dimensions",
+                                                      "character_conditioning") if k in saved})
                     row["quality"] = quality
                     # A cache entry cannot grant production approval.
                     row.update(approved=False, production_ready=False,
@@ -483,24 +602,41 @@ def preproduce(queue, root, *, generator=generate_free_image_with_failover, limi
                     row["status"] = ("provider_quota_exhausted" if provider_quota_exhausted else
                                      "provider_not_configured" if provider_missing else "pending_budget")
                 else:
+                    seed_applied = reference_applied = False
                     if generator is generate_free_image_with_failover:
                         attempts = []
                         try:
-                            image = _free_image_with_cooldown(prompt, root, max_attempts=limit - calls,
-                                                          attempt_counter=attempts)
+                            image = _free_image_with_cooldown(
+                                prompt, root, max_attempts=limit - calls,
+                                attempt_counter=attempts, seed=seed,
+                                reference_image=reference_image)
                         finally:
                             calls += len(attempts)
+                        if image is not None and providers:
+                            # Conservative: applied only if every configured
+                            # provider (incl. failover) can consume it.
+                            support = [provider_conditioning_support(config)
+                                       for config, _ in providers]
+                            seed_applied = all(s["seed"] for s in support)
+                            reference_applied = all(s["reference_image"] for s in support)
                     else:
                         calls += 1
-                        image = generator(prompt)
+                        image, seed_applied, reference_applied = _call_generator(
+                            generator, prompt, seed=seed,
+                            reference_image=reference_image)
                     if image is None:
                         provider_missing = True
                         row["status"] = "provider_not_configured"
                     else:
+                        conditioning = conditioning_record(
+                            seed=seed, reference_sha256=reference_sha256,
+                            seed_applied=seed_applied,
+                            reference_applied=reference_applied)
                         adaptation = {}
                         if os.getenv("ASTRA_OMNI_IMAGE_SQUARE_REVIEW_PAD", "0") == "1":
                             image, adaptation = pad_square_scene_for_review(image, root)
-                        asset = store_asset(image, root, kind="scene", prompt=prompt)
+                        asset = store_asset(image, root, kind="scene", prompt=prompt,
+                                            conditioning=conditioning)
                         asset.update(adaptation)
                         row.update(asset, status="review_only")
                         temporary = record.with_suffix(".tmp")

@@ -23,6 +23,7 @@ from imageio_ffmpeg import get_ffmpeg_exe
 from astra_v2.caption_duration_profiles import (
     LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES, validate_duration_profile,
 )
+from astra_v2.caption_asr_qa import run_caption_lane_asr_qa
 from astra_v2.subtitle_export import write_subtitle_sidecars
 
 WIDTH, HEIGHT, FPS, RATE = 1080, 1920, 30, 24000
@@ -99,15 +100,27 @@ def _allocate_visual_frame_counts(durations: list[float], total_frames: int,
     return frames
 
 
-def _final_assembly_command(segment_list: Path, concat_path: Path, target: Path) -> list[str]:
-    """Normalize concatenated caption segments into one timestamp-stable MP4."""
+def _final_assembly_command(segment_list: Path, concat_path: Path, target: Path,
+                            stream_copy_video: bool = False) -> list[str]:
+    """Normalize concatenated caption segments into one timestamp-stable MP4.
+
+    Default re-encodes video (libx264 veryfast CRF23) exactly as before: the
+    segments were already encoded once at CRF23, so this is a second lossy
+    generation. ``stream_copy_video`` (opt-in via
+    ASTRA_CAPTION_FINAL_COPY=1 at the call site) stream-copies the segment
+    video instead and only re-encodes audio; +genpts and the post-assembly
+    stream verification still run. It stays opt-in because the re-encode is
+    also the timestamp-normalization step.
+    """
+    video = (["-c:v", "copy"] if stream_copy_video else
+             ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+              "-r", str(FPS), "-pix_fmt", "yuv420p"])
     return [
         get_ffmpeg_exe(), "-y", "-fflags", "+genpts",
         "-f", "concat", "-safe", "0",
         "-i", str(segment_list), "-i", str(concat_path),
         "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-        "-r", str(FPS), "-pix_fmt", "yuv420p",
+        *video,
         "-af", "highpass=f=75,acompressor=threshold=0.12:ratio=2.2:attack=8:release=110,loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.89",
         "-c:a", "aac", "-b:a", "192k", "-shortest",
         "-movflags", "+faststart", str(target),
@@ -605,7 +618,10 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             cursor += segment_duration
 
         _write_concat_manifest(segment_list, segment_paths)
-        command = _final_assembly_command(segment_list, concat_path, target)
+        import os
+        command = _final_assembly_command(
+            segment_list, concat_path, target,
+            stream_copy_video=os.environ.get("ASTRA_CAPTION_FINAL_COPY", "0") == "1")
         ffmpeg = get_ffmpeg_exe()
         print(f"ASTRA_RENDER_STAGE=final_mux_start segments={len(segment_paths)}", flush=True)
         mux_started = time.monotonic()
@@ -666,6 +682,12 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         sidecar["subtitle_srt"] = Path(subtitles["srt"]).name
         sidecar["subtitle_vtt"] = Path(subtitles["vtt"]).name
         sidecar["subtitle_readability_warnings"] = subtitles["readability_warnings"]
+        # Report-only manifest-vs-ASR drift QA over the narration WAV and
+        # caption manifest that coexist here. Cheap "unavailable" report
+        # unless ASTRA_CAPTION_ASR_QA=1 (see astra_v2/caption_asr_qa.py);
+        # it never blocks the render or grants publisher eligibility.
+        sidecar["caption_asr_qa"] = run_caption_lane_asr_qa(
+            concat_path, manifest)
         (target.with_suffix(".captions.json")).write_text(
             json.dumps(sidecar, indent=2), encoding="utf-8")
     return {"output": str(target), "duration_seconds": round(cursor, 3),
@@ -681,6 +703,7 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
             "visual_shot_count": sidecar["visual_shot_count"],
             "visual_asset_count": len(sidecar["visual_asset_fingerprints"]),
             "max_visual_shot_duration_seconds": sidecar["max_visual_shot_duration_seconds"],
+            "caption_asr_qa_status": sidecar["caption_asr_qa"]["status"],
             "quality_check": "passed", "published": False}
 
 
