@@ -57,12 +57,19 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("protection", RELEASE_OPERATIONS)
         self.assertIn("Workflow source alone does not establish", RELEASE_OPERATIONS)
 
-    def test_main_push_cannot_wake_production_publisher(self):
+    def test_trusted_queue_events_can_wake_publisher_only_behind_runtime_gates(self):
         step = PUBLISH.split("- name: Wake the verified publisher", 1)[1]
         condition = step.split("env:", 1)[0]
-        self.assertIn("github.event_name == 'schedule'", condition)
-        self.assertNotIn("github.event_name == 'push'", condition)
+        self.assertIn("github.event_name == 'push' && github.ref == 'refs/heads/main'", condition)
+        self.assertIn("github.event_name == 'schedule' && github.ref == 'refs/heads/main'", condition)
+        self.assertIn("github.event_name == 'workflow_run'", condition)
+        self.assertIn("github.event.workflow_run.event == 'schedule'", condition)
+        self.assertIn("github.event.workflow_run.head_branch == 'main'", condition)
+        self.assertIn("github.event.workflow_run.head_repository.full_name == github.repository", condition)
+        self.assertIn("vars.ASTRA_AUTOMATIC_PUBLISH_ENABLED == '1'", condition)
+        self.assertIn("steps.active.outputs.dispatch == 'true'", condition)
         self.assertNotIn("workflow_dispatch", condition)
+        self.assertIn("due-state, spacing, daily limit, and idle checks", PUBLISH)
 
 
 if __name__ == "__main__":
