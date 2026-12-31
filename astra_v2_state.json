@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 7,
+  "attempts": 8,
   "confirmed_today": 7,
-  "last_attempt_at": "2026-12-31T14:16:14.513510+00:00",
+  "last_attempt_at": "2026-12-31T15:20:54.328217+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -17715,14 +17715,94 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "5igcYeSc4zI": {
+      "content_id": "rayvan-openrouter-e47914120145e4ccb177",
+      "title": "The Fox and the Rabbit's Lantern Riddle",
+      "day": "2026-12-31",
+      "uploaded_at": "2026-12-31T15:20:55.544272+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "0ddf84f15ccc870bfcba520500d3c8b663a57767bc8df976e283cb1dccd6a693",
+      "story_beats": [
+        {
+          "headline": "The Dark Entrance",
+          "speech": "I brought light for what lies below.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit holds a glowing lantern at the entrance of a burrow in a forest.",
+          "story_environment": "forest",
+          "label": "rabbit",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Shadow Stirs",
+          "speech": "Something moves where the light falls.",
+          "visual": "fox",
+          "visual_prompt": "A fox crouches in shadow near the burrow entrance in a forest.",
+          "story_environment": "forest",
+          "label": "fox",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Hidden Snare",
+          "speech": "A loop of wire waits for a step.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit peers into the burrow tunnel and spots a glint of wire near the floor in a forest.",
+          "story_environment": "forest",
+          "label": "rabbit",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Close Call",
+          "speech": "If I step forward, the loop snaps tight.",
+          "visual": "fox",
+          "visual_prompt": "A fox lifts a paw near the wire loop in the burrow tunnel in a forest.",
+          "story_environment": "forest",
+          "label": "fox",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Warning Flash",
+          "speech": "Stop! The wire is a trap!",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit shines the lantern directly at the fox's paw and the wire loop in the burrow in a forest.",
+          "story_environment": "forest",
+          "label": "rabbit",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Shared Path",
+          "speech": "We fix the wire together.",
+          "visual": "fox",
+          "visual_prompt": "A fox and a rabbit crouch side by side, the rabbit holding the lantern while the fox pulls a loose strand of wire away in a forest.",
+          "story_environment": "forest",
+          "label": "fox",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2026-12-31T14:14:44.001728+00:00",
+  "last_preflight_at": "2026-12-31T15:19:07.333148+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-31T14:16:16.826473+00:00",
+    "at": "2026-12-31T15:20:56.270092+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -35742,10 +35822,87 @@
       ],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-openrouter-e47914120145e4ccb177": {
+      "at": "2026-12-31T15:20:54.328198+00:00",
+      "title": "The Fox and the Rabbit's Lantern Riddle",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "0ddf84f15ccc870bfcba520500d3c8b663a57767bc8df976e283cb1dccd6a693",
+      "story_beats": [
+        {
+          "headline": "The Dark Entrance",
+          "speech": "I brought light for what lies below.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit holds a glowing lantern at the entrance of a burrow in a forest.",
+          "story_environment": "forest",
+          "label": "rabbit",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Shadow Stirs",
+          "speech": "Something moves where the light falls.",
+          "visual": "fox",
+          "visual_prompt": "A fox crouches in shadow near the burrow entrance in a forest.",
+          "story_environment": "forest",
+          "label": "fox",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Hidden Snare",
+          "speech": "A loop of wire waits for a step.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit peers into the burrow tunnel and spots a glint of wire near the floor in a forest.",
+          "story_environment": "forest",
+          "label": "rabbit",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Close Call",
+          "speech": "If I step forward, the loop snaps tight.",
+          "visual": "fox",
+          "visual_prompt": "A fox lifts a paw near the wire loop in the burrow tunnel in a forest.",
+          "story_environment": "forest",
+          "label": "fox",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Warning Flash",
+          "speech": "Stop! The wire is a trap!",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit shines the lantern directly at the fox's paw and the wire loop in the burrow in a forest.",
+          "story_environment": "forest",
+          "label": "rabbit",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Shared Path",
+          "speech": "We fix the wire together.",
+          "visual": "fox",
+          "visual_prompt": "A fox and a rabbit crouch side by side, the rabbit holding the lantern while the fox pulls a loose strand of wire away in a forest.",
+          "story_environment": "forest",
+          "label": "fox",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-31T14:16:16.826427+00:00",
+    "at": "2026-12-31T15:20:56.270031+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -35756,21 +35913,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-31T14:16:16.826465+00:00",
+    "at": "2026-12-31T15:20:56.270082+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-31T14:15:13.993556+00:00",
+    "at": "2026-12-31T15:19:43.253056+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-openrouter-69bbe9e72185cdf298e6",
-    "video_url": "https://www.youtube.com/watch?v=p8JRFoJdgP0",
+    "content_id": "rayvan-openrouter-e47914120145e4ccb177",
+    "video_url": "https://www.youtube.com/watch?v=5igcYeSc4zI",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-31T14:16:16.825669+00:00",
+    "at": "2026-12-31T15:20:56.269096+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -35782,7 +35939,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-31T14:16:16.826302+00:00",
+    "at": "2026-12-31T15:20:56.269879+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
