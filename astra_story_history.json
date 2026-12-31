@@ -16066,6 +16066,70 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-openrouter-37a58892a5ba26ac6af2",
+      "video_id": "GNHnN90qdpc",
+      "confirmed_at": "2026-12-31T19:23:33.088698+00:00",
+      "title": "The Fox and the Borrowed Bell",
+      "plot_fingerprint": "59807211e9eade39c88c2f090617843fdfffaede975fb845c6fea38e6cdcdfe3",
+      "story_beats": [
+        {
+          "headline": "The Bell Rings Out",
+          "speech": "\"That's not my bell. That's the harbor bell!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands on a wooden dock in a harbor, a brass bell tangled in its tail fur, the bell swinging and ringing loudly.",
+          "story_environment": "harbor",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Sleepy Harbor",
+          "speech": "\"Everyone's asleep. If that bell rings again, they'll wake and blame me.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox crouches low on the harbor dock, ears flattened, as the bell in its tail fur gives a soft clink.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Clapper Trick",
+          "speech": "\"If I hold the clapper still, the bell stays quiet.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox carefully presses a paw against the bell's clapper in the harbor, the bell silent.",
+          "story_environment": "harbor",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Slippery Paw",
+          "speech": "\"It's slipping—no, no, no!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox on the harbor dock loses its grip on the bell's clapper, the bell tilting and about to ring.",
+          "story_environment": "harbor",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Quiet Return",
+          "speech": "\"Easy now. Just hang it back.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox gently hangs the silent bell back on its hook at the harbor dock, the clapper still held steady by its paw.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }

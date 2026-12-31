@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 1,
-  "confirmed_today": 0,
+  "confirmed_today": 1,
   "last_attempt_at": "2026-12-31T19:22:00.653327+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17912,16 +17912,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "GNHnN90qdpc": {
-      "content_id": "rayvan-openrouter-37a58892a5ba26ac6af2",
+    },
+    "rayvan-openrouter-37a58892a5ba26ac6af2": {
+      "video_id": "GNHnN90qdpc",
+      "confirmed_at": "2026-12-31T19:23:33.088698+00:00",
       "title": "The Fox and the Borrowed Bell",
-      "day": "2027-01-01",
-      "uploaded_at": "2026-12-31T19:22:02.243554+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T19:22:02.243554+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "59807211e9eade39c88c2f090617843fdfffaede975fb845c6fea38e6cdcdfe3",
       "story_beats": [
@@ -17981,9 +17979,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T19:20:51.725995+00:00",
@@ -36353,6 +36352,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T17:13:28.051653+00:00",
+  "last_reconciliation_at": "2026-12-31T19:23:32.702824+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
