@@ -64,6 +64,7 @@ class SignedReviewRestorationTests(unittest.TestCase):
             "source_mp4_sha256": sha(self.video.read_bytes()),
             "contact_sheet_sha256": sha(self.sheet.read_bytes()),
             "story_beat_count": 4, "frame_sample_count": 4,
+            "sample_times_seconds": [0.0, 1.0, 2.0, 3.0],
             "review_status": "pending_independent_visual_inspection",
             "semantic_quality": "not_verified", "publication_approval": False,
             "beats": [
