@@ -27,13 +27,13 @@ def write_package(root: Path, name: str, premise: str = (
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
     lines = [
-        "This fictional mystery begins when the observatory flashes despite having no electricity.",
-        "Its caretaker vanished decades earlier, leaving the telescope locked.",
-        "A student noticed flashes matched stars missing from tonight's sky.",
-        "She compared old charts and found one star had shifted.",
-        "The telescope was tracking an asteroid approaching the village.",
-        "Its warning system could alert residents hours before an impact.",
-        "She restored the signal, giving the town time to prepare.",
+        "Why can a distant ship sometimes appear to float above the sea, even when the water looks calm?",
+        "The strange sight is called a superior mirage, and it can make objects seem lifted above the horizon.",
+        "It happens when layers of air have different temperatures and bend light by different amounts.",
+        "Over cold water, warmer air above cooler air can curve light downward toward an observer.",
+        "The bent light reaches the eye along a path that makes the ship appear higher than its real position.",
+        "The ship has not risen into the sky; the atmosphere has changed the route its light takes.",
+        "That is why a distant vessel can seem to hover above the sea, a real optical effect called a mirage.",
     ]
     question = "Would you have understood the signal before the final flash?"
     roles = STRUCTURES.get(content_type, ROLES)
