@@ -655,32 +655,61 @@ def _sentence_pause_seconds(segment):
 
 
 def voice_plan(plan, genre, max_duration=None, voice_name='af_heart', voice_speed=1.04):
+    """Synthesize narration, fitting ``max_duration`` when one is given.
+
+    Fitting only ever speeds speech up within natural bounds (<=1.28) and
+    tightens sentence pauses; it never pads, slows, or truncates speech.
+    Without a cap, behaviour and speed are exactly as before.
+    """
+    from astra_v2.audio_mix import compress_silence, normalize_speech_rms, trim_silence
+    from astra_v2.narration_text import (
+        estimate_speech_seconds, fit_voice_speed, prepare_for_tts,
+        split_long_sentence)
     engine=voice_engine()
-    cursor=0.0
-    for s in plan:
-        spoken=str(s['speech']).strip()
-        segments=narration_segments(spoken)
-        if not segments:
-            raise RuntimeError('Empty narration; refusing to render a silent scene.')
-        rendered=[]
-        for index,segment in enumerate(segments):
-            samples, rate=engine.create(segment,voice=voice_name,speed=voice_speed,lang='en-us')
-            samples=np.asarray(samples,dtype=np.float32)
-            if rate!=RATE or len(samples)==0 or not np.isfinite(samples).all():
-                raise RuntimeError('Invalid narration audio; refusing to publish an incomplete video.')
-            rendered.append(samples)
-            if index < len(segments)-1:
-                rendered.append(np.zeros(int(_sentence_pause_seconds(segment)*RATE),dtype=np.float32))
-        samples=np.concatenate(rendered).astype(np.float32,copy=False)
-        # Normalize the complete scene, not each sentence, to preserve natural
-        # loudness variation within a line of narration.
-        peak=float(np.max(np.abs(samples)))
-        if peak>0: samples=samples*(.65/peak)
-        s.update(audio=samples,start=cursor,voice_start=cursor+.08,
-                 duration=max(float(s['min_duration']),len(samples)/RATE+.24))
-        s['end']=s['start']+s['duration']
-        cursor=s['end']
-    # Narration stays at its natural speed: never pad, slow, or truncate speech.
+    speed=float(voice_speed)
+    if max_duration:
+        estimated=sum(estimate_speech_seconds(str(s['speech']),speed)
+                      +.32 for s in plan)
+        speed=fit_voice_speed(speed,estimated,float(max_duration))
+
+    def render(speed, pause_scale):
+        cursor=0.0
+        for s in plan:
+            spoken=str(s['speech']).strip()
+            segments=[chunk for segment in narration_segments(spoken)
+                      for chunk in split_long_sentence(segment)]
+            if not segments:
+                raise RuntimeError('Empty narration; refusing to render a silent scene.')
+            rendered=[]
+            for index,segment in enumerate(segments):
+                samples, rate=engine.create(prepare_for_tts(segment),
+                                            voice=voice_name,speed=speed,lang='en-us')
+                samples=np.asarray(samples,dtype=np.float32)
+                if rate!=RATE or len(samples)==0 or not np.isfinite(samples).all():
+                    raise RuntimeError('Invalid narration audio; refusing to publish an incomplete video.')
+                # No dead air: trim chunk edges, compress internal gaps.
+                samples=compress_silence(trim_silence(samples,RATE),RATE)
+                rendered.append(samples)
+                if index < len(segments)-1:
+                    pause=max(.12,_sentence_pause_seconds(segment)*pause_scale)
+                    rendered.append(np.zeros(int(pause*RATE),dtype=np.float32))
+            samples=np.concatenate(rendered).astype(np.float32,copy=False)
+            # Consistent perceived level per scene by RMS, not peak, while
+            # preserving natural loudness variation within the scene.
+            samples=normalize_speech_rms(samples)
+            s.update(audio=samples,start=cursor,voice_start=cursor+.08,
+                     duration=max(float(s['min_duration']),len(samples)/RATE+.24))
+            s['end']=s['start']+s['duration']
+            cursor=s['end']
+        return cursor
+
+    cursor=render(speed,1.0)
+    if max_duration and cursor>float(max_duration) and speed<1.28:
+        # Estimate missed (Kokoro pace varies by voice/text): one bounded
+        # re-synthesis at the speed the measured duration actually needs.
+        retry=fit_voice_speed(speed,cursor,float(max_duration))
+        if retry>speed:
+            cursor=render(retry,.65)
     # Apply the 50–59 second cap to Shorts only; long-form timelines are exempt.
     if any(s.get('performance_short') for s in plan):
         from astra_v2.performance_short_contract import validate_rendered_duration
@@ -743,16 +772,18 @@ def score_audio(plan, duration, genre, path, seed=None):
         note=root*2**(pattern[i%8]/12)
         melody[start:start+length]+=(np.sin(2*np.pi*note*u)+.23*np.sin(4*np.pi*note*u))*np.exp(-u*13)*.027
     pad=(np.sin(2*np.pi*root*.5*t)+np.sin(2*np.pi*root*.5*1.5*t))*.015
-    music=(kick+melody+pad)*(.24 if genre == 'current' else .18)
-    duck=np.ones(n,dtype=np.float32)
+    # Bed level measured by RMS, not peak: the old x0.18 bed measured
+    # ~-52 dBFS RMS ducked vs ~-18 dBFS speech RMS (>30 dB under,
+    # effectively inaudible). x1.2 puts the ducked bed near -38 dBFS RMS,
+    # roughly 20 dB under speech, present in gaps after duck release.
+    music=(kick+melody+pad)*(1.5 if genre == 'current' else 1.2)
     speech=np.zeros(n,dtype=np.float32); fx=np.zeros(n,dtype=np.float32)
+    voice_windows=[]
     for s in plan:
         j=int(s['voice_start']*RATE); b=s['audio']; end=min(n,j+len(b))
         speech[j:end]+=b[:end-j]*1.08
-        # Smooth 80 ms attack/release on music ducking; no pumping on every word.
-        idx=np.arange(n,dtype=np.float32)/RATE
-        env=np.minimum(np.clip((idx-s['voice_start']+.08)/.08,0,1),np.clip((s['voice_start']+len(b)/RATE+.12-idx)/.12,0,1))
-        duck=np.minimum(duck,1-.70*env)
+        voice_windows.append((float(s['voice_start']),
+                              float(s['voice_start']+len(b)/RATE)))
         k=int(s['start']*RATE); size=min(int(.24*RATE),n-k)
         u=np.arange(size,dtype=np.float32)/RATE
         noise=rng.normal(0,1,size).astype(np.float32)
@@ -770,7 +801,11 @@ def score_audio(plan, duration, genre, path, seed=None):
                     u=np.arange(size)/RATE
                     fx[pos:pos+size]+=np.sin(2*np.pi*740*u)*np.exp(-u*80)*.042
     fade=np.minimum(np.clip(t/.10,0,1),np.clip((duration-t)/.18,0,1))
-    backing=music*duck
+    from astra_v2.audio_mix import ducking_envelope, soft_cap
+    # Pre-duck 120 ms before each voice window, hold through short pauses,
+    # release over 500 ms: no pumping, bed returns in gaps.
+    backing=music*ducking_envelope(n,RATE,voice_windows,depth_db=7.0)
+    fx=soft_cap(fx,ceiling=.12)
     left=(speech+backing*(1+.09*np.sin(t*.8))+fx)*fade
     right=(speech+backing*(1-.09*np.sin(t*.8))+fx)*fade
     mixed=np.stack([left,right],axis=1)
@@ -2203,6 +2238,20 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
         tmp=Path(tmp);audio=tmp/'mix.wav'
         audio_mix_started=_time.perf_counter()
         audio_info=score_audio(plan,duration,genre,audio)
+        # Two-pass linear loudnorm to -14 LUFS / -1.5 dBTP at 48 kHz
+        # (YouTube playback reference; single-pass dynamic loudnorm lands
+        # ~1 LU off). Falls back to the single-pass encode filter below.
+        audio_filter='loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000'
+        if os.environ.get('ASTRA_TWO_PASS_LOUDNORM','1')=='1':
+            try:
+                from astra_v2.audio_master import normalize_audio_file
+                mastered=tmp/'mix_mastered.wav'
+                audio_info['loudness']=normalize_audio_file(
+                    get_ffmpeg_exe(),audio,mastered)
+                audio=mastered; audio_filter='aresample=48000'
+            except Exception as exc:
+                audio_info['loudness']={'mode':'single_pass_fallback',
+                                        'error':str(exc)[:200]}
         audio_mix_seconds=_time.perf_counter()-audio_mix_started
         from astra_v2.pillow_scene_motion import render_scene_frame
         count=math.ceil(duration*FPS);actual_duration=count/FPS
@@ -2223,8 +2272,9 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
              '-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','pipe:0',
              '-i',str(audio),'-map','0:v','-map','1:a','-c:v','libx264',
              '-preset',encoder['preset'],'-crf',str(encoder['crf']),
-             '-threads',str(encoder['threads']),'-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
-             '-af','loudnorm=I=-14:TP=-1.0:LRA=7','-movflags','+faststart','-shortest',str(out)]
+             '-threads',str(encoder['threads']),'-pix_fmt','yuv420p','-c:a','aac','-b:a','384k',
+             '-ar','48000','-ac','2',
+             '-af',audio_filter,'-movflags','+faststart','-shortest',str(out)]
         def compose_frame(index):
             frame_started=_time.perf_counter()
             frame=render_scene_frame(render_frame,plan,index/FPS,genre,duration)

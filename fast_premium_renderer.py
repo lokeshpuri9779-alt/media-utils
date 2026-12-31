@@ -169,7 +169,8 @@ def _framing_filter(fit: str) -> str:
     return "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920"
 
 
-def single_pass_command(ff, sources, durations, fits, ass, audio, out):
+def single_pass_command(ff, sources, durations, fits, ass, audio, out,
+                        audio_filter='loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000'):
     """One-encode alternative to per-scene clips + ASS re-encode.
 
     The default path encodes every scene to libx264 CRF19, stream-copies the
@@ -207,8 +208,9 @@ def single_pass_command(ff, sources, durations, fits, ass, audio, out):
     cmd += ['-filter_complex', ';'.join(chains),
             '-map', '[vout]', '-map', f'{len(sources)}:a',
             '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19',
-            '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k',
-            '-af', 'loudnorm=I=-14:TP=-1.0:LRA=7',
+            '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '384k',
+            '-ar', '48000', '-ac', '2',
+            '-af', audio_filter,
             '-movflags', '+faststart', '-shortest', str(out)]
     return cmd
 
@@ -247,6 +249,18 @@ def render_fast_premium(out: Path, story: dict | None = None) -> dict:
         td=Path(td)
         audio=td/'mix.wav'
         audio_info=score_audio(plan,duration,genre,audio)
+        # Two-pass linear loudnorm (-14 LUFS / -1.5 dBTP / 48 kHz), with
+        # single-pass encode-filter fallback. See astra_v2/audio_master.py.
+        audio_filter='loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000'
+        if os.environ.get('ASTRA_TWO_PASS_LOUDNORM','1')=='1':
+            try:
+                from astra_v2.audio_master import normalize_audio_file
+                mastered=td/'mix_mastered.wav'
+                audio_info['loudness']=normalize_audio_file(ff,audio,mastered)
+                audio=mastered; audio_filter='aresample=48000'
+            except Exception as exc:
+                audio_info['loudness']={'mode':'single_pass_fallback',
+                                        'error':str(exc)[:200]}
         ass=td/'captions.ass'; _write_ass(plan,ass)
         scenes=[]
         for i,(shot,item) in enumerate(zip(plan,resolved)):
@@ -273,7 +287,8 @@ def render_fast_premium(out: Path, story: dict | None = None) -> dict:
             # lossy encode instead of per-scene encode + ASS re-encode.
             subprocess.run(single_pass_command(
                 ff,[s[0] for s in scenes],[s[1] for s in scenes],
-                [s[2] for s in scenes],ass,audio,out),check=True)
+                [s[2] for s in scenes],ass,audio,out,
+                audio_filter=audio_filter),check=True)
         else:
             clips=[]
             for i,(src,dur,fit) in enumerate(scenes):
@@ -301,8 +316,9 @@ def render_fast_premium(out: Path, story: dict | None = None) -> dict:
             ass_filter=str(ass).replace('\\','/').replace(':','\\:')
             cmd=[ff,'-hide_banner','-loglevel','error','-y','-i',str(silent),'-i',str(audio),
                  '-vf',f"ass='{ass_filter}'",'-map','0:v','-map','1:a','-c:v','libx264',
-                 '-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
-                 '-af','loudnorm=I=-14:TP=-1.0:LRA=7','-movflags','+faststart','-shortest',str(out)]
+                 '-preset','veryfast','-crf','19','-pix_fmt','yuv420p','-c:a','aac','-b:a','384k',
+                 '-ar','48000','-ac','2',
+                 '-af',audio_filter,'-movflags','+faststart','-shortest',str(out)]
             subprocess.run(cmd,check=True)
 
     wall_seconds=round(time.perf_counter()-wall_start,3)
@@ -318,7 +334,7 @@ def render_fast_premium(out: Path, story: dict | None = None) -> dict:
         'video_codec':'h264',
         'pixel_format':'yuv420p',
         'audio_codec':'aac',
-        'audio_bitrate':'192k',
+        'audio_bitrate':'384k',
         'crf':19,
         'verified_subject_media':verified,
         'required_subject_media':required,
