@@ -221,6 +221,17 @@ class WatchdogTests(TestCase):
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
+    def test_github_api_failure_is_not_reported_as_a_successful_check(self):
+        with patch.object(module, "NOW", self.now), patch.object(
+            module, "get_json", side_effect=OSError("GitHub API unavailable")
+        ), patch.dict(os.environ, {
+            "GITHUB_EVENT_NAME": "schedule",
+            "GITHUB_REF": "refs/heads/main",
+            "ASTRA_WATCHDOG_AUTO_RECOVERY": "1",
+        }, clear=False):
+            with self.assertRaisesRegex(OSError, "GitHub API unavailable"):
+                module.main()
+
     def test_dispatch_helper_targets_main_caption_workflow(self):
         captured = {}
 

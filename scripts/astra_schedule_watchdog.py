@@ -179,4 +179,4 @@ if __name__ == "__main__":
         sys.exit(main())
     except (urllib.error.URLError, ValueError, KeyError) as exc:
         print(f"::warning::ASTRA watchdog could not assess or recover scheduling: {type(exc).__name__}")
-        sys.exit(0)  # Monitoring/recovery must never block the publisher.
+        sys.exit(1)  # Surface a failed monitor run; this job never gates the publisher.

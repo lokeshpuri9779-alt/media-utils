@@ -78,6 +78,14 @@ class CaptionReviewIntakeTests(unittest.TestCase):
             self.assertEqual(result["candidate_count"], 0)
             self.assertEqual(result["rejected_count"], 1)
 
+    def test_review_intake_accepts_partial_batch_completion_events(self):
+        workflow = Path(__file__).resolve().parents[1] / ".github" / "workflows" / "astra-caption-review-intake.yml"
+        content = workflow.read_text(encoding="utf-8")
+        self.assertIn("types: [completed]", content)
+        self.assertNotIn("workflow_run.conclusion == 'success'", content)
+        self.assertIn("workflow_run.head_branch == 'main'", content)
+        self.assertIn("workflow_run.head_repository.full_name == github.repository", content)
+
     def test_invalid_run_id_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError, "invalid_source_run_id"):
