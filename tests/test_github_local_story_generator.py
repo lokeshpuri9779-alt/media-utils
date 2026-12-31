@@ -1464,6 +1464,106 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("communications network", feedback)
         self.assertIn("every previously rejected candidate", feedback)
 
+    def test_generation_loop_preserves_duplicate_exclusions_after_word_budget_repair(self):
+        import copy
+
+        first = sample()
+        first["title"] = "The Lighthouse That Signaled Back"
+        second = copy.deepcopy(first)
+        second["title"] = "The Clockwork Harbor Mystery"
+        second["premise"] = "A distinct story about a harbor signal and a mechanical timing device."
+        validated = {
+            "title": second["title"],
+            "premise": second["premise"],
+            "question": second["question"],
+            "performance_scenes": second["performance_scenes"],
+            "word_count": 80,
+            "premise_fingerprint": "b" * 64,
+        }
+        history_rows = [{
+            "title": first["title"],
+            "premise": first["premise"],
+        }]
+        responses = [
+            {"choices": [{"message": {"content": json.dumps(first)}, "finish_reason": "stop"}]},
+            {"choices": [{"message": {"content": json.dumps(second)}, "finish_reason": "stop"}]},
+        ]
+        feedback_seen = []
+        fake_hf = ModuleType("huggingface_hub")
+        fake_hf.hf_hub_download = lambda **kwargs: "unused.gguf"
+        fake_llama = ModuleType("llama_cpp")
+
+        class FakeLlama:
+            def __init__(self, **kwargs):
+                pass
+
+            def tokenize(self, prompt, add_bos=True):
+                return list(prompt)
+
+        class FakeGrammar:
+            @staticmethod
+            def from_json_schema(schema):
+                return {"compiled_schema": json.loads(schema)}
+
+        fake_llama.Llama = FakeLlama
+        fake_llama.LlamaGrammar = FakeGrammar
+
+        def capture_prompt(*args, **kwargs):
+            feedback_seen.append(kwargs.get("retry_feedback", args[4] if len(args) > 4 else None))
+            return "test prompt"
+
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "candidate.json"
+            history = Path(temp) / "history.jsonl"
+            with patch.dict(sys.modules, {
+                "huggingface_hub": fake_hf,
+                "llama_cpp": fake_llama,
+            }), patch(
+                "astra_v2.github_local_story_generator.MAX_GENERATION_ATTEMPTS", 2
+            ), patch(
+                "astra_v2.github_local_story_generator._load_history", return_value=history_rows
+            ), patch(
+                "astra_v2.github_local_story_generator._build_prompt", side_effect=capture_prompt
+            ), patch(
+                "astra_v2.github_local_story_generator._stream_chat_completion",
+                side_effect=responses,
+            ), patch(
+                "astra_v2.github_local_story_generator._normalize_keyed_scene_roles",
+                side_effect=lambda item, lane: item,
+            ), patch(
+                "astra_v2.github_local_story_generator._normalize_scene_role_order",
+                side_effect=lambda item, lane: item,
+            ), patch(
+                "astra_v2.github_local_story_generator.validate_candidate",
+                side_effect=[
+                    ValueError(
+                        "Exact duplicate title already exists in ASTRA history; "
+                        "Complete spoken script must be 100–120 words"
+                    ),
+                    validated,
+                ],
+            ):
+                result = generate(
+                    str(output),
+                    str(history),
+                    lane="mystery",
+                    seed=7,
+                    model_path="unused.gguf",
+                    duration_profile="publisher_any_duration_v1",
+                )
+
+            self.assertEqual(result["title"], second["title"])
+            self.assertEqual(len(feedback_seen), 2)
+            second_feedback = feedback_seen[1]
+            self.assertIn("The Lighthouse That Signaled Back", second_feedback)
+            self.assertIn("every previously rejected candidate", second_feedback)
+            self.assertIn("previous complete script", second_feedback)
+            self.assertIn("100–120", second_feedback)
+            written = json.loads(output.read_text(encoding="utf-8"))
+            self.assertFalse(written["approved"])
+            self.assertFalse(written["production_ready"])
+            self.assertFalse(written["published"])
+
     def test_duplicate_exclusions_survive_later_specialized_retry_feedback(self):
         from astra_v2.github_local_story_generator import _cumulative_duplicate_retry_feedback
         rejected = [
