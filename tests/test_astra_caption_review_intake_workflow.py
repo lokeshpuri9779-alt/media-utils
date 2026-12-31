@@ -16,7 +16,9 @@ class CaptionReviewIntakeWorkflowTests(unittest.TestCase):
 
     def test_downloads_exact_run_artifacts_and_emits_review_only_index(self):
         self.assertIn('SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}', WORKFLOW)
-        self.assertIn('--pattern "astra-short-*-$SOURCE_RUN_ID"', WORKFLOW)
+        self.assertIn("actions/runs/$SOURCE_RUN_ID/artifacts", WORKFLOW)
+        self.assertIn('--name "$artifact"', WORKFLOW)
+        self.assertIn('"$artifact" --dir "review-artifacts/$artifact"', WORKFLOW)
         self.assertIn("tools.astra_caption_review_intake", WORKFLOW)
         self.assertIn("astra-caption-review-intake-${{ github.event.workflow_run.id }}", WORKFLOW)
 
