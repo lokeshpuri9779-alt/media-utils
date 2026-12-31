@@ -1311,6 +1311,33 @@ def _duplicate_retry_feedback(parsed: dict | None, history: list[dict],
     )
 
 
+def _cumulative_duplicate_retry_feedback(feedback: str | None,
+                                         rejected_candidates: list[dict]) -> str | None:
+    """Keep every rejected title/topic visible across successive novelty retries."""
+    if not feedback or not rejected_candidates:
+        return feedback
+    exclusions = []
+    seen = set()
+    for candidate in rejected_candidates:
+        if not isinstance(candidate, dict):
+            continue
+        title = " ".join(str(candidate.get("title") or "").split())
+        premise = " ".join(str(candidate.get("premise") or "").split())
+        if title and title.casefold() not in seen:
+            exclusions.append(f"title={title!r}")
+            seen.add(title.casefold())
+        if premise:
+            exclusions.append(f"subject/premise={premise[:180]!r}")
+    if not exclusions:
+        return feedback
+    return (
+        feedback + " CUMULATIVE RETRY EXCLUSIONS: every previously rejected candidate "
+        "from this generation run remains prohibited, not just the most recent one. "
+        "Do not reuse, paraphrase, rename, or lightly edit any of these titles or subjects: "
+        + " | ".join(exclusions) + ". Choose a fresh, unrelated subject and title."
+    )
+
+
 def _generation_seed(seed: int, attempt: int, retry_feedback: str | None) -> int:
     """Use a separate deterministic seed stream after originality rejection."""
     novelty_retry = bool(
@@ -1681,6 +1708,7 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
     last_error = None
     retry_feedback = None
     retry_candidate = None
+    rejected_duplicate_candidates = []
     validated = None
     for attempt in range(MAX_GENERATION_ATTEMPTS):
         attempt_started = time.monotonic()
@@ -1794,7 +1822,11 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                 retry_feedback = question_repair
             duplicate_repair = _duplicate_retry_feedback(parsed, history, exc)
             if duplicate_repair:
-                retry_feedback = duplicate_repair
+                if isinstance(parsed, dict):
+                    rejected_duplicate_candidates.append(parsed)
+                retry_feedback = _cumulative_duplicate_retry_feedback(
+                    duplicate_repair, rejected_duplicate_candidates
+                )
             answer_repair = _brain_puzzle_answer_retry_feedback(parsed, exc, lane)
             if answer_repair:
                 retry_feedback = answer_repair
