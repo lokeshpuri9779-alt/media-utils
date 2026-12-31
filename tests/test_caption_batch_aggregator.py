@@ -27,22 +27,22 @@ def write_package(root: Path, name: str, premise: str = (
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
     lines = [
-        "This fictional mystery begins when the observatory flashes despite having no electricity.",
-        "Its caretaker vanished decades earlier, leaving the telescope locked.",
-        "A student noticed flashes matched stars missing from tonight's sky.",
-        "She compared old charts and found one star had shifted.",
-        "The telescope was tracking an asteroid approaching the village.",
-        "Its warning system could alert residents hours before an impact.",
-        "She restored the signal, giving the town time to prepare.",
+        "A locked room door can sometimes swing shut even when nobody touches it.",
+        "In a drafty building, pressure changes can move a loose door without a person nearby.",
+        "A narrow gap beneath the door lets moving air push against its broad surface.",
+        "When a hallway window opens, airflow can change direction and alter the pressure.",
+        "The door may swing toward its frame and make the latch click into place.",
+        "Checking the window and the door seal can reveal where the moving air enters.",
+        "What looks like a locked-room mystery can have a simple explanation in ordinary airflow.",
     ]
-    question = "Would you have understood the signal before the final flash?"
+    question = "What can make a locked-room door move when nobody touches it?"
     roles = STRUCTURES.get(content_type, ROLES)
     if content_type == "brain_puzzle":
         question = "How many sheep remain?"
         lines = [
             "A farmer has seventeen sheep. All but nine escape. How many remain?",
             "Pause. Think. Guess before the answer.",
-            "The answer is nine sheep remain.",
+            "The answer is: nine sheep remain.",
             "Because all but nine escape means nine did not escape, so nine remain.",
         ]
     if content_type == "what_if":
@@ -242,8 +242,36 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             captions["captioned_words"] = len(narration.split())
             captions_path.write_text(json.dumps(captions), encoding="utf-8")
 
-            validated, _ = validate_rendered_package(candidate_path)
-            self.assertEqual(validated["content_type"], "brain_puzzle")
+            with self.assertRaisesRegex(ValueError, "clear solvable question"):
+                validate_rendered_package(candidate_path)
+
+    def test_rendered_package_rejects_unverified_science_study_claim(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(
+                Path(temp), "unsupported-science", content_type="science_explained",
+                custom_lines=[
+                    "A mysterious signal is disappearing beneath the Bering Strait.",
+                    "A recent study shows the signal is an underwater acoustic wave linked to geothermal activity.",
+                    "The waves are caused by tectonic plates moving beneath the ocean.",
+                    "This could affect communication systems around the world.",
+                ],
+            )
+            with self.assertRaisesRegex(ValueError, "research-study findings and precise percentages"):
+                validate_rendered_package(candidate_path)
+
+    def test_rendered_package_rejects_invented_money_business_study_statistic(self):
+        with tempfile.TemporaryDirectory() as temp:
+            candidate_path = write_package(
+                Path(temp), "unsupported-business-stat", content_type="money_business",
+                custom_lines=[
+                    "A study of 127 entrepreneurs found a surprising risk-management pattern.",
+                    "Those who kept a separate risk wallet were 34% more likely to survive downturns.",
+                    "The idea is to separate risk money from the cash needed for daily expenses.",
+                    "That can help a business avoid selling long-term assets to cover immediate costs.",
+                ],
+            )
+            with self.assertRaisesRegex(ValueError, "unsupported studies or precise percentages"):
+                validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -606,7 +634,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 },
                 "money_business": {
                     "lines": [
-                        "What if a mountain tour operator had to choose between a larger fleet and safer weather buffers?",
+                        "A mountain tour operator must choose between a larger fleet and safer weather buffers.",
                         "More vehicles could increase bookings, but extra departures would also raise fuel and maintenance costs.",
                         "A smaller schedule with weather buffers might protect customers and reduce cancellations, even if it limits daily sales.",
                         "The decision shows why reliability and risk control can matter as much as headline revenue.",
