@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 9,
+  "attempts": 10,
   "confirmed_today": 9,
-  "last_attempt_at": "2026-12-31T15:53:05.910463+00:00",
+  "last_attempt_at": "2026-12-31T17:11:36.945982+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -17857,14 +17857,72 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "qwmRZ-TYCsI": {
+      "content_id": "rayvan-anthology-785dbfcfebc6b627",
+      "title": "The Fox and the Stuck Garden Gate",
+      "day": "2026-12-31",
+      "uploaded_at": "2026-12-31T17:11:38.896164+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "",
+      "story_beats": [
+        {
+          "headline": "A KEY UNDER THE ROOTS",
+          "speech": "At the old garden gate, a fox spotted a brass key beneath the roots and picked it up.",
+          "visual": "forest",
+          "visual_prompt": "Vertical cinematic storybook frame: the same small russet-red fox with cream muzzle and white-tipped tail crouches at the left side of an old weathered timber garden gate, lifting a small brass key from beneath thick exposed roots; damp soil and tiny leaves in foreground, gate latch clearly visible, warm morning light, no text.",
+          "scene_environment": "garden gate threshold, exposed roots",
+          "label": "THE KEY",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE GATE WOULD NOT MOVE",
+          "speech": "The fox pushed the key into the gate lock and turned it, but the heavy gate stayed shut.",
+          "visual": "door",
+          "visual_prompt": "Vertical cinematic storybook frame: the same russet fox stands close to the identical timber gate, inserting the brass key into its iron lock and pushing with both forepaws; the gate remains visibly jammed shut, unchanged roots and hinge establish continuity, warm natural light, no text.",
+          "scene_environment": "same garden gate and latch",
+          "label": "STILL LOCKED",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN HINGE",
+          "speech": "The fox pulled wet leaves away from the lower hinge and found a small stone wedged beneath it.",
+          "visual": "forest",
+          "visual_prompt": "Vertical cinematic storybook frame: the same fox crouches beside the gate's lower hinge, pulling wet leaves aside with one paw to reveal a small wedge-shaped stone trapped beneath the hinge; show the key still nearby and the gate still closed, precise readable action, no text.",
+          "scene_environment": "same gate, lower hinge at ground level",
+          "label": "THE REAL BLOCK",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE GARDEN OPENS",
+          "speech": "The fox pulled the stone free, then pushed the gate open and stepped into the bright garden.",
+          "visual": "door",
+          "visual_prompt": "Vertical cinematic storybook frame: the same fox has removed the wedge-shaped stone and pushes the now-free timber gate inward; the open gap reveals a bright lush garden beyond, brass key and exposed roots remain recognizable, hopeful morning light, no text.",
+          "scene_environment": "same garden gate opening onto a sunlit garden",
+          "label": "A CLEAR WAY",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2026-12-31T15:51:31.631167+00:00",
+  "last_preflight_at": "2026-12-31T17:09:54.042057+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-31T15:53:08.145046+00:00",
+    "at": "2026-12-31T17:11:39.490928+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -36022,10 +36080,65 @@
       ],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-anthology-785dbfcfebc6b627": {
+      "at": "2026-12-31T17:11:36.945967+00:00",
+      "title": "The Fox and the Stuck Garden Gate",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "",
+      "story_beats": [
+        {
+          "headline": "A KEY UNDER THE ROOTS",
+          "speech": "At the old garden gate, a fox spotted a brass key beneath the roots and picked it up.",
+          "visual": "forest",
+          "visual_prompt": "Vertical cinematic storybook frame: the same small russet-red fox with cream muzzle and white-tipped tail crouches at the left side of an old weathered timber garden gate, lifting a small brass key from beneath thick exposed roots; damp soil and tiny leaves in foreground, gate latch clearly visible, warm morning light, no text.",
+          "scene_environment": "garden gate threshold, exposed roots",
+          "label": "THE KEY",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE GATE WOULD NOT MOVE",
+          "speech": "The fox pushed the key into the gate lock and turned it, but the heavy gate stayed shut.",
+          "visual": "door",
+          "visual_prompt": "Vertical cinematic storybook frame: the same russet fox stands close to the identical timber gate, inserting the brass key into its iron lock and pushing with both forepaws; the gate remains visibly jammed shut, unchanged roots and hinge establish continuity, warm natural light, no text.",
+          "scene_environment": "same garden gate and latch",
+          "label": "STILL LOCKED",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN HINGE",
+          "speech": "The fox pulled wet leaves away from the lower hinge and found a small stone wedged beneath it.",
+          "visual": "forest",
+          "visual_prompt": "Vertical cinematic storybook frame: the same fox crouches beside the gate's lower hinge, pulling wet leaves aside with one paw to reveal a small wedge-shaped stone trapped beneath the hinge; show the key still nearby and the gate still closed, precise readable action, no text.",
+          "scene_environment": "same gate, lower hinge at ground level",
+          "label": "THE REAL BLOCK",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE GARDEN OPENS",
+          "speech": "The fox pulled the stone free, then pushed the gate open and stepped into the bright garden.",
+          "visual": "door",
+          "visual_prompt": "Vertical cinematic storybook frame: the same fox has removed the wedge-shaped stone and pushes the now-free timber gate inward; the open gap reveals a bright lush garden beyond, brass key and exposed roots remain recognizable, hopeful morning light, no text.",
+          "scene_environment": "same garden gate opening onto a sunlit garden",
+          "label": "A CLEAR WAY",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-31T15:53:08.144988+00:00",
+    "at": "2026-12-31T17:11:39.490887+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -36036,21 +36149,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-31T15:53:08.145036+00:00",
+    "at": "2026-12-31T17:11:39.490922+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-31T15:52:03.282599+00:00",
+    "at": "2026-12-31T17:10:39.959259+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-60555bee5f9a85e5",
-    "video_url": "https://www.youtube.com/watch?v=ZZcsrt9JT6o",
+    "content_id": "rayvan-anthology-785dbfcfebc6b627",
+    "video_url": "https://www.youtube.com/watch?v=qwmRZ-TYCsI",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-31T15:53:08.144062+00:00",
+    "at": "2026-12-31T17:11:39.490228+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -36062,33 +36175,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-31T15:53:08.144848+00:00",
+    "at": "2026-12-31T17:11:39.490782+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 2,
+        "eligible": 1,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 93,
-        "total": 162
+        "total": 161
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 162,
+        "before": 161,
         "fingerprint": 0,
         "id": 38,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 124,
+        "remaining": 123,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 124,
-        "remaining": 2
+        "pool": 123,
+        "remaining": 1
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
