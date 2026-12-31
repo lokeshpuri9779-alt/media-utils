@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 7,
-  "confirmed_today": 6,
+  "confirmed_today": 7,
   "last_attempt_at": "2026-12-31T14:16:14.513510+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17623,16 +17623,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "p8JRFoJdgP0": {
-      "content_id": "rayvan-openrouter-69bbe9e72185cdf298e6",
+    },
+    "rayvan-openrouter-69bbe9e72185cdf298e6": {
+      "video_id": "p8JRFoJdgP0",
+      "confirmed_at": "2026-12-31T14:18:10.342942+00:00",
       "title": "The Fox and the Rabbit's Lantern Trail",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T14:16:16.141687+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T14:16:16.141687+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "9e0f9a81db4fd5661c6e8374a7c04af48ac7cd1445a6a384f62075efbe86cd24",
       "story_beats": [
@@ -17714,9 +17712,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T14:14:44.001728+00:00",
@@ -35827,6 +35826,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T13:56:31.802612+00:00",
+  "last_reconciliation_at": "2026-12-31T14:18:09.937054+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
