@@ -14,7 +14,7 @@ concurrency:
 
 permissions:
   contents: write
-  actions: read
+  actions: write
 
 jobs:
   publish:
@@ -602,6 +602,7 @@ jobs:
           fi
 
       - name: Persist state even after failures
+        id: persist_state
         if: always()
         shell: bash
         run: |
@@ -690,6 +691,36 @@ jobs:
             fi
           )
           git worktree remove --force "$WORKTREE"
+
+      - name: Wake pending-upload status poller after durable state commit
+        if: always() && steps.persist_state.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -s astra_v2_state.json ]; then
+            echo 'ASTRA_PENDING_POLLER_WAKE=skipped_missing_state'
+            exit 0
+          fi
+          pending_count="$(python - <<'PY'
+          import json
+          from pathlib import Path
+          state = json.loads(Path("astra_v2_state.json").read_text(encoding="utf-8"))
+          pending = state.get("pending")
+          if state.get("version") != 2 or not isinstance(pending, dict):
+              raise SystemExit("Invalid publisher journal; refusing poller wake")
+          print(len(pending))
+          PY
+          )"
+          if [ "$pending_count" -gt 0 ]; then
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/actions/workflows/astra-v2-pending-status-poller.yml/dispatches" \
+              -f ref=main
+            echo "ASTRA_PENDING_POLLER_WAKE=sent pending_count=$pending_count"
+          else
+            echo 'ASTRA_PENDING_POLLER_WAKE=not_needed'
+          fi
 
       - name: Archive sampled MP4 frames for manual visual review
         if: always()
