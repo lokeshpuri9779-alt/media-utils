@@ -128,8 +128,8 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
     def test_local_inference_budget_is_bounded_for_cpu_runners(self):
         self.assertEqual(MAX_GENERATION_ATTEMPTS, 4)
         self.assertEqual(MAX_GENERATION_TOKENS, 896)
-        self.assertEqual(MODEL_CONTEXT_TOKENS, 6144)
-        self.assertGreaterEqual(MODEL_CONTEXT_TOKENS, 4096 + MAX_GENERATION_TOKENS + 512)
+        self.assertEqual(MODEL_CONTEXT_TOKENS, 8192)
+        self.assertGreaterEqual(MODEL_CONTEXT_TOKENS, 6278 + MAX_GENERATION_TOKENS)
         self.assertEqual(MAX_JSON_FALLBACK_TOKENS, 512)
 
     def test_streaming_completion_assembles_content_and_reports_finish_reason(self):
