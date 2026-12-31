@@ -2281,7 +2281,12 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
              '-preset',encoder['preset'],'-crf',str(encoder['crf']),
              '-threads',str(encoder['threads']),'-pix_fmt','yuv420p','-c:a','aac','-b:a','384k',
              '-ar','48000','-ac','2',
-             '-af',audio_filter,'-movflags','+faststart','-shortest',str(out)]
+             # Pad audio to the exact frame-count duration and cap output
+             # there instead of -shortest: mastered/AAC audio can land a
+             # few ms short of ceil(duration*FPS)/FPS, and -shortest then
+             # silently drops trailing video frames (decoded != reported).
+             '-af',f'{audio_filter},apad=whole_dur={actual_duration:.3f}',
+             '-movflags','+faststart','-t',f'{actual_duration:.3f}',str(out)]
         def compose_frame(index):
             frame_started=_time.perf_counter()
             frame=render_scene_frame(render_frame,plan,index/FPS,genre,duration)
