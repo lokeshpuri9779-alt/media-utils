@@ -22,6 +22,7 @@ from astra_v2.github_local_story_generator import (
     accepted_unique_candidates,
     editorial_evidence_status,
     validate_candidate,
+    validate_lane_content,
     validate_source_pack,
 )
 
@@ -216,8 +217,12 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("candidate content_type is missing or unsupported")
     validated = validate_candidate(candidate, history=[], lane=lane,
                                       duration_profile=profile_for(candidate))
-    # Recheck the lane contract and all claim-sensitive source evidence against
-    # the final package. Creative lanes do not require factual source packs.
+    # Enforce the final lane-specific editorial contract on the exact candidate
+    # paired with the rendered MP4. Render QA alone cannot establish puzzle
+    # solvability or factual-lane integrity.
+    validate_lane_content(candidate, lane)
+    # Recheck claim-sensitive source context for diagnostics. Source packs remain
+    # retrieval leads, not proof of factual claims.
     if lane in {"brain_puzzle", "india_gk", "geography_gk"}:
         manifest = source_alignment_manifest(candidate)
     # Optional source context and lexical alignment never block a render.
