@@ -37,6 +37,13 @@ def write_package(root: Path, name: str, premise: str = (
     ]
     question = "Would you have understood the signal before the final flash?"
     roles = STRUCTURES.get(content_type, ROLES)
+    if content_type == "psychology":
+        lines = [
+            "Confirmation bias is the tendency to notice information that supports what you already believe.",
+            "When people favour evidence that agrees with an existing opinion, they may overlook facts pointing the other way.",
+            "For example, someone who expects a product to be excellent may remember positive reviews and dismiss negative ones.",
+            "Checking opposing evidence deliberately can help reduce confirmation bias before making a decision.",
+        ]
     if content_type == "brain_puzzle":
         question = "How many sheep remain?"
         lines = [
@@ -151,7 +158,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             fingerprint = _fingerprint(premise)
             lines = [
                 "Imagine a radio that starts whispering tomorrow's weather before any forecast exists, but only when someone nearby is about to make a dangerous choice.",
-                "In this fictional thought experiment, every warning arrives as a different melody, and the radio never explains what the danger will be.",
+                "Imagine every warning arriving as a different melody, while the radio never explains what the danger will be.",
                 "A listener compares each melody with ordinary sounds around the town, discovering the pattern points toward places where people are taking risks.",
                 "The radio cannot predict a fixed future; it reacts to choices, so changing one decision changes the warning that follows.",
             ]
@@ -242,8 +249,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             captions["captioned_words"] = len(narration.split())
             captions_path.write_text(json.dumps(captions), encoding="utf-8")
 
-            validated, _ = validate_rendered_package(candidate_path)
-            self.assertEqual(validated["content_type"], "brain_puzzle")
+            with self.assertRaisesRegex(ValueError, "clear solvable question"):
+                validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
