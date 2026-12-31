@@ -54,6 +54,7 @@ class IndependentVideoSignoffTests(unittest.TestCase):
             "source_mp4_sha256": digest(self.video.read_bytes()),
             "contact_sheet_sha256": digest(self.sheet.read_bytes()),
             "story_beat_count": 4, "frame_sample_count": 4,
+            "sample_times_seconds": [0.5, 1.5, 2.5, 3.5],
             "review_status": "pending_independent_visual_inspection",
             "semantic_quality": "not_verified",
             "publication_approval": False,
