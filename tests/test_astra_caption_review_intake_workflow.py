@@ -6,11 +6,11 @@ WORKFLOW = (ROOT / ".github/workflows/astra-caption-review-intake.yml").read_tex
 
 
 class CaptionReviewIntakeWorkflowTests(unittest.TestCase):
-    def test_runs_only_after_successful_main_repository_batch(self):
+    def test_runs_for_completed_main_repository_batches_including_partial_failures(self):
         self.assertIn('workflow_run:', WORKFLOW)
         self.assertIn('workflows: ["ASTRA Parallel Caption Shorts Batch"]', WORKFLOW)
         self.assertIn("types: [completed]", WORKFLOW)
-        self.assertIn("github.event.workflow_run.conclusion == 'success'", WORKFLOW)
+        self.assertNotIn("github.event.workflow_run.conclusion == 'success'", WORKFLOW)
         self.assertIn("github.event.workflow_run.head_branch == 'main'", WORKFLOW)
         self.assertIn("github.event.workflow_run.head_repository.full_name == github.repository", WORKFLOW)
 
