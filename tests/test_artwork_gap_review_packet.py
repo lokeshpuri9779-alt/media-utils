@@ -188,6 +188,37 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
                          "art_direction_missing_visual_bible")
         self.assertNotIn("prompt", task["illustration_request"])
 
+    def test_missing_visual_bible_becomes_explicit_human_completion_checklist(self):
+        report = source_report()
+        task = build_packet(report)["tasks"][0]
+        readiness = task["art_direction_readiness"]
+        self.assertEqual(readiness["status"], "human_input_required")
+        self.assertIn("human_authored_visual_style", readiness["missing_inputs"])
+        self.assertIn("human_authored_character_designs", readiness["missing_inputs"])
+        self.assertEqual(readiness["source_evidence"]["story_cast_names"], ["Fox"])
+        self.assertEqual(readiness["human_completion"]["character_designs"], {"Fox": ""})
+        self.assertEqual(readiness["human_completion"]["visual_style_description"], "")
+        self.assertEqual(readiness["proposal_status"], "not_proposed")
+        self.assertFalse(readiness["automatic_generation"])
+        self.assertFalse(readiness["automatic_approval"])
+        self.assertFalse(readiness["publication_approval"])
+
+    def test_existing_visual_bible_evidence_is_reported_without_new_requirements(self):
+        report = source_report()
+        context = report["items"][0]["story_context"]
+        context["visual_bible"] = {
+            "style": "Warm storybook illustration",
+            "characters": {"Fox": "Russet fox with cream muzzle"},
+        }
+        task = build_packet(report)["tasks"][0]
+        readiness = task["art_direction_readiness"]
+        self.assertEqual(readiness["status"], "source_evidence_complete")
+        self.assertEqual(readiness["missing_inputs"], [])
+        self.assertEqual(readiness["source_evidence"]["existing_visual_style"],
+                         "Warm storybook illustration")
+        self.assertEqual(readiness["human_completion"]["character_designs"], {})
+        self.assertIsNone(readiness["human_completion"]["visual_style_description"])
+
     def test_missing_scene_id_is_explicitly_not_archive_eligible(self):
         report = source_report()
         del report["items"][0]["missing_shots"][0]["scene_id"]
