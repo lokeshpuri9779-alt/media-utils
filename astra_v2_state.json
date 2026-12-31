@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 2,
-  "confirmed_today": 1,
+  "confirmed_today": 2,
   "last_attempt_at": "2026-12-31T21:40:17.535100+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17980,16 +17980,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "dmjiBQSkk9s": {
-      "content_id": "rayvan-openrouter-ef9e81a2751e2f688d7f",
+    },
+    "rayvan-openrouter-ef9e81a2751e2f688d7f": {
+      "video_id": "dmjiBQSkk9s",
+      "confirmed_at": "2026-12-31T21:42:12.601621+00:00",
       "title": "The Rabbit and the Chipped Bell",
-      "day": "2027-01-01",
-      "uploaded_at": "2026-12-31T21:40:19.425171+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T21:40:19.425171+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "78a91410215ec1e1a3a6df588271bca53cade1107c64c743a93c97f6e5fdcdfd",
       "story_beats": [
@@ -18060,9 +18058,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T21:37:57.569454+00:00",
@@ -36509,6 +36508,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T19:23:32.702824+00:00",
+  "last_reconciliation_at": "2026-12-31T21:42:12.207573+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

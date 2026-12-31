@@ -16130,6 +16130,81 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-openrouter-ef9e81a2751e2f688d7f",
+      "video_id": "dmjiBQSkk9s",
+      "confirmed_at": "2026-12-31T21:42:12.601621+00:00",
+      "title": "The Rabbit and the Chipped Bell",
+      "plot_fingerprint": "78a91410215ec1e1a3a6df588271bca53cade1107c64c743a93c97f6e5fdcdfd",
+      "story_beats": [
+        {
+          "headline": "The Storm Bell Falls Silent",
+          "speech": "\"The rope's frayed clean through!\" Tansy's voice cracked as she stared at the limp cord dangling from the harbor bell. \"Storm's coming and nobody will hear the warning.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands on its hind legs at the base of a wooden bell tower in a harbor, pawing at a frayed rope hanging from a large bronze bell.",
+          "story_environment": "harbor",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Chipped Bell's Secret",
+          "speech": "\"Wait—that chip in the rim. It's the same shape as the notch in the rope.\" Tansy's ears swiveled toward the bell's jagged edge. \"If I can wedge it...\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit examines a chipped bronze bell in a harbor, holding a small broken piece of metal in its paw and comparing it to a notch in a frayed rope.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rising Tide",
+          "speech": "\"Water's already at the lower burrows!\" A neighboring rabbit shouted from the dock. \"Tansy, hurry!\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit looks down from a harbor dock at rising water lapping against burrow entrances, ears flattened in alarm.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Wedge Fails",
+          "speech": "\"It won't hold—the chip's too smooth!\" Tansy's paws slipped as the metal piece popped free and clattered to the dock.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit struggles to wedge a small metal piece into a frayed rope at a harbor bell tower, the piece slipping from its paws.",
+          "story_environment": "harbor",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Second Chip",
+          "speech": "\"There's another chip—on the bell's clapper!\" Tansy's eyes widened. \"It's rougher. It'll grip.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit reaches up to touch a rough chipped edge on the clapper inside a bronze bell at a harbor tower.",
+          "story_environment": "harbor",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Bell Rings",
+          "speech": "\"Now!\" Tansy yanked the rope with the rough chip wedged tight. The bell's deep clang rolled across the harbor.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit pulls hard on a rope attached to a bronze bell in a harbor tower, the bell swinging and ringing, with the rabbit's paws gripping a small rough metal piece wedged in the rope.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
