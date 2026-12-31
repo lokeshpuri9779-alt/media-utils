@@ -2172,18 +2172,18 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 side_effect=lambda item, lane: item,
             ), patch(
                 "astra_v2.github_local_story_generator.validate_candidate",
-                side_effect=[ValueError("Duplicate title; Scene 1 must have role challenge"), validated],
+                side_effect=[ValueError("Duplicate title; answer beat must begin with 'The answer is:'"), validated],
             ), patch(
                 "astra_v2.github_local_story_generator._duplicate_retry_feedback",
                 side_effect=["Do not reuse The Lighthouse That Signaled Back.", None],
             ), patch(
-                "astra_v2.github_local_story_generator._scene_role_retry_feedback",
-                return_value="Repair the specialized scene-role structure without changing the topic.",
+                "astra_v2.github_local_story_generator._brain_puzzle_answer_retry_feedback",
+                return_value="Repair the specialized answer structure without changing the topic.",
             ):
                 result = generate(
                     str(output),
                     str(history),
-                    lane="mystery",
+                    lane="brain_puzzle",
                     seed=7,
                     model_path="unused.gguf",
                 )
@@ -2191,7 +2191,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             self.assertEqual(result["title"], candidate["title"])
             self.assertEqual(len(captured_feedback), 2)
             self.assertIsNone(captured_feedback[0])
-            self.assertIn("Repair the specialized scene-role structure", captured_feedback[1])
+            self.assertIn("Repair the specialized answer structure", captured_feedback[1])
             self.assertIn("The Lighthouse That Signaled Back", captured_feedback[1])
             self.assertIn("every previously rejected candidate", captured_feedback[1])
             self.assertTrue(output.exists())
