@@ -1,6 +1,7 @@
 name: ASTRA Manual Caption Render - Paper Bridge Story
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:

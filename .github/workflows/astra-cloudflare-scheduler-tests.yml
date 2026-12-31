@@ -1,6 +1,7 @@
 name: ASTRA Cloudflare Scheduler Tests
 
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - "infra/cloudflare/astra-caption-scheduler/**"

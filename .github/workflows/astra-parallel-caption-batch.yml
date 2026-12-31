@@ -130,6 +130,7 @@ jobs:
   select-all-lanes:
     name: Select all nine topics for this production cycle
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
     steps:

@@ -14,6 +14,7 @@ jobs:
   legacy-publisher-disabled:
     if: false
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Confirm legacy batch publication is disabled
         run: echo "ASTRA_RUN11_BATCH_PUBLISHER=disabled"

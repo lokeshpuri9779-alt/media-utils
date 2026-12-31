@@ -1,6 +1,7 @@
 name: ASTRA Caption History PR Proposal Tests
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - "astra_v2/caption_history_pr_proposal.py"

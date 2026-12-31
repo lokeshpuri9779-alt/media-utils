@@ -1,6 +1,7 @@
 name: ASTRA Manual Caption Render - Whistling Window Story
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
