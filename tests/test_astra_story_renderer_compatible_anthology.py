@@ -4,7 +4,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from astra_v2.anthology_stories import catalog
+from astra_v2.anthology_stories import _plot_fingerprint, catalog
 
 STUDIO_DEPS_AVAILABLE = all(
     importlib.util.find_spec(name) is not None
@@ -26,6 +26,22 @@ class RendererCompatibleAnthologyTests(unittest.TestCase):
                             for beat in story["story_beats"]))
         self.assertTrue(story["production_ready"])
         self.assertEqual(story["art_direction_status"], "requires_artwork_review")
+
+    def test_every_anthology_story_has_a_stable_narrative_fingerprint(self):
+        first = catalog()
+        second = {item["content_id"]: item for item in catalog()}
+        self.assertGreater(len(first), 0)
+        for item in first:
+            with self.subTest(content_id=item["content_id"]):
+                fingerprint = item.get("plot_fingerprint", "")
+                self.assertRegex(fingerprint, r"^[0-9a-f]{64}$")
+                self.assertEqual(fingerprint, _plot_fingerprint([
+                    (beat.get("headline", ""), beat.get("speech", ""),
+                     beat.get("visual", ""), beat.get("label", ""),
+                     beat.get("story_beat", ""))
+                    for beat in item["story_beats"]
+                ]))
+                self.assertEqual(fingerprint, second[item["content_id"]]["plot_fingerprint"])
 
     def test_artwork_review_status_does_not_override_renderer_readiness(self):
         stories = catalog()
