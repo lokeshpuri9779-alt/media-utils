@@ -14,23 +14,89 @@ from dataclasses import dataclass, field
 from PIL import Image, ImageDraw, ImageFont
 
 __all__ = [
-    "PALETTES", "EMOTIONS", "score_title", "thumbnail_text_ok",
+    "PALETTES", "COLOUR_SCRIPTS", "EMOTION_PALETTE",
+    "palette_report", "EMOTIONS", "score_title", "thumbnail_text_ok",
     "render_thumbnail", "thumbnail_variants", "packaging_qa",
     "hook_variants", "score_hook", "contrast_ratio",
 ]
 
+# Palette v2 (Lokesh: "use better colour palette"). Research basis:
+# complementary hue pairs (blue/orange, teal/coral, green/coral,
+# violet/yellow, teal/sindoor-red), 60-30-10 distribution, value
+# contrast first: desaturated dark ground (60%), character on a warm
+# halo disc (30%), one saturated accent (10%). Old v1 grounds were
+# bright-on-bright (sunset text contrast 2.35:1); v2 text >=8:1 on
+# every ground, dark crow reads against halo >=11:1, Dadi skin/dupatta
+# separated by halo + cool ground. Identity colours (skin, dupatta,
+# crow ink, beak, turmeric feather) are fixed across palettes so the
+# cast stays recognisable while the ground rotates.
+_IDENTITY = {"skin": (146, 88, 54), "dupatta": (255, 193, 7),
+             "crow": (24, 26, 40), "crow_wing": (58, 62, 92),
+             "beak": (255, 160, 0), "feather": (255, 193, 7),
+             "leaf_gold": (255, 204, 0), "leaf_green": (104, 196, 84)}
 PALETTES = {
-    "sunset": {"bg": (255, 138, 61), "deep": (62, 32, 84), "accent": (255, 213, 79),
-               "text": (255, 255, 255), "ink": (28, 18, 38)},
-    "river": {"bg": (21, 101, 192), "deep": (10, 42, 84), "accent": (255, 213, 79),
-              "text": (255, 255, 255), "ink": (10, 24, 44)},
-    "leaf": {"bg": (46, 125, 50), "deep": (20, 62, 30), "accent": (255, 235, 59),
-             "text": (255, 255, 255), "ink": (14, 40, 20)},
-    "night": {"bg": (38, 30, 84), "deep": (16, 12, 44), "accent": (255, 138, 61),
-              "text": (255, 255, 255), "ink": (12, 10, 34)},
-    "sindoor": {"bg": (198, 40, 40), "deep": (96, 16, 28), "accent": (255, 241, 118),
-                "text": (255, 255, 255), "ink": (52, 10, 18)},
+    # blue ground / marigold-orange accent (complementary)
+    "sunset": {"bg": (38, 52, 120), "bg2": (20, 26, 72),
+               "deep": (16, 20, 58), "accent": (255, 176, 0),
+               "halo": (255, 214, 120), "text": (255, 250, 235),
+               "ink": (12, 14, 36), **_IDENTITY},
+    # deep teal ground / coral accent
+    "river": {"bg": (0, 84, 96), "bg2": (0, 44, 64),
+              "deep": (0, 36, 52), "accent": (255, 140, 80),
+              "halo": (255, 205, 150), "text": (255, 250, 235),
+              "ink": (4, 26, 34), **_IDENTITY},
+    # forest ground / coral-pink accent (green-magenta family, softened)
+    "leaf": {"bg": (18, 74, 48), "bg2": (8, 42, 30),
+             "deep": (6, 34, 24), "accent": (255, 128, 128),
+             "halo": (255, 224, 150), "text": (255, 250, 235),
+             "ink": (6, 28, 18), **_IDENTITY},
+    # violet ground / yellow accent (highest-luminance pairing)
+    "night": {"bg": (36, 24, 84), "bg2": (16, 12, 48),
+              "deep": (12, 9, 38), "accent": (255, 204, 0),
+              "halo": (255, 226, 140), "text": (255, 250, 235),
+              "ink": (10, 8, 30), **_IDENTITY},
+    # teal ground / sindoor-red accent (red-teal complementary)
+    "sindoor": {"bg": (0, 78, 88), "bg2": (0, 40, 54),
+                "deep": (0, 32, 44), "accent": (255, 102, 102),
+                "halo": (255, 214, 160), "text": (255, 248, 230),
+                "ink": (4, 24, 30), **_IDENTITY},
 }
+# Colour scripts: scene/emotion -> palette + accent behaviour. Warm
+# accents carry wish/gold beats; cool grounds carry night/regret;
+# never two saturated complements at equal brightness (vibration).
+COLOUR_SCRIPTS = {
+    "dawn_intro": {"palette": "river", "mood": "cool ground, warm first light"},
+    "wish": {"palette": "night", "mood": "violet dark, gold leaf pops"},
+    "shock_reveal": {"palette": "sunset", "mood": "blue ground, marigold burst"},
+    "coin_rain": {"palette": "sunset", "mood": "amber accent at 10% only"},
+    "leaf_morph": {"palette": "leaf", "mood": "forest ground, coral counterpoint"},
+    "regret": {"palette": "river", "mood": "desaturated teal, muted accent"},
+    "joy_finale": {"palette": "leaf", "mood": "green ground, warm halo"},
+    "festival": {"palette": "sindoor", "mood": "teal ground, sindoor red"},
+    "cliffhanger": {"palette": "night", "mood": "darkest ground, single gold leaf"},
+}
+EMOTION_PALETTE = {"shock": "sunset", "joy": "leaf", "regret": "river",
+                   "curious": "night", "proud": "sindoor"}
+
+
+def palette_report():
+    """Contrast audit per palette; text/halo/crow must clear floors."""
+    out = {}
+    for name, pal in PALETTES.items():
+        out[name] = {
+            "text_on_bg": round(contrast_ratio(pal["text"], pal["bg"]), 2),
+            "text_on_bg2": round(contrast_ratio(pal["text"], pal["bg2"]), 2),
+            "accent_on_bg": round(contrast_ratio(pal["accent"], pal["bg"]), 2),
+            "halo_on_bg": round(contrast_ratio(pal["halo"], pal["bg"]), 2),
+            "crow_on_halo": round(contrast_ratio(pal["crow"], pal["halo"]), 2),
+            "skin_on_halo": round(contrast_ratio(pal["skin"], pal["halo"]), 2),
+        }
+        out[name]["pass"] = (out[name]["text_on_bg"] >= 4.5
+                             and out[name]["crow_on_halo"] >= 7
+                             and out[name]["halo_on_bg"] >= 4.5)
+    return out
+
+
 EMOTIONS = ("shock", "joy", "regret", "curious", "proud")
 _STOP = {"the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "is",
          "it", "this", "that", "with", "but", "he", "she", "they", "you"}
@@ -173,18 +239,18 @@ def _font(size):
 
 def _draw_crow(d, cx, cy, s, emotion, pal):
     """Close-up Kalu: body, wing, beak, turmeric tail feather, eye emotion."""
-    ink = (24, 24, 34)
+    ink = pal["crow"]
     d.polygon([(cx - 0.55*s, cy + 0.55*s), (cx - 1.15*s, cy + 1.25*s),
                (cx - 0.25*s, cy + 1.05*s)], fill=ink)  # tail
     d.polygon([(cx - 0.45*s, cy + 0.6*s), (cx - 0.95*s, cy + 1.3*s),
-               (cx - 0.55*s, cy + 1.32*s)], fill=(255, 193, 7))  # turmeric feather
+               (cx - 0.55*s, cy + 1.32*s)], fill=pal["feather"])  # turmeric feather
     d.ellipse([cx - 0.75*s, cy - 0.55*s, cx + 0.75*s, cy + 1.05*s], fill=ink)
     d.ellipse([cx - 0.55*s, cy - 0.05*s, cx + 0.35*s, cy + 0.85*s],
-              fill=(52, 54, 78))  # wing
+              fill=pal["crow_wing"])  # wing
     d.ellipse([cx - 0.52*s, cy - 1.25*s, cx + 0.68*s, cy - 0.05*s], fill=ink)  # head
     beak_open = 0.28 if emotion in ("shock", "joy") else 0.08
     d.polygon([(cx + 0.55*s, cy - 0.85*s), (cx + 1.45*s, cy - 0.62*s),
-               (cx + 0.55*s, cy - 0.45*s)], fill=(255, 160, 0))
+               (cx + 0.55*s, cy - 0.45*s)], fill=pal["beak"])
     d.polygon([(cx + 0.55*s, cy - 0.45*s), (cx + 1.25*s, cy - 0.45*s + beak_open*s),
                (cx + 0.5*s, cy - 0.22*s)], fill=(230, 126, 0))
     ex, ey, er = cx + 0.18*s, cy - 0.82*s, 0.21*s
@@ -202,7 +268,7 @@ def _draw_crow(d, cx, cy, s, emotion, pal):
 
 def _draw_dadi(d, cx, cy, s, emotion, pal):
     """Close-up Dadi Kamla: turmeric dupatta, glasses, expression, bangles."""
-    skin, dup = (141, 85, 52), (255, 193, 7)
+    skin, dup = pal["skin"], pal["dupatta"]
     d.pieslice([cx - 0.95*s, cy - 1.35*s, cx + 0.95*s, cy + 0.75*s], 180, 360,
                fill=dup)  # dupatta arc
     d.ellipse([cx - 0.62*s, cy - 1.05*s, cx + 0.62*s, cy + 0.35*s], fill=skin)
@@ -253,10 +319,14 @@ def render_thumbnail(text, character="kalu", emotion="shock", palette="sunset",
         raise ValueError(f"unknown emotion {emotion}")
     pal = PALETTES[palette]
     W, H = (1080, 1920) if fmt == "shorts" else (1280, 720)
-    img = Image.new("RGB", (W, H), pal["bg"])
+    _grad = Image.new("RGB", (1, H))
+    _grad.putdata([tuple(int(pal["bg"][i] + (pal["bg2"][i] - pal["bg"][i])
+                             * (_y / max(1, H - 1))) for i in range(3))
+                   for _y in range(H)])
+    img = _grad.resize((W, H))
     d = ImageDraw.Draw(img, "RGBA")
     # sun disc + hills + banyan silhouette + diyas
-    d.ellipse([W*0.55, H*0.04, W*1.25, H*0.04 + W*0.7], fill=pal["accent"])
+    d.ellipse([W*0.72, H*0.03, W*1.08, H*0.03 + W*0.36], fill=pal["accent"])  # 10% accent disc
     d.ellipse([-W*0.3, H*0.72, W*0.75, H*1.15], fill=pal["deep"])
     d.ellipse([W*0.35, H*0.8, W*1.3, H*1.2], fill=pal["ink"])
     tx = W * 0.16
@@ -267,10 +337,15 @@ def render_thumbnail(text, character="kalu", emotion="shock", palette="sunset",
         lx = (rng >> (i % 16)) % W
         ly = (rng * (i + 3)) % int(H * 0.6)
         _leaf(d, lx, ly, 16 + (i % 3) * 7, pal["accent"])
-    _leaf(d, W*0.86, H*0.16, W*0.055, (255, 213, 79))  # golden wish-leaf
+    _leaf(d, W*0.86, H*0.16, W*0.055, pal["leaf_gold"])  # golden wish-leaf
     s = W * (0.30 if fmt == "shorts" else 0.17)
     cx = W * (0.52 if fmt == "shorts" else 0.72)
     cy = H * (0.52 if fmt == "shorts" else 0.58)
+    # warm halo disc: value separation for dark crow / warm skin (30% zone)
+    _hr = s * 1.28
+    d.ellipse([cx - _hr, cy - _hr, cx + _hr, cy + _hr], fill=pal["halo"])
+    d.ellipse([cx - _hr, cy - _hr, cx + _hr, cy + _hr],
+              outline=pal["accent"], width=max(6, int(W * 0.008)))
     if character == "dadi":
         _draw_dadi(d, cx, cy, s, emotion, pal)
     else:
@@ -335,7 +410,7 @@ def packaging_qa(pkg: Packaging):
         issues.append("thumbnail_text_over_4_words")
     pal = PALETTES[pkg.palette]
     ratio = contrast_ratio(pal["text"], pal["bg"])
-    if ratio < 2.2:  # large display text w/ stroke; still flag weak palettes
+    if ratio < 4.5:  # WCAG AA floor for thumbnail text
         issues.append(f"low_text_contrast_{ratio:.2f}")
     promise = set(_words(pkg.title)) | set(_words(pkg.thumbnail_text))
     truth = set(_words(pkg.hook)) | set(_words(pkg.payoff))
