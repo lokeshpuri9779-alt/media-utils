@@ -60,3 +60,29 @@ python -m astra_v2.export_signed_artwork \\
 The exporter requires one correctly named signed receipt per reviewable scene, rejects missing, extra, or mismatched receipts, and writes the Studio manifest only after all signatures and image hashes verify. The Studio runtime must use the same trusted public key to load AI-generated artwork.
 
 Never set a private key in a repository secret or CI environment. Never let the producer sign its own generated assets. Do not treat pixel-quality checks, generated metadata, or a successful render as semantic review.
+
+
+## Flexible visual direction
+
+ASTRA does not impose one universal art style across stories. The visual bible is
+scoped to an individual story: each story may use its own human-authored or
+human-confirmed medium, visual language, palette, lighting, and atmosphere.
+A story's scenes may vary in camera angle, framing, composition, and environment
+when those choices serve the exact narrated beat.
+
+The following constraints remain shared across all stories:
+
+- Preserve the exact narrated event and do not invent unsupported characters,
+  actions, locations, or prop interactions.
+- Keep recurring character identity and important prop details consistent
+  within that story unless the source narrative explicitly changes them.
+- Keep important subjects and actions legible in the target 9:16 composition.
+- Do not add text, logos, watermarks, signatures, or title cards unless an
+  explicitly approved creative brief requires them.
+
+A story's style must be supplied or explicitly confirmed by a human; there is
+no silent default and no global style lock. AI-generated style or scene
+suggestions are proposals only until a human confirms them. These direction
+choices do not constitute image review, provenance approval, archive
+eligibility, or publication approval. The independent signed-review and
+existing editorial/media QA gates remain mandatory.

@@ -199,6 +199,8 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
         self.assertEqual(readiness["human_completion"]["character_designs"], {"Fox": ""})
         self.assertEqual(readiness["human_completion"]["visual_style_description"], "")
         self.assertEqual(readiness["proposal_status"], "not_proposed")
+        self.assertEqual(readiness["visual_direction_scope"], "per_story")
+        self.assertFalse(readiness["global_style_lock"])
         self.assertFalse(readiness["automatic_generation"])
         self.assertFalse(readiness["automatic_approval"])
         self.assertFalse(readiness["publication_approval"])
@@ -221,6 +223,24 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
                          "Warm storybook illustration")
         self.assertEqual(readiness["human_completion"]["character_designs"], {})
         self.assertIsNone(readiness["human_completion"]["visual_style_description"])
+
+
+    def test_packet_allows_distinct_story_styles_without_global_style_lock(self):
+        report = source_report()
+        second = source_report()["items"][0]
+        second["content_id"] = "second-story"
+        second["story_context"]["content_id"] = "second-story"
+        second["story_context"]["title"] = "A Different Story"
+        report["items"].append(second)
+        packet = build_packet(report)
+        policy = packet["visual_direction_policy"]
+        self.assertEqual(policy["scope"], "per_story")
+        self.assertFalse(policy["global_style_lock"])
+        self.assertTrue(policy["scene_composition_may_vary"])
+        self.assertEqual(policy["character_and_prop_continuity_scope"], "within_story")
+        self.assertTrue(policy["story_style_must_be_human_authored_or_confirmed"])
+        self.assertTrue(policy["ai_visual_direction_is_proposal_only"])
+        self.assertEqual(packet["task_count"], 2)
 
     def test_missing_scene_id_is_explicitly_not_archive_eligible(self):
         report = source_report()
