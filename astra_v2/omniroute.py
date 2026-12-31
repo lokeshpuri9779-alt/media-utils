@@ -136,6 +136,7 @@ def _visual_retry_guidance(previous, reason):
         "The exact story_environment token must also appear in that prompt. Copy the exact value verbatim ",
         "into visual_prompt as 'Environment tag: <story_environment>.' Every beat MUST include headline, ",
         "speech, visual, visual_prompt, story_environment, label, and story_beat. Each visual_prompt must ",
+        "Every beat must contain non-empty narration in speech; never leave speech blank or replace it with a visual description. ",
         "describe one concrete, simple visible action by that same animal in its supported story_environment. ",
         "Describe one simple visible action only. Never omit visual_prompt. The model must never omit visual_prompt. "
         "Never use human actors or human professions; recast every acting role as a supported animal. ",
@@ -148,6 +149,8 @@ def _visual_retry_guidance(previous, reason):
         for index, beat in enumerate(beats, start=1):
             if not isinstance(beat, dict):
                 continue
+            if not isinstance(beat.get("speech"), str) or not beat.get("speech", "").strip():
+                issues.append("missing non-empty narration in speech")
             visual = beat.get("visual")
             prompt = beat.get("visual_prompt")
             environment = beat.get("story_environment")
@@ -356,6 +359,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "unsupported_simultaneous_prop_motion_requires_scene_art",
                             "signal_graphic_does_not_depict_narrated_event",
                             "subject_icon_cannot_depict_narrated_interaction",
+                            "narration is missing",
                         ))
                         if attempt < 2 and (environment_error or visual_contract_error):
                             retry_guidance = _visual_retry_guidance(data, reason)
