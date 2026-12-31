@@ -231,9 +231,9 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             raise ValueError("brain_puzzle explanation must show the deduction, not just restate the answer")
         # Reject answers that mostly recycle the challenge wording. A valid
         # deduction must introduce an answer, not merely echo the puzzle's premise.
-        challenge_terms = set(re.findall(r"\\b[a-z]{3,}\\b", challenge.lower())) - STOPWORDS
+        challenge_terms = set(re.findall(r"\b[a-z]{3,}\b", challenge.lower())) - STOPWORDS
         answer_terms = set(re.findall(
-            r"\\b[a-z]{3,}\\b",
+            r"\b[a-z]{3,}\b",
             answer_text[len(answer_prefix):].lower(),
         )) - STOPWORDS
         if len(answer_terms) >= 3:
