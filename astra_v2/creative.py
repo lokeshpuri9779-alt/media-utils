@@ -390,6 +390,7 @@ def make_candidate(path, excluded_ids, excluded_titles):
     history_hashes = set()
     history_plot_keys = set()
     history_narratives = []
+    wiring_history = []
     for history_path, is_publisher_state in (
         (os.getenv("ASTRA_STORY_HISTORY_PATH", "astra_story_history.json"), False),
         (os.getenv("ASTRA_PUBLISHER_STATE_PATH", "astra_v2_state.json"), True),
@@ -426,6 +427,9 @@ def make_candidate(path, excluded_ids, excluded_titles):
                     history_plot_keys.add(str(record["plot_key"]))
                 if record.get("story_beats"):
                     history_narratives.append(record)
+                if any(record.get(k) for k in ("pillar", "style", "style_pack",
+                                                "hook_type", "format")):
+                    wiring_history.append(record)
         except FileNotFoundError:
             continue
         except (ValueError, TypeError, OSError) as exc:
@@ -571,6 +575,18 @@ def make_candidate(path, excluded_ids, excluded_titles):
                            if story.get("content_id") == pinned_id]
         if not premium_stories:
             raise ValueError("pinned_reviewed_art_story_not_available_in_lane")
+    # Opt-in portfolio seam (ASTRA_PORTFOLIO=1): stable reorder toward the
+    # next pillar slot; never excludes/approves. Identity order when off.
+    if os.getenv("ASTRA_PORTFOLIO", "0") == "1":
+        from astra_v2.production_wiring import order_candidates_by_portfolio
+        premium_stories, portfolio_slot = order_candidates_by_portfolio(
+            premium_stories, history=wiring_history,
+            seed=len(wiring_history))
+        if portfolio_slot:
+            print("ASTRA_PORTFOLIO_SLOT=" + json.dumps(
+                {k: portfolio_slot[k] for k in
+                 ("pillar", "format", "style_pack", "hook_type")},
+                sort_keys=True))
     from astra_v2.publication_quality import publication_rejection
     selection = {"considered": 0, "not_ready": 0, "policy_rejected": {},
                  "already_seen": 0, "duration_rejected": 0,
@@ -659,7 +675,9 @@ def make_candidate(path, excluded_ids, excluded_titles):
                 # narration strips "visual" and breaks the publisher's
                 # independent renderer-eligibility check after a valid render.
                 "story_context": approved_story_context(story),
-                **{key: story[key] for key in ("central_conflict", "decisive_choice", "resolution") if story.get(key)},
+                **{key: story[key] for key in ("central_conflict", "decisive_choice", "resolution",
+                    "style", "style_pack", "creative_format", "pillar",
+                    "hook_type", "ending", "camera_move") if story.get(key)},
                 # Preserve explicit, reviewed character records for later
                 # post-publication continuity; never infer them from narration.
                 "character_id": story.get("character_id"),

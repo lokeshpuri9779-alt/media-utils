@@ -56,7 +56,9 @@ def reconcile(youtube, state):
                                         "plot_key": item.get("plot_key", ""),
                                         "plot_fingerprint": item.get("plot_fingerprint", ""),
                                         "story_beats": item.get("story_beats") or [],
-                                        **{key: item[key] for key in ("central_conflict", "decisive_choice", "resolution") if item.get(key)},
+                                        **{key: item[key] for key in ("central_conflict", "decisive_choice", "resolution",
+                                            "style", "style_pack", "creative_format", "pillar",
+                                            "hook_type", "ending", "camera_move") if item.get(key)},
                                         "renderer": item.get("renderer") or "unknown"}
             # Record only API-confirmed public, processed uploads. A failed
             # history write must not misclassify an already-published video.
