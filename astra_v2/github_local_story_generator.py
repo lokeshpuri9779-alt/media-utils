@@ -229,6 +229,19 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
             raise ValueError("brain_puzzle answer beat must begin with 'The answer is:' and state one explicit answer")
         if not BRAIN_PUZZLE_REASONING.search(explanation):
             raise ValueError("brain_puzzle explanation must show the deduction, not just restate the answer")
+        # Reject answers that mostly recycle the challenge wording. A valid
+        # deduction must introduce an answer, not merely echo the puzzle's premise.
+        challenge_terms = set(re.findall(r"\b[a-z]{3,}\b", challenge.lower())) - STOPWORDS
+        answer_terms = set(re.findall(
+            r"\b[a-z]{3,}\b",
+            answer_text[len(answer_prefix):].lower(),
+        )) - STOPWORDS
+        if len(answer_terms) >= 3:
+            repeated_answer_terms = challenge_terms & answer_terms
+            if len(repeated_answer_terms) / len(answer_terms) >= 0.6:
+                raise ValueError(
+                    "brain_puzzle answer mostly repeats the challenge and does not provide a distinct deduction"
+                )
         if re.search(r"\bmaster key\b", answer + " " + explanation, re.I) and not re.search(
             r"\b(?:keyhole|lock|fits|matching|pattern|shape|teeth|combination)\b", challenge, re.I
         ):

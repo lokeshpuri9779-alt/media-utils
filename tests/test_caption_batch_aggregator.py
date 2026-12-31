@@ -27,16 +27,23 @@ def write_package(root: Path, name: str, premise: str = (
     folder.mkdir(parents=True)
     fingerprint = _fingerprint(premise)
     lines = [
-        "This fictional mystery begins when the observatory flashes despite having no electricity.",
-        "Its caretaker vanished decades earlier, leaving the telescope locked.",
-        "A student noticed flashes matched stars missing from tonight's sky.",
-        "She compared old charts and found one star had shifted.",
-        "The telescope was tracking an asteroid approaching the village.",
-        "Its warning system could alert residents hours before an impact.",
-        "She restored the signal, giving the town time to prepare.",
+        "Why can a distant ship sometimes appear to float above the sea, even when the water looks calm?",
+        "The strange sight is called a superior mirage, and it can make objects seem lifted above the horizon.",
+        "It happens when layers of air have different temperatures and bend light by different amounts.",
+        "Over cold water, warmer air above cooler air can curve light downward toward an observer.",
+        "The bent light reaches the eye along a path that makes the ship appear higher than its real position.",
+        "The ship has not risen into the sky; the atmosphere has changed the route its light takes.",
+        "That is why a distant vessel can seem to hover above the sea, a real optical effect called a mirage.",
     ]
     question = "Would you have understood the signal before the final flash?"
     roles = STRUCTURES.get(content_type, ROLES)
+    if content_type == "psychology":
+        lines = [
+            "Confirmation bias is the tendency to notice information that supports what you already believe.",
+            "When people favour evidence that agrees with an existing opinion, they may overlook facts pointing the other way.",
+            "For example, someone who expects a product to be excellent may remember positive reviews and dismiss negative ones.",
+            "Checking opposing evidence deliberately can help reduce confirmation bias before making a decision.",
+        ]
     if content_type == "brain_puzzle":
         question = "How many sheep remain?"
         lines = [
@@ -49,7 +56,7 @@ def write_package(root: Path, name: str, premise: str = (
         lines = [
             "What if the observatory flashed once despite having no electricity?",
             "Imagine its caretaker vanished decades earlier, leaving the telescope locked.",
-            "Suppose a student noticed flashes matched stars missing from tonight's sky.",
+            "Imagine, in this hypothetical scenario, a student notices flashes matching stars missing from tonight's sky.",
             "If she restored the warning system, the village would have time to prepare.",
         ]
     if custom_lines is not None:
@@ -151,9 +158,9 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             fingerprint = _fingerprint(premise)
             lines = [
                 "Imagine a radio that starts whispering tomorrow's weather before any forecast exists, but only when someone nearby is about to make a dangerous choice.",
-                "In this fictional thought experiment, every warning arrives as a different melody, and the radio never explains what the danger will be.",
-                "A listener compares each melody with ordinary sounds around the town, discovering the pattern points toward places where people are taking risks.",
-                "The radio cannot predict a fixed future; it reacts to choices, so changing one decision changes the warning that follows.",
+                "Imagine every warning arriving as a different melody, while the radio never explains what the danger will be.",
+                "If a listener compares each melody with ordinary sounds around the town, the pattern could point toward places where people are taking risks.",
+                "In this hypothetical scenario, the radio cannot predict a fixed future; it reacts to choices, so changing one decision changes the warning that follows.",
             ]
             question = "Would you trust the warning, or ignore a radio that cannot explain itself?"
             candidate = {
@@ -242,8 +249,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             captions["captioned_words"] = len(narration.split())
             captions_path.write_text(json.dumps(captions), encoding="utf-8")
 
-            validated, _ = validate_rendered_package(candidate_path)
-            self.assertEqual(validated["content_type"], "brain_puzzle")
+            with self.assertRaisesRegex(ValueError, "clear solvable question"):
+                validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -574,7 +581,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                     "lines": [
                         "At a Himalayan weather station, 17 snow gauges were set out. All but 9 were buried. How many remained visible?",
                         "Pause. Think. Guess before the answer.",
-                        "The answer is: nine gauges remained visible.",
+                        "The answer is: nine gauges stayed above the snow because only the others were buried.",
                         "Because all but nine were buried, nine gauges remained visible.",
                     ],
                     "question": "How many gauges remained visible?",
@@ -606,7 +613,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 },
                 "money_business": {
                     "lines": [
-                        "What if a mountain tour operator had to choose between a larger fleet and safer weather buffers?",
+                        "A mountain tour operator must balance fleet size against safe weather buffers.",
                         "More vehicles could increase bookings, but extra departures would also raise fuel and maintenance costs.",
                         "A smaller schedule with weather buffers might protect customers and reduce cancellations, even if it limits daily sales.",
                         "The decision shows why reliability and risk control can matter as much as headline revenue.",
@@ -614,13 +621,13 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 },
                 "mystery": {
                     "lines": [
-                        "This fictional mystery begins on a Himalayan trail, where a guide notices a lantern moving after the trail is closed.",
-                        "The guide finds two fresh footprints beside a locked supply hut, but no tracks leading away.",
-                        "A loose mirror inside the hut reflects a distant signal lamp onto the snow.",
-                        "The guide follows the reflection and discovers a stranded climber waiting for help.",
-                        "The climber explains that the lantern was a distress signal after a sudden fall.",
-                        "The guide radios the rescue team and stays with the climber until help arrives.",
-                        "By dawn, the trail team has safely brought the climber back to camp.",
+                        "Why can a distant ship sometimes appear to float above the sea, even when the water looks calm?",
+                        "The strange sight is called a superior mirage, and it can make objects seem lifted above the horizon.",
+                        "It happens when layers of air have different temperatures and bend light by different amounts.",
+                        "Over cold water, warmer air above cooler air can curve light downward toward an observer.",
+                        "The bent light reaches the eye along a path that makes the ship appear higher than its real position.",
+                        "The ship has not risen into the sky; the atmosphere has changed the route its light takes.",
+                        "That is why a distant vessel can seem to hover above the sea, a real optical effect called a mirage.",
                     ],
                 },
                 "geography_gk": {
@@ -665,7 +672,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                     "lines": [
                         "What if the Himalayas had no seasonal snow?",
                         "Imagine rivers downstream received less meltwater during warmer months.",
-                        "Suppose farms and towns had to adjust storage and planting schedules.",
+                        "Imagine, in this hypothetical scenario, farms and towns have to adjust storage and planting schedules.",
                         "If communities planned ahead, they could adapt, but water management would still be difficult.",
                     ],
                 },
