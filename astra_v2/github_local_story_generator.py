@@ -701,17 +701,17 @@ def _validate_brain_puzzle_contract(scenes: list[dict]) -> None:
     if "?" not in challenge:
         raise ValueError("brain_puzzle challenge must ask one precise spoken question")
     clue_patterns = (
-        r"\\b\\d+\\b", r"\\b(?:if|only|exactly|before|after|left|right)\\b",
-        r"\\b(?:more|less|all but|neither|both|between|at least|at most)\\b",
-        r"\\b(?:must|cannot|can't|each|every|first|last|twice|once)\\b",
+        r"\b\d+\b", r"\b(?:if|only|exactly|before|after|left|right)\b",
+        r"\b(?:more|less|all but|neither|both|between|at least|at most)\b",
+        r"\b(?:must|cannot|can't|each|every|first|last|twice|once)\b",
     )
     if sum(bool(re.search(pattern, challenge, re.IGNORECASE)) for pattern in clue_patterns) < 2:
         raise ValueError("brain_puzzle challenge must provide at least two concrete clues or constraints")
-    if not re.search(r"\\b(?:pause|think|guess|solve|lock in)\\b", pause, re.IGNORECASE):
+    if not re.search(r"\b(?:pause|think|guess|solve|lock in)\b", pause, re.IGNORECASE):
         raise ValueError("brain_puzzle thinking_pause must explicitly invite viewers to pause and solve")
     if not answer.startswith("The answer is:"):
         raise ValueError("brain_puzzle answer beat must begin with 'The answer is:' and state one explicit answer")
-    if not re.search(r"\\b(?:because|since|therefore|so|that means|which means|first|then)\\b",
+    if not re.search(r"\b(?:because|since|therefore|so|that means|which means|first|then)\b",
                      explanation, re.IGNORECASE):
         raise ValueError("brain_puzzle explanation must show the deduction from the stated clues")
 
