@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -106,12 +107,20 @@ def _review_evidence(candidate, video, review_archive, review_names):
             or packet.get("semantic_quality") != "not_verified"
             or packet.get("publication_approval") is not False
             or packet.get("story_beat_count") != len(candidate["story_beats"])
-            or packet.get("frame_sample_count") != 4
+            or type(packet.get("frame_sample_count")) is not int
+            or not 1 <= packet["frame_sample_count"] <= 48
+            or not isinstance(packet.get("sample_times_seconds"), list)
+            or len(packet["sample_times_seconds"]) != packet["frame_sample_count"]
+            or any(type(value) not in (int, float) or not math.isfinite(value)
+                   or value < 0 for value in packet["sample_times_seconds"])
+            or any(left >= right for left, right in zip(
+                packet["sample_times_seconds"], packet["sample_times_seconds"][1:]))
             or not isinstance(packet.get("story_sha256"), str)
             or not _HEX.fullmatch(packet["story_sha256"])
             or manifest.get("source_mp4_sha256") != video_hash
             or manifest.get("contact_sheet_sha256") != sheet_hash
-            or manifest.get("sample_count") != 4):
+            or manifest.get("sample_count") != packet.get("frame_sample_count")
+            or manifest.get("sample_times_seconds") != packet.get("sample_times_seconds")):
         raise ValueError("review_provenance_or_digest_mismatch")
     beats = packet.get("beats")
     if not isinstance(beats, list) or len(beats) != len(candidate["story_beats"]):

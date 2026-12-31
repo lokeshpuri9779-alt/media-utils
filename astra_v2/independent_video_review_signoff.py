@@ -11,6 +11,7 @@ import argparse
 import base64
 from datetime import datetime, timezone
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -83,7 +84,14 @@ def sign_independent_review(*, candidate_path, packet_path, video_path,
     if (packet.get("content_id") != candidate.get("content_id")
             or packet.get("title") != candidate.get("title")
             or packet.get("story_beat_count") != len(candidate.get("story_beats") or [])
-            or packet.get("frame_sample_count") != 4
+            or type(packet.get("frame_sample_count")) is not int
+            or not 1 <= packet["frame_sample_count"] <= 48
+            or not isinstance(packet.get("sample_times_seconds"), list)
+            or len(packet["sample_times_seconds"]) != packet["frame_sample_count"]
+            or any(type(value) not in (int, float) or not math.isfinite(value)
+                   or value < 0 for value in packet["sample_times_seconds"])
+            or any(left >= right for left, right in zip(
+                packet["sample_times_seconds"], packet["sample_times_seconds"][1:]))
             or not isinstance(candidate.get("story_beats"), list)
             or not 2 <= len(candidate["story_beats"]) <= 24
             or packet.get("story_beat_count") != len(candidate["story_beats"])):

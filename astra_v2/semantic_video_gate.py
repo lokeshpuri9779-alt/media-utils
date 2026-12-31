@@ -1,6 +1,6 @@
 """Authenticated, independent FULL-MP4 semantic review attestation.
 
-Four decoded frames and compositor receipts are only evidence for inspection.
+Sampled decoded frames and compositor receipts are only evidence for inspection.
 This module does not analyze pixels, approve story scripts, or publish a video.
 The Ed25519 private signing key stays with the independent reviewer. The
 producer and publisher receive only the non-secret public verification key.
@@ -12,6 +12,7 @@ import base64
 import binascii
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -65,8 +66,7 @@ def _canonical(record):
 def evaluate(candidate, video_path, *, packet_path=None, review_path=None, public_key=None):
     """Authenticate a reviewed MP4 against the exact submitted candidate.
 
-    No supplied evidence can elevate a four-frame sample into full-video
-    review. A separately authorized human reviewer MUST personally check the
+    No supplied evidence can elevate sampled frames into full-video review. A separately authorized human reviewer MUST personally check the
     whole video and sign one record bound to the packet and actual MP4 bytes.
     """
     if not isinstance(candidate, dict) or candidate.get("genre") != "fiction":
@@ -146,10 +146,16 @@ def evaluate(candidate, video_path, *, packet_path=None, review_path=None, publi
         return _result("review_packet_not_original")
     beats = packet.get("beats")
     authored = candidate.get("story_beats")
+    sample_count = packet.get("frame_sample_count")
+    sample_times = packet.get("sample_times_seconds")
     if (not isinstance(beats, list) or not isinstance(authored, list)
             or len(beats) != len(authored) or not 2 <= len(beats) <= 24
             or packet.get("story_beat_count") != len(authored)
-            or packet.get("frame_sample_count") != 4):
+            or type(sample_count) is not int or not 1 <= sample_count <= 48
+            or not isinstance(sample_times, list) or len(sample_times) != sample_count
+            or any(type(value) not in (int, float) or not math.isfinite(value)
+                   or value < 0 for value in sample_times)
+            or any(left >= right for left, right in zip(sample_times, sample_times[1:]))):
         return _result("storybeat_count_mismatch")
     if (record.get("content_id") != candidate.get("content_id")
             or record.get("content_id") != packet.get("content_id")

@@ -47,6 +47,7 @@ class ReviewBundleTests(unittest.TestCase):
             "contact_sheet_sha256": digest(self.jpg),
             "story_beat_count": 4,
             "frame_sample_count": 4,
+            "sample_times_seconds": [0.5, 1.5, 2.5, 3.5],
             "review_status": "pending_independent_visual_inspection",
             "sample_alignment": "planned_storybeat_midpoints",
             "semantic_quality": "not_verified",
@@ -61,6 +62,7 @@ class ReviewBundleTests(unittest.TestCase):
         }
         self.manifest = {
             "schema_version": 1, "sample_count": 4,
+            "sample_times_seconds": [0.5, 1.5, 2.5, 3.5],
             "source_mp4_sha256": digest(self.video),
             "contact_sheet_sha256": digest(self.jpg),
         }
