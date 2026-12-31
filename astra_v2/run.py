@@ -197,30 +197,90 @@ def run():
             # observation, never purchased traffic or artificial engagement.
             last_feedback = parse_time(state.get("last_feedback_attempt_at"))
             if not last_feedback or utcnow() - last_feedback >= timedelta(hours=12):
-                state["last_feedback_attempt_at"] = utcnow().isoformat()
+                # Feedback is observation only: failures never block publishing,
+                # but they must never be invisible either. Every attempt records
+                # a structured feedback_state into durable publisher state
+                # (persisted in finally) and the run report, fail-closed:
+                # unknown/error is recorded as such, never as success.
+                feedback = {"checked_at": utcnow().isoformat(),
+                            "status": "error", "stage": "starting"}
+                state["last_feedback_attempt_at"] = feedback["checked_at"]
+                learning = None
                 try:
                     import cloud_once as legacy
+                    feedback["stage"] = "refresh_performance"
                     legacy.refresh_performance()
-                    # Run the existing private Analytics collector and update
-                    # channel learning on the same bounded feedback cadence.
-                    from autonomy import refresh_analytics
-                    from channel_memory import refresh_channel_memory
                     learning = legacy.load_performance()
-                    refresh_analytics(learning, datetime.now(ZoneInfo("Asia/Kolkata")))
-                    memory = refresh_channel_memory(learning)
-                    legacy.save_performance(learning)
-                    analytics_state = learning.get("analytics_state") or {}
-                    from astra_v2.stage_feedback import record
-                    record("analytics", "private_reports", "pass" if analytics_state.get("videos_updated", 0) else "unknown", evidence={"status": analytics_state.get("status"), "videos_updated": analytics_state.get("videos_updated", 0)})
-                    record("learning", "channel_memory", "pass" if memory.get("video_count", 0) else "unknown", evidence={"video_count": memory.get("video_count", 0)})
-                    report["feedback"] = {
-                        "analytics_status": analytics_state.get("status", "unknown"),
-                        "videos_updated": analytics_state.get("videos_updated", 0),
-                        "queries_succeeded": analytics_state.get("queries_succeeded", 0),
-                        "channel_memory_videos": memory.get("video_count", 0),
-                    }
                 except Exception as feedback_error:
-                    report["feedback"] = "unavailable_" + type(feedback_error).__name__
+                    feedback.update(status="error",
+                                    error_type=type(feedback_error).__name__)
+                    print("ASTRA_FEEDBACK=error stage=refresh_performance type="
+                          + type(feedback_error).__name__)
+                if learning is not None:
+                    try:
+                        feedback["stage"] = "refresh_analytics"
+                        from autonomy import refresh_analytics
+                        refresh_analytics(learning, datetime.now(ZoneInfo("Asia/Kolkata")))
+                        analytics_state = learning.get("analytics_state") or {}
+                        feedback.update(
+                            analytics_status=analytics_state.get("status", "unknown"),
+                            analytics_checked_at=analytics_state.get("checked_at"),
+                            videos_updated=analytics_state.get("videos_updated", 0),
+                            queries_attempted=analytics_state.get("queries_attempted", 0),
+                            queries_succeeded=analytics_state.get("queries_succeeded", 0),
+                            dominant_failure_class=analytics_state.get("dominant_failure_class"),
+                            scope_hint=analytics_state.get("scope_hint"),
+                            credential_attempts=analytics_state.get("credential_attempts") or [],
+                        )
+                        from astra_v2.stage_feedback import record
+                        record("analytics", "private_reports",
+                               "pass" if analytics_state.get("videos_updated", 0) else "unknown",
+                               evidence={"status": analytics_state.get("status"),
+                                         "videos_updated": analytics_state.get("videos_updated", 0),
+                                         "queries_attempted": analytics_state.get("queries_attempted", 0),
+                                         "queries_succeeded": analytics_state.get("queries_succeeded", 0),
+                                         "dominant_failure_class": analytics_state.get("dominant_failure_class")},
+                               action=analytics_state.get("scope_hint") or "")
+                    except Exception as feedback_error:
+                        feedback.update(status="error",
+                                        error_type=type(feedback_error).__name__)
+                        print("ASTRA_FEEDBACK=error stage=refresh_analytics type="
+                              + type(feedback_error).__name__)
+                    try:
+                        feedback["stage"] = "channel_memory"
+                        from channel_memory import refresh_channel_memory
+                        memory = refresh_channel_memory(learning)
+                        feedback["channel_memory_videos"] = memory.get("video_count", 0)
+                        from astra_v2.stage_feedback import record
+                        record("learning", "channel_memory",
+                               "pass" if memory.get("video_count", 0) else "unknown",
+                               evidence={"video_count": memory.get("video_count", 0)})
+                    except Exception as feedback_error:
+                        feedback.setdefault("channel_memory_error_type",
+                                            type(feedback_error).__name__)
+                        print("ASTRA_FEEDBACK=error stage=channel_memory type="
+                              + type(feedback_error).__name__)
+                    finally:
+                        # Persist analytics_state even if a later stage failed;
+                        # otherwise a memory error erases the analytics verdict.
+                        try:
+                            legacy.save_performance(learning)
+                        except Exception as save_error:
+                            feedback.update(status="error", stage="save_performance",
+                                            error_type=type(save_error).__name__)
+                if feedback["status"] != "error" or "analytics_status" in feedback:
+                    # Status mirrors the analytics verdict; only a clean
+                    # analytics pass may read as active.
+                    feedback["status"] = feedback.get("analytics_status", "error")
+                    feedback.pop("stage", None)
+                state["feedback_state"] = feedback
+                report["feedback"] = feedback
+                print("ASTRA_FEEDBACK=" + json.dumps(
+                    {k: feedback.get(k) for k in
+                     ("status", "analytics_status", "queries_attempted",
+                      "queries_succeeded", "videos_updated",
+                      "dominant_failure_class", "error_type")},
+                    sort_keys=True))
             limit = min(100, max(1, int(os.getenv("ASTRA_MAX_DAILY_UPLOADS", "100"))))
             interval = max(5, int(os.getenv("ASTRA_MIN_UPLOAD_INTERVAL_MINUTES", "5")))
             allowed, reason = due(state, utcnow(), limit=limit, spacing_minutes=interval)
