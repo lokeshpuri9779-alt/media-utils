@@ -1,0 +1,5 @@
+# Test-only dependencies. Declared here so the documented full-suite command
+# and pytest-based workflows work on a clean environment; production
+# requirements files stay free of test tooling.
+pytest==8.3.4
+PyYAML==6.0.2

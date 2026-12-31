@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 
 from astra_v2.control import (
     QUOTA_REASONS, REPORT_FILE, STATE_FILE, due, quota_resume, parse_time,
-    read_json, state_for_day, utcnow, write_json,
+    read_json, read_state_strict, state_for_day, utcnow, write_json,
 )
 from astra_v2.creative import CreativeSkip, make_candidate
 from astra_v2.youtube import Youtube, YoutubeError
@@ -140,7 +140,7 @@ def archive_reserved_story_identity(path, record):
 
 
 def run():
-    state = state_for_day(read_json(STATE_FILE))
+    state = state_for_day(read_state_strict(STATE_FILE))
     report = {"at": utcnow().isoformat(), "outcome": "starting",
               "video_url": None, "channel": None}
     try:

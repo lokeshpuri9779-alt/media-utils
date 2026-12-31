@@ -1,5 +1,6 @@
 """Pure policy and durable state for the ASTRA V2 publisher."""
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -30,12 +31,48 @@ def read_json(path, fallback=None):
         return fallback or {}
 
 
+def read_state_strict(path):
+    """Read publisher state fail-closed.
+
+    A missing file means a genuinely fresh state. A present-but-corrupt,
+    non-object, or wrong-version file must never silently reset to a blank
+    baseline: that would wipe published/pending/quota-cooldown history and
+    could allow duplicate uploads or quota burn. Callers on the publish path
+    use this instead of :func:`read_json`.
+    """
+    path = Path(path)
+    if not path.exists():
+        return {}
+    try:
+        result = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise RuntimeError(f"publisher_state_unreadable:{path}") from exc
+    if not isinstance(result, dict):
+        raise RuntimeError(f"publisher_state_not_object:{path}")
+    if result and result.get("version") != 2:
+        raise RuntimeError(f"publisher_state_version_unsupported:{path}")
+    return result
+
+
 def write_json(path, data):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(path.suffix + ".tmp")
-    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    with tmp.open("w", encoding="utf-8") as handle:
+        handle.write(json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+        handle.flush()
+        os.fsync(handle.fileno())
     tmp.replace(path)
+    try:
+        dir_fd = os.open(path.parent, os.O_RDONLY)
+    except OSError:
+        return
+    try:
+        os.fsync(dir_fd)
+    except OSError:
+        pass
+    finally:
+        os.close(dir_fd)
 
 
 def state_for_day(data=None, now=None):
