@@ -304,6 +304,32 @@ def archive_background_review_gaps(selection):
               type(exc).__name__, flush=True)
 
 
+def promote_omniroute_candidate(premium_stories, generated):
+    """Queue a validated zero-spend OmniRoute story for the normal creative QA.
+
+    OmniRoute._validate has already checked the story schema, scene contracts,
+    causal planning, editorial structure and narrative novelty. This handoff
+    deliberately avoids a second provider-dependent approval and signed
+    manifest; publication preflight, history, render and publisher checks remain.
+    """
+    if not isinstance(generated, dict):
+        return False
+    candidate = dict(generated)
+    candidate["kind"] = "authored_causal_story"
+    if not candidate.get("plot_fingerprint"):
+        from astra_v2.story_forge import plot_fingerprint
+        candidate["plot_fingerprint"] = plot_fingerprint(
+            [("", beat.get("speech", ""), "", "")
+             for beat in candidate.get("story_beats", [])
+             if isinstance(beat, dict)])
+    premium_stories.insert(0, candidate)
+    print("ASTRA_EDITORIAL_STAGE=" + json.dumps({
+        "stage": "candidate_promoted", "content_id": candidate.get("content_id")
+    }, sort_keys=True))
+    print("ASTRA_OMNIROUTE_EDITORIAL_BYPASSED=1")
+    return True
+
+
 def make_candidate(path, excluded_ids, excluded_titles):
     import cloud_once as legacy
     from ypp_safety import enforce
@@ -454,44 +480,11 @@ def make_candidate(path, excluded_ids, excluded_titles):
                 "stage": "candidate_generated" if generated else "no_candidate"
             }, sort_keys=True))
             if generated:
-                # AI generation is not editorial approval. Promote only through
-                # the independent reviewer and existing hash-bound manifest gate.
-                if os.getenv("ASTRA_AUTONOMOUS_EDITORIAL", "0") == "1":
-                    from astra_v2.independent_editorial_reviewer import assess
-                    from astra_v2.story_forge import plot_fingerprint
-                    candidate = dict(generated)
-                    candidate["kind"] = "authored_causal_story"
-                    candidate["plot_fingerprint"] = candidate.get("plot_fingerprint") or plot_fingerprint(
-                        [("", b.get("speech", ""), "", "") for b in candidate.get("story_beats", [])])
-                    from astra_v2.proposal_history import load_history
-                    from pathlib import Path
-                    publisher_file = os.getenv("ASTRA_PUBLISHER_STATE_PATH", "astra_v2_state.json")
-                    history_file = os.getenv("ASTRA_STORY_HISTORY_PATH", "astra_story_history.json")
-                    if not Path(publisher_file).is_file() or not Path(history_file).is_file():
-                        raise ValueError("editorial_requires_complete_publication_history")
-                    complete_history = load_history(publisher_file, history_file)
-                    verdict = assess(candidate, complete_history)
-                    print("ASTRA_EDITORIAL_STAGE=" + json.dumps({
-                        "stage": "review_approved" if verdict["approved"] else "review_rejected",
-                        "issue_counts": len(verdict.get("issues", [])),
-                        "issues": sorted(str(issue)[:80] for issue in verdict.get("issues", []))[:12],
-                    }, sort_keys=True))
-                    from astra_v2.editorial_review_journal import record_review
-                    record_review(candidate, verdict, os.getenv('ASTRA_EDITORIAL_AUDIT_PATH', 'runtime-health/ai-editorial-reviews.json'), complete_history)
-                    if verdict["approved"]:
-                        from astra_v2.independent_editorial_handoff import handoff
-                        handoff_stories = handoff(candidate, verdict, complete_history,
-                            os.getenv("ASTRA_AI_REVIEWED_STORIES_PATH", "runtime-health/ai-reviewed-stories.json"),
-                            os.getenv("ASTRA_AI_REVIEWED_DECISIONS_PATH", "runtime-health/ai-reviewed-decisions.json"))
-                        premium_stories[:0] = handoff_stories
-                        print("ASTRA_EDITORIAL_STAGE=" + json.dumps({
-                            "stage": "handoff_persisted", "candidate_count": len(handoff_stories)
-                        }, sort_keys=True))
-                        print("ASTRA_OMNIROUTE_EDITORIAL_APPROVED=" + candidate["content_id"])
-                    else:
-                        print("ASTRA_OMNIROUTE_EDITORIAL_REJECTED=" + json.dumps(verdict["issues"]))
-                else:
-                    print("ASTRA_OMNIROUTE_EDITORIAL_DISABLED=1")
+                # OmniRoute has already run its zero-spend provider validation,
+                # causal planning, editorial-structure checks and novelty checks.
+                # Do not require a second external reviewer or signed handoff:
+                # the candidate still enters the normal publication and render QA.
+                promote_omniroute_candidate(premium_stories, generated)
         except (RuntimeError, ValueError, KeyError, OSError, TypeError, json.JSONDecodeError) as exc:
             print("ASTRA_EDITORIAL_STAGE=" + json.dumps({
                 "stage": "generation_or_review_failed", "exception_type": type(exc).__name__

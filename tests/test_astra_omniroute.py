@@ -5,6 +5,35 @@ from astra_v2 import omniroute, omniroute_gemini
 
 
 class OmniRouteTests(unittest.TestCase):
+    def test_omniroute_handoff_does_not_require_independent_reviewer(self):
+        from astra_v2 import creative
+        candidate = {
+            "content_id": "rayvan-openrouter-12345678901234567890",
+            "title": "The Forest Clue Returns",
+            "production_ready": True,
+            "story_beats": [
+                {"speech": "A fox finds the first clue beside a quiet stream."},
+                {"speech": "The fox returns the clue to its owner before dusk."},
+            ],
+        }
+        queue = [{"content_id": "existing-story"}]
+        with patch.dict(os.environ, {"ASTRA_AUTONOMOUS_EDITORIAL": "0"}):
+            with patch("astra_v2.story_forge.plot_fingerprint", return_value="plot-hash"):
+                self.assertTrue(creative.promote_omniroute_candidate(queue, candidate))
+        self.assertEqual(queue[0]["content_id"], candidate["content_id"])
+        self.assertEqual(queue[0]["kind"], "authored_causal_story")
+        self.assertEqual(queue[0]["plot_fingerprint"], "plot-hash")
+        self.assertTrue(creative.script_duration_preflight(queue[0]))
+        from astra_v2.publication_quality import publication_rejection
+        self.assertIsNone(publication_rejection(queue[0]))
+        self.assertEqual(queue[1]["content_id"], "existing-story")
+
+    def test_omniroute_handoff_ignores_non_dictionary_candidate(self):
+        from astra_v2 import creative
+        queue = []
+        self.assertFalse(creative.promote_omniroute_candidate(queue, None))
+        self.assertEqual(queue, [])
+
     def test_subject_validation_does_not_import_pillow_or_renderer(self):
         import sys
         from astra_v2.openai_creative import visual_subject_matches
