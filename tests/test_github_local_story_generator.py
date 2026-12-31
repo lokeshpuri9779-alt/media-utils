@@ -1440,6 +1440,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("factory", feedback.lower())
         self.assertIn("different real-world subject or mechanism", feedback)
 
+    def test_duplicate_retry_feedback_accumulates_all_rejected_titles_and_subjects(self):
+        from astra_v2.github_local_story_generator import _cumulative_duplicate_retry_feedback
+        feedback = _cumulative_duplicate_retry_feedback(
+            "The previous candidate failed ASTRA's originality gate.",
+            [
+                {"title": "The Vanishing Vessel", "premise": "A ship disappears near a remote coast."},
+                {"title": "The Vanishing Signal", "premise": "A radio tower vanishes from a communications network."},
+            ],
+        )
+        self.assertIn("The Vanishing Vessel", feedback)
+        self.assertIn("The Vanishing Signal", feedback)
+        self.assertIn("remote coast", feedback)
+        self.assertIn("communications network", feedback)
+        self.assertIn("every previously rejected candidate", feedback)
+
     def test_exact_duplicate_title_is_rejected_even_when_premise_differs(self):
         candidate = {
             "title": "The Silent Switch",
