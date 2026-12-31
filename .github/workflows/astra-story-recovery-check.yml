@@ -109,7 +109,7 @@ jobs:
           from quality_lab import evaluate_studio_render
           story = next(s for s in catalog() if s["title"] == "The Chest Blocking Fernwood Path")
           if not script_duration_preflight(story):
-              raise SystemExit("Authored recovery story failed 50-59 second script preflight")
+              raise SystemExit("Authored recovery story failed script duration preflight")
           output = Path("recovery-render/recovery-short.mp4")
           report = render_short(story, output)
           decision = evaluate_studio_render(story, report, video_path=output)
@@ -132,8 +132,8 @@ jobs:
               json.dumps({"studio_qa": decision, "duration_seconds": duration,
                           "audio_present": audio_ok, "video_width": video.get("width"),
                           "video_height": video.get("height")}, indent=2, default=str))
-          if not 50.0 < duration < 60.0:
-              raise SystemExit("Rendered video is outside strict 50-59 second Shorts range")
+          if not 45.0 <= duration <= 60.0:  # approved 45-60s volume+retention profile
+              raise SystemExit("Rendered video is outside approved 45-60 second Shorts range")
           if video.get("width") != 1080 or video.get("height") != 1920 or not audio_ok:
               raise SystemExit("Rendered video failed vertical 1080x1920 video/audio checks")
           if not decision.get("pass"):
