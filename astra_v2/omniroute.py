@@ -406,6 +406,7 @@ def generate(excluded_ids, excluded_titles, prior_stories=(), premise=None):
                             "unsupported_simultaneous_prop_motion_requires_scene_art",
                             "signal_graphic_does_not_depict_narrated_event",
                             "subject_icon_cannot_depict_narrated_interaction",
+                            "narration is missing",
                         ))
                         if attempt < 2 and (environment_error or visual_contract_error):
                             if environment_error:
