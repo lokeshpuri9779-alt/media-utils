@@ -15467,6 +15467,65 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-92ba75069b6af74d",
+      "video_id": "SMMOobvvFfU",
+      "confirmed_at": "2026-12-31T09:54:04.797971+00:00",
+      "title": "The Otter and the Round Stone",
+      "plot_fingerprint": "855ecfc97f477be333baa2bd67c5cd992b56552b211d5418e1dae3cde142fc5c",
+      "story_beats": [
+        {
+          "headline": "A STONE IN THE CURRENT",
+          "speech": "Ollie the otter noticed a round stone rolling in a shallow stream whenever the water rose after rain.",
+          "visual": "forest",
+          "visual_prompt": "forest: Ollie the otter noticed a round stone rolling in a shallow stream whenever the water rose after rain.",
+          "visual_intent": "Ollie the otter noticed a round stone rolling in a shallow stream whenever the water rose after rain.",
+          "label": "THE ROLLING STONE",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "otter": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE STONE RETURNS",
+          "speech": "Ollie watched the current carry the stone downstream, then saw it roll back into the same sandy hollow.",
+          "visual": "forest",
+          "visual_prompt": "forest: Ollie watched the current carry the stone downstream, then saw it roll back into the same sandy hollow.",
+          "visual_intent": "Ollie watched the current carry the stone downstream, then saw it roll back into the same sandy hollow.",
+          "label": "BACK TO THE HOLLOW",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A CURVED CHANNEL",
+          "speech": "He followed the water and found a curved channel between two roots that guided the stone in a small loop.",
+          "visual": "forest",
+          "visual_prompt": "forest: He followed the water and found a curved channel between two roots that guided the stone in a small loop.",
+          "visual_intent": "He followed the water and found a curved channel between two roots that guided the stone in a small loop.",
+          "label": "THE WATER'S LOOP",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE STONE RESTS",
+          "speech": "Ollie placed a smooth pebble beside the hollow and watched both stones settle where the current grew gentle.",
+          "visual": "forest",
+          "visual_prompt": "forest: Ollie placed a smooth pebble beside the hollow and watched both stones settle where the current grew gentle.",
+          "visual_intent": "Ollie placed a smooth pebble beside the hollow and watched both stones settle where the current grew gentle.",
+          "label": "A QUIET STREAM",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }

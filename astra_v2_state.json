@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 2,
-  "confirmed_today": 1,
+  "confirmed_today": 2,
   "last_attempt_at": "2026-12-31T09:45:43.070087+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17276,16 +17276,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "SMMOobvvFfU": {
-      "content_id": "rayvan-forge-92ba75069b6af74d",
+    },
+    "rayvan-forge-92ba75069b6af74d": {
+      "video_id": "SMMOobvvFfU",
+      "confirmed_at": "2026-12-31T09:54:04.797971+00:00",
       "title": "The Otter and the Round Stone",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T09:45:44.667931+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T09:45:44.667931+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "855ecfc97f477be333baa2bd67c5cd992b56552b211d5418e1dae3cde142fc5c",
       "story_beats": [
@@ -17340,9 +17338,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T09:44:22.451392+00:00",
@@ -35089,6 +35088,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T09:24:48.534284+00:00",
+  "last_reconciliation_at": "2026-12-31T09:54:04.324196+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
