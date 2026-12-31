@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 1,
-  "confirmed_today": 0,
+  "confirmed_today": 1,
   "last_attempt_at": "2026-12-31T09:13:06.720548+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17213,16 +17213,14 @@
       "plot_fingerprint": "",
       "story_beats": [],
       "genre": "current"
-    }
-  },
-  "pending": {
-    "houlsmX4_8k": {
-      "content_id": "rayvan-forge-03619874b25b3b46",
+    },
+    "rayvan-forge-03619874b25b3b46": {
+      "video_id": "houlsmX4_8k",
+      "confirmed_at": "2026-12-31T09:24:48.922027+00:00",
       "title": "The Fox and the Frosted Fern",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T09:13:08.433720+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T09:13:08.433720+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "c00b4cbf529706ce88332ae9b77898d1fbb838f62e61794addfa2e8360625722",
       "story_beats": [
@@ -17277,9 +17275,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T09:11:20.120163+00:00",
@@ -34965,6 +34964,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-21T05:58:08.540622+00:00",
+  "last_reconciliation_at": "2026-12-31T09:24:48.534284+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

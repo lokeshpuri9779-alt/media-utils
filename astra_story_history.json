@@ -15408,6 +15408,65 @@
       "video_id": "video456",
       "confirmed_at": "2026-12-21T21:24:48.101496+00:00",
       "title": "Original"
+    },
+    {
+      "content_id": "rayvan-forge-03619874b25b3b46",
+      "video_id": "houlsmX4_8k",
+      "confirmed_at": "2026-12-31T09:24:48.922027+00:00",
+      "title": "The Fox and the Frosted Fern",
+      "plot_fingerprint": "c00b4cbf529706ce88332ae9b77898d1fbb838f62e61794addfa2e8360625722",
+      "story_beats": [
+        {
+          "headline": "THE WHITE FERN",
+          "speech": "Fern the fox found one fern covered in frost while every plant nearby stayed green beneath the morning sun.",
+          "visual": "forest",
+          "visual_prompt": "forest: Fern the fox found one fern covered in frost while every plant nearby stayed green beneath the morning sun.",
+          "visual_intent": "Fern the fox found one fern covered in frost while every plant nearby stayed green beneath the morning sun.",
+          "label": "FROST ON ONE FERN",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "fox": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE COLD PATCH",
+          "speech": "She circled the fern and noticed that its leaves stayed icy even when warm sunlight reached the forest floor.",
+          "visual": "forest",
+          "visual_prompt": "forest: She circled the fern and noticed that its leaves stayed icy even when warm sunlight reached the forest floor.",
+          "visual_intent": "She circled the fern and noticed that its leaves stayed icy even when warm sunlight reached the forest floor.",
+          "label": "A PATCH OF COLD",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SHADED ROOT",
+          "speech": "Fern brushed away soft moss and found a narrow stream of cold air rising from a crack beneath the fern's roots.",
+          "visual": "forest",
+          "visual_prompt": "forest: Fern brushed away soft moss and found a narrow stream of cold air rising from a crack beneath the fern's roots.",
+          "visual_intent": "Fern brushed away soft moss and found a narrow stream of cold air rising from a crack beneath the fern's roots.",
+          "label": "AIR FROM BELOW",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE FERN THAWS",
+          "speech": "She moved a fallen leaf away from the crack, and sunlight warmed the fern until its frost slowly disappeared.",
+          "visual": "forest",
+          "visual_prompt": "forest: She moved a fallen leaf away from the crack, and sunlight warmed the fern until its frost slowly disappeared.",
+          "visual_intent": "She moved a fallen leaf away from the crack, and sunlight warmed the fern until its frost slowly disappeared.",
+          "label": "SUNLIGHT RETURNS",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
