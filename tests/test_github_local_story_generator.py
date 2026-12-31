@@ -784,7 +784,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "premise": "A village clockmaker's timepiece begins losing time while its hands move backward.",
             "question": "How did the clockmaker ensure the timepiece would never stop, yet run backward?",
             "performance_scenes": [
-                {"role": "challenge", "speech": "How did the clockmaker ensure his timepiece would never stop, yet it began to run backward?"},
+                {"role": "challenge", "speech": "A clockmaker built one unusual clock before sunrise. What did he build so the clock would never stop, yet run backward?"},
                 {"role": "thinking_pause", "speech": "Pause and think through the clues before answering."},
                 {"role": "answer", "speech": "The answer is: the clockmaker built the clock to run backward."},
                 {"role": "explanation", "speech": "Because it was designed to run backward, the clock continued moving in that direction."},
