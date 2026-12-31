@@ -16014,6 +16014,58 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-anthology-785dbfcfebc6b627",
+      "video_id": "qwmRZ-TYCsI",
+      "confirmed_at": "2026-12-31T17:13:28.384411+00:00",
+      "title": "The Fox and the Stuck Garden Gate",
+      "story_beats": [
+        {
+          "headline": "A KEY UNDER THE ROOTS",
+          "speech": "At the old garden gate, a fox spotted a brass key beneath the roots and picked it up.",
+          "visual": "forest",
+          "visual_prompt": "Vertical cinematic storybook frame: the same small russet-red fox with cream muzzle and white-tipped tail crouches at the left side of an old weathered timber garden gate, lifting a small brass key from beneath thick exposed roots; damp soil and tiny leaves in foreground, gate latch clearly visible, warm morning light, no text.",
+          "scene_environment": "garden gate threshold, exposed roots",
+          "label": "THE KEY",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE GATE WOULD NOT MOVE",
+          "speech": "The fox pushed the key into the gate lock and turned it, but the heavy gate stayed shut.",
+          "visual": "door",
+          "visual_prompt": "Vertical cinematic storybook frame: the same russet fox stands close to the identical timber gate, inserting the brass key into its iron lock and pushing with both forepaws; the gate remains visibly jammed shut, unchanged roots and hinge establish continuity, warm natural light, no text.",
+          "scene_environment": "same garden gate and latch",
+          "label": "STILL LOCKED",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE HIDDEN HINGE",
+          "speech": "The fox pulled wet leaves away from the lower hinge and found a small stone wedged beneath it.",
+          "visual": "forest",
+          "visual_prompt": "Vertical cinematic storybook frame: the same fox crouches beside the gate's lower hinge, pulling wet leaves aside with one paw to reveal a small wedge-shaped stone trapped beneath the hinge; show the key still nearby and the gate still closed, precise readable action, no text.",
+          "scene_environment": "same gate, lower hinge at ground level",
+          "label": "THE REAL BLOCK",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE GARDEN OPENS",
+          "speech": "The fox pulled the stone free, then pushed the gate open and stepped into the bright garden.",
+          "visual": "door",
+          "visual_prompt": "Vertical cinematic storybook frame: the same fox has removed the wedge-shaped stone and pushes the now-free timber gate inward; the open gap reveals a bright lush garden beyond, brass key and exposed roots remain recognizable, hopeful morning light, no text.",
+          "scene_environment": "same garden gate opening onto a sunlit garden",
+          "label": "A CLEAR WAY",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }

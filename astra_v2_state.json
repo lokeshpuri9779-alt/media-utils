@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 10,
-  "confirmed_today": 9,
+  "confirmed_today": 10,
   "last_attempt_at": "2026-12-31T17:11:36.945982+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17855,16 +17855,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "qwmRZ-TYCsI": {
-      "content_id": "rayvan-anthology-785dbfcfebc6b627",
+    },
+    "rayvan-anthology-785dbfcfebc6b627": {
+      "video_id": "qwmRZ-TYCsI",
+      "confirmed_at": "2026-12-31T17:13:28.384411+00:00",
       "title": "The Fox and the Stuck Garden Gate",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T17:11:38.896164+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T17:11:38.896164+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "",
       "story_beats": [
@@ -17913,9 +17911,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T17:09:54.042057+00:00",
@@ -36219,6 +36218,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T15:55:01.169470+00:00",
+  "last_reconciliation_at": "2026-12-31T17:13:28.051653+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
