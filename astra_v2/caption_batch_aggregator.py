@@ -217,10 +217,6 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("candidate content_type is missing or unsupported")
     validated = validate_candidate(candidate, history=[], lane=lane,
                                       duration_profile=profile_for(candidate))
-    # Enforce the final lane-specific editorial contract on the exact candidate
-    # paired with the rendered MP4. Render QA alone cannot establish puzzle
-    # solvability or factual-lane integrity.
-    validate_lane_content(candidate, lane)
     # Recheck claim-sensitive source context for diagnostics. Source packs remain
     # retrieval leads, not proof of factual claims.
     if lane in {"brain_puzzle", "india_gk", "geography_gk"}:
@@ -321,6 +317,9 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
                 or start < previous_end or end <= start or end > float(duration) + 0.1):
             raise ValueError(f"caption {index} has invalid or out-of-order timing")
         previous_end = float(end)
+    # Enforce lane-specific editorial rules after technical package checks so
+    # missing/corrupt media remains the primary diagnostic when both fail.
+    validate_lane_content(candidate, lane)
     return candidate, {
         "video": str(video_path),
         "review": str(review_path),
