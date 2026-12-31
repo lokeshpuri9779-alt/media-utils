@@ -1534,6 +1534,13 @@ def render_frame(plan,t,genre,total):
     # headline margins remain pixel-stable throughout the camera move.
     if genre == 'fiction':
         im = _apply_story_camera(im, s, u, float(s['end']) - float(s['start']))
+    # Opt-in animation/variety wiring (ASTRA_ANIMATION / ASTRA_VARIETY):
+    # pre-caption so captions/headline stay pixel-stable; identity when off.
+    if os.getenv('ASTRA_ANIMATION', '0') == '1' or os.getenv('ASTRA_VARIETY', '0') == '1':
+        from astra_v2.production_wiring import apply_production_animation
+        im = apply_production_animation(
+            im, s, u, float(s['end']) - float(s['start']),
+            genre=genre, index=index)
     d=ImageDraw.Draw(im)
     comparison_labels=s.get('comparison_labels') or []
     if len(comparison_labels)==2:
