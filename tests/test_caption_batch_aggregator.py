@@ -581,7 +581,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                     "lines": [
                         "At a Himalayan weather station, 17 snow gauges were set out. All but 9 were buried. How many remained visible?",
                         "Pause. Think. Guess before the answer.",
-                        "The answer is: nine.",
+                        "The answer is: nine gauges stayed above the snow because only the others were buried.",
                         "Because all but nine were buried, nine gauges remained visible.",
                     ],
                     "question": "How many gauges remained visible?",
@@ -672,7 +672,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                     "lines": [
                         "What if the Himalayas had no seasonal snow?",
                         "Imagine rivers downstream received less meltwater during warmer months.",
-                        "Suppose farms and towns had to adjust storage and planting schedules.",
+                        "Imagine, in this hypothetical scenario, farms and towns have to adjust storage and planting schedules.",
                         "If communities planned ahead, they could adapt, but water management would still be difficult.",
                     ],
                 },
