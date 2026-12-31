@@ -28,9 +28,17 @@ class WarehouseBoundaryTests(unittest.TestCase):
         # fails, the persisted accepted-upload evidence prevents blind retry.
         from pathlib import Path
         source = (Path(__file__).resolve().parents[1] / "astra_v2" / "run.py").read_text()
+        # The attempt-ledger reservation must be durably verified on disk
+        # before the transfer starts.
+        reservation_saved = source.index(
+            "persist_state_verified(STATE_FILE, state, content_id=cid,")
         upload = source.index("video_id = youtube.upload(")
-        accepted = source.index('state["reserved"][cid]["result"] = "accepted"', upload)
-        pending_saved = source.index("write_json(STATE_FILE, state)", accepted)
+        self.assertLess(reservation_saved, upload)
+        accepted = source.index(
+            'mark_upload_attempt(state, upload_attempt_id, "accepted",', upload)
+        pending_saved = source.index(
+            "persist_state_verified(STATE_FILE, state, content_id=cid,",
+            accepted)
         renewal = source.index('renew_before_upload(candidate["warehouse_claim"])', pending_saved)
         status = source.index("result = youtube.status(video_id)", renewal)
         self.assertLess(upload, accepted)
