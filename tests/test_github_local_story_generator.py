@@ -2006,8 +2006,9 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Earlier premise 92", prompt)
         self.assertNotIn("Earlier premise 91", prompt)
         # Only the latest 64 titles outside the recent eight are included.
-        self.assertIn("Earlier title 35", prompt)
-        self.assertNotIn("Earlier title 34", prompt)
+        self.assertIn("Earlier title 34", prompt)
+        self.assertIn("Earlier title 28", prompt)
+        self.assertNotIn("Earlier title 27", prompt)
         # The prompt explicitly distinguishes bounded context from the full gate.
         self.assertIn("complete durable history", prompt)
         # Older title reuse is still blocked by the complete-history validator.
