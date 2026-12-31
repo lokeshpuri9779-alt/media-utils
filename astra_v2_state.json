@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 5,
-  "confirmed_today": 4,
+  "confirmed_today": 5,
   "last_attempt_at": "2026-12-31T12:25:11.096883+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17481,16 +17481,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "MuUKKBZbw3U": {
-      "content_id": "rayvan-forge-dcba40218bcf6dbf",
+    },
+    "rayvan-forge-dcba40218bcf6dbf": {
+      "video_id": "MuUKKBZbw3U",
+      "confirmed_at": "2026-12-31T12:27:14.792640+00:00",
       "title": "The Rabbit and the Willow Seeds",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T12:25:12.892486+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T12:25:12.892486+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "f7f0965784d8478e0390fef64288081eda9a094b9637f2a680956655de1f5a58",
       "story_beats": [
@@ -17545,9 +17543,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T12:23:34.614347+00:00",
@@ -35493,6 +35492,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T11:50:59.054624+00:00",
+  "last_reconciliation_at": "2026-12-31T12:27:14.497216+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

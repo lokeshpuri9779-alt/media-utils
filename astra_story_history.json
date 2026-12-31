@@ -15660,6 +15660,65 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-dcba40218bcf6dbf",
+      "video_id": "MuUKKBZbw3U",
+      "confirmed_at": "2026-12-31T12:27:14.792640+00:00",
+      "title": "The Rabbit and the Willow Seeds",
+      "plot_fingerprint": "f7f0965784d8478e0390fef64288081eda9a094b9637f2a680956655de1f5a58",
+      "story_beats": [
+        {
+          "headline": "SEEDS BY THE POND",
+          "speech": "Pip the rabbit found a cluster of tiny willow seeds gathered beside the pond after a windy night.",
+          "visual": "forest",
+          "visual_prompt": "forest: Pip the rabbit found a cluster of tiny willow seeds gathered beside the pond after a windy night.",
+          "visual_intent": "Pip the rabbit found a cluster of tiny willow seeds gathered beside the pond after a windy night.",
+          "label": "SEEDS BY WATER",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "rabbit": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE WIND RETURNS",
+          "speech": "A new breeze scattered the loose seeds across the muddy bank before Pip could gather them together.",
+          "visual": "forest",
+          "visual_prompt": "forest: A new breeze scattered the loose seeds across the muddy bank before Pip could gather them together.",
+          "visual_intent": "A new breeze scattered the loose seeds across the muddy bank before Pip could gather them together.",
+          "label": "SEEDS SCATTER",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SHELTERED CORNER",
+          "speech": "Pip carried the seeds beneath a low willow branch where the damp soil stayed soft and the wind felt weaker.",
+          "visual": "forest",
+          "visual_prompt": "forest: Pip carried the seeds beneath a low willow branch where the damp soil stayed soft and the wind felt weaker.",
+          "visual_intent": "Pip carried the seeds beneath a low willow branch where the damp soil stayed soft and the wind felt weaker.",
+          "label": "A SHELTERED PLACE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "GREEN SHOOTS APPEAR",
+          "speech": "After several warm days, small green shoots appeared beside the pond and Pip watched them sway in the breeze.",
+          "visual": "forest",
+          "visual_prompt": "forest: After several warm days, small green shoots appeared beside the pond and Pip watched them sway in the breeze.",
+          "visual_intent": "After several warm days, small green shoots appeared beside the pond and Pip watched them sway in the breeze.",
+          "label": "NEW GREEN SHOOTS",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
