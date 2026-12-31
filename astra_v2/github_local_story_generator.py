@@ -491,7 +491,7 @@ SOURCED_FACTUAL_LANES = {
     "tech_explained", "india_gk", "space_facts", "nature_facts",
     "human_body", "inventions", "mini_case_study", "ranked_countdown",
     "guess_the_number", "quick_quiz", "spot_the_lie", "two_truths_one_lie",
-    "current_news", "trending_topics",
+    "current_news", "trending_topics", "money_business",
 }
 
 LANES = {
