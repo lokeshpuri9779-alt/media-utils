@@ -82,6 +82,71 @@ def _scene_illustration_request(context, content_id, shot, authored):
     }
 
 
+
+def _art_direction_readiness(story_context, authored_fields):
+    """Expose missing visual-bible inputs without inventing character designs."""
+    story_context = story_context if isinstance(story_context, dict) else {}
+    authored_fields = authored_fields if isinstance(authored_fields, dict) else {}
+    bible = story_context.get("visual_bible")
+    bible = bible if isinstance(bible, dict) else {}
+
+    cast = story_context.get("story_cast")
+    cast_names = []
+    if isinstance(cast, list):
+        for member in cast[:12]:
+            name = member if isinstance(member, str) else (
+                member.get("name") if isinstance(member, dict) else None
+            )
+            name = _text(name, 64)
+            if name and name.casefold() not in {item.casefold() for item in cast_names}:
+                cast_names.append(name)
+
+    characters = bible.get("characters")
+    if not isinstance(characters, dict):
+        characters = {}
+    character_names = {
+        _text(name, 64).casefold() for name, description in characters.items()
+        if isinstance(name, str) and isinstance(description, str) and description.strip()
+    }
+    missing_character_designs = [name for name in cast_names
+                                 if name.casefold() not in character_names]
+    style = _text(bible.get("style"), 300)
+    scene_prompt = _text(authored_fields.get("visual_prompt"), 600)
+    missing = []
+    if not style:
+        missing.append("human_authored_visual_style")
+    if missing_character_designs:
+        missing.append("human_authored_character_designs")
+    if not scene_prompt:
+        missing.append("source_bound_scene_visual_prompt")
+
+    # Values here are source evidence only. Empty fields are deliberate prompts
+    # for the reviewer, not generated suggestions or implied approvals.
+    return {
+        "status": "source_evidence_complete" if not missing else "human_input_required",
+        "missing_inputs": missing,
+        "source_evidence": {
+            "story_cast_names": cast_names,
+            "story_environment": _text(story_context.get("story_environment"), 160),
+            "scene_visual_prompt": scene_prompt,
+            "existing_visual_style": style,
+            "existing_character_design_names": sorted(
+                name for name in characters
+                if isinstance(name, str) and name.strip()
+                and isinstance(characters[name], str) and characters[name].strip()
+            ),
+        },
+        "human_completion": {
+            "visual_style_description": "" if not style else None,
+            "character_designs": {name: "" for name in missing_character_designs},
+        },
+        "proposal_status": "not_proposed",
+        "human_confirmation_required": True,
+        "automatic_generation": False,
+        "automatic_approval": False,
+        "publication_approval": False,
+    }
+
 def build_packet(report):
     """Convert a bounded gap report into explicit per-scene review tasks."""
     if (not isinstance(report, dict)
@@ -159,6 +224,9 @@ def build_packet(report):
                 ),
                 "authored_fields": excerpts,
                 "illustration_request": illustration_request,
+                "art_direction_readiness": _art_direction_readiness(
+                    context, fields
+                ),
                 "known_cast_names": [
                     _text(x, 64) for x in brief.get("known_cast_names", [])[:12]
                     if _text(x, 64)
