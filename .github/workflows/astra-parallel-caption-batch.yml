@@ -204,8 +204,8 @@ jobs:
           set -euo pipefail
           lane="${{ matrix.lane }}"
           mkdir -p "output/$lane"
-          if [[ "$lane" == "mystery" ]]; then
-            echo "Mystery is a creative-fiction lane; source collection is not applicable."
+          if [[ "$lane" == "mystery" || "$lane" == "brain_puzzle" ]]; then
+            echo "This lane does not use retrieved factual source context; source collection is not applicable."
             exit 0
           fi
           timeout --verbose --signal=TERM --kill-after=10s 240s \
