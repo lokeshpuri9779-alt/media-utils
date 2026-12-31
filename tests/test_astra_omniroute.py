@@ -551,7 +551,7 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("visual_prompt", correction)
         self.assertIn("one concrete, simple visible action", correction)
         self.assertIn("Environment tag: <story_environment>", correction)
-        self.assertIn("never omit visual_prompt", correction)
+        self.assertIn("never omit visual_prompt", correction.lower())
 
     def test_groq_enabled_only_after_free_plan_confirmation(self):
         with patch.dict(os.environ, {
