@@ -688,13 +688,51 @@ def voice_plan(plan, genre, max_duration=None, voice_name='af_heart', voice_spee
     return cursor
 
 
-def score_audio(plan, duration, genre, path):
-    """Procedural music, voice-aware ducking, stereo motion and soft transition hits."""
+def music_seed_for_plan(plan, genre):
+    """Deterministic per-story music seed from story identity.
+
+    Same story (same scene speech/headlines, same genre) always yields the
+    same seed, so re-renders are reproducible; different stories get
+    different beds instead of one identical track per genre (audit req. 5,
+    reused-content/originality risk). Pure function of plan content.
+    """
+    identity = [str(genre)]
+    for scene in plan or []:
+        if isinstance(scene, dict):
+            identity.append(str(scene.get('speech') or ''))
+            identity.append(str(scene.get('headline') or ''))
+    digest = hashlib.sha256('\x1f'.join(identity).encode('utf-8')).digest()
+    return int.from_bytes(digest[:8], 'little') % (2 ** 32)
+
+
+# Melody contours (semitone offsets) the seeded bed rotates between; all
+# stay inside the genre root palette so variation never turns dissonant.
+_MUSIC_PATTERNS = (
+    (0, 7, 12, 10, 0, 7, 15, 12),
+    (0, 3, 7, 12, 10, 7, 3, 7),
+    (12, 7, 3, 7, 0, 7, 10, 12),
+    (0, 12, 7, 10, 3, 7, 12, 15),
+    (7, 12, 15, 12, 10, 7, 3, 0),
+    (0, 7, 3, 10, 12, 10, 7, 3),
+)
+
+
+def score_audio(plan, duration, genre, path, seed=None):
+    """Procedural music, voice-aware ducking, stereo motion and soft transition hits.
+
+    ``seed=None`` derives a reproducible per-story seed from the plan
+    (see ``music_seed_for_plan``); pass an explicit int to pin a bed.
+    """
     n=int(math.ceil(duration*RATE)); t=np.arange(n,dtype=np.float32)/RATE
-    rng=np.random.default_rng(2104)
-    # Rounded synthesizer tones; different harmonic palette for each series.
+    resolved_seed = music_seed_for_plan(plan, genre) if seed is None else int(seed)
+    rng=np.random.default_rng(resolved_seed)
+    # Rounded synthesizer tones; different harmonic palette for each series,
+    # with seeded per-story transposition, contour and tempo variation.
     root={'space':146.832,'fiction':130.813,'tech':164.814,'football':146.832,'challenge':164.814,'current':155.563}[genre]
-    beat=60/(96 if genre in {'fiction','space'} else (128 if genre == 'current' else 112))
+    root *= 2 ** ((-2, 0, 0, 2, 3)[resolved_seed % 5] / 12)
+    pattern = _MUSIC_PATTERNS[(resolved_seed // 5) % len(_MUSIC_PATTERNS)]
+    tempo_factor = (0.94, 1.0, 1.0, 1.06)[(resolved_seed // 30) % 4]
+    beat=60/((96 if genre in {'fiction','space'} else (128 if genre == 'current' else 112)) * tempo_factor)
     phase=np.mod(t,beat)
     kick=np.sin(2*np.pi*(48*phase+20*(1-np.exp(-18*phase))/18))*np.exp(-phase*18)*.065
     melody=np.zeros(n,dtype=np.float32)
@@ -702,7 +740,7 @@ def score_audio(plan, duration, genre, path):
         start=int(i*beat/2*RATE); length=min(int(beat*.48*RATE),n-start)
         if length<=0: continue
         u=np.arange(length,dtype=np.float32)/RATE
-        note=root*2**([0,7,12,10,0,7,15,12][i%8]/12)
+        note=root*2**(pattern[i%8]/12)
         melody[start:start+length]+=(np.sin(2*np.pi*note*u)+.23*np.sin(4*np.pi*note*u))*np.exp(-u*13)*.027
     pad=(np.sin(2*np.pi*root*.5*t)+np.sin(2*np.pi*root*.5*1.5*t))*.015
     music=(kick+melody+pad)*(.24 if genre == 'current' else .18)
@@ -741,7 +779,7 @@ def score_audio(plan, duration, genre, path):
     with wave.open(str(path),'wb') as f:
         f.setnchannels(2);f.setsampwidth(2);f.setframerate(RATE)
         f.writeframes((mixed*32767).astype('<i2').tobytes())
-    return {'peak_dbfs':round(20*math.log10(max(float(np.max(np.abs(mixed))),1e-9)),2),'voice':'Kokoro expressive profile','music':'subtle procedural bed'}
+    return {'peak_dbfs':round(20*math.log10(max(float(np.max(np.abs(mixed))),1e-9)),2),'voice':'Kokoro expressive profile','music':'subtle procedural bed','music_seed':resolved_seed}
 
 
 @lru_cache(maxsize=6)
