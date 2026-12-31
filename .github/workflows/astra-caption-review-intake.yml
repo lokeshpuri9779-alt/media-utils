@@ -1,0 +1,55 @@
+name: ASTRA Caption Review-Only Intake
+
+on:
+  workflow_run:
+    workflows: ["ASTRA Parallel Caption Shorts Batch"]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: astra-caption-review-intake-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  build-review-intake:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download review-only lane artifacts from the exact source run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --pattern "astra-short-*-$SOURCE_RUN_ID" --dir review-artifacts
+      - name: Build non-publishing review intake index
+        env:
+          SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          python -m tools.astra_caption_review_intake \
+            --artifacts review-artifacts \
+            --source-run-id "$SOURCE_RUN_ID" \
+            --output review-intake/review-intake.json
+          cat review-intake/review-intake.json >> "$GITHUB_STEP_SUMMARY"
+      - name: Preserve review-only intake artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: astra-caption-review-intake-${{ github.event.workflow_run.id }}
+          path: review-intake/review-intake.json
+          if-no-files-found: error
+          retention-days: 30
