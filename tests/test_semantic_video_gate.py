@@ -34,7 +34,9 @@ def packet_for(candidate, video_hash):
         "story_sha256": "c" * 64,
         "source_mp4_sha256": video_hash,
         "contact_sheet_sha256": "d" * 64,
-        "story_beat_count": 4, "frame_sample_count": 4,
+        "story_beat_count": len(candidate["story_beats"]),
+        "frame_sample_count": len(candidate["story_beats"]),
+        "sample_times_seconds": [float(n) for n in range(len(candidate["story_beats"]))],
         "review_status": "pending_independent_visual_inspection",
         "semantic_quality": "not_verified", "publication_approval": False,
         "beats": [
@@ -92,7 +94,7 @@ class SemanticVideoGateTests(unittest.TestCase):
                  "narrated_action_visible": True,
                  "visual_prompt_matches_video": True,
                  "setting_and_prop_continuity": True}
-                for i in range(1, 5)
+                for i in range(1, len(self.candidate["story_beats"]) + 1)
             ],
         }
         self._sign()
@@ -111,6 +113,33 @@ class SemanticVideoGateTests(unittest.TestCase):
                         packet_path=kwargs.get("packet_path", self.packet_path),
                         review_path=kwargs.get("review_path", self.review_path),
                         public_key=kwargs.get("public_key", self.public_key))
+
+    def test_five_beat_story_with_five_sample_frames_is_supported(self):
+        self.candidate["story_beats"].append({
+            "speech": "The fox returns the bell.",
+            "visual_prompt": "Fox returns the bell to its hook.",
+            "story_beat": "resolution",
+        })
+        self.packet = packet_for(
+            self.candidate, hashlib.sha256(self.video.read_bytes()).hexdigest())
+        self._write_packet()
+        self.record["review_packet_sha256"] = hashlib.sha256(
+            self.packet_path.read_bytes()).hexdigest()
+        self.record["beat_checks"].append({
+            "beat": 5, "character_visible": True,
+            "narrated_action_visible": True,
+            "visual_prompt_matches_video": True,
+            "setting_and_prop_continuity": True,
+        })
+        self._sign()
+        result = self.assess()
+        self.assertTrue(result["verified"])
+        self.assertEqual(result["reason"], "independent_attestation_verified")
+
+    def test_sample_manifest_count_and_timing_must_be_valid(self):
+        self.packet["frame_sample_count"] = 5
+        self._write_packet()
+        self.assertEqual(self.assess()["reason"], "storybeat_count_mismatch")
 
     def test_authenticated_full_video_attestation_is_not_publication_approval(self):
         result = self.assess()
