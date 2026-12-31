@@ -383,6 +383,35 @@ class OmniRouteTests(unittest.TestCase):
         self.assertIn("Never omit visual_prompt", correction)
         self.assertIn("Never use human actors", correction)
 
+    def test_openrouter_missing_narration_gets_bounded_correction_attempt(self):
+        data = {
+            "title": "A Quiet Forest",
+            "beats": [
+                {"headline": "The clue", "speech": "", "visual": "fox",
+                 "visual_prompt": "A fox studies a clue in a forest clearing.",
+                 "story_environment": "forest", "label": "FOREST", "story_beat": "reveal"},
+                {"headline": "The answer", "speech": "The fox returns the clue.", "visual": "fox",
+                 "visual_prompt": "A fox returns a clue in a forest clearing.",
+                 "story_environment": "forest", "label": "FOREST", "story_beat": "payoff"},
+            ],
+        }
+        with patch.dict(os.environ, {
+            "ASTRA_OPENROUTER_ENABLED": "1", "OPENROUTER_API_KEY": "test",
+            "ASTRA_OMNIROUTE_ORDER": "openrouter",
+            "ASTRA_OPENROUTER_MODEL": "openrouter/free",
+        }, clear=True):
+            with patch("astra_v2.omniroute._openai_compatible", return_value=data) as request:
+                with patch("astra_v2.omniroute._validate", side_effect=[
+                    ValueError("OpenRouter narration is missing"),
+                    {"title": "validated"},
+                ]):
+                    result = omniroute.generate(set(), set())
+        self.assertEqual(result, {"title": "validated"})
+        self.assertEqual(request.call_count, 2)
+        correction = request.call_args_list[1].kwargs["retry_guidance"]
+        self.assertIn("non-empty narration in speech", correction)
+        self.assertIn("missing non-empty narration in speech", correction)
+
     def test_openrouter_directed_scene_contract_failures_get_bounded_correction_attempt(self):
         markers = (
             "human_actor_not_supported_by_directed_icons",
