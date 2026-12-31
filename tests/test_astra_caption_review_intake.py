@@ -21,6 +21,7 @@ def make_bundle(root, lane="psychology", claim_sensitive=False):
         "approved": False, "production_ready": False, "published": False,
     }
     review = {
+        "candidate_id": "review-candidate-1",
         "approved": False, "production_ready": False, "published": False,
         "render": {"quality_check": "passed", "published": False,
                    "resolution": "1080x1920", "burned_in_captions": True,
