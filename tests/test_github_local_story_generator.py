@@ -1264,6 +1264,24 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertNotIn('"title": "The Forgotten Backup"', prompt)
         self.assertNotIn("Repair that candidate instead of starting over", prompt)
 
+    def test_novelty_retry_prefers_unrelated_source_leads_without_erasing_all_evidence(self):
+        from astra_v2.github_local_story_generator import _novelty_retry_sources
+        sources = [
+            {"title": "Bay of Bengal currents shift", "summary": "Ocean current changes near the Bay of Bengal."},
+            {"title": "Pongal harvest traditions in Tamil Nadu", "summary": "The harvest festival and its regional traditions."},
+            {"title": "Himalayan river systems", "summary": "Mountain rivers and their seasonal flow."},
+        ]
+        feedback = (
+            "The previous candidate failed ASTRA's originality gate. "
+            "Do NOT reuse its subject anchors: bengal, bay, currents, ocean."
+        )
+        filtered = _novelty_retry_sources(sources, feedback)
+        self.assertEqual([row["title"] for row in filtered], [
+            "Pongal harvest traditions in Tamil Nadu", "Himalayan river systems"
+        ])
+        self.assertEqual(_novelty_retry_sources(sources[:1], feedback), sources[:1])
+        self.assertEqual(_novelty_retry_sources(sources, None), sources)
+
     def test_prompt_selects_an_engagement_mechanic(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
         self.assertIn("engagement mechanic", prompt)
