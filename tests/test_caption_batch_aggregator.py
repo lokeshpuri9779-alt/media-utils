@@ -160,7 +160,7 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 "Imagine a radio that starts whispering tomorrow's weather before any forecast exists, but only when someone nearby is about to make a dangerous choice.",
                 "Imagine every warning arriving as a different melody, while the radio never explains what the danger will be.",
                 "If a listener compares each melody with ordinary sounds around the town, the pattern could point toward places where people are taking risks.",
-                "The radio cannot predict a fixed future; it reacts to choices, so changing one decision changes the warning that follows.",
+                "In this hypothetical scenario, the radio cannot predict a fixed future; it reacts to choices, so changing one decision changes the warning that follows.",
             ]
             question = "Would you trust the warning, or ignore a radio that cannot explain itself?"
             candidate = {
