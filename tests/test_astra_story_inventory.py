@@ -270,8 +270,8 @@ class StoryInventoryTests(unittest.TestCase):
             {"content_id": "new-id", "title": "Fresh story"},
             {"content_id": "new-id", "title": "Second title for same ID"},
         ]
-        with patch("astra_v2.story_inventory.load_history", return_value=history), \\
-             patch("astra_v2.story_inventory.catalog", return_value=stories), \\
+        with patch("astra_v2.story_inventory.load_history", return_value=history), \
+             patch("astra_v2.story_inventory.catalog", return_value=stories), \
              patch("astra_v2.story_inventory.candidate_issues", return_value=[]):
             result = story_inventory("publisher.json", "stories.json")
 
