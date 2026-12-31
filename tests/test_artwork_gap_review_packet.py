@@ -210,6 +210,9 @@ class ArtworkGapReviewPacketTests(unittest.TestCase):
             "style": "Warm storybook illustration",
             "characters": {"Fox": "Russet fox with cream muzzle"},
         }
+        report["items"][0]["missing_shots"][0]["authored_context"]["authored_fields"]["visual_prompt"] = (
+            "The fox turns the brass key in the old clock."
+        )
         task = build_packet(report)["tasks"][0]
         readiness = task["art_direction_readiness"]
         self.assertEqual(readiness["status"], "source_evidence_complete")
