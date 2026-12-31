@@ -19,3 +19,10 @@ always False. Packaging never approves publication.
 
 Enable one lever at a time and measure CTR / viewed-vs-swiped before
 scaling. No views guaranteed.
+
+## Palette v2
+Complementary pairs on desaturated dark grounds (60-30-10): blue/marigold,
+teal/coral, forest/coral, violet/yellow, teal/sindoor. Warm halo disc behind
+character for value separation; identity colours fixed. Text contrast >=8:1
+(v1 sunset was 2.35:1), crow-on-halo >=11:1. Colour scripts per scene/emotion
+in `COLOUR_SCRIPTS` / `EMOTION_PALETTE`; audit via `palette_report()`.
