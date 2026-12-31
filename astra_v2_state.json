@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 3,
-  "confirmed_today": 2,
+  "confirmed_today": 3,
   "last_attempt_at": "2026-12-31T09:56:28.669873+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17339,16 +17339,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "xRN6w-qoS3o": {
-      "content_id": "rayvan-openrouter-10d5018c934c95b0d8c9",
+    },
+    "rayvan-openrouter-10d5018c934c95b0d8c9": {
+      "video_id": "xRN6w-qoS3o",
+      "confirmed_at": "2026-12-31T10:37:28.969001+00:00",
       "title": "The Fox and the Rabbit's Bell That Wouldn't Ring",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T09:56:30.155022+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T09:56:30.155022+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "c48c2cc5f589c6012106d74cc2f90b08436dc58d7163b9b11da88289c77f5923",
       "story_beats": [
@@ -17419,9 +17417,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T09:54:58.873292+00:00",
@@ -35245,6 +35244,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T09:54:04.324196+00:00",
+  "last_reconciliation_at": "2026-12-31T10:37:28.639303+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

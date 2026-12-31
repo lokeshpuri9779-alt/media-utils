@@ -15526,6 +15526,81 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-openrouter-10d5018c934c95b0d8c9",
+      "video_id": "xRN6w-qoS3o",
+      "confirmed_at": "2026-12-31T10:37:28.969001+00:00",
+      "title": "The Fox and the Rabbit's Bell That Wouldn't Ring",
+      "plot_fingerprint": "c48c2cc5f589c6012106d74cc2f90b08436dc58d7163b9b11da88289c77f5923",
+      "story_beats": [
+        {
+          "headline": "The Silent Bell",
+          "speech": "\"It's stuck! The clapper's jammed—and the river's already creeping over the bank!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands on a wooden platform in a village square, pawing at a large bronze bell that hangs from a post, its clapper visibly wedged with a small stone; the river behind the village is rising.",
+          "story_environment": "village",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rabbit's Idea",
+          "speech": "\"Stone's too tight for paws. But I can thump the post—hard. The shake might pop it loose.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit crouches beside the same bell post in the village square, one hind foot raised to strike the wooden post, eyes fixed on the wedged clapper.",
+          "story_environment": "village",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "First Thump Fails",
+          "speech": "\"Again! Harder—the stone shifted a hair, I saw it!\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit kicks the bell post with both hind feet in the village square, the bell swinging slightly but the clapper still stuck; the fox watches from beside the post.",
+          "story_environment": "village",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Plan",
+          "speech": "\"Wait—if I push the bell sideways while you thump, the clapper will swing free. On three.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox braces both front paws against the side of the bronze bell in the village square, ready to push, while the rabbit stands poised at the post behind.",
+          "story_environment": "village",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Clapper Loosens",
+          "speech": "\"It's moving! One more—now!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox shoves the bell sideways as a rabbit thumps the post; the stone wedged in the clapper pops free and falls to the ground in the village square.",
+          "story_environment": "village",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Bell Rings",
+          "speech": "\"The bell! It's ringing—the whole village will hear!\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands triumphantly beside the bell post in the village square as the bronze bell swings freely, its clapper striking the rim with a loud clang; the fox watches with relief.",
+          "story_environment": "village",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
