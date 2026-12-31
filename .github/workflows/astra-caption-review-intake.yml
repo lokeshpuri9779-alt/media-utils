@@ -34,8 +34,15 @@ jobs:
           SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
-          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-            --pattern "astra-short-*-$SOURCE_RUN_ID" --dir review-artifacts
+          mkdir -p review-artifacts
+          mapfile -t artifacts < <(gh api --paginate \
+            "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID/artifacts" \
+            --jq '.artifacts[] | select(.name | test("^astra-short-(brain_puzzle|science_explained|india_gk|money_business|mystery|geography_gk|psychology|what_if|trending_topics)-[0-9]+$")) | .name')
+          for artifact in "${artifacts[@]}"; do
+            [[ "$artifact" == *-"$SOURCE_RUN_ID" ]] || { echo "::error::Artifact run ID mismatch"; exit 1; }
+            gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+              --name "$artifact" --dir "review-artifacts/$artifact"
+          done
       - name: Build non-publishing review intake index
         env:
           SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
