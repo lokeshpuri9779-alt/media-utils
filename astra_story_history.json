@@ -15601,6 +15601,65 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-71aad830a074c922",
+      "video_id": "erlCVnjItfE",
+      "confirmed_at": "2026-12-31T11:51:00.404894+00:00",
+      "title": "The Owl and the Dawn Dew",
+      "plot_fingerprint": "a07e15bb3828402fa1b0466cf83942e9c3b44ce8d85da0cafdbb8164ecb66e3d",
+      "story_beats": [
+        {
+          "headline": "THE SPARKLING PATH",
+          "speech": "Mira the owl saw a bright line of dew crossing the grass although the rest of the clearing looked dry.",
+          "visual": "forest",
+          "visual_prompt": "forest: Mira the owl saw a bright line of dew crossing the grass although the rest of the clearing looked dry.",
+          "visual_intent": "Mira the owl saw a bright line of dew crossing the grass although the rest of the clearing looked dry.",
+          "label": "A LINE OF DEW",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "owl": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "DROPS ON THE LEAVES",
+          "speech": "She followed the sparkling trail and found tiny drops gathered along one row of low leaves beneath the trees.",
+          "visual": "forest",
+          "visual_prompt": "forest: She followed the sparkling trail and found tiny drops gathered along one row of low leaves beneath the trees.",
+          "visual_intent": "She followed the sparkling trail and found tiny drops gathered along one row of low leaves beneath the trees.",
+          "label": "FOLLOW THE DROPS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE COOL BREEZE",
+          "speech": "Mira noticed that a cool breeze flowed between the trunks and settled on the leaves along that sheltered path.",
+          "visual": "forest",
+          "visual_prompt": "forest: Mira noticed that a cool breeze flowed between the trunks and settled on the leaves along that sheltered path.",
+          "visual_intent": "Mira noticed that a cool breeze flowed between the trunks and settled on the leaves along that sheltered path.",
+          "label": "A COOL PATH",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SUNLIT CLEARING",
+          "speech": "When the morning sun reached the clearing, the dew slowly vanished and the grass shone with a fresh green color.",
+          "visual": "forest",
+          "visual_prompt": "forest: When the morning sun reached the clearing, the dew slowly vanished and the grass shone with a fresh green color.",
+          "visual_intent": "When the morning sun reached the clearing, the dew slowly vanished and the grass shone with a fresh green color.",
+          "label": "MORNING SHINES",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }

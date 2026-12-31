@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 4,
-  "confirmed_today": 3,
+  "confirmed_today": 4,
   "last_attempt_at": "2026-12-31T11:21:34.769045+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17418,16 +17418,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "erlCVnjItfE": {
-      "content_id": "rayvan-forge-71aad830a074c922",
+    },
+    "rayvan-forge-71aad830a074c922": {
+      "video_id": "erlCVnjItfE",
+      "confirmed_at": "2026-12-31T11:51:00.404894+00:00",
       "title": "The Owl and the Dawn Dew",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T11:21:36.375654+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T11:21:36.375654+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "a07e15bb3828402fa1b0466cf83942e9c3b44ce8d85da0cafdbb8164ecb66e3d",
       "story_beats": [
@@ -17482,9 +17480,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T11:19:43.868246+00:00",
@@ -35369,6 +35368,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T10:37:28.639303+00:00",
+  "last_reconciliation_at": "2026-12-31T11:50:59.054624+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
