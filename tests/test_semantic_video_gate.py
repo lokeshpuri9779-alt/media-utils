@@ -55,8 +55,11 @@ class SemanticVideoGateTests(unittest.TestCase):
         review_gate = source.index('review_required = os.getenv("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW"')
         queue_take = source.index("candidate = take(previous_ids | live_ids")
         self.assertLess(review_gate, queue_take)
-        self.assertIn("allow_long=False", source)
-        self.assertIn("dedicated_longform_lane_only", source)
+        # Long artifacts are consumed only when the 12h cadence is due;
+        # never rendered synchronously in the publisher.
+        self.assertIn("allow_long=bool(long_due)", source)
+        self.assertIn("preloaded_long_artifact_due", source)
+        self.assertNotIn("dedicated_longform_lane_only", source)
 
     def test_production_publisher_does_not_require_independent_video_review(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/astra-v2-publish.yml").read_text()
