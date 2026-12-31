@@ -319,16 +319,16 @@ def run():
                     # queue; never skip duplicate/format/channel safety checks.
                     candidate = None
                     candidate_from_preload = False
-                    # Shorts remain the primary publisher. Never render a long
-                    # episode synchronously in this lane: a slow render could
-                    # delay or suppress scheduled Shorts.
-                    # This scheduled publisher is Shorts-only. Long-form assets
-                    # are prepared by the dedicated long-form workflow and must
-                    # never take a Shorts publishing slot, even when long cadence
-                    # is due. Keep the cadence diagnostic, but exclude long media.
+                    # Shorts remain primary. Never render a long episode
+                    # synchronously here (slow render could suppress Shorts);
+                    # the dedicated long-form workflow pre-renders artifacts.
+                    # When the 12h long cadence is due, consume one verified
+                    # long artifact from that lane. All downstream gates
+                    # (cooldown recheck, publication rejection, duplicates,
+                    # channel/quota) still apply unchanged.
                     if long_due:
-                        report["longform_selection"] = "dedicated_longform_lane_only"
-                        print("ASTRA_LONGFORM_SELECTION=dedicated_longform_lane_only")
+                        report["longform_selection"] = "preloaded_long_artifact_due"
+                        print("ASTRA_LONGFORM_SELECTION=preloaded_long_artifact_due")
                     # Warehouse intake is opt-in. No implicit fallback after a claim:
                     # a failed restore must not silently render/upload another item.
                     if candidate is None and os.getenv("ASTRA_WAREHOUSE_PUBLISH", "0") == "1":
@@ -338,10 +338,16 @@ def run():
                             from astra_v2.creative import inspect_video
                             candidate["media"] = inspect_video(video, candidate["format"])
                             candidate_from_preload = True
-                    if candidate is None and os.getenv("ASTRA_WAREHOUSE_PUBLISH", "0") != "1" and os.getenv("ASTRA_PRELOAD_ENABLED", "1") == "1":
+                    preload_enabled = os.getenv("ASTRA_PRELOAD_ENABLED", "1") == "1"
+                    if candidate is None and os.getenv("ASTRA_WAREHOUSE_PUBLISH", "0") != "1" and (preload_enabled or long_due):
                         try:
                             from astra_v2.preload_queue import take
-                            candidate = take(previous_ids | live_ids, live_titles, video, allow_long=False)
+                            # Long-due intake works even while general Shorts
+                            # preload consumption is disabled, but then only
+                            # long artifacts may be taken (only_long).
+                            candidate = take(previous_ids | live_ids, live_titles, video,
+                                             allow_long=bool(long_due),
+                                             only_long=bool(long_due and not preload_enabled))
                         except Exception as queue_error:
                             report["queue_error_type"] = type(queue_error).__name__
                             print("ASTRA_PRELOAD_FALLBACK=" + type(queue_error).__name__)

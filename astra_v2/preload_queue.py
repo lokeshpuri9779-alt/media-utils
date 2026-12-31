@@ -412,7 +412,7 @@ def _review_preloaded_candidate(candidate, video_bytes, workspace):
     return True
 
 
-def take(excluded_ids, excluded_titles, output, allow_long=True):
+def take(excluded_ids, excluded_titles, output, allow_long=True, only_long=False):
     """Get the newest eligible queued render. Return None for an empty queue.
 
     Corrupt/untrusted artifacts fail closed and are never published.
@@ -513,6 +513,8 @@ def take(excluded_ids, excluded_titles, output, allow_long=True):
                     if run.get("name") == "ASTRA V2 - Long-form Preload" and candidate["format"] != "long":
                         continue
                     if candidate["format"] == "long" and not allow_long:
+                        continue
+                    if only_long and candidate["format"] != "long":
                         continue
                     if candidate["format"] == "short":
                         caption_qa = candidate.get("caption_qa")
