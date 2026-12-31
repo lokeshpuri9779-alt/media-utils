@@ -148,12 +148,12 @@ def _visual_retry_guidance(previous, reason):
         for index, beat in enumerate(beats, start=1):
             if not isinstance(beat, dict):
                 continue
+            issues = []
             if not isinstance(beat.get("speech"), str) or not beat.get("speech", "").strip():
                 issues.append("missing non-empty narration in speech")
             visual = beat.get("visual")
             prompt = beat.get("visual_prompt")
             environment = beat.get("story_environment")
-            issues = []
             if visual not in VISUALS:
                 issues.append("unsupported visual tag")
             elif not visual_subject_matches(visual, prompt):
