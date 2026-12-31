@@ -1994,21 +1994,26 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertFalse(result["automated_verification"])
 
 
-    def test_prompt_includes_all_historical_titles_but_only_eight_recent_premises(self):
+    def test_prompt_bounds_older_title_context_but_keeps_recent_premises(self):
         history = [
             {"title": f"Earlier title {index}", "premise": f"Earlier premise {index}"}
-            for index in range(25)
+            for index in range(100)
         ]
         prompt = _build_prompt("mystery", history, 42)
-        # All old titles remain visible because validation checks the full ledger.
-        self.assertIn("Earlier title 4", prompt)
-        self.assertIn("Earlier title 16", prompt)
-        self.assertIn("Earlier title 24", prompt)
-        # Detailed premise context is bounded to the latest eight records.
-        self.assertIn("Earlier premise 17", prompt)
-        self.assertIn("Earlier premise 24", prompt)
-        self.assertNotIn("Earlier premise 16", prompt)
-        self.assertNotIn("Earlier premise 4", prompt)
+        # The eight recent titles are present with their premise context.
+        self.assertIn("Earlier title 99", prompt)
+        self.assertIn("Earlier premise 99", prompt)
+        self.assertIn("Earlier premise 92", prompt)
+        self.assertNotIn("Earlier premise 91", prompt)
+        # Only the latest 64 titles outside the recent eight are included.
+        self.assertIn("Earlier title 35", prompt)
+        self.assertNotIn("Earlier title 34", prompt)
+        # The prompt explicitly distinguishes bounded context from the full gate.
+        self.assertIn("complete durable history", prompt)
+        # Older title reuse is still blocked by the complete-history validator.
+        candidate = {"title": "Earlier title 0", "premise": "A new unrelated premise.", "performance_scenes": []}
+        duplicates = find_duplicate_premises([candidate], history)
+        self.assertEqual(duplicates[0]["reason"], "duplicate_title")
 
     def test_science_and_india_gk_prompts_require_direct_source_alignment(self):
         sources = [{
