@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 8,
-  "confirmed_today": 7,
+  "confirmed_today": 8,
   "last_attempt_at": "2026-12-31T15:20:54.328217+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17713,16 +17713,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "5igcYeSc4zI": {
-      "content_id": "rayvan-openrouter-e47914120145e4ccb177",
+    },
+    "rayvan-openrouter-e47914120145e4ccb177": {
+      "video_id": "5igcYeSc4zI",
+      "confirmed_at": "2026-12-31T15:22:54.356845+00:00",
       "title": "The Fox and the Rabbit's Lantern Riddle",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T15:20:55.544272+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T15:20:55.544272+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "0ddf84f15ccc870bfcba520500d3c8b663a57767bc8df976e283cb1dccd6a693",
       "story_beats": [
@@ -17793,9 +17791,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T15:19:07.333148+00:00",
@@ -35983,6 +35982,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T14:18:09.937054+00:00",
+  "last_reconciliation_at": "2026-12-31T15:22:53.997842+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

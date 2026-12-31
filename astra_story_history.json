@@ -15880,6 +15880,81 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-openrouter-e47914120145e4ccb177",
+      "video_id": "5igcYeSc4zI",
+      "confirmed_at": "2026-12-31T15:22:54.356845+00:00",
+      "title": "The Fox and the Rabbit's Lantern Riddle",
+      "plot_fingerprint": "0ddf84f15ccc870bfcba520500d3c8b663a57767bc8df976e283cb1dccd6a693",
+      "story_beats": [
+        {
+          "headline": "The Dark Entrance",
+          "speech": "I brought light for what lies below.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit holds a glowing lantern at the entrance of a burrow in a forest.",
+          "story_environment": "forest",
+          "label": "rabbit",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Shadow Stirs",
+          "speech": "Something moves where the light falls.",
+          "visual": "fox",
+          "visual_prompt": "A fox crouches in shadow near the burrow entrance in a forest.",
+          "story_environment": "forest",
+          "label": "fox",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Hidden Snare",
+          "speech": "A loop of wire waits for a step.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit peers into the burrow tunnel and spots a glint of wire near the floor in a forest.",
+          "story_environment": "forest",
+          "label": "rabbit",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Close Call",
+          "speech": "If I step forward, the loop snaps tight.",
+          "visual": "fox",
+          "visual_prompt": "A fox lifts a paw near the wire loop in the burrow tunnel in a forest.",
+          "story_environment": "forest",
+          "label": "fox",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Warning Flash",
+          "speech": "Stop! The wire is a trap!",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit shines the lantern directly at the fox's paw and the wire loop in the burrow in a forest.",
+          "story_environment": "forest",
+          "label": "rabbit",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Shared Path",
+          "speech": "We fix the wire together.",
+          "visual": "fox",
+          "visual_prompt": "A fox and a rabbit crouch side by side, the rabbit holding the lantern while the fox pulls a loose strand of wire away in a forest.",
+          "story_environment": "forest",
+          "label": "fox",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
