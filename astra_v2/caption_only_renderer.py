@@ -121,8 +121,8 @@ def _final_assembly_command(segment_list: Path, concat_path: Path, target: Path,
         "-i", str(segment_list), "-i", str(concat_path),
         "-map", "0:v:0", "-map", "1:a:0",
         *video,
-        "-af", "highpass=f=75,acompressor=threshold=0.12:ratio=2.2:attack=8:release=110,loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.89",
-        "-c:a", "aac", "-b:a", "192k", "-shortest",
+        "-af", "highpass=f=75,acompressor=threshold=0.12:ratio=2.2:attack=8:release=110,loudnorm=I=-14:TP=-1.5:LRA=7,alimiter=limit=0.89,aresample=48000",
+        "-c:a", "aac", "-b:a", "384k", "-ar", "48000", "-ac", "2", "-shortest",
         "-movflags", "+faststart", str(target),
     ]
 
@@ -471,16 +471,20 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
         raise ValueError("Unsupported caption duration profile")
 
     def synthesize_at(requested_speed: float):
+        # Spoken-form text for TTS only; caption wording stays original.
+        from astra_v2.audio_mix import (
+            compress_silence, normalize_speech_rms, trim_silence)
+        from astra_v2.narration_text import prepare_for_tts
         samples, sample_rate = engine.create(
-            str(narration).strip(), voice=voice, speed=float(requested_speed), lang="en-us"
+            prepare_for_tts(str(narration).strip()),
+            voice=voice, speed=float(requested_speed), lang="en-us"
         )
         samples = np.asarray(samples, dtype=np.float32)
         if sample_rate != RATE or not len(samples) or not np.isfinite(samples).all():
             raise RuntimeError("Kokoro returned invalid continuous narration audio")
-        peak = float(np.max(np.abs(samples)))
-        if peak > 0:
-            samples = samples * (0.72 / peak)
-        return samples
+        # No dead air, consistent perceived level (RMS, not peak).
+        samples = compress_silence(trim_silence(samples, RATE), RATE)
+        return normalize_speech_rms(samples)
 
     audio_started = time.monotonic()
     print("ASTRA_RENDER_STAGE=kokoro_synthesis_start", flush=True)
