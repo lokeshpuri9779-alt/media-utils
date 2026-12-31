@@ -56,7 +56,7 @@ def write_package(root: Path, name: str, premise: str = (
         lines = [
             "What if the observatory flashed once despite having no electricity?",
             "Imagine its caretaker vanished decades earlier, leaving the telescope locked.",
-            "Suppose a student noticed flashes matched stars missing from tonight's sky.",
+            "Imagine, in this hypothetical scenario, a student notices flashes matching stars missing from tonight's sky.",
             "If she restored the warning system, the village would have time to prepare.",
         ]
     if custom_lines is not None:
