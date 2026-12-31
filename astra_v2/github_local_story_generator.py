@@ -1890,6 +1890,13 @@ def generate(output_path: str, history_path: str, lane: str = "surprise",
                         f"Trim at least {total - total_max} words and aim for {target_total} total while keeping the "
                         f"question within {question_min}–{question_max}. Preserve natural scene phrasing."
                     )
+            # Later specialized repair hints (scene length, source alignment, etc.) may
+            # replace retry_feedback. Re-attach all rejected novelty candidates last so
+            # those exclusions survive every repair branch on the next model attempt.
+            if rejected_duplicate_candidates:
+                retry_feedback = _cumulative_duplicate_retry_feedback(
+                    retry_feedback, rejected_duplicate_candidates
+                )
             observed_scenes = parsed.get("performance_scenes") if isinstance(parsed, dict) else None
             observed_roles = (
                 [scene.get("role") if isinstance(scene, dict) else type(scene).__name__
