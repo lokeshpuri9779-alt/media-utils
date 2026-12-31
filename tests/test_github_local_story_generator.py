@@ -161,6 +161,15 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn('begin with the exact spoken words "The answer is:"', prompt)
         self.assertIn("one concrete answer", prompt)
 
+    def test_prompt_includes_older_titles_beyond_the_recent_history_window(self):
+        history = [
+            {"title": f"Archived title {index:03d}", "premise": f"Premise {index:03d}"}
+            for index in range(100)
+        ]
+        prompt = _build_prompt("mystery", history, 42)
+        self.assertIn("Archived title 000", prompt)
+        self.assertIn("Archived title 099", prompt)
+
     def test_factual_explainer_lanes_require_real_world_content(self):
         for lane in FACTUAL_EXPLAINER_LANES:
             with self.subTest(lane=lane):
@@ -2035,10 +2044,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("Earlier premise 99", prompt)
         self.assertIn("Earlier premise 92", prompt)
         self.assertNotIn("Earlier premise 91", prompt)
-        # Only the latest 64 titles outside the recent eight are included.
-        self.assertIn("Earlier title 34", prompt)
-        self.assertIn("Earlier title 28", prompt)
-        self.assertNotIn("Earlier title 27", prompt)
+        # Older titles are included title-only, within the bounded prompt budget.
+        self.assertIn("Earlier title 91", prompt)
+        self.assertIn("Earlier title 0", prompt)
+        self.assertNotIn("Earlier premise 91", prompt)
         # The prompt explicitly distinguishes bounded context from the full gate.
         self.assertIn("complete durable history", prompt)
         # Older title reuse is still blocked by the complete-history validator.

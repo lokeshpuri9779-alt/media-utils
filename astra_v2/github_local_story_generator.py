@@ -964,12 +964,21 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         for row in history
         if isinstance(row, dict) and str(row.get("title") or "").strip()
     ))
-    # The eight recent titles are already included with premises. Add only the
-    # latest 64 older titles rather than hundreds of entries that consume the
-    # model's context and leave too little room for a complete JSON response.
+    # The eight recent titles are already included with premises. Include as
+    # many older title-only exclusions as fit the prompt budget, prioritizing
+    # the newest history entries so the model sees the broadest useful coverage.
     older_title_exclusions = [
         title for title in historical_titles if title.casefold() not in recent_titles
-    ][-64:]
+    ]
+    selected_older_titles = []
+    remaining_title_chars = 14_000
+    for title in reversed(older_title_exclusions):
+        encoded_title = json.dumps(title, ensure_ascii=False)
+        if len(encoded_title) + 1 > remaining_title_chars:
+            break
+        selected_older_titles.append(title)
+        remaining_title_chars -= len(encoded_title) + 1
+    older_title_exclusions = list(reversed(selected_older_titles))
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
         "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
