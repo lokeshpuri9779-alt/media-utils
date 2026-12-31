@@ -15719,6 +15719,81 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-openrouter-7bd0472e62a85e99f1b8",
+      "video_id": "Uc3ZD_JVyOE",
+      "confirmed_at": "2026-12-31T13:56:32.156202+00:00",
+      "title": "The Fox and the Rabbit's Bell",
+      "plot_fingerprint": "81bf190be115910de02e684058ea970b71f2e5e3d21933406631ef9405b51297",
+      "story_beats": [
+        {
+          "headline": "A Bell Rings in the Storm",
+          "speech": "\"Who's there?\" Bracken barked, ears flat. \"That bell shouldn't ring.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands alert in a forest clearing, head turned toward a brass bell hanging from a low branch, rain beginning to fall.",
+          "story_environment": "forest",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Tansy's Secret",
+          "speech": "\"I rang it,\" Tansy whispered. \"I found it in the hollow log. I thought you should know—the wind is turning.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit crouches beside a hollow log in the forest, one paw resting on a small brass bell, looking up at the fox.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Doubt",
+          "speech": "\"You rang a bell to warn me?\" Bracken's tail flicked. \"I don't need warning from a rabbit.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox turns away from the rabbit in the forest, tail raised, eyes narrowed, while the rabbit watches from behind the hollow log.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Storm Breaks",
+          "speech": "\"Listen!\" Tansy's voice shook. \"The branches are cracking. Your den is under the old oak.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit points a paw toward a distant oak tree in the forest as wind bends the branches and rain lashes down.",
+          "story_environment": "forest",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Bracken's Choice",
+          "speech": "\"The oak,\" Bracken breathed. \"My kits are there.\" He turned back. \"Ring it again. Loud.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox races back toward the rabbit in the forest, rain soaking his fur, urgency in his stride.",
+          "story_environment": "forest",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Bell's Warning",
+          "speech": "\"They're safe,\" Tansy called, bell swinging. \"I saw them run to the ridge.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit pulls the bell rope with both paws in the forest, the brass bell swinging wildly as rain pours down.",
+          "story_environment": "forest",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }

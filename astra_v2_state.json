@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 6,
-  "confirmed_today": 5,
+  "confirmed_today": 6,
   "last_attempt_at": "2026-12-31T13:54:33.452202+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17544,16 +17544,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "Uc3ZD_JVyOE": {
-      "content_id": "rayvan-openrouter-7bd0472e62a85e99f1b8",
+    },
+    "rayvan-openrouter-7bd0472e62a85e99f1b8": {
+      "video_id": "Uc3ZD_JVyOE",
+      "confirmed_at": "2026-12-31T13:56:32.156202+00:00",
       "title": "The Fox and the Rabbit's Bell",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T13:54:35.248570+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T13:54:35.248570+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "81bf190be115910de02e684058ea970b71f2e5e3d21933406631ef9405b51297",
       "story_beats": [
@@ -17624,9 +17622,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T13:52:27.464736+00:00",
@@ -35649,6 +35648,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T12:27:14.497216+00:00",
+  "last_reconciliation_at": "2026-12-31T13:56:31.802612+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
