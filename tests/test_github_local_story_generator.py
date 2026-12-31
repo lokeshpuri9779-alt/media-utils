@@ -814,7 +814,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_compact_puzzle_candidate_validates_with_four_beats(self):
         lines = [
-            "A farmer starts with seventeen sheep, but all except nine escape overnight during a storm.",
+            "A farmer starts with 17 sheep, but all except 9 escape overnight during a storm. How many remain?",
             "Pause now and decide exactly how many sheep remain safely inside the farmer's field.",
             "The answer is: nine, because all but nine means nine sheep stayed behind there.",
             "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped.",
@@ -838,7 +838,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "premise": "A short language puzzle asks how many sheep remain after all but nine escape. The wording sounds like a subtraction problem, but its exact meaning gives a much simpler answer. Viewers get a pause to solve it before the reveal explains the phrase.",
             "question": "Did you solve it immediately, or did the wording trick you today?",
             "performance_scenes": [
-                {"role": "challenge", "speech": "Seventeen sheep escape, but nine remain inside the farmer's field."},
+                {"role": "challenge", "speech": "17 sheep are in a field. All except 9 escape overnight. How many remain?"},
                 {"role": "thinking_pause", "speech": "Pause now and decide exactly how many sheep remain safely inside the farmer's field."},
                 {"role": "answer", "speech": "The answer is: nine, because all but nine means nine sheep stayed behind there."},
                 {"role": "explanation", "speech": "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped."},
@@ -969,10 +969,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "performance_scenes": [
                 {"role": role, "speech": speech}
                 for role, speech in zip(STRUCTURES["brain_puzzle"], [
-                    "A farmer counts seventeen sheep.",
-                    "A storm tears open the gate.",
-                    "Nine remain by sunrise.",
-                    "They were sheltered in a lower shed."
+                    "A farmer has 17 sheep. All but 9 escape overnight. How many remain?",
+                    "Pause and think before answering.",
+                    "The answer is: 9 sheep.",
+                    "Because all but 9 means 9 stayed."
                 ])
             ],
         }
