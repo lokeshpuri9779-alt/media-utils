@@ -7,7 +7,7 @@ from datetime import datetime, timedelta, timezone
 from unittest.mock import patch
 from pathlib import Path
 
-from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, _generation_sampling_parameters, MAX_GENERATION_TOKENS, MODEL_CONTEXT_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, _brain_puzzle_answer_retry_feedback, _source_alignment_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, require_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
+from astra_v2.github_local_story_generator import MAX_GENERATION_ATTEMPTS, _generation_sampling_parameters, MAX_GENERATION_TOKENS, MODEL_CONTEXT_TOKENS, MAX_JSON_FALLBACK_TOKENS, LANES, ROLES, STRUCTURES, STRUCTURE_NAMES, SOURCED_FACTUAL_LANES, _build_prompt, _compact_prompt_sources, _candidate_json_schema, _candidate_response_format, _normalize_keyed_scene_roles, _fallback_title, _strip_reasoning_preamble, select_engagement_format, creative_direction, find_duplicate_premises, accepted_unique_candidates, validate_candidate, _scene_length_retry_feedback, _scene_role_retry_feedback, _question_retry_feedback, _brain_puzzle_answer_retry_feedback, _validate_brain_puzzle_contract, _source_alignment_retry_feedback, validate_source_pack, validate_news_source_alignment, validate_science_source_alignment, require_science_source_alignment, validate_india_gk_source_alignment, validate_geography_gk_source_alignment, editorial_evidence_status, generate, _load_history, _fingerprint, validate_lane_content, FACTUAL_EXPLAINER_LANES, _stream_chat_completion
 from astra_v2.trend_source_collector import TOPIC_QUERIES, _parse_feed, _substantive_summary, _publisher_page_summary, collect
 
 
@@ -155,6 +155,25 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertEqual(result["choices"][0]["message"]["content"], '{"title":"A test"}')
         self.assertEqual(result["choices"][0]["finish_reason"], "stop")
 
+
+    def test_brain_puzzle_rejects_mystery_story_without_solvable_clues(self):
+        scenes = [
+            {"role": "challenge", "speech": "A compass in a mountain village stopped pointing north. What caused it?"},
+            {"role": "thinking_pause", "speech": "Take a moment and think."},
+            {"role": "answer", "speech": "The answer is: a hidden magnetic field."},
+            {"role": "explanation", "speech": "Because the field changed the compass direction."},
+        ]
+        with self.assertRaisesRegex(ValueError, "at least two concrete clues"):
+            _validate_brain_puzzle_contract(scenes)
+
+    def test_brain_puzzle_accepts_clues_pause_answer_and_deduction(self):
+        scenes = [
+            {"role": "challenge", "speech": "A farmer has 17 sheep. All but 9 escape. How many remain?"},
+            {"role": "thinking_pause", "speech": "Pause and think before you answer."},
+            {"role": "answer", "speech": "The answer is: nine sheep."},
+            {"role": "explanation", "speech": "Because all but nine means nine stayed."},
+        ]
+        self.assertIsNone(_validate_brain_puzzle_contract(scenes))
 
     def test_brain_puzzle_prompt_requires_explicit_answer_sentence(self):
         prompt = _build_prompt("brain_puzzle", [], 42)
@@ -795,10 +814,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
 
     def test_compact_puzzle_candidate_validates_with_four_beats(self):
         lines = [
-            "A farmer starts with seventeen sheep, but all except nine escape overnight during a storm.",
+            "A farmer starts with 17 sheep, but all except 9 escape overnight during a storm. How many remain?",
             "Pause now and decide exactly how many sheep remain safely inside the farmer's field.",
             "The answer is: nine, because all but nine means nine sheep stayed behind there.",
-            "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped.",
+            "Because 'all except nine' means nine stayed, you should read the wording rather than subtract every sheep that escaped.",
         ]
         item = {
             "title": "How Many Sheep Actually Remain?",
@@ -819,10 +838,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "premise": "A short language puzzle asks how many sheep remain after all but nine escape. The wording sounds like a subtraction problem, but its exact meaning gives a much simpler answer. Viewers get a pause to solve it before the reveal explains the phrase.",
             "question": "Did you solve it immediately, or did the wording trick you today?",
             "performance_scenes": [
-                {"role": "challenge", "speech": "Seventeen sheep escape, but nine remain inside the farmer's field."},
+                {"role": "challenge", "speech": "17 sheep are in a field. All except 9 escape overnight. How many remain?"},
                 {"role": "thinking_pause", "speech": "Pause now and decide exactly how many sheep remain safely inside the farmer's field."},
                 {"role": "answer", "speech": "The answer is: nine, because all but nine means nine sheep stayed behind there."},
-                {"role": "explanation", "speech": "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped."},
+                {"role": "explanation", "speech": "Because 'all except nine' means nine stayed, you should read the wording rather than subtract every sheep that escaped."},
             ],
         }
         result = validate_candidate(item, lane="brain_puzzle")
@@ -950,10 +969,10 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "performance_scenes": [
                 {"role": role, "speech": speech}
                 for role, speech in zip(STRUCTURES["brain_puzzle"], [
-                    "A farmer counts seventeen sheep.",
-                    "A storm tears open the gate.",
-                    "Nine remain by sunrise.",
-                    "They were sheltered in a lower shed."
+                    "A farmer has 17 sheep. All but 9 escape overnight. How many remain?",
+                    "Pause and think before answering.",
+                    "The answer is: 9 sheep.",
+                    "Because all but 9 means 9 stayed."
                 ])
             ],
         }

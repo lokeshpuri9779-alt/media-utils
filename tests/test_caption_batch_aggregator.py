@@ -242,8 +242,8 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             captions["captioned_words"] = len(narration.split())
             captions_path.write_text(json.dumps(captions), encoding="utf-8")
 
-            validated, _ = validate_rendered_package(candidate_path)
-            self.assertEqual(validated["content_type"], "brain_puzzle")
+            with self.assertRaisesRegex(ValueError, "challenge must ask one precise spoken question"):
+                validate_rendered_package(candidate_path)
 
     def test_review_package_rejects_visual_namespace_not_bound_to_candidate(self):
         with tempfile.TemporaryDirectory() as temp:

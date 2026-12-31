@@ -690,6 +690,32 @@ def _normalize_keyed_scene_roles(data: dict, lane: str) -> dict:
     return normalized
 
 
+def _validate_brain_puzzle_contract(scenes: list[dict]) -> None:
+    """Reject mystery-story outputs that do not contain a solvable brain puzzle."""
+    by_role = {scene.get("role"): " ".join(str(scene.get("speech") or "").split())
+               for scene in scenes if isinstance(scene, dict)}
+    challenge = by_role.get("challenge", "")
+    pause = by_role.get("thinking_pause", "")
+    answer = by_role.get("answer", "")
+    explanation = by_role.get("explanation", "")
+    if "?" not in challenge:
+        raise ValueError("brain_puzzle challenge must ask one precise spoken question")
+    clue_patterns = (
+        r"\b\d+\b", r"\b(?:if|only|exactly|before|after|left|right)\b",
+        r"\b(?:more|less|all but|all except|neither|both|between|at least|at most)\b",
+        r"\b(?:must|cannot|can't|each|every|first|last|twice|once)\b",
+    )
+    if sum(bool(re.search(pattern, challenge, re.IGNORECASE)) for pattern in clue_patterns) < 2:
+        raise ValueError("brain_puzzle challenge must provide at least two concrete clues or constraints")
+    if not re.search(r"\b(?:pause|think|guess|solve|lock in)\b", pause, re.IGNORECASE):
+        raise ValueError("brain_puzzle thinking_pause must explicitly invite viewers to pause and solve")
+    if not answer.startswith("The answer is:"):
+        raise ValueError("brain_puzzle answer beat must begin with 'The answer is:' and state one explicit answer")
+    if not re.search(r"\b(?:because|since|therefore|so|that means|which means|first|then)\b",
+                     explanation, re.IGNORECASE):
+        raise ValueError("brain_puzzle explanation must show the deduction from the stated clues")
+
+
 def validate_candidate(data: dict, history: list[dict] | None = None, lane: str = "surprise",
                        duration_profile: str = LEGACY_REVIEW) -> dict:
     """Validate required render structure without arbitrary editorial word-count gates."""
@@ -715,6 +741,9 @@ def validate_candidate(data: dict, history: list[dict] | None = None, lane: str 
         if speech.rstrip().endswith(("'},", '"},')):
             raise ValueError("JSON punctuation leaked into narration")
         speech_lines.append(speech)
+
+    if lane == "brain_puzzle":
+        _validate_brain_puzzle_contract(scenes)
 
     # Premise/title are metadata. Recover a missing premise from the spoken
     # content; do not reject an otherwise renderable Short for metadata length.
