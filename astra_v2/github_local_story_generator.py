@@ -702,7 +702,7 @@ def _validate_brain_puzzle_contract(scenes: list[dict]) -> None:
         raise ValueError("brain_puzzle challenge must ask one precise spoken question")
     clue_patterns = (
         r"\b\d+\b", r"\b(?:if|only|exactly|before|after|left|right)\b",
-        r"\b(?:more|less|all but|neither|both|between|at least|at most)\b",
+        r"\b(?:more|less|all but|all except|neither|both|between|at least|at most)\b",
         r"\b(?:must|cannot|can't|each|every|first|last|twice|once)\b",
     )
     if sum(bool(re.search(pattern, challenge, re.IGNORECASE)) for pattern in clue_patterns) < 2:
