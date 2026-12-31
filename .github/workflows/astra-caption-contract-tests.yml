@@ -79,6 +79,14 @@ on:
       - "tests/test_caption_batch_aggregator.py"
       - "tests/test_caption_batch_history_workflow.py"
       - ".github/workflows/astra-parallel-caption-batch.yml"
+      - "tools/astra_caption_review_intake.py"
+      - "tests/test_astra_caption_review_intake.py"
+      - "tests/test_astra_caption_review_intake_workflow.py"
+      - ".github/workflows/astra-caption-review-intake.yml"
+      - "tools/astra_caption_review_intake.py"
+      - "tests/test_astra_caption_review_intake.py"
+      - "tests/test_astra_caption_review_intake_workflow.py"
+      - ".github/workflows/astra-caption-review-intake.yml"
       - "tools/bind_astra_caption_manifest.py"
       - "tests/test_bind_astra_caption_manifest.py"
       - "astra_v2/github_local_story_generator.py"
@@ -202,7 +210,11 @@ jobs:
       - name: Install pinned verification dependencies
         run: python -m pip install --disable-pip-version-check "cryptography==46.0.1" "httpx==0.28.1"
       - name: Compile caption contract modules
-        run: python -m compileall -q astra_v2
+        run: python -m compileall -q astra_v2 tools
+      - name: Verify review-only batch intake and workflow isolation
+        run: |
+          python -m unittest discover -s tests -p "test_astra_caption_review_intake.py" -v
+          python -m unittest discover -s tests -p "test_astra_caption_review_intake_workflow.py" -v
       - name: Verify Cinetic caption checksum binding
         run: python -m unittest discover -s tests -p "test_bind_astra_caption_manifest.py" -v
       - name: Verify optional source enrichment behavior
