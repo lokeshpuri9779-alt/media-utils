@@ -1,5 +1,6 @@
 """Original standalone story anthology. No external API, copied plots or paid services."""
 import hashlib
+import re
 
 PLOTS = [
  ("the-fox-and-the-stuck-garden-gate","The Fox and the Stuck Garden Gate","animal adventure","A fox discovers why a garden gate will not open.",[
@@ -323,6 +324,13 @@ AUTHORED_ART_DIRECTION.update(_ART_DIRECTION_BATCH_4)
 from astra_v2.anthology_art_direction_batch_5 import BATCH as _ART_DIRECTION_BATCH_5
 AUTHORED_ART_DIRECTION.update(_ART_DIRECTION_BATCH_5)
 
+def _plot_fingerprint(beats):
+    """Return a stable narration fingerprint, excluding cosmetic scene labels."""
+    narration = " ".join(str(beat[1]) for beat in beats).casefold()
+    normalized = " ".join(re.sub(r"[^a-z0-9 ]", " ", narration).split())
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+
+
 def catalog():
     stories = []
     for key, title, genre_label, answer, beats in PLOTS:
@@ -339,7 +347,7 @@ def catalog():
             "production_ready": True,
             "art_direction_status": "requires_artwork_review",
             **story_metadata,
-            "content_id": cid, "title": title, "hook": beats[0][0],
+            "content_id": cid, "title": title, "plot_fingerprint": _plot_fingerprint(beats), "hook": beats[0][0],
             "question": beats[0][1], "answer": answer, "source": "",
             "keywords": ["original fiction", genre_label],
             "story_beats": [
