@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 3,
-  "confirmed_today": 2,
+  "confirmed_today": 3,
   "last_attempt_at": "2026-12-31T23:33:05.365440+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18059,16 +18059,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "F2-EOrfHlWg": {
-      "content_id": "rayvan-openrouter-2e9817c0c012eb155516",
+    },
+    "rayvan-openrouter-2e9817c0c012eb155516": {
+      "video_id": "F2-EOrfHlWg",
+      "confirmed_at": "2026-12-31T23:35:25.445692+00:00",
       "title": "The Squirrel's Bell and the Fox's Shadow",
-      "day": "2027-01-01",
-      "uploaded_at": "2026-12-31T23:33:06.737551+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T23:33:06.737551+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "7c06e12a4852fdbe489fa456851a99d2bd308943c7bd2c2f7779f389e4c9a149",
       "story_beats": [
@@ -18139,9 +18137,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T23:31:03.148480+00:00",
@@ -36665,6 +36664,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T21:42:12.207573+00:00",
+  "last_reconciliation_at": "2026-12-31T23:35:25.089487+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

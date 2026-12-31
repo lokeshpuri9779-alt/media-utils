@@ -16205,6 +16205,81 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-openrouter-2e9817c0c012eb155516",
+      "video_id": "F2-EOrfHlWg",
+      "confirmed_at": "2026-12-31T23:35:25.445692+00:00",
+      "title": "The Squirrel's Bell and the Fox's Shadow",
+      "plot_fingerprint": "7c06e12a4852fdbe489fa456851a99d2bd308943c7bd2c2f7779f389e4c9a149",
+      "story_beats": [
+        {
+          "headline": "The bell rings from the garden wall, and the fox bolts.",
+          "speech": "\"Who's there? Show yourself!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox in a garden freezes mid-step, ears swiveling toward a brass bell swinging on a low branch, its eyes wide with alarm.",
+          "story_environment": "garden",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The squirrel watches from the hedge, bell still trembling.",
+          "speech": "\"He'll come back. He always comes back for the flowers.\"",
+          "visual": "squirrel",
+          "visual_prompt": "A squirrel crouches in a garden hedge, one paw on a small brass bell, peering through leaves at the empty path where the fox fled.",
+          "story_environment": "garden",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The fox returns at dusk, drawn by the scent of crushed petals.",
+          "speech": "\"That bell again. I know it's you, squirrel. Come out.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox in a garden at dusk sniffs a trampled flower bed, tail low, glancing toward a hedge where a brass bell hangs motionless.",
+          "story_environment": "garden",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The squirrel hesitates, then rings the bell again—harder.",
+          "speech": "\"Stay back! The shadow—it's not what you think!\"",
+          "visual": "squirrel",
+          "visual_prompt": "A squirrel in a garden tugs a brass bell with both paws, its body braced against the hedge, eyes fixed on the fox across the path.",
+          "story_environment": "garden",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The fox spins, sees its own long shadow stretched by a lantern, and yelps.",
+          "speech": "\"It's following me! It's always following me!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox in a garden recoils from its own elongated shadow cast by a lantern on a low post, paws skidding on the path.",
+          "story_environment": "garden",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The squirrel drops the bell and steps into the open.",
+          "speech": "\"It's just your shadow, fox. I lit the lantern to show you. The bell was to make you look.\"",
+          "visual": "squirrel",
+          "visual_prompt": "A squirrel in a garden steps out from the hedge, empty paws raised, facing a trembling fox beside a glowing lantern.",
+          "story_environment": "garden",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
