@@ -817,7 +817,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "A farmer starts with 17 sheep, but all except 9 escape overnight during a storm. How many remain?",
             "Pause now and decide exactly how many sheep remain safely inside the farmer's field.",
             "The answer is: nine, because all but nine means nine sheep stayed behind there.",
-            "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped.",
+            "Because 'all except nine' means nine stayed, you should read the wording rather than subtract every sheep that escaped.",
         ]
         item = {
             "title": "How Many Sheep Actually Remain?",
@@ -841,7 +841,7 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
                 {"role": "challenge", "speech": "17 sheep are in a field. All except 9 escape overnight. How many remain?"},
                 {"role": "thinking_pause", "speech": "Pause now and decide exactly how many sheep remain safely inside the farmer's field."},
                 {"role": "answer", "speech": "The answer is: nine, because all but nine means nine sheep stayed behind there."},
-                {"role": "explanation", "speech": "The wording tests whether you interpret the phrase instead of subtracting every sheep that escaped."},
+                {"role": "explanation", "speech": "Because 'all except nine' means nine stayed, you should read the wording rather than subtract every sheep that escaped."},
             ],
         }
         result = validate_candidate(item, lane="brain_puzzle")
