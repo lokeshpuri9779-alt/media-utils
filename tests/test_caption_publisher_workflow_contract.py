@@ -23,18 +23,13 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertNotIn("rayvan-caption-short-generate-render-review-", REVIEW_RENDER)
 
     def test_nine_lane_generation_is_scheduled_without_upload_permissions(self):
-        self.assertIn('cron: "0,15,30,45 0-2,4-6,8-10,12-14,16-18,20-22 * * *"', BATCH)
-        self.assertIn('cron: "0,20,40 3,7,11,15,19,23 * * *"', BATCH)
-        self.assertIn("Select all nine topic lanes", BATCH)
-        self.assertIn("max-parallel: 9", BATCH)
-        self.assertIn("select-all-lanes", BATCH)
-        for lane in (
-            "brain_puzzle", "science_explained", "india_gk",
-            "money_business", "mystery", "geography_gk",
-            "psychology", "what_if", "trending_topics",
-        ):
-            self.assertIn(lane, BATCH)
-        self.assertIn("max-parallel: 9", BATCH)
+        for cron in ('cron: "30 1 * * *"', 'cron: "30 7 * * *"',
+                     'cron: "30 10 * * *"'):
+            self.assertIn(cron, BATCH)
+        self.assertIn("Select planned rotation lanes", BATCH)
+        self.assertIn("nine_lane_planner matrix", BATCH)
+        self.assertIn("select-planned-lanes", BATCH)
+        self.assertIn("max-parallel: 3", BATCH)
         self.assertIn("No YouTube upload.", BATCH)
         self.assertNotIn("YOUTUBE_REFRESH_TOKEN:", BATCH)
 
@@ -134,7 +129,7 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
 
     def test_generation_jobs_have_bounded_runtime_and_cancellation_policy(self):
         self.assertIn("cancel-in-progress: false", BATCH)
-        self.assertIn("max-parallel: 9", BATCH)
+        self.assertIn("max-parallel: 3", BATCH)
         self.assertIn("timeout-minutes: 55", BATCH)
         self.assertIn("35m", BATCH)
         self.assertIn("8m", BATCH)
@@ -146,13 +141,9 @@ class CaptionPublisherWorkflowContractTests(unittest.TestCase):
         self.assertIn("timeout-minutes: 10", aggregate)
 
     def test_nine_lane_outputs_are_separate_review_artifacts(self):
-        for lane in (
-            "brain_puzzle", "science_explained", "india_gk",
-            "money_business", "mystery", "geography_gk",
-            "psychology", "what_if", "trending_topics",
-        ):
-            self.assertIn(lane, BATCH)
-            self.assertIn("output/${{ matrix.lane }}/", BATCH)
+        # Planned rotation: lane comes from planner matrix, not hard-coded.
+        self.assertIn("nine_lane_planner matrix", BATCH)
+        self.assertIn("output/${{ matrix.lane }}/", BATCH)
         self.assertIn("name: astra-short-${{ matrix.lane }}-${{ github.run_id }}", BATCH)
         self.assertIn("retention-days: 7", BATCH)
 
