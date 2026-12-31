@@ -7,9 +7,11 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import math
 import os
 import json
 import re
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -92,8 +94,93 @@ def generate_semantic_assets(stories, output_root=None, limit=24):
     return {"generated": len(entries), "manifest": str(manifest)}
 
 
+# --- Per-frame asset caches -------------------------------------------------
+# draw_asset_for_scene() runs once per rendered frame (up to ~1800 frames per
+# Short). Without caching, every frame re-read the manifest, re-hashed every
+# approved asset file (SHA-256 tamper check) and re-decoded/re-fitted the
+# selected image. The caches below keep those checks but only re-run them
+# when the manifest bytes or an asset file's stat identity changes.
+# Signed-review assets bypass the manifest cache entirely so their receipt
+# verification runs on every call exactly as before. Set
+# ASTRA_ASSET_CACHE=0 to disable both caches (full revalidation per frame).
+_ASSET_CACHE_LOCK = threading.Lock()
+_LOAD_CACHE: dict[str, tuple[tuple, tuple[dict, ...]]] = {}
+_FITTED_CACHE: dict[tuple, tuple] = {}
+_FITTED_CACHE_MAX = 24
+_SIGNED_SOURCES = {"gemini-image", "omniroute-image", "ai-generated-image",
+                   "omniroute"}
+
+
+def _asset_cache_enabled() -> bool:
+    return os.environ.get("ASTRA_ASSET_CACHE", "1") != "0"
+
+
+def _stat_identity(path: Path) -> tuple | None:
+    try:
+        st = path.stat()
+    except OSError:
+        return None
+    return (st.st_ino, st.st_size, st.st_mtime_ns)
+
+
+def _manifest_fingerprint(path: Path) -> tuple | None:
+    """Cheap identity of manifest + referenced files, or None to bypass.
+
+    Returns None (cache bypass) when the manifest is unreadable/malformed or
+    any row would need signed-review verification, so those paths keep their
+    exact original per-call behaviour.
+    """
+    try:
+        raw = path.read_bytes()
+        data = json.loads(raw.decode("utf-8"))
+    except (OSError, ValueError, TypeError, UnicodeDecodeError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("assets"), list):
+        return None
+    root = path.parent.parent.resolve()
+    identities = []
+    for row in data["assets"]:
+        if not isinstance(row, dict):
+            continue
+        if (str(row.get("source") or "").lower() in _SIGNED_SOURCES
+                or row.get("review_record") or row.get("review_receipt_sha256")):
+            return None
+        rel = row.get("path")
+        if not isinstance(rel, str) or not rel.strip():
+            continue
+        if "sha256" in Path(rel.replace("\\", "/")).parts:
+            return None
+        candidate = (root / rel).resolve()
+        identities.append((str(candidate), _stat_identity(candidate)))
+    return (hashlib.sha256(raw).hexdigest(), tuple(sorted(identities)))
+
+
 def load_assets(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
-    """Load valid, approved local assets from a JSON manifest."""
+    """Load valid, approved local assets from a JSON manifest.
+
+    Results are cached per manifest while the manifest bytes and every
+    referenced file's stat identity are unchanged; any change re-runs the
+    full validation (including SHA-256 tamper checks) below. Callers get
+    copies so mutating a returned row cannot pollute the cache.
+    """
+    path = Path(manifest_path)
+    if not _asset_cache_enabled():
+        return _load_assets_uncached(path)
+    fingerprint = _manifest_fingerprint(path)
+    if fingerprint is None:
+        return _load_assets_uncached(path)
+    key = str(path.resolve())
+    with _ASSET_CACHE_LOCK:
+        cached = _LOAD_CACHE.get(key)
+        if cached is not None and cached[0] == fingerprint:
+            return [{**row, "_tags": set(row["_tags"])} for row in cached[1]]
+    assets = _load_assets_uncached(path)
+    with _ASSET_CACHE_LOCK:
+        _LOAD_CACHE[key] = (fingerprint, tuple(assets))
+    return [{**row, "_tags": set(row["_tags"])} for row in assets]
+
+
+def _load_assets_uncached(manifest_path: str | Path = DEFAULT_MANIFEST) -> list[dict]:
     path = Path(manifest_path)
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -235,29 +322,71 @@ def draw_asset_for_scene(image: Image.Image, scene: dict, t: float = 0.0,
     asset = select_asset(scene, manifest_path)
     if asset is None:
         return False
+    category = str(asset.get("category") or "").lower()
+    width, height = image.size
+    # The fitted image depends only on the asset file identity, category and
+    # canvas; cache it instead of re-decoding + LANCZOS-fitting every frame.
+    # Cached images are only ever read (paste/alpha_composite sources), never
+    # mutated, so sharing one across frame-worker threads is safe. A None
+    # entry caches a validation rejection for that exact file identity.
+    cache_key = None
+    if _asset_cache_enabled():
+        identity = _stat_identity(Path(asset["_resolved_path"]))
+        if identity is not None:
+            cache_key = (str(asset["_resolved_path"]), identity, category,
+                         width, height, image.mode)
+            with _ASSET_CACHE_LOCK:
+                hit = _FITTED_CACHE.get(cache_key, False)
+            if hit is not False:
+                if hit is None:
+                    return False
+                fitted, x, y = hit
+                return _paste_fitted(image, fitted, x, y, category, t)
+    prepared = _prepare_fitted(asset, category, width, height, image.mode)
+    if cache_key is not None:
+        with _ASSET_CACHE_LOCK:
+            if len(_FITTED_CACHE) >= _FITTED_CACHE_MAX:
+                _FITTED_CACHE.clear()
+            _FITTED_CACHE[cache_key] = prepared
+    if prepared is None:
+        return False
+    fitted, x, y = prepared
+    return _paste_fitted(image, fitted, x, y, category, t)
+
+
+def _paste_fitted(image, fitted, x, y, category, t) -> bool:
+    # A restrained bob keeps the asset alive without independent flying parts.
+    bob = int(4 * math.sin(float(t) * 1.8)) if category == "character" else 0
+    if category == "background":
+        image.paste(fitted, (0, 0))
+    elif image.mode == "RGBA":
+        image.alpha_composite(fitted, (x, y + bob))
+    else:
+        image.paste(fitted, (x, y + bob), fitted)
+    return True
+
+
+def _prepare_fitted(asset, category, width, height, mode):
+    """Decode + validate + fit one asset; None means reject (fallback)."""
     try:
         with Image.open(asset["_resolved_path"]) as opened:
             source = opened.convert("RGBA")
     except (OSError, ValueError):
-        return False
-
-    category = str(asset.get("category") or "").lower()
-    width, height = image.size
+        return None
     if category == "background":
         if source.width < 540 or source.height < 960:
-            return False
-        fitted = ImageOps.fit(source, (width, height), method=Image.Resampling.LANCZOS)
-        image.paste(fitted.convert(image.mode), (0, 0))
-        return True
-
+            return None
+        fitted = ImageOps.fit(source, (width, height),
+                              method=Image.Resampling.LANCZOS)
+        return fitted.convert(mode), 0, 0
     alpha = source.getchannel("A")
     alpha_min, alpha_max = alpha.getextrema()
     # Foreground assets must contain visible pixels and genuine transparency.
     # Reject empty alpha masks as well as opaque rectangles before compositing.
     if alpha_max == 0 or alpha_min == 255:
-        return False
+        return None
     if source.width < 256 or source.height < 256:
-        return False
+        return None
     if category == "character":
         max_w, max_h = int(width * 0.76), int(height * 0.55)
         center_x, center_y = width // 2, int(height * 0.48)
@@ -268,12 +397,4 @@ def draw_asset_for_scene(image: Image.Image, scene: dict, t: float = 0.0,
         max_w, max_h = int(width * 0.86), int(height * 0.70)
         center_x, center_y = width // 2, int(height * 0.46)
     source.thumbnail((max_w, max_h), Image.Resampling.LANCZOS)
-    # A restrained bob keeps the asset alive without independent flying parts.
-    import math
-    bob = int(4 * math.sin(float(t) * 1.8)) if category == "character" else 0
-    x, y = center_x - source.width // 2, center_y - source.height // 2 + bob
-    if image.mode == "RGBA":
-        image.alpha_composite(source, (x, y))
-    else:
-        image.paste(source, (x, y), source)
-    return True
+    return source, center_x - source.width // 2, center_y - source.height // 2
