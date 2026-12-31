@@ -1,5 +1,5 @@
 {
-  "history_records": 2054,
+  "history_records": 2056,
   "max_rows": 500,
   "publication_approval": false,
   "read_only": true,
@@ -1129,6 +1129,7 @@
                 "story_action": "wave",
                 "story_environment": "harbor",
                 "story_prop": "bell",
+                "story_subject": "otter",
                 "visual": "signal",
                 "visual_intent": "She waved a bright flag, but the fog swallowed the signal before the captain could see it.",
                 "visual_prompt": "signal: She waved a bright flag, but the fog swallowed the signal before the captain could see it."
@@ -1810,6 +1811,7 @@
                 "speech": "The baker kept the harmless rain pipe and invited neighbors to listen during the next gentle shower.",
                 "story_action": "idle",
                 "story_environment": "village",
+                "story_subject": "squirrel",
                 "visual": "door",
                 "visual_intent": "The baker kept the harmless rain pipe and invited neighbors to listen during the next gentle shower.",
                 "visual_prompt": "door: The baker kept the harmless rain pipe and invited neighbors to listen during the next gentle shower."
@@ -3508,7 +3510,7 @@
                 "speech": "A duckling had wandered inside to escape the rain and fallen asleep.",
                 "story_action": "idle",
                 "story_environment": "village",
-                "story_subject": "duck",
+                "story_subject": "mouse",
                 "visual": "duck",
                 "visual_intent": "A duckling had wandered inside to escape the rain and fallen asleep.",
                 "visual_prompt": "duck: A duckling had wandered inside to escape the rain and fallen asleep."

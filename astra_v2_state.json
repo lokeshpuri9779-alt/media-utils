@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "day": "2026-12-30",
+  "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 0,
+  "attempts": 1,
   "confirmed_today": 0,
-  "last_attempt_at": "2026-12-21T05:52:18.166501+00:00",
+  "last_attempt_at": "2026-12-31T09:13:06.720548+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -17215,20 +17215,84 @@
       "genre": "current"
     }
   },
-  "pending": {},
-  "last_outcome": "failure",
-  "last_error": "story_publisher_history_untrusted",
-  "last_preflight_at": "2026-12-29T19:16:00.513998+00:00",
+  "pending": {
+    "houlsmX4_8k": {
+      "content_id": "rayvan-forge-03619874b25b3b46",
+      "title": "The Fox and the Frosted Fern",
+      "day": "2026-12-31",
+      "uploaded_at": "2026-12-31T09:13:08.433720+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "c00b4cbf529706ce88332ae9b77898d1fbb838f62e61794addfa2e8360625722",
+      "story_beats": [
+        {
+          "headline": "THE WHITE FERN",
+          "speech": "Fern the fox found one fern covered in frost while every plant nearby stayed green beneath the morning sun.",
+          "visual": "forest",
+          "visual_prompt": "forest: Fern the fox found one fern covered in frost while every plant nearby stayed green beneath the morning sun.",
+          "visual_intent": "Fern the fox found one fern covered in frost while every plant nearby stayed green beneath the morning sun.",
+          "label": "FROST ON ONE FERN",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "fox": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE COLD PATCH",
+          "speech": "She circled the fern and noticed that its leaves stayed icy even when warm sunlight reached the forest floor.",
+          "visual": "forest",
+          "visual_prompt": "forest: She circled the fern and noticed that its leaves stayed icy even when warm sunlight reached the forest floor.",
+          "visual_intent": "She circled the fern and noticed that its leaves stayed icy even when warm sunlight reached the forest floor.",
+          "label": "A PATCH OF COLD",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SHADED ROOT",
+          "speech": "Fern brushed away soft moss and found a narrow stream of cold air rising from a crack beneath the fern's roots.",
+          "visual": "forest",
+          "visual_prompt": "forest: Fern brushed away soft moss and found a narrow stream of cold air rising from a crack beneath the fern's roots.",
+          "visual_intent": "Fern brushed away soft moss and found a narrow stream of cold air rising from a crack beneath the fern's roots.",
+          "label": "AIR FROM BELOW",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE FERN THAWS",
+          "speech": "She moved a fallen leaf away from the crack, and sunlight warmed the fern until its frost slowly disappeared.",
+          "visual": "forest",
+          "visual_prompt": "forest: She moved a fallen leaf away from the crack, and sunlight warmed the fern until its frost slowly disappeared.",
+          "visual_intent": "She moved a fallen leaf away from the crack, and sunlight warmed the fern until its frost slowly disappeared.",
+          "label": "SUNLIGHT RETURNS",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
+  "last_outcome": "processing",
+  "last_error": "",
+  "last_preflight_at": "2026-12-31T09:11:20.120163+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-29T19:16:44.142449+00:00",
+    "at": "2026-12-31T09:13:09.034060+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
-    "job_status_before_persist": "failure",
+    "job_status_before_persist": "success",
     "dependencies_step": "success",
-    "publish_step": "failure",
+    "publish_step": "success",
     "cover_tests": "",
     "motion_tests": "success",
     "animal_tests": "success",
@@ -17239,7 +17303,7 @@
     "oauth_tests": "success",
     "layer_tests": "success"
   },
-  "last_feedback_attempt_at": "2026-12-29T03:50:20.921907+00:00",
+  "last_feedback_attempt_at": "2026-12-31T09:11:48.386838+00:00",
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -34756,13 +34820,74 @@
       "story_beats": [],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-forge-03619874b25b3b46": {
+      "at": "2026-12-31T09:13:06.720533+00:00",
+      "title": "The Fox and the Frosted Fern",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "c00b4cbf529706ce88332ae9b77898d1fbb838f62e61794addfa2e8360625722",
+      "story_beats": [
+        {
+          "headline": "THE WHITE FERN",
+          "speech": "Fern the fox found one fern covered in frost while every plant nearby stayed green beneath the morning sun.",
+          "visual": "forest",
+          "visual_prompt": "forest: Fern the fox found one fern covered in frost while every plant nearby stayed green beneath the morning sun.",
+          "visual_intent": "Fern the fox found one fern covered in frost while every plant nearby stayed green beneath the morning sun.",
+          "label": "FROST ON ONE FERN",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "fox": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE COLD PATCH",
+          "speech": "She circled the fern and noticed that its leaves stayed icy even when warm sunlight reached the forest floor.",
+          "visual": "forest",
+          "visual_prompt": "forest: She circled the fern and noticed that its leaves stayed icy even when warm sunlight reached the forest floor.",
+          "visual_intent": "She circled the fern and noticed that its leaves stayed icy even when warm sunlight reached the forest floor.",
+          "label": "A PATCH OF COLD",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SHADED ROOT",
+          "speech": "Fern brushed away soft moss and found a narrow stream of cold air rising from a crack beneath the fern's roots.",
+          "visual": "forest",
+          "visual_prompt": "forest: Fern brushed away soft moss and found a narrow stream of cold air rising from a crack beneath the fern's roots.",
+          "visual_intent": "Fern brushed away soft moss and found a narrow stream of cold air rising from a crack beneath the fern's roots.",
+          "label": "AIR FROM BELOW",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE FERN THAWS",
+          "speech": "She moved a fallen leaf away from the crack, and sunlight warmed the fern until its frost slowly disappeared.",
+          "visual": "forest",
+          "visual_prompt": "forest: She moved a fallen leaf away from the crack, and sunlight warmed the fern until its frost slowly disappeared.",
+          "visual_intent": "She moved a fallen leaf away from the crack, and sunlight warmed the fern until its frost slowly disappeared.",
+          "label": "SUNLIGHT RETURNS",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "result": "accepted"
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-29T19:16:44.142376+00:00",
-    "publication_outcome": "failure",
-    "publication_reason": "story_publisher_history_untrusted",
-    "character_memory": "not_reported",
+    "at": "2026-12-31T09:13:09.034021+00:00",
+    "publication_outcome": "processing",
+    "publication_reason": "",
+    "character_memory": "not_approved_or_missing_identity",
     "character_memory_error": null,
     "first_candidate_manifest": false,
     "existing_character_proposal": false,
@@ -34770,37 +34895,74 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-29T19:16:44.142440+00:00",
+    "at": "2026-12-31T09:13:09.034053+00:00",
     "history_file_present": true,
-    "publication_outcome": "failure",
+    "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-29T19:16:43.357379+00:00",
-    "outcome": "failure",
-    "reason": "story_publisher_history_untrusted",
-    "content_id": "",
-    "video_url": "",
+    "at": "2026-12-31T09:11:48.083468+00:00",
+    "outcome": "processing",
+    "reason": "",
+    "content_id": "rayvan-forge-03619874b25b3b46",
+    "video_url": "https://www.youtube.com/watch?v=houlsmX4_8k",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2026-12-29T19:16:44.141453+00:00",
+    "at": "2026-12-31T09:13:09.033386+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
-    "publish_step": "failure",
-    "job_status_before_persist": "failure",
-    "outcome": "failure",
-    "reason": "story_publisher_history_untrusted",
-    "fresh_upload_attempted": false,
+    "publish_step": "success",
+    "job_status_before_persist": "success",
+    "outcome": "processing",
+    "reason": "",
+    "fresh_upload_attempted": true,
     "fresh_publication_confirmed": false,
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-29T19:16:44.142302+00:00",
-    "collection_status": "missing_diagnostics",
-    "publish_step": "failure",
-    "selection_source": "unknown",
-    "counters": {},
+    "at": "2026-12-31T09:13:09.033921+00:00",
+    "collection_status": "collected",
+    "publish_step": "success",
+    "selection_source": "fresh_candidate_evaluation",
+    "counters": {
+      "ASTRA_STORY_SUPPLY": {
+        "eligible": 6,
+        "not_ready": 64,
+        "publication_rejected": {
+          "not_production_ready": 3
+        },
+        "seen": 93,
+        "total": 166
+      },
+      "ASTRA_STORY_HISTORY_FILTER": {
+        "before": 166,
+        "fingerprint": 0,
+        "id": 38,
+        "near_duplicate": 0,
+        "plot_key": 0,
+        "remaining": 128,
+        "title": 0,
+        "unplanned_original": 0
+      },
+      "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
+        "pool": 128,
+        "remaining": 6
+      },
+      "ASTRA_STORY_SELECTION": {
+        "already_seen": 0,
+        "approved": 1,
+        "background_preflight_rejected": 0,
+        "background_review_gaps": [],
+        "considered": 1,
+        "duration_rejected": 0,
+        "not_ready": 0,
+        "policy_rejected": {},
+        "render_exception": {},
+        "render_qa_rejected": 0,
+        "renderer_repair_rejected": 0
+      }
+    },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
   "last_reconciliation_at": "2026-12-21T05:58:08.540622+00:00",
