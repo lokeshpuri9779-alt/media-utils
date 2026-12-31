@@ -934,8 +934,9 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
                   retry_feedback: str | None = None,
                   duration_profile: str = LEGACY_REVIEW,
                   retry_candidate: dict | None = None) -> str:
-    # The validator rejects title reuse against the complete history, so the
-    # model must see every historical title, not only the recent premise window.
+    # Keep prompt context bounded for the CPU model. The originality gate
+    # below still checks candidates against the COMPLETE durable history; older
+    # titles omitted from the prompt are rejected and surfaced in retry feedback.
     recent_history = [row for row in history[-8:] if isinstance(row, dict)]
     recent = [
         {"title": row.get("title", ""), "premise": row.get("premise", "")}
@@ -950,9 +951,12 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         for row in history
         if isinstance(row, dict) and str(row.get("title") or "").strip()
     ))
+    # The eight recent titles are already included with premises. Add only the
+    # latest 64 older titles rather than hundreds of entries that consume the
+    # model's context and leave too little room for a complete JSON response.
     older_title_exclusions = [
         title for title in historical_titles if title.casefold() not in recent_titles
-    ]
+    ][-64:]
     evidence_rule = (
         "Do not imitate or adapt existing copyrighted stories, franchises, characters, or plots. "
         "Use fresh names and a self-contained premise. Make entertainment, surprise, suspense, "
@@ -1088,7 +1092,10 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "If a viewer question is included, make it natural and relevant. Use a specific title and accurate premise; there are no title or premise word-count gates. ",
         "Do not repeat or closely imitate these recent ASTRA topics (titles and premises): ",
         json.dumps(recent, ensure_ascii=False),
-        ". These are ALL previously used ASTRA titles outside that recent window; never reuse, lightly edit, or paraphrase any of them: ",
+        ". These are the most recent older ASTRA titles; do not reuse, lightly edit, or paraphrase them. "
+        "The publication originality validator independently checks against the complete durable history, "
+        "including older titles not listed here; if a candidate is rejected as a duplicate, choose a genuinely "
+        "different subject and title: ",
         json.dumps(older_title_exclusions, ensure_ascii=False),
         ". Return only valid JSON with keys: title, premise, question, performance_scenes. ",
         f"performance_scenes must be an object containing exactly these keys: {', '.join(roles)}. ",
