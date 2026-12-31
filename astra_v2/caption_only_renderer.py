@@ -23,6 +23,7 @@ from imageio_ffmpeg import get_ffmpeg_exe
 from astra_v2.caption_duration_profiles import (
     LEGACY_REVIEW, PUBLISHER_SHORT, PROFILES, validate_duration_profile,
 )
+from astra_v2.subtitle_export import write_subtitle_sidecars
 
 WIDTH, HEIGHT, FPS, RATE = 1080, 1920, 30, 24000
 
@@ -659,9 +660,17 @@ def render_caption_video(narration: str, output: str, voice: str = "af_heart",
                 (row["end"] - row["start"] for row in visual_shots), default=0.0
             ),
         }
+        # Portable subtitle sidecars from the same manifest timing; the
+        # burned-in captions and timing method are unchanged.
+        subtitles = write_subtitle_sidecars(manifest, target)
+        sidecar["subtitle_srt"] = Path(subtitles["srt"]).name
+        sidecar["subtitle_vtt"] = Path(subtitles["vtt"]).name
+        sidecar["subtitle_readability_warnings"] = subtitles["readability_warnings"]
         (target.with_suffix(".captions.json")).write_text(
             json.dumps(sidecar, indent=2), encoding="utf-8")
     return {"output": str(target), "duration_seconds": round(cursor, 3),
+            "subtitle_srt": sidecar["subtitle_srt"],
+            "subtitle_vtt": sidecar["subtitle_vtt"],
             "duration_profile_within_range": duration_check["within_profile"],
             "caption_count": len(chunks), "resolution": "1080x1920",
             "voice": voice, "speed": round(float(speed), 3),

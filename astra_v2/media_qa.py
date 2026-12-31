@@ -35,6 +35,12 @@ PROFILES = {
         "min_duration_seconds": 55.0, "min_inclusive": True,
         "max_duration_seconds": 60.0, "max_inclusive": True,
         "video_codec": "h264", "pixel_format": "yuv420p", "audio_codec": "aac",
+        # Post-encode loudness bounds (renderers master to -14 LUFS).
+        # Only profiles declaring bounds fail closed on loudness; the
+        # current production profile stays report-only so no existing
+        # render gate changes behaviour.
+        "loudness_min_lufs": -16.0, "loudness_max_lufs": -12.0,
+        "true_peak_max_dbtp": -1.0,
     },
 }
 DEFAULT_PROFILE = "shorts_1080x1920_30fps_max60_v1"
@@ -142,6 +148,21 @@ def validate_measured(measured: dict, profile: str = DEFAULT_PROFILE) -> dict:
     sample_rate = require("audio_sample_rate")
     if sample_rate is not None and int(sample_rate) < 48000:
         warnings.append(f"audio_sample_rate:{sample_rate} below 48000")
+    # Loudness: judged only when the profile declares bounds AND the
+    # artifact was measured (validate_media_file measures by default and
+    # fails closed there if measurement is impossible under such a
+    # profile). Report-only otherwise.
+    if "loudness_min_lufs" in spec and measured.get("loudness_lufs") is not None:
+        loudness = float(measured["loudness_lufs"])
+        if not spec["loudness_min_lufs"] <= loudness <= spec["loudness_max_lufs"]:
+            failures.append(
+                f"loudness:{loudness:.1f} LUFS outside "
+                f"{spec['loudness_min_lufs']}..{spec['loudness_max_lufs']}")
+        true_peak = measured.get("true_peak_dbtp")
+        if true_peak is not None and float(true_peak) > spec["true_peak_max_dbtp"]:
+            failures.append(
+                f"true_peak:{float(true_peak):.1f} dBTP above "
+                f"{spec['true_peak_max_dbtp']}")
     return {"profile": profile, "pass": not failures,
             "failures": failures, "warnings": warnings}
 
@@ -206,6 +227,42 @@ def defect_scan(path, *, ffmpeg: str = "ffmpeg", timeout: int = 600,
     return parse_defect_log(result.stderr)
 
 
+def parse_loudnorm_log(stderr: str) -> dict | None:
+    """Extract measured loudness from ffmpeg loudnorm JSON (pure)."""
+    blocks = re.findall(r"\{[^{}]*\"input_i\"[^{}]*\}", stderr or "", re.DOTALL)
+    for block in reversed(blocks):
+        try:
+            payload = json.loads(block)
+            loudness = float(payload["input_i"])
+            true_peak = float(payload["input_tp"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if math.isfinite(loudness) and math.isfinite(true_peak):
+            return {"loudness_lufs": loudness, "true_peak_dbtp": true_peak}
+    return None
+
+
+def measure_loudness(path, *, ffmpeg: str = "ffmpeg", timeout: int = 300) -> dict:
+    """Measure integrated loudness/true peak of the encoded audio.
+
+    Post-encode verification (audit req. 5): mastering targets -14 LUFS,
+    but nothing checked the artifact actually landed there.
+    """
+    if shutil.which(ffmpeg) is None:
+        raise MediaQAError("ffmpeg_not_available")
+    result = _run([
+        ffmpeg, "-v", "info", "-i", str(path), "-vn",
+        "-af", "loudnorm=I=-14:TP=-1.0:LRA=11:print_format=json",
+        "-f", "null", "-",
+    ], timeout)
+    if result.returncode != 0:
+        raise MediaQAError(f"ffmpeg_loudness_failed:{result.stderr.strip()[-200:]}")
+    measured = parse_loudnorm_log(result.stderr)
+    if measured is None:
+        raise MediaQAError("loudness_unmeasurable")
+    return measured
+
+
 def sha256_file(path) -> str:
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -216,12 +273,14 @@ def sha256_file(path) -> str:
 
 def validate_media_file(path, *, profile: str = DEFAULT_PROFILE,
                         defect_scan_enabled: bool = True,
+                        loudness_enabled: bool = True,
                         ffprobe: str = "ffprobe", ffmpeg: str = "ffmpeg") -> dict:
     """Measure and judge one artifact. Never raises for bad media; fails closed."""
     path = Path(path)
     report: dict = {"path": str(path), "profile": profile, "pass": False,
                     "failures": [], "warnings": [], "measured": None,
-                    "defects": None, "sha256": None, "size_bytes": None,
+                    "defects": None, "loudness": None,
+                    "sha256": None, "size_bytes": None,
                     "production_approved": False, "publisher_eligible": False}
     if not path.is_file():
         report["failures"].append("artifact_missing")
@@ -236,6 +295,18 @@ def validate_media_file(path, *, profile: str = DEFAULT_PROFILE,
         report["failures"].append(str(exc))
         return report
     report["measured"] = measured
+    if loudness_enabled and measured.get("audio_streams"):
+        try:
+            loudness = measure_loudness(path, ffmpeg=ffmpeg)
+            report["loudness"] = loudness
+            measured.update(loudness)
+        except MediaQAError as exc:
+            # Fail closed only where the profile declares loudness bounds;
+            # otherwise loudness is report-only and must not break gates.
+            if "loudness_min_lufs" in PROFILES.get(profile, {}):
+                report["failures"].append(str(exc))
+            else:
+                report["warnings"].append(str(exc))
     verdict = validate_measured(measured, profile)
     report["failures"].extend(verdict["failures"])
     report["warnings"].extend(verdict["warnings"])
@@ -259,9 +330,11 @@ def main(argv=None) -> int:
     parser.add_argument("path")
     parser.add_argument("--profile", default=DEFAULT_PROFILE, choices=sorted(PROFILES))
     parser.add_argument("--no-defect-scan", action="store_true")
+    parser.add_argument("--no-loudness", action="store_true")
     args = parser.parse_args(argv)
     report = validate_media_file(args.path, profile=args.profile,
-                                 defect_scan_enabled=not args.no_defect_scan)
+                                 defect_scan_enabled=not args.no_defect_scan,
+                                 loudness_enabled=not args.no_loudness)
     print(json.dumps(report, indent=2, sort_keys=True))
     return 0 if report["pass"] else 1
 
