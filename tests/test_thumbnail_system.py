@@ -78,3 +78,24 @@ class PackagingTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PaletteV2Tests(unittest.TestCase):
+    def test_all_palettes_pass_contrast_floors(self):
+        from astra_v2.thumbnail_system import palette_report
+        for name, r in palette_report().items():
+            self.assertTrue(r["pass"], (name, r))
+            self.assertGreaterEqual(r["text_on_bg"], 4.5, name)
+            self.assertGreaterEqual(r["crow_on_halo"], 7, name)
+
+    def test_colour_scripts_cover_emotions(self):
+        from astra_v2.thumbnail_system import COLOUR_SCRIPTS, EMOTION_PALETTE, PALETTES
+        for script in COLOUR_SCRIPTS.values():
+            self.assertIn(script["palette"], PALETTES)
+        for pal in EMOTION_PALETTE.values():
+            self.assertIn(pal, PALETTES)
+
+    def test_identity_colours_fixed_across_palettes(self):
+        from astra_v2.thumbnail_system import PALETTES
+        for key in ("skin", "dupatta", "crow", "beak", "feather"):
+            self.assertEqual(len({p[key] for p in PALETTES.values()}), 1, key)

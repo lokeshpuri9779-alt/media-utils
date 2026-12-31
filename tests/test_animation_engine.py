@@ -2,7 +2,7 @@ import os
 import unittest
 from unittest.mock import patch
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from astra_v2 import animation_engine as ae
 
@@ -284,6 +284,47 @@ class SeamTests(unittest.TestCase):
         self.assertEqual(out.size, frame.size)
         self.assertNotEqual(ae.frame_hash(out), ae.frame_hash(frame))
 
+
+
+
+class ArticulatedRigTests(unittest.TestCase):
+    def _frame(self, draw_fn):
+        img = Image.new("RGB", (720, 720), (240, 230, 210))
+        draw_fn(ImageDraw.Draw(img, "RGBA"))
+        return img
+
+    def test_segment_end_joint_math(self):
+        x, y = ae.segment_end((0, 0), 10, 90)
+        self.assertAlmostEqual(x, 0, places=6)
+        self.assertAlmostEqual(y, 10, places=6)
+
+    def test_crow_flap_oscillates_and_frames_differ(self):
+        angles = [ae.crow_flap_angle(t / 30) for t in range(30)]
+        self.assertGreater(max(angles) - min(angles), 80)
+        up = self._frame(lambda d: ae.draw_crow(
+            d, ae.CrowPose(360, 360, 320, wing_angle=-65, leg_tuck=1)))
+        down = self._frame(lambda d: ae.draw_crow(
+            d, ae.CrowPose(360, 360, 320, wing_angle=42, leg_tuck=1)))
+        self.assertNotEqual(ae.frame_hash(up), ae.frame_hash(down))
+
+    def test_crow_beak_and_expression_change_pixels(self):
+        closed = self._frame(lambda d: ae.draw_crow(
+            d, ae.CrowPose(360, 360, 320, beak_open=0.0)))
+        open_ = self._frame(lambda d: ae.draw_crow(
+            d, ae.CrowPose(360, 360, 320, beak_open=1.0,
+                           expression="alarmed")))
+        self.assertNotEqual(ae.frame_hash(closed), ae.frame_hash(open_))
+
+    def test_dadi_arm_raise_and_walk_change_pixels(self):
+        down = self._frame(lambda d: ae.draw_dadi(
+            d, ae.DadiPose(360, 700, 640, arm_raise=0.0)))
+        raised = self._frame(lambda d: ae.draw_dadi(
+            d, ae.DadiPose(360, 700, 640, arm_raise=1.0,
+                           head_angle=-18, expression="joyful")))
+        walking = self._frame(lambda d: ae.draw_dadi(
+            d, ae.DadiPose(360, 700, 640, walk_phase=1.4, walking=1.0)))
+        hashes = {ae.frame_hash(f) for f in (down, raised, walking)}
+        self.assertEqual(len(hashes), 3)
 
 if __name__ == "__main__":
     unittest.main()
