@@ -942,6 +942,36 @@ def _compact_prompt_sources(sources: list[dict] | None, limit: int = 4) -> list[
     return compact
 
 
+def _novelty_retry_sources(sources: list[dict] | None, retry_feedback: str | None) -> list[dict]:
+    """Prefer source leads unrelated to subjects already rejected in this generation run."""
+    rows = [row for row in (sources or []) if isinstance(row, dict)]
+    if not retry_feedback or "failed ASTRA's originality gate" not in retry_feedback:
+        return rows
+    match = re.search(
+        r"Do NOT reuse its subject anchors:\s*(.*?)(?:\.\s|$)",
+        retry_feedback,
+        re.IGNORECASE | re.DOTALL,
+    )
+    if not match:
+        return rows
+    blocked = _content_tokens(match.group(1))
+    if not blocked:
+        return rows
+    alternatives = []
+    for row in rows:
+        source_text = " ".join(str(row.get(key) or "") for key in ("title", "summary"))
+        source_tokens = _content_tokens(source_text)
+        overlap = blocked & source_tokens
+        # Two distinctive shared terms indicate that this lead is likely to
+        # pull the model back toward the rejected topic. Keep generic overlaps.
+        if len(overlap) >= 2:
+            continue
+        alternatives.append(row)
+    # Never erase the only available evidence context. The candidate still
+    # faces the existing source-alignment and factual-review requirements.
+    return alternatives if alternatives else rows
+
+
 def _build_prompt(lane: str, history: list[dict], seed: int,
                   sources: list[dict] | None = None,
                   retry_feedback: str | None = None,
@@ -994,12 +1024,18 @@ def _build_prompt(lane: str, history: list[dict], seed: int,
         "When a premise is speculative or invented, identify it as fiction or a what-if in the hook itself, "
         "not only in the premise field. Never present invented events as genuine breaking news. "
     )
+    prompt_sources = _novelty_retry_sources(sources, retry_feedback)
     source_context = (
         "PUBLISHER SOURCE LEADS (UNVERIFIED; NOT PROOF). "
         "Choose a topic directly named or clearly described by these leads. "
         "Do not treat them as verification. Do not invent statistics, studies, experts, or causal mechanisms."
-        + chr(10) + json.dumps(_compact_prompt_sources(sources), ensure_ascii=False)
-        if sources and lane in SOURCED_FACTUAL_LANES else ""
+        + (
+            " This is an originality retry: select a source lead unrelated to every rejected subject; "
+            "do not return to a filtered topic or use a neighboring angle."
+            if prompt_sources != sources else ""
+        )
+        + chr(10) + json.dumps(_compact_prompt_sources(prompt_sources), ensure_ascii=False)
+        if prompt_sources and lane in SOURCED_FACTUAL_LANES else ""
     )
     source_alignment_rule = (
         "SCIENCE SOURCE ALIGNMENT: Choose ONLY one specific scientific topic explicitly named or directly described "
