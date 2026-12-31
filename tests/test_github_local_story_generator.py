@@ -2115,5 +2115,87 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
             "psychology", [], ValueError("Science explainer has no relevant source lead")))
 
 
+    def test_generation_loop_carries_duplicate_exclusions_after_specialized_repair(self):
+        candidate = sample()
+        validated = {
+            "title": candidate["title"],
+            "premise": candidate["premise"],
+            "question": candidate["question"],
+            "performance_scenes": candidate["performance_scenes"],
+            "word_count": 80,
+            "premise_fingerprint": "b" * 64,
+        }
+        fake_hf = ModuleType("huggingface_hub")
+        fake_hf.hf_hub_download = lambda **kwargs: "unused.gguf"
+        fake_llama = ModuleType("llama_cpp")
+
+        class FakeLlama:
+            def __init__(self, **kwargs):
+                pass
+
+            def tokenize(self, prompt, add_bos=True):
+                return list(prompt)
+
+        class FakeGrammar:
+            @staticmethod
+            def from_json_schema(schema):
+                return {"compiled_schema": json.loads(schema)}
+
+        fake_llama.Llama = FakeLlama
+        fake_llama.LlamaGrammar = FakeGrammar
+        response = {"choices": [{"message": {"content": json.dumps(candidate)}}]}
+        captured_feedback = []
+
+        def capture_prompt(*args, **kwargs):
+            captured_feedback.append(args[4])
+            return "test prompt"
+
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "candidate.json"
+            history = Path(temp) / "history.jsonl"
+            with patch.dict(sys.modules, {
+                "huggingface_hub": fake_hf,
+                "llama_cpp": fake_llama,
+            }), patch(
+                "astra_v2.github_local_story_generator._load_history", return_value=[]
+            ), patch(
+                "astra_v2.github_local_story_generator._build_prompt",
+                side_effect=capture_prompt,
+            ), patch(
+                "astra_v2.github_local_story_generator._stream_chat_completion",
+                return_value=response,
+            ), patch(
+                "astra_v2.github_local_story_generator._normalize_keyed_scene_roles",
+                side_effect=lambda item, lane: item,
+            ), patch(
+                "astra_v2.github_local_story_generator._normalize_scene_role_order",
+                side_effect=lambda item, lane: item,
+            ), patch(
+                "astra_v2.github_local_story_generator.validate_candidate",
+                side_effect=[ValueError("duplicate title"), validated],
+            ), patch(
+                "astra_v2.github_local_story_generator._duplicate_retry_feedback",
+                side_effect=["Do not reuse The Lighthouse That Signaled Back.", None],
+            ), patch(
+                "astra_v2.github_local_story_generator._scene_length_retry_feedback",
+                return_value="Repair the scene lengths without changing the topic.",
+            ):
+                result = generate(
+                    str(output),
+                    str(history),
+                    lane="mystery",
+                    seed=7,
+                    model_path="unused.gguf",
+                )
+
+            self.assertEqual(result["title"], candidate["title"])
+            self.assertEqual(len(captured_feedback), 2)
+            self.assertIsNone(captured_feedback[0])
+            self.assertIn("Repair the scene lengths", captured_feedback[1])
+            self.assertIn("The Lighthouse That Signaled Back", captured_feedback[1])
+            self.assertIn("every previously rejected candidate", captured_feedback[1])
+            self.assertTrue(output.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
