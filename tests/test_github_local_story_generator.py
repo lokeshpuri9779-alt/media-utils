@@ -501,6 +501,20 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         }
         validate_lane_content(candidate, "what_if")
 
+    def test_money_business_rejects_invented_study_statistics(self):
+        candidate = {
+            "title": "The Weighted Wallet Dilemma",
+            "premise": "A business owner separates risk funds from daily operating cash.",
+            "performance_scenes": [
+                {"role": "curiosity_hook", "speech": "A separate wallet could help a business manage risk."},
+                {"role": "surprising_fact", "speech": "A study of 127 entrepreneurs found that 34% were more likely to survive downturns."},
+                {"role": "explanation", "speech": "The idea is to keep risk money separate from daily expenses."},
+                {"role": "why_it_matters", "speech": "That can reduce pressure to sell long-term assets to cover immediate costs."},
+            ],
+        }
+        with self.assertRaisesRegex(ValueError, "unsupported studies or precise percentages"):
+            validate_lane_content(candidate, "money_business")
+
     def test_money_business_rejects_fictional_dilemma(self):
         candidate = {
             "title": "The Warehouse Choice",

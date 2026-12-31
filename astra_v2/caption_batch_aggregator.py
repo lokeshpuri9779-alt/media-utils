@@ -22,6 +22,7 @@ from astra_v2.github_local_story_generator import (
     accepted_unique_candidates,
     editorial_evidence_status,
     validate_candidate,
+    validate_lane_content,
     validate_source_pack,
 )
 
@@ -216,8 +217,8 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("candidate content_type is missing or unsupported")
     validated = validate_candidate(candidate, history=[], lane=lane,
                                       duration_profile=profile_for(candidate))
-    # Recheck the lane contract and all claim-sensitive source evidence against
-    # the final package. Creative lanes do not require factual source packs.
+    # Recheck claim-sensitive source context for diagnostics. Source packs remain
+    # retrieval leads, not proof of factual claims.
     if lane in {"brain_puzzle", "india_gk", "geography_gk"}:
         manifest = source_alignment_manifest(candidate)
     # Optional source context and lexical alignment never block a render.
@@ -316,6 +317,9 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
                 or start < previous_end or end <= start or end > float(duration) + 0.1):
             raise ValueError(f"caption {index} has invalid or out-of-order timing")
         previous_end = float(end)
+    # Enforce lane-specific editorial rules after technical package checks so
+    # missing/corrupt media remains the primary diagnostic when both fail.
+    validate_lane_content(candidate, lane)
     return candidate, {
         "video": str(video_path),
         "review": str(review_path),
