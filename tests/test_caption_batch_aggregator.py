@@ -16,10 +16,9 @@ from astra_v2.github_local_story_generator import FACT_ROLES, ROLES, STRUCTURES,
 
 
 def write_package(root: Path, name: str, premise: str = (
-    "A student investigating an abandoned observatory discovers that its telescope is flashing "
-    "without electricity. Old star charts reveal the flashes track an approaching asteroid, "
-    "not distant stars. She restores the forgotten warning system and gives the village time "
-    "to prepare before impact."
+    "A locked room door sometimes swings shut without anyone touching it. In a drafty building, "
+    "air pressure and airflow can move a loose door toward its frame, making an ordinary event "
+    "look like an unexplained locked-room mystery."
 ), content_type: str = "mystery", custom_lines: list[str] | None = None,
                   question_override: str | None = None,
                   research_sources: list[dict] | None = None) -> Path:
@@ -44,6 +43,13 @@ def write_package(root: Path, name: str, premise: str = (
             "Pause. Think. Guess before the answer.",
             "The answer is: nine sheep remain.",
             "Because all but nine escape means nine did not escape, so nine remain.",
+        ]
+    if content_type == "psychology":
+        lines = [
+            "Have you noticed that you often favor evidence supporting what you already believe?",
+            "Confirmation bias is the tendency to favor information that supports an existing belief.",
+            "A traveler may remember reassuring reports and overlook warnings that challenge a preferred route.",
+            "Checking evidence that disagrees with your first choice can improve everyday decisions.",
         ]
     if content_type == "what_if":
         lines = [
@@ -151,9 +157,9 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
             fingerprint = _fingerprint(premise)
             lines = [
                 "Imagine a radio that starts whispering tomorrow's weather before any forecast exists, but only when someone nearby is about to make a dangerous choice.",
-                "In this fictional thought experiment, every warning arrives as a different melody, and the radio never explains what the danger will be.",
-                "A listener compares each melody with ordinary sounds around the town, discovering the pattern points toward places where people are taking risks.",
-                "The radio cannot predict a fixed future; it reacts to choices, so changing one decision changes the warning that follows.",
+                "If the radio's warnings arrived as a different melody each time, it might never explain what the danger would be.",
+                "A listener could compare each melody with ordinary sounds around town and might discover a pattern pointing toward risky places.",
+                "If someone changed a decision, the warning could change too, rather than predicting one fixed future.",
             ]
             question = "Would you trust the warning, or ignore a radio that cannot explain itself?"
             candidate = {
@@ -642,13 +648,13 @@ class CaptionBatchAggregatorTests(unittest.TestCase):
                 },
                 "mystery": {
                     "lines": [
-                        "This fictional mystery begins on a Himalayan trail, where a guide notices a lantern moving after the trail is closed.",
-                        "The guide finds two fresh footprints beside a locked supply hut, but no tracks leading away.",
-                        "A loose mirror inside the hut reflects a distant signal lamp onto the snow.",
-                        "The guide follows the reflection and discovers a stranded climber waiting for help.",
-                        "The climber explains that the lantern was a distress signal after a sudden fall.",
-                        "The guide radios the rescue team and stays with the climber until help arrives.",
-                        "By dawn, the trail team has safely brought the climber back to camp.",
+                        "A locked room door can sometimes swing shut even when nobody touches it.",
+                        "In a drafty building, pressure changes can move a loose door without a person nearby.",
+                        "A narrow gap beneath the door lets moving air push against its broad surface.",
+                        "When a hallway window opens, airflow can change direction and alter the pressure.",
+                        "The door may swing toward its frame and make the latch click into place.",
+                        "Checking the window and the door seal can reveal where the moving air enters.",
+                        "What looks like a locked-room mystery can have a simple explanation in ordinary airflow.",
                     ],
                 },
                 "geography_gk": {
