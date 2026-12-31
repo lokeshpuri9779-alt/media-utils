@@ -17983,13 +17983,13 @@
     }
   },
   "pending": {},
-  "last_outcome": "processing",
+  "last_outcome": "quality_skip",
   "last_error": "",
-  "last_preflight_at": "2026-12-31T19:20:51.725995+00:00",
+  "last_preflight_at": "2026-12-31T19:28:48.089503+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2026-12-31T19:22:02.782991+00:00",
+    "at": "2026-12-31T19:29:48.146311+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -36271,10 +36271,10 @@
     }
   },
   "last_character_memory_diagnostic": {
-    "at": "2026-12-31T19:22:02.782939+00:00",
-    "publication_outcome": "processing",
-    "publication_reason": "",
-    "character_memory": "not_approved_or_missing_identity",
+    "at": "2026-12-31T19:29:48.146231+00:00",
+    "publication_outcome": "quality_skip",
+    "publication_reason": "no_approved_original_story_available",
+    "character_memory": "not_reported",
     "character_memory_error": null,
     "first_candidate_manifest": false,
     "existing_character_proposal": false,
@@ -36282,33 +36282,1581 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2026-12-31T19:22:02.782971+00:00",
+    "at": "2026-12-31T19:29:48.146298+00:00",
     "history_file_present": true,
-    "publication_outcome": "processing",
+    "publication_outcome": "quality_skip",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2026-12-31T19:21:16.862555+00:00",
-    "outcome": "processing",
-    "reason": "",
-    "content_id": "rayvan-openrouter-37a58892a5ba26ac6af2",
-    "video_url": "https://www.youtube.com/watch?v=GNHnN90qdpc",
-    "story_selection": {}
+    "at": "2026-12-31T19:29:21.967014+00:00",
+    "outcome": "quality_skip",
+    "reason": "no_approved_original_story_available",
+    "content_id": "",
+    "video_url": "",
+    "story_selection": {
+      "considered": 122,
+      "not_ready": 66,
+      "policy_rejected": {
+        "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 22,
+        "renderer_incompatible: shot 1: Unified Studio: unsupported cast requires verified scene artwork": 2,
+        "renderer_incompatible: shot 1: Unified Studio: unsupported animal actor requires verified scene artwork: turtle": 1,
+        "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: embodied_character_not_supported_by_directed_icons": 1,
+        "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 12,
+        "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 8,
+        "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction": 1,
+        "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 4,
+        "renderer_incompatible: shot 4: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 1,
+        "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 1,
+        "not_production_ready": 3
+      },
+      "already_seen": 0,
+      "duration_rejected": 0,
+      "render_qa_rejected": 0,
+      "render_exception": {},
+      "background_preflight_rejected": 0,
+      "background_review_gaps": [
+        {
+          "content_id": "rayvan-anthology-542cd01a50f64edb",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-anthology-542cd01a50f64edb",
+            "title": "The Library of Unwritten Books",
+            "genre": "fiction",
+            "story_environment": "quiet old library with towering shelves, a central reading desk, tall arched windows and a narrow entrance aisle",
+            "visual_style": "",
+            "visual_bible": {
+              "style": "cinematic magical-realism storybook illustration, finely textured wood and paper, restrained amber lamplight, deep blue shadows, vertical composition",
+              "characters": {
+                "librarian": "one adult woman librarian with warm brown skin, dark hair in a low bun, round brass spectacles and a forest-green cardigan; same appearance in every scene",
+                "stranger": "one adult traveler in a charcoal coat, carrying a worn leather book; face partly in soft shadow, same coat and book throughout"
+              },
+              "continuity": "The same central desk, blank cream book, tall shelves and arched windows anchor all scenes; the stranger's leather book bears the librarian's name only as a visual motif, never legible text."
+            },
+            "story_cast": [
+              "librarian",
+              "stranger"
+            ],
+            "story_beats": [
+              {
+                "scene_environment": "central library desk after closing",
+                "visual_prompt": "Vertical cinematic magical-realism frame: the same woman librarian in a forest-green cardigan and brass spectacles discovers a completely blank cream-bound book resting alone on the polished central desk; towering shelve",
+                "visual": "door",
+                "speech": "Every night, a blank book appeared on the library desk."
+              },
+              {
+                "scene_environment": "same desk beside a tall arched window",
+                "visual_prompt": "Vertical cinematic magical-realism frame: the same librarian leans over the open cream book as faint ink strokes appear by themselves across its pages; show her surprised face and the empty aisle stretching toward the li",
+                "visual": "signal",
+                "speech": "The pages described a stranger who would arrive before dawn."
+              },
+              {
+                "scene_environment": "library entrance aisle between tall shelves",
+                "visual_prompt": "Vertical cinematic magical-realism frame: the same traveler in a charcoal coat stands at the end of the entrance aisle holding a worn leather book; the same librarian faces the stranger from beside the central desk, the ",
+                "visual": "robot",
+                "speech": "The stranger carried a book with the librarian's name on its cover."
+              },
+              {
+                "scene_environment": "central desk under warm reading lamp",
+                "visual_prompt": "Vertical cinematic magical-realism frame: the same librarian sits at the central desk and confidently writes her own ending in the cream book, closing the cover halfway with a determined expression; the stranger remains ",
+                "visual": "door",
+                "speech": "Instead of following the prediction, she wrote her own final page."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-anthology-542cd01a50f64edb:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "library",
+                  "scene_environment": "central library desk after closing",
+                  "visual_prompt": "Vertical cinematic magical-realism frame: the same woman librarian in a forest-green cardigan and brass spectacles discovers a completely blank cream-bound book resting alone on the polished central desk; towering shelves recede behind her,",
+                  "visual": "door",
+                  "speech": "Every night, a blank book appeared on the library desk.",
+                  "story_action": "look",
+                  "story_prop": "book",
+                  "story_subject": "book"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-anthology-a9a002d2ef7f9c8f",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-anthology-a9a002d2ef7f9c8f",
+            "title": "The Ocean Above the City",
+            "genre": "fiction",
+            "story_environment": "coastal city waterfront with rooftops, a hilltop lighthouse, and an immense ocean suspended in the sky",
+            "visual_style": "",
+            "visual_bible": {
+              "style": "surreal cinematic storybook 3D illustration, luminous aquatic details, atmospheric coastal architecture, rich twilight blues and sea-glass highlights, vertical composition",
+              "characters": {
+                "child": "one curious child with medium-brown skin, short curly dark hair, a mustard-yellow raincoat and teal backpack; identical clothing and proportions throughout",
+                "jellyfish": "one translucent pale-cyan jellyfish with softly glowing bell and delicate trailing tentacles, floating gently in the air"
+              },
+              "continuity": "The floating ocean remains above the same coastal city; the old lighthouse is the visual anchor and its lamp causes the sky-ocean phenomenon."
+            },
+            "story_cast": [
+              "child",
+              "glowing jellyfish"
+            ],
+            "story_beats": [
+              {
+                "scene_environment": "city rooftop beneath the suspended ocean",
+                "visual_prompt": "Vertical surreal storybook 3D frame: several small fish swim through a vast blue ocean suspended above a coastal city like a second sky; the same child in a mustard-yellow raincoat and teal backpack looks upward from a r",
+                "visual": "planet",
+                "speech": "One morning, fish were swimming across the sky like clouds."
+              },
+              {
+                "scene_environment": "rooftop path leading toward the old lighthouse",
+                "visual_prompt": "Vertical surreal storybook 3D frame: the same child follows a single glowing pale-cyan jellyfish drifting through the air toward an old stone lighthouse on the coast; floating fish silhouettes move high above, the lighth",
+                "visual": "signal",
+                "speech": "A child watched a glowing jellyfish drift toward an old lighthouse."
+              },
+              {
+                "scene_environment": "inside the lighthouse lantern room",
+                "visual_prompt": "Vertical surreal storybook 3D frame: the same child stands inside the lighthouse lantern room beside its enormous glass lamp, where rotating beams project shimmering ocean memories into the air; the pale-cyan jellyfish h",
+                "visual": "door",
+                "speech": "Its lamp had been projecting memories of a vanished ocean."
+              },
+              {
+                "scene_environment": "coastal waterfront beneath a restored sky",
+                "visual_prompt": "Vertical surreal storybook 3D frame: the lighthouse lamp now shines steadily over the same coastal city as the suspended ocean settles into a natural sea beyond the shore; the same child watches from the waterfront while",
+                "visual": "forest",
+                "speech": "The child restored the lamp and the town remembered how to protect its shore."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-anthology-a9a002d2ef7f9c8f:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "underwater",
+                  "scene_environment": "city rooftop beneath the suspended ocean",
+                  "visual_prompt": "Vertical surreal storybook 3D frame: several small fish swim through a vast blue ocean suspended above a coastal city like a second sky; the same child in a mustard-yellow raincoat and teal backpack looks upward from a rooftop, rippling wat",
+                  "visual": "planet",
+                  "speech": "One morning, fish were swimming across the sky like clouds.",
+                  "story_action": "swim",
+                  "story_prop": "lantern",
+                  "story_subject": "ocean"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-anthology-2906bc6378365d3e",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-anthology-2906bc6378365d3e",
+            "title": "The Museum of Tomorrows",
+            "genre": "fiction",
+            "story_environment": "quiet natural-history museum with a glass entrance, a bridge-model exhibit, a concealed archive chamber and a central gallery",
+            "visual_style": "",
+            "visual_bible": {
+              "style": "cinematic speculative-mystery storybook illustration, polished stone, glass display cases, cool midnight lighting with precise amber highlights, vertical composition",
+              "characters": {
+                "night guard": "one middle-aged museum guard with deep-brown skin, close-cropped salt-and-pepper hair, navy uniform jacket and a small flashlight; consistent face and uniform"
+              },
+              "continuity": "The same guard, flashlight and museum architecture recur; future warnings are shown through images and models, not readable headlines or explanatory text."
+            },
+            "story_cast": [
+              "night guard"
+            ],
+            "story_beats": [
+              {
+                "scene_environment": "museum central gallery beside a display case",
+                "visual_prompt": "Vertical cinematic mystery frame: the same night guard in a navy uniform discovers a freshly printed blank-front newspaper inside a locked glass display case; the guard holds a small flashlight while empty galleries and ",
+                "visual": "door",
+                "speech": "A museum guard found a newspaper dated one day ahead."
+              },
+              {
+                "scene_environment": "bridge engineering exhibit in the same gallery",
+                "visual_prompt": "Vertical cinematic mystery frame: the same guard studies a detailed miniature bridge model inside a glass case; a projected image shows the model bridge fractured at its center, the guard's flashlight catches the warning",
+                "visual": "signal",
+                "speech": "The front page showed a bridge collapsing at noon."
+              },
+              {
+                "scene_environment": "concealed archive chamber behind a gallery wall",
+                "visual_prompt": "Vertical cinematic mystery frame: the same guard discovers a hidden mechanical archive behind a sliding museum wall, with brass gears, glass cylinders and glowing miniature scenes showing possible futures; the guard aims",
+                "visual": "robot",
+                "speech": "Behind the wall, a machine was collecting warnings from possible futures."
+              },
+              {
+                "scene_environment": "museum entrance gallery at first light",
+                "visual_prompt": "Vertical cinematic mystery frame: the same guard stands by the museum's glass entrance after warning the city; outside, the real bridge is intact in the distance and a fresh blank-front newspaper rests in the guard's han",
+                "visual": "door",
+                "speech": "The guard warned the city, and the next newspaper showed an empty bridge."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-anthology-2906bc6378365d3e:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "museum",
+                  "scene_environment": "museum central gallery beside a display case",
+                  "visual_prompt": "Vertical cinematic mystery frame: the same night guard in a navy uniform discovers a freshly printed blank-front newspaper inside a locked glass display case; the guard holds a small flashlight while empty galleries and polished stone floor",
+                  "visual": "door",
+                  "speech": "A museum guard found a newspaper dated one day ahead.",
+                  "story_action": "carry",
+                  "story_subject": "museum"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-anthology-0566139be012f920",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-anthology-0566139be012f920",
+            "title": "The Shadow That Was Late",
+            "genre": "fiction",
+            "story_environment": "small family home with a stairwell, a locked under-stairs door and a concealed attic-film room",
+            "visual_style": "",
+            "visual_bible": {
+              "style": "cinematic whimsical mystery storybook illustration, tactile painted walls and warm practical lighting, cool blue shadow effects, vertical composition",
+              "characters": {
+                "boy": "one school-age boy with medium-brown skin, short wavy dark hair, mustard sweatshirt, navy shorts and red canvas shoes; identical appearance in every scene",
+                "delayed shadow": "a clearly recognizable silhouette matching the boy's body and clothing, always offset slightly behind his real movement; never a separate person"
+              },
+              "continuity": "The same hallway, wooden staircase, under-stairs door and old film projector recur; the shadow remains attached to the boy but visibly lags behind."
+            },
+            "story_cast": [
+              "boy",
+              "delayed shadow"
+            ],
+            "story_beats": [
+              {
+                "scene_environment": "home hallway beside the staircase",
+                "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy in a mustard sweatshirt and navy shorts stands still in a warmly lit hallway, while his dark silhouette on the wall is still taking one step after he has stopped; ",
+                "visual": "door",
+                "speech": "His shadow kept moving five seconds after he stopped."
+              },
+              {
+                "scene_environment": "bottom of the staircase beside the locked door",
+                "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy watches his delayed shadow stretch toward a small locked wooden door beneath the stairs, the shadow's arm pointing at the door a moment after the boy lowers his ow",
+                "visual": "signal",
+                "speech": "It pointed toward a locked door beneath the stairs."
+              },
+              {
+                "scene_environment": "concealed attic-film room beyond the under-stairs door",
+                "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy opens the under-stairs door and discovers an old film projector casting a flickering family movie onto a plaster wall; dust floats in the projector beam, film reel",
+                "visual": "robot",
+                "speech": "Behind the door, a forgotten projector was replaying his grandfather's films."
+              },
+              {
+                "scene_environment": "same hidden film room during the final reel",
+                "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy dances gently in front of the projector as the last family-film reel plays, his shadow finally moving in time beside him on the wall; preserve the mustard sweatshi",
+                "visual": "door",
+                "speech": "He played the final reel and danced with the shadow on the wall."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-anthology-0566139be012f920:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "library",
+                  "scene_environment": "home hallway beside the staircase",
+                  "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy in a mustard sweatshirt and navy shorts stands still in a warmly lit hallway, while his dark silhouette on the wall is still taking one step after he has stopped; show both the boy an",
+                  "visual": "door",
+                  "speech": "His shadow kept moving five seconds after he stopped.",
+                  "story_action": "idle"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-anthology-535144f2435abf94",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-anthology-535144f2435abf94",
+            "title": "The Little Robot and the Kite",
+            "genre": "fiction",
+            "story_environment": "compact repair workshop, connected rooftops and the old town clocktower with a weather vane",
+            "visual_style": "",
+            "visual_bible": {
+              "style": "cinematic playful 3D storybook adventure, tactile painted metal and fabric, bright breezy atmosphere, vertical composition",
+              "characters": {
+                "repair robot": "one small rounded teal repair robot with cream face panel, two amber circular eyes, short articulated arms and a single yellow antenna tip; same proportions throughout",
+                "townspeople": "a small consistent group of townspeople in muted everyday clothing, no foreground faces competing with the robot"
+              },
+              "continuity": "The same handmade red-and-yellow diamond kite with a long blue ribbon remains recognizable; the broken weather vane is on the clocktower roof and its repair causes the town's kites to fly."
+            },
+            "story_cast": [
+              "repair robot",
+              "townspeople"
+            ],
+            "story_beats": [
+              {
+                "scene_environment": "repair workshop doorway and roofline",
+                "visual_prompt": "Vertical cinematic storybook frame: the same compact teal robot stands at its workshop doorway holding the string of a handmade red-and-yellow diamond kite with a long blue ribbon as a sudden gust lifts it above the roof",
+                "visual": "robot",
+                "speech": "A little robot watched its handmade kite escape over the workshop roof."
+              },
+              {
+                "scene_environment": "connected rooftops leading toward the clocktower",
+                "visual_prompt": "Vertical cinematic storybook frame: the same teal robot carefully follows the red-and-yellow kite across connected low rooftops, stepping over a narrow roof bridge while the blue ribbon streams toward the old clocktower;",
+                "visual": "door",
+                "speech": "It followed the kite across rooftops and under the town's old clocktower."
+              },
+              {
+                "scene_environment": "clocktower roof beside a bent weather vane",
+                "visual_prompt": "Vertical cinematic storybook frame: the same robot reaches the clocktower roof and discovers the kite string caught beside a visibly bent metal weather vane; the kite tugs in the breeze and points toward the damaged vane",
+                "visual": "signal",
+                "speech": "At the tower, the robot discovered the kite was guiding it toward a broken weather vane."
+              },
+              {
+                "scene_environment": "town square beneath the repaired clocktower",
+                "visual_prompt": "Vertical cinematic storybook frame: the same teal robot stands in the town square after repairing the weather vane as many colorful kites rise above rooftops; townspeople look up together, the original red-and-yellow kit",
+                "visual": "planet",
+                "speech": "The robot repaired the vane and the townspeople filled the bright sky with colorful kites."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-anthology-535144f2435abf94:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Unified Studio: unsupported cast requires verified scene artwork",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "workshop",
+                  "scene_environment": "repair workshop doorway and roofline",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same compact teal robot stands at its workshop doorway holding the string of a handmade red-and-yellow diamond kite with a long blue ribbon as a sudden gust lifts it above the roof; robot reaches upwa",
+                  "visual": "robot",
+                  "speech": "A little robot watched its handmade kite escape over the workshop roof.",
+                  "story_action": "carry",
+                  "story_prop": "twine",
+                  "story_subject": "robot"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-anthology-e0cf80928a197bb4",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-anthology-e0cf80928a197bb4",
+            "title": "The Turtle and the Speedy Clock",
+            "genre": "fiction",
+            "story_environment": "busy old town square, tall clocktower staircase, exposed clock mechanism and peaceful afternoon plaza",
+            "visual_style": "",
+            "visual_bible": {
+              "style": "cinematic whimsical 3D storybook adventure, readable mechanical details, gentle physical comedy, warm daylight, vertical composition",
+              "characters": {
+                "old-shelled young turtle": "one small olive-green turtle with a warm ochre shell patterned by six dark-edged plates, round amber eyes and a mustard neckerchief; same shell pattern and scale throughout",
+                "rabbit helper": "one slim cream-colored rabbit with long upright ears, a blue waistcoat and small brown boots; consistent clothing and proportions",
+                "townspeople": "a small consistent group in muted town clothing, kept secondary to the turtle"
+              },
+              "continuity": "The clocktower's large brass gears, one loose wedge-shaped stone and the same fast-spinning clock hands remain consistent; the turtle's mustard neckerchief and shell pattern never change."
+            },
+            "story_cast": [
+              "old-shelled young turtle",
+              "rabbit helper",
+              "townspeople"
+            ],
+            "story_beats": [
+              {
+                "scene_environment": "old town square beneath the clocktower",
+                "visual_prompt": "Vertical cinematic storybook frame: the same small olive-green turtle with patterned ochre shell and mustard neckerchief looks up at the old clocktower as its large clock hands spin far too quickly; townspeople hurry acr",
+                "visual": "signal",
+                "speech": "A turtle noticed that the town clock was spinning faster than everyone could walk."
+              },
+              {
+                "scene_environment": "spiral staircase inside the clocktower",
+                "visual_prompt": "Vertical cinematic storybook frame: the same cream rabbit in a blue waistcoat rushes up the narrow clocktower stairs toward the spinning mechanism, slips harmlessly on a step and grabs the railing; the same turtle climbs",
+                "visual": "door",
+                "speech": "The rabbit tried to stop the gears but kept slipping on the tower stairs."
+              },
+              {
+                "scene_environment": "lower gear chamber inside the clocktower",
+                "visual_prompt": "Vertical cinematic storybook frame: the same turtle carefully examines the lower brass clock gears and spots a small wedge-shaped stone beneath a wobbly gear support; one front foot reaches toward the stone while the rab",
+                "visual": "robot",
+                "speech": "The turtle found a loose stone beneath the clock and carefully fixed the wobbly gear."
+              },
+              {
+                "scene_environment": "town square in calm afternoon light",
+                "visual_prompt": "Vertical cinematic storybook frame: the same turtle and rabbit stand beneath the clocktower as its hands now show the correct hour and the bell rings; townspeople stroll peacefully through the square, turtle smiles besid",
+                "visual": "forest",
+                "speech": "The bells rang at the correct hour and the town finally enjoyed a peaceful afternoon."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-anthology-e0cf80928a197bb4:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Unified Studio: unsupported animal actor requires verified scene artwork: turtle",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "city",
+                  "scene_environment": "old town square beneath the clocktower",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same small olive-green turtle with patterned ochre shell and mustard neckerchief looks up at the old clocktower as its large clock hands spin far too quickly; townspeople hurry across the square in a ",
+                  "visual": "signal",
+                  "speech": "A turtle noticed that the town clock was spinning faster than everyone could walk.",
+                  "story_action": "look",
+                  "story_prop": "clock",
+                  "story_subject": "clock"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-anthology-d7fa314f9218ce30",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-anthology-d7fa314f9218ce30",
+            "title": "The Cloud That Wanted a Hat",
+            "genre": "fiction",
+            "story_environment": "windy parade town, open market square, colorful hat stall and broad parade avenue",
+            "visual_style": "",
+            "visual_bible": {
+              "style": "bright cinematic 3D storybook fantasy comedy, soft volumetric cloud texture, tactile fabrics and cheerful parade color, vertical framing",
+              "characters": {
+                "tiny expressive cloud": "one small fluffy white cloud with a soft rounded silhouette, expressive charcoal eyes and a faint pale-blue underside; same size and shape throughout",
+                "child with kite": "one child with warm brown skin, short curly dark hair, a mustard-yellow jacket and teal trousers, carrying a red-and-yellow diamond kite with a long rainbow ribbon; consistent appearance",
+                "parade crowd": "a small group of townspeople in colorful but restrained parade clothes, secondary in scale"
+              },
+              "continuity": "The cloud remains the same small white cloud; failed hats are a paper hat, oversized helmet, flowerpot and umbrella. The final rainbow ribbon stays attached to the same red-and-yellow kite."
+            },
+            "story_cast": [
+              "tiny expressive cloud",
+              "child with kite",
+              "parade crowd"
+            ],
+            "story_beats": [
+              {
+                "scene_environment": "open market square at the start of a windy parade",
+                "visual_prompt": "Vertical cinematic storybook frame: the same tiny fluffy white cloud with expressive charcoal eyes floats above a town square wearing a folded paper hat that is immediately lifting away in a gust; colorful parade banners",
+                "visual": "planet",
+                "speech": "A little cloud floated into town wearing a paper hat that immediately blew away."
+              },
+              {
+                "scene_environment": "busy hat stall along the parade route",
+                "visual_prompt": "Vertical cinematic storybook frame: the same little cloud hovers beside a hat stall while an oversized helmet, a flowerpot and a bright umbrella spin away in the wind; the cloud tries each awkward headpiece in turn, fabr",
+                "visual": "door",
+                "speech": "It tried a giant helmet, a flowerpot and even a bright umbrella."
+              },
+              {
+                "scene_environment": "parade avenue beside a child holding a kite",
+                "visual_prompt": "Vertical cinematic storybook frame: the same child in a mustard-yellow jacket offers the tiny cloud a red-and-yellow diamond kite with a long rainbow ribbon, tying the ribbon gently around the cloud like a colorful hatba",
+                "visual": "ship",
+                "speech": "A child tied a colorful ribbon to a kite and offered it to the cloud."
+              },
+              {
+                "scene_environment": "main parade avenue beneath colorful banners",
+                "visual_prompt": "Vertical cinematic storybook frame: the same tiny white cloud proudly floats above the parade wearing the rainbow-ribbon kite like a jaunty hat; it casts a cool patch of shade over smiling marchers while the same child w",
+                "visual": "forest",
+                "speech": "The cloud wore its rainbow kite proudly and shaded everyone at the parade."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-anthology-d7fa314f9218ce30:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: embodied_character_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "city",
+                  "scene_environment": "open market square at the start of a windy parade",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same tiny fluffy white cloud with expressive charcoal eyes floats above a town square wearing a folded paper hat that is immediately lifting away in a gust; colorful parade banners stream sideways, th",
+                  "visual": "planet",
+                  "speech": "A little cloud floated into town wearing a paper hat that immediately blew away.",
+                  "story_action": "carry"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-anthology-950dcb55e1ae06b0",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-anthology-950dcb55e1ae06b0",
+            "title": "The Raccoon and the Midnight Bakery",
+            "genre": "fiction",
+            "story_environment": "quiet old bakery exterior at midnight, flour-dusted kitchen, hidden pantry cupboard and warmly lit bakery doorway",
+            "visual_style": "",
+            "visual_bible": {
+              "style": "cinematic cozy 3D storybook mystery, moonlit blue exterior contrasted with warm oven glow, tactile flour and pastry detail, vertical composition",
+              "characters": {
+                "raccoon investigator": "one small charcoal-gray raccoon with a pale mask, ringed tail, bright brown eyes and a rust-red neck scarf; same facial mask and tail rings throughout",
+                "small teal baking robot": "one compact teal robot with a cream face panel, two amber eyes, short metal arms and a tiny white baker's apron; consistent proportions and apron",
+                "hungry neighborhood animals": "a small consistent group of a brown rabbit, gray squirrel and cream-colored hedgehog, kept together as background guests"
+              },
+              "continuity": "The same supposedly closed brick bakery, flour footprints, locked pantry cupboard, teal robot and tray of small round loaves recur; the robot is baking for hungry animals, not stealing."
+            },
+            "story_cast": [
+              "raccoon investigator",
+              "small teal baking robot",
+              "hungry neighborhood animals"
+            ],
+            "story_beats": [
+              {
+                "scene_environment": "old brick bakery exterior on a quiet midnight street",
+                "visual_prompt": "Vertical cinematic storybook frame: the same charcoal-gray raccoon with pale face mask, ringed tail and rust-red scarf pauses outside a dark old brick bakery, sniffing a thin ribbon of warm bread aroma drifting from bene",
+                "visual": "door",
+                "speech": "A raccoon smelled fresh bread coming from a bakery that had been closed for years."
+              },
+              {
+                "scene_environment": "bakery kitchen with flour-dusted floor",
+                "visual_prompt": "Vertical cinematic storybook frame: the same raccoon crouches in the silent bakery kitchen, following a line of tiny flour footprints across the tiled floor toward a locked wooden pantry cupboard; a cooling rack and empt",
+                "visual": "signal",
+                "speech": "Tiny flour footprints led through the dark kitchen to a locked cupboard."
+              },
+              {
+                "scene_environment": "inside the opened pantry cupboard",
+                "visual_prompt": "Vertical cinematic storybook frame: the same raccoon opens the pantry and discovers the same compact teal robot wearing a tiny white baker's apron, carefully placing fresh round loaves on a tray; flour dust hangs in the ",
+                "visual": "robot",
+                "speech": "Inside, a little robot had been baking bread for the neighborhood's stray animals."
+              },
+              {
+                "scene_environment": "bakery doorway glowing onto the midnight street",
+                "visual_prompt": "Vertical cinematic storybook frame: the same raccoon holds the bakery door open as a brown rabbit, gray squirrel and cream hedgehog gather for a midnight feast; the teal robot carries a tray of warm rolls from the glowin",
+                "visual": "forest",
+                "speech": "The raccoon opened the doors and every hungry animal joined the midnight feast."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-anthology-950dcb55e1ae06b0:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Unified Studio: unsupported cast requires verified scene artwork",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "village",
+                  "scene_environment": "old brick bakery exterior on a quiet midnight street",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same charcoal-gray raccoon with pale face mask, ringed tail and rust-red scarf pauses outside a dark old brick bakery, sniffing a thin ribbon of warm bread aroma drifting from beneath its closed door;",
+                  "visual": "door",
+                  "speech": "A raccoon smelled fresh bread coming from a bakery that had been closed for years.",
+                  "story_action": "drift",
+                  "story_subject": "raccoon"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-silentcomet-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-silentcomet-v1",
+            "title": "The Comet That Stopped",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "The comet stopped moving above the city.",
+                "visual": "planet",
+                "speech": "The comet stopped moving above the city."
+              },
+              {
+                "visual_intent": "An astronomer noticed a repeating pulse inside its ice.",
+                "visual": "signal",
+                "speech": "An astronomer noticed a repeating pulse inside its ice."
+              },
+              {
+                "visual_intent": "The pulse was a map of a distant home.",
+                "visual": "ship",
+                "speech": "The pulse was a map of a distant home."
+              },
+              {
+                "visual_intent": "She transmitted a reply and watched the comet turn toward the stars.",
+                "visual": "planet",
+                "speech": "She transmitted a reply and watched the comet turn toward the stars."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 2,
+              "scene_id": "rayvan-original-silentcomet-v1:shot:2",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "snowfield",
+                  "visual_intent": "An astronomer noticed a repeating pulse inside its ice.",
+                  "visual": "signal",
+                  "speech": "An astronomer noticed a repeating pulse inside its ice.",
+                  "story_action": "look"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-doorclock-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-doorclock-v1",
+            "title": "The Door That Opened Tomorrow | Original Microfiction",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "At midnight, a new door appeared in the old station.",
+                "visual": "door",
+                "speech": "At midnight, a new door appeared in the old station."
+              },
+              {
+                "visual_intent": "Through it, Lena saw the same room twenty-four hours later.",
+                "visual": "door",
+                "speech": "Through it, Lena saw the same room twenty-four hours later."
+              },
+              {
+                "visual_intent": "On the seventh night, the room beyond was completely dark.",
+                "visual": "signal",
+                "speech": "On the seventh night, the room beyond was completely dark."
+              },
+              {
+                "visual_intent": "So she held the door open. And the next morning finally arrived.",
+                "visual": "door",
+                "speech": "So she held the door open. And the next morning finally arrived."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 3,
+              "scene_id": "rayvan-original-doorclock-v1:shot:3",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_intent": "On the seventh night, the room beyond was completely dark.",
+                  "visual": "signal",
+                  "speech": "On the seventh night, the room beyond was completely dark.",
+                  "story_action": "idle",
+                  "story_subject": "clock"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-robotgarden-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-robotgarden-v1",
+            "title": "The Robot Who Grew a Forest | Original Microfiction",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A forgotten robot found the last seed in a silent city.",
+                "visual": "robot",
+                "speech": "A forgotten robot found the last seed in a silent city."
+              },
+              {
+                "visual_intent": "Every day, it carried one drop of water across the ruins.",
+                "visual": "robot",
+                "speech": "Every day, it carried one drop of water across the ruins."
+              },
+              {
+                "visual_intent": "The seed became a tree. Then the tree made another seed.",
+                "visual": "forest",
+                "speech": "The seed became a tree. Then the tree made another seed."
+              },
+              {
+                "visual_intent": "When the robot fell silent, its forest had just begun to sing.",
+                "visual": "forest",
+                "speech": "When the robot fell silent, its forest had just begun to sing."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 2,
+              "scene_id": "rayvan-original-robotgarden-v1:shot:2",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "city",
+                  "visual_intent": "Every day, it carried one drop of water across the ruins.",
+                  "visual": "robot",
+                  "speech": "Every day, it carried one drop of water across the ruins.",
+                  "story_action": "carry",
+                  "story_prop": "seeds",
+                  "story_subject": "robot"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-spacesong-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-spacesong-v1",
+            "title": "The Song From the Empty Ship | Original Microfiction",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "An empty spaceship broadcast the same lullaby every night.",
+                "visual": "ship",
+                "speech": "An empty spaceship broadcast the same lullaby every night."
+              },
+              {
+                "visual_intent": "The rescuers searched every room. Not one person was there.",
+                "visual": "ship",
+                "speech": "The rescuers searched every room. Not one person was there."
+              },
+              {
+                "visual_intent": "Behind the engine, they found a sleeping child in a rescue pod.",
+                "visual": "signal",
+                "speech": "Behind the engine, they found a sleeping child in a rescue pod."
+              },
+              {
+                "visual_intent": "The lullaby had been a promise to keep the child safe.",
+                "visual": "ship",
+                "speech": "The lullaby had been a promise to keep the child safe."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 2,
+              "scene_id": "rayvan-original-spacesong-v1:shot:2",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_intent": "The rescuers searched every room. Not one person was there.",
+                  "visual": "ship",
+                  "speech": "The rescuers searched every room. Not one person was there.",
+                  "story_action": "look"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-lasttree-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-lasttree-v1",
+            "title": "The Library Beneath the Last Tree | Original Microfiction",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "In a city of steel, one tree was older than every building.",
+                "visual": "forest",
+                "speech": "In a city of steel, one tree was older than every building."
+              },
+              {
+                "visual_intent": "A child found a small door hidden under the roots.",
+                "visual": "door",
+                "speech": "A child found a small door hidden under the roots."
+              },
+              {
+                "visual_intent": "Inside, every book was made of living leaves.",
+                "visual": "forest",
+                "speech": "Inside, every book was made of living leaves."
+              },
+              {
+                "visual_intent": "When she read the first page aloud, seeds began to fall.",
+                "visual": "forest",
+                "speech": "When she read the first page aloud, seeds began to fall."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 2,
+              "scene_id": "rayvan-original-lasttree-v1:shot:2",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "city",
+                  "visual_intent": "A child found a small door hidden under the roots.",
+                  "visual": "door",
+                  "speech": "A child found a small door hidden under the roots.",
+                  "story_action": "hide"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-moonpost-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-moonpost-v1",
+            "title": "The Post Office on the Moon | Original Microfiction",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "Every morning, Mara carried letters to an abandoned lunar outpost.",
+                "visual": "planet",
+                "speech": "Every morning, Mara carried letters to an abandoned lunar outpost."
+              },
+              {
+                "visual_intent": "One envelope held a drawing of a garden that did not exist.",
+                "visual": "door",
+                "speech": "One envelope held a drawing of a garden that did not exist."
+              },
+              {
+                "visual_intent": "Behind the outpost, she found a greenhouse with one tiny green shoot.",
+                "visual": "forest",
+                "speech": "Behind the outpost, she found a greenhouse with one tiny green shoot."
+              },
+              {
+                "visual_intent": "Years later, the first settlers wrote back from a garden beneath the stars.",
+                "visual": "signal",
+                "speech": "Years later, the first settlers wrote back from a garden beneath the stars."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 4,
+              "scene_id": "rayvan-original-moonpost-v1:shot:4",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "garden",
+                  "visual_intent": "Years later, the first settlers wrote back from a garden beneath the stars.",
+                  "visual": "signal",
+                  "speech": "Years later, the first settlers wrote back from a garden beneath the stars.",
+                  "story_action": "idle"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-rainmuseum-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-rainmuseum-v1",
+            "title": "The Museum of Lost Rain | Original Microfiction",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "The museum kept the world's last raindrop inside a glass jar.",
+                "visual": "planet",
+                "speech": "The museum kept the world's last raindrop inside a glass jar."
+              },
+              {
+                "visual_intent": "Niko found a recording of thunder hidden beneath the display.",
+                "visual": "signal",
+                "speech": "Niko found a recording of thunder hidden beneath the display."
+              },
+              {
+                "visual_intent": "When he played it, the silent weather machine began to hum.",
+                "visual": "robot",
+                "speech": "When he played it, the silent weather machine began to hum."
+              },
+              {
+                "visual_intent": "Outside, the city heard real thunder for the first time in a century.",
+                "visual": "forest",
+                "speech": "Outside, the city heard real thunder for the first time in a century."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 2,
+              "scene_id": "rayvan-original-rainmuseum-v1:shot:2",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "museum",
+                  "visual_intent": "Niko found a recording of thunder hidden beneath the display.",
+                  "visual": "signal",
+                  "speech": "Niko found a recording of thunder hidden beneath the display.",
+                  "story_action": "hide"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-clockworkbridge-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-clockworkbridge-v1",
+            "title": "The Bridge That Remembered | Original Microfiction",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "Every night, lights crossed the broken bridge though nobody was there.",
+                "visual": "signal",
+                "speech": "Every night, lights crossed the broken bridge though nobody was there."
+              },
+              {
+                "visual_intent": "A small repair robot traced the lights to a missing metal joint.",
+                "visual": "robot",
+                "speech": "A small repair robot traced the lights to a missing metal joint."
+              },
+              {
+                "visual_intent": "Its memory revealed two villages had once built the bridge together.",
+                "visual": "door",
+                "speech": "Its memory revealed two villages had once built the bridge together."
+              },
+              {
+                "visual_intent": "At sunrise, the repaired bridge carried neighbors toward each other again.",
+                "visual": "ship",
+                "speech": "At sunrise, the repaired bridge carried neighbors toward each other again."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-original-clockworkbridge-v1:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_intent": "Every night, lights crossed the broken bridge though nobody was there.",
+                  "visual": "signal",
+                  "speech": "Every night, lights crossed the broken bridge though nobody was there.",
+                  "story_action": "idle"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-starseed-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-starseed-v1",
+            "title": "The Seed That Fell From Saturn | Original Microfiction",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A silver seed drifted past the station near Saturn.",
+                "visual": "planet",
+                "speech": "A silver seed drifted past the station near Saturn."
+              },
+              {
+                "visual_intent": "Iris planted it in the station's smallest pot.",
+                "visual": "forest",
+                "speech": "Iris planted it in the station's smallest pot."
+              },
+              {
+                "visual_intent": "Each new leaf pointed toward a ship lost beyond the rings.",
+                "visual": "signal",
+                "speech": "Each new leaf pointed toward a ship lost beyond the rings."
+              },
+              {
+                "visual_intent": "Following the glowing leaves, the lost crew finally found their way home.",
+                "visual": "ship",
+                "speech": "Following the glowing leaves, the lost crew finally found their way home."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 3,
+              "scene_id": "rayvan-original-starseed-v1:shot:3",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "space",
+                  "visual_intent": "Each new leaf pointed toward a ship lost beyond the rings.",
+                  "visual": "signal",
+                  "speech": "Each new leaf pointed toward a ship lost beyond the rings.",
+                  "story_action": "point"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-paperplanet-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-paperplanet-v1",
+            "title": "The Planet Made of Paper",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A cartographer watched a distant planet fold like a sheet of paper.",
+                "visual": "planet",
+                "speech": "A cartographer watched a distant planet fold like a sheet of paper."
+              },
+              {
+                "visual_intent": "Each new crease formed a symbol on her star map.",
+                "visual": "signal",
+                "speech": "Each new crease formed a symbol on her star map."
+              },
+              {
+                "visual_intent": "Together the symbols revealed an asteroid heading toward her home.",
+                "visual": "planet",
+                "speech": "Together the symbols revealed an asteroid heading toward her home."
+              },
+              {
+                "visual_intent": "She sent the warning, and the paper planet unfolded into a brilliant sail.",
+                "visual": "ship",
+                "speech": "She sent the warning, and the paper planet unfolded into a brilliant sail."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 2,
+              "scene_id": "rayvan-original-paperplanet-v1:shot:2",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "space",
+                  "visual_intent": "Each new crease formed a symbol on her star map.",
+                  "visual": "signal",
+                  "speech": "Each new crease formed a symbol on her star map.",
+                  "story_action": "idle"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-lanterntrain-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-lanterntrain-v1",
+            "title": "The Train of Lost Lanterns",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "An empty train arrived carrying hundreds of unlit lanterns.",
+                "visual": "ship",
+                "speech": "An empty train arrived carrying hundreds of unlit lanterns."
+              },
+              {
+                "visual_intent": "The station keeper discovered a forgotten village name on every lantern.",
+                "visual": "signal",
+                "speech": "The station keeper discovered a forgotten village name on every lantern."
+              },
+              {
+                "visual_intent": "A tunnel opened onto a valley whose lights had gone out years ago.",
+                "visual": "door",
+                "speech": "A tunnel opened onto a valley whose lights had gone out years ago."
+              },
+              {
+                "visual_intent": "She lit the first lantern, and the villagers carried the others into the night.",
+                "visual": "forest",
+                "speech": "She lit the first lantern, and the villagers carried the others into the night."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 2,
+              "scene_id": "rayvan-original-lanterntrain-v1:shot:2",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "village",
+                  "visual_intent": "The station keeper discovered a forgotten village name on every lantern.",
+                  "visual": "signal",
+                  "speech": "The station keeper discovered a forgotten village name on every lantern.",
+                  "story_action": "look",
+                  "story_prop": "lantern"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-cloudtailor-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-cloudtailor-v1",
+            "title": "The Tailor of Thunder",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A young sky tailor saw a thundercloud split above the orchard.",
+                "visual": "planet",
+                "speech": "A young sky tailor saw a thundercloud split above the orchard."
+              },
+              {
+                "visual_intent": "The torn cloud spilled its rain far beyond the thirsty trees.",
+                "visual": "forest",
+                "speech": "The torn cloud spilled its rain far beyond the thirsty trees."
+              },
+              {
+                "visual_intent": "She used a bright rainbow as thread and stitched the cloud together.",
+                "visual": "signal",
+                "speech": "She used a bright rainbow as thread and stitched the cloud together."
+              },
+              {
+                "visual_intent": "The repaired cloud rained gently, and the orchard filled with blossoms.",
+                "visual": "forest",
+                "speech": "The repaired cloud rained gently, and the orchard filled with blossoms."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-original-cloudtailor-v1:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "space",
+                  "visual_intent": "A young sky tailor saw a thundercloud split above the orchard.",
+                  "visual": "planet",
+                  "speech": "A young sky tailor saw a thundercloud split above the orchard.",
+                  "story_action": "idle"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-mirrorbird-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-mirrorbird-v1",
+            "title": "The Bird in the Mirror",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A child saw a bright blue bird inside a mirror on a rainy day.",
+                "visual": "door",
+                "speech": "A child saw a bright blue bird inside a mirror on a rainy day."
+              },
+              {
+                "visual_intent": "The reflection showed a nest beside a river that was beginning to flood.",
+                "visual": "forest",
+                "speech": "The reflection showed a nest beside a river that was beginning to flood."
+              },
+              {
+                "visual_intent": "She recognized the old bridge and ran to the river behind her house.",
+                "visual": "ship",
+                "speech": "She recognized the old bridge and ran to the river behind her house."
+              },
+              {
+                "visual_intent": "She moved the nest to higher branches, and the bird sang outside her window.",
+                "visual": "forest",
+                "speech": "She moved the nest to higher branches, and the bird sang outside her window."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-original-mirrorbird-v1:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "visual_intent": "A child saw a bright blue bird inside a mirror on a rainy day.",
+                  "visual": "door",
+                  "speech": "A child saw a bright blue bird inside a mirror on a rainy day.",
+                  "story_action": "idle",
+                  "story_subject": "bird"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-moonbakery-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-moonbakery-v1",
+            "title": "The Bakery at Moonrise",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it.",
+                "visual": "planet",
+                "speech": "A baker discovered his flour glowing whenever moonlight touched it."
+              },
+              {
+                "visual_intent": "Tiny silver crumbs led from the bakery to an abandoned observatory.",
+                "visual": "door",
+                "speech": "Tiny silver crumbs led from the bakery to an abandoned observatory."
+              },
+              {
+                "visual_intent": "Inside he found a lost traveler whose small ship had run out of power.",
+                "visual": "ship",
+                "speech": "Inside he found a lost traveler whose small ship had run out of power."
+              },
+              {
+                "visual_intent": "The warm silver bread powered the ship, and the traveler left a new recipe.",
+                "visual": "signal",
+                "speech": "The warm silver bread powered the ship, and the traveler left a new recipe."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-original-moonbakery-v1:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "space",
+                  "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it.",
+                  "visual": "planet",
+                  "speech": "A baker discovered his flour glowing whenever moonlight touched it.",
+                  "story_action": "look"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-glassforest-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-glassforest-v1",
+            "title": "The Forest That Held the Wind",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A ranger entered a forest where every tree stood perfectly still.",
+                "visual": "forest",
+                "speech": "A ranger entered a forest where every tree stood perfectly still."
+              },
+              {
+                "visual_intent": "She heard the sound of a storm trapped inside the clear trunks.",
+                "visual": "signal",
+                "speech": "She heard the sound of a storm trapped inside the clear trunks."
+              },
+              {
+                "visual_intent": "At the forest center she found a broken flute that once guided the wind.",
+                "visual": "door",
+                "speech": "At the forest center she found a broken flute that once guided the wind."
+              },
+              {
+                "visual_intent": "She repaired the flute and played one note, releasing a gentle breeze.",
+                "visual": "forest",
+                "speech": "She repaired the flute and played one note, releasing a gentle breeze."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 2,
+              "scene_id": "rayvan-original-glassforest-v1:shot:2",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "forest",
+                  "visual_intent": "She heard the sound of a storm trapped inside the clear trunks.",
+                  "visual": "signal",
+                  "speech": "She heard the sound of a storm trapped inside the clear trunks.",
+                  "story_action": "idle"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        },
+        {
+          "content_id": "rayvan-original-echo-orchard-v1",
+          "shot_count": 4,
+          "reason": "renderer_incompatible",
+          "story_context": {
+            "content_id": "rayvan-original-echo-orchard-v1",
+            "title": "The Orchard of Echoes",
+            "genre": "fiction",
+            "story_environment": "",
+            "visual_style": "",
+            "story_beats": [
+              {
+                "visual_intent": "A sound engineer heard her own greeting return from an empty orchard.",
+                "visual": "forest",
+                "speech": "A sound engineer heard her own greeting return from an empty orchard."
+              },
+              {
+                "visual_intent": "Each tree repeated a different fragment whenever the wind crossed its branches.",
+                "visual": "tree",
+                "speech": "Each tree repeated a different fragment whenever the wind crossed its branches."
+              },
+              {
+                "visual_intent": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge.",
+                "visual": "signal",
+                "speech": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge."
+              },
+              {
+                "visual_intent": "Rescuers followed the sound, found the hiker, and the orchard finally fell quiet.",
+                "visual": "forest",
+                "speech": "Rescuers followed the sound, found the hiker, and the orchard finally fell quiet."
+              }
+            ]
+          },
+          "missing_shots": [
+            {
+              "shot": 1,
+              "scene_id": "rayvan-original-echo-orchard-v1:shot:1",
+              "reason": "scene_unresolved",
+              "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+              "authored_context": {
+                "source": "unmodified_story_input",
+                "source_beat_found": true,
+                "authored_fields": {
+                  "story_environment": "forest",
+                  "visual_intent": "A sound engineer heard her own greeting return from an empty orchard.",
+                  "visual": "forest",
+                  "speech": "A sound engineer heard her own greeting return from an empty orchard.",
+                  "story_action": "wave",
+                  "story_subject": "tree"
+                },
+                "review_only": true
+              }
+            }
+          ],
+          "publication_approval": false,
+          "semantic_quality": "not_verified",
+          "repair_status": "manual_scene_and_art_review_required"
+        }
+      ],
+      "renderer_repair_rejected": 53,
+      "approved": 0,
+      "exhausted": true,
+      "rejection_total": 122,
+      "next_action": "review_renderer_incompatible_story_scenes"
+    }
   },
   "last_workflow_result": {
-    "at": "2026-12-31T19:22:02.782277+00:00",
+    "at": "2026-12-31T19:29:48.144421+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
     "job_status_before_persist": "success",
-    "outcome": "processing",
-    "reason": "",
-    "fresh_upload_attempted": true,
+    "outcome": "quality_skip",
+    "reason": "no_approved_original_story_available",
+    "fresh_upload_attempted": false,
     "fresh_publication_confirmed": false,
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2026-12-31T19:22:02.782824+00:00",
+    "at": "2026-12-31T19:29:48.145345+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
@@ -36323,31 +37871,1564 @@
         "total": 161
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 162,
+        "before": 161,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 123,
+        "remaining": 122,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 123,
-        "remaining": 1
+        "pool": 122,
+        "remaining": 0
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
-        "approved": 1,
+        "approved": 0,
         "background_preflight_rejected": 0,
-        "background_review_gaps": [],
-        "considered": 1,
+        "background_review_gaps": [
+          {
+            "content_id": "rayvan-anthology-542cd01a50f64edb",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "scene_environment": "central library desk after closing",
+                    "speech": "Every night, a blank book appeared on the library desk.",
+                    "story_action": "look",
+                    "story_environment": "library",
+                    "story_prop": "book",
+                    "story_subject": "book",
+                    "visual": "door",
+                    "visual_prompt": "Vertical cinematic magical-realism frame: the same woman librarian in a forest-green cardigan and brass spectacles discovers a completely blank cream-bound book resting alone on the polished central desk; towering shelves recede behind her,"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-anthology-542cd01a50f64edb:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-anthology-542cd01a50f64edb",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "scene_environment": "central library desk after closing",
+                  "speech": "Every night, a blank book appeared on the library desk.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic magical-realism frame: the same woman librarian in a forest-green cardigan and brass spectacles discovers a completely blank cream-bound book resting alone on the polished central desk; towering shelve"
+                },
+                {
+                  "scene_environment": "same desk beside a tall arched window",
+                  "speech": "The pages described a stranger who would arrive before dawn.",
+                  "visual": "signal",
+                  "visual_prompt": "Vertical cinematic magical-realism frame: the same librarian leans over the open cream book as faint ink strokes appear by themselves across its pages; show her surprised face and the empty aisle stretching toward the li"
+                },
+                {
+                  "scene_environment": "library entrance aisle between tall shelves",
+                  "speech": "The stranger carried a book with the librarian's name on its cover.",
+                  "visual": "robot",
+                  "visual_prompt": "Vertical cinematic magical-realism frame: the same traveler in a charcoal coat stands at the end of the entrance aisle holding a worn leather book; the same librarian faces the stranger from beside the central desk, the "
+                },
+                {
+                  "scene_environment": "central desk under warm reading lamp",
+                  "speech": "Instead of following the prediction, she wrote her own final page.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic magical-realism frame: the same librarian sits at the central desk and confidently writes her own ending in the cream book, closing the cover halfway with a determined expression; the stranger remains "
+                }
+              ],
+              "story_cast": [
+                "librarian",
+                "stranger"
+              ],
+              "story_environment": "quiet old library with towering shelves, a central reading desk, tall arched windows and a narrow entrance aisle",
+              "title": "The Library of Unwritten Books",
+              "visual_bible": {
+                "characters": {
+                  "librarian": "one adult woman librarian with warm brown skin, dark hair in a low bun, round brass spectacles and a forest-green cardigan; same appearance in every scene",
+                  "stranger": "one adult traveler in a charcoal coat, carrying a worn leather book; face partly in soft shadow, same coat and book throughout"
+                },
+                "continuity": "The same central desk, blank cream book, tall shelves and arched windows anchor all scenes; the stranger's leather book bears the librarian's name only as a visual motif, never legible text.",
+                "style": "cinematic magical-realism storybook illustration, finely textured wood and paper, restrained amber lamplight, deep blue shadows, vertical composition"
+              },
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-anthology-a9a002d2ef7f9c8f",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "scene_environment": "city rooftop beneath the suspended ocean",
+                    "speech": "One morning, fish were swimming across the sky like clouds.",
+                    "story_action": "swim",
+                    "story_environment": "underwater",
+                    "story_prop": "lantern",
+                    "story_subject": "ocean",
+                    "visual": "planet",
+                    "visual_prompt": "Vertical surreal storybook 3D frame: several small fish swim through a vast blue ocean suspended above a coastal city like a second sky; the same child in a mustard-yellow raincoat and teal backpack looks upward from a rooftop, rippling wat"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-anthology-a9a002d2ef7f9c8f:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-anthology-a9a002d2ef7f9c8f",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "scene_environment": "city rooftop beneath the suspended ocean",
+                  "speech": "One morning, fish were swimming across the sky like clouds.",
+                  "visual": "planet",
+                  "visual_prompt": "Vertical surreal storybook 3D frame: several small fish swim through a vast blue ocean suspended above a coastal city like a second sky; the same child in a mustard-yellow raincoat and teal backpack looks upward from a r"
+                },
+                {
+                  "scene_environment": "rooftop path leading toward the old lighthouse",
+                  "speech": "A child watched a glowing jellyfish drift toward an old lighthouse.",
+                  "visual": "signal",
+                  "visual_prompt": "Vertical surreal storybook 3D frame: the same child follows a single glowing pale-cyan jellyfish drifting through the air toward an old stone lighthouse on the coast; floating fish silhouettes move high above, the lighth"
+                },
+                {
+                  "scene_environment": "inside the lighthouse lantern room",
+                  "speech": "Its lamp had been projecting memories of a vanished ocean.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical surreal storybook 3D frame: the same child stands inside the lighthouse lantern room beside its enormous glass lamp, where rotating beams project shimmering ocean memories into the air; the pale-cyan jellyfish h"
+                },
+                {
+                  "scene_environment": "coastal waterfront beneath a restored sky",
+                  "speech": "The child restored the lamp and the town remembered how to protect its shore.",
+                  "visual": "forest",
+                  "visual_prompt": "Vertical surreal storybook 3D frame: the lighthouse lamp now shines steadily over the same coastal city as the suspended ocean settles into a natural sea beyond the shore; the same child watches from the waterfront while"
+                }
+              ],
+              "story_cast": [
+                "child",
+                "glowing jellyfish"
+              ],
+              "story_environment": "coastal city waterfront with rooftops, a hilltop lighthouse, and an immense ocean suspended in the sky",
+              "title": "The Ocean Above the City",
+              "visual_bible": {
+                "characters": {
+                  "child": "one curious child with medium-brown skin, short curly dark hair, a mustard-yellow raincoat and teal backpack; identical clothing and proportions throughout",
+                  "jellyfish": "one translucent pale-cyan jellyfish with softly glowing bell and delicate trailing tentacles, floating gently in the air"
+                },
+                "continuity": "The floating ocean remains above the same coastal city; the old lighthouse is the visual anchor and its lamp causes the sky-ocean phenomenon.",
+                "style": "surreal cinematic storybook 3D illustration, luminous aquatic details, atmospheric coastal architecture, rich twilight blues and sea-glass highlights, vertical composition"
+              },
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-anthology-2906bc6378365d3e",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "scene_environment": "museum central gallery beside a display case",
+                    "speech": "A museum guard found a newspaper dated one day ahead.",
+                    "story_action": "carry",
+                    "story_environment": "museum",
+                    "story_subject": "museum",
+                    "visual": "door",
+                    "visual_prompt": "Vertical cinematic mystery frame: the same night guard in a navy uniform discovers a freshly printed blank-front newspaper inside a locked glass display case; the guard holds a small flashlight while empty galleries and polished stone floor"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-anthology-2906bc6378365d3e:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-anthology-2906bc6378365d3e",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "scene_environment": "museum central gallery beside a display case",
+                  "speech": "A museum guard found a newspaper dated one day ahead.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic mystery frame: the same night guard in a navy uniform discovers a freshly printed blank-front newspaper inside a locked glass display case; the guard holds a small flashlight while empty galleries and "
+                },
+                {
+                  "scene_environment": "bridge engineering exhibit in the same gallery",
+                  "speech": "The front page showed a bridge collapsing at noon.",
+                  "visual": "signal",
+                  "visual_prompt": "Vertical cinematic mystery frame: the same guard studies a detailed miniature bridge model inside a glass case; a projected image shows the model bridge fractured at its center, the guard's flashlight catches the warning"
+                },
+                {
+                  "scene_environment": "concealed archive chamber behind a gallery wall",
+                  "speech": "Behind the wall, a machine was collecting warnings from possible futures.",
+                  "visual": "robot",
+                  "visual_prompt": "Vertical cinematic mystery frame: the same guard discovers a hidden mechanical archive behind a sliding museum wall, with brass gears, glass cylinders and glowing miniature scenes showing possible futures; the guard aims"
+                },
+                {
+                  "scene_environment": "museum entrance gallery at first light",
+                  "speech": "The guard warned the city, and the next newspaper showed an empty bridge.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic mystery frame: the same guard stands by the museum's glass entrance after warning the city; outside, the real bridge is intact in the distance and a fresh blank-front newspaper rests in the guard's han"
+                }
+              ],
+              "story_cast": [
+                "night guard"
+              ],
+              "story_environment": "quiet natural-history museum with a glass entrance, a bridge-model exhibit, a concealed archive chamber and a central gallery",
+              "title": "The Museum of Tomorrows",
+              "visual_bible": {
+                "characters": {
+                  "night guard": "one middle-aged museum guard with deep-brown skin, close-cropped salt-and-pepper hair, navy uniform jacket and a small flashlight; consistent face and uniform"
+                },
+                "continuity": "The same guard, flashlight and museum architecture recur; future warnings are shown through images and models, not readable headlines or explanatory text.",
+                "style": "cinematic speculative-mystery storybook illustration, polished stone, glass display cases, cool midnight lighting with precise amber highlights, vertical composition"
+              },
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-anthology-0566139be012f920",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "scene_environment": "home hallway beside the staircase",
+                    "speech": "His shadow kept moving five seconds after he stopped.",
+                    "story_action": "idle",
+                    "story_environment": "library",
+                    "visual": "door",
+                    "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy in a mustard sweatshirt and navy shorts stands still in a warmly lit hallway, while his dark silhouette on the wall is still taking one step after he has stopped; show both the boy an"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-anthology-0566139be012f920:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-anthology-0566139be012f920",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "scene_environment": "home hallway beside the staircase",
+                  "speech": "His shadow kept moving five seconds after he stopped.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy in a mustard sweatshirt and navy shorts stands still in a warmly lit hallway, while his dark silhouette on the wall is still taking one step after he has stopped; "
+                },
+                {
+                  "scene_environment": "bottom of the staircase beside the locked door",
+                  "speech": "It pointed toward a locked door beneath the stairs.",
+                  "visual": "signal",
+                  "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy watches his delayed shadow stretch toward a small locked wooden door beneath the stairs, the shadow's arm pointing at the door a moment after the boy lowers his ow"
+                },
+                {
+                  "scene_environment": "concealed attic-film room beyond the under-stairs door",
+                  "speech": "Behind the door, a forgotten projector was replaying his grandfather's films.",
+                  "visual": "robot",
+                  "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy opens the under-stairs door and discovers an old film projector casting a flickering family movie onto a plaster wall; dust floats in the projector beam, film reel"
+                },
+                {
+                  "scene_environment": "same hidden film room during the final reel",
+                  "speech": "He played the final reel and danced with the shadow on the wall.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic storybook mystery frame: the same boy dances gently in front of the projector as the last family-film reel plays, his shadow finally moving in time beside him on the wall; preserve the mustard sweatshi"
+                }
+              ],
+              "story_cast": [
+                "boy",
+                "delayed shadow"
+              ],
+              "story_environment": "small family home with a stairwell, a locked under-stairs door and a concealed attic-film room",
+              "title": "The Shadow That Was Late",
+              "visual_bible": {
+                "characters": {
+                  "boy": "one school-age boy with medium-brown skin, short wavy dark hair, mustard sweatshirt, navy shorts and red canvas shoes; identical appearance in every scene",
+                  "delayed shadow": "a clearly recognizable silhouette matching the boy's body and clothing, always offset slightly behind his real movement; never a separate person"
+                },
+                "continuity": "The same hallway, wooden staircase, under-stairs door and old film projector recur; the shadow remains attached to the boy but visibly lags behind.",
+                "style": "cinematic whimsical mystery storybook illustration, tactile painted walls and warm practical lighting, cool blue shadow effects, vertical composition"
+              },
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-anthology-535144f2435abf94",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "scene_environment": "repair workshop doorway and roofline",
+                    "speech": "A little robot watched its handmade kite escape over the workshop roof.",
+                    "story_action": "carry",
+                    "story_environment": "workshop",
+                    "story_prop": "twine",
+                    "story_subject": "robot",
+                    "visual": "robot",
+                    "visual_prompt": "Vertical cinematic storybook frame: the same compact teal robot stands at its workshop doorway holding the string of a handmade red-and-yellow diamond kite with a long blue ribbon as a sudden gust lifts it above the roof; robot reaches upwa"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Unified Studio: unsupported cast requires verified scene artwork",
+                "scene_id": "rayvan-anthology-535144f2435abf94:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-anthology-535144f2435abf94",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "scene_environment": "repair workshop doorway and roofline",
+                  "speech": "A little robot watched its handmade kite escape over the workshop roof.",
+                  "visual": "robot",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same compact teal robot stands at its workshop doorway holding the string of a handmade red-and-yellow diamond kite with a long blue ribbon as a sudden gust lifts it above the roof"
+                },
+                {
+                  "scene_environment": "connected rooftops leading toward the clocktower",
+                  "speech": "It followed the kite across rooftops and under the town's old clocktower.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same teal robot carefully follows the red-and-yellow kite across connected low rooftops, stepping over a narrow roof bridge while the blue ribbon streams toward the old clocktower;"
+                },
+                {
+                  "scene_environment": "clocktower roof beside a bent weather vane",
+                  "speech": "At the tower, the robot discovered the kite was guiding it toward a broken weather vane.",
+                  "visual": "signal",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same robot reaches the clocktower roof and discovers the kite string caught beside a visibly bent metal weather vane; the kite tugs in the breeze and points toward the damaged vane"
+                },
+                {
+                  "scene_environment": "town square beneath the repaired clocktower",
+                  "speech": "The robot repaired the vane and the townspeople filled the bright sky with colorful kites.",
+                  "visual": "planet",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same teal robot stands in the town square after repairing the weather vane as many colorful kites rise above rooftops; townspeople look up together, the original red-and-yellow kit"
+                }
+              ],
+              "story_cast": [
+                "repair robot",
+                "townspeople"
+              ],
+              "story_environment": "compact repair workshop, connected rooftops and the old town clocktower with a weather vane",
+              "title": "The Little Robot and the Kite",
+              "visual_bible": {
+                "characters": {
+                  "repair robot": "one small rounded teal repair robot with cream face panel, two amber circular eyes, short articulated arms and a single yellow antenna tip; same proportions throughout",
+                  "townspeople": "a small consistent group of townspeople in muted everyday clothing, no foreground faces competing with the robot"
+                },
+                "continuity": "The same handmade red-and-yellow diamond kite with a long blue ribbon remains recognizable; the broken weather vane is on the clocktower roof and its repair causes the town's kites to fly.",
+                "style": "cinematic playful 3D storybook adventure, tactile painted metal and fabric, bright breezy atmosphere, vertical composition"
+              },
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-anthology-e0cf80928a197bb4",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "scene_environment": "old town square beneath the clocktower",
+                    "speech": "A turtle noticed that the town clock was spinning faster than everyone could walk.",
+                    "story_action": "look",
+                    "story_environment": "city",
+                    "story_prop": "clock",
+                    "story_subject": "clock",
+                    "visual": "signal",
+                    "visual_prompt": "Vertical cinematic storybook frame: the same small olive-green turtle with patterned ochre shell and mustard neckerchief looks up at the old clocktower as its large clock hands spin far too quickly; townspeople hurry across the square in a "
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Unified Studio: unsupported animal actor requires verified scene artwork: turtle",
+                "scene_id": "rayvan-anthology-e0cf80928a197bb4:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-anthology-e0cf80928a197bb4",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "scene_environment": "old town square beneath the clocktower",
+                  "speech": "A turtle noticed that the town clock was spinning faster than everyone could walk.",
+                  "visual": "signal",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same small olive-green turtle with patterned ochre shell and mustard neckerchief looks up at the old clocktower as its large clock hands spin far too quickly; townspeople hurry acr"
+                },
+                {
+                  "scene_environment": "spiral staircase inside the clocktower",
+                  "speech": "The rabbit tried to stop the gears but kept slipping on the tower stairs.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same cream rabbit in a blue waistcoat rushes up the narrow clocktower stairs toward the spinning mechanism, slips harmlessly on a step and grabs the railing; the same turtle climbs"
+                },
+                {
+                  "scene_environment": "lower gear chamber inside the clocktower",
+                  "speech": "The turtle found a loose stone beneath the clock and carefully fixed the wobbly gear.",
+                  "visual": "robot",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same turtle carefully examines the lower brass clock gears and spots a small wedge-shaped stone beneath a wobbly gear support; one front foot reaches toward the stone while the rab"
+                },
+                {
+                  "scene_environment": "town square in calm afternoon light",
+                  "speech": "The bells rang at the correct hour and the town finally enjoyed a peaceful afternoon.",
+                  "visual": "forest",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same turtle and rabbit stand beneath the clocktower as its hands now show the correct hour and the bell rings; townspeople stroll peacefully through the square, turtle smiles besid"
+                }
+              ],
+              "story_cast": [
+                "old-shelled young turtle",
+                "rabbit helper",
+                "townspeople"
+              ],
+              "story_environment": "busy old town square, tall clocktower staircase, exposed clock mechanism and peaceful afternoon plaza",
+              "title": "The Turtle and the Speedy Clock",
+              "visual_bible": {
+                "characters": {
+                  "old-shelled young turtle": "one small olive-green turtle with a warm ochre shell patterned by six dark-edged plates, round amber eyes and a mustard neckerchief; same shell pattern and scale throughout",
+                  "rabbit helper": "one slim cream-colored rabbit with long upright ears, a blue waistcoat and small brown boots; consistent clothing and proportions",
+                  "townspeople": "a small consistent group in muted town clothing, kept secondary to the turtle"
+                },
+                "continuity": "The clocktower's large brass gears, one loose wedge-shaped stone and the same fast-spinning clock hands remain consistent; the turtle's mustard neckerchief and shell pattern never change.",
+                "style": "cinematic whimsical 3D storybook adventure, readable mechanical details, gentle physical comedy, warm daylight, vertical composition"
+              },
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-anthology-d7fa314f9218ce30",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "scene_environment": "open market square at the start of a windy parade",
+                    "speech": "A little cloud floated into town wearing a paper hat that immediately blew away.",
+                    "story_action": "carry",
+                    "story_environment": "city",
+                    "visual": "planet",
+                    "visual_prompt": "Vertical cinematic storybook frame: the same tiny fluffy white cloud with expressive charcoal eyes floats above a town square wearing a folded paper hat that is immediately lifting away in a gust; colorful parade banners stream sideways, th"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: embodied_character_not_supported_by_directed_icons",
+                "scene_id": "rayvan-anthology-d7fa314f9218ce30:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-anthology-d7fa314f9218ce30",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "scene_environment": "open market square at the start of a windy parade",
+                  "speech": "A little cloud floated into town wearing a paper hat that immediately blew away.",
+                  "visual": "planet",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same tiny fluffy white cloud with expressive charcoal eyes floats above a town square wearing a folded paper hat that is immediately lifting away in a gust; colorful parade banners"
+                },
+                {
+                  "scene_environment": "busy hat stall along the parade route",
+                  "speech": "It tried a giant helmet, a flowerpot and even a bright umbrella.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same little cloud hovers beside a hat stall while an oversized helmet, a flowerpot and a bright umbrella spin away in the wind; the cloud tries each awkward headpiece in turn, fabr"
+                },
+                {
+                  "scene_environment": "parade avenue beside a child holding a kite",
+                  "speech": "A child tied a colorful ribbon to a kite and offered it to the cloud.",
+                  "visual": "ship",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same child in a mustard-yellow jacket offers the tiny cloud a red-and-yellow diamond kite with a long rainbow ribbon, tying the ribbon gently around the cloud like a colorful hatba"
+                },
+                {
+                  "scene_environment": "main parade avenue beneath colorful banners",
+                  "speech": "The cloud wore its rainbow kite proudly and shaded everyone at the parade.",
+                  "visual": "forest",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same tiny white cloud proudly floats above the parade wearing the rainbow-ribbon kite like a jaunty hat; it casts a cool patch of shade over smiling marchers while the same child w"
+                }
+              ],
+              "story_cast": [
+                "tiny expressive cloud",
+                "child with kite",
+                "parade crowd"
+              ],
+              "story_environment": "windy parade town, open market square, colorful hat stall and broad parade avenue",
+              "title": "The Cloud That Wanted a Hat",
+              "visual_bible": {
+                "characters": {
+                  "child with kite": "one child with warm brown skin, short curly dark hair, a mustard-yellow jacket and teal trousers, carrying a red-and-yellow diamond kite with a long rainbow ribbon; consistent appearance",
+                  "parade crowd": "a small group of townspeople in colorful but restrained parade clothes, secondary in scale",
+                  "tiny expressive cloud": "one small fluffy white cloud with a soft rounded silhouette, expressive charcoal eyes and a faint pale-blue underside; same size and shape throughout"
+                },
+                "continuity": "The cloud remains the same small white cloud; failed hats are a paper hat, oversized helmet, flowerpot and umbrella. The final rainbow ribbon stays attached to the same red-and-yellow kite.",
+                "style": "bright cinematic 3D storybook fantasy comedy, soft volumetric cloud texture, tactile fabrics and cheerful parade color, vertical framing"
+              },
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-anthology-950dcb55e1ae06b0",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "scene_environment": "old brick bakery exterior on a quiet midnight street",
+                    "speech": "A raccoon smelled fresh bread coming from a bakery that had been closed for years.",
+                    "story_action": "drift",
+                    "story_environment": "village",
+                    "story_subject": "raccoon",
+                    "visual": "door",
+                    "visual_prompt": "Vertical cinematic storybook frame: the same charcoal-gray raccoon with pale face mask, ringed tail and rust-red scarf pauses outside a dark old brick bakery, sniffing a thin ribbon of warm bread aroma drifting from beneath its closed door;"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Unified Studio: unsupported cast requires verified scene artwork",
+                "scene_id": "rayvan-anthology-950dcb55e1ae06b0:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-anthology-950dcb55e1ae06b0",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "scene_environment": "old brick bakery exterior on a quiet midnight street",
+                  "speech": "A raccoon smelled fresh bread coming from a bakery that had been closed for years.",
+                  "visual": "door",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same charcoal-gray raccoon with pale face mask, ringed tail and rust-red scarf pauses outside a dark old brick bakery, sniffing a thin ribbon of warm bread aroma drifting from bene"
+                },
+                {
+                  "scene_environment": "bakery kitchen with flour-dusted floor",
+                  "speech": "Tiny flour footprints led through the dark kitchen to a locked cupboard.",
+                  "visual": "signal",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same raccoon crouches in the silent bakery kitchen, following a line of tiny flour footprints across the tiled floor toward a locked wooden pantry cupboard; a cooling rack and empt"
+                },
+                {
+                  "scene_environment": "inside the opened pantry cupboard",
+                  "speech": "Inside, a little robot had been baking bread for the neighborhood's stray animals.",
+                  "visual": "robot",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same raccoon opens the pantry and discovers the same compact teal robot wearing a tiny white baker's apron, carefully placing fresh round loaves on a tray; flour dust hangs in the "
+                },
+                {
+                  "scene_environment": "bakery doorway glowing onto the midnight street",
+                  "speech": "The raccoon opened the doors and every hungry animal joined the midnight feast.",
+                  "visual": "forest",
+                  "visual_prompt": "Vertical cinematic storybook frame: the same raccoon holds the bakery door open as a brown rabbit, gray squirrel and cream hedgehog gather for a midnight feast; the teal robot carries a tray of warm rolls from the glowin"
+                }
+              ],
+              "story_cast": [
+                "raccoon investigator",
+                "small teal baking robot",
+                "hungry neighborhood animals"
+              ],
+              "story_environment": "quiet old bakery exterior at midnight, flour-dusted kitchen, hidden pantry cupboard and warmly lit bakery doorway",
+              "title": "The Raccoon and the Midnight Bakery",
+              "visual_bible": {
+                "characters": {
+                  "hungry neighborhood animals": "a small consistent group of a brown rabbit, gray squirrel and cream-colored hedgehog, kept together as background guests",
+                  "raccoon investigator": "one small charcoal-gray raccoon with a pale mask, ringed tail, bright brown eyes and a rust-red neck scarf; same facial mask and tail rings throughout",
+                  "small teal baking robot": "one compact teal robot with a cream face panel, two amber eyes, short metal arms and a tiny white baker's apron; consistent proportions and apron"
+                },
+                "continuity": "The same supposedly closed brick bakery, flour footprints, locked pantry cupboard, teal robot and tray of small round loaves recur; the robot is baking for hungry animals, not stealing.",
+                "style": "cinematic cozy 3D storybook mystery, moonlit blue exterior contrasted with warm oven glow, tactile flour and pastry detail, vertical composition"
+              },
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-silentcomet-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "An astronomer noticed a repeating pulse inside its ice.",
+                    "story_action": "look",
+                    "story_environment": "snowfield",
+                    "visual": "signal",
+                    "visual_intent": "An astronomer noticed a repeating pulse inside its ice."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-silentcomet-v1:shot:2",
+                "shot": 2
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-silentcomet-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "The comet stopped moving above the city.",
+                  "visual": "planet",
+                  "visual_intent": "The comet stopped moving above the city."
+                },
+                {
+                  "speech": "An astronomer noticed a repeating pulse inside its ice.",
+                  "visual": "signal",
+                  "visual_intent": "An astronomer noticed a repeating pulse inside its ice."
+                },
+                {
+                  "speech": "The pulse was a map of a distant home.",
+                  "visual": "ship",
+                  "visual_intent": "The pulse was a map of a distant home."
+                },
+                {
+                  "speech": "She transmitted a reply and watched the comet turn toward the stars.",
+                  "visual": "planet",
+                  "visual_intent": "She transmitted a reply and watched the comet turn toward the stars."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Comet That Stopped",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-doorclock-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "On the seventh night, the room beyond was completely dark.",
+                    "story_action": "idle",
+                    "story_subject": "clock",
+                    "visual": "signal",
+                    "visual_intent": "On the seventh night, the room beyond was completely dark."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-doorclock-v1:shot:3",
+                "shot": 3
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-doorclock-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "At midnight, a new door appeared in the old station.",
+                  "visual": "door",
+                  "visual_intent": "At midnight, a new door appeared in the old station."
+                },
+                {
+                  "speech": "Through it, Lena saw the same room twenty-four hours later.",
+                  "visual": "door",
+                  "visual_intent": "Through it, Lena saw the same room twenty-four hours later."
+                },
+                {
+                  "speech": "On the seventh night, the room beyond was completely dark.",
+                  "visual": "signal",
+                  "visual_intent": "On the seventh night, the room beyond was completely dark."
+                },
+                {
+                  "speech": "So she held the door open. And the next morning finally arrived.",
+                  "visual": "door",
+                  "visual_intent": "So she held the door open. And the next morning finally arrived."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Door That Opened Tomorrow | Original Microfiction",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-robotgarden-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Every day, it carried one drop of water across the ruins.",
+                    "story_action": "carry",
+                    "story_environment": "city",
+                    "story_prop": "seeds",
+                    "story_subject": "robot",
+                    "visual": "robot",
+                    "visual_intent": "Every day, it carried one drop of water across the ruins."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction",
+                "scene_id": "rayvan-original-robotgarden-v1:shot:2",
+                "shot": 2
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-robotgarden-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A forgotten robot found the last seed in a silent city.",
+                  "visual": "robot",
+                  "visual_intent": "A forgotten robot found the last seed in a silent city."
+                },
+                {
+                  "speech": "Every day, it carried one drop of water across the ruins.",
+                  "visual": "robot",
+                  "visual_intent": "Every day, it carried one drop of water across the ruins."
+                },
+                {
+                  "speech": "The seed became a tree. Then the tree made another seed.",
+                  "visual": "forest",
+                  "visual_intent": "The seed became a tree. Then the tree made another seed."
+                },
+                {
+                  "speech": "When the robot fell silent, its forest had just begun to sing.",
+                  "visual": "forest",
+                  "visual_intent": "When the robot fell silent, its forest had just begun to sing."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Robot Who Grew a Forest | Original Microfiction",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-spacesong-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The rescuers searched every room. Not one person was there.",
+                    "story_action": "look",
+                    "visual": "ship",
+                    "visual_intent": "The rescuers searched every room. Not one person was there."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-original-spacesong-v1:shot:2",
+                "shot": 2
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-spacesong-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "An empty spaceship broadcast the same lullaby every night.",
+                  "visual": "ship",
+                  "visual_intent": "An empty spaceship broadcast the same lullaby every night."
+                },
+                {
+                  "speech": "The rescuers searched every room. Not one person was there.",
+                  "visual": "ship",
+                  "visual_intent": "The rescuers searched every room. Not one person was there."
+                },
+                {
+                  "speech": "Behind the engine, they found a sleeping child in a rescue pod.",
+                  "visual": "signal",
+                  "visual_intent": "Behind the engine, they found a sleeping child in a rescue pod."
+                },
+                {
+                  "speech": "The lullaby had been a promise to keep the child safe.",
+                  "visual": "ship",
+                  "visual_intent": "The lullaby had been a promise to keep the child safe."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Song From the Empty Ship | Original Microfiction",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-lasttree-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "A child found a small door hidden under the roots.",
+                    "story_action": "hide",
+                    "story_environment": "city",
+                    "visual": "door",
+                    "visual_intent": "A child found a small door hidden under the roots."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-original-lasttree-v1:shot:2",
+                "shot": 2
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-lasttree-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "In a city of steel, one tree was older than every building.",
+                  "visual": "forest",
+                  "visual_intent": "In a city of steel, one tree was older than every building."
+                },
+                {
+                  "speech": "A child found a small door hidden under the roots.",
+                  "visual": "door",
+                  "visual_intent": "A child found a small door hidden under the roots."
+                },
+                {
+                  "speech": "Inside, every book was made of living leaves.",
+                  "visual": "forest",
+                  "visual_intent": "Inside, every book was made of living leaves."
+                },
+                {
+                  "speech": "When she read the first page aloud, seeds began to fall.",
+                  "visual": "forest",
+                  "visual_intent": "When she read the first page aloud, seeds began to fall."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Library Beneath the Last Tree | Original Microfiction",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-moonpost-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Years later, the first settlers wrote back from a garden beneath the stars.",
+                    "story_action": "idle",
+                    "story_environment": "garden",
+                    "visual": "signal",
+                    "visual_intent": "Years later, the first settlers wrote back from a garden beneath the stars."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-moonpost-v1:shot:4",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-moonpost-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "Every morning, Mara carried letters to an abandoned lunar outpost.",
+                  "visual": "planet",
+                  "visual_intent": "Every morning, Mara carried letters to an abandoned lunar outpost."
+                },
+                {
+                  "speech": "One envelope held a drawing of a garden that did not exist.",
+                  "visual": "door",
+                  "visual_intent": "One envelope held a drawing of a garden that did not exist."
+                },
+                {
+                  "speech": "Behind the outpost, she found a greenhouse with one tiny green shoot.",
+                  "visual": "forest",
+                  "visual_intent": "Behind the outpost, she found a greenhouse with one tiny green shoot."
+                },
+                {
+                  "speech": "Years later, the first settlers wrote back from a garden beneath the stars.",
+                  "visual": "signal",
+                  "visual_intent": "Years later, the first settlers wrote back from a garden beneath the stars."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Post Office on the Moon | Original Microfiction",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-rainmuseum-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Niko found a recording of thunder hidden beneath the display.",
+                    "story_action": "hide",
+                    "story_environment": "museum",
+                    "visual": "signal",
+                    "visual_intent": "Niko found a recording of thunder hidden beneath the display."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-rainmuseum-v1:shot:2",
+                "shot": 2
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-rainmuseum-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "The museum kept the world's last raindrop inside a glass jar.",
+                  "visual": "planet",
+                  "visual_intent": "The museum kept the world's last raindrop inside a glass jar."
+                },
+                {
+                  "speech": "Niko found a recording of thunder hidden beneath the display.",
+                  "visual": "signal",
+                  "visual_intent": "Niko found a recording of thunder hidden beneath the display."
+                },
+                {
+                  "speech": "When he played it, the silent weather machine began to hum.",
+                  "visual": "robot",
+                  "visual_intent": "When he played it, the silent weather machine began to hum."
+                },
+                {
+                  "speech": "Outside, the city heard real thunder for the first time in a century.",
+                  "visual": "forest",
+                  "visual_intent": "Outside, the city heard real thunder for the first time in a century."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Museum of Lost Rain | Original Microfiction",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-clockworkbridge-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Every night, lights crossed the broken bridge though nobody was there.",
+                    "story_action": "idle",
+                    "visual": "signal",
+                    "visual_intent": "Every night, lights crossed the broken bridge though nobody was there."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-clockworkbridge-v1:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-clockworkbridge-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "Every night, lights crossed the broken bridge though nobody was there.",
+                  "visual": "signal",
+                  "visual_intent": "Every night, lights crossed the broken bridge though nobody was there."
+                },
+                {
+                  "speech": "A small repair robot traced the lights to a missing metal joint.",
+                  "visual": "robot",
+                  "visual_intent": "A small repair robot traced the lights to a missing metal joint."
+                },
+                {
+                  "speech": "Its memory revealed two villages had once built the bridge together.",
+                  "visual": "door",
+                  "visual_intent": "Its memory revealed two villages had once built the bridge together."
+                },
+                {
+                  "speech": "At sunrise, the repaired bridge carried neighbors toward each other again.",
+                  "visual": "ship",
+                  "visual_intent": "At sunrise, the repaired bridge carried neighbors toward each other again."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Bridge That Remembered | Original Microfiction",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-starseed-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Each new leaf pointed toward a ship lost beyond the rings.",
+                    "story_action": "point",
+                    "story_environment": "space",
+                    "visual": "signal",
+                    "visual_intent": "Each new leaf pointed toward a ship lost beyond the rings."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-starseed-v1:shot:3",
+                "shot": 3
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-starseed-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A silver seed drifted past the station near Saturn.",
+                  "visual": "planet",
+                  "visual_intent": "A silver seed drifted past the station near Saturn."
+                },
+                {
+                  "speech": "Iris planted it in the station's smallest pot.",
+                  "visual": "forest",
+                  "visual_intent": "Iris planted it in the station's smallest pot."
+                },
+                {
+                  "speech": "Each new leaf pointed toward a ship lost beyond the rings.",
+                  "visual": "signal",
+                  "visual_intent": "Each new leaf pointed toward a ship lost beyond the rings."
+                },
+                {
+                  "speech": "Following the glowing leaves, the lost crew finally found their way home.",
+                  "visual": "ship",
+                  "visual_intent": "Following the glowing leaves, the lost crew finally found their way home."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Seed That Fell From Saturn | Original Microfiction",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-paperplanet-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Each new crease formed a symbol on her star map.",
+                    "story_action": "idle",
+                    "story_environment": "space",
+                    "visual": "signal",
+                    "visual_intent": "Each new crease formed a symbol on her star map."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-paperplanet-v1:shot:2",
+                "shot": 2
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-paperplanet-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A cartographer watched a distant planet fold like a sheet of paper.",
+                  "visual": "planet",
+                  "visual_intent": "A cartographer watched a distant planet fold like a sheet of paper."
+                },
+                {
+                  "speech": "Each new crease formed a symbol on her star map.",
+                  "visual": "signal",
+                  "visual_intent": "Each new crease formed a symbol on her star map."
+                },
+                {
+                  "speech": "Together the symbols revealed an asteroid heading toward her home.",
+                  "visual": "planet",
+                  "visual_intent": "Together the symbols revealed an asteroid heading toward her home."
+                },
+                {
+                  "speech": "She sent the warning, and the paper planet unfolded into a brilliant sail.",
+                  "visual": "ship",
+                  "visual_intent": "She sent the warning, and the paper planet unfolded into a brilliant sail."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Planet Made of Paper",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-lanterntrain-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "The station keeper discovered a forgotten village name on every lantern.",
+                    "story_action": "look",
+                    "story_environment": "village",
+                    "story_prop": "lantern",
+                    "visual": "signal",
+                    "visual_intent": "The station keeper discovered a forgotten village name on every lantern."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-lanterntrain-v1:shot:2",
+                "shot": 2
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-lanterntrain-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "An empty train arrived carrying hundreds of unlit lanterns.",
+                  "visual": "ship",
+                  "visual_intent": "An empty train arrived carrying hundreds of unlit lanterns."
+                },
+                {
+                  "speech": "The station keeper discovered a forgotten village name on every lantern.",
+                  "visual": "signal",
+                  "visual_intent": "The station keeper discovered a forgotten village name on every lantern."
+                },
+                {
+                  "speech": "A tunnel opened onto a valley whose lights had gone out years ago.",
+                  "visual": "door",
+                  "visual_intent": "A tunnel opened onto a valley whose lights had gone out years ago."
+                },
+                {
+                  "speech": "She lit the first lantern, and the villagers carried the others into the night.",
+                  "visual": "forest",
+                  "visual_intent": "She lit the first lantern, and the villagers carried the others into the night."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Train of Lost Lanterns",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-cloudtailor-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "A young sky tailor saw a thundercloud split above the orchard.",
+                    "story_action": "idle",
+                    "story_environment": "space",
+                    "visual": "planet",
+                    "visual_intent": "A young sky tailor saw a thundercloud split above the orchard."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-original-cloudtailor-v1:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-cloudtailor-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A young sky tailor saw a thundercloud split above the orchard.",
+                  "visual": "planet",
+                  "visual_intent": "A young sky tailor saw a thundercloud split above the orchard."
+                },
+                {
+                  "speech": "The torn cloud spilled its rain far beyond the thirsty trees.",
+                  "visual": "forest",
+                  "visual_intent": "The torn cloud spilled its rain far beyond the thirsty trees."
+                },
+                {
+                  "speech": "She used a bright rainbow as thread and stitched the cloud together.",
+                  "visual": "signal",
+                  "visual_intent": "She used a bright rainbow as thread and stitched the cloud together."
+                },
+                {
+                  "speech": "The repaired cloud rained gently, and the orchard filled with blossoms.",
+                  "visual": "forest",
+                  "visual_intent": "The repaired cloud rained gently, and the orchard filled with blossoms."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Tailor of Thunder",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-mirrorbird-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "A child saw a bright blue bird inside a mirror on a rainy day.",
+                    "story_action": "idle",
+                    "story_subject": "bird",
+                    "visual": "door",
+                    "visual_intent": "A child saw a bright blue bird inside a mirror on a rainy day."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-original-mirrorbird-v1:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-mirrorbird-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A child saw a bright blue bird inside a mirror on a rainy day.",
+                  "visual": "door",
+                  "visual_intent": "A child saw a bright blue bird inside a mirror on a rainy day."
+                },
+                {
+                  "speech": "The reflection showed a nest beside a river that was beginning to flood.",
+                  "visual": "forest",
+                  "visual_intent": "The reflection showed a nest beside a river that was beginning to flood."
+                },
+                {
+                  "speech": "She recognized the old bridge and ran to the river behind her house.",
+                  "visual": "ship",
+                  "visual_intent": "She recognized the old bridge and ran to the river behind her house."
+                },
+                {
+                  "speech": "She moved the nest to higher branches, and the bird sang outside her window.",
+                  "visual": "forest",
+                  "visual_intent": "She moved the nest to higher branches, and the bird sang outside her window."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Bird in the Mirror",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-moonbakery-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "A baker discovered his flour glowing whenever moonlight touched it.",
+                    "story_action": "look",
+                    "story_environment": "space",
+                    "visual": "planet",
+                    "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-original-moonbakery-v1:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-moonbakery-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A baker discovered his flour glowing whenever moonlight touched it.",
+                  "visual": "planet",
+                  "visual_intent": "A baker discovered his flour glowing whenever moonlight touched it."
+                },
+                {
+                  "speech": "Tiny silver crumbs led from the bakery to an abandoned observatory.",
+                  "visual": "door",
+                  "visual_intent": "Tiny silver crumbs led from the bakery to an abandoned observatory."
+                },
+                {
+                  "speech": "Inside he found a lost traveler whose small ship had run out of power.",
+                  "visual": "ship",
+                  "visual_intent": "Inside he found a lost traveler whose small ship had run out of power."
+                },
+                {
+                  "speech": "The warm silver bread powered the ship, and the traveler left a new recipe.",
+                  "visual": "signal",
+                  "visual_intent": "The warm silver bread powered the ship, and the traveler left a new recipe."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Bakery at Moonrise",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-glassforest-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "She heard the sound of a storm trapped inside the clear trunks.",
+                    "story_action": "idle",
+                    "story_environment": "forest",
+                    "visual": "signal",
+                    "visual_intent": "She heard the sound of a storm trapped inside the clear trunks."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event",
+                "scene_id": "rayvan-original-glassforest-v1:shot:2",
+                "shot": 2
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-glassforest-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A ranger entered a forest where every tree stood perfectly still.",
+                  "visual": "forest",
+                  "visual_intent": "A ranger entered a forest where every tree stood perfectly still."
+                },
+                {
+                  "speech": "She heard the sound of a storm trapped inside the clear trunks.",
+                  "visual": "signal",
+                  "visual_intent": "She heard the sound of a storm trapped inside the clear trunks."
+                },
+                {
+                  "speech": "At the forest center she found a broken flute that once guided the wind.",
+                  "visual": "door",
+                  "visual_intent": "At the forest center she found a broken flute that once guided the wind."
+                },
+                {
+                  "speech": "She repaired the flute and played one note, releasing a gentle breeze.",
+                  "visual": "forest",
+                  "visual_intent": "She repaired the flute and played one note, releasing a gentle breeze."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Forest That Held the Wind",
+              "visual_style": ""
+            }
+          },
+          {
+            "content_id": "rayvan-original-echo-orchard-v1",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "A sound engineer heard her own greeting return from an empty orchard.",
+                    "story_action": "wave",
+                    "story_environment": "forest",
+                    "story_subject": "tree",
+                    "visual": "forest",
+                    "visual_intent": "A sound engineer heard her own greeting return from an empty orchard."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+                "scene_id": "rayvan-original-echo-orchard-v1:shot:1",
+                "shot": 1
+              }
+            ],
+            "publication_approval": false,
+            "reason": "renderer_incompatible",
+            "repair_status": "manual_scene_and_art_review_required",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-original-echo-orchard-v1",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "A sound engineer heard her own greeting return from an empty orchard.",
+                  "visual": "forest",
+                  "visual_intent": "A sound engineer heard her own greeting return from an empty orchard."
+                },
+                {
+                  "speech": "Each tree repeated a different fragment whenever the wind crossed its branches.",
+                  "visual": "tree",
+                  "visual_intent": "Each tree repeated a different fragment whenever the wind crossed its branches."
+                },
+                {
+                  "speech": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge.",
+                  "visual": "signal",
+                  "visual_intent": "She assembled the fragments into a rescue call from a hiker trapped beyond the ridge."
+                },
+                {
+                  "speech": "Rescuers followed the sound, found the hiker, and the orchard finally fell quiet.",
+                  "visual": "forest",
+                  "visual_intent": "Rescuers followed the sound, found the hiker, and the orchard finally fell quiet."
+                }
+              ],
+              "story_environment": "",
+              "title": "The Orchard of Echoes",
+              "visual_style": ""
+            }
+          }
+        ],
+        "considered": 122,
         "duration_rejected": 0,
-        "not_ready": 0,
-        "policy_rejected": {},
+        "not_ready": 66,
+        "policy_rejected": {
+          "not_production_ready": 3,
+          "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: embodied_character_not_supported_by_directed_icons": 1,
+          "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 22,
+          "renderer_incompatible: shot 1: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 1,
+          "renderer_incompatible: shot 1: Unified Studio: unsupported animal actor requires verified scene artwork: turtle": 1,
+          "renderer_incompatible: shot 1: Unified Studio: unsupported cast requires verified scene artwork": 2,
+          "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 4,
+          "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 12,
+          "renderer_incompatible: shot 2: Directed scene requires verified scene artwork: subject_icon_cannot_depict_narrated_interaction": 1,
+          "renderer_incompatible: shot 3: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 8,
+          "renderer_incompatible: shot 4: Directed scene requires verified scene artwork: signal_graphic_does_not_depict_narrated_event": 1
+        },
         "render_exception": {},
         "render_qa_rejected": 0,
-        "renderer_repair_rejected": 0
+        "renderer_repair_rejected": 53
       }
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
