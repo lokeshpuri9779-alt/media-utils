@@ -948,7 +948,7 @@ def _novelty_retry_sources(sources: list[dict] | None, retry_feedback: str | Non
     if not retry_feedback or "failed ASTRA's originality gate" not in retry_feedback:
         return rows
     match = re.search(
-        r"Do NOT reuse its subject anchors:\\s*(.*?)(?:\\.\\s|$)",
+        r"Do NOT reuse its subject anchors:\s*(.*?)(?:\.\s|$)",
         retry_feedback,
         re.IGNORECASE | re.DOTALL,
     )
