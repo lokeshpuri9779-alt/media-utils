@@ -3,6 +3,8 @@ name: ASTRA V2 - Pending Upload Status Poller
 # Check already-submitted YouTube IDs every five minutes. This workflow only
 # reconciles existing uploads; it never creates media, preloads assets, or uploads.
 on:
+  push:
+    branches: [main]
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
