@@ -35,6 +35,13 @@ def inspect_bundle(bundle: Path, expected_lane: str) -> dict:
         raise ValueError("candidate_kind_mismatch")
     if candidate.get("content_type") != expected_lane:
         raise ValueError("candidate_lane_mismatch")
+    content_id = candidate.get("content_id")
+    if not isinstance(content_id, str) or not re.fullmatch(r"[A-Za-z0-9_-]{1,200}", content_id):
+        raise ValueError("candidate_identity_invalid")
+    if not isinstance(candidate.get("title"), str) or not candidate["title"].strip():
+        raise ValueError("candidate_title_missing")
+    if review.get("candidate_id") != content_id:
+        raise ValueError("candidate_review_identity_mismatch")
     for field in ("approved", "production_ready", "published"):
         if candidate.get(field) is not False or review.get(field) is not False:
             raise ValueError("review_only_flags_must_remain_false:" + field)
