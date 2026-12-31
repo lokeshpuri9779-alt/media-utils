@@ -1,13 +1,16 @@
 name: ASTRA Parallel Caption Shorts Batch
 
 on:
-  # Target exactly 90 scheduled batch starts per UTC day (18 hours at
-  # four starts/hour and 6 hours at three starts/hour). GitHub may delay or
-  # coalesce scheduled events; actual completed cycles are measured by reports.
-  # Each cycle fans out all nine lanes with max-parallel: 9. No YouTube upload.
+  # Planned rotation (owner decision 2027-01-01): 3 scheduled starts/day,
+  # each rendering a 3-lane slice of the evidence-weighted day plan
+  # (9 review packages/day, money/trending retired). Times are UTC;
+  # IST = UTC+5:30, so runs start 07:00 / 13:00 / 16:00 IST, ahead of
+  # India prime publish windows with render/review headroom.
+  # GitHub may delay scheduled events. No YouTube upload.
   schedule:
-    - cron: "0,15,30,45 0-2,4-6,8-10,12-14,16-18,20-22 * * *"
-    - cron: "0,20,40 3,7,11,15,19,23 * * *"
+    - cron: "30 1 * * *"
+    - cron: "30 7 * * *"
+    - cron: "30 10 * * *"
   workflow_dispatch:
     inputs:
       run_cinetic_review:
@@ -127,22 +130,37 @@ jobs:
                   temporary.replace(target)
           PY
 
-  select-all-lanes:
-    name: Select all nine topics for this production cycle
+  select-planned-lanes:
+    name: Select planned rotation lanes for this cycle
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     outputs:
       matrix: ${{ steps.select.outputs.matrix }}
+      lanes: ${{ steps.select.outputs.lanes }}
     steps:
-      - name: Select all nine topic lanes
+      - name: Check out ASTRA
+        uses: actions/checkout@v4
+      - name: Select planned rotation lanes
         id: select
         shell: bash
         run: |
-          echo 'matrix={"include":[{"lane":"brain_puzzle","seed_suffix":"11"},{"lane":"science_explained","seed_suffix":"23"},{"lane":"india_gk","seed_suffix":"37"},{"lane":"money_business","seed_suffix":"49"},{"lane":"mystery","seed_suffix":"61"},{"lane":"geography_gk","seed_suffix":"73"},{"lane":"psychology","seed_suffix":"83"},{"lane":"what_if","seed_suffix":"97"},{"lane":"trending_topics","seed_suffix":"109"}]}' >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          # Run index from UTC start hour (01:30/07:30/10:30 UTC);
+          # manual dispatch uses the current UTC hour bucket.
+          hour="$(date -u +%H)"
+          if [ "$hour" -lt 4 ]; then run_index=0;
+          elif [ "$hour" -lt 9 ]; then run_index=1;
+          else run_index=2; fi
+          seed="$(TZ=Asia/Kolkata date +%F)"
+          matrix="$(python3 -m astra_v2.nine_lane_planner matrix --run-index "$run_index" --seed "$seed")"
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+          lanes="$(printf '%s' "$matrix" | python3 -c 'import json,sys; print(",".join(e["lane"] for e in json.load(sys.stdin)["include"]))')"
+          echo "lanes=$lanes" >> "$GITHUB_OUTPUT"
+          echo "Planned lanes (run $run_index, seed $seed): $lanes"
 
   generate-and-render:
     name: Generate ${{ matrix.lane }} Short
-    needs: [warm-model-caches, select-all-lanes]
+    needs: [warm-model-caches, select-planned-lanes]
     # Preserve pending same-lane scheduled jobs in a bounded queue.
     # GitHub permits up to 100 pending jobs per concurrency group.
     concurrency:
@@ -153,9 +171,9 @@ jobs:
     timeout-minutes: 55
     strategy:
       fail-fast: false
-      # Use separate GitHub-hosted runners so all nine lanes finish in one bounded batch.
-      max-parallel: 9
-      matrix: ${{ fromJSON(needs.select-all-lanes.outputs.matrix) }}
+      # Separate runners per planned lane (3 per run).
+      max-parallel: 3
+      matrix: ${{ fromJSON(needs.select-planned-lanes.outputs.matrix) }}
     steps:
       - name: Check out ASTRA
         uses: actions/checkout@v4
@@ -351,7 +369,7 @@ jobs:
 
   aggregate-history:
     name: Merge originality history and batch report
-    needs: generate-and-render
+    needs: [generate-and-render, select-planned-lanes]
     # Keep shared history updates serialized if scheduled batches ever overlap.
     concurrency:
       group: astra-shared-state-writer
@@ -397,9 +415,10 @@ jobs:
             --history data/story_history.jsonl \
             --batch-dir batch-output \
             --run-id "${{ github.run_id }}" \
-            --batch-result "${{ needs.generate-and-render.result }}"
+            --batch-result "${{ needs.generate-and-render.result }}" \
+            --expected-lanes "${{ needs.select-planned-lanes.outputs.lanes }}"
 
-      - name: Publish nine-lane diagnostics to Actions summary
+      - name: Publish planned-lane diagnostics to Actions summary
         if: always()
         env:
           REPORT_PATH: batch-output/batch-report.json
