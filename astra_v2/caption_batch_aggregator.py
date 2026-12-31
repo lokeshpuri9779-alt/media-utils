@@ -217,7 +217,6 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
         raise ValueError("candidate content_type is missing or unsupported")
     validated = validate_candidate(candidate, history=[], lane=lane,
                                       duration_profile=profile_for(candidate))
-    validate_lane_content(validated, lane)
     # Recheck the lane contract and all claim-sensitive source evidence against
     # the final package. Creative lanes do not require factual source packs.
     if lane in {"brain_puzzle", "india_gk", "geography_gk"}:
@@ -318,6 +317,7 @@ def validate_rendered_package(candidate_path: Path) -> tuple[dict, dict]:
                 or start < previous_end or end <= start or end > float(duration) + 0.1):
             raise ValueError(f"caption {index} has invalid or out-of-order timing")
         previous_end = float(end)
+    validate_lane_content(validated, lane)
     return candidate, {
         "video": str(video_path),
         "review": str(review_path),
