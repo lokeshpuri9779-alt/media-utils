@@ -122,6 +122,12 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         source = inspect.getsource(generate)
         self.assertNotIn("validate_lane_content(candidate_validation, lane)", source)
 
+    def test_money_business_requires_human_fact_check_evidence(self):
+        status = editorial_evidence_status("money_business", [{"title": "Business source"}])
+        self.assertEqual(status["classification"], "claim_sensitive_lane")
+        self.assertEqual(status["source_context_status"], "provided_unverified")
+        self.assertTrue(status["human_fact_check_required"])
+
     def test_source_alignment_helpers_are_advisory(self):
         self.assertEqual(validate_source_pack([], "india_gk"), [])
 
