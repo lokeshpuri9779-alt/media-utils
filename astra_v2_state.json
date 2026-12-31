@@ -3,7 +3,7 @@
   "day": "2026-12-31",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 9,
-  "confirmed_today": 8,
+  "confirmed_today": 9,
   "last_attempt_at": "2026-12-31T15:53:05.910463+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -17792,16 +17792,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "ZZcsrt9JT6o": {
-      "content_id": "rayvan-forge-60555bee5f9a85e5",
+    },
+    "rayvan-forge-60555bee5f9a85e5": {
+      "video_id": "ZZcsrt9JT6o",
+      "confirmed_at": "2026-12-31T15:55:01.504327+00:00",
       "title": "The Squirrel and the Pine Cone",
-      "day": "2026-12-31",
-      "uploaded_at": "2026-12-31T15:53:07.460014+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2026-12-31T15:53:07.460014+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "c7c7d43dff56438da2488ffee8c9a318d54ee0a6521f47aaf937e6071919be7f",
       "story_beats": [
@@ -17856,9 +17854,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2026-12-31T15:51:31.631167+00:00",
@@ -36107,6 +36106,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T15:22:53.997842+00:00",
+  "last_reconciliation_at": "2026-12-31T15:55:01.169470+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

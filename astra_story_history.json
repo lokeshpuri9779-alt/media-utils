@@ -15955,6 +15955,65 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-60555bee5f9a85e5",
+      "video_id": "ZZcsrt9JT6o",
+      "confirmed_at": "2026-12-31T15:55:01.504327+00:00",
+      "title": "The Squirrel and the Pine Cone",
+      "plot_fingerprint": "c7c7d43dff56438da2488ffee8c9a318d54ee0a6521f47aaf937e6071919be7f",
+      "story_beats": [
+        {
+          "headline": "THE CONE WOULD NOT OPEN",
+          "speech": "Nori the squirrel found a large pine cone that stayed tightly closed on the sunny forest floor.",
+          "visual": "forest",
+          "visual_prompt": "forest: Nori the squirrel found a large pine cone that stayed tightly closed on the sunny forest floor.",
+          "visual_intent": "Nori the squirrel found a large pine cone that stayed tightly closed on the sunny forest floor.",
+          "label": "A CLOSED PINE CONE",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "squirrel": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A WARM AFTERNOON",
+          "speech": "Nori carried the cone into a sunny patch, but its wooden scales remained pressed tightly together.",
+          "visual": "forest",
+          "visual_prompt": "forest: Nori carried the cone into a sunny patch, but its wooden scales remained pressed tightly together.",
+          "visual_intent": "Nori carried the cone into a sunny patch, but its wooden scales remained pressed tightly together.",
+          "label": "WAITING IN SUNLIGHT",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE SCALES SPREAD",
+          "speech": "As the afternoon air grew warm and dry, the cone's scales slowly spread apart and released its seeds.",
+          "visual": "forest",
+          "visual_prompt": "forest: As the afternoon air grew warm and dry, the cone's scales slowly spread apart and released its seeds.",
+          "visual_intent": "As the afternoon air grew warm and dry, the cone's scales slowly spread apart and released its seeds.",
+          "label": "THE CONE OPENS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SMALL NEW FOREST",
+          "speech": "Nori buried several seeds in soft soil and returned later to find tiny green shoots growing nearby.",
+          "visual": "forest",
+          "visual_prompt": "forest: Nori buried several seeds in soft soil and returned later to find tiny green shoots growing nearby.",
+          "visual_intent": "Nori buried several seeds in soft soil and returned later to find tiny green shoots growing nearby.",
+          "label": "SEEDS TAKE ROOT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
