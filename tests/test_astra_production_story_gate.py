@@ -23,8 +23,9 @@ class ProductionStoryGateTests(unittest.TestCase):
             issues = candidate_issues(story)
             self.assertNotIn("not_reviewed_authored_story", issues)
             self.assertNotIn("publication_unreviewed_causal_draft", issues)
-            self.assertNotIn(story, approved_authored_candidates([story]))
+            self.assertIn(story, approved_authored_candidates([story]))
             story["production_ready"] = False
+            self.assertEqual(approved_authored_candidates([story]), [])
             self.assertIn("not_production_ready", candidate_issues(story))
 
     def test_reviewed_forge_story_can_pass_without_bypassing_gates(self):
