@@ -1464,6 +1464,21 @@ class GithubLocalStoryGeneratorTests(unittest.TestCase):
         self.assertIn("communications network", feedback)
         self.assertIn("every previously rejected candidate", feedback)
 
+    def test_duplicate_exclusions_survive_later_specialized_retry_feedback(self):
+        from astra_v2.github_local_story_generator import _cumulative_duplicate_retry_feedback
+        rejected = [
+            {"title": "The Repeated Signal", "premise": "A radio tower repeats an old warning."},
+            {"title": "The Silent Relay", "premise": "A relay station hides a weather warning."},
+        ]
+        # A later repair branch may replace the duplicate-specific message. The
+        # final retry feedback must retain that repair and every novelty exclusion.
+        latest_repair = "The previous script exceeded the word budget; shorten scene three."
+        feedback = _cumulative_duplicate_retry_feedback(latest_repair, rejected)
+        self.assertIn("shorten scene three", feedback)
+        self.assertIn("The Repeated Signal", feedback)
+        self.assertIn("The Silent Relay", feedback)
+        self.assertIn("every previously rejected candidate", feedback)
+
     def test_exact_duplicate_title_is_rejected_even_when_premise_differs(self):
         candidate = {
             "title": "The Silent Switch",
