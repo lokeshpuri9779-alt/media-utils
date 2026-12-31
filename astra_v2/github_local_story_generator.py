@@ -255,6 +255,16 @@ def validate_lane_content(candidate: dict, lane: str) -> None:
         all_speech = " ".join(str(s.get("speech") or "") for s in scenes if isinstance(s, dict))
         if re.search(r"\b(?:patented algorithm|algorithm's weight|weighs? (?:an )?algorithm)\b", all_speech, re.IGNORECASE):
             raise ValueError("money_business cannot claim a physical scale measures an algorithm")
+        unsupported_research_claim = re.search(
+            r"\b(?:study|survey|experiment|poll)\b", all_speech, re.IGNORECASE
+        )
+        unsupported_percentage = re.search(
+            r"\b\d+(?:\.\d+)?\s*(?:%|percent\b)", all_speech, re.IGNORECASE
+        )
+        if unsupported_research_claim or unsupported_percentage:
+            raise ValueError(
+                "money_business cannot present unsupported studies or precise percentages as factual evidence"
+            )
         fabricated_authority = re.search(
             r"\b(?:researchers?|scientists?|research team|theoretical model|research study)\b",
             all_speech,
