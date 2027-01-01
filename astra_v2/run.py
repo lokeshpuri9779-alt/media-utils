@@ -276,6 +276,16 @@ def run():
                     feedback["status"] = feedback.get("analytics_status", "error")
                     feedback.pop("stage", None)
                 state["feedback_state"] = feedback
+                try:
+                    from astra_v2.feedback_health import (
+                        record_feedback_failure, record_feedback_success)
+                    if feedback.get("status") == "error":
+                        record_feedback_failure(
+                            state, RuntimeError(feedback.get("error_type") or "feedback error"))
+                    else:
+                        record_feedback_success(state, feedback)
+                except Exception:
+                    pass
                 report["feedback"] = feedback
                 print("ASTRA_FEEDBACK=" + json.dumps(
                     {k: feedback.get(k) for k in

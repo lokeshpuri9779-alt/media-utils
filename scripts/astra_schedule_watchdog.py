@@ -14,6 +14,15 @@ WORKFLOW = os.environ.get("ASTRA_CAPTION_WORKFLOW", "astra-parallel-caption-batc
 MAX_GAP_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_MAX_GAP_MINUTES", "25"))
 FAILURE_RETRY_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES", "45"))
 RECOVERY_COOLDOWN_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES", "20"))
+# Planned caption-batch slots (UTC) after the nine-lane cut to 3 starts/day.
+# The watchdog must be plan-aware: a gap is only overdue when a planned slot
+# was missed, not merely because MAX_GAP_MINUTES elapsed between slots.
+PLANNED_SLOTS_UTC = tuple(
+    part.strip() for part in os.environ.get(
+        "ASTRA_WATCHDOG_PLANNED_SLOTS_UTC", "01:30,07:30,10:30"
+    ).split(",") if part.strip()
+)
+SLOT_GRACE_MINUTES = int(os.environ.get("ASTRA_WATCHDOG_SLOT_GRACE_MINUTES", "90"))
 NOW = dt.datetime.now(dt.timezone.utc)
 ACTIVE_STATUSES = {"queued", "in_progress", "waiting", "requested", "pending"}
 RECOVERABLE_EVENTS = {"schedule", "workflow_dispatch", "push"}
@@ -45,6 +54,20 @@ def dispatch_workflow():
     )
     with urllib.request.urlopen(req, timeout=25) as response:
         return response.status in (201, 204)
+
+
+def latest_due_slot(now, slots=PLANNED_SLOTS_UTC, grace_minutes=SLOT_GRACE_MINUTES):
+    """Most recent planned slot whose grace period has fully elapsed, or None."""
+    due = None
+    for day_offset in (0, -1):
+        day = (now + dt.timedelta(days=day_offset)).date()
+        for slot in slots:
+            hour, minute = (int(part) for part in slot.split(":"))
+            slot_time = dt.datetime.combine(day, dt.time(hour, minute), tzinfo=dt.timezone.utc)
+            if slot_time + dt.timedelta(minutes=grace_minutes) <= now:
+                if due is None or slot_time > due:
+                    due = slot_time
+    return due
 
 
 def parse_time(value):
@@ -88,7 +111,17 @@ def main():
         <= RECOVERY_COOLDOWN_MINUTES
     ]
 
-    gap_due = age is None or age > MAX_GAP_MINUTES
+    due_slot = latest_due_slot(NOW) if PLANNED_SLOTS_UTC else None
+    if due_slot is not None:
+        # Activity counts for a slot if it started shortly before it (early
+        # dispatch) or any time after it.
+        slot_covered = bool(
+            latest_activity
+            and parse_time(latest_activity["created_at"]) >= due_slot - dt.timedelta(minutes=15)
+        )
+        gap_due = not slot_covered
+    else:
+        gap_due = age is None or age > MAX_GAP_MINUTES
     failed_due = bool(
         latest_activity
         and latest_activity.get("conclusion") in FAILED_CONCLUSIONS
@@ -146,6 +179,9 @@ def main():
         "latest_activity_conclusion": latest_activity.get("conclusion") if latest_activity else None,
         "minutes_since_latest_activity": age,
         "threshold_minutes": MAX_GAP_MINUTES,
+        "planned_slots_utc": list(PLANNED_SLOTS_UTC),
+        "slot_grace_minutes": SLOT_GRACE_MINUTES,
+        "latest_due_slot_utc": due_slot.isoformat() if due_slot else None,
         "failure_retry_minutes": FAILURE_RETRY_MINUTES,
         "active_caption_runs": len(active),
         "recovery_cooldown_minutes": RECOVERY_COOLDOWN_MINUTES,

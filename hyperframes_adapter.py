@@ -257,7 +257,7 @@ def _project_html(story: dict, plan: list[dict], duration: float, media_names: d
     .compare-label{{position:absolute;bottom:22px;font-size:23px;font-weight:800;color:#d7ddec;letter-spacing:1px}}
     .compare-label.left{{left:23%}} .compare-label.right{{right:23%}}
     .caption-layer{{display:flex;align-items:flex-end;justify-content:center;padding-bottom:330px;box-sizing:border-box;pointer-events:none}}
-    .caption{{max-width:720px;background:#070b15e8;border:1px solid #ffffff14;border-radius:20px;padding:17px 30px;font-size:40px;line-height:1.12;font-weight:800;text-align:center;box-shadow:0 16px 45px #0008}}
+    .caption{{max-width:720px;background:#070b154d;text-shadow:0 2px 4px #000,0 0 3px #000;border:1px solid #ffffff14;border-radius:20px;padding:17px 30px;font-size:40px;line-height:1.12;font-weight:800;text-align:center;box-shadow:0 16px 45px #0008}}
     .diagram{{position:absolute;left:90px;right:90px;top:430px;height:900px}}
     .diagram .earth{{position:absolute;left:50%;top:46%;width:210px;height:210px;margin:-105px;border-radius:50%;display:grid;place-items:center;background:#3978ad;border:4px solid #a8dcff;font-size:29px;font-weight:800;box-shadow:0 0 90px #4d9ed944}}
     .orbit-ring{{position:absolute;left:50%;top:46%;width:720px;height:520px;margin-left:-360px;margin-top:-260px;border:4px solid #7d86a866;border-radius:50%}}

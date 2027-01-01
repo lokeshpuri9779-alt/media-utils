@@ -56,6 +56,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml
           ASTRA_WATCHDOG_MAX_GAP_MINUTES: '25'
+          ASTRA_WATCHDOG_PLANNED_SLOTS_UTC: '01:30,07:30,10:30'
+          ASTRA_WATCHDOG_SLOT_GRACE_MINUTES: '90'
           ASTRA_WATCHDOG_FAILURE_RETRY_MINUTES: '15'
           ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES: '20'
           ASTRA_WATCHDOG_AUTO_RECOVERY: '1' # Dispatches fresh caption generation only; never preloads story/video assets.

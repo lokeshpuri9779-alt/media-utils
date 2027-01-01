@@ -23,6 +23,10 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 from astra_v2 import animation_engine as ae
+from astra_v2.caption_style import (CAPTION_BG_RGBA, CAPTION_SHADOW_RGBA,
+                                    CAPTION_STROKE_RGBA, CAPTION_STROKE_WIDTH,
+                                    CAPTION_TEXT_RGBA,
+                                    composite_caption_background)
 from astra_v2.colour_script import script_at
 
 W, H, FPS, DUR = 1080, 1920, 30, 10.5
@@ -350,13 +354,14 @@ def caption(d, t):
             cur = trial
     lines.append(cur)
     band_h = 64 + len(lines) * int(size * 1.22)
-    d.rounded_rectangle((36, H - band_h - 42, W - 36, H - 42), 34,
-                        fill=(18, 16, 28, 216))
+    composite_caption_background(d._image, (36, H - band_h - 42, W - 36, H - 42), 34)  # 70% transparent
     y = H - band_h - 42 + 30
     for line in lines:
         tw = d.textlength(line, font=font)
-        d.text(((W - tw) / 2 + 3, y + 3), line, font=font, fill=(0, 0, 0, 255))
-        d.text(((W - tw) / 2, y), line, font=font, fill=(255, 248, 230, 255))
+        d.text(((W - tw) / 2 + 3, y + 3), line, font=font, fill=CAPTION_SHADOW_RGBA,
+               stroke_width=CAPTION_STROKE_WIDTH, stroke_fill=CAPTION_SHADOW_RGBA)
+        d.text(((W - tw) / 2, y), line, font=font, fill=CAPTION_TEXT_RGBA,
+               stroke_width=CAPTION_STROKE_WIDTH, stroke_fill=CAPTION_STROKE_RGBA)
         y += int(size * 1.22)
 
 

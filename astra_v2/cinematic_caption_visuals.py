@@ -12,6 +12,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
+from astra_v2.caption_style import (CAPTION_BG_RGBA, CAPTION_STROKE_RGBA,
+                                    CAPTION_STROKE_WIDTH)
+
 WIDTH, HEIGHT = 1080, 1920
 
 
@@ -482,7 +485,7 @@ def create_scene_plate(phrase: str, output: str | Path, index: int = 0,
 
 
 def create_floating_caption(phrase: str, output: str | Path, index: int = 0) -> Path:
-    """Create transparent, shadowed text with no opaque card or lower-third strip."""
+    """Shadowed text on a 70%-transparent background plate (alpha 77/255)."""
     target = Path(output)
     target.parent.mkdir(parents=True, exist_ok=True)
     overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
@@ -520,13 +523,19 @@ def create_floating_caption(phrase: str, output: str | Path, index: int = 0) -> 
     # Alternate between two safe floating positions; never reserve a fixed strip.
     y = 1040 + (index % 3 - 1) * 92
     y = min(max(820, y), HEIGHT - block_height - 250)
+    widths = [draw.textbbox((0, 0), line, font=font)[2] for line in lines]
+    plate_w = max(widths) + 72
+    draw.rounded_rectangle(
+        ((WIDTH - plate_w) // 2, y - 26, (WIDTH + plate_w) // 2,
+         y + block_height + 18), radius=30, fill=CAPTION_BG_RGBA)
     for line in lines:
         box = draw.textbbox((0, 0), line, font=font)
         x = (WIDTH - (box[2] - box[0])) // 2
         draw.text((x+3, y+5), line, font=font, fill=(0, 0, 0, 185),
                   stroke_width=5, stroke_fill=(0, 0, 0, 150))
         draw.text((x, y), line, font=font, fill=(250, 252, 255, 255),
-                  stroke_width=2, stroke_fill=(8, 16, 30, 210))
+                  stroke_width=CAPTION_STROKE_WIDTH,
+                  stroke_fill=CAPTION_STROKE_RGBA)
         y += line_height
     overlay.save(target, "PNG", optimize=True)
     return target
