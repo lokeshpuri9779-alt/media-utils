@@ -16959,6 +16959,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-65f3d6e726d2c3f9",
+      "video_id": "JAhhuIu9qk8",
+      "confirmed_at": "2027-01-01T18:41:58.011805+00:00",
+      "title": "The Fox and the Dawn Stop",
+      "plot_fingerprint": "b41f7825c098e1147be41e7858d9cca329a7a257dbc3a43343da14e3a13b05e9",
+      "story_beats": [
+        {
+          "headline": "HER REFLECTION ARRIVED FIRST",
+          "speech": "At 3:17 the train brought Nila the fox's own reflection, seated alone and mouthing a warning she could not hear. The reflection wore her exact worried expression.",
+          "visual": "fox",
+          "visual_prompt": "fox: At 3:17 the train brought Nila the fox's own reflection, seated alone and mouthing a warning she could not hear. The reflection wore her exact worried expression.",
+          "visual_intent": "At 3:17 the train brought Nila the fox's own reflection, seated alone and mouthing a warning she could not hear. The reflection wore her exact worried expression.",
+          "label": "SHE WAS ABOARD",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "LETTERS THAT REARRANGED",
+          "speech": "The timetable letters shuffled themselves into one sentence: the stranger could only leave if the train gained a dawn stop. No paw had touched the timetable board.",
+          "visual": "fox",
+          "visual_prompt": "fox: The timetable letters shuffled themselves into one sentence: the stranger could only leave if the train gained a dawn stop. No paw had touched the timetable board.",
+          "visual_intent": "The timetable letters shuffled themselves into one sentence: the stranger could only leave if the train gained a dawn stop. No paw had touched the timetable board.",
+          "label": "ONE CONDITION",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "INK THAT WOULD NOT DRY",
+          "speech": "Every timetable Nila printed smudged back to 3:17, until she wrote the new stop by paw in gold ink. Gold ink glittered wetly in her lantern light.",
+          "visual": "fox",
+          "visual_prompt": "fox: Every timetable Nila printed smudged back to 3:17, until she wrote the new stop by paw in gold ink. Gold ink glittered wetly in her lantern light.",
+          "visual_intent": "Every timetable Nila printed smudged back to 3:17, until she wrote the new stop by paw in gold ink. Gold ink glittered wetly in her lantern light.",
+          "label": "WRITTEN BY PAW",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "MORNING AT LAST",
+          "speech": "The train rolled into ordinary sunrise with the stranger's seat finally empty, but the timetable printed one more stop: tomorrow. Sunlight warmed the platform for the first time.",
+          "visual": "fox",
+          "visual_prompt": "fox: The train rolled into ordinary sunrise with the stranger's seat finally empty, but the timetable printed one more stop: tomorrow. Sunlight warmed the platform for the first time.",
+          "visual_intent": "The train rolled into ordinary sunrise with the stranger's seat finally empty, but the timetable printed one more stop: tomorrow. Sunlight warmed the platform for the first time.",
+          "label": "TOMORROW AGAIN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
