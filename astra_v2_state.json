@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 11,
-  "confirmed_today": 10,
+  "confirmed_today": 11,
   "last_attempt_at": "2027-01-01T11:57:40.432778+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18648,18 +18648,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "zsGtibzL118": {
-      "content_id": "rayvan-openrouter-f6975a23307b13d1a850",
+    },
+    "rayvan-openrouter-f6975a23307b13d1a850": {
+      "video_id": "zsGtibzL118",
+      "confirmed_at": "2027-01-01T11:59:49.515569+00:00",
       "title": "The Rabbit Who Rang the Bell Backwards",
-      "day": "2027-01-01",
-      "attempt_id": "badb869deaec42f5b04f082cefe137f5",
-      "uploaded_at": "2027-01-01T11:57:41.953554+00:00",
-      "expires_at": "2027-01-04T11:57:41.953556+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T11:57:41.953554+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "68b32409fe8bc998bee72c813bee18cbcd91f7490ef687cd5a5b0da15b6bb7ee",
       "story_beats": [
@@ -18730,9 +18726,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37917,7 +37914,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-01T11:35:11.699738+00:00",
+  "last_reconciliation_at": "2027-01-01T11:59:49.027418+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-01T09:47:08.380716+00:00",

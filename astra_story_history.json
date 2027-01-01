@@ -16767,6 +16767,82 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-f6975a23307b13d1a850",
+      "video_id": "zsGtibzL118",
+      "confirmed_at": "2027-01-01T11:59:49.515569+00:00",
+      "title": "The Rabbit Who Rang the Bell Backwards",
+      "plot_fingerprint": "68b32409fe8bc998bee72c813bee18cbcd91f7490ef687cd5a5b0da15b6bb7ee",
+      "story_beats": [
+        {
+          "headline": "The Bell Rings Too Soon",
+          "speech": "\"That's not the fog bell. That's the wrong note.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands on a wooden dock in a harbor, ears flat, staring up at a brass bell swaying on its post as fog curls over the water.",
+          "story_environment": "harbor",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Otter's Lantern Drifts",
+          "speech": "\"My lantern's loose! The tide's got it!\"",
+          "visual": "otter",
+          "visual_prompt": "An otter in a harbor clings to a mooring post while a small lantern on a floating board drifts away from the dock into thick fog.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rabbit Finds a Key",
+          "speech": "\"A key? In the bell rope? Who wedged this here?\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit in a harbor pulls a small brass key from a knot in the bell rope, holding it up to the foggy light.",
+          "story_environment": "harbor",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Otter Calls Back",
+          "speech": "\"Ring it again! I can't see the dock!\"",
+          "visual": "otter",
+          "visual_prompt": "An otter in a harbor paddles toward the sound of the bell, one paw raised, eyes squinting through fog.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rabbit Rings the Wrong Way",
+          "speech": "\"If I pull the rope, the clapper sticks. But if I push the key in—\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit in a harbor presses the brass key into the bell's clapper, making the bell swing and ring a clear, steady note.",
+          "story_environment": "harbor",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Lantern Turns Back",
+          "speech": "\"There! The light's coming back!\"",
+          "visual": "otter",
+          "visual_prompt": "An otter in a harbor grabs the drifting lantern board and pulls it back toward the dock as the fog begins to thin.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
