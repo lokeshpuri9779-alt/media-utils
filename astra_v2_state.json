@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "day": "2027-01-01",
+  "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 13,
-  "confirmed_today": 13,
-  "last_attempt_at": "2027-01-01T14:20:50.084363+00:00",
+  "attempts": 1,
+  "confirmed_today": 0,
+  "last_attempt_at": "2027-01-01T18:39:50.198978+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -18851,7 +18851,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "JAhhuIu9qk8": {
+      "content_id": "rayvan-forge-65f3d6e726d2c3f9",
+      "title": "The Fox and the Dawn Stop",
+      "day": "2027-01-02",
+      "attempt_id": "6e8727080f964b67aa27544d3e1b7e7d",
+      "uploaded_at": "2027-01-01T18:39:52.158771+00:00",
+      "expires_at": "2027-01-04T18:39:52.158772+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "b41f7825c098e1147be41e7858d9cca329a7a257dbc3a43343da14e3a13b05e9",
+      "story_beats": [
+        {
+          "headline": "HER REFLECTION ARRIVED FIRST",
+          "speech": "At 3:17 the train brought Nila the fox's own reflection, seated alone and mouthing a warning she could not hear. The reflection wore her exact worried expression.",
+          "visual": "fox",
+          "visual_prompt": "fox: At 3:17 the train brought Nila the fox's own reflection, seated alone and mouthing a warning she could not hear. The reflection wore her exact worried expression.",
+          "visual_intent": "At 3:17 the train brought Nila the fox's own reflection, seated alone and mouthing a warning she could not hear. The reflection wore her exact worried expression.",
+          "label": "SHE WAS ABOARD",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "LETTERS THAT REARRANGED",
+          "speech": "The timetable letters shuffled themselves into one sentence: the stranger could only leave if the train gained a dawn stop. No paw had touched the timetable board.",
+          "visual": "fox",
+          "visual_prompt": "fox: The timetable letters shuffled themselves into one sentence: the stranger could only leave if the train gained a dawn stop. No paw had touched the timetable board.",
+          "visual_intent": "The timetable letters shuffled themselves into one sentence: the stranger could only leave if the train gained a dawn stop. No paw had touched the timetable board.",
+          "label": "ONE CONDITION",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "INK THAT WOULD NOT DRY",
+          "speech": "Every timetable Nila printed smudged back to 3:17, until she wrote the new stop by paw in gold ink. Gold ink glittered wetly in her lantern light.",
+          "visual": "fox",
+          "visual_prompt": "fox: Every timetable Nila printed smudged back to 3:17, until she wrote the new stop by paw in gold ink. Gold ink glittered wetly in her lantern light.",
+          "visual_intent": "Every timetable Nila printed smudged back to 3:17, until she wrote the new stop by paw in gold ink. Gold ink glittered wetly in her lantern light.",
+          "label": "WRITTEN BY PAW",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "MORNING AT LAST",
+          "speech": "The train rolled into ordinary sunrise with the stranger's seat finally empty, but the timetable printed one more stop: tomorrow. Sunlight warmed the platform for the first time.",
+          "visual": "fox",
+          "visual_prompt": "fox: The train rolled into ordinary sunrise with the stranger's seat finally empty, but the timetable printed one more stop: tomorrow. Sunlight warmed the platform for the first time.",
+          "visual_intent": "The train rolled into ordinary sunrise with the stranger's seat finally empty, but the timetable printed one more stop: tomorrow. Sunlight warmed the platform for the first time.",
+          "label": "TOMORROW AGAIN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37998,6 +38062,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-01T14:20:51.684867+00:00",
       "video_id": "wXDhwIIgiR4"
+    },
+    "rayvan-forge-65f3d6e726d2c3f9": {
+      "title": "The Fox and the Dawn Stop",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "b41f7825c098e1147be41e7858d9cca329a7a257dbc3a43343da14e3a13b05e9",
+      "story_beats": [
+        {
+          "headline": "HER REFLECTION ARRIVED FIRST",
+          "speech": "At 3:17 the train brought Nila the fox's own reflection, seated alone and mouthing a warning she could not hear. The reflection wore her exact worried expression.",
+          "visual": "fox",
+          "visual_prompt": "fox: At 3:17 the train brought Nila the fox's own reflection, seated alone and mouthing a warning she could not hear. The reflection wore her exact worried expression.",
+          "visual_intent": "At 3:17 the train brought Nila the fox's own reflection, seated alone and mouthing a warning she could not hear. The reflection wore her exact worried expression.",
+          "label": "SHE WAS ABOARD",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "LETTERS THAT REARRANGED",
+          "speech": "The timetable letters shuffled themselves into one sentence: the stranger could only leave if the train gained a dawn stop. No paw had touched the timetable board.",
+          "visual": "fox",
+          "visual_prompt": "fox: The timetable letters shuffled themselves into one sentence: the stranger could only leave if the train gained a dawn stop. No paw had touched the timetable board.",
+          "visual_intent": "The timetable letters shuffled themselves into one sentence: the stranger could only leave if the train gained a dawn stop. No paw had touched the timetable board.",
+          "label": "ONE CONDITION",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "INK THAT WOULD NOT DRY",
+          "speech": "Every timetable Nila printed smudged back to 3:17, until she wrote the new stop by paw in gold ink. Gold ink glittered wetly in her lantern light.",
+          "visual": "fox",
+          "visual_prompt": "fox: Every timetable Nila printed smudged back to 3:17, until she wrote the new stop by paw in gold ink. Gold ink glittered wetly in her lantern light.",
+          "visual_intent": "Every timetable Nila printed smudged back to 3:17, until she wrote the new stop by paw in gold ink. Gold ink glittered wetly in her lantern light.",
+          "label": "WRITTEN BY PAW",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "MORNING AT LAST",
+          "speech": "The train rolled into ordinary sunrise with the stranger's seat finally empty, but the timetable printed one more stop: tomorrow. Sunlight warmed the platform for the first time.",
+          "visual": "fox",
+          "visual_prompt": "fox: The train rolled into ordinary sunrise with the stranger's seat finally empty, but the timetable printed one more stop: tomorrow. Sunlight warmed the platform for the first time.",
+          "visual_intent": "The train rolled into ordinary sunrise with the stranger's seat finally empty, but the timetable printed one more stop: tomorrow. Sunlight warmed the platform for the first time.",
+          "label": "TOMORROW AGAIN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-01T18:39:50.198879+00:00",
+      "reserved_at": "2027-01-01T18:39:50.198879+00:00",
+      "expires_at": "2027-01-02T00:39:50.198879+00:00",
+      "attempt_id": "6e8727080f964b67aa27544d3e1b7e7d",
+      "result": "accepted",
+      "outcome_at": "2027-01-01T18:39:52.158638+00:00",
+      "video_id": "JAhhuIu9qk8"
     }
   },
   "needs_review": {},
@@ -38074,15 +38202,24 @@
       "outcome": "accepted",
       "video_id": "wXDhwIIgiR4",
       "updated_at": "2027-01-01T14:20:51.684867+00:00"
+    },
+    {
+      "attempt_id": "6e8727080f964b67aa27544d3e1b7e7d",
+      "content_id": "rayvan-forge-65f3d6e726d2c3f9",
+      "started_at": "2027-01-01T18:39:50.198879+00:00",
+      "expires_at": "2027-01-02T00:39:50.198879+00:00",
+      "outcome": "accepted",
+      "video_id": "JAhhuIu9qk8",
+      "updated_at": "2027-01-01T18:39:52.158638+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-01T14:18:31.549499+00:00",
+  "last_preflight_at": "2027-01-01T18:37:21.981463+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-01T14:20:52.427543+00:00",
+    "at": "2027-01-01T18:39:52.882056+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -38101,7 +38238,7 @@
   },
   "last_feedback_attempt_at": "2027-01-01T09:47:08.380716+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-01T14:20:52.427486+00:00",
+    "at": "2027-01-01T18:39:52.882004+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -38112,21 +38249,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-01T14:20:52.427533+00:00",
+    "at": "2027-01-01T18:39:52.882048+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-01T14:19:12.622559+00:00",
+    "at": "2027-01-01T18:37:48.953661+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-913d34869cf6185f",
-    "video_url": "https://www.youtube.com/watch?v=wXDhwIIgiR4",
+    "content_id": "rayvan-forge-65f3d6e726d2c3f9",
+    "video_url": "https://www.youtube.com/watch?v=JAhhuIu9qk8",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-01T14:20:52.426516+00:00",
+    "at": "2027-01-01T18:39:52.880956+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -38138,33 +38275,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-01T14:20:52.427314+00:00",
+    "at": "2027-01-01T18:39:52.881852+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 20,
+        "eligible": 19,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 181
+        "total": 180
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 181,
+        "before": 180,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 142,
+        "remaining": 141,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 142,
-        "remaining": 20
+        "pool": 141,
+        "remaining": 19
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,

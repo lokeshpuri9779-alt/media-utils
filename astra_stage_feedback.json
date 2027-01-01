@@ -2,28 +2,6 @@
   "schema_version": 1,
   "events": [
     {
-      "at": "2026-10-31T17:10:12.765084+00:00",
-      "stage": "quality",
-      "element": "candidate_selection",
-      "outcome": "fail",
-      "evidence": {
-        "reason": "no_approved_original_story_available"
-      },
-      "proposed_action": "Diagnose story supply and creative gate failures",
-      "candidate_id": ""
-    },
-    {
-      "at": "2026-10-31T17:31:57.927600+00:00",
-      "stage": "quality",
-      "element": "candidate_selection",
-      "outcome": "fail",
-      "evidence": {
-        "reason": "no_approved_original_story_available"
-      },
-      "proposed_action": "Diagnose story supply and creative gate failures",
-      "candidate_id": ""
-    },
-    {
       "at": "2026-10-31T18:03:27.174542+00:00",
       "stage": "quality",
       "element": "candidate_selection",
@@ -7414,6 +7392,39 @@
       },
       "proposed_action": "",
       "candidate_id": "rayvan-forge-913d34869cf6185f"
+    },
+    {
+      "at": "2027-01-01T18:39:50.127634+00:00",
+      "stage": "quality",
+      "element": "creative_director",
+      "outcome": "pass",
+      "evidence": {
+        "scores": {
+          "hook": 94.0,
+          "retention": 92.0,
+          "visual": 100.0,
+          "pacing": 100.0,
+          "audio": 96.37,
+          "captions": 97.2,
+          "novelty": 100.0,
+          "coherence": 92.0,
+          "technical": 100.0
+        }
+      },
+      "proposed_action": "",
+      "candidate_id": "rayvan-forge-65f3d6e726d2c3f9"
+    },
+    {
+      "at": "2027-01-01T18:39:50.133226+00:00",
+      "stage": "render",
+      "element": "studio_render",
+      "outcome": "pass",
+      "evidence": {
+        "duration": 38.067,
+        "renderer": "studio-7.3.1"
+      },
+      "proposed_action": "",
+      "candidate_id": "rayvan-forge-65f3d6e726d2c3f9"
     }
   ],
   "stage_counts": {
@@ -7514,7 +7525,7 @@
       "regressed": 0
     },
     "render": {
-      "pass": 74,
+      "pass": 75,
       "fail": 0,
       "skip": 0,
       "unknown": 0,
@@ -7522,8 +7533,8 @@
       "regressed": 0
     },
     "quality": {
-      "pass": 74,
-      "fail": 452,
+      "pass": 75,
+      "fail": 450,
       "skip": 0,
       "unknown": 0,
       "improved": 0,
