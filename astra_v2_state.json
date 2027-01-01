@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 13,
-  "confirmed_today": 12,
+  "confirmed_today": 13,
   "last_attempt_at": "2027-01-01T14:20:50.084363+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18788,18 +18788,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "wXDhwIIgiR4": {
-      "content_id": "rayvan-forge-913d34869cf6185f",
+    },
+    "rayvan-forge-913d34869cf6185f": {
+      "video_id": "wXDhwIIgiR4",
+      "confirmed_at": "2027-01-01T14:23:22.268047+00:00",
       "title": "The Fox and the Tiny Station",
-      "day": "2027-01-01",
-      "attempt_id": "56571df216e445e9a7b1da80c3d46518",
-      "uploaded_at": "2027-01-01T14:20:51.685029+00:00",
-      "expires_at": "2027-01-04T14:20:51.685032+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T14:20:51.685029+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "5f9da225c9c3694a3eb88985d3b43b048d944969295fc4ab87e69e2f7e8854e5",
       "story_beats": [
@@ -18852,9 +18848,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -38185,7 +38182,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-01T14:05:17.368034+00:00",
+  "last_reconciliation_at": "2027-01-01T14:23:21.747421+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-01T09:47:08.380716+00:00",

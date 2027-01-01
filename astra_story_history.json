@@ -16901,6 +16901,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-913d34869cf6185f",
+      "video_id": "wXDhwIIgiR4",
+      "confirmed_at": "2027-01-01T14:23:22.268047+00:00",
+      "title": "The Fox and the Tiny Station",
+      "plot_fingerprint": "5f9da225c9c3694a3eb88985d3b43b048d944969295fc4ab87e69e2f7e8854e5",
+      "story_beats": [
+        {
+          "headline": "A SUITCASE THAT HUMMED",
+          "speech": "The stranger left one humming suitcase on Nila the fox's platform, and its latch clicked open entirely by itself. A faint melody leaked from its seams.",
+          "visual": "fox",
+          "visual_prompt": "fox: The stranger left one humming suitcase on Nila the fox's platform, and its latch clicked open entirely by itself. A faint melody leaked from its seams.",
+          "visual_intent": "The stranger left one humming suitcase on Nila the fox's platform, and its latch clicked open entirely by itself. A faint melody leaked from its seams.",
+          "label": "IT OPENED ITSELF",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A STATION IN MINIATURE",
+          "speech": "Inside sat a perfect tiny station, where a miniature train circled a platform no bigger than her ledger page. Tiny lamps glowed along its miniature platform.",
+          "visual": "fox",
+          "visual_prompt": "fox: Inside sat a perfect tiny station, where a miniature train circled a platform no bigger than her ledger page. Tiny lamps glowed along its miniature platform.",
+          "visual_intent": "Inside sat a perfect tiny station, where a miniature train circled a platform no bigger than her ledger page. Tiny lamps glowed along its miniature platform.",
+          "label": "A TINY PLATFORM",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SMALL TRAIN, REAL SIGNALS",
+          "speech": "When the tiny train stopped, the real signal outside turned red, and the waiting 3:17 shuddered along the rails. The whole station trembled under her paws.",
+          "visual": "fox",
+          "visual_prompt": "fox: When the tiny train stopped, the real signal outside turned red, and the waiting 3:17 shuddered along the rails. The whole station trembled under her paws.",
+          "visual_intent": "When the tiny train stopped, the real signal outside turned red, and the waiting 3:17 shuddered along the rails. The whole station trembled under her paws.",
+          "label": "SIGNALS LINKED",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHE WAVED IT THROUGH",
+          "speech": "Nila waved the tiny train onward, the real one departed safely, but a tiny fox now waited on the miniature platform. It carried a ticket dated tomorrow.",
+          "visual": "fox",
+          "visual_prompt": "fox: Nila waved the tiny train onward, the real one departed safely, but a tiny fox now waited on the miniature platform. It carried a ticket dated tomorrow.",
+          "visual_intent": "Nila waved the tiny train onward, the real one departed safely, but a tiny fox now waited on the miniature platform. It carried a ticket dated tomorrow.",
+          "label": "A TINY FOX",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
