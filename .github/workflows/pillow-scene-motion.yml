@@ -11,10 +11,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
-      - run: python -m pip install 'Pillow>=10,<12'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
+      - run: python -m pip install 'Pillow>=10,<13'
       - run: python -m unittest discover -s tests -p 'test_pillow_scene_motion.py' -v
       - run: python -m py_compile studio_renderer.py astra_v2/pillow_scene_motion.py

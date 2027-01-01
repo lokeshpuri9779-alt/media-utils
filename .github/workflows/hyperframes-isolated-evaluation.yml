@@ -28,12 +28,12 @@ jobs:
     timeout-minutes: 35
     steps:
       - name: Checkout ASTRA without persisting credentials
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Checkout pinned HyperFrames identity files
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: heygen-com/hyperframes
           ref: afa289a529646452fb9b69e71abe132c6bcf5f24
@@ -44,7 +44,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22.19.0'
 
@@ -142,7 +142,7 @@ jobs:
 
       - name: Upload isolated evaluation evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-hyperframes-isolated-evaluation
           path: runtime-artifacts/hyperframes/
