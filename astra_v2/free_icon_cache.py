@@ -6,8 +6,11 @@ requests during import and never downloads an unbounded repository archive.
 import hashlib
 import json
 import re
+import urllib.error
 import urllib.request
 from pathlib import Path
+
+from astra_v2.retry import call_with_backoff
 
 BASE = "https://raw.githubusercontent.com/lucide-icons/lucide/main/icons/"
 LICENSE = "ISC"
@@ -44,9 +47,20 @@ def download_icons(cache_dir="asset_cache/lucide", names=NAMES, limit=120):
             if dest.exists():
                 data=dest.read_bytes()
             else:
-                request=urllib.request.Request(BASE+name+".svg",headers={"User-Agent":"ASTRA-asset-cache/1.0"})
-                with urllib.request.urlopen(request,timeout=8) as response:
-                    data=response.read(100_001)
+                # Idempotent GET of a static asset: safe to retry with
+                # backoff on transient network/5xx/429 failures. Invalid
+                # content (ValueError) and other 4xx are not retried.
+                def fetch(name=name):
+                    request=urllib.request.Request(BASE+name+".svg",headers={"User-Agent":"ASTRA-asset-cache/1.0"})
+                    with urllib.request.urlopen(request,timeout=8) as response:
+                        return response.read(100_001)
+                def retryable(exc):
+                    if isinstance(exc, urllib.error.HTTPError):
+                        return exc.code == 429 or exc.code >= 500
+                    return True
+                data=call_with_backoff(fetch, attempts=3,
+                                       retryable_exceptions=(OSError,),
+                                       is_retryable=retryable)
                 if len(data)>100_000 or b"<svg" not in data[:500] or b"</svg>" not in data:
                     raise ValueError("invalid or oversized SVG")
                 dest.write_bytes(data)

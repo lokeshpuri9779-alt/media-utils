@@ -38,14 +38,128 @@ def _report_rows(report: dict) -> list[dict]:
     return [dict(zip(headers, row)) for row in report.get("rows") or []]
 
 
-def _report_error(exc: Exception) -> dict:
-    # Never persist exception strings, request URLs, headers or tokens.
-    result = {"status": "error", "error_type": type(exc).__name__}
+_SAFE_REASON = re.compile(r"^[A-Za-z0-9_.-]{1,64}$")
+
+# Last credential-selection diagnostics (source names + outcomes only, never
+# token values). _credential() populates this so callers can distinguish
+# "no token stored" from "token revoked" from "scope missing" instead of
+# collapsing every failure into awaiting_scope.
+LAST_CREDENTIAL_ATTEMPTS: list[dict] = []
+
+
+def _google_error_reason(exc: Exception) -> str | None:
+    """Extract only Google's machine-readable reason/status, never the message.
+
+    Messages can embed project numbers/URLs; reason codes such as
+    SERVICE_DISABLED or ACCESS_TOKEN_SCOPE_INSUFFICIENT are safe and are
+    exactly what an operator needs to act.
+    """
+    if not isinstance(exc, httpx.HTTPStatusError):
+        return None
+    try:
+        body = exc.response.json()
+    except (ValueError, TypeError):
+        return None
+    error = body.get("error") if isinstance(body, dict) else None
+    candidates = []
+    if isinstance(error, dict):
+        # Detailed reason (SERVICE_DISABLED) beats generic status
+        # (PERMISSION_DENIED); status is only a fallback.
+        details = error.get("details")
+        if isinstance(details, list):
+            for detail in details:
+                if isinstance(detail, dict):
+                    candidates.append(detail.get("reason"))
+        errors = error.get("errors")
+        if isinstance(errors, list):
+            for item in errors:
+                if isinstance(item, dict):
+                    candidates.append(item.get("reason"))
+        candidates.append(error.get("status"))
+    elif isinstance(error, str):
+        candidates.append(error)  # OAuth token endpoint: {"error": "invalid_grant"}
+    for candidate in candidates:
+        if isinstance(candidate, str) and _SAFE_REASON.match(candidate):
+            return candidate
+    return None
+
+
+def classify_error(exc: Exception) -> dict:
+    """Fail-closed classification: unknown stays unknown, never success."""
+    result = {"error_type": type(exc).__name__, "failure_class": "unknown",
+              "scope_hint": None}
+    reason = _google_error_reason(exc)
+    if reason:
+        result["google_reason"] = reason
     if isinstance(exc, httpx.HTTPStatusError):
         code = exc.response.status_code
         result["http_status"] = code
-        result["status"] = "permission_error" if code in (401, 403) else "error"
+        upper = (reason or "").upper()
+        if upper in {"SERVICE_DISABLED", "ACCESSNOTCONFIGURED"} or "disabled" in upper.lower():
+            result["failure_class"] = "api_disabled"
+            result["scope_hint"] = ("Enable the YouTube Analytics API and YouTube "
+                                    "Reporting API in the Google Cloud project that "
+                                    "owns the OAuth client.")
+        elif upper in {"ACCESS_TOKEN_SCOPE_INSUFFICIENT", "INSUFFICIENTPERMISSIONS",
+                       "INSUFFICIENT_PERMISSION"}:
+            result["failure_class"] = "scope_insufficient"
+            result["scope_hint"] = ("Re-authorise with yt-analytics.readonly scope; "
+                                    "the stored token was granted without it.")
+        elif upper in {"INVALID_GRANT", "INVALID_CLIENT", "UNAUTHORIZED_CLIENT"}:
+            result["failure_class"] = "credential_invalid"
+            result["scope_hint"] = ("Stored refresh token/client was rejected "
+                                    "(revoked, expired or mismatched client); "
+                                    "re-authorise as channel owner.")
+        elif code in (401, 403):
+            result["failure_class"] = "permission"
+            result["scope_hint"] = ("403/401 without a machine-readable reason: check "
+                                    "API enablement, granted scopes and channel ownership.")
+        elif code == 429:
+            result["failure_class"] = "quota"
+        elif code >= 500:
+            result["failure_class"] = "upstream"
+    elif isinstance(exc, httpx.HTTPError):
+        result["failure_class"] = "network"
     return result
+
+
+def _report_error(exc: Exception) -> dict:
+    # Never persist exception strings, request URLs, headers or tokens.
+    result = {"status": "error", **classify_error(exc)}
+    if result.get("http_status") in (401, 403):
+        result["status"] = "permission_error"
+    if result["failure_class"] == "api_disabled":
+        result["status"] = "api_disabled"
+    elif result["failure_class"] == "scope_insufficient":
+        result["status"] = "awaiting_scope"
+    elif result["failure_class"] == "credential_invalid":
+        result["status"] = "credential_error"
+    return result
+
+
+def credential_status_from_attempts(attempts: list[dict]) -> tuple[str, str]:
+    """Map credential attempts to a distinct, actionable status.
+
+    awaiting_scope is reserved for genuinely missing token/scope; a stored
+    token that Google rejects is credential_error, not awaiting_scope.
+    """
+    outcomes = {a.get("outcome") for a in attempts}
+    if "credential_invalid" in outcomes or "token_refresh_error" in outcomes:
+        return ("credential_error",
+                "A stored refresh token was rejected by Google (see "
+                "credential_attempts); re-authorise as channel owner. "
+                "Analytics data was not validated.")
+    if "missing_client_credentials" in outcomes:
+        return ("credential_error",
+                "OAuth client id/secret env vars are missing for a stored "
+                "token; analytics data was not validated.")
+    if "scope_missing" in outcomes:
+        return ("awaiting_scope",
+                "Stored token(s) lack yt-analytics.readonly; re-authorise "
+                "with that scope. No Analytics report was validated.")
+    return ("awaiting_scope",
+            "No stored credential with a candidate read scope; no Analytics "
+            "report was validated.")
 
 
 def _access_token(refresh_token: str, client_id: str | None = None,
@@ -84,22 +198,42 @@ def _credential(required_any: set[str], candidates) -> tuple[str, str, set[str]]
     touching the working upload client.
     """
     seen = set()
+    attempts: list[dict] = []
+    LAST_CREDENTIAL_ATTEMPTS.clear()
     for candidate in candidates:
         source, refresh_token = candidate[:2]
         client_id = candidate[2] if len(candidate) > 2 else None
         client_secret = candidate[3] if len(candidate) > 3 else None
         refresh_token = (refresh_token or "").strip()
         fingerprint = (refresh_token, client_id or "", client_secret or "")
-        if not refresh_token or fingerprint in seen:
+        if not refresh_token:
+            attempts.append({"source": source, "outcome": "missing_token"})
+            continue
+        if fingerprint in seen:
+            attempts.append({"source": source, "outcome": "duplicate_token"})
             continue
         seen.add(fingerprint)
         try:
             token = _access_token(refresh_token, client_id, client_secret)
             scopes = _token_scopes(token)
-        except (httpx.HTTPError, RuntimeError):
+        except (httpx.HTTPError, RuntimeError) as exc:
+            info = classify_error(exc)
+            if isinstance(exc, RuntimeError) and "Missing OAuth" in str(exc):
+                outcome = "missing_client_credentials"
+            elif info["failure_class"] == "credential_invalid":
+                outcome = "credential_invalid"
+            else:
+                outcome = "token_refresh_error"
+            attempts.append({"source": source, "outcome": outcome, **info})
             continue
         if scopes.intersection(required_any):
+            attempts.append({"source": source, "outcome": "ok"})
+            LAST_CREDENTIAL_ATTEMPTS.extend(attempts)
             return token, source, scopes
+        attempts.append({"source": source, "outcome": "scope_missing",
+                         "scope_hint": "Token granted without required scope(s): "
+                                       + ", ".join(sorted(required_any))})
+    LAST_CREDENTIAL_ATTEMPTS.extend(attempts)
     return None
 
 
@@ -284,6 +418,7 @@ def refresh_analytics(data: dict, now: datetime, force: bool = False) -> bool:
         print("Private analytics:", state["status"], "| no report requested")
         return True
 
+    LAST_CREDENTIAL_ATTEMPTS.clear()
     credential = _credential(
         {"https://www.googleapis.com/auth/youtube.readonly",
          "https://www.googleapis.com/auth/yt-analytics.readonly"},
@@ -293,9 +428,13 @@ def refresh_analytics(data: dict, now: datetime, force: bool = False) -> bool:
             ("existing-cloud-token", os.environ.get("YOUTUBE_REFRESH_TOKEN") or ""),
         ],
     )
+    state["credential_attempts"] = list(LAST_CREDENTIAL_ATTEMPTS)
     if not credential:
-        state["status"] = "awaiting_scope"
-        state["message"] = "No stored credential with a candidate read scope; no Analytics report was validated."
+        state["status"], state["message"] = credential_status_from_attempts(
+            state["credential_attempts"])
+        print("Private analytics:", state["status"],
+              "| attempts:", [(a.get("source"), a.get("outcome"))
+                              for a in state["credential_attempts"]])
         return True
     token, source, scopes = credential
     state["credential_source"] = source
@@ -360,7 +499,22 @@ def refresh_analytics(data: dict, now: datetime, force: bool = False) -> bool:
                    for name, r in entry["analytics_reports"].items()
                    if name in {"basic", "traffic_sources", "geography", "retention"} and r["status"] != "not_sampled"]
     if failures:
-        state["status"] = "partial" if state["queries_succeeded"] else "error"
+        classes = [f.get("failure_class") for f in failures]
+        dominant = max(set(classes), key=classes.count) if classes else None
+        state["dominant_failure_class"] = dominant
+        hints = [f.get("scope_hint") for f in failures if f.get("scope_hint")]
+        if hints:
+            state["scope_hint"] = hints[0]
+        if state["queries_succeeded"]:
+            state["status"] = "partial"
+        elif dominant == "api_disabled":
+            state["status"] = "api_disabled"
+        elif dominant == "scope_insufficient":
+            state["status"] = "awaiting_scope"
+        elif dominant == "credential_invalid":
+            state["status"] = "credential_error"
+        else:
+            state["status"] = "error"
     elif all_reports and all(r["status"] == "available" for r in all_reports):
         state["status"] = "active"
     else:
@@ -437,9 +591,11 @@ def manage_community(data: dict, now: datetime) -> bool:
             ("existing-cloud-token", os.environ.get("YOUTUBE_REFRESH_TOKEN") or ""),
         ],
     )
+    state["credential_attempts"] = list(LAST_CREDENTIAL_ATTEMPTS)
     if not credential:
+        status, _ = credential_status_from_attempts(state["credential_attempts"])
         state.update({
-            "status": "awaiting_scope",
+            "status": status,
             "checked_at": now.isoformat(),
             "message": "Stored GitHub OAuth tokens do not grant youtube.force-ssl; automatic replies remain disabled.",
         })

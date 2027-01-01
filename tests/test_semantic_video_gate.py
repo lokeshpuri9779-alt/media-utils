@@ -55,8 +55,11 @@ class SemanticVideoGateTests(unittest.TestCase):
         review_gate = source.index('review_required = os.getenv("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW"')
         queue_take = source.index("candidate = take(previous_ids | live_ids")
         self.assertLess(review_gate, queue_take)
-        self.assertIn("allow_long=False", source)
-        self.assertIn("dedicated_longform_lane_only", source)
+        # Long artifacts are consumed only when the 12h cadence is due;
+        # never rendered synchronously in the publisher.
+        self.assertIn("allow_long=bool(long_due)", source)
+        self.assertIn("preloaded_long_artifact_due", source)
+        self.assertNotIn("dedicated_longform_lane_only", source)
 
     def test_production_publisher_does_not_require_independent_video_review(self):
         workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/astra-v2-publish.yml").read_text()
@@ -221,13 +224,30 @@ class SemanticVideoGateTests(unittest.TestCase):
     def test_final_upload_interlock_is_before_reservation(self):
         source = (Path(__file__).resolve().parents[1] / "astra_v2/run.py").read_text()
         gate = source.index("ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW")
-        reservation = source.index('state.setdefault("reserved", {})[cid] = {')
+        # Reservation is created via the durable attempt ledger helper
+        # (begin_upload_attempt writes state["reserved"][cid]); accept the
+        # legacy inline form too so the ordering contract survives refactors.
+        reservation_markers = [
+            marker for marker in (
+                "begin_upload_attempt(state, cid,",
+                'state.setdefault("reserved", {})[cid] = {',
+            ) if marker in source
+        ]
+        self.assertTrue(reservation_markers, "no reservation creation found in run.py")
+        reservation = min(source.index(marker) for marker in reservation_markers)
         upload = source.index("video_id = youtube.upload(")
+        interlock = source.index(
+            'if review_required and not verification["verified"]:')
         self.assertLess(gate, reservation)
+        self.assertLess(interlock, reservation)
         self.assertLess(reservation, upload)
-        self.assertIn('if review_required and not verification["verified"]:', source)
+        # The interlock must skip (return) before any reservation/transfer,
+        # and the reservation must be durably persisted before upload starts.
+        skip = source.index('reason="semantic_video_review_"', interlock)
+        self.assertLess(skip, reservation)
+        persist = source.index("persist_state_verified(", reservation)
+        self.assertLess(persist, upload)
         self.assertIn('outcome="quality_skip"', source)
-        self.assertIn('reason="semantic_video_review_"', source)
         # No review secret is passed to the provider or stored in state.
         self.assertNotIn('state["semantic_review_key"]', source)
 

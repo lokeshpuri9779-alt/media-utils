@@ -1,0 +1,56 @@
+name: ASTRA Story Supply Replenishment Check
+
+# 09:30 IST daily (04:00 UTC): story supply health against durable
+# publisher state. Below low-water it emits an author-batch request
+# artifact for the evolution loop; it never auto-promotes unreviewed
+# drafts and never publishes.
+
+on:
+  schedule:
+    - cron: "0 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: astra-supply-replenishment
+  cancel-in-progress: false
+
+jobs:
+  supply:
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-test.txt
+      - name: Install pinned test dependencies
+        run: python -m pip install --disable-pip-version-check -r requirements-test.txt Pillow==11.3.0
+      - name: Supply health + replenishment decision
+        run: |
+          mkdir -p review-package/supply
+          git fetch origin astra-state || true
+          git show origin/astra-state:astra_v2_state.json \
+            > review-package/supply/state.json 2>/dev/null || \
+            echo '{}' > review-package/supply/state.json
+          python -m astra_v2.story_supply_health \
+            --history review-package/supply/state.json \
+            > review-package/supply/health.json || \
+            echo '{"status":"health_unavailable"}' > review-package/supply/health.json
+          remaining="$(python -c "import json;d=json.load(open('review-package/supply/health.json'));print(d.get('remaining', d.get('eligible', 0)))")"
+          python -m astra_v2.github_automation supply-decision \
+            --remaining "$remaining" > review-package/supply/decision.json
+          cat review-package/supply/decision.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: supply-decision-${{ github.run_id }}
+          path: review-package/supply/
+          retention-days: 14
+          if-no-files-found: error

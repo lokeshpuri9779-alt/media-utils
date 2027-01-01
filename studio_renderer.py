@@ -18,7 +18,7 @@ import subprocess
 import tempfile
 import wave
 from functools import lru_cache
-from threading import local
+from threading import local, Lock
 
 import httpx
 import numpy as np
@@ -655,32 +655,61 @@ def _sentence_pause_seconds(segment):
 
 
 def voice_plan(plan, genre, max_duration=None, voice_name='af_heart', voice_speed=1.04):
+    """Synthesize narration, fitting ``max_duration`` when one is given.
+
+    Fitting only ever speeds speech up within natural bounds (<=1.28) and
+    tightens sentence pauses; it never pads, slows, or truncates speech.
+    Without a cap, behaviour and speed are exactly as before.
+    """
+    from astra_v2.audio_mix import compress_silence, normalize_speech_rms, trim_silence
+    from astra_v2.narration_text import (
+        estimate_speech_seconds, fit_voice_speed, prepare_for_tts,
+        split_long_sentence)
     engine=voice_engine()
-    cursor=0.0
-    for s in plan:
-        spoken=str(s['speech']).strip()
-        segments=narration_segments(spoken)
-        if not segments:
-            raise RuntimeError('Empty narration; refusing to render a silent scene.')
-        rendered=[]
-        for index,segment in enumerate(segments):
-            samples, rate=engine.create(segment,voice=voice_name,speed=voice_speed,lang='en-us')
-            samples=np.asarray(samples,dtype=np.float32)
-            if rate!=RATE or len(samples)==0 or not np.isfinite(samples).all():
-                raise RuntimeError('Invalid narration audio; refusing to publish an incomplete video.')
-            rendered.append(samples)
-            if index < len(segments)-1:
-                rendered.append(np.zeros(int(_sentence_pause_seconds(segment)*RATE),dtype=np.float32))
-        samples=np.concatenate(rendered).astype(np.float32,copy=False)
-        # Normalize the complete scene, not each sentence, to preserve natural
-        # loudness variation within a line of narration.
-        peak=float(np.max(np.abs(samples)))
-        if peak>0: samples=samples*(.65/peak)
-        s.update(audio=samples,start=cursor,voice_start=cursor+.08,
-                 duration=max(float(s['min_duration']),len(samples)/RATE+.24))
-        s['end']=s['start']+s['duration']
-        cursor=s['end']
-    # Narration stays at its natural speed: never pad, slow, or truncate speech.
+    speed=float(voice_speed)
+    if max_duration:
+        estimated=sum(estimate_speech_seconds(str(s['speech']),speed)
+                      +.32 for s in plan)
+        speed=fit_voice_speed(speed,estimated,float(max_duration))
+
+    def render(speed, pause_scale):
+        cursor=0.0
+        for s in plan:
+            spoken=str(s['speech']).strip()
+            segments=[chunk for segment in narration_segments(spoken)
+                      for chunk in split_long_sentence(segment)]
+            if not segments:
+                raise RuntimeError('Empty narration; refusing to render a silent scene.')
+            rendered=[]
+            for index,segment in enumerate(segments):
+                samples, rate=engine.create(prepare_for_tts(segment),
+                                            voice=voice_name,speed=speed,lang='en-us')
+                samples=np.asarray(samples,dtype=np.float32)
+                if rate!=RATE or len(samples)==0 or not np.isfinite(samples).all():
+                    raise RuntimeError('Invalid narration audio; refusing to publish an incomplete video.')
+                # No dead air: trim chunk edges, compress internal gaps.
+                samples=compress_silence(trim_silence(samples,RATE),RATE)
+                rendered.append(samples)
+                if index < len(segments)-1:
+                    pause=max(.12,_sentence_pause_seconds(segment)*pause_scale)
+                    rendered.append(np.zeros(int(pause*RATE),dtype=np.float32))
+            samples=np.concatenate(rendered).astype(np.float32,copy=False)
+            # Consistent perceived level per scene by RMS, not peak, while
+            # preserving natural loudness variation within the scene.
+            samples=normalize_speech_rms(samples)
+            s.update(audio=samples,start=cursor,voice_start=cursor+.08,
+                     duration=max(float(s['min_duration']),len(samples)/RATE+.24))
+            s['end']=s['start']+s['duration']
+            cursor=s['end']
+        return cursor
+
+    cursor=render(speed,1.0)
+    if max_duration and cursor>float(max_duration) and speed<1.28:
+        # Estimate missed (Kokoro pace varies by voice/text): one bounded
+        # re-synthesis at the speed the measured duration actually needs.
+        retry=fit_voice_speed(speed,cursor,float(max_duration))
+        if retry>speed:
+            cursor=render(retry,.65)
     # Apply the 50–59 second cap to Shorts only; long-form timelines are exempt.
     if any(s.get('performance_short') for s in plan):
         from astra_v2.performance_short_contract import validate_rendered_duration
@@ -688,13 +717,51 @@ def voice_plan(plan, genre, max_duration=None, voice_name='af_heart', voice_spee
     return cursor
 
 
-def score_audio(plan, duration, genre, path):
-    """Procedural music, voice-aware ducking, stereo motion and soft transition hits."""
+def music_seed_for_plan(plan, genre):
+    """Deterministic per-story music seed from story identity.
+
+    Same story (same scene speech/headlines, same genre) always yields the
+    same seed, so re-renders are reproducible; different stories get
+    different beds instead of one identical track per genre (audit req. 5,
+    reused-content/originality risk). Pure function of plan content.
+    """
+    identity = [str(genre)]
+    for scene in plan or []:
+        if isinstance(scene, dict):
+            identity.append(str(scene.get('speech') or ''))
+            identity.append(str(scene.get('headline') or ''))
+    digest = hashlib.sha256('\x1f'.join(identity).encode('utf-8')).digest()
+    return int.from_bytes(digest[:8], 'little') % (2 ** 32)
+
+
+# Melody contours (semitone offsets) the seeded bed rotates between; all
+# stay inside the genre root palette so variation never turns dissonant.
+_MUSIC_PATTERNS = (
+    (0, 7, 12, 10, 0, 7, 15, 12),
+    (0, 3, 7, 12, 10, 7, 3, 7),
+    (12, 7, 3, 7, 0, 7, 10, 12),
+    (0, 12, 7, 10, 3, 7, 12, 15),
+    (7, 12, 15, 12, 10, 7, 3, 0),
+    (0, 7, 3, 10, 12, 10, 7, 3),
+)
+
+
+def score_audio(plan, duration, genre, path, seed=None):
+    """Procedural music, voice-aware ducking, stereo motion and soft transition hits.
+
+    ``seed=None`` derives a reproducible per-story seed from the plan
+    (see ``music_seed_for_plan``); pass an explicit int to pin a bed.
+    """
     n=int(math.ceil(duration*RATE)); t=np.arange(n,dtype=np.float32)/RATE
-    rng=np.random.default_rng(2104)
-    # Rounded synthesizer tones; different harmonic palette for each series.
+    resolved_seed = music_seed_for_plan(plan, genre) if seed is None else int(seed)
+    rng=np.random.default_rng(resolved_seed)
+    # Rounded synthesizer tones; different harmonic palette for each series,
+    # with seeded per-story transposition, contour and tempo variation.
     root={'space':146.832,'fiction':130.813,'tech':164.814,'football':146.832,'challenge':164.814,'current':155.563}[genre]
-    beat=60/(96 if genre in {'fiction','space'} else (128 if genre == 'current' else 112))
+    root *= 2 ** ((-2, 0, 0, 2, 3)[resolved_seed % 5] / 12)
+    pattern = _MUSIC_PATTERNS[(resolved_seed // 5) % len(_MUSIC_PATTERNS)]
+    tempo_factor = (0.94, 1.0, 1.0, 1.06)[(resolved_seed // 30) % 4]
+    beat=60/((96 if genre in {'fiction','space'} else (128 if genre == 'current' else 112)) * tempo_factor)
     phase=np.mod(t,beat)
     kick=np.sin(2*np.pi*(48*phase+20*(1-np.exp(-18*phase))/18))*np.exp(-phase*18)*.065
     melody=np.zeros(n,dtype=np.float32)
@@ -702,19 +769,21 @@ def score_audio(plan, duration, genre, path):
         start=int(i*beat/2*RATE); length=min(int(beat*.48*RATE),n-start)
         if length<=0: continue
         u=np.arange(length,dtype=np.float32)/RATE
-        note=root*2**([0,7,12,10,0,7,15,12][i%8]/12)
+        note=root*2**(pattern[i%8]/12)
         melody[start:start+length]+=(np.sin(2*np.pi*note*u)+.23*np.sin(4*np.pi*note*u))*np.exp(-u*13)*.027
     pad=(np.sin(2*np.pi*root*.5*t)+np.sin(2*np.pi*root*.5*1.5*t))*.015
-    music=(kick+melody+pad)*(.24 if genre == 'current' else .18)
-    duck=np.ones(n,dtype=np.float32)
+    # Bed level measured by RMS, not peak: the old x0.18 bed measured
+    # ~-52 dBFS RMS ducked vs ~-18 dBFS speech RMS (>30 dB under,
+    # effectively inaudible). x1.2 puts the ducked bed near -38 dBFS RMS,
+    # roughly 20 dB under speech, present in gaps after duck release.
+    music=(kick+melody+pad)*(1.5 if genre == 'current' else 1.2)
     speech=np.zeros(n,dtype=np.float32); fx=np.zeros(n,dtype=np.float32)
+    voice_windows=[]
     for s in plan:
         j=int(s['voice_start']*RATE); b=s['audio']; end=min(n,j+len(b))
         speech[j:end]+=b[:end-j]*1.08
-        # Smooth 80 ms attack/release on music ducking; no pumping on every word.
-        idx=np.arange(n,dtype=np.float32)/RATE
-        env=np.minimum(np.clip((idx-s['voice_start']+.08)/.08,0,1),np.clip((s['voice_start']+len(b)/RATE+.12-idx)/.12,0,1))
-        duck=np.minimum(duck,1-.70*env)
+        voice_windows.append((float(s['voice_start']),
+                              float(s['voice_start']+len(b)/RATE)))
         k=int(s['start']*RATE); size=min(int(.24*RATE),n-k)
         u=np.arange(size,dtype=np.float32)/RATE
         noise=rng.normal(0,1,size).astype(np.float32)
@@ -732,7 +801,11 @@ def score_audio(plan, duration, genre, path):
                     u=np.arange(size)/RATE
                     fx[pos:pos+size]+=np.sin(2*np.pi*740*u)*np.exp(-u*80)*.042
     fade=np.minimum(np.clip(t/.10,0,1),np.clip((duration-t)/.18,0,1))
-    backing=music*duck
+    from astra_v2.audio_mix import ducking_envelope, soft_cap
+    # Pre-duck 120 ms before each voice window, hold through short pauses,
+    # release over 500 ms: no pumping, bed returns in gaps.
+    backing=music*ducking_envelope(n,RATE,voice_windows,depth_db=7.0)
+    fx=soft_cap(fx,ceiling=.12)
     left=(speech+backing*(1+.09*np.sin(t*.8))+fx)*fade
     right=(speech+backing*(1-.09*np.sin(t*.8))+fx)*fade
     mixed=np.stack([left,right],axis=1)
@@ -741,7 +814,7 @@ def score_audio(plan, duration, genre, path):
     with wave.open(str(path),'wb') as f:
         f.setnchannels(2);f.setsampwidth(2);f.setframerate(RATE)
         f.writeframes((mixed*32767).astype('<i2').tobytes())
-    return {'peak_dbfs':round(20*math.log10(max(float(np.max(np.abs(mixed))),1e-9)),2),'voice':'Kokoro expressive profile','music':'subtle procedural bed'}
+    return {'peak_dbfs':round(20*math.log10(max(float(np.max(np.abs(mixed))),1e-9)),2),'voice':'Kokoro expressive profile','music':'subtle procedural bed','music_seed':resolved_seed}
 
 
 @lru_cache(maxsize=6)
@@ -1461,6 +1534,13 @@ def render_frame(plan,t,genre,total):
     # headline margins remain pixel-stable throughout the camera move.
     if genre == 'fiction':
         im = _apply_story_camera(im, s, u, float(s['end']) - float(s['start']))
+    # Opt-in animation/variety wiring (ASTRA_ANIMATION / ASTRA_VARIETY):
+    # pre-caption so captions/headline stay pixel-stable; identity when off.
+    if os.getenv('ASTRA_ANIMATION', '0') == '1' or os.getenv('ASTRA_VARIETY', '0') == '1':
+        from astra_v2.production_wiring import apply_production_animation
+        im = apply_production_animation(
+            im, s, u, float(s['end']) - float(s['start']),
+            genre=genre, index=index)
     d=ImageDraw.Draw(im)
     comparison_labels=s.get('comparison_labels') or []
     if len(comparison_labels)==2:
@@ -1688,12 +1768,57 @@ def prepare_media_cache(resolved, cache_dir='asset_cache'):
         out.append(r)
     return out
 
+# Fitted-media cache: composite_cached_asset runs per frame, but the fitted
+# result depends only on the cached file identity + fit mode + box. Caching
+# it avoids re-decoding and LANCZOS-resizing the same image ~1800 times per
+# Short. Cached images are read-only paste sources. ASTRA_ASSET_CACHE=0
+# disables it. Bounded; cleared wholesale when full (few assets per render).
+_FITTED_MEDIA_CACHE={}
+_FITTED_MEDIA_LOCK=Lock()
+_FITTED_MEDIA_CACHE_MAX=24
+
+
+def _fitted_cached_media(path,mode,box):
+    bw,bh=box[2]-box[0],box[3]-box[1]
+    cache_key=None
+    if os.environ.get('ASTRA_ASSET_CACHE','1')!='0':
+        try:
+            st=os.stat(path)
+            cache_key=(path,st.st_ino,st.st_size,st.st_mtime_ns,mode,box)
+        except OSError:
+            cache_key=None
+        if cache_key is not None:
+            with _FITTED_MEDIA_LOCK:
+                hit=_FITTED_MEDIA_CACHE.get(cache_key)
+            if hit is not None:
+                return hit
+    media=Image.open(path).convert('RGB')
+    if mode in {'contain','wide'}:
+        scale=min(bw/media.width,bh/media.height)
+        nw,nh=max(1,int(media.width*scale)),max(1,int(media.height*scale))
+        media=media.resize((nw,nh),Image.Resampling.LANCZOS)
+        stage=Image.new('RGB',(bw,bh),(5,8,14))
+        stage.paste(media,((bw-nw)//2,(bh-nh)//2))
+        media=stage
+    else:
+        scale=max(bw/media.width,bh/media.height)
+        nw,nh=max(1,int(media.width*scale)),max(1,int(media.height*scale))
+        media=media.resize((nw,nh),Image.Resampling.LANCZOS)
+        x=max(0,(nw-bw)//2); y=max(0,(nh-bh)//2)
+        media=media.crop((x,y,x+bw,y+bh))
+    if cache_key is not None:
+        with _FITTED_MEDIA_LOCK:
+            if len(_FITTED_MEDIA_CACHE)>=_FITTED_MEDIA_CACHE_MAX:
+                _FITTED_MEDIA_CACHE.clear()
+            _FITTED_MEDIA_CACHE[cache_key]=media
+    return media
+
+
 def composite_cached_asset(im,item,t=0.0,u=0.0,shot=None):
     """Composite only a previously validated cached image; malformed assets fail safely."""
     path=item.get('cache_image','')
     if not path or not os.path.isfile(path): return im
     try:
-        media=Image.open(path).convert('RGB')
         # Premium media occupies most of the vertical canvas. Diagrams and full
         # celestial discs use contain-fit so important information is never cropped.
         mode=str(item.get('media_fit') or 'cover')
@@ -1704,24 +1829,46 @@ def composite_cached_asset(im,item,t=0.0,u=0.0,shot=None):
             box=(0,165,1080,1505) if mode=='wide' else (0,125,1080,1515)
         else:
             box=(24,540,1056,1180) if mode=='wide' else (40,350,1040,1370)
-        bw,bh=box[2]-box[0],box[3]-box[1]
-        if mode in {'contain','wide'}:
-            scale=min(bw/media.width,bh/media.height)
-            nw,nh=max(1,int(media.width*scale)),max(1,int(media.height*scale))
-            media=media.resize((nw,nh),Image.Resampling.LANCZOS)
-            stage=Image.new('RGB',(bw,bh),(5,8,14))
-            stage.paste(media,((bw-nw)//2,(bh-nh)//2))
-            media=stage
-        else:
-            scale=max(bw/media.width,bh/media.height)
-            nw,nh=max(1,int(media.width*scale)),max(1,int(media.height*scale))
-            media=media.resize((nw,nh),Image.Resampling.LANCZOS)
-            x=max(0,(nw-bw)//2); y=max(0,(nh-bh)//2)
-            media=media.crop((x,y,x+bw,y+bh))
+        media=_fitted_cached_media(path,mode,box)
         im.paste(media,(box[0],box[1]))
     except Exception:
         return im
     return im
+
+
+# Encoder tuning (opt-in; production defaults unchanged).
+# Defaults preserve the historical single-threaded libx264 fast/CRF18 encode
+# exactly. Operators on free 2-vCPU runners may opt in via environment:
+#   ASTRA_ENCODER_THREADS=2     x264 threads (1-4)
+#   ASTRA_ENCODER_PRESET=veryfast  one of veryfast/faster/fast/medium
+#   ASTRA_ENCODER_CRF=18        16-19 only: never below the quality the
+#                               current fast-premium path already ships
+#                               (CRF19), so tuning cannot silently degrade
+#                               output below existing QA-accepted quality.
+_ENCODER_PRESETS=('veryfast','faster','fast','medium')
+
+
+def encoder_settings(frame_workers=1):
+    """Validated x264 settings; invalid opt-ins fail closed with ValueError."""
+    raw_threads=os.environ.get('ASTRA_ENCODER_THREADS','1')
+    try:
+        threads=int(raw_threads)
+    except (TypeError,ValueError) as exc:
+        raise ValueError('ASTRA_ENCODER_THREADS must be an integer') from exc
+    if not 1<=threads<=4:
+        raise ValueError('ASTRA_ENCODER_THREADS must be between 1 and 4')
+    preset=os.environ.get('ASTRA_ENCODER_PRESET','fast')
+    if preset not in _ENCODER_PRESETS:
+        raise ValueError('ASTRA_ENCODER_PRESET must be one of '+','.join(_ENCODER_PRESETS))
+    raw_crf=os.environ.get('ASTRA_ENCODER_CRF','18')
+    try:
+        crf=int(raw_crf)
+    except (TypeError,ValueError) as exc:
+        raise ValueError('ASTRA_ENCODER_CRF must be an integer') from exc
+    if not 16<=crf<=19:
+        raise ValueError('ASTRA_ENCODER_CRF must be between 16 and 19 (quality guardrail)')
+    return {'preset':preset,'crf':crf,'threads':threads,
+            'frame_workers':int(frame_workers)}
 
 
 def ingest_authorized_media(item, candidate, cache_dir='asset_cache'):
@@ -2098,6 +2245,20 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
         tmp=Path(tmp);audio=tmp/'mix.wav'
         audio_mix_started=_time.perf_counter()
         audio_info=score_audio(plan,duration,genre,audio)
+        # Two-pass linear loudnorm to -14 LUFS / -1.5 dBTP at 48 kHz
+        # (YouTube playback reference; single-pass dynamic loudnorm lands
+        # ~1 LU off). Falls back to the single-pass encode filter below.
+        audio_filter='loudnorm=I=-14:TP=-1.5:LRA=9,aresample=48000'
+        if os.environ.get('ASTRA_TWO_PASS_LOUDNORM','1')=='1':
+            try:
+                from astra_v2.audio_master import normalize_audio_file
+                mastered=tmp/'mix_mastered.wav'
+                audio_info['loudness']=normalize_audio_file(
+                    get_ffmpeg_exe(),audio,mastered)
+                audio=mastered; audio_filter='aresample=48000'
+            except Exception as exc:
+                audio_info['loudness']={'mode':'single_pass_fallback',
+                                        'error':str(exc)[:200]}
         audio_mix_seconds=_time.perf_counter()-audio_mix_started
         from astra_v2.pillow_scene_motion import render_scene_frame
         count=math.ceil(duration*FPS);actual_duration=count/FPS
@@ -2108,14 +2269,24 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
         ffmpeg_wait_seconds=0.0
         from astra_v2.parallel_frame_renderer import configured_frame_workers, ordered_parallel_map
         frame_workers=configured_frame_workers()
-        # Keep the single ordered encoder at one thread in both serial and
-        # parallel modes; this avoids CPU oversubscription and makes A/B output
-        # comparison independent of encoder thread scheduling.
+        # Keep the single ordered encoder at one thread by default in both
+        # serial and parallel modes; this avoids CPU oversubscription and
+        # makes A/B output comparison independent of encoder thread
+        # scheduling. encoder_settings() only changes this on explicit
+        # ASTRA_ENCODER_* opt-in, within quality guardrails.
+        encoder=encoder_settings(frame_workers)
         cmd=[get_ffmpeg_exe(),'-hide_banner','-loglevel','error','-y',
              '-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(FPS),'-i','pipe:0',
-             '-i',str(audio),'-map','0:v','-map','1:a','-c:v','libx264','-preset','fast','-crf','18',
-             '-threads','1','-pix_fmt','yuv420p','-c:a','aac','-b:a','192k',
-             '-af','loudnorm=I=-14:TP=-1.0:LRA=7','-movflags','+faststart','-shortest',str(out)]
+             '-i',str(audio),'-map','0:v','-map','1:a','-c:v','libx264',
+             '-preset',encoder['preset'],'-crf',str(encoder['crf']),
+             '-threads',str(encoder['threads']),'-pix_fmt','yuv420p','-c:a','aac','-b:a','384k',
+             '-ar','48000','-ac','2',
+             # Pad audio to the exact frame-count duration and cap output
+             # there instead of -shortest: mastered/AAC audio can land a
+             # few ms short of ceil(duration*FPS)/FPS, and -shortest then
+             # silently drops trailing video frames (decoded != reported).
+             '-af',f'{audio_filter},apad=whole_dur={actual_duration:.3f}',
+             '-movflags','+faststart','-t',f'{actual_duration:.3f}',str(out)]
         def compose_frame(index):
             frame_started=_time.perf_counter()
             frame=render_scene_frame(render_frame,plan,index/FPS,genre,duration)
@@ -2182,6 +2353,7 @@ def render_short(ch,out,still_dir=None,director_repair_pass=0,scene_surgery=None
                 'frame_composition_seconds':round(frame_composition_seconds,3),
                 'frame_render_wall_seconds':round(frame_render_wall_seconds,3),
                 'frame_worker_count':frame_workers,
+                'encoder':encoder,
                 'frame_source_sha256':frame_source_digest.hexdigest(),
                 'frame_pipe_write_seconds':round(frame_pipe_write_seconds,3),
                 'ffmpeg_finalize_seconds':round(ffmpeg_wait_seconds,3),

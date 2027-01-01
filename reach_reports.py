@@ -85,13 +85,17 @@ def refresh_reach(data, now, force=False):
          os.environ.get("YOUTUBE_COMMUNITY_CLIENT_ID", ""),
          os.environ.get("YOUTUBE_COMMUNITY_CLIENT_SECRET", "")),
     ]
+    from autonomy import LAST_CREDENTIAL_ATTEMPTS as _attempts
+    _attempts.clear()
     credential = _credential(
         {"https://www.googleapis.com/auth/yt-analytics.readonly",
          "https://www.googleapis.com/auth/yt-analytics-monetary.readonly"}, candidates)
+    from autonomy import LAST_CREDENTIAL_ATTEMPTS, credential_status_from_attempts
+    state["credential_attempts"] = list(LAST_CREDENTIAL_ATTEMPTS)
     if not credential:
-        state.update(status="awaiting_scope",
-                     message="Thumbnail impressions/CTR require yt-analytics.readonly on a stored refresh token.")
-        print("Reach reporting: awaiting_scope (yt-analytics.readonly)")
+        status, message = credential_status_from_attempts(state["credential_attempts"])
+        state.update(status=status, message=message)
+        print("Reach reporting:", status, "(yt-analytics.readonly)")
         return True
     token, source, _ = credential
     state["credential_source"] = source
@@ -153,11 +157,14 @@ def refresh_reach(data, now, force=False):
             available = any(v.get("reach", {}).get("status") == "available" for v in data.get("videos", {}).values())
             state["status"] = "active" if available else "awaiting_report"
             state["message"] = "Daily bulk reports can lag. Missing rows are unknown; owner identity is not provided."
-            state.pop("http_status", None)
-            state.pop("error_type", None)
+            for stale in ("http_status", "error_type", "failure_class",
+                          "google_reason", "scope_hint", "stage"):
+                state.pop(stale, None)
     except (httpx.HTTPError, ValueError, KeyError, StopIteration) as exc:
         state.update(_report_error(exc), stage=stage)
-        state["message"] = "Reach collection failed; uploads can continue. See status and HTTP code."
+        state["message"] = ("Reach collection failed; uploads can continue. "
+                            + (state.get("scope_hint") or
+                               "See status, failure_class and HTTP code."))
     print("Reach reporting:", state["status"], "| videos updated:", state.get("videos_updated", 0))
     return True
 

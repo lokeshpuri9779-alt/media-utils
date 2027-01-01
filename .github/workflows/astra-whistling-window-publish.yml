@@ -13,6 +13,7 @@ jobs:
   legacy-publisher-disabled:
     if: false
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Confirm legacy direct publication is disabled
         run: echo "ASTRA_LEGACY_DIRECT_PUBLISHER=disabled"

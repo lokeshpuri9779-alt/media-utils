@@ -1,5 +1,6 @@
 name: ASTRA durable inventory CI
 on:
+  workflow_dispatch:
   pull_request:
     paths:
       - 'astra_v2/adaptive_shared_queue.py'

@@ -75,6 +75,14 @@ def illustration_requests(story):
                "story_environment": story.get("story_environment", ""),
                "beats": beats}
     version = hashlib.sha256(canonical(context).encode()).hexdigest()
+    # Character conditioning seam: explicit character identity (or opt-in)
+    # yields one deterministic seed shared by every scene. Prompt text is
+    # unchanged; ordinary stories get no seed and behave exactly as before.
+    from astra_v2.character_consistency import (
+        character_identity_sha256, derive_character_seed, identity_from_story)
+    identity_attributes = identity_from_story(story)
+    character_seed = (derive_character_seed(identity_attributes)
+                      if identity_attributes else None)
     requests = []
     for index, beat in enumerate(beats):
         scene_id = f"{index + 1:03d}"
@@ -102,10 +110,15 @@ def illustration_requests(story):
         if len(prompt) > 2048:
             raise ValueError("Scene illustration prompt exceeds 2048 characters; "
                              "shorten visual direction or bible before generation")
-        requests.append({"story_content_id": identity, "scene_id": scene_id,
-                         "story_visual_sha256": version, "prompt": prompt,
-                         "visual_bible_supplied": bool(bible),
-                         "continuity_status": "not_verified"})
+        request = {"story_content_id": identity, "scene_id": scene_id,
+                   "story_visual_sha256": version, "prompt": prompt,
+                   "visual_bible_supplied": bool(bible),
+                   "continuity_status": "not_verified"}
+        if character_seed is not None:
+            request["character_seed"] = character_seed
+            request["character_identity_sha256"] = character_identity_sha256(
+                identity_attributes)
+        requests.append(request)
     return requests
 
 

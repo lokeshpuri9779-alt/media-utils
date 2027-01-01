@@ -1,0 +1,9 @@
+# OPTIONAL: caption-lane ASR QA (astra_v2/caption_asr_qa.py) only.
+# Not part of requirements-caption-only.txt and not installed by any
+# workflow: the caption lane stays light, and ASR QA reports
+# "unavailable" until an operator installs this and opts in with
+# ASTRA_CAPTION_ASR_QA=1. Same pin as the main requirements.txt.
+# Installing this does not download a model; the adapter loads models
+# with local_files_only=True unless --allow-model-download is passed
+# explicitly to the caption_asr_qa CLI.
+faster-whisper @ git+https://github.com/SYSTRAN/faster-whisper.git@9fa78645d7913ff9d94d0907a2156526b19b4556

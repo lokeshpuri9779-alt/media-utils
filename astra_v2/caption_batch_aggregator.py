@@ -16,6 +16,8 @@ from pathlib import Path
 from astra_v2.caption_duration_profiles import (
     LEGACY_REVIEW, profile_for, validate_duration_profile,
 )
+from astra_v2.nine_lane_planner import hook_pattern as _hook_pattern
+from astra_v2.nine_lane_planner import score_candidate as _score_lane_candidate
 from astra_v2.github_local_story_generator import (
     LANES,
     _fingerprint,
@@ -658,7 +660,15 @@ def source_alignment_manifest(candidate: dict) -> dict:
     }
 
 def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
-                    run_id: str | int, batch_result: str) -> dict:
+                    run_id: str | int, batch_result: str,
+                    expected_lanes=None) -> dict:
+    # Planned-rotation runs render a 3-lane slice of the day plan;
+    # completeness is judged against the planned lanes, not all nine.
+    # Default preserves the legacy nine-lane contract for old callers.
+    expected = tuple(expected_lanes) if expected_lanes else REQUIRED_BATCH_LANES
+    unknown = [lane for lane in expected if lane not in REQUIRED_BATCH_LANES]
+    if unknown or len(set(expected)) != len(expected) or not expected:
+        raise ValueError(f"invalid expected_lanes: {expected!r}")
     history_path = Path(history_path)
     batch_dir = Path(batch_dir)
     history_path.parent.mkdir(parents=True, exist_ok=True)
@@ -714,13 +724,13 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
 
     verified_lanes = [package["lane"] for package in package_checks]
     lane_counts = {lane: verified_lanes.count(lane) for lane in set(verified_lanes)}
-    missing_lanes = sorted(set(REQUIRED_BATCH_LANES) - set(verified_lanes))
-    unexpected_lanes = sorted(set(verified_lanes) - set(REQUIRED_BATCH_LANES))
+    missing_lanes = sorted(set(expected) - set(verified_lanes))
+    unexpected_lanes = sorted(set(verified_lanes) - set(expected))
     duplicate_lanes = sorted(lane for lane, count in lane_counts.items() if count > 1)
     batch_complete = (
         batch_result == "success"
-        and len(candidate_paths) == len(REQUIRED_BATCH_LANES)
-        and len(verified) == len(REQUIRED_BATCH_LANES)
+        and len(candidate_paths) == len(expected)
+        and len(verified) == len(expected)
         and not missing_lanes
         and not unexpected_lanes
         and not duplicate_lanes
@@ -783,6 +793,11 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
                   if isinstance(scene, dict)],
             ]),
             "visual_asset_fingerprints": candidate.get("visual_asset_fingerprints", []),
+            # Record lane/hook so anti-repeat rotation can work in
+            # production; older rows simply lack these fields.
+            "lane": candidate.get("content_type"),
+            "hook_pattern": _hook_pattern(candidate.get("title", ""),
+                                          candidate.get("premise", "")),
         }
         for candidate in accepted
     ]
@@ -832,7 +847,7 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "batch_result": batch_result,
         "candidate_files_found": len(candidate_paths),
         "rendered_packages_verified": len(verified),
-        "required_lanes": list(REQUIRED_BATCH_LANES),
+        "required_lanes": list(expected),
         "verified_lanes": sorted(verified_lanes),
         "missing_lanes": missing_lanes,
         "lane_diagnostics": lane_diagnostics,
@@ -854,6 +869,14 @@ def aggregate_batch(history_path: str | Path, batch_dir: str | Path,
         "claim_source_overlap_diagnostics_are_advisory": True,
         "claim_language_diagnostics": claim_language_diagnostics(verified),
         "claim_language_diagnostics_are_advisory": True,
+        "lane_scores": [
+            _score_lane_candidate(
+                {"lane": c.get("content_type"), "title": c.get("title"),
+                 "premise": c.get("premise"),
+                 "sources": c.get("sources") or c.get("source_pack")},
+                comparison_history)
+            for c in verified if c.get("content_type") in REQUIRED_BATCH_LANES
+        ],
         "new_history_records": len(added),
         "verified_packages": package_checks,
         "review_only": True,
@@ -952,8 +975,12 @@ def main(argv=None):
     parser.add_argument("--batch-dir", required=True)
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--batch-result", required=True)
+    parser.add_argument("--expected-lanes", default="",
+                        help="comma-separated planned lanes for this run")
     args = parser.parse_args(argv)
-    report = aggregate_batch(args.history, args.batch_dir, args.run_id, args.batch_result)
+    expected = [l for l in args.expected_lanes.split(",") if l] or None
+    report = aggregate_batch(args.history, args.batch_dir, args.run_id,
+                             args.batch_result, expected_lanes=expected)
     print(json.dumps(report, indent=2, ensure_ascii=False))
 
 

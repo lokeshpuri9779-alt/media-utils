@@ -11,7 +11,8 @@ import os
 from pathlib import Path
 
 from astra_v2.control import (
-    STATE_FILE, REPORT_FILE, due, read_json, state_for_day, utcnow, write_json, IST
+    STATE_FILE, REPORT_FILE, due, read_json, read_state_strict, state_for_day,
+    utcnow, write_json, IST
 )
 from astra_v2.youtube import Youtube
 
@@ -102,7 +103,7 @@ def reconcile_pending(youtube: Youtube, state: dict, channel_name: str):
 
 
 def main():
-    state = state_for_day(read_json(STATE_FILE))
+    state = state_for_day(read_state_strict(STATE_FILE))
     report = {
         "at": utcnow().isoformat(),
         "outcome": "preflight",

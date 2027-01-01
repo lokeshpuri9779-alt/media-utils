@@ -52,7 +52,12 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertIn("  prepare-visual-pack:\n    if: false", preload)
         self.assertIn("  preload:\n    if: false", preload)
         self.assertNotIn("schedule:", preload)
-        self.assertNotIn("workflow_dispatch:", longform)
+        # Long-form render lane: schedule + manual dispatch are intentional
+        # (Lokesh automation mandate); the job itself stays main-only and
+        # publishing still goes through the verified publisher gates.
+        self.assertIn("workflow_dispatch:", longform)
+        self.assertIn("schedule:", longform)
+        self.assertIn("github.ref == 'refs/heads/main'", longform)
         self.assertIn("workflow_run:", longform)
         self.assertIn("workflow_dispatch:", publisher)  # explicit recovery remains available
         self.assertIn("repository_dispatch:", publisher)

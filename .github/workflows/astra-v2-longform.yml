@@ -1,7 +1,14 @@
 name: ASTRA V2 - Long-form Preload
 
 on:
-  # Event-driven chain: start long-form only after the four-lane preload succeeds.
+  # The four-lane preload is disabled (jobs if: false, manual-only), so a
+  # workflow_run-only trigger can never fire. Render on the long-form slots
+  # directly (07:05 / 19:05 IST = 01:35 / 13:35 UTC, matching choose_episode)
+  # and keep the preload chain as an additional trigger if it is re-enabled.
+  schedule:
+    - cron: '35 1 * * *'
+    - cron: '35 13 * * *'
+  workflow_dispatch:
   workflow_run:
     workflows: ["ASTRA V2 - Preload Approved Videos"]
     types: [completed]
@@ -16,7 +23,7 @@ permissions:
 
 jobs:
   longform:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.event != 'pull_request' && github.event.workflow_run.head_repository.full_name == github.repository))
     # Long-form is an optional preparation stage: even a source/render failure
     # must not prevent the single downstream publisher from shipping an approved Short.
     continue-on-error: true

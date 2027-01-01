@@ -2,21 +2,11 @@
 
 ## Generation schedule and lanes
 
-The `ASTRA Parallel Caption Shorts Batch` workflow is configured for 90 scheduled batch starts per UTC day across two cron entries: 72 starts at 15-minute intervals during 18 selected hours, plus 18 starts at 20-minute intervals during the remaining six hours. Each workflow run selects exactly nine lanes and fans them out in parallel, then aggregates the available review packages into one batch report:
+The `ASTRA Parallel Caption Shorts Batch` workflow is configured for 3 scheduled batch starts per day (07:00/13:00/16:00 IST; cron `30 1`, `30 7`, `30 10` UTC), owner decision 2027-01-01 replacing the former 90-starts/day equal nine-lane fan-out. Each run renders a 3-lane slice of the evidence-weighted planned rotation (`astra_v2/nine_lane_planner.py matrix`), 9 review packages/day, then aggregates them into one batch report judged against the planned lanes. Active lanes: `brain_puzzle`, `science_explained`, `india_gk`, `mystery`, `geography_gk`, `psychology`, `what_if`. `money_business` and `trending_topics` are retired from rotation (code dormant, planner cap 0).
 
-1. `brain_puzzle`
-2. `science_explained`
-3. `india_gk`
-4. `money_business`
-5. `mystery`
-6. `geography_gk`
-7. `psychology`
-8. `what_if`
-9. `trending_topics`
+A cron entry is a requested trigger cadence, not a guarantee that a batch starts exactly on time. GitHub may delay or coalesce scheduled runs, and individual lane jobs can fail independently. Verify actual `schedule` events, planned lane job results, and the aggregate report on the current main revision before claiming that the batch is operating reliably.
 
-A cron entry is a requested trigger cadence, not a guarantee that a batch starts exactly on time. GitHub may delay or coalesce scheduled runs, and individual lane jobs can fail independently. Verify actual `schedule` events, all nine lane job results, and the aggregate report on the current main revision before claiming that the batch is operating reliably.
-
-The workflow prepares shared model/runtime caches and renders all nine lanes per batch. At the configured cadence this increases runner and dependency-cache activity substantially; scheduled starts may overlap, while per-lane concurrency groups serialize runs for the same lane. This is not video preloading and does not create a publication queue. The caption batch workflow does not receive YouTube OAuth credentials and does not upload videos.
+The workflow prepares shared model/runtime caches and renders the planned lanes per batch; per-lane concurrency groups serialize runs for the same lane. Ranked review packages may be queued toward the publisher by the supply bridge (`astra_v2/nine_lane_supply_bridge.py`) only after media-QA, originality and copyright-attestation gates pass; the bridge queues for signed authorisation and never approves or publishes. The caption batch workflow does not receive YouTube OAuth credentials and does not upload videos.
 
 ## Release and publication boundary
 
@@ -40,8 +30,8 @@ This field proves source-scene text mapping only. It does not claim forced audio
 
 ## Throughput limits
 
-The generation workflow requests one complete nine-lane review batch every three hours. It does not promise exact start times or successful completion of every lane; individual job results and the aggregate report are authoritative. Release sealing and publishing are separate gated steps, and the publisher currently handles one individually authorized upload per dispatch. The legacy publisher's five-minute minimum upload interval also limits that path to at most 12 uploads per hour. Do not advertise the target of nine uploads every five minutes as supported by the current architecture.
+The generation workflow requests three planned-rotation review batches per day (9 packages/day). It does not promise exact start times or successful completion of every lane; individual job results and the aggregate report are authoritative. Release sealing and publishing are separate gated steps, and the publisher currently handles one individually authorized upload per dispatch. The legacy publisher's five-minute minimum upload interval also limits that path to at most 12 uploads per hour. Do not advertise the target of nine uploads every five minutes as supported by the current architecture.
 
 ## CI contract coverage
 
-`tests/test_caption_publisher_workflow_contract.py` checks the nine-lane schedule, release-bundle trigger identity, protected execution switch, and single-upload retry prohibition.
+`tests/test_caption_publisher_workflow_contract.py` checks the planned-rotation schedule, release-bundle trigger identity, protected execution switch, and single-upload retry prohibition.

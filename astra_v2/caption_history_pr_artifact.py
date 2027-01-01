@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import hashlib
 
-from astra_v2.caption_history_pr_proposal import _parse_history
+from astra_v2.caption_history_pr_proposal import (
+    _parse_history,
+    _require_caption_additions,
+)
 
 
 def validate_proposal_artifact(
@@ -53,6 +56,8 @@ def validate_proposal_artifact(
     proposed_rows = _parse_history(history, "proposal history")
     if proposed_rows[:len(base_rows)] != base_rows:
         raise ValueError("proposal history is not an unchanged parsed prefix")
+    _require_caption_additions(
+        proposed_rows[len(base_rows):], "proposal history")
 
     added_records = proposal.get("added_records")
     base_records = proposal.get("base_records")

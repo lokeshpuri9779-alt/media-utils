@@ -1,7 +1,8 @@
 import unittest
 
 from astra_v2.caption_duration_profiles import (
-    LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_ANY_DURATION, LOKI_SHORT_MAX_60,
+    LEGACY_REVIEW, PUBLISHER_SHORT, PUBLISHER_SHORT_55_60,
+    PUBLISHER_ANY_DURATION, LOKI_SHORT_MAX_60,
     profile_for, validate_duration_profile,
 )
 
@@ -14,17 +15,31 @@ class CaptionDurationProfileTests(unittest.TestCase):
             self.assertTrue(validate_duration_profile({}, duration)["within_profile"])
 
     def test_publisher_profile_is_explicit_and_strict(self):
+        # Signed legacy identifier: exclusive (45, 65) bounds. Existing signed
+        # bundles validate under this identifier, so it must not be mutated;
+        # the 55-60s target lives in its own profile below.
         candidate = {"caption_duration_profile": PUBLISHER_SHORT}
-        for duration in (44.999, 65.001):
+        for duration in (44.999, 45, 65, 65.001):
             result = validate_duration_profile(candidate, duration)
             self.assertTrue(result["valid"])
             self.assertFalse(result["within_profile"])
             self.assertFalse(result["publisher_eligible"])
-        self.assertIsNone(result["maximum_seconds"])
-        for duration in (45, 50, 55, 60, 65):
+        self.assertEqual(result["maximum_seconds"], 65.0)
+        for duration in (45.001, 50, 55, 60, 64.999):
             result = validate_duration_profile(candidate, duration)
             self.assertTrue(result["valid"])
             self.assertTrue(result["within_profile"])
+
+    def test_publisher_short_55_60_target_profile_is_inclusive(self):
+        candidate = {"caption_duration_profile": PUBLISHER_SHORT_55_60}
+        for duration in (55, 57.5, 60):
+            result = validate_duration_profile(candidate, duration)
+            self.assertTrue(result["within_profile"])
+            self.assertFalse(result["production_approved"])
+            self.assertFalse(result["publisher_eligible"])
+        for duration in (0, 54.999, 60.001, 65):
+            result = validate_duration_profile(candidate, duration)
+            self.assertFalse(result["within_profile"])
 
     def test_publisher_any_duration_has_no_minimum_but_stays_under_60(self):
         candidate = {"caption_duration_profile": PUBLISHER_ANY_DURATION}

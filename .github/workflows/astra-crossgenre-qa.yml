@@ -76,8 +76,8 @@ jobs:
           print("NEW_AUTHORED_SHORT_RESOLUTION",video.get("width"),video.get("height"))
           print("NEW_AUTHORED_SHORT_AUDIO_PRESENT",audio)
           print("NEW_AUTHORED_SHORT_QA_PASS",decision.get("pass"))
-          if not 50.0 < duration < 60.0:
-              raise SystemExit("New authored Short is outside strict 50–60 second contract")
+          if not 45.0 <= duration <= 60.0:  # approved 45-60s volume+retention profile
+              raise SystemExit("New authored Short is outside approved 45-60 second contract")
           if video.get("width")!=1080 or video.get("height")!=1920 or not audio:
               raise SystemExit("New authored Short failed vertical video/audio contract")
           if not decision.get("pass"):

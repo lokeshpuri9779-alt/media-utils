@@ -11,6 +11,42 @@ from pathlib import Path
 
 from astra_v2.github_local_story_generator import _fingerprint
 
+# New caption-history records use exactly this schema. The repository history
+# file also contains older, already-approved records written by earlier
+# pipelines; those exact legacy schemas are accepted when parsing existing
+# history so the append-only prefix can be verified without rewriting them.
+# Anything else fails closed.
+CAPTION_RECORD_KEYS = frozenset({"title", "premise", "fingerprint"})
+_LEGACY_RECORD_KEYS = (
+    frozenset({
+        "content_id", "fingerprint", "premise", "status", "story_text",
+        "title", "visual_asset_fingerprints",
+    }),
+    frozenset({
+        "fingerprint", "premise", "story_text", "title",
+        "visual_asset_fingerprints",
+    }),
+)
+_KNOWN_RECORD_KEYS = (CAPTION_RECORD_KEYS,) + _LEGACY_RECORD_KEYS
+
+
+def _validate_history_row(row: dict, label: str, number: int) -> None:
+    if frozenset(row) not in _KNOWN_RECORD_KEYS:
+        raise ValueError(f"{label} line {number} has an unexpected schema")
+    if not all(isinstance(row.get(key), str) and row[key].strip()
+               for key in ("title", "premise", "fingerprint")):
+        raise ValueError(f"{label} line {number} has missing fields")
+    for key in ("content_id", "status", "story_text"):
+        if key in row and not (isinstance(row[key], str) and row[key].strip()):
+            raise ValueError(f"{label} line {number} has missing fields")
+    if "visual_asset_fingerprints" in row:
+        assets = row["visual_asset_fingerprints"]
+        if not isinstance(assets, list) or not all(
+                isinstance(item, str) and item.strip() for item in assets):
+            raise ValueError(f"{label} line {number} has missing fields")
+    if _fingerprint(row["premise"]) != row["fingerprint"]:
+        raise ValueError(f"{label} line {number} has an invalid premise fingerprint")
+
 
 def _parse_history(text: str, label: str) -> list[dict]:
     rows = []
@@ -23,15 +59,17 @@ def _parse_history(text: str, label: str) -> list[dict]:
             raise ValueError(f"{label} has invalid JSON on line {number}") from exc
         if not isinstance(row, dict):
             raise ValueError(f"{label} line {number} must be an object")
-        if set(row) != {"title", "premise", "fingerprint"}:
-            raise ValueError(f"{label} line {number} has an unexpected schema")
-        if not all(isinstance(row.get(key), str) and row[key].strip()
-                   for key in ("title", "premise", "fingerprint")):
-            raise ValueError(f"{label} line {number} has missing fields")
-        if _fingerprint(row["premise"]) != row["fingerprint"]:
-            raise ValueError(f"{label} line {number} has an invalid premise fingerprint")
+        _validate_history_row(row, label, number)
         rows.append(row)
     return rows
+
+
+def _require_caption_additions(additions: list[dict], label: str) -> None:
+    """New records must use the caption schema; legacy schemas are read-only."""
+    for row in additions:
+        if frozenset(row) != CAPTION_RECORD_KEYS:
+            raise ValueError(
+                f"{label} additions must use the caption record schema")
 
 
 def build_history_pr_proposal(base_text: str, proposed_text: str,
@@ -76,6 +114,7 @@ def build_history_pr_proposal(base_text: str, proposed_text: str,
     if proposed_rows[:len(base_rows)] != base_rows:
         raise ValueError("proposal must preserve the exact base history as an unchanged prefix")
     additions = proposed_rows[len(base_rows):]
+    _require_caption_additions(additions, "proposed history")
     if not additions:
         raise ValueError("proposal contains no new history records")
     known = {row["fingerprint"] for row in base_rows}

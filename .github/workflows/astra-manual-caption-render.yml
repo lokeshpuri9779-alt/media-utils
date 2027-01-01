@@ -1,6 +1,7 @@
 name: ASTRA Manual Caption Render - Lighthouse Story
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:

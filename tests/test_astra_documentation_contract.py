@@ -34,17 +34,21 @@ class AstraDocumentationContractTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", COORDINATOR)
 
     def test_documented_batch_schedule_and_parallelism_match_workflow(self):
-        self.assertIn('cron: "0,15,30,45 0-2,4-6,8-10,12-14,16-18,20-22 * * *"', BATCH)
-        self.assertIn('cron: "0,20,40 3,7,11,15,19,23 * * *"', BATCH)
-        self.assertIn("Select all nine topic lanes", BATCH)
-        self.assertIn("max-parallel: 9", BATCH)
-        for lane in ("brain_puzzle", "science_explained", "india_gk", "money_business", "mystery", "geography_gk", "psychology", "what_if", "trending_topics"):
-            self.assertIn(f'"lane":"{lane}"', BATCH)
+        # Planned rotation (owner decision 2027-01-01): 3 starts/day,
+        # 3 planned lanes each, money/trending retired from rotation.
+        for cron in ('cron: "30 1 * * *"', 'cron: "30 7 * * *"',
+                     'cron: "30 10 * * *"'):
+            self.assertIn(cron, BATCH)
+        self.assertIn("Select planned rotation lanes", BATCH)
+        self.assertIn("nine_lane_planner matrix", BATCH)
+        self.assertIn("max-parallel: 3", BATCH)
+        self.assertNotIn('"lane":"money_business"', BATCH)
+        self.assertNotIn('"lane":"trending_topics"', BATCH)
         self.assertIn("astra-caption-production-${{ matrix.lane }}", BATCH)
         self.assertIn("astra-shared-state-writer", BATCH)
-        self.assertIn("90 scheduled batch starts per UTC day", QUICKSTART)
-        self.assertIn("all nine topic lanes", QUICKSTART)
-        self.assertIn("90 scheduled batch starts per UTC day", RELEASE)
+        self.assertIn("3 scheduled batch starts per day", QUICKSTART)
+        self.assertIn("planned rotation", QUICKSTART)
+        self.assertIn("3 scheduled batch starts per day", RELEASE)
         self.assertIn("nine", RELEASE)
         self.assertIn("A cron entry is a requested trigger cadence", RELEASE)
 

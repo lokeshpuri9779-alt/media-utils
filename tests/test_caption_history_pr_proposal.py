@@ -91,6 +91,27 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         rows = _parse_history(history, "repository history")
         self.assertGreater(len(rows), 0)
 
+    def test_legacy_repository_schemas_are_read_only_prefix(self):
+        legacy = row("Legacy", "A telescope observes a distant comet crossing the night sky.")
+        legacy.update({
+            "content_id": "rayvan-legacy",
+            "status": "render_verified",
+            "story_text": "A telescope observes a comet.",
+            "visual_asset_fingerprints": ["asset-1"],
+        })
+        added = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
+        proposal = build_history_pr_proposal(
+            jsonl([legacy]), jsonl([legacy] + added), report(), "789")
+        self.assertTrue(proposal["history_jsonl"].startswith(jsonl([legacy])))
+        self.assertEqual(proposal["base_records"], 1)
+        # Legacy schema may never be used for new additions.
+        with self.assertRaisesRegex(ValueError, "caption record schema"):
+            build_history_pr_proposal("", jsonl([legacy]), report(), "789")
+        # Unknown schemas still fail closed.
+        unknown = dict(added[0], extra="nope")
+        with self.assertRaisesRegex(ValueError, "unexpected schema"):
+            _parse_history(jsonl([unknown]), "repository history")
+
     def test_builds_deterministic_append_only_proposal_without_side_effect_claims(self):
         base = [row("Existing", "A telescope observes a distant comet crossing the night sky.")]
         added = [row("New", "A hidden archive reveals an unusual map beneath an old city library.")]
@@ -213,7 +234,6 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
     def test_daily_writer_is_not_silently_cut_over_or_mixed_with_pr_builder(self):
         batch = Path(".github/workflows/astra-parallel-caption-batch.yml").read_text()
         proposal = Path(".github/workflows/astra-caption-history-pr.yml").read_text()
-        manifest_source = Path("astra_v2/caption_lane_batch_manifest.py").read_text()
         self.assertIn("git push origin HEAD:main", batch)
         self.assertIn("contents: write", batch)
         self.assertIn("workflow_dispatch:", proposal)
@@ -223,35 +243,32 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         self.assertIn("default: false", proposal)
         self.assertIn("inputs.create_pr == true", proposal)
 
-        # Keep the scheduled review batch and serial-publisher contract aligned.
-        batch_lines = batch.splitlines()
-        matrix_start = next(
-            index for index, line in enumerate(batch_lines)
-            if line == "      matrix:"
+        # Planned rotation (owner decision 2027-01-01): the batch no longer
+        # fans out all nine lanes equally. Lane selection comes from the
+        # nine-lane planner matrix, money/trending are retired, and the
+        # manifest lane vocabulary stays aligned with the planner.
+        self.assertIn("python3 -m astra_v2.nine_lane_planner matrix", batch)
+        self.assertIn(
+            "matrix: ${{ fromJSON(needs.select-planned-lanes.outputs.matrix) }}",
+            batch)
+        from astra_v2.caption_lane_batch_manifest import LANES as manifest_lanes
+        from astra_v2.nine_lane_planner import (
+            ACTIVE_LANES, NINE_LANES, RETIRED_LANES, plan_rotation,
         )
-        matrix_lines = []
-        for line in batch_lines[matrix_start + 1:]:
-            if line == "    steps:":
-                break
-            matrix_lines.append(line)
-        workflow_lanes = [
-            line.split(": ", 1)[1]
-            for line in matrix_lines
-            if line.startswith("          - lane: ")
-        ]
-        manifest_block = manifest_source.split("LANES = (", 1)[1].split(")", 1)[0]
-        manifest_lanes = [
-            line.strip().strip('",')
-            for line in manifest_block.splitlines()
-            if line.strip().startswith('"')
-        ]
-        self.assertEqual(len(workflow_lanes), 9)
-        self.assertEqual(len(set(workflow_lanes)), 9)
-        self.assertEqual(workflow_lanes, manifest_lanes)
-        self.assertIn('cron: "0 1 * * *"', batch)
+        self.assertEqual(tuple(manifest_lanes), tuple(NINE_LANES))
+        self.assertEqual(set(RETIRED_LANES), {"money_business", "trending_topics"})
+        planned = [entry["lane"] for entry in
+                   plan_rotation(9, seed="2027-01-01") if entry["lane"]]
+        self.assertTrue(planned)
+        self.assertTrue(all(lane in ACTIVE_LANES for lane in planned))
+        self.assertFalse(set(planned) & set(RETIRED_LANES))
+        for cron in ('cron: "30 1 * * *"', 'cron: "30 7 * * *"',
+                     'cron: "30 10 * * *"'):
+            self.assertIn(cron, batch)
+        self.assertEqual(batch.count("- cron:"), 3)
         self.assertIn("max-parallel: 3", batch)
         self.assertIn("cancel-in-progress: false", batch)
-        self.assertIn("This workflow never uploads to YouTube.", batch)
+        self.assertIn("No YouTube upload.", batch)
 
     def test_cutover_plan_preserves_security_and_migration_blockers(self):
         plan = Path("docs/ASTRA_CAPTION_HISTORY_PR_CUTOVER.md").read_text()
