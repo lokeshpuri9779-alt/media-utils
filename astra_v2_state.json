@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 6,
+  "attempts": 7,
   "confirmed_today": 6,
-  "last_attempt_at": "2027-01-01T09:01:02.737531+00:00",
+  "last_attempt_at": "2027-01-01T09:16:19.020810+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -18337,7 +18337,100 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "UVJLFFP8i7E": {
+      "content_id": "rayvan-openrouter-54f6900291e49ad9b303",
+      "title": "Finn and Rupert's Forest Clue Mystery",
+      "day": "2027-01-01",
+      "attempt_id": "d0f4d5dbd25445feb35d7329995cc80e",
+      "uploaded_at": "2027-01-01T09:16:21.014169+00:00",
+      "expires_at": "2027-01-04T09:16:21.014171+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "014998b62707fb587b32858689d3168a65082523814fb2da8a29196e1ef82516",
+      "story_beats": [
+        {
+          "headline": "Scent Trail Ends",
+          "speech": "Finn: Rupert? The trail stops here. Where did you go?\nRupert: Nowhere. I am right here.",
+          "visual": "fox",
+          "visual_prompt": "A fox sniffs the base of a hollow oak tree. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Rabbit Hides Deep",
+          "speech": "Finn: Come out. The storm is coming.\nRupert: No. It is not safe out there.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit crouches inside the dark hollow of an oak tree. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Wind Shakes Branches",
+          "speech": "Finn: The branches are cracking. We must move.\nRupert: I cannot leave it behind.",
+          "visual": "fox",
+          "visual_prompt": "A fox paws at loose bark on an oak tree as wind shakes the branches. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Acorn Revealed",
+          "speech": "Finn: What is that?\nRupert: The last acorn. It must survive.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit nudges a single acorn deeper into an oak hollow. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Branch Snaps",
+          "speech": "Finn: The limb is falling! Step back.\nRupert: The acorn will be crushed.",
+          "visual": "fox",
+          "visual_prompt": "A fox watches a thick oak branch snap and fall toward the tree hollow. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Fox Blocks Fall",
+          "speech": "Finn: Not today. I will hold it.\nRupert: You will be hurt.",
+          "visual": "fox",
+          "visual_prompt": "A fox braces its shoulder against a falling oak branch to shield the hollow. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Shared Watch",
+          "speech": "Finn: It is safe now. We keep watch together.\nRupert: Together. Always.",
+          "visual": "rabbit",
+          "visual_prompt": "A fox and a rabbit sit side by side guarding an oak hollow at dusk. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -36949,6 +37042,99 @@
       "result": "accepted",
       "outcome_at": "2027-01-01T09:01:04.700000+00:00",
       "video_id": "25g-X_qhyYQ"
+    },
+    "rayvan-openrouter-54f6900291e49ad9b303": {
+      "title": "Finn and Rupert's Forest Clue Mystery",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "014998b62707fb587b32858689d3168a65082523814fb2da8a29196e1ef82516",
+      "story_beats": [
+        {
+          "headline": "Scent Trail Ends",
+          "speech": "Finn: Rupert? The trail stops here. Where did you go?\nRupert: Nowhere. I am right here.",
+          "visual": "fox",
+          "visual_prompt": "A fox sniffs the base of a hollow oak tree. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Rabbit Hides Deep",
+          "speech": "Finn: Come out. The storm is coming.\nRupert: No. It is not safe out there.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit crouches inside the dark hollow of an oak tree. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Wind Shakes Branches",
+          "speech": "Finn: The branches are cracking. We must move.\nRupert: I cannot leave it behind.",
+          "visual": "fox",
+          "visual_prompt": "A fox paws at loose bark on an oak tree as wind shakes the branches. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Acorn Revealed",
+          "speech": "Finn: What is that?\nRupert: The last acorn. It must survive.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit nudges a single acorn deeper into an oak hollow. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Branch Snaps",
+          "speech": "Finn: The limb is falling! Step back.\nRupert: The acorn will be crushed.",
+          "visual": "fox",
+          "visual_prompt": "A fox watches a thick oak branch snap and fall toward the tree hollow. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Fox Blocks Fall",
+          "speech": "Finn: Not today. I will hold it.\nRupert: You will be hurt.",
+          "visual": "fox",
+          "visual_prompt": "A fox braces its shoulder against a falling oak branch to shield the hollow. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Shared Watch",
+          "speech": "Finn: It is safe now. We keep watch together.\nRupert: Together. Always.",
+          "visual": "rabbit",
+          "visual_prompt": "A fox and a rabbit sit side by side guarding an oak hollow at dusk. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-01T09:16:19.020726+00:00",
+      "reserved_at": "2027-01-01T09:16:19.020726+00:00",
+      "expires_at": "2027-01-01T15:16:19.020726+00:00",
+      "attempt_id": "d0f4d5dbd25445feb35d7329995cc80e",
+      "result": "accepted",
+      "outcome_at": "2027-01-01T09:16:21.014030+00:00",
+      "video_id": "UVJLFFP8i7E"
     }
   },
   "needs_review": {},
@@ -36962,15 +37148,24 @@
       "outcome": "accepted",
       "video_id": "25g-X_qhyYQ",
       "updated_at": "2027-01-01T09:01:04.700000+00:00"
+    },
+    {
+      "attempt_id": "d0f4d5dbd25445feb35d7329995cc80e",
+      "content_id": "rayvan-openrouter-54f6900291e49ad9b303",
+      "started_at": "2027-01-01T09:16:19.020726+00:00",
+      "expires_at": "2027-01-01T15:16:19.020726+00:00",
+      "outcome": "accepted",
+      "video_id": "UVJLFFP8i7E",
+      "updated_at": "2027-01-01T09:16:21.014030+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-01T08:58:02.836875+00:00",
+  "last_preflight_at": "2027-01-01T09:13:24.567864+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-01T09:01:05.440436+00:00",
+    "at": "2027-01-01T09:16:21.616706+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -36989,7 +37184,7 @@
   },
   "last_feedback_attempt_at": "2026-12-31T21:38:42.646166+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-01T09:01:05.440380+00:00",
+    "at": "2027-01-01T09:16:21.616665+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -37000,21 +37195,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-01T09:01:05.440427+00:00",
+    "at": "2027-01-01T09:16:21.616699+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-01T08:58:38.884287+00:00",
+    "at": "2027-01-01T09:14:57.831516+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-7ec1d3e54642336c",
-    "video_url": "https://www.youtube.com/watch?v=25g-X_qhyYQ",
+    "content_id": "rayvan-openrouter-54f6900291e49ad9b303",
+    "video_url": "https://www.youtube.com/watch?v=UVJLFFP8i7E",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-01T09:01:05.439364+00:00",
+    "at": "2027-01-01T09:16:21.615853+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -37026,20 +37221,11 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-01T09:01:05.440196+00:00",
+    "at": "2027-01-01T09:16:21.616524+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
-      "ASTRA_STORY_SUPPLY": {
-        "eligible": 24,
-        "not_ready": 64,
-        "publication_rejected": {
-          "not_production_ready": 3
-        },
-        "seen": 94,
-        "total": 185
-      },
       "ASTRA_STORY_HISTORY_FILTER": {
         "before": 185,
         "fingerprint": 0,
