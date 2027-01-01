@@ -251,6 +251,8 @@ jobs:
       - name: Audit editorial publishing runway without granting approval
         if: steps.preflight.outputs.render_due == 'true'
         env:
+          ASTRA_EDITORIAL_STORIES_FILE: editorial/reviewed_stories.json
+          ASTRA_EDITORIAL_REVIEWS_FILE: editorial/reviewed_decisions.json
           ASTRA_AUTONOMOUS_PUBLISHING: '1'
           ASTRA_PUBLISHER_STATE_PATH: astra_v2_state.json
           ASTRA_STORY_HISTORY_PATH: astra_story_history.json
@@ -330,6 +332,8 @@ jobs:
         id: publish_video
         if: steps.preflight.outputs.render_due == 'true'
         env:
+          ASTRA_EDITORIAL_STORIES_FILE: editorial/reviewed_stories.json
+          ASTRA_EDITORIAL_REVIEWS_FILE: editorial/reviewed_decisions.json
           ASTRA_AUTONOMOUS_PUBLISHING: '1'
           ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '0'
           ASTRA_PUBLISHER_STATE_PATH: astra_v2_state.json
