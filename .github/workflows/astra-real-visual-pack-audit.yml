@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/astra-artifact /tmp/astra-pack
-          gh run download 45008240518 --repo "${GITHUB_REPOSITORY}" \
+          gh run download 47895591221 --repo "${GITHUB_REPOSITORY}" \
             --name astra-original-visual-pack --dir /tmp/astra-artifact
           test -s /tmp/astra-artifact/astra-visual-pack.zip
           unzip -q /tmp/astra-artifact/astra-visual-pack.zip -d /tmp/astra-pack
