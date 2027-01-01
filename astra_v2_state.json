@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 7,
+  "attempts": 8,
   "confirmed_today": 7,
-  "last_attempt_at": "2027-01-01T09:16:19.020810+00:00",
+  "last_attempt_at": "2027-01-01T09:48:21.186181+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -18427,7 +18427,111 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "xIulq3e2UtI": {
+      "content_id": "rayvan-openrouter-58e9f69d18c1221346bc",
+      "title": "The Fox and the Rabbit's Burrow Secret",
+      "day": "2027-01-01",
+      "attempt_id": "07559982a0d94da0b2a64213f0d74164",
+      "uploaded_at": "2027-01-01T09:48:22.958195+00:00",
+      "expires_at": "2027-01-04T09:48:22.958197+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "a7cd7a020641f4307f40cddbe9e9d37a195db1b22c1112ae693829d229efff00",
+      "story_beats": [
+        {
+          "headline": "The Key Vanishes",
+          "speech": "Pip: \"Finn, my key is gone. The storm comes.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands at a burrow mouth in a garden, holding an empty paw as dark clouds gather overhead.",
+          "story_environment": "garden",
+          "label": "Opening disruption",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Scent Trail",
+          "speech": "Finn: \"I smell metal near the stone wall.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox sniffs at a garden stone wall, nose low to the dirt as rain begins to patter.",
+          "story_environment": "garden",
+          "label": "Investigation begins",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Box Clue",
+          "speech": "Pip: \"That is my box. The key fits inside.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit nudges a small wooden box against a garden fence, paw resting on its lid.",
+          "story_environment": "garden",
+          "label": "Evidence found",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Wind Distraction",
+          "speech": "Finn: \"The wind took it. I saw it skitter.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox watches a small metal key blow across garden soil toward a flowerbed.",
+          "story_environment": "garden",
+          "label": "Obstacle appears",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Thorn Snag",
+          "speech": "Pip: \"Wait. Do not rush into the thorns.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands at the edge of a dense garden thorn patch, paw raised to stop the fox.",
+          "story_environment": "garden",
+          "label": "Risk revealed",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Flowerbed Dig",
+          "speech": "Finn: \"It is under the marigolds. I can dig.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox digs with its paws in garden soil beneath bright marigold flowers as rain falls harder.",
+          "story_environment": "garden",
+          "label": "Attempt to recover",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Key Recovered",
+          "speech": "Pip: \"You found it. Thank you, Finn.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit holds a small metal key in its paw while a fox watches from nearby in the garden rain.",
+          "story_environment": "garden",
+          "label": "Consequence secured",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Burrow Sealed",
+          "speech": "Finn: \"Stay inside. I will wait out the storm with you.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit pushes a stone over a burrow entrance in a garden while heavy rain begins to fall.",
+          "story_environment": "garden",
+          "label": "Final safety",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37132,6 +37236,110 @@
       "result": "accepted",
       "outcome_at": "2027-01-01T09:16:21.014030+00:00",
       "video_id": "UVJLFFP8i7E"
+    },
+    "rayvan-openrouter-58e9f69d18c1221346bc": {
+      "title": "The Fox and the Rabbit's Burrow Secret",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "a7cd7a020641f4307f40cddbe9e9d37a195db1b22c1112ae693829d229efff00",
+      "story_beats": [
+        {
+          "headline": "The Key Vanishes",
+          "speech": "Pip: \"Finn, my key is gone. The storm comes.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands at a burrow mouth in a garden, holding an empty paw as dark clouds gather overhead.",
+          "story_environment": "garden",
+          "label": "Opening disruption",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Scent Trail",
+          "speech": "Finn: \"I smell metal near the stone wall.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox sniffs at a garden stone wall, nose low to the dirt as rain begins to patter.",
+          "story_environment": "garden",
+          "label": "Investigation begins",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Box Clue",
+          "speech": "Pip: \"That is my box. The key fits inside.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit nudges a small wooden box against a garden fence, paw resting on its lid.",
+          "story_environment": "garden",
+          "label": "Evidence found",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Wind Distraction",
+          "speech": "Finn: \"The wind took it. I saw it skitter.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox watches a small metal key blow across garden soil toward a flowerbed.",
+          "story_environment": "garden",
+          "label": "Obstacle appears",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Thorn Snag",
+          "speech": "Pip: \"Wait. Do not rush into the thorns.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands at the edge of a dense garden thorn patch, paw raised to stop the fox.",
+          "story_environment": "garden",
+          "label": "Risk revealed",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Flowerbed Dig",
+          "speech": "Finn: \"It is under the marigolds. I can dig.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox digs with its paws in garden soil beneath bright marigold flowers as rain falls harder.",
+          "story_environment": "garden",
+          "label": "Attempt to recover",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Key Recovered",
+          "speech": "Pip: \"You found it. Thank you, Finn.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit holds a small metal key in its paw while a fox watches from nearby in the garden rain.",
+          "story_environment": "garden",
+          "label": "Consequence secured",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Burrow Sealed",
+          "speech": "Finn: \"Stay inside. I will wait out the storm with you.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit pushes a stone over a burrow entrance in a garden while heavy rain begins to fall.",
+          "story_environment": "garden",
+          "label": "Final safety",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-01T09:48:21.186090+00:00",
+      "reserved_at": "2027-01-01T09:48:21.186090+00:00",
+      "expires_at": "2027-01-01T15:48:21.186090+00:00",
+      "attempt_id": "07559982a0d94da0b2a64213f0d74164",
+      "result": "accepted",
+      "outcome_at": "2027-01-01T09:48:22.958104+00:00",
+      "video_id": "xIulq3e2UtI"
     }
   },
   "needs_review": {},
@@ -37154,15 +37362,24 @@
       "outcome": "accepted",
       "video_id": "UVJLFFP8i7E",
       "updated_at": "2027-01-01T09:16:21.014030+00:00"
+    },
+    {
+      "attempt_id": "07559982a0d94da0b2a64213f0d74164",
+      "content_id": "rayvan-openrouter-58e9f69d18c1221346bc",
+      "started_at": "2027-01-01T09:48:21.186090+00:00",
+      "expires_at": "2027-01-01T15:48:21.186090+00:00",
+      "outcome": "accepted",
+      "video_id": "xIulq3e2UtI",
+      "updated_at": "2027-01-01T09:48:22.958104+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-01T09:13:24.567864+00:00",
+  "last_preflight_at": "2027-01-01T09:46:29.660211+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-01T09:16:21.616706+00:00",
+    "at": "2027-01-01T09:48:23.497998+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -37179,9 +37396,9 @@
     "oauth_tests": "success",
     "layer_tests": "success"
   },
-  "last_feedback_attempt_at": "2026-12-31T21:38:42.646166+00:00",
+  "last_feedback_attempt_at": "2027-01-01T09:47:08.380716+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-01T09:16:21.616665+00:00",
+    "at": "2027-01-01T09:48:23.497956+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -37192,21 +37409,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-01T09:16:21.616699+00:00",
+    "at": "2027-01-01T09:48:23.497991+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-01T09:14:57.831516+00:00",
+    "at": "2027-01-01T09:47:08.157341+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-openrouter-54f6900291e49ad9b303",
-    "video_url": "https://www.youtube.com/watch?v=UVJLFFP8i7E",
+    "content_id": "rayvan-openrouter-58e9f69d18c1221346bc",
+    "video_url": "https://www.youtube.com/watch?v=xIulq3e2UtI",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-01T09:16:21.615853+00:00",
+    "at": "2027-01-01T09:48:23.497210+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -37218,11 +37435,20 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-01T09:16:21.616524+00:00",
+    "at": "2027-01-01T09:48:23.497812+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
+      "ASTRA_STORY_SUPPLY": {
+        "eligible": 23,
+        "not_ready": 64,
+        "publication_rejected": {
+          "not_production_ready": 3
+        },
+        "seen": 94,
+        "total": 184
+      },
       "ASTRA_STORY_HISTORY_FILTER": {
         "before": 185,
         "fingerprint": 0,
@@ -37254,5 +37480,25 @@
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
   "last_reconciliation_at": "2027-01-01T09:18:13.601190+00:00",
-  "last_reconciliation_outcome": "confirmed"
+  "last_reconciliation_outcome": "confirmed",
+  "feedback_state": {
+    "checked_at": "2027-01-01T09:47:08.380716+00:00",
+    "status": "error",
+    "stage": "refresh_performance",
+    "error_type": "RuntimeError"
+  },
+  "feedback_health": {
+    "status": "error",
+    "last_attempt_at": "2027-01-01T09:47:08.493409+00:00",
+    "last_success_at": "",
+    "consecutive_failures": 1,
+    "analytics_status": "unknown",
+    "videos_updated": 0,
+    "queries_succeeded": 0,
+    "last_error_kind": "error",
+    "last_error_http_status": null,
+    "last_error_type": "RuntimeError",
+    "last_error_summary": "RuntimeError",
+    "hint": "See last_error_summary; check workflow logs."
+  }
 }
