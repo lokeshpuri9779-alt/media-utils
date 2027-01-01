@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 1,
+  "attempts": 2,
   "confirmed_today": 1,
-  "last_attempt_at": "2027-01-01T18:39:50.198978+00:00",
+  "last_attempt_at": "2027-01-01T19:02:06.640721+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -18912,7 +18912,111 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "azJan0QS4Cc": {
+      "content_id": "rayvan-openrouter-1efc31a3eb1f03a18d65",
+      "title": "The Fox and the Rabbit's Burrow Choice",
+      "day": "2027-01-02",
+      "attempt_id": "0af362b64b5b4188b25f57bcc7ae8434",
+      "uploaded_at": "2027-01-01T19:02:08.316033+00:00",
+      "expires_at": "2027-01-04T19:02:08.316035+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "4e47e2df075bd15e901424a6581fdb082b90f1bb9dfae86287765cdfeee8c6a3",
+      "story_beats": [
+        {
+          "headline": "The Burrow Floods",
+          "speech": "Rupert! Where are you?",
+          "visual": "fox",
+          "visual_prompt": "A fox digs frantic pawfuls of wet earth at the mouth of a burrow in a forest.",
+          "story_environment": "forest",
+          "label": "opening",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Trail Ends",
+          "speech": "He went this way. I can smell him.",
+          "visual": "fox",
+          "visual_prompt": "A fox sniffs muddy paw prints along a forest stream bank.",
+          "story_environment": "forest",
+          "label": "tracking",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Log Jam",
+          "speech": "The water blocks the path.",
+          "visual": "fox",
+          "visual_prompt": "A fox stares at a fallen log damming a forest stream.",
+          "story_environment": "forest",
+          "label": "obstacle",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rabbit's Choice",
+          "speech": "I will dig up. Not out.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit scrapes dirt upward inside a forest burrow wall.",
+          "story_environment": "forest",
+          "label": "rabbit_choice",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Discovery",
+          "speech": "Fresh dirt above the stream.",
+          "visual": "fox",
+          "visual_prompt": "A fox uncovers a mound of loose soil beside a forest stream.",
+          "story_environment": "forest",
+          "label": "discovery",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Storm Breaks",
+          "speech": "Rain now. Dig faster.",
+          "visual": "fox",
+          "visual_prompt": "A fox throws wet earth aside as rain streaks through a forest.",
+          "story_environment": "forest",
+          "label": "pressure",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Breakthrough",
+          "speech": "Rupert! I hear you!",
+          "visual": "fox",
+          "visual_prompt": "A fox paws at a thin crust of dirt in a forest burrow wall.",
+          "story_environment": "forest",
+          "label": "breakthrough",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Escape",
+          "speech": "Out. Now.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit bursts from a dirt hole into a rain-soaked forest.",
+          "story_environment": "forest",
+          "label": "rescue",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -38123,6 +38227,110 @@
       "result": "accepted",
       "outcome_at": "2027-01-01T18:39:52.158638+00:00",
       "video_id": "JAhhuIu9qk8"
+    },
+    "rayvan-openrouter-1efc31a3eb1f03a18d65": {
+      "title": "The Fox and the Rabbit's Burrow Choice",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "4e47e2df075bd15e901424a6581fdb082b90f1bb9dfae86287765cdfeee8c6a3",
+      "story_beats": [
+        {
+          "headline": "The Burrow Floods",
+          "speech": "Rupert! Where are you?",
+          "visual": "fox",
+          "visual_prompt": "A fox digs frantic pawfuls of wet earth at the mouth of a burrow in a forest.",
+          "story_environment": "forest",
+          "label": "opening",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Trail Ends",
+          "speech": "He went this way. I can smell him.",
+          "visual": "fox",
+          "visual_prompt": "A fox sniffs muddy paw prints along a forest stream bank.",
+          "story_environment": "forest",
+          "label": "tracking",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Log Jam",
+          "speech": "The water blocks the path.",
+          "visual": "fox",
+          "visual_prompt": "A fox stares at a fallen log damming a forest stream.",
+          "story_environment": "forest",
+          "label": "obstacle",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rabbit's Choice",
+          "speech": "I will dig up. Not out.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit scrapes dirt upward inside a forest burrow wall.",
+          "story_environment": "forest",
+          "label": "rabbit_choice",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Discovery",
+          "speech": "Fresh dirt above the stream.",
+          "visual": "fox",
+          "visual_prompt": "A fox uncovers a mound of loose soil beside a forest stream.",
+          "story_environment": "forest",
+          "label": "discovery",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Storm Breaks",
+          "speech": "Rain now. Dig faster.",
+          "visual": "fox",
+          "visual_prompt": "A fox throws wet earth aside as rain streaks through a forest.",
+          "story_environment": "forest",
+          "label": "pressure",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Breakthrough",
+          "speech": "Rupert! I hear you!",
+          "visual": "fox",
+          "visual_prompt": "A fox paws at a thin crust of dirt in a forest burrow wall.",
+          "story_environment": "forest",
+          "label": "breakthrough",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Escape",
+          "speech": "Out. Now.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit bursts from a dirt hole into a rain-soaked forest.",
+          "story_environment": "forest",
+          "label": "rescue",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-01T19:02:06.640626+00:00",
+      "reserved_at": "2027-01-01T19:02:06.640626+00:00",
+      "expires_at": "2027-01-02T01:02:06.640626+00:00",
+      "attempt_id": "0af362b64b5b4188b25f57bcc7ae8434",
+      "result": "accepted",
+      "outcome_at": "2027-01-01T19:02:08.315864+00:00",
+      "video_id": "azJan0QS4Cc"
     }
   },
   "needs_review": {},
@@ -38208,15 +38416,24 @@
       "outcome": "accepted",
       "video_id": "JAhhuIu9qk8",
       "updated_at": "2027-01-01T18:39:52.158638+00:00"
+    },
+    {
+      "attempt_id": "0af362b64b5b4188b25f57bcc7ae8434",
+      "content_id": "rayvan-openrouter-1efc31a3eb1f03a18d65",
+      "started_at": "2027-01-01T19:02:06.640626+00:00",
+      "expires_at": "2027-01-02T01:02:06.640626+00:00",
+      "outcome": "accepted",
+      "video_id": "azJan0QS4Cc",
+      "updated_at": "2027-01-01T19:02:08.315864+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-01T18:37:21.981463+00:00",
+  "last_preflight_at": "2027-01-01T19:00:19.251740+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-01T18:39:52.882056+00:00",
+    "at": "2027-01-01T19:02:08.930278+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -38235,7 +38452,7 @@
   },
   "last_feedback_attempt_at": "2027-01-01T09:47:08.380716+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-01T18:39:52.882004+00:00",
+    "at": "2027-01-01T19:02:08.930236+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -38246,21 +38463,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-01T18:39:52.882048+00:00",
+    "at": "2027-01-01T19:02:08.930271+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-01T18:37:48.953661+00:00",
+    "at": "2027-01-01T19:00:58.953093+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-65f3d6e726d2c3f9",
-    "video_url": "https://www.youtube.com/watch?v=JAhhuIu9qk8",
+    "content_id": "rayvan-openrouter-1efc31a3eb1f03a18d65",
+    "video_url": "https://www.youtube.com/watch?v=azJan0QS4Cc",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-01T18:39:52.880956+00:00",
+    "at": "2027-01-01T19:02:08.929521+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -38272,19 +38489,19 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-01T18:39:52.881852+00:00",
+    "at": "2027-01-01T19:02:08.930097+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 19,
+        "eligible": 18,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 180
+        "total": 179
       },
       "ASTRA_STORY_HISTORY_FILTER": {
         "before": 180,
