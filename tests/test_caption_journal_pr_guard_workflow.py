@@ -14,7 +14,7 @@ class JournalPRGuardWorkflowTests(unittest.TestCase):
         self.assertNotIn("ASTRA_CAPTION_LANE_EXECUTE", source)
         self.assertIn("pulls.listFiles", source)
         self.assertIn("validate_journal_pr_change", source)
-        self.assertIn("actions/upload-artifact@v4", source)
+        self.assertIn("actions/upload-artifact@v7", source)
 
     def test_guard_checks_proposal_base_and_exact_head_content(self):
         source = Path(".github/workflows/astra-caption-journal-pr-guard.yml").read_text()

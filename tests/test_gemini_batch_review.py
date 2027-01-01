@@ -177,8 +177,8 @@ class ReviewBatchTests(unittest.TestCase):
         review_start = gemini.index("      - name: Independently review generated proposals")
         self.assertLess(dependency_step, review_start)
         dependencies = gemini[dependency_step:review_start]
-        for package in ("httpx==0.28.1", "Pillow==11.3.0",
-                        "imageio-ffmpeg==0.6.0", "numpy==2.2.6"):
+        for package in ("httpx==0.29.0", "Pillow==12.3.0",
+                        "imageio-ffmpeg==0.8.2", "numpy==2.4.6"):
             self.assertIn(package, dependencies)
         self.assertIn("ASTRA_UNIFIED_STORY_ENGINE: '1'", preload)
         restore = preload.split("      - name: Restore published and reserved IDs", 1)[1].split(

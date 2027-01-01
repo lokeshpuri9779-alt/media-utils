@@ -19,7 +19,7 @@ class JournalPREvidenceWorkflowTests(unittest.TestCase):
         self.assertNotIn("pull-requests: write", source)
         self.assertNotIn("ASTRA_CAPTION_LANE_EXECUTE", source)
         self.assertIn("verify_journal_pr_evidence", source)
-        self.assertIn("actions/upload-artifact@v4", source)
+        self.assertIn("actions/upload-artifact@v7", source)
 
     def test_collector_binds_reviews_and_checks_to_expected_head(self):
         source = Path(".github/workflows/astra-caption-journal-pr-evidence.yml").read_text()

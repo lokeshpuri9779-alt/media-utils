@@ -13,7 +13,7 @@ class JournalPRValidationWorkflowTests(unittest.TestCase):
         self.assertNotIn("ASTRA_CAPTION_LANE_EXECUTE", source)
         self.assertIn("pulls.listFiles", source)
         self.assertIn("validate_journal_pr_change", source)
-        self.assertIn("actions/upload-artifact@v4", source)
+        self.assertIn("actions/upload-artifact@v7", source)
 
     def test_workflow_binds_exact_base_head_and_changed_paths(self):
         source = Path(".github/workflows/astra-caption-journal-pr-validate.yml").read_text()
