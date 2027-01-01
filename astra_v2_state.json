@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 8,
+  "attempts": 9,
   "confirmed_today": 8,
-  "last_attempt_at": "2027-01-01T09:48:21.186181+00:00",
+  "last_attempt_at": "2027-01-01T10:26:51.889906+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -18528,7 +18528,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "B4UWveV2I-g": {
+      "content_id": "rayvan-forge-42ad4304b3dec8e9",
+      "title": "The Fox and the Backward Prints",
+      "day": "2027-01-01",
+      "attempt_id": "536fdd28e8ab478f809ac2401c01f052",
+      "uploaded_at": "2027-01-01T10:26:53.417003+00:00",
+      "expires_at": "2027-01-04T10:26:53.417005+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "784d1f4a96695d55497832297f630de5b35b9627b5923ee5227b0385a1a01fc2",
+      "story_beats": [
+        {
+          "headline": "FOOTPRINTS WALKING BACKWARD",
+          "speech": "Wet footprints crossed Nila the fox's platform toward the 3:17 train, each print pointing backward as if walking in reverse. Frost sparkled everywhere except inside the prints.",
+          "visual": "fox",
+          "visual_prompt": "fox: Wet footprints crossed Nila the fox's platform toward the 3:17 train, each print pointing backward as if walking in reverse. Frost sparkled everywhere except inside the prints.",
+          "visual_intent": "Wet footprints crossed Nila the fox's platform toward the 3:17 train, each print pointing backward as if walking in reverse. Frost sparkled everywhere except inside the prints.",
+          "label": "WRONG WAY PRINTS",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE BELL RANG FIRST",
+          "speech": "The departure bell rang before the train arrived, and the footprints glistened fresher with every impossible second that passed. Her lantern showed prints arriving from nowhere.",
+          "visual": "fox",
+          "visual_prompt": "fox: The departure bell rang before the train arrived, and the footprints glistened fresher with every impossible second that passed. Her lantern showed prints arriving from nowhere.",
+          "visual_intent": "The departure bell rang before the train arrived, and the footprints glistened fresher with every impossible second that passed. Her lantern showed prints arriving from nowhere.",
+          "label": "BELL BEFORE TRAIN",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "PRINTS SHE RECOGNISED",
+          "speech": "Following the trail backward, Nila found her own pawprints among them, leading straight to the lost property cupboard she never opened. Its brass handle felt warm to her paw.",
+          "visual": "fox",
+          "visual_prompt": "fox: Following the trail backward, Nila found her own pawprints among them, leading straight to the lost property cupboard she never opened. Its brass handle felt warm to her paw.",
+          "visual_intent": "Following the trail backward, Nila found her own pawprints among them, leading straight to the lost property cupboard she never opened. Its brass handle felt warm to her paw.",
+          "label": "HER OWN PRINTS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE LEDGER RETURNED",
+          "speech": "Inside lay the missing platform ledger, so she logged the stranger's visit, but one fresh footprint appeared beside her own. The platform frost had not yet melted.",
+          "visual": "fox",
+          "visual_prompt": "fox: Inside lay the missing platform ledger, so she logged the stranger's visit, but one fresh footprint appeared beside her own. The platform frost had not yet melted.",
+          "visual_intent": "Inside lay the missing platform ledger, so she logged the stranger's visit, but one fresh footprint appeared beside her own. The platform frost had not yet melted.",
+          "label": "A FRESH PRINT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37337,6 +37401,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-01T09:48:22.958104+00:00",
       "video_id": "xIulq3e2UtI"
+    },
+    "rayvan-forge-42ad4304b3dec8e9": {
+      "title": "The Fox and the Backward Prints",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "784d1f4a96695d55497832297f630de5b35b9627b5923ee5227b0385a1a01fc2",
+      "story_beats": [
+        {
+          "headline": "FOOTPRINTS WALKING BACKWARD",
+          "speech": "Wet footprints crossed Nila the fox's platform toward the 3:17 train, each print pointing backward as if walking in reverse. Frost sparkled everywhere except inside the prints.",
+          "visual": "fox",
+          "visual_prompt": "fox: Wet footprints crossed Nila the fox's platform toward the 3:17 train, each print pointing backward as if walking in reverse. Frost sparkled everywhere except inside the prints.",
+          "visual_intent": "Wet footprints crossed Nila the fox's platform toward the 3:17 train, each print pointing backward as if walking in reverse. Frost sparkled everywhere except inside the prints.",
+          "label": "WRONG WAY PRINTS",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE BELL RANG FIRST",
+          "speech": "The departure bell rang before the train arrived, and the footprints glistened fresher with every impossible second that passed. Her lantern showed prints arriving from nowhere.",
+          "visual": "fox",
+          "visual_prompt": "fox: The departure bell rang before the train arrived, and the footprints glistened fresher with every impossible second that passed. Her lantern showed prints arriving from nowhere.",
+          "visual_intent": "The departure bell rang before the train arrived, and the footprints glistened fresher with every impossible second that passed. Her lantern showed prints arriving from nowhere.",
+          "label": "BELL BEFORE TRAIN",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "PRINTS SHE RECOGNISED",
+          "speech": "Following the trail backward, Nila found her own pawprints among them, leading straight to the lost property cupboard she never opened. Its brass handle felt warm to her paw.",
+          "visual": "fox",
+          "visual_prompt": "fox: Following the trail backward, Nila found her own pawprints among them, leading straight to the lost property cupboard she never opened. Its brass handle felt warm to her paw.",
+          "visual_intent": "Following the trail backward, Nila found her own pawprints among them, leading straight to the lost property cupboard she never opened. Its brass handle felt warm to her paw.",
+          "label": "HER OWN PRINTS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE LEDGER RETURNED",
+          "speech": "Inside lay the missing platform ledger, so she logged the stranger's visit, but one fresh footprint appeared beside her own. The platform frost had not yet melted.",
+          "visual": "fox",
+          "visual_prompt": "fox: Inside lay the missing platform ledger, so she logged the stranger's visit, but one fresh footprint appeared beside her own. The platform frost had not yet melted.",
+          "visual_intent": "Inside lay the missing platform ledger, so she logged the stranger's visit, but one fresh footprint appeared beside her own. The platform frost had not yet melted.",
+          "label": "A FRESH PRINT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-01T10:26:51.889808+00:00",
+      "reserved_at": "2027-01-01T10:26:51.889808+00:00",
+      "expires_at": "2027-01-01T16:26:51.889808+00:00",
+      "attempt_id": "536fdd28e8ab478f809ac2401c01f052",
+      "result": "accepted",
+      "outcome_at": "2027-01-01T10:26:53.416834+00:00",
+      "video_id": "B4UWveV2I-g"
     }
   },
   "needs_review": {},
@@ -37368,15 +37496,24 @@
       "outcome": "accepted",
       "video_id": "xIulq3e2UtI",
       "updated_at": "2027-01-01T09:48:22.958104+00:00"
+    },
+    {
+      "attempt_id": "536fdd28e8ab478f809ac2401c01f052",
+      "content_id": "rayvan-forge-42ad4304b3dec8e9",
+      "started_at": "2027-01-01T10:26:51.889808+00:00",
+      "expires_at": "2027-01-01T16:26:51.889808+00:00",
+      "outcome": "accepted",
+      "video_id": "B4UWveV2I-g",
+      "updated_at": "2027-01-01T10:26:53.416834+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-01T09:46:29.660211+00:00",
+  "last_preflight_at": "2027-01-01T10:24:05.458224+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-01T09:48:23.497998+00:00",
+    "at": "2027-01-01T10:26:54.258088+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -37395,7 +37532,7 @@
   },
   "last_feedback_attempt_at": "2027-01-01T09:47:08.380716+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-01T09:48:23.497956+00:00",
+    "at": "2027-01-01T10:26:54.258021+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -37406,21 +37543,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-01T09:48:23.497991+00:00",
+    "at": "2027-01-01T10:26:54.258076+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-01T09:47:08.157341+00:00",
+    "at": "2027-01-01T10:24:46.621992+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-openrouter-58e9f69d18c1221346bc",
-    "video_url": "https://www.youtube.com/watch?v=xIulq3e2UtI",
+    "content_id": "rayvan-forge-42ad4304b3dec8e9",
+    "video_url": "https://www.youtube.com/watch?v=B4UWveV2I-g",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-01T09:48:23.497210+00:00",
+    "at": "2027-01-01T10:26:54.256869+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -37432,7 +37569,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-01T09:48:23.497812+00:00",
+    "at": "2027-01-01T10:26:54.257814+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
@@ -37447,18 +37584,18 @@
         "total": 184
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 185,
+        "before": 184,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 146,
+        "remaining": 145,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 146,
-        "remaining": 24
+        "pool": 145,
+        "remaining": 23
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
