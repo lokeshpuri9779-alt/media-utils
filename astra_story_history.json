@@ -17115,6 +17115,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-c28a634092144a2d",
+      "video_id": "Vwlk6zQxnlQ",
+      "confirmed_at": "2027-01-01T20:46:46.955182+00:00",
+      "title": "The Owl and the Moving Star",
+      "plot_fingerprint": "1ca92bc057e0a852ad2ec7f7944b4633537effa08ce7c798f0e0e52420111808",
+      "story_beats": [
+        {
+          "headline": "A STAR THAT MOVED",
+          "speech": "One star slid across the observatory sky whenever Wren the owl blinked, stopping the instant she opened her eyes again. The observatory dome stood open to the night.",
+          "visual": "owl",
+          "visual_prompt": "owl: One star slid across the observatory sky whenever Wren the owl blinked, stopping the instant she opened her eyes again. The observatory dome stood open to the night.",
+          "visual_intent": "One star slid across the observatory sky whenever Wren the owl blinked, stopping the instant she opened her eyes again. The observatory dome stood open to the night.",
+          "label": "IT MOVES UNSEEN",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE CHART DISAGREED",
+          "speech": "Her star chart showed empty sky where the wandering light travelled, and each night it drifted closer to the observatory dome. It always stopped above the same rooftop.",
+          "visual": "owl",
+          "visual_prompt": "owl: Her star chart showed empty sky where the wandering light travelled, and each night it drifted closer to the observatory dome. It always stopped above the same rooftop.",
+          "visual_intent": "Her star chart showed empty sky where the wandering light travelled, and each night it drifted closer to the observatory dome. It always stopped above the same rooftop.",
+          "label": "NOT ON THE CHART",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A CRACKED LENS",
+          "speech": "Wren inspected the telescope and found a hairline crack splitting the lens, doubling one bright planet into a false star. Moonlight caught the crack like a silver thread.",
+          "visual": "owl",
+          "visual_prompt": "owl: Wren inspected the telescope and found a hairline crack splitting the lens, doubling one bright planet into a false star. Moonlight caught the crack like a silver thread.",
+          "visual_intent": "Wren inspected the telescope and found a hairline crack splitting the lens, doubling one bright planet into a false star. Moonlight caught the crack like a silver thread.",
+          "label": "THE CRACKED LENS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ONE TRUE SKY",
+          "speech": "She fitted the spare lens, the false star vanished, and the real planet shone steady for the village star night. Neighbours gathered below with blankets and cocoa.",
+          "visual": "owl",
+          "visual_prompt": "owl: She fitted the spare lens, the false star vanished, and the real planet shone steady for the village star night. Neighbours gathered below with blankets and cocoa.",
+          "visual_intent": "She fitted the spare lens, the false star vanished, and the real planet shone steady for the village star night. Neighbours gathered below with blankets and cocoa.",
+          "label": "SKY RESTORED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

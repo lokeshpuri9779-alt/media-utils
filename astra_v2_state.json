@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 3,
-  "confirmed_today": 2,
+  "confirmed_today": 3,
   "last_attempt_at": "2027-01-01T20:44:04.477865+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19011,18 +19011,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "Vwlk6zQxnlQ": {
-      "content_id": "rayvan-forge-c28a634092144a2d",
+    },
+    "rayvan-forge-c28a634092144a2d": {
+      "video_id": "Vwlk6zQxnlQ",
+      "confirmed_at": "2027-01-01T20:46:46.955182+00:00",
       "title": "The Owl and the Moving Star",
-      "day": "2027-01-02",
-      "attempt_id": "53fa9382c73649e799e98f31866ea9b6",
-      "uploaded_at": "2027-01-01T20:44:06.127777+00:00",
-      "expires_at": "2027-01-04T20:44:06.127780+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T20:44:06.127777+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "1ca92bc057e0a852ad2ec7f7944b4633537effa08ce7c798f0e0e52420111808",
       "story_beats": [
@@ -19075,9 +19071,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -38768,7 +38765,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-01T19:04:09.401648+00:00",
+  "last_reconciliation_at": "2027-01-01T20:46:46.551943+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-01T09:47:08.380716+00:00",
