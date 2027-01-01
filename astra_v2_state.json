@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 7,
-  "confirmed_today": 6,
+  "confirmed_today": 7,
   "last_attempt_at": "2027-01-01T09:16:19.020810+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18335,18 +18335,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "UVJLFFP8i7E": {
-      "content_id": "rayvan-openrouter-54f6900291e49ad9b303",
+    },
+    "rayvan-openrouter-54f6900291e49ad9b303": {
+      "video_id": "UVJLFFP8i7E",
+      "confirmed_at": "2027-01-01T09:18:14.135553+00:00",
       "title": "Finn and Rupert's Forest Clue Mystery",
-      "day": "2027-01-01",
-      "attempt_id": "d0f4d5dbd25445feb35d7329995cc80e",
-      "uploaded_at": "2027-01-01T09:16:21.014169+00:00",
-      "expires_at": "2027-01-04T09:16:21.014171+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T09:16:21.014169+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "014998b62707fb587b32858689d3168a65082523814fb2da8a29196e1ef82516",
       "story_beats": [
@@ -18428,9 +18424,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37256,6 +37253,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-01T09:03:51.357677+00:00",
+  "last_reconciliation_at": "2027-01-01T09:18:13.601190+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

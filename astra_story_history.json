@@ -16466,6 +16466,93 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-54f6900291e49ad9b303",
+      "video_id": "UVJLFFP8i7E",
+      "confirmed_at": "2027-01-01T09:18:14.135553+00:00",
+      "title": "Finn and Rupert's Forest Clue Mystery",
+      "plot_fingerprint": "014998b62707fb587b32858689d3168a65082523814fb2da8a29196e1ef82516",
+      "story_beats": [
+        {
+          "headline": "Scent Trail Ends",
+          "speech": "Finn: Rupert? The trail stops here. Where did you go?\nRupert: Nowhere. I am right here.",
+          "visual": "fox",
+          "visual_prompt": "A fox sniffs the base of a hollow oak tree. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Rabbit Hides Deep",
+          "speech": "Finn: Come out. The storm is coming.\nRupert: No. It is not safe out there.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit crouches inside the dark hollow of an oak tree. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Wind Shakes Branches",
+          "speech": "Finn: The branches are cracking. We must move.\nRupert: I cannot leave it behind.",
+          "visual": "fox",
+          "visual_prompt": "A fox paws at loose bark on an oak tree as wind shakes the branches. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Acorn Revealed",
+          "speech": "Finn: What is that?\nRupert: The last acorn. It must survive.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit nudges a single acorn deeper into an oak hollow. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Branch Snaps",
+          "speech": "Finn: The limb is falling! Step back.\nRupert: The acorn will be crushed.",
+          "visual": "fox",
+          "visual_prompt": "A fox watches a thick oak branch snap and fall toward the tree hollow. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Fox Blocks Fall",
+          "speech": "Finn: Not today. I will hold it.\nRupert: You will be hurt.",
+          "visual": "fox",
+          "visual_prompt": "A fox braces its shoulder against a falling oak branch to shield the hollow. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Shared Watch",
+          "speech": "Finn: It is safe now. We keep watch together.\nRupert: Together. Always.",
+          "visual": "rabbit",
+          "visual_prompt": "A fox and a rabbit sit side by side guarding an oak hollow at dusk. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
