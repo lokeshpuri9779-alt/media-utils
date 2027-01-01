@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: pip
@@ -36,7 +36,7 @@ jobs:
           python -m astra_v2.github_automation day-plan --seed "$seed" \
             > review-package/plan/day_plan.json
           python -c "import json;d=json.load(open('review-package/plan/day_plan.json'));assert d['ok'],d['retired_lanes_present'];print('lanes:',d['nine_lane_day'])"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: day-plan-${{ github.run_id }}
           path: review-package/plan/

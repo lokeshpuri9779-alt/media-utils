@@ -18,7 +18,7 @@ jobs:
       ASTRA_OMNI_IMAGE_ALLOW_PAID: '0'
       OMP_NUM_THREADS: '2'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install Blender and FFmpeg (CPU-only)
         run: |
           sudo apt-get update -qq
@@ -84,7 +84,7 @@ jobs:
           PY
       - name: Upload review-only results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-walk-pickup-review
           path: artifacts/experimental-robot-pickup/

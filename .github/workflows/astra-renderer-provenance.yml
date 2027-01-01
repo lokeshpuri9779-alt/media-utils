@@ -37,14 +37,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install lightweight YouTube client for runtime tests
-        run: python -m pip install --disable-pip-version-check 'httpx==0.28.1'
+        run: python -m pip install --disable-pip-version-check 'httpx==0.29.0'
       - name: Cache pip downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: astra-provenance-pip-${{ runner.os }}-httpx-0.28.1

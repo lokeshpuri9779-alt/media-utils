@@ -27,10 +27,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Benchmark cached proposal pipeline without publishing
         run: |
           python -m astra_v2.proposal_performance_benchmark --count 100 | tee proposal-benchmark.json
@@ -123,7 +127,7 @@ jobs:
             echo 'No durable ledger restored in benchmark workflow; skip real-inventory benchmark.'
           fi
       - name: Upload benchmark measurements
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-proposal-benchmark
           path: |
