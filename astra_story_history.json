@@ -16709,6 +16709,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-1d7067f9f286f73c",
+      "video_id": "2daE7Qk-ggw",
+      "confirmed_at": "2027-01-01T11:35:12.251276+00:00",
+      "title": "The Fox and the Sealed Carriage",
+      "plot_fingerprint": "0caa15b1a54a8991b8fe89f6e15f1c1c0e1401d8b1b1ebaab7d49813b24eb948",
+      "story_beats": [
+        {
+          "headline": "KNOCKING FROM INSIDE",
+          "speech": "A carriage with no door stopped at 3:17, and someone inside knocked three slow times against Nila the fox's window. Frost patterns covered every dark window pane.",
+          "visual": "fox",
+          "visual_prompt": "fox: A carriage with no door stopped at 3:17, and someone inside knocked three slow times against Nila the fox's window. Frost patterns covered every dark window pane.",
+          "visual_intent": "A carriage with no door stopped at 3:17, and someone inside knocked three slow times against Nila the fox's window. Frost patterns covered every dark window pane.",
+          "label": "NO DOOR AT ALL",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SUMMER BEHIND GLASS",
+          "speech": "Through the glass she saw green summer fields, although frost covered her platform and her breath clouded in the cold. Faint birdsong drifted from behind the glass.",
+          "visual": "fox",
+          "visual_prompt": "fox: Through the glass she saw green summer fields, although frost covered her platform and her breath clouded in the cold. Faint birdsong drifted from behind the glass.",
+          "visual_intent": "Through the glass she saw green summer fields, although frost covered her platform and her breath clouded in the cold. Faint birdsong drifted from behind the glass.",
+          "label": "SUMMER INSIDE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A CODE SHE KNEW",
+          "speech": "The knocking repeated the old station code for lost property, so Nila opened the hatch beneath the carriage floorboards. She had learned that code as a cub.",
+          "visual": "fox",
+          "visual_prompt": "fox: The knocking repeated the old station code for lost property, so Nila opened the hatch beneath the carriage floorboards. She had learned that code as a cub.",
+          "visual_intent": "The knocking repeated the old station code for lost property, so Nila opened the hatch beneath the carriage floorboards. She had learned that code as a cub.",
+          "label": "THE OLD CODE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE WINTER TIMETABLE",
+          "speech": "She pulled out the missing winter timetable and the train departed, yet the knocking answered once more from the empty platform. Her lantern light found nobody standing there.",
+          "visual": "fox",
+          "visual_prompt": "fox: She pulled out the missing winter timetable and the train departed, yet the knocking answered once more from the empty platform. Her lantern light found nobody standing there.",
+          "visual_intent": "She pulled out the missing winter timetable and the train departed, yet the knocking answered once more from the empty platform. Her lantern light found nobody standing there.",
+          "label": "KNOCKING AGAIN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

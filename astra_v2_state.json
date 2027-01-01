@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 10,
-  "confirmed_today": 9,
+  "confirmed_today": 10,
   "last_attempt_at": "2027-01-01T11:32:53.759354+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18587,18 +18587,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "2daE7Qk-ggw": {
-      "content_id": "rayvan-forge-1d7067f9f286f73c",
+    },
+    "rayvan-forge-1d7067f9f286f73c": {
+      "video_id": "2daE7Qk-ggw",
+      "confirmed_at": "2027-01-01T11:35:12.251276+00:00",
       "title": "The Fox and the Sealed Carriage",
-      "day": "2027-01-01",
-      "attempt_id": "71a99c4b6b734c209b7f4bf338892569",
-      "uploaded_at": "2027-01-01T11:32:55.332700+00:00",
-      "expires_at": "2027-01-04T11:32:55.332702+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T11:32:55.332700+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "0caa15b1a54a8991b8fe89f6e15f1c1c0e1401d8b1b1ebaab7d49813b24eb948",
       "story_beats": [
@@ -18651,9 +18647,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37747,7 +37744,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-01T10:29:08.843371+00:00",
+  "last_reconciliation_at": "2027-01-01T11:35:11.699738+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-01T09:47:08.380716+00:00",
