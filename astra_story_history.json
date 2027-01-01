@@ -16843,6 +16843,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-0a695ea8635f7e97",
+      "video_id": "Rql_7eRPjVI",
+      "confirmed_at": "2027-01-01T14:05:17.711451+00:00",
+      "title": "The Fox and the Changing Signs",
+      "plot_fingerprint": "1fbba5594d97804f05f6afe3c6def6b85228663ac770dfb75a1addd11c5e98a1",
+      "story_beats": [
+        {
+          "headline": "THE STATION CHANGED NAMES",
+          "speech": "Every minute the 3:17 waited, Nila the fox's station sign showed a different name, none of them hers. The letters rearranged with a soft wooden clatter.",
+          "visual": "fox",
+          "visual_prompt": "fox: Every minute the 3:17 waited, Nila the fox's station sign showed a different name, none of them hers. The letters rearranged with a soft wooden clatter.",
+          "visual_intent": "Every minute the 3:17 waited, Nila the fox's station sign showed a different name, none of them hers. The letters rearranged with a soft wooden clatter.",
+          "label": "NEW NAME EACH MINUTE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A MAP WITH NO STATION",
+          "speech": "The stranger left a folded map on the bench, marking every station except the one where Nila stood watching. Its edges were damp with platform frost.",
+          "visual": "fox",
+          "visual_prompt": "fox: The stranger left a folded map on the bench, marking every station except the one where Nila stood watching. Its edges were damp with platform frost.",
+          "visual_intent": "The stranger left a folded map on the bench, marking every station except the one where Nila stood watching. Its edges were damp with platform frost.",
+          "label": "MISSING FROM MAP",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "NAMES FROM OLD TIMETABLES",
+          "speech": "She recognised the changing names from retired timetables, each one a station the night train had served and lost. Old ledgers confirmed every vanished name she saw.",
+          "visual": "fox",
+          "visual_prompt": "fox: She recognised the changing names from retired timetables, each one a station the night train had served and lost. Old ledgers confirmed every vanished name she saw.",
+          "visual_intent": "She recognised the changing names from retired timetables, each one a station the night train had served and lost. Old ledgers confirmed every vanished name she saw.",
+          "label": "LOST STATIONS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHE PAINTED HER OWN",
+          "speech": "Nila painted her station's true name in gold, the signs settled, but the map now marked one station beyond hers. That station had no name at all.",
+          "visual": "fox",
+          "visual_prompt": "fox: Nila painted her station's true name in gold, the signs settled, but the map now marked one station beyond hers. That station had no name at all.",
+          "visual_intent": "Nila painted her station's true name in gold, the signs settled, but the map now marked one station beyond hers. That station had no name at all.",
+          "label": "ONE STATION MORE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
