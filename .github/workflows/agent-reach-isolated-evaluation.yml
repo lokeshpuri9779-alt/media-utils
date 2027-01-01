@@ -25,12 +25,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout ASTRA without persisting credentials
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Checkout pinned Agent-Reach source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Panniantong/Agent-Reach
           ref: af15a76c4a1debb6246e5d99cef1af0535bd56e3
@@ -38,9 +38,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
 
       - name: Verify pinned source identity, MIT licence and dependency boundary
         working-directory: third_party/agent-reach
@@ -97,7 +101,7 @@ jobs:
 
       - name: Upload discovery-only evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-agent-reach-public-discovery
           path: runtime-agent-reach.json

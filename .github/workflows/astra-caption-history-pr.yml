@@ -46,7 +46,7 @@ jobs:
           }
 
       - name: Check out exact source revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -133,7 +133,7 @@ jobs:
           PY
 
       - name: Upload dry-run proposal
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-history-pr-proposal-${{ inputs.source_run_id }}
           path: proposal-out/proposal.json
@@ -172,13 +172,13 @@ jobs:
           python -m astra_v2.branch_protection_policy main-protection.json
 
       - name: Check out exact proposal base
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare-proposal.outputs.base_sha }}
           fetch-depth: 0
 
       - name: Download validated proposal artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: astra-caption-history-pr-proposal-${{ inputs.source_run_id }}
           path: proposal-in

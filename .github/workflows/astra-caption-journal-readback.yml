@@ -11,12 +11,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Verify authenticated journal branch readback
         env:
           GH_TOKEN: ${{ github.token }}
@@ -24,7 +28,7 @@ jobs:
           python -m astra_v2.caption_lane_github_journal_check --output journal-readback.json
       - name: Preserve readback evidence
         if: always() && hashFiles('journal-readback.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-journal-readback-${{ github.run_id }}
           path: journal-readback.json
