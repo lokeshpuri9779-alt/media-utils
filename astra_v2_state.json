@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 8,
-  "confirmed_today": 7,
+  "confirmed_today": 8,
   "last_attempt_at": "2027-01-01T09:48:21.186181+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18425,18 +18425,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "xIulq3e2UtI": {
-      "content_id": "rayvan-openrouter-58e9f69d18c1221346bc",
+    },
+    "rayvan-openrouter-58e9f69d18c1221346bc": {
+      "video_id": "xIulq3e2UtI",
+      "confirmed_at": "2027-01-01T09:50:22.394831+00:00",
       "title": "The Fox and the Rabbit's Burrow Secret",
-      "day": "2027-01-01",
-      "attempt_id": "07559982a0d94da0b2a64213f0d74164",
-      "uploaded_at": "2027-01-01T09:48:22.958195+00:00",
-      "expires_at": "2027-01-04T09:48:22.958197+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T09:48:22.958195+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "a7cd7a020641f4307f40cddbe9e9d37a195db1b22c1112ae693829d229efff00",
       "story_beats": [
@@ -18529,9 +18525,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37479,7 +37476,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-01T09:18:13.601190+00:00",
+  "last_reconciliation_at": "2027-01-01T09:50:22.036672+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-01T09:47:08.380716+00:00",

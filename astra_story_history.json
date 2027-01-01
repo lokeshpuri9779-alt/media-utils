@@ -16553,6 +16553,104 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-58e9f69d18c1221346bc",
+      "video_id": "xIulq3e2UtI",
+      "confirmed_at": "2027-01-01T09:50:22.394831+00:00",
+      "title": "The Fox and the Rabbit's Burrow Secret",
+      "plot_fingerprint": "a7cd7a020641f4307f40cddbe9e9d37a195db1b22c1112ae693829d229efff00",
+      "story_beats": [
+        {
+          "headline": "The Key Vanishes",
+          "speech": "Pip: \"Finn, my key is gone. The storm comes.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands at a burrow mouth in a garden, holding an empty paw as dark clouds gather overhead.",
+          "story_environment": "garden",
+          "label": "Opening disruption",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Scent Trail",
+          "speech": "Finn: \"I smell metal near the stone wall.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox sniffs at a garden stone wall, nose low to the dirt as rain begins to patter.",
+          "story_environment": "garden",
+          "label": "Investigation begins",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Box Clue",
+          "speech": "Pip: \"That is my box. The key fits inside.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit nudges a small wooden box against a garden fence, paw resting on its lid.",
+          "story_environment": "garden",
+          "label": "Evidence found",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Wind Distraction",
+          "speech": "Finn: \"The wind took it. I saw it skitter.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox watches a small metal key blow across garden soil toward a flowerbed.",
+          "story_environment": "garden",
+          "label": "Obstacle appears",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Thorn Snag",
+          "speech": "Pip: \"Wait. Do not rush into the thorns.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands at the edge of a dense garden thorn patch, paw raised to stop the fox.",
+          "story_environment": "garden",
+          "label": "Risk revealed",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Flowerbed Dig",
+          "speech": "Finn: \"It is under the marigolds. I can dig.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox digs with its paws in garden soil beneath bright marigold flowers as rain falls harder.",
+          "story_environment": "garden",
+          "label": "Attempt to recover",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Key Recovered",
+          "speech": "Pip: \"You found it. Thank you, Finn.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit holds a small metal key in its paw while a fox watches from nearby in the garden rain.",
+          "story_environment": "garden",
+          "label": "Consequence secured",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Burrow Sealed",
+          "speech": "Finn: \"Stay inside. I will wait out the storm with you.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit pushes a stone over a burrow entrance in a garden while heavy rain begins to fall.",
+          "story_environment": "garden",
+          "label": "Final safety",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
