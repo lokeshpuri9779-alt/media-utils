@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 11,
+  "attempts": 12,
   "confirmed_today": 11,
-  "last_attempt_at": "2027-01-01T11:57:40.432778+00:00",
+  "last_attempt_at": "2027-01-01T14:02:37.322840+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -18729,7 +18729,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "Rql_7eRPjVI": {
+      "content_id": "rayvan-forge-0a695ea8635f7e97",
+      "title": "The Fox and the Changing Signs",
+      "day": "2027-01-01",
+      "attempt_id": "786b589b453541c1b7279b4b940627ec",
+      "uploaded_at": "2027-01-01T14:02:38.889792+00:00",
+      "expires_at": "2027-01-04T14:02:38.889795+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "1fbba5594d97804f05f6afe3c6def6b85228663ac770dfb75a1addd11c5e98a1",
+      "story_beats": [
+        {
+          "headline": "THE STATION CHANGED NAMES",
+          "speech": "Every minute the 3:17 waited, Nila the fox's station sign showed a different name, none of them hers. The letters rearranged with a soft wooden clatter.",
+          "visual": "fox",
+          "visual_prompt": "fox: Every minute the 3:17 waited, Nila the fox's station sign showed a different name, none of them hers. The letters rearranged with a soft wooden clatter.",
+          "visual_intent": "Every minute the 3:17 waited, Nila the fox's station sign showed a different name, none of them hers. The letters rearranged with a soft wooden clatter.",
+          "label": "NEW NAME EACH MINUTE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A MAP WITH NO STATION",
+          "speech": "The stranger left a folded map on the bench, marking every station except the one where Nila stood watching. Its edges were damp with platform frost.",
+          "visual": "fox",
+          "visual_prompt": "fox: The stranger left a folded map on the bench, marking every station except the one where Nila stood watching. Its edges were damp with platform frost.",
+          "visual_intent": "The stranger left a folded map on the bench, marking every station except the one where Nila stood watching. Its edges were damp with platform frost.",
+          "label": "MISSING FROM MAP",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "NAMES FROM OLD TIMETABLES",
+          "speech": "She recognised the changing names from retired timetables, each one a station the night train had served and lost. Old ledgers confirmed every vanished name she saw.",
+          "visual": "fox",
+          "visual_prompt": "fox: She recognised the changing names from retired timetables, each one a station the night train had served and lost. Old ledgers confirmed every vanished name she saw.",
+          "visual_intent": "She recognised the changing names from retired timetables, each one a station the night train had served and lost. Old ledgers confirmed every vanished name she saw.",
+          "label": "LOST STATIONS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHE PAINTED HER OWN",
+          "speech": "Nila painted her station's true name in gold, the signs settled, but the map now marked one station beyond hers. That station had no name at all.",
+          "visual": "fox",
+          "visual_prompt": "fox: Nila painted her station's true name in gold, the signs settled, but the map now marked one station beyond hers. That station had no name at all.",
+          "visual_intent": "Nila painted her station's true name in gold, the signs settled, but the map now marked one station beyond hers. That station had no name at all.",
+          "label": "ONE STATION MORE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37748,6 +37812,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-01T11:57:41.953413+00:00",
       "video_id": "zsGtibzL118"
+    },
+    "rayvan-forge-0a695ea8635f7e97": {
+      "title": "The Fox and the Changing Signs",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "1fbba5594d97804f05f6afe3c6def6b85228663ac770dfb75a1addd11c5e98a1",
+      "story_beats": [
+        {
+          "headline": "THE STATION CHANGED NAMES",
+          "speech": "Every minute the 3:17 waited, Nila the fox's station sign showed a different name, none of them hers. The letters rearranged with a soft wooden clatter.",
+          "visual": "fox",
+          "visual_prompt": "fox: Every minute the 3:17 waited, Nila the fox's station sign showed a different name, none of them hers. The letters rearranged with a soft wooden clatter.",
+          "visual_intent": "Every minute the 3:17 waited, Nila the fox's station sign showed a different name, none of them hers. The letters rearranged with a soft wooden clatter.",
+          "label": "NEW NAME EACH MINUTE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A MAP WITH NO STATION",
+          "speech": "The stranger left a folded map on the bench, marking every station except the one where Nila stood watching. Its edges were damp with platform frost.",
+          "visual": "fox",
+          "visual_prompt": "fox: The stranger left a folded map on the bench, marking every station except the one where Nila stood watching. Its edges were damp with platform frost.",
+          "visual_intent": "The stranger left a folded map on the bench, marking every station except the one where Nila stood watching. Its edges were damp with platform frost.",
+          "label": "MISSING FROM MAP",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "NAMES FROM OLD TIMETABLES",
+          "speech": "She recognised the changing names from retired timetables, each one a station the night train had served and lost. Old ledgers confirmed every vanished name she saw.",
+          "visual": "fox",
+          "visual_prompt": "fox: She recognised the changing names from retired timetables, each one a station the night train had served and lost. Old ledgers confirmed every vanished name she saw.",
+          "visual_intent": "She recognised the changing names from retired timetables, each one a station the night train had served and lost. Old ledgers confirmed every vanished name she saw.",
+          "label": "LOST STATIONS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHE PAINTED HER OWN",
+          "speech": "Nila painted her station's true name in gold, the signs settled, but the map now marked one station beyond hers. That station had no name at all.",
+          "visual": "fox",
+          "visual_prompt": "fox: Nila painted her station's true name in gold, the signs settled, but the map now marked one station beyond hers. That station had no name at all.",
+          "visual_intent": "Nila painted her station's true name in gold, the signs settled, but the map now marked one station beyond hers. That station had no name at all.",
+          "label": "ONE STATION MORE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-01T14:02:37.322741+00:00",
+      "reserved_at": "2027-01-01T14:02:37.322741+00:00",
+      "expires_at": "2027-01-01T20:02:37.322741+00:00",
+      "attempt_id": "786b589b453541c1b7279b4b940627ec",
+      "result": "accepted",
+      "outcome_at": "2027-01-01T14:02:38.889654+00:00",
+      "video_id": "Rql_7eRPjVI"
     }
   },
   "needs_review": {},
@@ -37806,15 +37934,24 @@
       "outcome": "accepted",
       "video_id": "zsGtibzL118",
       "updated_at": "2027-01-01T11:57:41.953413+00:00"
+    },
+    {
+      "attempt_id": "786b589b453541c1b7279b4b940627ec",
+      "content_id": "rayvan-forge-0a695ea8635f7e97",
+      "started_at": "2027-01-01T14:02:37.322741+00:00",
+      "expires_at": "2027-01-01T20:02:37.322741+00:00",
+      "outcome": "accepted",
+      "video_id": "Rql_7eRPjVI",
+      "updated_at": "2027-01-01T14:02:38.889654+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-01T11:55:47.777797+00:00",
+  "last_preflight_at": "2027-01-01T14:00:05.340624+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-01T11:57:42.504232+00:00",
+    "at": "2027-01-01T14:02:39.692076+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -37833,7 +37970,7 @@
   },
   "last_feedback_attempt_at": "2027-01-01T09:47:08.380716+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-01T11:57:42.504181+00:00",
+    "at": "2027-01-01T14:02:39.691997+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -37844,21 +37981,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-01T11:57:42.504224+00:00",
+    "at": "2027-01-01T14:02:39.692062+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-01T11:56:29.918814+00:00",
+    "at": "2027-01-01T14:00:39.650049+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-openrouter-f6975a23307b13d1a850",
-    "video_url": "https://www.youtube.com/watch?v=zsGtibzL118",
+    "content_id": "rayvan-forge-0a695ea8635f7e97",
+    "video_url": "https://www.youtube.com/watch?v=Rql_7eRPjVI",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-01T11:57:42.503425+00:00",
+    "at": "2027-01-01T14:02:39.690916+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -37870,7 +38007,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-01T11:57:42.504011+00:00",
+    "at": "2027-01-01T14:02:39.691795+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
@@ -37885,18 +38022,18 @@
         "total": 182
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 183,
+        "before": 182,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 144,
+        "remaining": 143,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 144,
-        "remaining": 22
+        "pool": 143,
+        "remaining": 21
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
