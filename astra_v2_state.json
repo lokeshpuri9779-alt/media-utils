@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 4,
-  "confirmed_today": 3,
+  "confirmed_today": 4,
   "last_attempt_at": "2027-01-01T01:56:21.747601+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18138,16 +18138,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "QAYinAphBXc": {
-      "content_id": "rayvan-openrouter-c528b40567e1e3f24a57",
+    },
+    "rayvan-openrouter-c528b40567e1e3f24a57": {
+      "video_id": "QAYinAphBXc",
+      "confirmed_at": "2027-01-01T01:58:46.515050+00:00",
       "title": "The Fox and the Bell That Would Not Ring",
-      "day": "2027-01-01",
-      "uploaded_at": "2027-01-01T01:56:23.281048+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T01:56:23.281048+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "b7e3867f143e794f4a8e5308687546699d2ed63b153d00b02c62c05b74b2a4d8",
       "story_beats": [
@@ -18218,9 +18216,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2027-01-01T01:54:32.634707+00:00",
@@ -36821,6 +36820,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2026-12-31T23:35:25.089487+00:00",
+  "last_reconciliation_at": "2027-01-01T01:58:46.090696+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

@@ -16280,6 +16280,81 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-openrouter-c528b40567e1e3f24a57",
+      "video_id": "QAYinAphBXc",
+      "confirmed_at": "2027-01-01T01:58:46.515050+00:00",
+      "title": "The Fox and the Bell That Would Not Ring",
+      "plot_fingerprint": "b7e3867f143e794f4a8e5308687546699d2ed63b153d00b02c62c05b74b2a4d8",
+      "story_beats": [
+        {
+          "headline": "The Silent Bell",
+          "speech": "\"Storm's coming, and the bell won't ring!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands on its hind legs in a village square, paw pressed against a large bronze bell that hangs from a wooden frame, its face worried as dark clouds gather overhead. Environment tag: village.",
+          "story_environment": "village",
+          "label": "fox",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Stuck Clapper",
+          "speech": "\"Something's wedged inside. I can see it.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox peers up into the open mouth of the village bell, one eye squinting at a small acorn lodged beside the clapper. Environment tag: village.",
+          "story_environment": "village",
+          "label": "fox",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Key in the Grass",
+          "speech": "\"A key? Maybe it fits something.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox noses through tall grass near the village bell frame, uncovering a small brass key half-buried in the soil. Environment tag: village.",
+          "story_environment": "village",
+          "label": "fox",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Prying Attempt",
+          "speech": "\"Almost... just a little more.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox holds the brass key in its mouth, using the tip to pry at the acorn wedged inside the bell's mouth, its paws braced against the rim. Environment tag: village.",
+          "story_environment": "village",
+          "label": "fox",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Acorn Falls",
+          "speech": "\"Got it! Now ring!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox watches the acorn tumble from the bell as it swings the clapper with its paw, the bell beginning to move. Environment tag: village.",
+          "story_environment": "village",
+          "label": "fox",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Bell's Voice",
+          "speech": "\"That's the signal. Everyone will hear.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands proudly in the village square as the bell swings and rings, its tail high, while the first raindrops fall. Environment tag: village.",
+          "story_environment": "village",
+          "label": "fox",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }
