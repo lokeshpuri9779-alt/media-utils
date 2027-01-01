@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 5,
+  "attempts": 6,
   "confirmed_today": 5,
-  "last_attempt_at": "2027-01-01T03:55:48.539355+00:00",
+  "last_attempt_at": "2027-01-01T09:01:02.737531+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -18276,31 +18276,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
-  "last_outcome": "processing",
-  "last_error": "",
-  "last_preflight_at": "2027-01-01T03:54:11.517127+00:00",
-  "last_preflight_reason": "ready",
-  "last_preflight_outcome": "ready",
-  "last_publisher_job_diagnostic": {
-    "at": "2027-01-01T03:55:50.646418+00:00",
-    "early_tests": "success",
-    "preflight_step": "success",
-    "render_due": "true",
-    "job_status_before_persist": "success",
-    "dependencies_step": "success",
-    "publish_step": "success",
-    "cover_tests": "",
-    "motion_tests": "success",
-    "animal_tests": "success",
-    "cover_package_tests": "success",
-    "quality_tests": "success",
-    "policy_tests": "success",
-    "queue_tests": "success",
-    "oauth_tests": "success",
-    "layer_tests": "success"
+  "pending": {
+    "25g-X_qhyYQ": {
+      "content_id": "rayvan-forge-7ec1d3e54642336c",
+      "title": "The Fox and the Tomorrow Ticket",
+      "day": "2027-01-01",
+      "attempt_id": "aa783dd8d59b4c2c82a3f9bf68ff1dc2",
+      "uploaded_at": "2027-01-01T09:01:04.700185+00:00",
+      "expires_at": "2027-01-04T09:01:04.700188+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "02f595f699f6993fe265b78da737a84f7ecdeb4f1a5d874f22d14af95934381a",
+      "story_beats": [
+        {
+          "headline": "A TRAIN FROM NOWHERE",
+          "speech": "At 3:17, a silent train rolled into Nila the fox's foggy station, although the timetable promised no arrivals until dawn. No wheels had sounded on the rails.",
+          "visual": "fox",
+          "visual_prompt": "fox: At 3:17, a silent train rolled into Nila the fox's foggy station, although the timetable promised no arrivals until dawn. No wheels had sounded on the rails.",
+          "visual_intent": "At 3:17, a silent train rolled into Nila the fox's foggy station, although the timetable promised no arrivals until dawn. No wheels had sounded on the rails.",
+          "label": "NO TRAIN DUE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "HER NAME, TOMORROW'S DATE",
+          "speech": "One seat stayed warm, and a punched ticket on it carried Nila's name beside tomorrow's date in fresh blue ink. The seat cushion still held a traveller's warmth.",
+          "visual": "fox",
+          "visual_prompt": "fox: One seat stayed warm, and a punched ticket on it carried Nila's name beside tomorrow's date in fresh blue ink. The seat cushion still held a traveller's warmth.",
+          "visual_intent": "One seat stayed warm, and a punched ticket on it carried Nila's name beside tomorrow's date in fresh blue ink. The seat cushion still held a traveller's warmth.",
+          "label": "DATED TOMORROW",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE CLOCK HAD STOPPED",
+          "speech": "Nila checked the platform clock and found its hands frozen at 3:17, yet the ticket ink was still drying. Her lantern flame leaned toward the silent train.",
+          "visual": "fox",
+          "visual_prompt": "fox: Nila checked the platform clock and found its hands frozen at 3:17, yet the ticket ink was still drying. Her lantern flame leaned toward the silent train.",
+          "visual_intent": "Nila checked the platform clock and found its hands frozen at 3:17, yet the ticket ink was still drying. Her lantern flame leaned toward the silent train.",
+          "label": "TIME FROZEN",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "STAMPED AND RETURNED",
+          "speech": "She stamped the ticket RETURNED, the train sighed away, and the clock ticked again, but another ticket slid beneath her door. The ink on it was already drying.",
+          "visual": "fox",
+          "visual_prompt": "fox: She stamped the ticket RETURNED, the train sighed away, and the clock ticked again, but another ticket slid beneath her door. The ink on it was already drying.",
+          "visual_intent": "She stamped the ticket RETURNED, the train sighed away, and the clock ticked again, but another ticket slid beneath her door. The ink on it was already drying.",
+          "label": "ONE MORE TICKET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
   },
-  "last_feedback_attempt_at": "2026-12-31T21:38:42.646166+00:00",
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -36848,10 +36888,111 @@
       ],
       "renderer": "studio-7.3.1",
       "result": "accepted"
+    },
+    "rayvan-forge-7ec1d3e54642336c": {
+      "title": "The Fox and the Tomorrow Ticket",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "02f595f699f6993fe265b78da737a84f7ecdeb4f1a5d874f22d14af95934381a",
+      "story_beats": [
+        {
+          "headline": "A TRAIN FROM NOWHERE",
+          "speech": "At 3:17, a silent train rolled into Nila the fox's foggy station, although the timetable promised no arrivals until dawn. No wheels had sounded on the rails.",
+          "visual": "fox",
+          "visual_prompt": "fox: At 3:17, a silent train rolled into Nila the fox's foggy station, although the timetable promised no arrivals until dawn. No wheels had sounded on the rails.",
+          "visual_intent": "At 3:17, a silent train rolled into Nila the fox's foggy station, although the timetable promised no arrivals until dawn. No wheels had sounded on the rails.",
+          "label": "NO TRAIN DUE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "HER NAME, TOMORROW'S DATE",
+          "speech": "One seat stayed warm, and a punched ticket on it carried Nila's name beside tomorrow's date in fresh blue ink. The seat cushion still held a traveller's warmth.",
+          "visual": "fox",
+          "visual_prompt": "fox: One seat stayed warm, and a punched ticket on it carried Nila's name beside tomorrow's date in fresh blue ink. The seat cushion still held a traveller's warmth.",
+          "visual_intent": "One seat stayed warm, and a punched ticket on it carried Nila's name beside tomorrow's date in fresh blue ink. The seat cushion still held a traveller's warmth.",
+          "label": "DATED TOMORROW",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE CLOCK HAD STOPPED",
+          "speech": "Nila checked the platform clock and found its hands frozen at 3:17, yet the ticket ink was still drying. Her lantern flame leaned toward the silent train.",
+          "visual": "fox",
+          "visual_prompt": "fox: Nila checked the platform clock and found its hands frozen at 3:17, yet the ticket ink was still drying. Her lantern flame leaned toward the silent train.",
+          "visual_intent": "Nila checked the platform clock and found its hands frozen at 3:17, yet the ticket ink was still drying. Her lantern flame leaned toward the silent train.",
+          "label": "TIME FROZEN",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "STAMPED AND RETURNED",
+          "speech": "She stamped the ticket RETURNED, the train sighed away, and the clock ticked again, but another ticket slid beneath her door. The ink on it was already drying.",
+          "visual": "fox",
+          "visual_prompt": "fox: She stamped the ticket RETURNED, the train sighed away, and the clock ticked again, but another ticket slid beneath her door. The ink on it was already drying.",
+          "visual_intent": "She stamped the ticket RETURNED, the train sighed away, and the clock ticked again, but another ticket slid beneath her door. The ink on it was already drying.",
+          "label": "ONE MORE TICKET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-01T09:01:02.737425+00:00",
+      "reserved_at": "2027-01-01T09:01:02.737425+00:00",
+      "expires_at": "2027-01-01T15:01:02.737425+00:00",
+      "attempt_id": "aa783dd8d59b4c2c82a3f9bf68ff1dc2",
+      "result": "accepted",
+      "outcome_at": "2027-01-01T09:01:04.700000+00:00",
+      "video_id": "25g-X_qhyYQ"
     }
   },
+  "needs_review": {},
+  "dead_letter": {},
+  "attempt_ledger": [
+    {
+      "attempt_id": "aa783dd8d59b4c2c82a3f9bf68ff1dc2",
+      "content_id": "rayvan-forge-7ec1d3e54642336c",
+      "started_at": "2027-01-01T09:01:02.737425+00:00",
+      "expires_at": "2027-01-01T15:01:02.737425+00:00",
+      "outcome": "accepted",
+      "video_id": "25g-X_qhyYQ",
+      "updated_at": "2027-01-01T09:01:04.700000+00:00"
+    }
+  ],
+  "last_outcome": "processing",
+  "last_error": "",
+  "last_preflight_at": "2027-01-01T08:58:02.836875+00:00",
+  "last_preflight_reason": "ready",
+  "last_preflight_outcome": "ready",
+  "last_publisher_job_diagnostic": {
+    "at": "2027-01-01T09:01:05.440436+00:00",
+    "early_tests": "success",
+    "preflight_step": "success",
+    "render_due": "true",
+    "job_status_before_persist": "success",
+    "dependencies_step": "success",
+    "publish_step": "success",
+    "cover_tests": "",
+    "motion_tests": "success",
+    "animal_tests": "success",
+    "cover_package_tests": "success",
+    "quality_tests": "success",
+    "policy_tests": "success",
+    "queue_tests": "success",
+    "oauth_tests": "success",
+    "layer_tests": "success"
+  },
+  "last_feedback_attempt_at": "2026-12-31T21:38:42.646166+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-01T03:55:50.646363+00:00",
+    "at": "2027-01-01T09:01:05.440380+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -36862,21 +37003,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-01T03:55:50.646409+00:00",
+    "at": "2027-01-01T09:01:05.440427+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-01T03:54:40.108201+00:00",
+    "at": "2027-01-01T08:58:38.884287+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-openrouter-d27e8b6ae68a29f81032",
-    "video_url": "https://www.youtube.com/watch?v=_RL_MYkTDzw",
+    "content_id": "rayvan-forge-7ec1d3e54642336c",
+    "video_url": "https://www.youtube.com/watch?v=25g-X_qhyYQ",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-01T03:55:50.645279+00:00",
+    "at": "2027-01-01T09:01:05.439364+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -36888,33 +37029,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-01T03:55:50.646188+00:00",
+    "at": "2027-01-01T09:01:05.440196+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 0,
+        "eligible": 24,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 161
+        "total": 185
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 162,
+        "before": 185,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 123,
+        "remaining": 146,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 123,
-        "remaining": 1
+        "pool": 146,
+        "remaining": 24
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
