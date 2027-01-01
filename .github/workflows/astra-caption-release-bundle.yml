@@ -40,7 +40,7 @@ jobs:
       ASTRA_EXPECTED_CHANNEL_ID: UCc9fHSuRnqq_C2C0DpLyRRg
     steps:
       - name: Check out verifier
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
@@ -78,7 +78,7 @@ jobs:
           PY
 
       - name: Download exact source artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.source_artifact_name }}
           run-id: ${{ inputs.source_run_id }}
@@ -132,7 +132,7 @@ jobs:
           cp incoming/trusted-qa-registry.json "$RUNNER_TEMP/astra-caption-trusted/qa-registry.json"
 
       - name: Install pinned verification dependencies
-        run: python -m pip install --disable-pip-version-check 'httpx==0.28.1' 'cryptography==46.0.1'
+        run: python -m pip install --disable-pip-version-check 'httpx==0.29.0' 'cryptography==51.0.1'
 
       - name: Verify the complete signed bundle with the no-upload path
         shell: bash
@@ -155,7 +155,7 @@ jobs:
             --expected-channel-id "$ASTRA_EXPECTED_CHANNEL_ID"
 
       - name: Seal verified release bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-release-bundle-${{ github.run_id }}
           path: incoming/
@@ -183,7 +183,7 @@ jobs:
           PY
 
       - name: Upload optional publish intent
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-publish-intent-${{ github.run_id }}
           path: publish-intent/release-publish-intent.json

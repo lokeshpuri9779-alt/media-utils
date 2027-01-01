@@ -28,17 +28,21 @@ jobs:
     timeout-minutes: 12
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
 
       - name: Install CPU-only planning dependencies
         run: |
           python -m pip install --disable-pip-version-check \
-            'httpx==0.28.1' 'Pillow==11.3.0' 'imageio-ffmpeg==0.6.0' 'numpy==2.2.6'
+            'httpx==0.29.0' 'Pillow==12.3.0' 'imageio-ffmpeg==0.8.2' 'numpy==2.4.6'
 
       - name: Restore protected story history for originality context
         run: |
@@ -101,7 +105,7 @@ jobs:
           PY
 
       - name: Upload candidate and review queue for human review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rayvan-caption-short-review-${{ github.run_id }}
           path: |

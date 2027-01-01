@@ -26,12 +26,12 @@ jobs:
     env:
       ASTRA_EXPERIMENT_ENSEMBLE: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
-      - run: python -m pip install --disable-pip-version-check 'Pillow>=10,<12' 'imageio-ffmpeg>=0.5,<1' 'numpy>=1.24' 'httpx>=0.25'
+      - run: python -m pip install --disable-pip-version-check 'Pillow>=10,<13' 'imageio-ffmpeg>=0.5,<1' 'numpy>=1.24' 'httpx>=0.25'
       - name: Full ensemble story QA with strict isolation
         run: |
           python -m unittest discover -s tests -p 'test_ensemble_experiments.py' -v
@@ -52,7 +52,7 @@ jobs:
           PY
       - name: Nine-pilot 3–8 cast Studio storyboard comparison
         run: python -m tools.astra_ensemble_preview
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: astra-ensemble-nine-pilots
           path: |

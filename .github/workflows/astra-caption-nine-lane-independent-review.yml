@@ -46,7 +46,7 @@ jobs:
       REVIEW_DECISION_JSON: ${{ inputs.review_decision_json }}
     steps:
       - name: Check out protected verifier
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 
@@ -85,7 +85,7 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$ASTRA_CAPTION_INDEPENDENT_PUBLIC_KEY" || { echo "::error::Trusted independent-review public key is missing"; exit 1; }
-          python -m pip install --disable-pip-version-check 'cryptography==46.0.1'
+          python -m pip install --disable-pip-version-check 'cryptography==51.0.1'
           python - <<'PY'
           import json, os, stat
           from pathlib import Path
@@ -142,7 +142,7 @@ jobs:
           PY
 
       - name: Preserve authenticated review handoff
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-editorial-review-${{ inputs.lane }}-${{ github.run_id }}
           path: review-bundle/
