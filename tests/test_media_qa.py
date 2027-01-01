@@ -6,7 +6,7 @@ from pathlib import Path
 
 from astra_v2.media_qa import (
     DEFAULT_PROFILE, TARGET_PROFILE, parse_defect_log, parse_probe,
-    validate_media_file, validate_measured,
+    summarize_frame_diffs, validate_media_file, validate_measured,
 )
 
 
@@ -135,6 +135,24 @@ class ValidateMediaFileTests(unittest.TestCase):
         report = validate_media_file("/nonexistent/nope.mp4")
         self.assertFalse(report["pass"])
         self.assertIn("artifact_missing", report["failures"])
+
+
+class MotionSummaryTests(unittest.TestCase):
+    def test_near_static_production_sample_flagged(self):
+        # Published near-static Short measured median diff 0.40 at 5 fps.
+        result = summarize_frame_diffs([0.3, 0.4017, 0.5, 4.0])
+        self.assertTrue(result["near_static"])
+        self.assertEqual(result["frames_compared"], 4)
+
+    def test_animated_sample_not_flagged(self):
+        # Animated Banyan pilot measured median diff 4.37 at 5 fps.
+        result = summarize_frame_diffs([3.0, 4.3743, 6.0])
+        self.assertFalse(result["near_static"])
+        self.assertEqual(result["median_frame_diff"], 4.3743)
+
+    def test_empty_diffs_unknown_not_static(self):
+        result = summarize_frame_diffs([])
+        self.assertIsNone(result["near_static"])
 
 
 if __name__ == "__main__":
