@@ -12,13 +12,14 @@ class ProductionStoryGateTests(unittest.TestCase):
         self.assertEqual(approved_authored_candidates([draft]), [])
 
     def test_autonomous_mode_removes_human_kind_gate_but_keeps_machine_gates(self):
-        story = {
-            "kind": "unreviewed_causal_draft",
-            "production_ready": True,
-            "plot_fingerprint": "autonomous-machine-gate-regression",
-            "title": "The River Lantern",
-            "content_id": "autonomous-machine-gate-regression",
-        }
+        story = next(
+            (dict(item, kind="unreviewed_causal_draft")
+             for item in catalog(limit=256)
+             if item.get("kind") == "authored_causal_story"
+             and not candidate_issues(item)),
+            None,
+        )
+        self.assertIsNotNone(story, "A structurally valid story fixture is required")
         with patch.dict("os.environ", {"ASTRA_AUTONOMOUS_PUBLISHING": "1"}):
             issues = candidate_issues(story)
             self.assertNotIn("not_reviewed_authored_story", issues)
