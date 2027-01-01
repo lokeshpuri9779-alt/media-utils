@@ -25,17 +25,21 @@ jobs:
       ASTRA_ASSET_PACK_AUDIT: '1'
       ASTRA_ASSET_PACK_ROOT: runtime-artifacts/verified-pack
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install free Studio dependencies and FFmpeg
         run: |
           python -m pip install --disable-pip-version-check -r requirements.txt
           sudo apt-get update -qq
           sudo apt-get install -y -qq ffmpeg
       - name: Retrieve pinned visual pack without producer or publisher permissions
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: astra-original-visual-pack
           run-id: 45008240518
@@ -140,7 +144,7 @@ jobs:
           PY
       - name: Archive A/B evidence only (never upload to YouTube)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-studio-cache-ab-evidence
           path: runtime-artifacts/cache-ab/
