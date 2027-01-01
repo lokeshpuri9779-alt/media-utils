@@ -35,7 +35,7 @@ jobs:
           cache-dependency-path: requirements-caption-only.txt
 
       - name: Restore or create pinned Kokoro voice cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-onnx-v1-model-files-v1.1

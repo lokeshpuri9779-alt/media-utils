@@ -153,7 +153,7 @@ jobs:
 
       - name: Restore Kokoro voice model cache
         if: inputs.review_decision == 'approve_for_review_render'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-onnx-v1-model-files-v1.1

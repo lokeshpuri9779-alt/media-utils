@@ -68,13 +68,13 @@ jobs:
             requirements-story-engine.txt
 
       - name: Restore local story model cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface/hub
           key: astra-qwen3-4b-q4km-bc640142c66e1fdd
 
       - name: Restore Kokoro voice model cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-onnx-v1-model-files-v1.1

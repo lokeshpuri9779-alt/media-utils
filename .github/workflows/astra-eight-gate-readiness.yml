@@ -28,13 +28,13 @@ jobs:
         with:
           python-version: '3.11'
       - name: Restore pinned Qwen model cache without downloading
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         id: qwen-cache
         with:
           path: ~/.cache/huggingface/hub
           key: astra-qwen3-4b-q4km-bc640142c66e1fdd
       - name: Restore portable local inference runtime wheelhouse
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         id: runtime-cache
         with:
           path: wheelhouse/

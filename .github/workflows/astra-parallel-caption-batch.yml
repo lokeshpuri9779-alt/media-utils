@@ -41,20 +41,20 @@ jobs:
             requirements-story-engine-portable.txt
 
       - name: Restore or create Qwen model cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface/hub
           key: astra-qwen3-4b-q4km-bc640142c66e1fdd
 
       - name: Restore or create Kokoro voice cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-onnx-v1-model-files-v1.1
 
       - name: Restore cached portable story runtime wheelhouse
         id: story-wheelhouse-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: wheelhouse/
           key: astra-story-runtime-wheelhouse-v3-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
@@ -188,13 +188,13 @@ jobs:
             requirements-story-engine-portable.txt
 
       - name: Restore warmed Qwen model cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface/hub
           key: astra-qwen3-4b-q4km-bc640142c66e1fdd
 
       - name: Restore warmed Kokoro voice cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-onnx-v1-model-files-v1.1

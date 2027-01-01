@@ -24,7 +24,7 @@ jobs:
           cache: pip
 
       - name: Cache voice and media assets
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cache/astra-voice
