@@ -91,6 +91,26 @@ class CaptionHistoryPRProposalTests(unittest.TestCase):
         rows = _parse_history(history, "repository history")
         self.assertGreater(len(rows), 0)
 
+    def test_lane_history_schema_is_read_only_prefix(self):
+        lane_row = row("Lane", "A lighthouse keeper counts ships that never arrive.")
+        lane_row.update({
+            "content_id": "rayvan-lane",
+            "hook_pattern": "curiosity_gap",
+            "lane": "mystery",
+            "status": "render_verified",
+            "story_text": "A lighthouse keeper counts ships.",
+            "visual_asset_fingerprints": ["asset-1"],
+        })
+        rows = _parse_history(jsonl([lane_row]), "repository history")
+        self.assertEqual(rows, [lane_row])
+        # The lane schema may never be used for new additions.
+        with self.assertRaisesRegex(ValueError, "caption record schema"):
+            build_history_pr_proposal("", jsonl([lane_row]), report(), "789")
+        # Blank lane metadata still fails closed.
+        lane_row["lane"] = "  "
+        with self.assertRaisesRegex(ValueError, "missing fields"):
+            _parse_history(jsonl([lane_row]), "repository history")
+
     def test_legacy_repository_schemas_are_read_only_prefix(self):
         legacy = row("Legacy", "A telescope observes a distant comet crossing the night sky.")
         legacy.update({

@@ -26,6 +26,12 @@ _LEGACY_RECORD_KEYS = (
         "fingerprint", "premise", "story_text", "title",
         "visual_asset_fingerprints",
     }),
+    # Parallel-batch fingerprint records also carry their lane and hook
+    # pattern; already-approved rows in the repository history use it.
+    frozenset({
+        "content_id", "fingerprint", "hook_pattern", "lane", "premise",
+        "status", "story_text", "title", "visual_asset_fingerprints",
+    }),
 )
 _KNOWN_RECORD_KEYS = (CAPTION_RECORD_KEYS,) + _LEGACY_RECORD_KEYS
 
@@ -36,7 +42,7 @@ def _validate_history_row(row: dict, label: str, number: int) -> None:
     if not all(isinstance(row.get(key), str) and row[key].strip()
                for key in ("title", "premise", "fingerprint")):
         raise ValueError(f"{label} line {number} has missing fields")
-    for key in ("content_id", "status", "story_text"):
+    for key in ("content_id", "status", "story_text", "hook_pattern", "lane"):
         if key in row and not (isinstance(row[key], str) and row[key].strip()):
             raise ValueError(f"{label} line {number} has missing fields")
     if "visual_asset_fingerprints" in row:
