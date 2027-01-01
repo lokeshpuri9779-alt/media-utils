@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 9,
+  "attempts": 10,
   "confirmed_today": 9,
-  "last_attempt_at": "2027-01-01T10:26:51.889906+00:00",
+  "last_attempt_at": "2027-01-01T11:32:53.759354+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -18589,7 +18589,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "2daE7Qk-ggw": {
+      "content_id": "rayvan-forge-1d7067f9f286f73c",
+      "title": "The Fox and the Sealed Carriage",
+      "day": "2027-01-01",
+      "attempt_id": "71a99c4b6b734c209b7f4bf338892569",
+      "uploaded_at": "2027-01-01T11:32:55.332700+00:00",
+      "expires_at": "2027-01-04T11:32:55.332702+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "0caa15b1a54a8991b8fe89f6e15f1c1c0e1401d8b1b1ebaab7d49813b24eb948",
+      "story_beats": [
+        {
+          "headline": "KNOCKING FROM INSIDE",
+          "speech": "A carriage with no door stopped at 3:17, and someone inside knocked three slow times against Nila the fox's window. Frost patterns covered every dark window pane.",
+          "visual": "fox",
+          "visual_prompt": "fox: A carriage with no door stopped at 3:17, and someone inside knocked three slow times against Nila the fox's window. Frost patterns covered every dark window pane.",
+          "visual_intent": "A carriage with no door stopped at 3:17, and someone inside knocked three slow times against Nila the fox's window. Frost patterns covered every dark window pane.",
+          "label": "NO DOOR AT ALL",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SUMMER BEHIND GLASS",
+          "speech": "Through the glass she saw green summer fields, although frost covered her platform and her breath clouded in the cold. Faint birdsong drifted from behind the glass.",
+          "visual": "fox",
+          "visual_prompt": "fox: Through the glass she saw green summer fields, although frost covered her platform and her breath clouded in the cold. Faint birdsong drifted from behind the glass.",
+          "visual_intent": "Through the glass she saw green summer fields, although frost covered her platform and her breath clouded in the cold. Faint birdsong drifted from behind the glass.",
+          "label": "SUMMER INSIDE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A CODE SHE KNEW",
+          "speech": "The knocking repeated the old station code for lost property, so Nila opened the hatch beneath the carriage floorboards. She had learned that code as a cub.",
+          "visual": "fox",
+          "visual_prompt": "fox: The knocking repeated the old station code for lost property, so Nila opened the hatch beneath the carriage floorboards. She had learned that code as a cub.",
+          "visual_intent": "The knocking repeated the old station code for lost property, so Nila opened the hatch beneath the carriage floorboards. She had learned that code as a cub.",
+          "label": "THE OLD CODE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE WINTER TIMETABLE",
+          "speech": "She pulled out the missing winter timetable and the train departed, yet the knocking answered once more from the empty platform. Her lantern light found nobody standing there.",
+          "visual": "fox",
+          "visual_prompt": "fox: She pulled out the missing winter timetable and the train departed, yet the knocking answered once more from the empty platform. Her lantern light found nobody standing there.",
+          "visual_intent": "She pulled out the missing winter timetable and the train departed, yet the knocking answered once more from the empty platform. Her lantern light found nobody standing there.",
+          "label": "KNOCKING AGAIN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37462,6 +37526,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-01T10:26:53.416834+00:00",
       "video_id": "B4UWveV2I-g"
+    },
+    "rayvan-forge-1d7067f9f286f73c": {
+      "title": "The Fox and the Sealed Carriage",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "0caa15b1a54a8991b8fe89f6e15f1c1c0e1401d8b1b1ebaab7d49813b24eb948",
+      "story_beats": [
+        {
+          "headline": "KNOCKING FROM INSIDE",
+          "speech": "A carriage with no door stopped at 3:17, and someone inside knocked three slow times against Nila the fox's window. Frost patterns covered every dark window pane.",
+          "visual": "fox",
+          "visual_prompt": "fox: A carriage with no door stopped at 3:17, and someone inside knocked three slow times against Nila the fox's window. Frost patterns covered every dark window pane.",
+          "visual_intent": "A carriage with no door stopped at 3:17, and someone inside knocked three slow times against Nila the fox's window. Frost patterns covered every dark window pane.",
+          "label": "NO DOOR AT ALL",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SUMMER BEHIND GLASS",
+          "speech": "Through the glass she saw green summer fields, although frost covered her platform and her breath clouded in the cold. Faint birdsong drifted from behind the glass.",
+          "visual": "fox",
+          "visual_prompt": "fox: Through the glass she saw green summer fields, although frost covered her platform and her breath clouded in the cold. Faint birdsong drifted from behind the glass.",
+          "visual_intent": "Through the glass she saw green summer fields, although frost covered her platform and her breath clouded in the cold. Faint birdsong drifted from behind the glass.",
+          "label": "SUMMER INSIDE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A CODE SHE KNEW",
+          "speech": "The knocking repeated the old station code for lost property, so Nila opened the hatch beneath the carriage floorboards. She had learned that code as a cub.",
+          "visual": "fox",
+          "visual_prompt": "fox: The knocking repeated the old station code for lost property, so Nila opened the hatch beneath the carriage floorboards. She had learned that code as a cub.",
+          "visual_intent": "The knocking repeated the old station code for lost property, so Nila opened the hatch beneath the carriage floorboards. She had learned that code as a cub.",
+          "label": "THE OLD CODE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE WINTER TIMETABLE",
+          "speech": "She pulled out the missing winter timetable and the train departed, yet the knocking answered once more from the empty platform. Her lantern light found nobody standing there.",
+          "visual": "fox",
+          "visual_prompt": "fox: She pulled out the missing winter timetable and the train departed, yet the knocking answered once more from the empty platform. Her lantern light found nobody standing there.",
+          "visual_intent": "She pulled out the missing winter timetable and the train departed, yet the knocking answered once more from the empty platform. Her lantern light found nobody standing there.",
+          "label": "KNOCKING AGAIN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-01T11:32:53.759257+00:00",
+      "reserved_at": "2027-01-01T11:32:53.759257+00:00",
+      "expires_at": "2027-01-01T17:32:53.759257+00:00",
+      "attempt_id": "71a99c4b6b734c209b7f4bf338892569",
+      "result": "accepted",
+      "outcome_at": "2027-01-01T11:32:55.332554+00:00",
+      "video_id": "2daE7Qk-ggw"
     }
   },
   "needs_review": {},
@@ -37502,15 +37630,24 @@
       "outcome": "accepted",
       "video_id": "B4UWveV2I-g",
       "updated_at": "2027-01-01T10:26:53.416834+00:00"
+    },
+    {
+      "attempt_id": "71a99c4b6b734c209b7f4bf338892569",
+      "content_id": "rayvan-forge-1d7067f9f286f73c",
+      "started_at": "2027-01-01T11:32:53.759257+00:00",
+      "expires_at": "2027-01-01T17:32:53.759257+00:00",
+      "outcome": "accepted",
+      "video_id": "2daE7Qk-ggw",
+      "updated_at": "2027-01-01T11:32:55.332554+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-01T10:24:05.458224+00:00",
+  "last_preflight_at": "2027-01-01T11:30:47.130759+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-01T10:26:54.258088+00:00",
+    "at": "2027-01-01T11:32:56.091133+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -37529,7 +37666,7 @@
   },
   "last_feedback_attempt_at": "2027-01-01T09:47:08.380716+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-01T10:26:54.258021+00:00",
+    "at": "2027-01-01T11:32:56.091067+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -37540,21 +37677,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-01T10:26:54.258076+00:00",
+    "at": "2027-01-01T11:32:56.091121+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-01T10:24:46.621992+00:00",
+    "at": "2027-01-01T11:31:18.287126+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-42ad4304b3dec8e9",
-    "video_url": "https://www.youtube.com/watch?v=B4UWveV2I-g",
+    "content_id": "rayvan-forge-1d7067f9f286f73c",
+    "video_url": "https://www.youtube.com/watch?v=2daE7Qk-ggw",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-01T10:26:54.256869+00:00",
+    "at": "2027-01-01T11:32:56.089962+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -37566,33 +37703,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-01T10:26:54.257814+00:00",
+    "at": "2027-01-01T11:32:56.090877+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 23,
+        "eligible": 22,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 184
+        "total": 183
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 184,
+        "before": 183,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 145,
+        "remaining": 144,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 145,
-        "remaining": 23
+        "pool": 144,
+        "remaining": 22
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
