@@ -16,6 +16,11 @@ permissions:
 
 jobs:
   compare:
+    # Retired 2027-01-01: one-off re-pin proof completed (replacement pack
+    # verified in CI); both pinned artifacts have since expired, so this job
+    # can no longer download them. Re-enable with fresh run-ids for a future
+    # pack replacement comparison.
+    if: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:

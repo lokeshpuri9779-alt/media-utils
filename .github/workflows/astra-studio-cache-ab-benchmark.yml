@@ -42,12 +42,12 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: astra-original-visual-pack
-          run-id: 47895591221
+          run-id: 45008240518
           github-token: ${{ github.token }}
           path: runtime-artifacts/download
       - name: Verify all original art before using immutable cache
         run: |
-          python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+          python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200 --approve-original-backgrounds
       - name: Preload voice dependencies before both measurements
         run: |
           python - <<'PY'

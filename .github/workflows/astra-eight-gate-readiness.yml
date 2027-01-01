@@ -42,7 +42,7 @@ jobs:
         id: runtime-cache
         with:
           path: wheelhouse/
-          key: astra-story-runtime-wheelhouse-v3-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
+          key: astra-story-runtime-wheelhouse-v4-py312-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
       - name: Build Ubuntu 24 compatible local inference wheelhouse on cache miss
         if: steps.runtime-cache.outputs.cache-hit != 'true'
         env:

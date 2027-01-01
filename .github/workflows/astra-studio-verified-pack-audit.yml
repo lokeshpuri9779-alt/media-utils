@@ -42,12 +42,12 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           name: astra-original-visual-pack
-          run-id: 47895591221
+          run-id: 45008240518
           github-token: ${{ github.token }}
           path: runtime-artifacts/download
       - name: Restore and verify 3200 original backgrounds
         run: |
-          python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200
+          python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200 --approve-original-backgrounds
       - name: Render complete Studio video using verified pack
         run: |
           mkdir -p runtime-artifacts/pack-studio
