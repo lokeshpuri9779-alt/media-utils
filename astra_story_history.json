@@ -17017,6 +17017,104 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-1efc31a3eb1f03a18d65",
+      "video_id": "azJan0QS4Cc",
+      "confirmed_at": "2027-01-01T19:04:09.807205+00:00",
+      "title": "The Fox and the Rabbit's Burrow Choice",
+      "plot_fingerprint": "4e47e2df075bd15e901424a6581fdb082b90f1bb9dfae86287765cdfeee8c6a3",
+      "story_beats": [
+        {
+          "headline": "The Burrow Floods",
+          "speech": "Rupert! Where are you?",
+          "visual": "fox",
+          "visual_prompt": "A fox digs frantic pawfuls of wet earth at the mouth of a burrow in a forest.",
+          "story_environment": "forest",
+          "label": "opening",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Trail Ends",
+          "speech": "He went this way. I can smell him.",
+          "visual": "fox",
+          "visual_prompt": "A fox sniffs muddy paw prints along a forest stream bank.",
+          "story_environment": "forest",
+          "label": "tracking",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Log Jam",
+          "speech": "The water blocks the path.",
+          "visual": "fox",
+          "visual_prompt": "A fox stares at a fallen log damming a forest stream.",
+          "story_environment": "forest",
+          "label": "obstacle",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rabbit's Choice",
+          "speech": "I will dig up. Not out.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit scrapes dirt upward inside a forest burrow wall.",
+          "story_environment": "forest",
+          "label": "rabbit_choice",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Discovery",
+          "speech": "Fresh dirt above the stream.",
+          "visual": "fox",
+          "visual_prompt": "A fox uncovers a mound of loose soil beside a forest stream.",
+          "story_environment": "forest",
+          "label": "discovery",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Storm Breaks",
+          "speech": "Rain now. Dig faster.",
+          "visual": "fox",
+          "visual_prompt": "A fox throws wet earth aside as rain streaks through a forest.",
+          "story_environment": "forest",
+          "label": "pressure",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Breakthrough",
+          "speech": "Rupert! I hear you!",
+          "visual": "fox",
+          "visual_prompt": "A fox paws at a thin crust of dirt in a forest burrow wall.",
+          "story_environment": "forest",
+          "label": "breakthrough",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Escape",
+          "speech": "Out. Now.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit bursts from a dirt hole into a rain-soaked forest.",
+          "story_environment": "forest",
+          "label": "rescue",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

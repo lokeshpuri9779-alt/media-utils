@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 2,
-  "confirmed_today": 1,
+  "confirmed_today": 2,
   "last_attempt_at": "2027-01-01T19:02:06.640721+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18910,18 +18910,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "azJan0QS4Cc": {
-      "content_id": "rayvan-openrouter-1efc31a3eb1f03a18d65",
+    },
+    "rayvan-openrouter-1efc31a3eb1f03a18d65": {
+      "video_id": "azJan0QS4Cc",
+      "confirmed_at": "2027-01-01T19:04:09.807205+00:00",
       "title": "The Fox and the Rabbit's Burrow Choice",
-      "day": "2027-01-02",
-      "attempt_id": "0af362b64b5b4188b25f57bcc7ae8434",
-      "uploaded_at": "2027-01-01T19:02:08.316033+00:00",
-      "expires_at": "2027-01-04T19:02:08.316035+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T19:02:08.316033+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "4e47e2df075bd15e901424a6581fdb082b90f1bb9dfae86287765cdfeee8c6a3",
       "story_beats": [
@@ -19014,9 +19010,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -38533,7 +38530,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-01T18:41:57.645001+00:00",
+  "last_reconciliation_at": "2027-01-01T19:04:09.401648+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-01T09:47:08.380716+00:00",
