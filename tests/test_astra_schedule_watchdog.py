@@ -64,6 +64,8 @@ class WatchdogTests(TestCase):
         self.assertIn("cron: '4-59/5 * * * *'", content)
         self.assertIn("ASTRA_CAPTION_WORKFLOW: astra-parallel-caption-batch.yml", content)
         self.assertIn("ASTRA_WATCHDOG_MAX_GAP_MINUTES: '25'", content)
+        self.assertIn("ASTRA_WATCHDOG_PLANNED_SLOTS_UTC: '01:30,07:30,10:30'", content)
+        self.assertIn("ASTRA_WATCHDOG_SLOT_GRACE_MINUTES: '90'", content)
         self.assertIn("ASTRA_WATCHDOG_RECOVERY_COOLDOWN_MINUTES: '20'", content)
         self.assertIn("ASTRA_WATCHDOG_AUTO_RECOVERY: '1'", content)
         self.assertIn("ASTRA Caption Batch Stale-Run Reaper", content)
@@ -85,11 +87,22 @@ class WatchdogTests(TestCase):
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
 
-    def test_recovery_waits_for_planned_interval_plus_five_minute_grace(self):
+    def test_activity_after_planned_slot_is_not_a_gap(self):
+        # Nine-lane cut: slots 01:30/07:30/10:30 UTC. Activity at 11:34
+        # covers the 10:30 slot even though >25 min elapsed since it.
         result, dispatch = self.run_watchdog([
             self.run_record("2026-10-22T11:34:00Z")
         ])
-        self.assertEqual(result["threshold_minutes"], 25)
+        self.assertEqual(result["planned_slots_utc"], ["01:30", "07:30", "10:30"])
+        self.assertFalse(result["alert"])
+        self.assertFalse(result["recovery_dispatched"])
+        dispatch.assert_not_called()
+
+    def test_missed_planned_slot_dispatches_after_grace(self):
+        # Last activity covers 07:30 slot; 10:30 slot missed, grace ends 12:00.
+        result, dispatch = self.run_watchdog([
+            self.run_record("2026-10-22T07:31:00Z")
+        ])
         self.assertEqual(result["recovery_reason"], "caption_activity_gap")
         self.assertTrue(result["recovery_dispatched"])
         dispatch.assert_called_once_with()
@@ -140,7 +153,7 @@ class WatchdogTests(TestCase):
 
     def test_recent_recovery_cooldown_blocks_duplicate_dispatch(self):
         result, dispatch = self.run_watchdog(
-            [self.run_record("2026-10-22T10:30:00Z", event="workflow_dispatch")],
+            [self.run_record("2026-10-22T10:00:00Z", event="workflow_dispatch")],
             max_gap=60, cooldown=120,
         )
         self.assertTrue(result["alert"])
