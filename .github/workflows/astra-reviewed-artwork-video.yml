@@ -136,7 +136,7 @@ jobs:
           print("ASTRA_VIDEO_ARCHIVE_VERIFIED", receipt["video"]["sha256"])
           PY
       - name: Upload review video and manifest only
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-reviewed-video-not-published
           path: |

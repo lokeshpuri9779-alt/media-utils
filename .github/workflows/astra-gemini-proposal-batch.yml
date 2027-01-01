@@ -223,7 +223,7 @@ jobs:
             git diff --cached --quiet || { git commit -m "Record Gemini batch outcome"; git push origin HEAD:refs/heads/astra-state; }
           )
           git worktree remove --force "$STATE_DIR"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: gemini-unreviewed-proposals

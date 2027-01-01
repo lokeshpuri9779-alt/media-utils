@@ -116,7 +116,7 @@ jobs:
           python -m tools.experimental_openvino_benchmark --profile "${{ github.event_name == 'push' && 'preconverted' || inputs.model_profile }}" --steps "${{ github.event_name == 'push' && '16' || inputs.inference_steps }}" --prompt-profile "${{ github.event_name == 'push' && 'geometry_explicit' || inputs.prompt_profile }}"
       - name: Retain review-only benchmark evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-openvino-cpu-${{ github.run_id }}
           path: artifacts/experimental-openvino/

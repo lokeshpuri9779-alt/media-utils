@@ -81,7 +81,7 @@ jobs:
             git push origin HEAD:astra-editorial-ledger-state
           fi
       - name: Upload review artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-editorial-candidates
           path: |

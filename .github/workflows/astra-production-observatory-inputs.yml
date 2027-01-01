@@ -68,21 +68,21 @@ jobs:
           cp runtime-artifacts/source-pack/astra-visual-pack.zip runtime-artifacts/astra-visual-pack.zip
           cp -R runtime-artifacts/source-intake/wikimedia-intake runtime-artifacts/durable-intake/
       - name: Renew original visual pack with 90-day retention
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-original-visual-pack
           path: runtime-artifacts/astra-visual-pack.zip
           if-no-files-found: error
           retention-days: 90
       - name: Renew user-approved cinematic intake with 90-day retention
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-cinematic-background-review-pack
           path: runtime-artifacts/durable-intake/
           if-no-files-found: error
           retention-days: 90
       - name: Archive isolated promoted pack for audit only
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-approved-observatory-pack-audit-${{ github.run_id }}
           path: |

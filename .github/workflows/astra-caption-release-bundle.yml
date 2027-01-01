@@ -155,7 +155,7 @@ jobs:
             --expected-channel-id "$ASTRA_EXPECTED_CHANNEL_ID"
 
       - name: Seal verified release bundle
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-release-bundle-${{ github.run_id }}
           path: incoming/
@@ -183,7 +183,7 @@ jobs:
           PY
 
       - name: Upload optional publish intent
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-publish-intent-${{ github.run_id }}
           path: publish-intent/release-publish-intent.json

@@ -53,7 +53,7 @@ jobs:
             --output review-intake/review-intake.json
           cat review-intake/review-intake.json >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve review-only intake artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-review-intake-${{ github.event.workflow_run.id }}
           path: review-intake/review-intake.json

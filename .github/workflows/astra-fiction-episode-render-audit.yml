@@ -284,7 +284,7 @@ jobs:
             --output runtime-artifacts/fiction-episode/visual-review-packet.json
       - name: Preserve full fiction episode, samples and receipts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-season-one-episode-one-visual-review
           path: runtime-artifacts/fiction-episode/

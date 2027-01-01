@@ -87,7 +87,7 @@ jobs:
         run: |
           python -m astra_v2.review_editorial_art --content-id "$ASTRA_CONTENT_ID" --manifest runtime-art-staging/staging-manifest.json --output runtime-art-staging/semantic-review.json
       - name: Save images for independent review only
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-pending-art-${{ github.run_id }}
           path: runtime-art-staging/

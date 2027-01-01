@@ -116,7 +116,7 @@ jobs:
         run: python -m astra_v2.preload_worker
       - name: Store long-form video
         if: steps.render.outputs.content_id != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-preloaded-${{ steps.render.outputs.content_id }}
           path: preload-package/

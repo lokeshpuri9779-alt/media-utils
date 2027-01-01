@@ -217,7 +217,7 @@ jobs:
 
       - name: Preserve review-only journal proposal artifact
         if: always() && hashFiles('journal-proposal/journal-pr-proposal.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-journal-pr-proposal-${{ github.run_id }}
           path: journal-proposal/journal-pr-proposal.json
@@ -246,7 +246,7 @@ jobs:
 
       - name: Preserve immutable serial journal artifact
         if: always() && hashFiles('serial-journal/serial-journal.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-serial-journal-${{ github.run_id }}
           path: serial-journal/serial-journal.json
@@ -255,7 +255,7 @@ jobs:
 
       - name: Preserve verification evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-nine-lane-dry-run-${{ github.run_id }}
           path: |

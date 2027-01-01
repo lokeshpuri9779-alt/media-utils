@@ -78,7 +78,7 @@ jobs:
       - name: Package verified artwork for review
         run: |
           tar -czf astra-artwork-batch.tar.gz art/
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: astra-verified-cc0-artwork
           path: astra-artwork-batch.tar.gz

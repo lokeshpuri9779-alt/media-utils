@@ -94,7 +94,7 @@ jobs:
           python -m tools.verify_broken_bridge_mp4 duo-preview/duo-short.mp4 --output duo-preview/broken-bridge-pixel-evidence.json
       - name: Render all 80 authored story beats as storyboard contact sheet
         run: python -m tools.editorial_oct2026_preview
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: astra-duo-voiced-preview

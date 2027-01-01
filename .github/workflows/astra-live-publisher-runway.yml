@@ -70,7 +70,7 @@ jobs:
           python -m tools.astra_publisher_actions_probe             --output runtime-health/astra-publisher-actions.json
       - name: Archive safe summary only
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-live-runway-readonly-${{ github.run_id }}
           path: |

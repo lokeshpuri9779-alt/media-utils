@@ -165,7 +165,7 @@ jobs:
             --output runtime-artifacts/ai-art-batch/astra-review-art.zip
       - name: Archive review-only scene images and manifest
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-ai-art-batch-${{ github.run_id }}
           path: runtime-artifacts/ai-art-batch/

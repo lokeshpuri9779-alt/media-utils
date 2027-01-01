@@ -63,7 +63,7 @@ jobs:
 
       - name: Upload rejection receipt
         if: inputs.review_decision == 'reject'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rayvan-caption-review-decision-${{ github.run_id }}
           path: output/review-decision.json
@@ -167,7 +167,7 @@ jobs:
 
       - name: Upload review MP4, captions and decision receipt
         if: inputs.review_decision == 'approve_for_review_render' && always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: rayvan-caption-short-approved-review-${{ github.run_id }}
           path: |

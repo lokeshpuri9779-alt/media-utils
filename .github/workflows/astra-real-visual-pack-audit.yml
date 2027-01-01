@@ -47,7 +47,7 @@ jobs:
             --output /tmp/astra-real-pack-review \
             --per-scene 4
       - name: Upload review-only audit packet
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-real-visual-pack-review
           path: /tmp/astra-real-pack-review/

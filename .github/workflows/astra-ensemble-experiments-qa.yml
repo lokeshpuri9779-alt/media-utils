@@ -52,7 +52,7 @@ jobs:
           PY
       - name: Nine-pilot 3–8 cast Studio storyboard comparison
         run: python -m tools.astra_ensemble_preview
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: astra-ensemble-nine-pilots
           path: |

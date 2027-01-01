@@ -106,7 +106,7 @@ jobs:
               raise SystemExit('Narration audio too quiet or silent')
           print('ASTRA_NARRATION_RMS_DB=',max(float(x) for x in matches))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: astra-studio-narrated-review
           path: |

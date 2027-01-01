@@ -68,7 +68,7 @@ jobs:
           print("ASTRA_IMAGE_REVIEW_REQUIRED=1")
           PY
       - name: Archive unapproved preview
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-ai-image-preview-${{ github.run_id }}
           path: runtime-artifacts/image-preview/

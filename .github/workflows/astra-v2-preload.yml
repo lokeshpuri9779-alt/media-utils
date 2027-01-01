@@ -35,7 +35,7 @@ jobs:
           path: runtime-artifacts/download
       - name: Re-publish pack within this workflow run
         if: env.ASTRA_ASSET_PACK_ENABLED == '1'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-reviewed-visual-pack-${{ github.run_id }}
           path: runtime-artifacts/download/astra-visual-pack.zip
@@ -331,7 +331,7 @@ jobs:
       - name: Save inspectable animation MP4
         if: matrix.lane == 0 && github.event_name != 'schedule'
         continue-on-error: true
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-character-preview-${{ github.run_id }}
           path: runtime-health/astra-character-preview.mp4
@@ -358,7 +358,7 @@ jobs:
           PY
       - name: Save generated visual asset cache
         if: matrix.lane == 0
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-semantic-assets-${{ github.run_id }}
           path: |
@@ -510,7 +510,7 @@ jobs:
           PY
       - name: Archive readable preload result
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-preload-result-${{ github.run_id }}-${{ matrix.lane }}
           path: runtime-health/preload-worker.log
@@ -518,7 +518,7 @@ jobs:
           retention-days: 14
       - name: Archive rejected fiction frame diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-fiction-visual-rejects-${{ github.run_id }}-${{ matrix.lane }}
           path: runtime-health/fiction-visual-rejects/
@@ -544,7 +544,7 @@ jobs:
           fi
       - name: Persist approved video in Actions artifact storage
         if: steps.render.outputs.content_id != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-preloaded-${{ steps.render.outputs.content_id }}
           path: preload-package/
@@ -565,7 +565,7 @@ jobs:
           fi
       - name: Archive unapproved fiction artwork repair queue and review packet
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-artwork-gaps-${{ github.run_id }}-${{ matrix.lane }}
           path: |
@@ -575,7 +575,7 @@ jobs:
           retention-days: 14
       - name: Archive MP4-bound storyboard inspection evidence
         if: steps.render.outputs.content_id != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-preload-story-review-${{ github.run_id }}-${{ matrix.lane }}
           path: runtime-health/visual-review/
@@ -637,7 +637,7 @@ jobs:
           PY
       - name: Save inventory diagnostic artifact
         if: always() && matrix.lane == 0
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-preload-inventory-${{ github.run_id }}
           path: astra-preload-inventory.json

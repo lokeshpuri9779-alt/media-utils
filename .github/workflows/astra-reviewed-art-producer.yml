@@ -67,7 +67,7 @@ jobs:
           print("ASTRA_APPROVED_ART_INDEX_SHA256=" + receipt["index"]["sha256"])
           PY
       - name: Distribute immutable receipt to authorized workers
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-approved-art-index-${{ github.run_id }}
           path: reviewed-art-index-receipt.json

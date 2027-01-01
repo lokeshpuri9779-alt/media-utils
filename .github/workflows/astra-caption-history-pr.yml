@@ -133,7 +133,7 @@ jobs:
           PY
 
       - name: Upload dry-run proposal
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-history-pr-proposal-${{ inputs.source_run_id }}
           path: proposal-out/proposal.json

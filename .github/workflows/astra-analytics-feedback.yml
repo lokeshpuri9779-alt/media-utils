@@ -44,7 +44,7 @@ jobs:
             --state-json review-package/analytics/state.json \
             > review-package/analytics/summary.json
           cat review-package/analytics/summary.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: analytics-summary-${{ github.run_id }}
           path: review-package/analytics/summary.json

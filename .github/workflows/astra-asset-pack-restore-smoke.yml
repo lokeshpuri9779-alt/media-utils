@@ -65,7 +65,7 @@ jobs:
           print('ASTRA_RESTORED_ASSET_PACK=3200 validated; shorts+long smoke previews created')
           PY
       - name: Upload preview images
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-asset-pack-smoke-previews
           path: |
@@ -105,7 +105,7 @@ jobs:
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames -of default=noprint_wrappers=1 "runtime-artifacts/${fmt}-asset-proof.mp4"
           done
       - name: Upload restored asset video proofs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-restored-pack-video-proofs
           path: |

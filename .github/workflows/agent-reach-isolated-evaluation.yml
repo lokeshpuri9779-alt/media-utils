@@ -97,7 +97,7 @@ jobs:
 
       - name: Upload discovery-only evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-agent-reach-public-discovery
           path: runtime-agent-reach.json

@@ -21,7 +21,7 @@ jobs:
         run: python3 -m tools.experimental_cpu_runtime_probe
       - name: Retain CPU environment report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-cpu-runtime-${{ github.run_id }}
           path: artifacts/experimental-openvino/cpu-runtime-probe.json

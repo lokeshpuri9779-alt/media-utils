@@ -128,7 +128,7 @@ jobs:
             --output offline-crosspr-human-review
       - name: Archive visual review packet, all source MP4s and storyboard
         if: matrix.lane == 'video'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-offline-human-visual-review-unapproved
           path: |
@@ -154,7 +154,7 @@ jobs:
               --output "offline-crosspr/${{ matrix.lane }}.json"
           fi
       - name: Archive unsigned review-only test receipt
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-crosspr-review-${{ matrix.lane }}
           path: |
@@ -187,7 +187,7 @@ jobs:
             --directory offline-crosspr/ \
             --output offline-crosspr-summary/aggregate.json
       - name: Save technical compatibility only (never publication readiness)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-crosspr-review-aggregate
           path: offline-crosspr-summary/aggregate.json

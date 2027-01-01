@@ -160,7 +160,7 @@ jobs:
           print(json.dumps(receipt, indent=2, sort_keys=True))
           PY
       - name: Upload read-only evidence receipt
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-journal-pr-evidence-${{ inputs.pr_number }}-${{ github.run_id }}
           path: journal-pr-evidence-receipt.json

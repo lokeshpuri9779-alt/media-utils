@@ -256,7 +256,7 @@ jobs:
         run: python -m tools.pillow_studio_preview
       - name: Render four new actions in actual Studio
         run: python -m tools.astra_four_actions_preview
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: astra-pillow-duo-motion
           path: |

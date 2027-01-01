@@ -72,7 +72,7 @@ jobs:
           python -m pip install --disable-pip-version-check --no-index --find-links wheelhouse -r requirements-story-engine-portable.txt
 
       - name: Upload portable story runtime wheelhouse
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-story-runtime-wheelhouse-${{ github.run_id }}
           path: wheelhouse/
@@ -360,7 +360,7 @@ jobs:
 
       - name: Upload this lane's review package
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-short-${{ matrix.lane }}-${{ github.run_id }}
           path: output/${{ matrix.lane }}/
@@ -584,7 +584,7 @@ jobs:
 
       - name: Upload batch report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-batch-report-${{ github.run_id }}
           path: batch-output/batch-report.json

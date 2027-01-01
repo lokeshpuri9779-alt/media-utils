@@ -49,7 +49,7 @@ jobs:
           python -m scripts.benchmark_story_assets --asset-root runtime-artifacts/verified-pack --output runtime-artifacts/story-coverage.json --count 24
       - name: Upload evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-story-asset-coverage
           path: runtime-artifacts/story-coverage.json

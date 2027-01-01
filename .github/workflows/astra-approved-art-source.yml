@@ -40,7 +40,7 @@ jobs:
           print("ASTRA_APPROVED_ART_SOURCE_STORIES=" + str(len(bundles)))
           PY
       - name: Upload verified reviewed artwork
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-approved-art
           path: |

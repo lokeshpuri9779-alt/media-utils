@@ -147,7 +147,7 @@ jobs:
 
       - name: Preserve verification evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-serial-journal-resume-${{ github.run_id }}
           path: serial-journal-resume/

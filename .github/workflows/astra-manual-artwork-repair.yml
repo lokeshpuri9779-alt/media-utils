@@ -104,7 +104,7 @@ jobs:
 
       - name: Archive unapproved review assets
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-review-only-artwork-${{ github.run_id }}
           path: |
@@ -163,7 +163,7 @@ jobs:
 
       - name: Archive queue-only preview
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-artwork-queue-preview-${{ github.run_id }}
           path: repair-queue.json

@@ -37,7 +37,7 @@ jobs:
       - name: Archive verified artwork to immutable remote storage
         run: python -m astra.artwork_archive --manifest "$RUNNER_TEMP/astra-preview/art/manifest.json" --receipt "$RUNNER_TEMP/archive-receipt.json"
       - name: Upload archive receipt without credentials
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-durable-artwork-receipts
           path: ${{ runner.temp }}/archive-receipt.json

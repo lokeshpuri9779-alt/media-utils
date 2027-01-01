@@ -142,7 +142,7 @@ jobs:
 
       - name: Upload diagnostic review package
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-diagnostic-${{ inputs.lane || 'mystery' }}-${{ github.run_id }}
           path: output/${{ inputs.lane || 'mystery' }}/

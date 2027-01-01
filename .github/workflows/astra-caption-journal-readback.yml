@@ -24,7 +24,7 @@ jobs:
           python -m astra_v2.caption_lane_github_journal_check --output journal-readback.json
       - name: Preserve readback evidence
         if: always() && hashFiles('journal-readback.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-journal-readback-${{ github.run_id }}
           path: journal-readback.json

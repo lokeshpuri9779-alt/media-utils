@@ -264,7 +264,7 @@ jobs:
             --output ../state/story_factory_asset_readiness.json
       - name: Archive per-run diagnostics even if state push conflicts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-story-factory-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -291,7 +291,7 @@ jobs:
           fi
       - name: Recover generated scene assets if state push conflicts
         if: always() && steps.scene_asset_delta.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-story-factory-scene-assets-${{ github.run_id }}-${{ github.run_attempt }}
           path: |

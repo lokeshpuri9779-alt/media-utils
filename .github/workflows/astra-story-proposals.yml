@@ -476,7 +476,7 @@ jobs:
           print(f"ASTRA_DURABLE_NEXT_INDEX={actual.get('next_index', 'missing')}")
           PY
       - name: Store unreviewed proposal ledger
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-unreviewed-story-ledger
           path: |
