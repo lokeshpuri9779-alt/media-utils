@@ -24,10 +24,14 @@ jobs:
       queue: max
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Restore complete publication history
         run: |
           git fetch origin astra-state
@@ -81,7 +85,7 @@ jobs:
         # Do not install full video, GPU, or paid-provider stacks.
         run: |
           python -m pip install --disable-pip-version-check \
-            'httpx==0.28.1' 'Pillow==11.3.0' 'imageio-ffmpeg==0.6.0' 'numpy==2.2.6'
+            'httpx==0.29.0' 'Pillow==12.3.0' 'imageio-ffmpeg==0.8.2' 'numpy==2.4.6'
       # Read-only, bounded CPU analysis of actual generated story narration and
       # the SAME renderer compatibility check used at the editorial boundary.
       # Never generate, approve, publish, or block the independent reviewer here.
@@ -223,7 +227,7 @@ jobs:
             git diff --cached --quiet || { git commit -m "Record Gemini batch outcome"; git push origin HEAD:refs/heads/astra-state; }
           )
           git worktree remove --force "$STATE_DIR"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: gemini-unreviewed-proposals

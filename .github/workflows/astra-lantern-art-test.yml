@@ -18,10 +18,14 @@ jobs:
       ASTRA_EDITORIAL_REVIEWS_FILE: runtime-artwork-test-editorial/decisions.json
       ASTRA_CONTENT_ID: astra-candidate-lantern-beneath-ice-20261023
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install image validation
         run: python -m pip install --disable-pip-version-check Pillow
       - name: Restore complete persistent publication history
@@ -70,7 +74,7 @@ jobs:
           ASTRA_GEMINI_ART_REVIEW_MODEL: ${{ vars.ASTRA_GEMINI_ART_REVIEW_MODEL }}
         run: python -m astra_v2.review_editorial_art --content-id "$ASTRA_CONTENT_ID" --manifest runtime-art-staging/staging-manifest.json --output runtime-art-staging/semantic-review.json
       - name: Save artwork for independent review only
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-lantern-art-${{ github.run_id }}
           path: runtime-art-staging/

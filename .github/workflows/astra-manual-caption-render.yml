@@ -26,13 +26,13 @@ jobs:
     env:
       ASTRA_VOICE_CACHE: /home/runner/.cache/astra-voice
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
           cache-dependency-path: requirements-caption-only.txt
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-onnx-v1-model-files-v1.1
@@ -78,7 +78,7 @@ jobs:
             --voice af_heart --speed 0.95
       - name: Upload render package for editorial inspection
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-manual-caption-lighthouse-${{ github.run_id }}
           path: output/lighthouse-belt/
