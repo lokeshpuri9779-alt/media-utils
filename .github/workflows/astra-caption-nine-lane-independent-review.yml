@@ -46,7 +46,7 @@ jobs:
       REVIEW_DECISION_JSON: ${{ inputs.review_decision_json }}
     steps:
       - name: Check out protected verifier
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
 

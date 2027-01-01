@@ -25,12 +25,12 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout ASTRA without persisting credentials
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Checkout pinned Agent-Reach source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Panniantong/Agent-Reach
           ref: af15a76c4a1debb6246e5d99cef1af0535bd56e3

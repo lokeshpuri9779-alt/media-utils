@@ -33,7 +33,7 @@ jobs:
           test "${#ASTRA_ART_APPROVAL_HMAC_KEY}" -ge 32
           [[ "$STAGING_RUN_ID" =~ ^[0-9]{1,20}$ ]]
           [[ "$APPROVAL_PATH" =~ ^editorial/art-approvals/[A-Za-z0-9_-]+\.json$ ]]
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-python@v5

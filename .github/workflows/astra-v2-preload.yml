@@ -109,7 +109,7 @@ jobs:
       ASTRA_OPENAI_ALLOW_PAID_API: '0'
       ORT_DISABLE_TELEMETRY: '1'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # The preload restores durable state explicitly from astra-state;
           # full main-branch history is not needed for rendering or ID safety.

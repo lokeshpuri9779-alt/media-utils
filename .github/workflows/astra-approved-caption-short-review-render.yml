@@ -72,7 +72,7 @@ jobs:
 
       - name: Check out ASTRA
         if: inputs.review_decision == 'approve_for_review_render'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
         if: inputs.review_decision == 'approve_for_review_render'

@@ -26,12 +26,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout ASTRA without persisting credentials
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Checkout pinned Explainer Video release
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: doorlessai/explainer-video
           ref: 59c67820c7d50dedc981f2fb9fe688d1c129d707

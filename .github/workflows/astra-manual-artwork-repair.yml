@@ -46,7 +46,7 @@ jobs:
       ASTRA_OMNI_IMAGE_FALLBACK_API_KEY: ''
       ASTRA_OMNI_IMAGE_SQUARE_REVIEW_PAD: '0'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -133,7 +133,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 

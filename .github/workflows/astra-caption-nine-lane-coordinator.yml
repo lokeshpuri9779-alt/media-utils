@@ -32,7 +32,7 @@ jobs:
       ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
       ASTRA_EXPECTED_CHANNEL_ID: UCc9fHSuRnqq_C2C0DpLyRRg
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
 

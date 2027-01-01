@@ -28,12 +28,12 @@ jobs:
     timeout-minutes: 35
     steps:
       - name: Checkout ASTRA without persisting credentials
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Checkout pinned HyperFrames identity files
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: heygen-com/hyperframes
           ref: afa289a529646452fb9b69e71abe132c6bcf5f24

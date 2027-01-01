@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 35
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -139,7 +139,7 @@ jobs:
       lanes: ${{ steps.select.outputs.lanes }}
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Select planned rotation lanes
         id: select
         shell: bash
@@ -176,7 +176,7 @@ jobs:
       matrix: ${{ fromJSON(needs.select-planned-lanes.outputs.matrix) }}
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -277,7 +277,7 @@ jobs:
       - name: Check out pinned Cinetic Studio for optional canary
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_cinetic_review }}
         continue-on-error: true
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Leonxlnx/cinetic
           ref: 07e41b240ad41e3831732b2257e491882b6c4ef3
@@ -382,7 +382,7 @@ jobs:
       contents: write
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download all available lane review packages
         uses: actions/download-artifact@v4

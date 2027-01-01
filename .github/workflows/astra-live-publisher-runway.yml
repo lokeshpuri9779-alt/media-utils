@@ -32,7 +32,7 @@ jobs:
       ASTRA_GEMINI_ENABLED: '0'
       ASTRA_OPENAI_ENABLED: '0'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       - uses: actions/setup-python@v5

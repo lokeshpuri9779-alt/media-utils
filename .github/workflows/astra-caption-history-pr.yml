@@ -46,7 +46,7 @@ jobs:
           }
 
       - name: Check out exact source revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -172,7 +172,7 @@ jobs:
           python -m astra_v2.branch_protection_policy main-protection.json
 
       - name: Check out exact proposal base
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ needs.prepare-proposal.outputs.base_sha }}
           fetch-depth: 0

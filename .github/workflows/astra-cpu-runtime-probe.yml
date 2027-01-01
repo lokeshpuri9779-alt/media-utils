@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Verify offline CPU probe guardrails
         run: python3 -m unittest discover -s tests -p 'test_experimental_cpu_runtime_probe.py' -v
       - name: Capture read-only CPU environment

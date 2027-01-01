@@ -34,12 +34,12 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Checkout ASTRA without persisting credentials
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       - name: Checkout pinned Cinetic Studio release
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Leonxlnx/cinetic
           ref: 07e41b240ad41e3831732b2257e491882b6c4ef3

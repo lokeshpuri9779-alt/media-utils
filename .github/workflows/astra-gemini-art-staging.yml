@@ -30,7 +30,7 @@ jobs:
       ASTRA_EDITORIAL_STORIES_FILE: editorial/reviewed_stories.json
       ASTRA_EDITORIAL_REVIEWS_FILE: editorial/reviewed_decisions.json
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
