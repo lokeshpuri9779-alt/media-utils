@@ -19,7 +19,7 @@ class AssetVideoFormatTests(unittest.TestCase):
                 entries.append({"id": name, "path": "art/" + path.name,
                     "kind": "background", "license": "original",
                     "source": "test generated", "artist": "test",
-                    "tags": ["forest"]})
+                    "tags": ["forest"], "status": "approved"})
             (root / "art" / "manifest.json").write_text(json.dumps({"assets": entries}))
             self.assertEqual([x["id"] for x in select_assets(root, kind="background", tags=["forest"], video_format="shorts")], ["portrait"])
             self.assertEqual([x["id"] for x in select_assets(root, kind="background", tags=["forest"], video_format="long")], ["landscape"])
@@ -38,7 +38,7 @@ class AssetVideoFormatTests(unittest.TestCase):
                 entries.append({"id": name, "path": "art/" + path.name,
                                 "kind": "background", "license": "original",
                                 "source": "offline generated", "artist": "ASTRA",
-                                "tags": ["forest"]})
+                                "tags": ["forest"], "status": "approved"})
             (root / "art" / "manifest.json").write_text(json.dumps({"assets": entries}))
             for fmt, expected in (("shorts", "portrait"), ("long", "landscape")):
                 selection = select_or_request_generation(root, kind="background",
