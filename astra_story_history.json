@@ -16355,6 +16355,59 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-openrouter-d27e8b6ae68a29f81032",
+      "video_id": "_RL_MYkTDzw",
+      "confirmed_at": "2027-01-01T03:57:33.753181+00:00",
+      "title": "The Observatory Key",
+      "plot_fingerprint": "9a0c3b1f98ababef17978861b273798272915f9372f3d3fc9b01b42618878817",
+      "story_beats": [
+        {
+          "headline": "Key trapped on high railing",
+          "speech": "A brass keyring dangles from the observatory railing, far above the stone floor. The fox stares up, ears flat, knowing the tower door will not open without it.",
+          "visual": "fox",
+          "visual_prompt": "A fox stands on the observatory stone floor, looking up at a brass keyring hanging from a high railing, unable to reach it. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Climbing attempt fails",
+          "speech": "The fox leaps onto the lowest stone step, stretches its neck, but the keyring remains just out of reach above. A cold draft whistles through the dome slit.",
+          "visual": "fox",
+          "visual_prompt": "A fox leaps onto the lowest stone step of the observatory spiral stair, stretching its neck toward the keyring. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Tail hook discovery",
+          "speech": "The fox notices its own bushy tail swaying near the railing; an idea forms as it wraps the tail around the keyring's loop. The metal clicks against fur.",
+          "visual": "fox",
+          "visual_prompt": "A fox wraps its bushy tail around a brass keyring loop on the observatory railing. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Key retrieved by tail",
+          "speech": "The fox pulls the keyring down with its tail, the brass keys clinking onto the stone floor, and snatches them with its jaws. The tower door clicks open.",
+          "visual": "fox",
+          "visual_prompt": "A fox pulls a brass keyring down with its tail, keys clinking onto the observatory stone floor, then grabs them in its jaws. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ]
     }
   ]
 }

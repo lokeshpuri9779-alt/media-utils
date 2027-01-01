@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 5,
-  "confirmed_today": 4,
+  "confirmed_today": 5,
   "last_attempt_at": "2027-01-01T03:55:48.539355+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18217,16 +18217,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "_RL_MYkTDzw": {
-      "content_id": "rayvan-openrouter-d27e8b6ae68a29f81032",
+    },
+    "rayvan-openrouter-d27e8b6ae68a29f81032": {
+      "video_id": "_RL_MYkTDzw",
+      "confirmed_at": "2027-01-01T03:57:33.753181+00:00",
       "title": "The Observatory Key",
-      "day": "2027-01-01",
-      "uploaded_at": "2027-01-01T03:55:49.955270+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T03:55:49.955270+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "9a0c3b1f98ababef17978861b273798272915f9372f3d3fc9b01b42618878817",
       "story_beats": [
@@ -18275,9 +18273,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "last_outcome": "processing",
   "last_error": "",
   "last_preflight_at": "2027-01-01T03:54:11.517127+00:00",
@@ -36933,6 +36932,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-01T01:58:46.090696+00:00",
+  "last_reconciliation_at": "2027-01-01T03:57:33.346608+00:00",
   "last_reconciliation_outcome": "confirmed"
 }
