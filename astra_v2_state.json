@@ -3,7 +3,7 @@
   "day": "2027-01-01",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 6,
-  "confirmed_today": 5,
+  "confirmed_today": 6,
   "last_attempt_at": "2027-01-01T09:01:02.737531+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -18274,18 +18274,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "25g-X_qhyYQ": {
-      "content_id": "rayvan-forge-7ec1d3e54642336c",
+    },
+    "rayvan-forge-7ec1d3e54642336c": {
+      "video_id": "25g-X_qhyYQ",
+      "confirmed_at": "2027-01-01T09:03:51.668589+00:00",
       "title": "The Fox and the Tomorrow Ticket",
-      "day": "2027-01-01",
-      "attempt_id": "aa783dd8d59b4c2c82a3f9bf68ff1dc2",
-      "uploaded_at": "2027-01-01T09:01:04.700185+00:00",
-      "expires_at": "2027-01-04T09:01:04.700188+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-01T09:01:04.700185+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "02f595f699f6993fe265b78da737a84f7ecdeb4f1a5d874f22d14af95934381a",
       "story_beats": [
@@ -18338,9 +18334,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -37073,6 +37070,6 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-01T03:57:33.346608+00:00",
+  "last_reconciliation_at": "2027-01-01T09:03:51.357677+00:00",
   "last_reconciliation_outcome": "confirmed"
 }

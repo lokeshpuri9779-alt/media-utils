@@ -16408,6 +16408,64 @@
           "duration": 2.1
         }
       ]
+    },
+    {
+      "content_id": "rayvan-forge-7ec1d3e54642336c",
+      "video_id": "25g-X_qhyYQ",
+      "confirmed_at": "2027-01-01T09:03:51.668589+00:00",
+      "title": "The Fox and the Tomorrow Ticket",
+      "plot_fingerprint": "02f595f699f6993fe265b78da737a84f7ecdeb4f1a5d874f22d14af95934381a",
+      "story_beats": [
+        {
+          "headline": "A TRAIN FROM NOWHERE",
+          "speech": "At 3:17, a silent train rolled into Nila the fox's foggy station, although the timetable promised no arrivals until dawn. No wheels had sounded on the rails.",
+          "visual": "fox",
+          "visual_prompt": "fox: At 3:17, a silent train rolled into Nila the fox's foggy station, although the timetable promised no arrivals until dawn. No wheels had sounded on the rails.",
+          "visual_intent": "At 3:17, a silent train rolled into Nila the fox's foggy station, although the timetable promised no arrivals until dawn. No wheels had sounded on the rails.",
+          "label": "NO TRAIN DUE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "HER NAME, TOMORROW'S DATE",
+          "speech": "One seat stayed warm, and a punched ticket on it carried Nila's name beside tomorrow's date in fresh blue ink. The seat cushion still held a traveller's warmth.",
+          "visual": "fox",
+          "visual_prompt": "fox: One seat stayed warm, and a punched ticket on it carried Nila's name beside tomorrow's date in fresh blue ink. The seat cushion still held a traveller's warmth.",
+          "visual_intent": "One seat stayed warm, and a punched ticket on it carried Nila's name beside tomorrow's date in fresh blue ink. The seat cushion still held a traveller's warmth.",
+          "label": "DATED TOMORROW",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE CLOCK HAD STOPPED",
+          "speech": "Nila checked the platform clock and found its hands frozen at 3:17, yet the ticket ink was still drying. Her lantern flame leaned toward the silent train.",
+          "visual": "fox",
+          "visual_prompt": "fox: Nila checked the platform clock and found its hands frozen at 3:17, yet the ticket ink was still drying. Her lantern flame leaned toward the silent train.",
+          "visual_intent": "Nila checked the platform clock and found its hands frozen at 3:17, yet the ticket ink was still drying. Her lantern flame leaned toward the silent train.",
+          "label": "TIME FROZEN",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "STAMPED AND RETURNED",
+          "speech": "She stamped the ticket RETURNED, the train sighed away, and the clock ticked again, but another ticket slid beneath her door. The ink on it was already drying.",
+          "visual": "fox",
+          "visual_prompt": "fox: She stamped the ticket RETURNED, the train sighed away, and the clock ticked again, but another ticket slid beneath her door. The ink on it was already drying.",
+          "visual_intent": "She stamped the ticket RETURNED, the train sighed away, and the clock ticked again, but another ticket slid beneath her door. The ink on it was already drying.",
+          "label": "ONE MORE TICKET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
