@@ -16651,6 +16651,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-42ad4304b3dec8e9",
+      "video_id": "B4UWveV2I-g",
+      "confirmed_at": "2027-01-01T10:29:09.165263+00:00",
+      "title": "The Fox and the Backward Prints",
+      "plot_fingerprint": "784d1f4a96695d55497832297f630de5b35b9627b5923ee5227b0385a1a01fc2",
+      "story_beats": [
+        {
+          "headline": "FOOTPRINTS WALKING BACKWARD",
+          "speech": "Wet footprints crossed Nila the fox's platform toward the 3:17 train, each print pointing backward as if walking in reverse. Frost sparkled everywhere except inside the prints.",
+          "visual": "fox",
+          "visual_prompt": "fox: Wet footprints crossed Nila the fox's platform toward the 3:17 train, each print pointing backward as if walking in reverse. Frost sparkled everywhere except inside the prints.",
+          "visual_intent": "Wet footprints crossed Nila the fox's platform toward the 3:17 train, each print pointing backward as if walking in reverse. Frost sparkled everywhere except inside the prints.",
+          "label": "WRONG WAY PRINTS",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE BELL RANG FIRST",
+          "speech": "The departure bell rang before the train arrived, and the footprints glistened fresher with every impossible second that passed. Her lantern showed prints arriving from nowhere.",
+          "visual": "fox",
+          "visual_prompt": "fox: The departure bell rang before the train arrived, and the footprints glistened fresher with every impossible second that passed. Her lantern showed prints arriving from nowhere.",
+          "visual_intent": "The departure bell rang before the train arrived, and the footprints glistened fresher with every impossible second that passed. Her lantern showed prints arriving from nowhere.",
+          "label": "BELL BEFORE TRAIN",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "PRINTS SHE RECOGNISED",
+          "speech": "Following the trail backward, Nila found her own pawprints among them, leading straight to the lost property cupboard she never opened. Its brass handle felt warm to her paw.",
+          "visual": "fox",
+          "visual_prompt": "fox: Following the trail backward, Nila found her own pawprints among them, leading straight to the lost property cupboard she never opened. Its brass handle felt warm to her paw.",
+          "visual_intent": "Following the trail backward, Nila found her own pawprints among them, leading straight to the lost property cupboard she never opened. Its brass handle felt warm to her paw.",
+          "label": "HER OWN PRINTS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE LEDGER RETURNED",
+          "speech": "Inside lay the missing platform ledger, so she logged the stranger's visit, but one fresh footprint appeared beside her own. The platform frost had not yet melted.",
+          "visual": "fox",
+          "visual_prompt": "fox: Inside lay the missing platform ledger, so she logged the stranger's visit, but one fresh footprint appeared beside her own. The platform frost had not yet melted.",
+          "visual_intent": "Inside lay the missing platform ledger, so she logged the stranger's visit, but one fresh footprint appeared beside her own. The platform frost had not yet melted.",
+          "label": "A FRESH PRINT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
