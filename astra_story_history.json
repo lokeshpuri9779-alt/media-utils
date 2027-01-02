@@ -18104,6 +18104,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-5cf3d07fd8cd157c",
+      "video_id": "IZLmN6dIA-M",
+      "confirmed_at": "2027-01-02T15:23:09.470208+00:00",
+      "title": "The Cat and the Square Moon",
+      "plot_fingerprint": "47c0a3c4925e6e7bfb6da6b030821123e8545c3ec99aa5b1c6c41e2a97beda65",
+      "story_beats": [
+        {
+          "headline": "THE MOON TURNED SQUARE",
+          "speech": "Through the observatory telescope the moon looked perfectly square, and Miso the cat refused to believe her own eyes. The telescope brass felt cold beneath her paws.",
+          "visual": "cat",
+          "visual_prompt": "cat: Through the observatory telescope the moon looked perfectly square, and Miso the cat refused to believe her own eyes. The telescope brass felt cold beneath her paws.",
+          "visual_intent": "Through the observatory telescope the moon looked perfectly square, and Miso the cat refused to believe her own eyes. The telescope brass felt cold beneath her paws.",
+          "label": "A SQUARE MOON",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "EVERY STAR SQUARED TOO",
+          "speech": "Stars became tiny squares as well, while the moon above the dome stayed round and ordinary in the sky. She checked the real sky twice more.",
+          "visual": "cat",
+          "visual_prompt": "cat: Stars became tiny squares as well, while the moon above the dome stayed round and ordinary in the sky. She checked the real sky twice more.",
+          "visual_intent": "Stars became tiny squares as well, while the moon above the dome stayed round and ordinary in the sky. She checked the real sky twice more.",
+          "label": "SQUARE STARS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A KITE ON THE LENS",
+          "speech": "Miso climbed the dome ladder and found a lost square kite draped across the telescope's outer lens. Its tail ribbon tangled around the mounting.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso climbed the dome ladder and found a lost square kite draped across the telescope's outer lens. Its tail ribbon tangled around the mounting.",
+          "visual_intent": "Miso climbed the dome ladder and found a lost square kite draped across the telescope's outer lens. Its tail ribbon tangled around the mounting.",
+          "label": "THE LOST KITE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ROUND AGAIN",
+          "speech": "She freed the kite, returned it to its young owner below, and the moon shone round through the telescope. Neighbours queued for their turn at the telescope.",
+          "visual": "cat",
+          "visual_prompt": "cat: She freed the kite, returned it to its young owner below, and the moon shone round through the telescope. Neighbours queued for their turn at the telescope.",
+          "visual_intent": "She freed the kite, returned it to its young owner below, and the moon shone round through the telescope. Neighbours queued for their turn at the telescope.",
+          "label": "MOON RESTORED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

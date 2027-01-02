@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 18,
-  "confirmed_today": 17,
+  "confirmed_today": 18,
   "last_attempt_at": "2027-01-02T15:20:26.942348+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -20047,18 +20047,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "IZLmN6dIA-M": {
-      "content_id": "rayvan-forge-5cf3d07fd8cd157c",
+    },
+    "rayvan-forge-5cf3d07fd8cd157c": {
+      "video_id": "IZLmN6dIA-M",
+      "confirmed_at": "2027-01-02T15:23:09.470208+00:00",
       "title": "The Cat and the Square Moon",
-      "day": "2027-01-02",
-      "attempt_id": "86eee2f3c0714321ac01c60d46974a81",
-      "uploaded_at": "2027-01-02T15:20:28.579489+00:00",
-      "expires_at": "2027-01-05T15:20:28.579492+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T15:20:28.579489+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "47c0a3c4925e6e7bfb6da6b030821123e8545c3ec99aa5b1c6c41e2a97beda65",
       "story_beats": [
@@ -20111,9 +20107,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -41220,7 +41217,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T14:58:29.810066+00:00",
+  "last_reconciliation_at": "2027-01-02T15:23:09.009522+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T12:53:05.341701+00:00",
