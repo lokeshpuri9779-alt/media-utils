@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 17,
-  "confirmed_today": 16,
+  "confirmed_today": 17,
   "last_attempt_at": "2027-01-02T14:56:20.958288+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19968,18 +19968,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "PjlvaOtq8VM": {
-      "content_id": "rayvan-openrouter-65f21e181ac691c0c53f",
+    },
+    "rayvan-openrouter-65f21e181ac691c0c53f": {
+      "video_id": "PjlvaOtq8VM",
+      "confirmed_at": "2027-01-02T14:58:30.274927+00:00",
       "title": "The Observatory Clock",
-      "day": "2027-01-02",
-      "attempt_id": "8ba790f3e4cd4cfebd52dd551c595848",
-      "uploaded_at": "2027-01-02T14:56:23.133265+00:00",
-      "expires_at": "2027-01-05T14:56:23.133267+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T14:56:23.133265+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "5aeaf95870b8a9ef20104a91f2e0223568da17051fba62c82bd411ff4a6b616d",
       "story_beats": [
@@ -20050,9 +20046,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40785,7 +40782,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T14:31:51.120286+00:00",
+  "last_reconciliation_at": "2027-01-02T14:58:29.810066+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T12:53:05.341701+00:00",

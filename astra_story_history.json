@@ -18028,6 +18028,82 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-65f21e181ac691c0c53f",
+      "video_id": "PjlvaOtq8VM",
+      "confirmed_at": "2027-01-02T14:58:30.274927+00:00",
+      "title": "The Observatory Clock",
+      "plot_fingerprint": "5aeaf95870b8a9ef20104a91f2e0223568da17051fba62c82bd411ff4a6b616d",
+      "story_beats": [
+        {
+          "headline": "Gear Missing",
+          "speech": "Whisker: \"The gear is gone.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands before a domed observatory, pawing at the empty clock face. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Trail Found",
+          "speech": "Whisker: \"Footprints lead up.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox follows fresh paw prints snowy tracks up the observatory hill. Environment tag: mountain.",
+          "story_environment": "mountain",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Cave Discovery",
+          "speech": "Whisker: \"Stars inside.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox peers into a dark cave mouth, moonlight glinting off scattered gears. Environment tag: cave.",
+          "story_environment": "cave",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Gear Reclaimed",
+          "speech": "Whisker: \"Mine now.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox carries the star-metal gear in its mouth across a frosty cavern floor. Environment tag: cave.",
+          "story_environment": "cave",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Clock Wound",
+          "speech": "Whisker: \"Tick.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox inserts the gear into the clock mechanism, gears grinding to life. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Chime Sounded",
+          "speech": "Whisker: \"Time returns.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox watches the clock hands move, the bell beginning to swing. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
