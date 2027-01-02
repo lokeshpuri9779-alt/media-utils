@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 21,
+  "attempts": 22,
   "confirmed_today": 21,
-  "last_attempt_at": "2027-01-02T16:28:18.087196+00:00",
+  "last_attempt_at": "2027-01-02T16:44:51.864358+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -20295,7 +20295,100 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "3fHj9Rwefrs": {
+      "content_id": "rayvan-openrouter-540bd52f98b35c5377ff",
+      "title": "The Fox, the Rabbit, and the Bell That Wouldn't Ring",
+      "day": "2027-01-02",
+      "attempt_id": "2a58ee360d45496da27a39ab187641af",
+      "uploaded_at": "2027-01-02T16:44:53.381507+00:00",
+      "expires_at": "2027-01-05T16:44:53.381509+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "c86fafc0d1bdb0ded463a168b80806aa6dac5329cc00a15c5227002a63a9e40a",
+      "story_beats": [
+        {
+          "headline": "The Bell Falls Silent",
+          "speech": "\"It's stuck! The fog's rolling in and the bell won't ring!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands on a wooden dock in a harbor, paw pressed against a large bronze bell that hangs from a post, its face turned toward the thickening fog over the water.",
+          "story_environment": "harbor",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A Rabbit's Reluctant Offer",
+          "speech": "\"I heard it crack last night. Not the bell—something inside. Let me look.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit crouches at the base of the bell post in a harbor, one ear tilted toward the bell above, eyes narrowed at the dark gap beneath the bronze rim.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Impatience",
+          "speech": "\"We don't have time for listening. I'll climb up and shake it loose.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox scrambles up the wooden post in a harbor, hind paws slipping on the wet planks, reaching for the bell's mounting bracket.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Clapper's Secret",
+          "speech": "\"Stop! You'll wedge it worse. Look—the clapper's caught on a nail. A fishhook, maybe.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit points a paw toward the inside of the bell in a harbor, where a small metal hook glints, snagged on the clapper's chain.",
+          "story_environment": "harbor",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Choice",
+          "speech": "\"Fine. You guide. I'll pull. But if this fog gets thicker, we're both swimming.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox grips the bell's clapper chain with both front paws in a harbor, muscles tense, while a rabbit watches from below, pointing upward.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Hook Gives Way",
+          "speech": "\"Now—pull straight down! The hook's bending!\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit braces its hind legs against the bell post in a harbor, ears flat, watching the hook bend as the fox pulls the chain above.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Bell Rings True",
+          "speech": "\"There! It's ringing! Listen—the boats are answering!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands beside the bell in a harbor, the clapper swinging free, the bronze rim vibrating as the bell's deep tone rolls out over the foggy water.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40949,6 +41042,99 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T16:28:20.252369+00:00",
       "video_id": "wcfa5_favLw"
+    },
+    "rayvan-openrouter-540bd52f98b35c5377ff": {
+      "title": "The Fox, the Rabbit, and the Bell That Wouldn't Ring",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "c86fafc0d1bdb0ded463a168b80806aa6dac5329cc00a15c5227002a63a9e40a",
+      "story_beats": [
+        {
+          "headline": "The Bell Falls Silent",
+          "speech": "\"It's stuck! The fog's rolling in and the bell won't ring!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands on a wooden dock in a harbor, paw pressed against a large bronze bell that hangs from a post, its face turned toward the thickening fog over the water.",
+          "story_environment": "harbor",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A Rabbit's Reluctant Offer",
+          "speech": "\"I heard it crack last night. Not the bell—something inside. Let me look.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit crouches at the base of the bell post in a harbor, one ear tilted toward the bell above, eyes narrowed at the dark gap beneath the bronze rim.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Impatience",
+          "speech": "\"We don't have time for listening. I'll climb up and shake it loose.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox scrambles up the wooden post in a harbor, hind paws slipping on the wet planks, reaching for the bell's mounting bracket.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Clapper's Secret",
+          "speech": "\"Stop! You'll wedge it worse. Look—the clapper's caught on a nail. A fishhook, maybe.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit points a paw toward the inside of the bell in a harbor, where a small metal hook glints, snagged on the clapper's chain.",
+          "story_environment": "harbor",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Choice",
+          "speech": "\"Fine. You guide. I'll pull. But if this fog gets thicker, we're both swimming.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox grips the bell's clapper chain with both front paws in a harbor, muscles tense, while a rabbit watches from below, pointing upward.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Hook Gives Way",
+          "speech": "\"Now—pull straight down! The hook's bending!\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit braces its hind legs against the bell post in a harbor, ears flat, watching the hook bend as the fox pulls the chain above.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Bell Rings True",
+          "speech": "\"There! It's ringing! Listen—the boats are answering!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands beside the bell in a harbor, the clapper swinging free, the bronze rim vibrating as the bell's deep tone rolls out over the foggy water.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T16:44:51.864240+00:00",
+      "reserved_at": "2027-01-02T16:44:51.864240+00:00",
+      "expires_at": "2027-01-02T22:44:51.864240+00:00",
+      "attempt_id": "2a58ee360d45496da27a39ab187641af",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T16:44:53.381353+00:00",
+      "video_id": "3fHj9Rwefrs"
     }
   },
   "needs_review": {},
@@ -41214,15 +41400,24 @@
       "outcome": "accepted",
       "video_id": "wcfa5_favLw",
       "updated_at": "2027-01-02T16:28:20.252369+00:00"
+    },
+    {
+      "attempt_id": "2a58ee360d45496da27a39ab187641af",
+      "content_id": "rayvan-openrouter-540bd52f98b35c5377ff",
+      "started_at": "2027-01-02T16:44:51.864240+00:00",
+      "expires_at": "2027-01-02T22:44:51.864240+00:00",
+      "outcome": "accepted",
+      "video_id": "3fHj9Rwefrs",
+      "updated_at": "2027-01-02T16:44:53.381353+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T16:25:53.815517+00:00",
+  "last_preflight_at": "2027-01-02T16:43:04.202574+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T16:28:21.926665+00:00",
+    "at": "2027-01-02T16:44:55.476659+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -41241,7 +41436,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T16:28:21.926568+00:00",
+    "at": "2027-01-02T16:44:55.476588+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -41252,21 +41447,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T16:28:21.926645+00:00",
+    "at": "2027-01-02T16:44:55.476650+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T16:26:31.189727+00:00",
+    "at": "2027-01-02T16:43:39.546904+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-aeaac5b35abd0e13",
-    "video_url": "https://www.youtube.com/watch?v=wcfa5_favLw",
+    "content_id": "rayvan-openrouter-540bd52f98b35c5377ff",
+    "video_url": "https://www.youtube.com/watch?v=3fHj9Rwefrs",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T16:28:21.925132+00:00",
+    "at": "2027-01-02T16:44:55.475539+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -41278,19 +41473,19 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T16:28:21.926218+00:00",
+    "at": "2027-01-02T16:44:55.476386+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 5,
+        "eligible": 4,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 166
+        "total": 165
       },
       "ASTRA_STORY_HISTORY_FILTER": {
         "before": 166,
@@ -41309,7 +41504,7 @@
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
         "approved": 1,
-        "background_preflight_rejected": 3,
+        "background_preflight_rejected": 2,
         "background_review_gaps": [
           {
             "content_id": "rayvan-forge-346b487f647a9a64",
@@ -41510,109 +41705,9 @@
               ],
               "title": "The Otter and the Upward Falls"
             }
-          },
-          {
-            "content_id": "rayvan-forge-217744494c1e51bd",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
-                    "visual": "rabbit",
-                    "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty s",
-                    "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 1
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
-                    "visual": "rabbit",
-                    "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
-                    "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had move"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 2
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
-                    "visual": "rabbit",
-                    "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early su",
-                    "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in "
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 3
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
-                    "visual": "rabbit",
-                    "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
-                    "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 4
-              }
-            ],
-            "publication_approval": false,
-            "reason": "missing_backgrounds",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-forge-217744494c1e51bd",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
-                  "visual": "rabbit",
-                  "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
-                  "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces."
-                },
-                {
-                  "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
-                  "visual": "rabbit",
-                  "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
-                  "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved."
-                },
-                {
-                  "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
-                  "visual": "rabbit",
-                  "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
-                  "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight."
-                },
-                {
-                  "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
-                  "visual": "rabbit",
-                  "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
-                  "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
-                }
-              ],
-              "title": "The Rabbit and the Swapping Stalls"
-            }
           }
         ],
-        "considered": 4,
+        "considered": 3,
         "duration_rejected": 0,
         "not_ready": 0,
         "policy_rejected": {},
