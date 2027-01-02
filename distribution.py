@@ -167,18 +167,63 @@ def branded_description(description: str, data: dict, *, genre: str, fmt: str) -
     return text, plan
 
 
+_TITLE_LIMIT = 100
+_SHORTS_TAG = "#Shorts"
+# A hook longer than this stops being a hook and starts replacing the title.
+_HOOK_LIMIT = 48
+_DANGLING = {"a", "an", "and", "at", "by", "for", "in", "of", "on", "or",
+             "the", "to", "with", "-", "—", ":"}
+
+
+def _fit_title(text: str, limit: int) -> str:
+    """Trim to ``limit`` on a word boundary, dropping dangling connectors."""
+    text = " ".join(str(text or "").split()).strip(" ,;:-")
+    if len(text) <= limit:
+        return text
+    cut = text[:limit].rsplit(" ", 1)[0].strip(" ,;:-")
+    words = cut.split()
+    while words and words[-1].casefold() in _DANGLING:
+        words.pop()
+    return " ".join(words).strip(" ,;:-")
+
+
 def optimize_title(title: str, plan: dict, meta: dict) -> str:
-    """Apply measured packaging hints without clickbait or unsupported claims."""
-    text=" ".join(str(title or "").split()).strip()
-    hints=set(plan.get("packaging_hints") or [])
-    hook=" ".join(str(meta.get("hook") or "").split()).strip(" ?!.-")
-    if "curiosity_title" in hints and hook and hook.lower() not in text.lower():
-        base=text.replace("#Shorts","").strip()
-        candidate=f"{hook}: {base}"
-        text=candidate if len(candidate)<=92 else text
-    if "search_clear_title" in hints:
-        # Preserve the descriptive title; search packaging values clarity over mutation.
-        text=text
-    if str(meta.get("format") or plan.get("format"))=="short" and "#Shorts" not in text:
-        text=(text+" #Shorts").strip()
-    return text[:100]
+    """Apply packaging hints without clickbait or unsupported claims.
+
+    The hook text comes from the content metadata that already passed the
+    creative gates; this only decides whether it leads the title. Measured
+    ``curiosity_title`` hints apply to any format. The default explore-mode
+    ``strong_hook`` hint (no analytics evidence yet) applies to Shorts, so a
+    reviewed hook is not silently dropped while analytics is unavailable.
+    Search-clear titles are never mutated. The result always fits YouTube's
+    100-character limit with ``#Shorts`` intact for Shorts.
+    """
+    plan = plan or {}
+    meta = meta or {}
+    is_short = str(meta.get("format") or plan.get("format")) == "short"
+    text = " ".join(str(title or "").split()).strip()
+    # Normalise any existing tag (any case, anywhere) so it is re-added once,
+    # intact, at the end instead of being truncated away.
+    words = [w for w in text.split() if w.casefold() != _SHORTS_TAG.casefold()]
+    base = " ".join(words).strip()
+    hints = set(plan.get("packaging_hints") or [])
+    hook = " ".join(str(meta.get("hook") or "").split()).strip(" ?!.-")
+    budget = _TITLE_LIMIT - (len(_SHORTS_TAG) + 1 if is_short else 0)
+    want_hook = "curiosity_title" in hints or ("strong_hook" in hints and is_short)
+    if (
+        want_hook
+        and "search_clear_title" not in hints
+        and hook
+        and len(hook) <= _HOOK_LIMIT
+        and base
+        and hook.casefold() not in base.casefold()
+    ):
+        candidate = f"{hook}: {base}"
+        # Keep the descriptive title whole; a hook that only fits by
+        # mangling the title is dropped, never the other way round.
+        if len(candidate) <= budget:
+            base = candidate
+    base = _fit_title(base, budget)
+    if is_short:
+        return f"{base} {_SHORTS_TAG}".strip() if base else _SHORTS_TAG
+    return base
