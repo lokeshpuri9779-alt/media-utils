@@ -134,6 +134,33 @@ class StudioAuthoredSceneLocationTests(unittest.TestCase):
                          [None, "observatory", "garden"])
         self.assertEqual(analyze_story_scene(plan[0])["scene"], None)
 
+    def test_british_harbour_spelling_resolves_to_harbor_scene(self):
+        # Regression: forge stories author "harbour"; only US "harbor" was
+        # recognised, so every shot failed background preflight and the
+        # story was rejected as missing_backgrounds/scene_unresolved.
+        plan = planned([
+            shot("When the harbour tide drained away, every boat floated "
+                 "higher instead of settling.", "otter"),
+            shot("Mooring ropes tightened while the hulls hovered above "
+                 "the empty harbour.", "otter"),
+        ])
+        self.assertEqual([s["story_environment"] for s in plan],
+                         ["harbor", "harbor"])
+        self.assertTrue(all(analyze_story_scene(s)["scene"] == "harbor"
+                            for s in plan))
+
+    def test_waterfall_opening_resolves_and_later_harbour_overrides(self):
+        plan = planned([
+            shot("Bubbles rose up the waterfall instead of falling.",
+                 "otter"),
+            shot("He noticed dark ink swirling in the plunge pool.",
+                 "otter"),
+            shot("Boats stayed safely inside the harbour that night.",
+                 "otter"),
+        ])
+        self.assertEqual([s["story_environment"] for s in plan],
+                         ["forest", "forest", "harbor"])
+
     def test_location_selection_is_not_editorial_or_publication_approval(self):
         plan = planned([shot("The owl looks around.", "signal",
                             "An owl inside the library.")])
