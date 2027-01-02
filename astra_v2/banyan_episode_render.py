@@ -116,8 +116,11 @@ def render(out_dir, episode=0, allow_placeholder=False):
                                 fmt="shorts", seed=f"banyan-{episode}"):
         v["image"].save(os.path.join(
             out_dir, f"thumbnail_{v['variant']}.png"))
+    # Motion diversity is report-only: a near-static pilot warns in
+    # media_qa.json but never blocks the render or any publication gate.
     qa = validate_media_file(
-        mp4, profile="shorts_volume_1080x1920_30fps_45_60_v1")
+        mp4, profile="shorts_volume_1080x1920_30fps_45_60_v1",
+        motion_enabled=True)
     with open(os.path.join(out_dir, "media_qa.json"), "w") as fh:
         json.dump(qa, fh, indent=2, default=str)
     manifest = review_manifest(
