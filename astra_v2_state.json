@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 18,
+  "attempts": 19,
   "confirmed_today": 18,
-  "last_attempt_at": "2027-01-02T15:20:26.942348+00:00",
+  "last_attempt_at": "2027-01-02T15:59:20.677020+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -20110,7 +20110,73 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "OaPRNKRtbog": {
+      "content_id": "rayvan-forge-2b3bf92e01d5a40f",
+      "title": "The Dog and the Humming Anchor",
+      "day": "2027-01-02",
+      "attempt_id": "09732a2894da4363a0c7777671db2440",
+      "uploaded_at": "2027-01-02T15:59:22.233557+00:00",
+      "expires_at": "2027-01-05T15:59:22.233559+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "d712f6769d1327cf685763ee0d437d15b0408a62b6c7635b682058021098077b",
+      "story_beats": [
+        {
+          "headline": "THE ANCHOR SANG",
+          "speech": "An anchor chain hummed a tune across the harbour, and Biscuit the dog followed the music along the pier. Harbour water slapped softly against the pier.",
+          "visual": "dog",
+          "visual_prompt": "dog: An anchor chain hummed a tune across the harbour, and Biscuit the dog followed the music along the pier. Harbour water slapped softly against the pier.",
+          "visual_intent": "An anchor chain hummed a tune across the harbour, and Biscuit the dog followed the music along the pier. Harbour water slapped softly against the pier.",
+          "label": "MUSIC FROM IRON",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "dog": "walk"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TUNE GREW FASTER",
+          "speech": "Each rising tide quickened the humming, shaking the moored boat until its lanterns rattled against the mast. The whole pier trembled with the sound.",
+          "visual": "dog",
+          "visual_prompt": "dog: Each rising tide quickened the humming, shaking the moored boat until its lanterns rattled against the mast. The whole pier trembled with the sound.",
+          "visual_intent": "Each rising tide quickened the humming, shaking the moored boat until its lanterns rattled against the mast. The whole pier trembled with the sound.",
+          "label": "SHAKING BOAT",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WIND THROUGH LINKS",
+          "speech": "Biscuit pressed an ear to the chain and heard wind whistling through a cracked link like a tiny flute. Rust dust drifted from the vibrating iron.",
+          "visual": "dog",
+          "visual_prompt": "dog: Biscuit pressed an ear to the chain and heard wind whistling through a cracked link like a tiny flute. Rust dust drifted from the vibrating iron.",
+          "visual_intent": "Biscuit pressed an ear to the chain and heard wind whistling through a cracked link like a tiny flute. Rust dust drifted from the vibrating iron.",
+          "label": "THE CRACKED LINK",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "QUIET MOORING",
+          "speech": "He wrapped the link in rope until repairs could be made, and the boat rested silent beside the pier. Only gentle waves rocked the sleeping boat.",
+          "visual": "dog",
+          "visual_prompt": "dog: He wrapped the link in rope until repairs could be made, and the boat rested silent beside the pier. Only gentle waves rocked the sleeping boat.",
+          "visual_intent": "He wrapped the link in rope until repairs could be made, and the boat rested silent beside the pier. Only gentle waves rocked the sleeping boat.",
+          "label": "HARBOR QUIET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40570,6 +40636,72 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T15:20:28.579341+00:00",
       "video_id": "IZLmN6dIA-M"
+    },
+    "rayvan-forge-2b3bf92e01d5a40f": {
+      "title": "The Dog and the Humming Anchor",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "d712f6769d1327cf685763ee0d437d15b0408a62b6c7635b682058021098077b",
+      "story_beats": [
+        {
+          "headline": "THE ANCHOR SANG",
+          "speech": "An anchor chain hummed a tune across the harbour, and Biscuit the dog followed the music along the pier. Harbour water slapped softly against the pier.",
+          "visual": "dog",
+          "visual_prompt": "dog: An anchor chain hummed a tune across the harbour, and Biscuit the dog followed the music along the pier. Harbour water slapped softly against the pier.",
+          "visual_intent": "An anchor chain hummed a tune across the harbour, and Biscuit the dog followed the music along the pier. Harbour water slapped softly against the pier.",
+          "label": "MUSIC FROM IRON",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "dog": "walk"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TUNE GREW FASTER",
+          "speech": "Each rising tide quickened the humming, shaking the moored boat until its lanterns rattled against the mast. The whole pier trembled with the sound.",
+          "visual": "dog",
+          "visual_prompt": "dog: Each rising tide quickened the humming, shaking the moored boat until its lanterns rattled against the mast. The whole pier trembled with the sound.",
+          "visual_intent": "Each rising tide quickened the humming, shaking the moored boat until its lanterns rattled against the mast. The whole pier trembled with the sound.",
+          "label": "SHAKING BOAT",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WIND THROUGH LINKS",
+          "speech": "Biscuit pressed an ear to the chain and heard wind whistling through a cracked link like a tiny flute. Rust dust drifted from the vibrating iron.",
+          "visual": "dog",
+          "visual_prompt": "dog: Biscuit pressed an ear to the chain and heard wind whistling through a cracked link like a tiny flute. Rust dust drifted from the vibrating iron.",
+          "visual_intent": "Biscuit pressed an ear to the chain and heard wind whistling through a cracked link like a tiny flute. Rust dust drifted from the vibrating iron.",
+          "label": "THE CRACKED LINK",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "QUIET MOORING",
+          "speech": "He wrapped the link in rope until repairs could be made, and the boat rested silent beside the pier. Only gentle waves rocked the sleeping boat.",
+          "visual": "dog",
+          "visual_prompt": "dog: He wrapped the link in rope until repairs could be made, and the boat rested silent beside the pier. Only gentle waves rocked the sleeping boat.",
+          "visual_intent": "He wrapped the link in rope until repairs could be made, and the boat rested silent beside the pier. Only gentle waves rocked the sleeping boat.",
+          "label": "HARBOR QUIET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T15:59:20.676892+00:00",
+      "reserved_at": "2027-01-02T15:59:20.676892+00:00",
+      "expires_at": "2027-01-02T21:59:20.676892+00:00",
+      "attempt_id": "09732a2894da4363a0c7777671db2440",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T15:59:22.233424+00:00",
+      "video_id": "OaPRNKRtbog"
     }
   },
   "needs_review": {},
@@ -40808,15 +40940,24 @@
       "outcome": "accepted",
       "video_id": "IZLmN6dIA-M",
       "updated_at": "2027-01-02T15:20:28.579341+00:00"
+    },
+    {
+      "attempt_id": "09732a2894da4363a0c7777671db2440",
+      "content_id": "rayvan-forge-2b3bf92e01d5a40f",
+      "started_at": "2027-01-02T15:59:20.676892+00:00",
+      "expires_at": "2027-01-02T21:59:20.676892+00:00",
+      "outcome": "accepted",
+      "video_id": "OaPRNKRtbog",
+      "updated_at": "2027-01-02T15:59:22.233424+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T15:18:19.186886+00:00",
+  "last_preflight_at": "2027-01-02T15:56:54.483054+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T15:20:30.100348+00:00",
+    "at": "2027-01-02T15:59:24.313405+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -40835,7 +40976,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T15:20:30.100265+00:00",
+    "at": "2027-01-02T15:59:24.313351+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -40846,21 +40987,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T15:20:30.100334+00:00",
+    "at": "2027-01-02T15:59:24.313396+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T15:18:57.161802+00:00",
+    "at": "2027-01-02T15:57:39.967803+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-5cf3d07fd8cd157c",
-    "video_url": "https://www.youtube.com/watch?v=IZLmN6dIA-M",
+    "content_id": "rayvan-forge-2b3bf92e01d5a40f",
+    "video_url": "https://www.youtube.com/watch?v=OaPRNKRtbog",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T15:20:30.098919+00:00",
+    "at": "2027-01-02T15:59:24.312181+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -40872,33 +41013,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T15:20:30.099961+00:00",
+    "at": "2027-01-02T15:59:24.313076+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 8,
+        "eligible": 7,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 169
+        "total": 168
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 169,
+        "before": 168,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 130,
+        "remaining": 129,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 130,
-        "remaining": 8
+        "pool": 129,
+        "remaining": 7
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
@@ -41006,106 +41147,6 @@
             }
           },
           {
-            "content_id": "rayvan-forge-217744494c1e51bd",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
-                    "visual": "rabbit",
-                    "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty s",
-                    "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 1
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
-                    "visual": "rabbit",
-                    "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
-                    "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had move"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 2
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
-                    "visual": "rabbit",
-                    "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early su",
-                    "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in "
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 3
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
-                    "visual": "rabbit",
-                    "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
-                    "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 4
-              }
-            ],
-            "publication_approval": false,
-            "reason": "missing_backgrounds",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-forge-217744494c1e51bd",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
-                  "visual": "rabbit",
-                  "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
-                  "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces."
-                },
-                {
-                  "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
-                  "visual": "rabbit",
-                  "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
-                  "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved."
-                },
-                {
-                  "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
-                  "visual": "rabbit",
-                  "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
-                  "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight."
-                },
-                {
-                  "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
-                  "visual": "rabbit",
-                  "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
-                  "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
-                }
-              ],
-              "title": "The Rabbit and the Swapping Stalls"
-            }
-          },
-          {
             "content_id": "rayvan-forge-54c6494240cf3811",
             "missing_shots": [
               {
@@ -41203,6 +41244,106 @@
                 }
               ],
               "title": "The Otter and the Upward Falls"
+            }
+          },
+          {
+            "content_id": "rayvan-forge-217744494c1e51bd",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
+                    "visual": "rabbit",
+                    "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty s",
+                    "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 1
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                    "visual": "rabbit",
+                    "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                    "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had move"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 2
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
+                    "visual": "rabbit",
+                    "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early su",
+                    "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in "
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 3
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                    "visual": "rabbit",
+                    "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                    "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "missing_backgrounds",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-forge-217744494c1e51bd",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
+                  "visual": "rabbit",
+                  "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
+                  "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces."
+                },
+                {
+                  "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                  "visual": "rabbit",
+                  "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                  "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved."
+                },
+                {
+                  "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
+                  "visual": "rabbit",
+                  "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
+                  "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight."
+                },
+                {
+                  "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                  "visual": "rabbit",
+                  "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                  "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
+                }
+              ],
+              "title": "The Rabbit and the Swapping Stalls"
             }
           }
         ],
