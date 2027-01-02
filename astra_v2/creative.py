@@ -96,6 +96,12 @@ def reviewed_hook(story):
         if 12 <= len(value) <= 48 and len(value.split()) >= 3 \
                 and value.casefold() != title:
             return value
+    beats = story.get("story_beats")
+    if isinstance(beats, (list, tuple)) and beats and isinstance(beats[0], dict):
+        value = " ".join(str(beats[0].get("headline") or "").split()).strip(" ?!.-")
+        if 12 <= len(value) <= 48 and len(value.split()) >= 3 \
+                and value.casefold() != title:
+            return value
     conflict = " ".join(str(story.get("central_conflict") or "").split())
     clause = conflict
     for separator in (";", " — ", " - ", ". "):

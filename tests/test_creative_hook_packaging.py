@@ -16,6 +16,13 @@ class ReviewedHookTests(unittest.TestCase):
                                      "the fox must walk home before dark"}
         self.assertEqual(reviewed_hook(story), "The dawn bus never arrives")
 
+    def test_first_beat_headline_is_hook(self):
+        # Live receipts carry an authored headline per beat; the first
+        # beat is the opening hook the viewer sees.
+        story = {"title": "The Fox, the Rabbit, and the Bell That Wouldn't Ring",
+                 "story_beats": [{"headline": "The Bell Falls Silent"}]}
+        self.assertEqual(reviewed_hook(story), "The Bell Falls Silent")
+
     def test_no_authored_hook_returns_empty(self):
         self.assertEqual(reviewed_hook({"title": "The Fox"}), "")
         self.assertEqual(reviewed_hook(None), "")
