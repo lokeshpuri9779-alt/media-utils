@@ -18280,6 +18280,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-aeaac5b35abd0e13",
+      "video_id": "wcfa5_favLw",
+      "confirmed_at": "2027-01-02T16:31:11.491261+00:00",
+      "title": "The Otter and the Arrow Lake",
+      "plot_fingerprint": "20d4f9617b3d06b0555aec28a61c28043a8a0b3ae7c9c49c981e79299fa3aa68",
+      "story_beats": [
+        {
+          "headline": "ICE FORMED ARROWS",
+          "speech": "The mountain lake froze into shining arrows overnight, all pointing uphill, and Bram the otter slid between them. His breath clouded in the mountain cold.",
+          "visual": "otter",
+          "visual_prompt": "otter: The mountain lake froze into shining arrows overnight, all pointing uphill, and Bram the otter slid between them. His breath clouded in the mountain cold.",
+          "visual_intent": "The mountain lake froze into shining arrows overnight, all pointing uphill, and Bram the otter slid between them. His breath clouded in the mountain cold.",
+          "label": "ARROWS OF ICE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE ARROWS SHIFTED",
+          "speech": "By midday the arrows had rotated toward a narrow crack in the rocks that Bram had never noticed before. Sunlight flashed along every shifting icy arrow.",
+          "visual": "otter",
+          "visual_prompt": "otter: By midday the arrows had rotated toward a narrow crack in the rocks that Bram had never noticed before. Sunlight flashed along every shifting icy arrow.",
+          "visual_intent": "By midday the arrows had rotated toward a narrow crack in the rocks that Bram had never noticed before. Sunlight flashed along every shifting icy arrow.",
+          "label": "ARROWS TURNING",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WARM WATER BELOW",
+          "speech": "He pressed the ice and felt warmth beneath, where a hidden spring melted patterns into the frozen surface. Steam curled where the ice grew thin.",
+          "visual": "otter",
+          "visual_prompt": "otter: He pressed the ice and felt warmth beneath, where a hidden spring melted patterns into the frozen surface. Steam curled where the ice grew thin.",
+          "visual_intent": "He pressed the ice and felt warmth beneath, where a hidden spring melted patterns into the frozen surface. Steam curled where the ice grew thin.",
+          "label": "THE HIDDEN SPRING",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A WINTER WATER SOURCE",
+          "speech": "Bram cleared the crack, warm spring water bubbled up, and mountain travellers gained a reliable winter drinking place. He marked the path with stacked stones.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram cleared the crack, warm spring water bubbled up, and mountain travellers gained a reliable winter drinking place. He marked the path with stacked stones.",
+          "visual_intent": "Bram cleared the crack, warm spring water bubbled up, and mountain travellers gained a reliable winter drinking place. He marked the path with stacked stones.",
+          "label": "SPRING OPEN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
