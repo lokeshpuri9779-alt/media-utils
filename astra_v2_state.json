@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 8,
+  "attempts": 9,
   "confirmed_today": 8,
-  "last_attempt_at": "2027-01-02T07:59:25.606428+00:00",
+  "last_attempt_at": "2027-01-02T08:20:15.878551+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19461,7 +19461,73 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "GPxsxW8XbIM": {
+      "content_id": "rayvan-forge-e8ee6e0fd7a04c69",
+      "title": "The Dog and the Wrong Shadows",
+      "day": "2027-01-02",
+      "attempt_id": "d0b15622a13047c4896fcb83662302e4",
+      "uploaded_at": "2027-01-02T08:20:17.553393+00:00",
+      "expires_at": "2027-01-05T08:20:17.553395+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "6a7f929c49ab5a0a531bb3682f1a266bc6396f03b60cc0e0c07bbb1d13ee94ff",
+      "story_beats": [
+        {
+          "headline": "SHADOWS POINTED EAST",
+          "speech": "At noon every village shadow pointed east, and Biscuit the dog watched the sundial insist it was already evening. Even the fountain shadow stretched toward sunrise.",
+          "visual": "dog",
+          "visual_prompt": "dog: At noon every village shadow pointed east, and Biscuit the dog watched the sundial insist it was already evening. Even the fountain shadow stretched toward sunrise.",
+          "visual_intent": "At noon every village shadow pointed east, and Biscuit the dog watched the sundial insist it was already evening. Even the fountain shadow stretched toward sunrise.",
+          "label": "NOON LOOKED WRONG",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "dog": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE FESTIVAL BELL WAITED",
+          "speech": "Neighbours refused to start the festival while the sundial disagreed with the church clock chiming twelve above the square. Festival ribbons fluttered above the silent square.",
+          "visual": "dog",
+          "visual_prompt": "dog: Neighbours refused to start the festival while the sundial disagreed with the church clock chiming twelve above the square. Festival ribbons fluttered above the silent square.",
+          "visual_intent": "Neighbours refused to start the festival while the sundial disagreed with the church clock chiming twelve above the square. Festival ribbons fluttered above the silent square.",
+          "label": "TWO TIMES AT ONCE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ROOTS UNDER THE STONE",
+          "speech": "Biscuit dug beside the sundial and found tree roots had slowly tilted its stone base toward the morning sun. The roots had lifted one corner noticeably.",
+          "visual": "dog",
+          "visual_prompt": "dog: Biscuit dug beside the sundial and found tree roots had slowly tilted its stone base toward the morning sun. The roots had lifted one corner noticeably.",
+          "visual_intent": "Biscuit dug beside the sundial and found tree roots had slowly tilted its stone base toward the morning sun. The roots had lifted one corner noticeably.",
+          "label": "TILTED BY ROOTS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "FESTIVAL AT NOON",
+          "speech": "He packed the base level with gravel, the shadow swung true, and the festival began under the midday sun. Music spilled across the square at last.",
+          "visual": "dog",
+          "visual_prompt": "dog: He packed the base level with gravel, the shadow swung true, and the festival began under the midday sun. Music spilled across the square at last.",
+          "visual_intent": "He packed the base level with gravel, the shadow swung true, and the festival began under the midday sun. Music spilled across the square at last.",
+          "label": "SHADOW TRUE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39242,6 +39308,72 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T07:59:27.490750+00:00",
       "video_id": "4DbeOq0xDpw"
+    },
+    "rayvan-forge-e8ee6e0fd7a04c69": {
+      "title": "The Dog and the Wrong Shadows",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "6a7f929c49ab5a0a531bb3682f1a266bc6396f03b60cc0e0c07bbb1d13ee94ff",
+      "story_beats": [
+        {
+          "headline": "SHADOWS POINTED EAST",
+          "speech": "At noon every village shadow pointed east, and Biscuit the dog watched the sundial insist it was already evening. Even the fountain shadow stretched toward sunrise.",
+          "visual": "dog",
+          "visual_prompt": "dog: At noon every village shadow pointed east, and Biscuit the dog watched the sundial insist it was already evening. Even the fountain shadow stretched toward sunrise.",
+          "visual_intent": "At noon every village shadow pointed east, and Biscuit the dog watched the sundial insist it was already evening. Even the fountain shadow stretched toward sunrise.",
+          "label": "NOON LOOKED WRONG",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "dog": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE FESTIVAL BELL WAITED",
+          "speech": "Neighbours refused to start the festival while the sundial disagreed with the church clock chiming twelve above the square. Festival ribbons fluttered above the silent square.",
+          "visual": "dog",
+          "visual_prompt": "dog: Neighbours refused to start the festival while the sundial disagreed with the church clock chiming twelve above the square. Festival ribbons fluttered above the silent square.",
+          "visual_intent": "Neighbours refused to start the festival while the sundial disagreed with the church clock chiming twelve above the square. Festival ribbons fluttered above the silent square.",
+          "label": "TWO TIMES AT ONCE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ROOTS UNDER THE STONE",
+          "speech": "Biscuit dug beside the sundial and found tree roots had slowly tilted its stone base toward the morning sun. The roots had lifted one corner noticeably.",
+          "visual": "dog",
+          "visual_prompt": "dog: Biscuit dug beside the sundial and found tree roots had slowly tilted its stone base toward the morning sun. The roots had lifted one corner noticeably.",
+          "visual_intent": "Biscuit dug beside the sundial and found tree roots had slowly tilted its stone base toward the morning sun. The roots had lifted one corner noticeably.",
+          "label": "TILTED BY ROOTS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "FESTIVAL AT NOON",
+          "speech": "He packed the base level with gravel, the shadow swung true, and the festival began under the midday sun. Music spilled across the square at last.",
+          "visual": "dog",
+          "visual_prompt": "dog: He packed the base level with gravel, the shadow swung true, and the festival began under the midday sun. Music spilled across the square at last.",
+          "visual_intent": "He packed the base level with gravel, the shadow swung true, and the festival began under the midday sun. Music spilled across the square at last.",
+          "label": "SHADOW TRUE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T08:20:15.878472+00:00",
+      "reserved_at": "2027-01-02T08:20:15.878472+00:00",
+      "expires_at": "2027-01-02T14:20:15.878472+00:00",
+      "attempt_id": "d0b15622a13047c4896fcb83662302e4",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T08:20:17.553247+00:00",
+      "video_id": "GPxsxW8XbIM"
     }
   },
   "needs_review": {},
@@ -39390,15 +39522,24 @@
       "outcome": "accepted",
       "video_id": "4DbeOq0xDpw",
       "updated_at": "2027-01-02T07:59:27.490750+00:00"
+    },
+    {
+      "attempt_id": "d0b15622a13047c4896fcb83662302e4",
+      "content_id": "rayvan-forge-e8ee6e0fd7a04c69",
+      "started_at": "2027-01-02T08:20:15.878472+00:00",
+      "expires_at": "2027-01-02T14:20:15.878472+00:00",
+      "outcome": "accepted",
+      "video_id": "GPxsxW8XbIM",
+      "updated_at": "2027-01-02T08:20:17.553247+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T07:57:46.759066+00:00",
+  "last_preflight_at": "2027-01-02T08:17:36.739777+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T07:59:29.372607+00:00",
+    "at": "2027-01-02T08:20:19.474519+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -39417,7 +39558,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T00:21:18.349323+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T07:59:29.372561+00:00",
+    "at": "2027-01-02T08:20:19.474472+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -39428,21 +39569,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T07:59:29.372599+00:00",
+    "at": "2027-01-02T08:20:19.474512+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T07:58:16.430952+00:00",
+    "at": "2027-01-02T08:18:23.026361+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-69773fc6901d1dae",
-    "video_url": "https://www.youtube.com/watch?v=4DbeOq0xDpw",
+    "content_id": "rayvan-forge-e8ee6e0fd7a04c69",
+    "video_url": "https://www.youtube.com/watch?v=GPxsxW8XbIM",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T07:59:29.371626+00:00",
+    "at": "2027-01-02T08:20:19.473655+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -39454,33 +39595,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T07:59:29.372366+00:00",
+    "at": "2027-01-02T08:20:19.474283+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 15,
+        "eligible": 14,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 176
+        "total": 175
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 176,
+        "before": 175,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 137,
+        "remaining": 136,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 137,
-        "remaining": 15
+        "pool": 136,
+        "remaining": 14
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
