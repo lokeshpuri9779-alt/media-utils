@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 6,
+  "attempts": 7,
   "confirmed_today": 6,
-  "last_attempt_at": "2027-01-02T06:43:52.498084+00:00",
+  "last_attempt_at": "2027-01-02T07:30:03.743717+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19339,7 +19339,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "zWfesr23LBY": {
+      "content_id": "rayvan-forge-cfba6f77301fcdd2",
+      "title": "The Squirrel and the Early Echo",
+      "day": "2027-01-02",
+      "attempt_id": "751d86932e5847418b315ed308d2da57",
+      "uploaded_at": "2027-01-02T07:30:05.245062+00:00",
+      "expires_at": "2027-01-05T07:30:05.245064+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "52ecd49c8964d23665a207ecb2b98644db5072d3356db5d3cd5845ef6070b039",
+      "story_beats": [
+        {
+          "headline": "THE ECHO ANSWERED FIRST",
+          "speech": "On the mountain path, an echo answered Tansy the squirrel before she called, repeating words she had not yet spoken. Pine branches swayed although the air felt still.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: On the mountain path, an echo answered Tansy the squirrel before she called, repeating words she had not yet spoken. Pine branches swayed although the air felt still.",
+          "visual_intent": "On the mountain path, an echo answered Tansy the squirrel before she called, repeating words she had not yet spoken. Pine branches swayed although the air felt still.",
+          "label": "ECHO TOO EARLY",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "IT KNEW HER PLANS",
+          "speech": "The voice announced her picnic spot aloud, and loose stones rattled down exactly where she had planned to sit. Her picnic basket tipped beside the path.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: The voice announced her picnic spot aloud, and loose stones rattled down exactly where she had planned to sit. Her picnic basket tipped beside the path.",
+          "visual_intent": "The voice announced her picnic spot aloud, and loose stones rattled down exactly where she had planned to sit. Her picnic basket tipped beside the path.",
+          "label": "IT WARNED HER",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A HOLLOW ROCK",
+          "speech": "Tansy traced the sound to a hollow rock where wind through a crack replayed yesterday's picnic chatter in fragments. Old carvings ringed the rock's dark opening.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Tansy traced the sound to a hollow rock where wind through a crack replayed yesterday's picnic chatter in fragments. Old carvings ringed the rock's dark opening.",
+          "visual_intent": "Tansy traced the sound to a hollow rock where wind through a crack replayed yesterday's picnic chatter in fragments. Old carvings ringed the rock's dark opening.",
+          "label": "THE HOLLOW ROCK",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SAFER PICNIC",
+          "speech": "She chose the sheltered ledge instead, marked the loose stones with ribbons, and picnicked while the rock murmured harmlessly. The valley spread golden below her ledge.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: She chose the sheltered ledge instead, marked the loose stones with ribbons, and picnicked while the rock murmured harmlessly. The valley spread golden below her ledge.",
+          "visual_intent": "She chose the sheltered ledge instead, marked the loose stones with ribbons, and picnicked while the rock murmured harmlessly. The valley spread golden below her ledge.",
+          "label": "SAFE LEDGE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -38992,6 +39056,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T06:43:54.109042+00:00",
       "video_id": "ZWTKIt6r0Aw"
+    },
+    "rayvan-forge-cfba6f77301fcdd2": {
+      "title": "The Squirrel and the Early Echo",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "52ecd49c8964d23665a207ecb2b98644db5072d3356db5d3cd5845ef6070b039",
+      "story_beats": [
+        {
+          "headline": "THE ECHO ANSWERED FIRST",
+          "speech": "On the mountain path, an echo answered Tansy the squirrel before she called, repeating words she had not yet spoken. Pine branches swayed although the air felt still.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: On the mountain path, an echo answered Tansy the squirrel before she called, repeating words she had not yet spoken. Pine branches swayed although the air felt still.",
+          "visual_intent": "On the mountain path, an echo answered Tansy the squirrel before she called, repeating words she had not yet spoken. Pine branches swayed although the air felt still.",
+          "label": "ECHO TOO EARLY",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "IT KNEW HER PLANS",
+          "speech": "The voice announced her picnic spot aloud, and loose stones rattled down exactly where she had planned to sit. Her picnic basket tipped beside the path.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: The voice announced her picnic spot aloud, and loose stones rattled down exactly where she had planned to sit. Her picnic basket tipped beside the path.",
+          "visual_intent": "The voice announced her picnic spot aloud, and loose stones rattled down exactly where she had planned to sit. Her picnic basket tipped beside the path.",
+          "label": "IT WARNED HER",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A HOLLOW ROCK",
+          "speech": "Tansy traced the sound to a hollow rock where wind through a crack replayed yesterday's picnic chatter in fragments. Old carvings ringed the rock's dark opening.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Tansy traced the sound to a hollow rock where wind through a crack replayed yesterday's picnic chatter in fragments. Old carvings ringed the rock's dark opening.",
+          "visual_intent": "Tansy traced the sound to a hollow rock where wind through a crack replayed yesterday's picnic chatter in fragments. Old carvings ringed the rock's dark opening.",
+          "label": "THE HOLLOW ROCK",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SAFER PICNIC",
+          "speech": "She chose the sheltered ledge instead, marked the loose stones with ribbons, and picnicked while the rock murmured harmlessly. The valley spread golden below her ledge.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: She chose the sheltered ledge instead, marked the loose stones with ribbons, and picnicked while the rock murmured harmlessly. The valley spread golden below her ledge.",
+          "visual_intent": "She chose the sheltered ledge instead, marked the loose stones with ribbons, and picnicked while the rock murmured harmlessly. The valley spread golden below her ledge.",
+          "label": "SAFE LEDGE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T07:30:03.743617+00:00",
+      "reserved_at": "2027-01-02T07:30:03.743617+00:00",
+      "expires_at": "2027-01-02T13:30:03.743617+00:00",
+      "attempt_id": "751d86932e5847418b315ed308d2da57",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T07:30:05.244921+00:00",
+      "video_id": "zWfesr23LBY"
     }
   },
   "needs_review": {},
@@ -39122,15 +39250,24 @@
       "outcome": "accepted",
       "video_id": "ZWTKIt6r0Aw",
       "updated_at": "2027-01-02T06:43:54.109042+00:00"
+    },
+    {
+      "attempt_id": "751d86932e5847418b315ed308d2da57",
+      "content_id": "rayvan-forge-cfba6f77301fcdd2",
+      "started_at": "2027-01-02T07:30:03.743617+00:00",
+      "expires_at": "2027-01-02T13:30:03.743617+00:00",
+      "outcome": "accepted",
+      "video_id": "zWfesr23LBY",
+      "updated_at": "2027-01-02T07:30:05.244921+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T06:41:43.852921+00:00",
+  "last_preflight_at": "2027-01-02T07:28:27.187114+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T06:43:55.808539+00:00",
+    "at": "2027-01-02T07:30:06.793662+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -39149,7 +39286,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T00:21:18.349323+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T06:43:55.808480+00:00",
+    "at": "2027-01-02T07:30:06.793618+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -39160,21 +39297,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T06:43:55.808530+00:00",
+    "at": "2027-01-02T07:30:06.793654+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T06:42:18.610611+00:00",
+    "at": "2027-01-02T07:28:56.615890+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-e42ded6aa4160039",
-    "video_url": "https://www.youtube.com/watch?v=ZWTKIt6r0Aw",
+    "content_id": "rayvan-forge-cfba6f77301fcdd2",
+    "video_url": "https://www.youtube.com/watch?v=zWfesr23LBY",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T06:43:55.807224+00:00",
+    "at": "2027-01-02T07:30:06.792747+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -39186,38 +39323,38 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T06:43:55.808259+00:00",
+    "at": "2027-01-02T07:30:06.793428+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 17,
+        "eligible": 16,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 178
+        "total": 177
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 178,
+        "before": 177,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 139,
+        "remaining": 138,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 139,
-        "remaining": 17
+        "pool": 138,
+        "remaining": 16
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
         "approved": 1,
-        "background_preflight_rejected": 1,
+        "background_preflight_rejected": 2,
         "background_review_gaps": [
           {
             "content_id": "rayvan-forge-346b487f647a9a64",
@@ -39318,9 +39455,109 @@
               ],
               "title": "The Otter and the Floating Boats"
             }
+          },
+          {
+            "content_id": "rayvan-forge-217744494c1e51bd",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
+                    "visual": "rabbit",
+                    "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty s",
+                    "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 1
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                    "visual": "rabbit",
+                    "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                    "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had move"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 2
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
+                    "visual": "rabbit",
+                    "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early su",
+                    "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in "
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 3
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                    "visual": "rabbit",
+                    "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                    "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "missing_backgrounds",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-forge-217744494c1e51bd",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
+                  "visual": "rabbit",
+                  "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
+                  "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces."
+                },
+                {
+                  "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                  "visual": "rabbit",
+                  "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                  "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved."
+                },
+                {
+                  "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
+                  "visual": "rabbit",
+                  "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
+                  "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight."
+                },
+                {
+                  "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                  "visual": "rabbit",
+                  "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                  "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
+                }
+              ],
+              "title": "The Rabbit and the Swapping Stalls"
+            }
           }
         ],
-        "considered": 2,
+        "considered": 3,
         "duration_rejected": 0,
         "not_ready": 0,
         "policy_rejected": {},
