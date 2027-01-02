@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 3,
+  "attempts": 4,
   "confirmed_today": 3,
-  "last_attempt_at": "2027-01-01T20:44:04.477865+00:00",
+  "last_attempt_at": "2027-01-02T00:22:33.146721+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19074,7 +19074,89 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "Q36U0cc37r8": {
+      "content_id": "rayvan-openrouter-bfbe5593c2da3487207a",
+      "title": "The Fox and the Frosted Key",
+      "day": "2027-01-02",
+      "attempt_id": "9de919175ba14b67b8e636cce0bf8643",
+      "uploaded_at": "2027-01-02T00:22:34.771459+00:00",
+      "expires_at": "2027-01-05T00:22:34.771461+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "e2e2d3b016b1e38604d3fb8e2094dcc74cb64885f72bc3277d49723e024c038c",
+      "story_beats": [
+        {
+          "headline": "Frost creeps across the garden path",
+          "speech": "Barnaby froze. \"The gate is icing shut.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox standing at the edge of a frosted garden path, nose twitching as thin white ice spreads across the stone toward a metal garden gate. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby spots the brass key",
+          "speech": "Ears forward. \"There it is.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox crouching low beside a frosted flowerbed in the garden, staring at a small brass key half-buried in the icy soil near the gate. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby paws at the frozen ground",
+          "speech": "Paws scrape. \"Come out.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox digging with its front paws into hard frosted soil in the garden, small chips of ice flying as it works toward the buried brass key. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Ice cracks under Barnaby's weight",
+          "speech": "A sharp crack. \"Hold.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox pausing mid-dig in the garden as a thin web of ice cracks across the frosted path beneath its paws, the brass key still just out of reach. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby grips the key in his jaws",
+          "speech": "Got it. \"Got it.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox standing in the frosted garden, the brass key held gently between its teeth, eyes fixed on the iced-over garden gate lock. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby unlocks the gate before the frost seals it",
+          "speech": "Click. \"Open.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox nudging the brass key into the garden gate lock, the metal turning as frost creeps across the latch behind it. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -38453,6 +38535,88 @@
       "result": "accepted",
       "outcome_at": "2027-01-01T20:44:06.127639+00:00",
       "video_id": "Vwlk6zQxnlQ"
+    },
+    "rayvan-openrouter-bfbe5593c2da3487207a": {
+      "title": "The Fox and the Frosted Key",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "e2e2d3b016b1e38604d3fb8e2094dcc74cb64885f72bc3277d49723e024c038c",
+      "story_beats": [
+        {
+          "headline": "Frost creeps across the garden path",
+          "speech": "Barnaby froze. \"The gate is icing shut.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox standing at the edge of a frosted garden path, nose twitching as thin white ice spreads across the stone toward a metal garden gate. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby spots the brass key",
+          "speech": "Ears forward. \"There it is.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox crouching low beside a frosted flowerbed in the garden, staring at a small brass key half-buried in the icy soil near the gate. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby paws at the frozen ground",
+          "speech": "Paws scrape. \"Come out.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox digging with its front paws into hard frosted soil in the garden, small chips of ice flying as it works toward the buried brass key. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Ice cracks under Barnaby's weight",
+          "speech": "A sharp crack. \"Hold.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox pausing mid-dig in the garden as a thin web of ice cracks across the frosted path beneath its paws, the brass key still just out of reach. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby grips the key in his jaws",
+          "speech": "Got it. \"Got it.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox standing in the frosted garden, the brass key held gently between its teeth, eyes fixed on the iced-over garden gate lock. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby unlocks the gate before the frost seals it",
+          "speech": "Click. \"Open.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox nudging the brass key into the garden gate lock, the metal turning as frost creeps across the latch behind it. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T00:22:33.146613+00:00",
+      "reserved_at": "2027-01-02T00:22:33.146613+00:00",
+      "expires_at": "2027-01-02T06:22:33.146613+00:00",
+      "attempt_id": "9de919175ba14b67b8e636cce0bf8643",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T00:22:34.771309+00:00",
+      "video_id": "Q36U0cc37r8"
     }
   },
   "needs_review": {},
@@ -38556,15 +38720,24 @@
       "outcome": "accepted",
       "video_id": "Vwlk6zQxnlQ",
       "updated_at": "2027-01-01T20:44:06.127639+00:00"
+    },
+    {
+      "attempt_id": "9de919175ba14b67b8e636cce0bf8643",
+      "content_id": "rayvan-openrouter-bfbe5593c2da3487207a",
+      "started_at": "2027-01-02T00:22:33.146613+00:00",
+      "expires_at": "2027-01-02T06:22:33.146613+00:00",
+      "outcome": "accepted",
+      "video_id": "Q36U0cc37r8",
+      "updated_at": "2027-01-02T00:22:34.771309+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-01T20:41:41.690492+00:00",
+  "last_preflight_at": "2027-01-02T00:20:40.684456+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-01T20:44:07.801457+00:00",
+    "at": "2027-01-02T00:22:35.501014+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -38581,9 +38754,9 @@
     "oauth_tests": "success",
     "layer_tests": "success"
   },
-  "last_feedback_attempt_at": "2027-01-01T09:47:08.380716+00:00",
+  "last_feedback_attempt_at": "2027-01-02T00:21:18.349323+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-01T20:44:07.801379+00:00",
+    "at": "2027-01-02T00:22:35.500952+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -38594,21 +38767,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-01T20:44:07.801442+00:00",
+    "at": "2027-01-02T00:22:35.501004+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-01T20:42:16.362479+00:00",
+    "at": "2027-01-02T00:21:17.995534+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-c28a634092144a2d",
-    "video_url": "https://www.youtube.com/watch?v=Vwlk6zQxnlQ",
+    "content_id": "rayvan-openrouter-bfbe5593c2da3487207a",
+    "video_url": "https://www.youtube.com/watch?v=Q36U0cc37r8",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-01T20:44:07.800261+00:00",
+    "at": "2027-01-02T00:22:35.499963+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -38620,19 +38793,19 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-01T20:44:07.801134+00:00",
+    "at": "2027-01-02T00:22:35.500763+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 18,
+        "eligible": 17,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 179
+        "total": 178
       },
       "ASTRA_STORY_HISTORY_FILTER": {
         "before": 179,
@@ -38651,110 +38824,9 @@
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
         "approved": 1,
-        "background_preflight_rejected": 1,
-        "background_review_gaps": [
-          {
-            "content_id": "rayvan-forge-346b487f647a9a64",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
-                    "visual": "otter",
-                    "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water sho",
-                    "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where wa"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 1
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
-                    "visual": "otter",
-                    "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every",
-                    "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly fro"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 2
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
-                    "visual": "otter",
-                    "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn ",
-                    "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft'"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 3
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
-                    "visual": "otter",
-                    "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall abov",
-                    "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wa"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 4
-              }
-            ],
-            "publication_approval": false,
-            "reason": "missing_backgrounds",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-forge-346b487f647a9a64",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
-                  "visual": "otter",
-                  "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
-                  "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been."
-                },
-                {
-                  "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
-                  "visual": "otter",
-                  "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
-                  "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast."
-                },
-                {
-                  "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
-                  "visual": "otter",
-                  "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
-                  "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam."
-                },
-                {
-                  "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
-                  "visual": "otter",
-                  "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
-                  "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above."
-                }
-              ],
-              "title": "The Otter and the Floating Boats"
-            }
-          }
-        ],
-        "considered": 2,
+        "background_preflight_rejected": 0,
+        "background_review_gaps": [],
+        "considered": 1,
         "duration_rejected": 0,
         "not_ready": 0,
         "policy_rejected": {},
@@ -38768,16 +38840,16 @@
   "last_reconciliation_at": "2027-01-01T20:46:46.551943+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
-    "checked_at": "2027-01-01T09:47:08.380716+00:00",
+    "checked_at": "2027-01-02T00:21:18.349323+00:00",
     "status": "error",
     "stage": "refresh_performance",
     "error_type": "RuntimeError"
   },
   "feedback_health": {
     "status": "error",
-    "last_attempt_at": "2027-01-01T09:47:08.493409+00:00",
+    "last_attempt_at": "2027-01-02T00:21:18.451920+00:00",
     "last_success_at": "",
-    "consecutive_failures": 1,
+    "consecutive_failures": 2,
     "analytics_status": "unknown",
     "videos_updated": 0,
     "queries_succeeded": 0,
