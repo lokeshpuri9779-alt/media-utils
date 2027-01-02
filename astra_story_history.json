@@ -17908,6 +17908,126 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-b202fd4ac1dbd54f7b77",
+      "video_id": "-bsVEbaFoFM",
+      "confirmed_at": "2027-01-02T14:31:51.511701+00:00",
+      "title": "The Fox, the Rabbit, and the Borrowed Bell",
+      "plot_fingerprint": "080842e8e52712d17ab6330d7ef2416cddb4c005f557086e14c52b6661e210c3",
+      "story_beats": [
+        {
+          "headline": "The Bell Rings Out of Turn",
+          "speech": "\"That's not the tide bell. That's ours.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox on a wooden dock in a harbor, one paw on a small brass bell that is swinging and ringing, ears flattened in alarm.",
+          "story_environment": "harbor",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Rabbit's Sharp Question",
+          "speech": "\"You were the only one near the bell rope. What did you do?\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit standing on the harbor dock, nose twitching, pointing a paw at the fox who is backing away from the bell.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Quick Lie",
+          "speech": "\"A gust caught it. I just steadied it.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox in the harbor, glancing sideways at the bell while holding up a paw as if to calm the rabbit, a small key dangling from its neck.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Key Clue",
+          "speech": "\"Then why is the bell's lock key around your neck?\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit in the harbor, leaning close to inspect a small key hanging from the fox's neck, eyes narrowed.",
+          "story_environment": "harbor",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox Bolts",
+          "speech": "\"I—I was keeping it safe!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox in the harbor, turning to run down the dock, the key swinging from its neck, the rabbit behind it.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rabbit's Pursuit",
+          "speech": "\"Safe from what? From me?\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit in the harbor, bounding after the fox along the dock, ears streaming back.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Bell Falls Silent",
+          "speech": "\"The bell's gone quiet. The boats won't know the tide.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox in the harbor, stopped at the dock's edge, staring at the still bell, the key still around its neck, the rabbit catching up.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rabbit's Demand",
+          "speech": "\"Give me the key. Now.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit in the harbor, holding out a paw toward the fox, stern expression, the bell behind them.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Confession",
+          "speech": "\"I rang it. I wanted to see if it still worked. I didn't mean to scare you.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox in the harbor, head lowered, offering the key to the rabbit, the bell hanging still behind them.",
+          "story_environment": "harbor",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Rabbit's Choice",
+          "speech": "\"You could have just asked. We watch it together.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit in the harbor, taking the key from the fox's paw, then placing a paw on the fox's shoulder, the bell between them.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

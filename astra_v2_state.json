@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 16,
-  "confirmed_today": 15,
+  "confirmed_today": 16,
   "last_attempt_at": "2027-01-02T14:29:39.794920+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19845,18 +19845,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "-bsVEbaFoFM": {
-      "content_id": "rayvan-openrouter-b202fd4ac1dbd54f7b77",
+    },
+    "rayvan-openrouter-b202fd4ac1dbd54f7b77": {
+      "video_id": "-bsVEbaFoFM",
+      "confirmed_at": "2027-01-02T14:31:51.511701+00:00",
       "title": "The Fox, the Rabbit, and the Borrowed Bell",
-      "day": "2027-01-02",
-      "attempt_id": "5525a6e4ca1243de8b6f6b9996063222",
-      "uploaded_at": "2027-01-02T14:29:41.253936+00:00",
-      "expires_at": "2027-01-05T14:29:41.253938+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T14:29:41.253936+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "080842e8e52712d17ab6330d7ef2416cddb4c005f557086e14c52b6661e210c3",
       "story_beats": [
@@ -19971,9 +19967,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40615,7 +40612,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T14:22:36.134648+00:00",
+  "last_reconciliation_at": "2027-01-02T14:31:51.120286+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T12:53:05.341701+00:00",
