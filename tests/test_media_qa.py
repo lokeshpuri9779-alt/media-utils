@@ -131,6 +131,20 @@ class ValidateMediaFileTests(unittest.TestCase):
             self.assertTrue(any(f.startswith("defect_")
                                 for f in report["failures"]), report["failures"])
 
+    def test_motion_enabled_reports_without_failing(self):
+        # Banyan pilot wiring: motion measurement is report-only, so an
+        # animated clip carries a motion summary and still passes.
+        with tempfile.TemporaryDirectory() as tmp:
+            clip = self._render(
+                tmp, "motion.mp4",
+                "testsrc2=size=1080x1920:rate=30",
+                "sine=frequency=440:sample_rate=48000")
+            report = validate_media_file(
+                clip, profile=DEFAULT_PROFILE, motion_enabled=True)
+            self.assertTrue(report["pass"], report["failures"])
+            self.assertIsNotNone(report["motion"])
+            self.assertGreater(report["motion"]["frames_compared"], 0)
+
     def test_missing_artifact_fails_closed(self):
         report = validate_media_file("/nonexistent/nope.mp4")
         self.assertFalse(report["pass"])
