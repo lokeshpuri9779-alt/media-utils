@@ -1,12 +1,354 @@
 {
-  "history_records": 2197,
+  "history_records": 2200,
   "max_rows": 500,
   "publication_approval": false,
   "read_only": true,
-  "renderer_art_request_count": 118,
-  "repair_packet_count": 118,
+  "renderer_art_request_count": 122,
+  "repair_packet_count": 122,
   "status": "review_required",
   "stories": [
+    {
+      "content_id": "rayvan-forge-e4f50b4720716034",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "repair_packet": {
+        "content_id": "rayvan-forge-e4f50b4720716034",
+        "missing_shots": [
+          {
+            "authored_context": {
+              "authored_fields": {
+                "speech": "In the quiet laboratory, Professor Nib the mouse watched bubbles rise from a green flask and arrange themselves into wobbling letters above the bench. The first word they spelled was her own name.",
+                "story_action": "look",
+                "story_environment": "laboratory",
+                "story_prop": "book",
+                "story_subject": "mouse",
+                "visual": "mouse",
+                "visual_intent": "In the quiet laboratory, Professor Nib the mouse watched bubbles rise from a green flask and arrange themselves into wobbling letters above the bench. The first word they spelled was her own name.",
+                "visual_prompt": "mouse: In the quiet laboratory, Professor Nib the mouse watched bubbles rise from a green flask and arrange themselves into wobbling letters above the bench. The first word they spelled was her own name."
+              },
+              "review_only": true,
+              "source": "unmodified_story_input",
+              "source_beat_found": true
+            },
+            "reason": "scene_unresolved",
+            "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+            "scene_id": "rayvan-forge-e4f50b4720716034:shot:1",
+            "shot": 1
+          }
+        ],
+        "publication_approval": false,
+        "reason": "renderer_incompatible",
+        "repair_status": "manual_scene_and_art_review_required",
+        "semantic_quality": "not_verified",
+        "shot_count": 4,
+        "story_context": {
+          "content_id": "rayvan-forge-e4f50b4720716034",
+          "genre": "fiction",
+          "story_beats": [
+            {
+              "speech": "In the quiet laboratory, Professor Nib the mouse watched bubbles rise from a green flask and arrange themselves into wobbling letters above the bench. The first word they spelled was her own name.",
+              "visual": "mouse",
+              "visual_intent": "In the quiet laboratory, Professor Nib the mouse watched bubbles rise from a green flask and arrange themselves into wobbling letters above the bench. The first word they spelled was her own name.",
+              "visual_prompt": "mouse: In the quiet laboratory, Professor Nib the mouse watched bubbles rise from a green flask and arrange themselves into wobbling letters above the bench. The first word they spelled was her own name."
+            },
+            {
+              "speech": "She checked her notebook and found the mixture was her grandmother's soap recipe, copied wrongly years ago with one ingredient doubled. The bubbles were only following the arithmetic of the foam.",
+              "visual": "mouse",
+              "visual_intent": "She checked her notebook and found the mixture was her grandmother's soap recipe, copied wrongly years ago with one ingredient doubled. The bubbles were only following the arithmetic of the foam.",
+              "visual_prompt": "mouse: She checked her notebook and found the mixture was her grandmother's soap recipe, copied wrongly years ago with one ingredient doubled. The bubbles were only following the arithmetic of the foam."
+            },
+            {
+              "speech": "Nib adjusted the recipe drop by drop until the bubbles formed numbers instead, counting upward each time the flask warmed. Soon the laboratory clock had a rival made of foam.",
+              "visual": "mouse",
+              "visual_intent": "Nib adjusted the recipe drop by drop until the bubbles formed numbers instead, counting upward each time the flask warmed. Soon the laboratory clock had a rival made of foam.",
+              "visual_prompt": "mouse: Nib adjusted the recipe drop by drop until the bubbles formed numbers instead, counting upward each time the flask warmed. Soon the laboratory clock had a rival made of foam."
+            },
+            {
+              "speech": "At midnight the final bubble spelled thank you and burst, leaving the flask ordinary and the bench smelling faintly of lavender. Nib wrote the recipe correctly at last, in her best handwriting. Underneath, in smaller let",
+              "visual": "mouse",
+              "visual_intent": "At midnight the final bubble spelled thank you and burst, leaving the flask ordinary and the bench smelling faintly of lavender. Nib wrote the recipe correctly at last, in her best handwriting. Underneath, in smaller let",
+              "visual_prompt": "mouse: At midnight the final bubble spelled thank you and burst, leaving the flask ordinary and the bench smelling faintly of lavender. Nib wrote the recipe correctly at last, in her best handwriting. Underneath, in smal"
+            }
+          ],
+          "story_environment": "",
+          "title": "The Mouse and the Bubble Messages",
+          "visual_style": ""
+        }
+      },
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "In the quiet laboratory, Professor Nib the mouse watched bubbles rise from a green flask and arrange themselves into wobbling letters above the bench. The first word they spelled was her own name.",
+        "subject": "",
+        "visual": "mouse",
+        "visual_prompt": "mouse: In the quiet laboratory, Professor Nib the mouse watched bubbles rise from a green flask and arrange themselves into wobbling letters above the bench. The first word they spelled was her own name."
+      },
+      "title": "The Mouse and the Bubble Messages"
+    },
+    {
+      "content_id": "rayvan-forge-99af738394003a1f",
+      "issues": [
+        "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "repair_packet": {
+        "content_id": "rayvan-forge-99af738394003a1f",
+        "missing_shots": [
+          {
+            "authored_context": {
+              "authored_fields": {
+                "speech": "Sana followed the kite's glinting string down through the dark fields to a fence post where a child had tied it and gone home for supper. The observatory had discovered a neighbour.",
+                "story_action": "repair",
+                "story_environment": "observatory",
+                "story_subject": "fox",
+                "visual": "fox",
+                "visual_intent": "Sana followed the kite's glinting string down through the dark fields to a fence post where a child had tied it and gone home for supper. The observatory had discovered a neighbour.",
+                "visual_prompt": "fox: Sana followed the kite's glinting string down through the dark fields to a fence post where a child had tied it and gone home for supper. The observatory had discovered a neighbour."
+              },
+              "review_only": true,
+              "source": "unmodified_story_input",
+              "source_beat_found": true
+            },
+            "reason": "scene_unresolved",
+            "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+            "scene_id": "rayvan-forge-99af738394003a1f:shot:3",
+            "shot": 3
+          }
+        ],
+        "publication_approval": false,
+        "reason": "renderer_incompatible",
+        "repair_status": "manual_scene_and_art_review_required",
+        "semantic_quality": "not_verified",
+        "shot_count": 4,
+        "story_context": {
+          "content_id": "rayvan-forge-99af738394003a1f",
+          "genre": "fiction",
+          "story_beats": [
+            {
+              "speech": "Through the observatory telescope, Sana the fox spotted the great comet returning a whole year early, trailing silver across the cold night sky. Her charts insisted it should not be there.",
+              "visual": "fox",
+              "visual_intent": "Through the observatory telescope, Sana the fox spotted the great comet returning a whole year early, trailing silver across the cold night sky. Her charts insisted it should not be there.",
+              "visual_prompt": "fox: Through the observatory telescope, Sana the fox spotted the great comet returning a whole year early, trailing silver across the cold night sky. Her charts insisted it should not be there."
+            },
+            {
+              "speech": "She checked the lens, cleaned it twice, and finally looked with her own eyes: the comet was a silver kite, lost from the county fair, turning slowly in high wind. It sparkled beautifully.",
+              "visual": "fox",
+              "visual_intent": "She checked the lens, cleaned it twice, and finally looked with her own eyes: the comet was a silver kite, lost from the county fair, turning slowly in high wind. It sparkled beautifully.",
+              "visual_prompt": "fox: She checked the lens, cleaned it twice, and finally looked with her own eyes: the comet was a silver kite, lost from the county fair, turning slowly in high wind. It sparkled beautifully."
+            },
+            {
+              "speech": "Sana followed the kite's glinting string down through the dark fields to a fence post where a child had tied it and gone home for supper. The observatory had discovered a neighbour.",
+              "visual": "fox",
+              "visual_intent": "Sana followed the kite's glinting string down through the dark fields to a fence post where a child had tied it and gone home for supper. The observatory had discovered a neighbour.",
+              "visual_prompt": "fox: Sana followed the kite's glinting string down through the dark fields to a fence post where a child had tied it and gone home for supper. The observatory had discovered a neighbour."
+            },
+            {
+              "speech": "She returned the kite at dawn and wrote in the observatory logbook: tonight we found something wonderful, and it was only almost a comet. Then she underlined almost twice. The observatory logbook, Sana decided, deserved ",
+              "visual": "fox",
+              "visual_intent": "She returned the kite at dawn and wrote in the observatory logbook: tonight we found something wonderful, and it was only almost a comet. Then she underlined almost twice. The observatory logbook, Sana decided, deserved ",
+              "visual_prompt": "fox: She returned the kite at dawn and wrote in the observatory logbook: tonight we found something wonderful, and it was only almost a comet. Then she underlined almost twice. The observatory logbook, Sana decided, dese"
+            }
+          ],
+          "story_environment": "",
+          "title": "The Fox and the Returning Comet",
+          "visual_style": ""
+        }
+      },
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 3: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-3",
+        "shot": 3,
+        "speech": "Sana followed the kite's glinting string down through the dark fields to a fence post where a child had tied it and gone home for supper. The observatory had discovered a neighbour.",
+        "subject": "",
+        "visual": "fox",
+        "visual_prompt": "fox: Sana followed the kite's glinting string down through the dark fields to a fence post where a child had tied it and gone home for supper. The observatory had discovered a neighbour."
+      },
+      "title": "The Fox and the Returning Comet"
+    },
+    {
+      "content_id": "rayvan-forge-a506517d248d36bf",
+      "issues": [
+        "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "repair_packet": {
+        "content_id": "rayvan-forge-a506517d248d36bf",
+        "missing_shots": [
+          {
+            "authored_context": {
+              "authored_fields": {
+                "speech": "At the village bakery, Miso the cat noticed the morning loaves rising into cloud shapes on rainy days and suns on bright ones. The baker swore she shaped them all identically.",
+                "story_action": "look",
+                "story_environment": "village",
+                "story_subject": "cat",
+                "visual": "cat",
+                "visual_intent": "At the village bakery, Miso the cat noticed the morning loaves rising into cloud shapes on rainy days and suns on bright ones. The baker swore she shaped them all identically.",
+                "visual_prompt": "cat: At the village bakery, Miso the cat noticed the morning loaves rising into cloud shapes on rainy days and suns on bright ones. The baker swore she shaped them all identically."
+              },
+              "review_only": true,
+              "source": "unmodified_story_input",
+              "source_beat_found": true
+            },
+            "reason": "scene_unresolved",
+            "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+            "scene_id": "rayvan-forge-a506517d248d36bf:shot:1",
+            "shot": 1
+          }
+        ],
+        "publication_approval": false,
+        "reason": "renderer_incompatible",
+        "repair_status": "manual_scene_and_art_review_required",
+        "semantic_quality": "not_verified",
+        "shot_count": 4,
+        "story_context": {
+          "content_id": "rayvan-forge-a506517d248d36bf",
+          "genre": "fiction",
+          "story_beats": [
+            {
+              "speech": "At the village bakery, Miso the cat noticed the morning loaves rising into cloud shapes on rainy days and suns on bright ones. The baker swore she shaped them all identically.",
+              "visual": "cat",
+              "visual_intent": "At the village bakery, Miso the cat noticed the morning loaves rising into cloud shapes on rainy days and suns on bright ones. The baker swore she shaped them all identically.",
+              "visual_prompt": "cat: At the village bakery, Miso the cat noticed the morning loaves rising into cloud shapes on rainy days and suns on bright ones. The baker swore she shaped them all identically."
+            },
+            {
+              "speech": "Miso tested two bowls of dough, one near the steamy kettle and one by the cool window, and watched them rise into different skies. The yeast was reading the bakery air.",
+              "visual": "cat",
+              "visual_intent": "Miso tested two bowls of dough, one near the steamy kettle and one by the cool window, and watched them rise into different skies. The yeast was reading the bakery air.",
+              "visual_prompt": "cat: Miso tested two bowls of dough, one near the steamy kettle and one by the cool window, and watched them rise into different skies. The yeast was reading the bakery air."
+            },
+            {
+              "speech": "Soon the whole village peeked through the bakery window before planning picnics, weddings and roof repairs, trusting dough over every almanac. Miso charged one sardine per forecast, payable in advance.",
+              "visual": "cat",
+              "visual_intent": "Soon the whole village peeked through the bakery window before planning picnics, weddings and roof repairs, trusting dough over every almanac. Miso charged one sardine per forecast, payable in advance.",
+              "visual_prompt": "cat: Soon the whole village peeked through the bakery window before planning picnics, weddings and roof repairs, trusting dough over every almanac. Miso charged one sardine per forecast, payable in advance."
+            },
+            {
+              "speech": "One morning a loaf rose striped with jam the baker did not remember adding, arched exactly like a rainbow over the counter. Miso refused to explain it, and the village celebrated anyway. Some forecasts, she purred, are s",
+              "visual": "cat",
+              "visual_intent": "One morning a loaf rose striped with jam the baker did not remember adding, arched exactly like a rainbow over the counter. Miso refused to explain it, and the village celebrated anyway. Some forecasts, she purred, are s",
+              "visual_prompt": "cat: One morning a loaf rose striped with jam the baker did not remember adding, arched exactly like a rainbow over the counter. Miso refused to explain it, and the village celebrated anyway. Some forecasts, she purred, "
+            }
+          ],
+          "story_environment": "",
+          "title": "The Cat and the Weather Bread",
+          "visual_style": ""
+        }
+      },
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-1",
+        "shot": 1,
+        "speech": "At the village bakery, Miso the cat noticed the morning loaves rising into cloud shapes on rainy days and suns on bright ones. The baker swore she shaped them all identically.",
+        "subject": "",
+        "visual": "cat",
+        "visual_prompt": "cat: At the village bakery, Miso the cat noticed the morning loaves rising into cloud shapes on rainy days and suns on bright ones. The baker swore she shaped them all identically."
+      },
+      "title": "The Cat and the Weather Bread"
+    },
+    {
+      "content_id": "rayvan-forge-4dbb3b2d3eb89919",
+      "issues": [
+        "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "repair_packet": {
+        "content_id": "rayvan-forge-4dbb3b2d3eb89919",
+        "missing_shots": [
+          {
+            "authored_context": {
+              "authored_fields": {
+                "speech": "He opened it with the stationmaster's key and found a clockwork choir of tiny brass singers, winding themselves whenever a train shook the floorboards. Each arrival chose a different song.",
+                "story_action": "open",
+                "story_environment": "railway",
+                "story_prop": "key",
+                "story_subject": "train",
+                "visual": "dog",
+                "visual_intent": "He opened it with the stationmaster's key and found a clockwork choir of tiny brass singers, winding themselves whenever a train shook the floorboards. Each arrival chose a different song.",
+                "visual_prompt": "dog: He opened it with the stationmaster's key and found a clockwork choir of tiny brass singers, winding themselves whenever a train shook the floorboards. Each arrival chose a different song."
+              },
+              "review_only": true,
+              "source": "unmodified_story_input",
+              "source_beat_found": true
+            },
+            "reason": "scene_unresolved",
+            "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+            "scene_id": "rayvan-forge-4dbb3b2d3eb89919:shot:2",
+            "shot": 2
+          }
+        ],
+        "publication_approval": false,
+        "reason": "renderer_incompatible",
+        "repair_status": "manual_scene_and_art_review_required",
+        "semantic_quality": "not_verified",
+        "shot_count": 4,
+        "story_context": {
+          "content_id": "rayvan-forge-4dbb3b2d3eb89919",
+          "genre": "fiction",
+          "story_beats": [
+            {
+              "speech": "In the railway lost property office, Bruno the dog heard one unclaimed suitcase humming a different tune every hour, soft as a music box. Its label showed no name, only a drawn star.",
+              "visual": "dog",
+              "visual_intent": "In the railway lost property office, Bruno the dog heard one unclaimed suitcase humming a different tune every hour, soft as a music box. Its label showed no name, only a drawn star.",
+              "visual_prompt": "dog: In the railway lost property office, Bruno the dog heard one unclaimed suitcase humming a different tune every hour, soft as a music box. Its label showed no name, only a drawn star."
+            },
+            {
+              "speech": "He opened it with the stationmaster's key and found a clockwork choir of tiny brass singers, winding themselves whenever a train shook the floorboards. Each arrival chose a different song.",
+              "visual": "dog",
+              "visual_intent": "He opened it with the stationmaster's key and found a clockwork choir of tiny brass singers, winding themselves whenever a train shook the floorboards. Each arrival chose a different song.",
+              "visual_prompt": "dog: He opened it with the stationmaster's key and found a clockwork choir of tiny brass singers, winding themselves whenever a train shook the floorboards. Each arrival chose a different song."
+            },
+            {
+              "speech": "Bruno placed the open suitcase on the platform, and an elderly traveller stopped mid-step, recognising the tune her grandfather had built into it. She had searched three railway lines for that sound.",
+              "visual": "dog",
+              "visual_intent": "Bruno placed the open suitcase on the platform, and an elderly traveller stopped mid-step, recognising the tune her grandfather had built into it. She had searched three railway lines for that sound.",
+              "visual_prompt": "dog: Bruno placed the open suitcase on the platform, and an elderly traveller stopped mid-step, recognising the tune her grandfather had built into it. She had searched three railway lines for that sound."
+            },
+            {
+              "speech": "She donated the clockwork choir to the station, where it still sings softly whenever trains arrive, and Bruno keeps the key polished. Lost things, he learned, sometimes sing their way home. Bruno still listens at the rai",
+              "visual": "dog",
+              "visual_intent": "She donated the clockwork choir to the station, where it still sings softly whenever trains arrive, and Bruno keeps the key polished. Lost things, he learned, sometimes sing their way home. Bruno still listens at the rai",
+              "visual_prompt": "dog: She donated the clockwork choir to the station, where it still sings softly whenever trains arrive, and Bruno keeps the key polished. Lost things, he learned, sometimes sing their way home. Bruno still listens at th"
+            }
+          ],
+          "story_environment": "",
+          "title": "The Dog and the Humming Luggage",
+          "visual_style": ""
+        }
+      },
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-2",
+        "shot": 2,
+        "speech": "He opened it with the stationmaster's key and found a clockwork choir of tiny brass singers, winding themselves whenever a train shook the floorboards. Each arrival chose a different song.",
+        "subject": "",
+        "visual": "dog",
+        "visual_prompt": "dog: He opened it with the stationmaster's key and found a clockwork choir of tiny brass singers, winding themselves whenever a train shook the floorboards. Each arrival chose a different song."
+      },
+      "title": "The Dog and the Humming Luggage"
+    },
     {
       "content_id": "rayvan-forge-0d5fcdb9199b54bc",
       "issues": [
@@ -10041,6 +10383,6 @@
     }
   ],
   "truncated": false,
-  "visual_review_count": 118,
+  "visual_review_count": 122,
   "visual_variety_review_count": 0
 }

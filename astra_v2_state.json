@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 25,
+  "attempts": 26,
   "confirmed_today": 25,
-  "last_attempt_at": "2027-01-02T17:36:41.196517+00:00",
+  "last_attempt_at": "2027-01-02T18:19:13.282052+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -20588,7 +20588,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "uApT_cU8Gc0": {
+      "content_id": "rayvan-forge-95b76ebb6f3e60d4",
+      "title": "THE PORTRAIT BLINKED FIRST: The Cat and the Watching Portrait #Shorts",
+      "day": "2027-01-02",
+      "attempt_id": "8c936e5ae93d4f36b9e24a4d7d15cd35",
+      "uploaded_at": "2027-01-02T18:19:15.053800+00:00",
+      "expires_at": "2027-01-05T18:19:15.053802+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "19c47f556259fe4d63f2a2b7c6db1a6a73773cefc922aa3878c280cbf11a9322",
+      "story_beats": [
+        {
+          "headline": "THE PORTRAIT BLINKED FIRST",
+          "speech": "Miso the cat guarded the museum after closing, and the oldest portrait blinked at her from its gilt frame whenever she crossed the hall. Its painted eyes followed her past every marble statue.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso the cat guarded the museum after closing, and the oldest portrait blinked at her from its gilt frame whenever she crossed the hall. Its painted eyes followed her past every marble statue.",
+          "visual_intent": "Miso the cat guarded the museum after closing, and the oldest portrait blinked at her from its gilt frame whenever she crossed the hall. Its painted eyes followed her past every marble statue.",
+          "label": "IT BLINKED",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "PAWPRINTS IN THE DUST",
+          "speech": "She dusted the frame and found tiny pawprints pressed into the varnish, leading from the portrait toward the locked storeroom door. The prints were fresher than the paint beneath them.",
+          "visual": "cat",
+          "visual_prompt": "cat: She dusted the frame and found tiny pawprints pressed into the varnish, leading from the portrait toward the locked storeroom door. The prints were fresher than the paint beneath them.",
+          "visual_intent": "She dusted the frame and found tiny pawprints pressed into the varnish, leading from the portrait toward the locked storeroom door. The prints were fresher than the paint beneath them.",
+          "label": "FRESH PRINTS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A DOOR BEHIND THE CANVAS",
+          "speech": "Behind the canvas Miso discovered a shallow cupboard where generations of museum cats had hidden ribbons, bells and one very old key. The portrait had been guarding their secret hoard.",
+          "visual": "cat",
+          "visual_prompt": "cat: Behind the canvas Miso discovered a shallow cupboard where generations of museum cats had hidden ribbons, bells and one very old key. The portrait had been guarding their secret hoard.",
+          "visual_intent": "Behind the canvas Miso discovered a shallow cupboard where generations of museum cats had hidden ribbons, bells and one very old key. The portrait had been guarding their secret hoard.",
+          "label": "SECRET HOARD",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHE LEFT HER OWN RIBBON",
+          "speech": "Miso added her red ribbon to the cupboard, closed the canvas gently, and the portrait's eyes settled into a contented painted smile. Some secrets, she decided, deserved another century of quiet. She slept that night beneath the portrait, and it never blinked at her again.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso added her red ribbon to the cupboard, closed the canvas gently, and the portrait's eyes settled into a contented painted smile. Some secrets, she decided, deserved another century of quiet. She slept that night beneath the portrait, and it never blinked at her again.",
+          "visual_intent": "Miso added her red ribbon to the cupboard, closed the canvas gently, and the portrait's eyes settled into a contented painted smile. Some secrets, she decided, deserved another century of quiet. She slept that night beneath the portrait, and it never blinked at her again.",
+          "label": "KEPT QUIET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -41547,6 +41611,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T17:36:43.012968+00:00",
       "video_id": "5HmaELS_W9E"
+    },
+    "rayvan-forge-95b76ebb6f3e60d4": {
+      "title": "THE PORTRAIT BLINKED FIRST: The Cat and the Watching Portrait #Shorts",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "19c47f556259fe4d63f2a2b7c6db1a6a73773cefc922aa3878c280cbf11a9322",
+      "story_beats": [
+        {
+          "headline": "THE PORTRAIT BLINKED FIRST",
+          "speech": "Miso the cat guarded the museum after closing, and the oldest portrait blinked at her from its gilt frame whenever she crossed the hall. Its painted eyes followed her past every marble statue.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso the cat guarded the museum after closing, and the oldest portrait blinked at her from its gilt frame whenever she crossed the hall. Its painted eyes followed her past every marble statue.",
+          "visual_intent": "Miso the cat guarded the museum after closing, and the oldest portrait blinked at her from its gilt frame whenever she crossed the hall. Its painted eyes followed her past every marble statue.",
+          "label": "IT BLINKED",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "PAWPRINTS IN THE DUST",
+          "speech": "She dusted the frame and found tiny pawprints pressed into the varnish, leading from the portrait toward the locked storeroom door. The prints were fresher than the paint beneath them.",
+          "visual": "cat",
+          "visual_prompt": "cat: She dusted the frame and found tiny pawprints pressed into the varnish, leading from the portrait toward the locked storeroom door. The prints were fresher than the paint beneath them.",
+          "visual_intent": "She dusted the frame and found tiny pawprints pressed into the varnish, leading from the portrait toward the locked storeroom door. The prints were fresher than the paint beneath them.",
+          "label": "FRESH PRINTS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A DOOR BEHIND THE CANVAS",
+          "speech": "Behind the canvas Miso discovered a shallow cupboard where generations of museum cats had hidden ribbons, bells and one very old key. The portrait had been guarding their secret hoard.",
+          "visual": "cat",
+          "visual_prompt": "cat: Behind the canvas Miso discovered a shallow cupboard where generations of museum cats had hidden ribbons, bells and one very old key. The portrait had been guarding their secret hoard.",
+          "visual_intent": "Behind the canvas Miso discovered a shallow cupboard where generations of museum cats had hidden ribbons, bells and one very old key. The portrait had been guarding their secret hoard.",
+          "label": "SECRET HOARD",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHE LEFT HER OWN RIBBON",
+          "speech": "Miso added her red ribbon to the cupboard, closed the canvas gently, and the portrait's eyes settled into a contented painted smile. Some secrets, she decided, deserved another century of quiet. She slept that night beneath the portrait, and it never blinked at her again.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso added her red ribbon to the cupboard, closed the canvas gently, and the portrait's eyes settled into a contented painted smile. Some secrets, she decided, deserved another century of quiet. She slept that night beneath the portrait, and it never blinked at her again.",
+          "visual_intent": "Miso added her red ribbon to the cupboard, closed the canvas gently, and the portrait's eyes settled into a contented painted smile. Some secrets, she decided, deserved another century of quiet. She slept that night beneath the portrait, and it never blinked at her again.",
+          "label": "KEPT QUIET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T18:19:13.281953+00:00",
+      "reserved_at": "2027-01-02T18:19:13.281953+00:00",
+      "expires_at": "2027-01-03T00:19:13.281953+00:00",
+      "attempt_id": "8c936e5ae93d4f36b9e24a4d7d15cd35",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T18:19:15.053640+00:00",
+      "video_id": "uApT_cU8Gc0"
     }
   },
   "needs_review": {},
@@ -41848,15 +41976,24 @@
       "outcome": "accepted",
       "video_id": "5HmaELS_W9E",
       "updated_at": "2027-01-02T17:36:43.012968+00:00"
+    },
+    {
+      "attempt_id": "8c936e5ae93d4f36b9e24a4d7d15cd35",
+      "content_id": "rayvan-forge-95b76ebb6f3e60d4",
+      "started_at": "2027-01-02T18:19:13.281953+00:00",
+      "expires_at": "2027-01-03T00:19:13.281953+00:00",
+      "outcome": "accepted",
+      "video_id": "uApT_cU8Gc0",
+      "updated_at": "2027-01-02T18:19:15.053640+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T17:34:47.569883+00:00",
+  "last_preflight_at": "2027-01-02T18:16:44.602501+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T17:36:43.756246+00:00",
+    "at": "2027-01-02T18:19:15.808902+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -41875,7 +42012,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T17:36:43.756187+00:00",
+    "at": "2027-01-02T18:19:15.808845+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -41886,21 +42023,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T17:36:43.756236+00:00",
+    "at": "2027-01-02T18:19:15.808892+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T17:35:19.421975+00:00",
+    "at": "2027-01-02T18:17:20.935613+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-54c6494240cf3811",
-    "video_url": "https://www.youtube.com/watch?v=5HmaELS_W9E",
+    "content_id": "rayvan-forge-95b76ebb6f3e60d4",
+    "video_url": "https://www.youtube.com/watch?v=uApT_cU8Gc0",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T17:36:43.755166+00:00",
+    "at": "2027-01-02T18:19:15.807832+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -41912,33 +42049,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T17:36:43.756045+00:00",
+    "at": "2027-01-02T18:19:15.808698+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 3,
+        "eligible": 15,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 164
+        "total": 176
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 164,
+        "before": 176,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 125,
+        "remaining": 137,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 125,
-        "remaining": 3
+        "pool": 137,
+        "remaining": 15
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
