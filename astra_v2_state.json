@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 5,
-  "confirmed_today": 4,
+  "confirmed_today": 5,
   "last_attempt_at": "2027-01-02T00:39:11.137904+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19151,18 +19151,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "gnZ9PCQIIJ0": {
-      "content_id": "rayvan-openrouter-4bb36d1794bc2fa76801",
+    },
+    "rayvan-openrouter-4bb36d1794bc2fa76801": {
+      "video_id": "gnZ9PCQIIJ0",
+      "confirmed_at": "2027-01-02T00:41:19.534735+00:00",
       "title": "The Fox and the Rabbit's Buried Box",
-      "day": "2027-01-02",
-      "attempt_id": "63cd753baf9d4c75bf312a8870f413a2",
-      "uploaded_at": "2027-01-02T00:39:12.571824+00:00",
-      "expires_at": "2027-01-05T00:39:12.571826+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T00:39:12.571824+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "e06859dba60bb143d5e1c65445303714de3ad4a0a68cac275c570bad6096b8e6",
       "story_beats": [
@@ -19277,9 +19273,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39095,7 +39092,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T00:24:43.022374+00:00",
+  "last_reconciliation_at": "2027-01-02T00:41:18.849547+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T00:21:18.349323+00:00",

@@ -17249,6 +17249,126 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-4bb36d1794bc2fa76801",
+      "video_id": "gnZ9PCQIIJ0",
+      "confirmed_at": "2027-01-02T00:41:19.534735+00:00",
+      "title": "The Fox and the Rabbit's Buried Box",
+      "plot_fingerprint": "e06859dba60bb143d5e1c65445303714de3ad4a0a68cac275c570bad6096b8e6",
+      "story_beats": [
+        {
+          "headline": "A scent vanishes beneath wet earth",
+          "speech": "It was here. I buried it beside the twin stones.",
+          "visual": "fox",
+          "visual_prompt": "A fox digs frantically at damp soil in the forest.",
+          "story_environment": "forest",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A rabbit watches from the ferns",
+          "speech": "You are making a mess of the roots.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit sits among ferns in the forest watching the fox dig.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The fox refuses help",
+          "speech": "I do not need a second pair of paws.",
+          "visual": "fox",
+          "visual_prompt": "A fox pushes dirt aside with its snout in the forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Rain begins to fall",
+          "speech": "The scent will wash away before dawn.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit stands at the edge of the dig site in the forest as rain starts.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The rabbit offers a steady paw",
+          "speech": "Let me hold the stones while you dig deeper.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit holds two smooth stones steady beside a hole in the forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The fox agrees and uncovers wood",
+          "speech": "There. The corner is showing.",
+          "visual": "fox",
+          "visual_prompt": "A fox scrapes dirt away from a wooden box in the forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The box has no latch",
+          "speech": "It is sealed shut.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit nudges a wooden box with its nose in the forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The fox spots the twin stones",
+          "speech": "The stones fit the grooves on the lid.",
+          "visual": "fox",
+          "visual_prompt": "A fox places two smooth stones onto the grooves of a box lid in the forest.",
+          "story_environment": "forest",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The rabbit slides the stones into place",
+          "speech": "Turn them together, now.",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit slides smooth stones into grooves on a box lid in the forest.",
+          "story_environment": "forest",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The box clicks open",
+          "speech": "It is not empty. It holds acorns.",
+          "visual": "fox",
+          "visual_prompt": "A fox looks inside an open wooden box filled with acorns in the forest.",
+          "story_environment": "forest",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
