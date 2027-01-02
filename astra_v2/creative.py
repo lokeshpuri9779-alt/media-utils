@@ -80,6 +80,63 @@ def inspect_video(path, fmt="short"):
             "width": width, "height": height}
 
 
+def reviewed_hook(story):
+    """Return an authored hook for title packaging, or "" when none exists.
+
+    Only fields that already passed story review are used: an explicit
+    ``hook``/``headline``, else the first clause of ``central_conflict``.
+    Nothing is invented, and an over-long or title-duplicating hook is
+    dropped rather than truncated into a claim the story never made.
+    """
+    if not isinstance(story, dict):
+        return ""
+    title = " ".join(str(story.get("title") or "").split()).casefold()
+    for key in ("hook", "headline"):
+        value = " ".join(str(story.get(key) or "").split()).strip(" ?!.-")
+        if 12 <= len(value) <= 48 and len(value.split()) >= 3 \
+                and value.casefold() != title:
+            return value
+    beats = story.get("story_beats")
+    if isinstance(beats, (list, tuple)) and beats and isinstance(beats[0], dict):
+        value = " ".join(str(beats[0].get("headline") or "").split()).strip(" ?!.-")
+        if 12 <= len(value) <= 48 and len(value.split()) >= 3 \
+                and value.casefold() != title:
+            return value
+    conflict = " ".join(str(story.get("central_conflict") or "").split())
+    clause = conflict
+    for separator in (";", " — ", " - ", ". "):
+        if separator in clause:
+            clause = clause.split(separator, 1)[0]
+    clause = clause.strip(" ?!.-,")
+    if 12 <= len(clause) <= 48 and len(clause.split()) >= 3 \
+            and clause.casefold() != title:
+        return clause
+    return ""
+
+
+def packaged_short_title(title, hook):
+    """Lead a Short title with its reviewed hook; never block on packaging.
+
+    The live publisher uploads ``candidate["title"]`` directly, so the
+    distribution packaging must run here or story Shorts never see it.
+    Any packaging failure returns the original title unchanged: a title
+    experiment must not disrupt live uploads or weaken any gate, and the
+    final publication gate still sees the exact packaged title.
+    """
+    if not hook:
+        return title
+    try:
+        from distribution import optimize_title
+        return optimize_title(
+            title,
+            {"packaging_hints": ["clear_title", "strong_hook"],
+             "format": "short"},
+            {"hook": hook, "format": "short"},
+        )
+    except Exception:
+        return title
+
+
 def story_description_text(story):
     """Use authored narration for reviewed stories without legacy Q/A fields."""
     question, answer = story.get("question"), story.get("answer")
@@ -700,6 +757,9 @@ def make_candidate(path, excluded_ids, excluded_titles):
                  "caption_qa": rendered.get("caption_qa"),
                 "renderer": rendered.get("renderer"), "format": "short",
             }
+            hook = reviewed_hook(story)
+            if hook:
+                legacy.CONTENT_META["hook"] = hook
             title = story["title"]
             if story["genre"] == "fiction":
                 attribution = "\nAn original fictional microstory; all characters and events are fictional."
@@ -755,6 +815,9 @@ def make_candidate(path, excluded_ids, excluded_titles):
                 raise CreativeSkip(str(exc)[:250]) from exc
             raise
     meta = dict(legacy.CONTENT_META)
+    # Package the exact title the publisher will upload, before the final
+    # publication gate below judges it. No hook -> title unchanged.
+    title = packaged_short_title(title, str(meta.get("hook") or ""))
     content_id = str(meta.get("content_id") or "").strip()
     # The legacy renderer can return a technically approved but unpublished
     # template. Reject it here before any later upload/queue handoff.
@@ -786,6 +849,7 @@ def make_candidate(path, excluded_ids, excluded_titles):
             **{key: meta[key] for key in ("central_conflict", "decisive_choice", "resolution") if meta.get(key)},
             "character_id": meta.get("character_id"),
             "character_name": meta.get("character_name"),
+            "hook": str(meta.get("hook") or ""),
             "character_approved": meta.get("character_approved") is True,
             "character_episode": meta.get("character_episode"),
             "renderer": str(meta.get("renderer") or "unknown"),
