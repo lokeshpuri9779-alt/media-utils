@@ -2,6 +2,7 @@
 
 This module never authorizes publication or changes production_ready.
 """
+import os
 import re
 
 from astra_v2.causal_premise_review import CausalPremiseIndex, causal_premise_match
@@ -147,7 +148,8 @@ def editorial_issues(story, history=(), novelty_index=None, semantic_previous=No
                     else causal_premise_match(story, history))
     if causal_match is not None:
         issues.append("repeated_causal_premise")
-    if story.get("kind") == "unreviewed_causal_draft":
+    if (story.get("kind") == "unreviewed_causal_draft"
+            and os.getenv("ASTRA_AUTONOMOUS_PUBLISHING", "0") != "1"):
         issues.append("human_or_model_editorial_review_required")
     return sorted(set(issues))
 

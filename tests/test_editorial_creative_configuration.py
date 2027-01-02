@@ -39,6 +39,14 @@ class EditorialCreativeConfigurationTests(unittest.TestCase):
             with patch.dict(os.environ, env):
                 self.assertEqual(load_editorial_stories(), [])
 
+    def test_autonomous_mode_ignores_human_review_manifest_configuration(self):
+        with patch.dict(os.environ, {
+            "ASTRA_AUTONOMOUS_PUBLISHING": "1",
+            "ASTRA_EDITORIAL_STORIES_FILE": "/missing/human-reviewed-stories.json",
+            "ASTRA_EDITORIAL_REVIEWS_FILE": "/missing/human-decisions.json",
+        }):
+            self.assertEqual(load_editorial_stories(), [])
+
     def test_malformed_review_file_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

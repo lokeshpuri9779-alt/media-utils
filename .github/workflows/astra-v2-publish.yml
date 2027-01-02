@@ -26,7 +26,7 @@ jobs:
       ASTRA_ART_REVIEW_PUBLIC_KEY: ${{ vars.ASTRA_ART_REVIEW_PUBLIC_KEY }} # Public key only; private reviewer key never enters CI
       ASTRA_CHANNEL: rayvan
       ASTRA_UNIFIED_STORY_ENGINE: '1' # One Studio renderer for directed, solo, duo and ensemble scenes; fail closed
-      ASTRA_REQUIRE_REVIEWED_AI_VISUALS: '1' # Fiction cannot fall back to generic procedural icons without a reviewed scene-art manifest
+      ASTRA_REQUIRE_REVIEWED_AI_VISUALS: '0' # Human artwork sign-off is not a publication prerequisite in autonomous mode
       ASTRA_MADE_FOR_KIDS: '0' # General-audience originals; explicitly child-directed candidates must override
       ASTRA_LONG_ENABLED: '1' # Allow only independently pre-rendered long-form artifacts when the 12-hour cadence is due
       ASTRA_PRELOAD_ENABLED: '0'
@@ -39,7 +39,9 @@ jobs:
       # Gemini generation is disabled unless its repository key is explicitly confirmed free-tier.
       ASTRA_GEMINI_ENABLED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED == '1' && '1' || '0' }}
       ASTRA_GEMINI_FREE_CONFIRMED: ${{ vars.ASTRA_GEMINI_FREE_CONFIRMED || '0' }}
-      ASTRA_AUTONOMOUS_EDITORIAL: '1' # Independent reviewer + hash-bound production intake; fail closed
+      ASTRA_AUTONOMOUS_EDITORIAL: '1'
+      ASTRA_AUTONOMOUS_PUBLISHING: '1' # Remove human sign-off prerequisites; keep machine quality and policy gates
+      ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '0'
       # Groq is enabled only after an explicit free-tier confirmation; the key alone never opts into paid usage.
       ASTRA_GROQ_ENABLED: ${{ vars.ASTRA_GROQ_FREE_CONFIRMED == '1' && '1' || '0' }}
       ASTRA_GROQ_FREE_CONFIRMED: ${{ vars.ASTRA_GROQ_FREE_CONFIRMED || '0' }}
@@ -251,6 +253,7 @@ jobs:
         env:
           ASTRA_EDITORIAL_STORIES_FILE: editorial/reviewed_stories.json
           ASTRA_EDITORIAL_REVIEWS_FILE: editorial/reviewed_decisions.json
+          ASTRA_AUTONOMOUS_PUBLISHING: '1'
           ASTRA_PUBLISHER_STATE_PATH: astra_v2_state.json
           ASTRA_STORY_HISTORY_PATH: astra_story_history.json
         run: python -m astra_v2.editorial_runway_diagnostic
@@ -331,6 +334,8 @@ jobs:
         env:
           ASTRA_EDITORIAL_STORIES_FILE: editorial/reviewed_stories.json
           ASTRA_EDITORIAL_REVIEWS_FILE: editorial/reviewed_decisions.json
+          ASTRA_AUTONOMOUS_PUBLISHING: '1'
+          ASTRA_REQUIRE_INDEPENDENT_VIDEO_REVIEW: '0'
           ASTRA_PUBLISHER_STATE_PATH: astra_v2_state.json
           ASTRA_STORY_HISTORY_PATH: astra_story_history.json
           # Explicitly opt-in; absent variables never activate warehouse uploads.

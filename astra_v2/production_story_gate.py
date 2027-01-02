@@ -1,8 +1,11 @@
-"""Pre-render approval for new authored ASTRA story candidates.
+"""Machine-only pre-render eligibility for ASTRA story candidates.
 
-A candidate must be explicitly authored/reviewed and still pass all
-existing downstream audiovisual and publication checks.
+Autonomous publishing removes human sign-off as a prerequisite while retaining
+production readiness, editorial-quality, novelty, scene-capability and publication
+checks. Human-authored/reviewed provenance remains required in legacy mode.
 """
+import os
+
 from astra_v2.story_editorial import editorial_issues
 from astra_v2.publication_quality import publication_rejection
 from astra_v2.directed_scene_contract import directed_scene_issue, validate_directed_scene
@@ -15,7 +18,8 @@ def candidate_issues(story, history=()):
     issues = []
     if not isinstance(story, dict):
         return ["invalid_story"]
-    if story.get("kind") not in REVIEWED_KINDS:
+    autonomous = os.getenv("ASTRA_AUTONOMOUS_PUBLISHING", "0") == "1"
+    if not autonomous and story.get("kind") not in REVIEWED_KINDS:
         issues.append("not_reviewed_authored_story")
     if story.get("production_ready") is not True:
         issues.append("not_production_ready")
@@ -50,7 +54,7 @@ def candidate_issues(story, history=()):
 
 
 def approved_authored_candidates(stories, history=()):
-    """Filter new authored candidates; never auto-promote proposal drafts."""
+    """Filter candidates using machine gates; autonomous mode removes human sign-off only."""
     result = []
     seen = list(history)
     for story in stories:

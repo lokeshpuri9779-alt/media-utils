@@ -4,6 +4,11 @@ import os
 from pathlib import Path
 
 def load_editorial_stories():
+    # Autonomous publishing does not depend on human-authored review manifests.
+    # Candidate-level machine quality, novelty, scene and publication checks run downstream.
+    if os.getenv("ASTRA_AUTONOMOUS_PUBLISHING", "0") == "1":
+        print("ASTRA_EDITORIAL_INTAKE_MODE=autonomous_machine_gates")
+        return []
     from astra_v2.creative import CreativeSkip
     source = os.getenv("ASTRA_EDITORIAL_STORIES_FILE", "").strip()
     reviews = os.getenv("ASTRA_EDITORIAL_REVIEWS_FILE", "").strip()
