@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 17,
+  "attempts": 18,
   "confirmed_today": 17,
-  "last_attempt_at": "2027-01-02T14:56:20.958288+00:00",
+  "last_attempt_at": "2027-01-02T15:20:26.942348+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -20049,7 +20049,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "IZLmN6dIA-M": {
+      "content_id": "rayvan-forge-5cf3d07fd8cd157c",
+      "title": "The Cat and the Square Moon",
+      "day": "2027-01-02",
+      "attempt_id": "86eee2f3c0714321ac01c60d46974a81",
+      "uploaded_at": "2027-01-02T15:20:28.579489+00:00",
+      "expires_at": "2027-01-05T15:20:28.579492+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "47c0a3c4925e6e7bfb6da6b030821123e8545c3ec99aa5b1c6c41e2a97beda65",
+      "story_beats": [
+        {
+          "headline": "THE MOON TURNED SQUARE",
+          "speech": "Through the observatory telescope the moon looked perfectly square, and Miso the cat refused to believe her own eyes. The telescope brass felt cold beneath her paws.",
+          "visual": "cat",
+          "visual_prompt": "cat: Through the observatory telescope the moon looked perfectly square, and Miso the cat refused to believe her own eyes. The telescope brass felt cold beneath her paws.",
+          "visual_intent": "Through the observatory telescope the moon looked perfectly square, and Miso the cat refused to believe her own eyes. The telescope brass felt cold beneath her paws.",
+          "label": "A SQUARE MOON",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "EVERY STAR SQUARED TOO",
+          "speech": "Stars became tiny squares as well, while the moon above the dome stayed round and ordinary in the sky. She checked the real sky twice more.",
+          "visual": "cat",
+          "visual_prompt": "cat: Stars became tiny squares as well, while the moon above the dome stayed round and ordinary in the sky. She checked the real sky twice more.",
+          "visual_intent": "Stars became tiny squares as well, while the moon above the dome stayed round and ordinary in the sky. She checked the real sky twice more.",
+          "label": "SQUARE STARS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A KITE ON THE LENS",
+          "speech": "Miso climbed the dome ladder and found a lost square kite draped across the telescope's outer lens. Its tail ribbon tangled around the mounting.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso climbed the dome ladder and found a lost square kite draped across the telescope's outer lens. Its tail ribbon tangled around the mounting.",
+          "visual_intent": "Miso climbed the dome ladder and found a lost square kite draped across the telescope's outer lens. Its tail ribbon tangled around the mounting.",
+          "label": "THE LOST KITE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ROUND AGAIN",
+          "speech": "She freed the kite, returned it to its young owner below, and the moon shone round through the telescope. Neighbours queued for their turn at the telescope.",
+          "visual": "cat",
+          "visual_prompt": "cat: She freed the kite, returned it to its young owner below, and the moon shone round through the telescope. Neighbours queued for their turn at the telescope.",
+          "visual_intent": "She freed the kite, returned it to its young owner below, and the moon shone round through the telescope. Neighbours queued for their turn at the telescope.",
+          "label": "MOON RESTORED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40445,6 +40509,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T14:56:23.133133+00:00",
       "video_id": "PjlvaOtq8VM"
+    },
+    "rayvan-forge-5cf3d07fd8cd157c": {
+      "title": "The Cat and the Square Moon",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "47c0a3c4925e6e7bfb6da6b030821123e8545c3ec99aa5b1c6c41e2a97beda65",
+      "story_beats": [
+        {
+          "headline": "THE MOON TURNED SQUARE",
+          "speech": "Through the observatory telescope the moon looked perfectly square, and Miso the cat refused to believe her own eyes. The telescope brass felt cold beneath her paws.",
+          "visual": "cat",
+          "visual_prompt": "cat: Through the observatory telescope the moon looked perfectly square, and Miso the cat refused to believe her own eyes. The telescope brass felt cold beneath her paws.",
+          "visual_intent": "Through the observatory telescope the moon looked perfectly square, and Miso the cat refused to believe her own eyes. The telescope brass felt cold beneath her paws.",
+          "label": "A SQUARE MOON",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "EVERY STAR SQUARED TOO",
+          "speech": "Stars became tiny squares as well, while the moon above the dome stayed round and ordinary in the sky. She checked the real sky twice more.",
+          "visual": "cat",
+          "visual_prompt": "cat: Stars became tiny squares as well, while the moon above the dome stayed round and ordinary in the sky. She checked the real sky twice more.",
+          "visual_intent": "Stars became tiny squares as well, while the moon above the dome stayed round and ordinary in the sky. She checked the real sky twice more.",
+          "label": "SQUARE STARS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A KITE ON THE LENS",
+          "speech": "Miso climbed the dome ladder and found a lost square kite draped across the telescope's outer lens. Its tail ribbon tangled around the mounting.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso climbed the dome ladder and found a lost square kite draped across the telescope's outer lens. Its tail ribbon tangled around the mounting.",
+          "visual_intent": "Miso climbed the dome ladder and found a lost square kite draped across the telescope's outer lens. Its tail ribbon tangled around the mounting.",
+          "label": "THE LOST KITE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ROUND AGAIN",
+          "speech": "She freed the kite, returned it to its young owner below, and the moon shone round through the telescope. Neighbours queued for their turn at the telescope.",
+          "visual": "cat",
+          "visual_prompt": "cat: She freed the kite, returned it to its young owner below, and the moon shone round through the telescope. Neighbours queued for their turn at the telescope.",
+          "visual_intent": "She freed the kite, returned it to its young owner below, and the moon shone round through the telescope. Neighbours queued for their turn at the telescope.",
+          "label": "MOON RESTORED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T15:20:26.942245+00:00",
+      "reserved_at": "2027-01-02T15:20:26.942245+00:00",
+      "expires_at": "2027-01-02T21:20:26.942245+00:00",
+      "attempt_id": "86eee2f3c0714321ac01c60d46974a81",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T15:20:28.579341+00:00",
+      "video_id": "IZLmN6dIA-M"
     }
   },
   "needs_review": {},
@@ -40674,15 +40802,24 @@
       "outcome": "accepted",
       "video_id": "PjlvaOtq8VM",
       "updated_at": "2027-01-02T14:56:23.133133+00:00"
+    },
+    {
+      "attempt_id": "86eee2f3c0714321ac01c60d46974a81",
+      "content_id": "rayvan-forge-5cf3d07fd8cd157c",
+      "started_at": "2027-01-02T15:20:26.942245+00:00",
+      "expires_at": "2027-01-02T21:20:26.942245+00:00",
+      "outcome": "accepted",
+      "video_id": "IZLmN6dIA-M",
+      "updated_at": "2027-01-02T15:20:28.579341+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T14:54:49.793248+00:00",
+  "last_preflight_at": "2027-01-02T15:18:19.186886+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T14:56:23.774329+00:00",
+    "at": "2027-01-02T15:20:30.100348+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -40701,7 +40838,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T14:56:23.774281+00:00",
+    "at": "2027-01-02T15:20:30.100265+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -40712,21 +40849,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T14:56:23.774321+00:00",
+    "at": "2027-01-02T15:20:30.100334+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T14:55:22.527855+00:00",
+    "at": "2027-01-02T15:18:57.161802+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-openrouter-65f21e181ac691c0c53f",
-    "video_url": "https://www.youtube.com/watch?v=PjlvaOtq8VM",
+    "content_id": "rayvan-forge-5cf3d07fd8cd157c",
+    "video_url": "https://www.youtube.com/watch?v=IZLmN6dIA-M",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T14:56:23.773230+00:00",
+    "at": "2027-01-02T15:20:30.098919+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -40738,7 +40875,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T14:56:23.774145+00:00",
+    "at": "2027-01-02T15:20:30.099961+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
@@ -40753,25 +40890,326 @@
         "total": 169
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 170,
+        "before": 169,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 131,
+        "remaining": 130,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 131,
-        "remaining": 9
+        "pool": 130,
+        "remaining": 8
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
         "approved": 1,
-        "background_preflight_rejected": 0,
-        "background_review_gaps": [],
-        "considered": 1,
+        "background_preflight_rejected": 3,
+        "background_review_gaps": [
+          {
+            "content_id": "rayvan-forge-346b487f647a9a64",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+                    "visual": "otter",
+                    "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water sho",
+                    "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where wa"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 1
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+                    "visual": "otter",
+                    "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every",
+                    "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly fro"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 2
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+                    "visual": "otter",
+                    "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn ",
+                    "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft'"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 3
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+                    "visual": "otter",
+                    "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall abov",
+                    "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wa"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "missing_backgrounds",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-forge-346b487f647a9a64",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+                  "visual": "otter",
+                  "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+                  "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been."
+                },
+                {
+                  "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+                  "visual": "otter",
+                  "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+                  "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast."
+                },
+                {
+                  "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+                  "visual": "otter",
+                  "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+                  "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam."
+                },
+                {
+                  "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+                  "visual": "otter",
+                  "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+                  "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above."
+                }
+              ],
+              "title": "The Otter and the Floating Boats"
+            }
+          },
+          {
+            "content_id": "rayvan-forge-217744494c1e51bd",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
+                    "visual": "rabbit",
+                    "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty s",
+                    "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 1
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                    "visual": "rabbit",
+                    "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                    "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had move"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 2
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
+                    "visual": "rabbit",
+                    "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early su",
+                    "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in "
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 3
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                    "visual": "rabbit",
+                    "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                    "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "missing_backgrounds",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-forge-217744494c1e51bd",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
+                  "visual": "rabbit",
+                  "visual_intent": "Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces.",
+                  "visual_prompt": "rabbit: Market stalls traded places overnight, and Hazel the rabbit found the ribbon stall standing where the bread stall belonged. Bunting still hung above the empty spaces."
+                },
+                {
+                  "speech": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                  "visual": "rabbit",
+                  "visual_intent": "Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved.",
+                  "visual_prompt": "rabbit: Hazel chalked each stall's corner, yet by morning the marks had travelled with the stalls to their new positions. Even the puddles beneath them had moved."
+                },
+                {
+                  "speech": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
+                  "visual": "rabbit",
+                  "visual_intent": "She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight.",
+                  "visual_prompt": "rabbit: She noticed polished tracks curving between the cobbles, left by stall wheels rolling slowly downhill during the windy night. The tracks shone wetly in early sunlight."
+                },
+                {
+                  "speech": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                  "visual": "rabbit",
+                  "visual_intent": "Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side.",
+                  "visual_prompt": "rabbit: Hazel fitted wooden brakes to every stall wheel, the market stayed put, and the fair opened in perfect order. Ribbons and bread sold side by side."
+                }
+              ],
+              "title": "The Rabbit and the Swapping Stalls"
+            }
+          },
+          {
+            "content_id": "rayvan-forge-54c6494240cf3811",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+                    "visual": "otter",
+                    "visual_intent": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+                    "visual_prompt": "otter: Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bu"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 1
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+                    "visual": "otter",
+                    "visual_intent": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+                    "visual_prompt": "otter: Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace."
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 2
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+                    "visual": "otter",
+                    "visual_intent": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+                    "visual_prompt": "otter: He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling f"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 3
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+                    "visual": "otter",
+                    "visual_intent": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that ",
+                    "visual_prompt": "otter: Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbou"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "missing_backgrounds",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-forge-54c6494240cf3811",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+                  "visual": "otter",
+                  "visual_intent": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+                  "visual_prompt": "otter: Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles."
+                },
+                {
+                  "speech": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+                  "visual": "otter",
+                  "visual_intent": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+                  "visual_prompt": "otter: Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace."
+                },
+                {
+                  "speech": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+                  "visual": "otter",
+                  "visual_intent": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+                  "visual_prompt": "otter: He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam."
+                },
+                {
+                  "speech": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+                  "visual": "otter",
+                  "visual_intent": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+                  "visual_prompt": "otter: Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night."
+                }
+              ],
+              "title": "The Otter and the Upward Falls"
+            }
+          }
+        ],
+        "considered": 4,
         "duration_rejected": 0,
         "not_ready": 0,
         "policy_rejected": {},
