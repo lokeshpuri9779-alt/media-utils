@@ -18338,6 +18338,93 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-540bd52f98b35c5377ff",
+      "video_id": "3fHj9Rwefrs",
+      "confirmed_at": "2027-01-02T16:47:02.790439+00:00",
+      "title": "The Fox, the Rabbit, and the Bell That Wouldn't Ring",
+      "plot_fingerprint": "c86fafc0d1bdb0ded463a168b80806aa6dac5329cc00a15c5227002a63a9e40a",
+      "story_beats": [
+        {
+          "headline": "The Bell Falls Silent",
+          "speech": "\"It's stuck! The fog's rolling in and the bell won't ring!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands on a wooden dock in a harbor, paw pressed against a large bronze bell that hangs from a post, its face turned toward the thickening fog over the water.",
+          "story_environment": "harbor",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A Rabbit's Reluctant Offer",
+          "speech": "\"I heard it crack last night. Not the bell—something inside. Let me look.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit crouches at the base of the bell post in a harbor, one ear tilted toward the bell above, eyes narrowed at the dark gap beneath the bronze rim.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Impatience",
+          "speech": "\"We don't have time for listening. I'll climb up and shake it loose.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox scrambles up the wooden post in a harbor, hind paws slipping on the wet planks, reaching for the bell's mounting bracket.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Clapper's Secret",
+          "speech": "\"Stop! You'll wedge it worse. Look—the clapper's caught on a nail. A fishhook, maybe.\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit points a paw toward the inside of the bell in a harbor, where a small metal hook glints, snagged on the clapper's chain.",
+          "story_environment": "harbor",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Choice",
+          "speech": "\"Fine. You guide. I'll pull. But if this fog gets thicker, we're both swimming.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox grips the bell's clapper chain with both front paws in a harbor, muscles tense, while a rabbit watches from below, pointing upward.",
+          "story_environment": "harbor",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Hook Gives Way",
+          "speech": "\"Now—pull straight down! The hook's bending!\"",
+          "visual": "rabbit",
+          "visual_prompt": "A rabbit braces its hind legs against the bell post in a harbor, ears flat, watching the hook bend as the fox pulls the chain above.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Bell Rings True",
+          "speech": "\"There! It's ringing! Listen—the boats are answering!\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands beside the bell in a harbor, the clapper swinging free, the bronze rim vibrating as the bell's deep tone rolls out over the foggy water.",
+          "story_environment": "harbor",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
