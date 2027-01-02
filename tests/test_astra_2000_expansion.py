@@ -60,7 +60,7 @@ class ExpandedInventoryTests(unittest.TestCase):
         self.assertTrue(all(s["production_ready"] for s in default))
         all_review=catalog(limit=5000,include_expansion=True)
         expansion=[s for s in all_review if s["kind"]=="unreviewed_causal_draft"]
-        self.assertEqual(len(expansion),4703)  # 5000 cap - 297 authored (incl. Jan-2027 supply 24)
+        self.assertEqual(len(expansion),4685)  # 5000 cap - 315 authored (incl. Jan-2027 supply 24 + Jan-03 supply 18)
         self.assertTrue(all(not s["production_ready"] for s in expansion))
         self.assertTrue(all(publication_rejection(s)=="unreviewed_causal_draft" for s in expansion))
         self.assertEqual(len({s["content_id"] for s in all_review}),len(all_review))
