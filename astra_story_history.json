@@ -17848,6 +17848,66 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-4169c5c1f80bfe00",
+      "video_id": "QGePkHFSNr8",
+      "confirmed_at": "2027-01-02T14:22:36.549041+00:00",
+      "title": "The Squirrel and the Sprouting Cards",
+      "plot_fingerprint": "93752a24998b2fcd4dd59153e9e48334f0733d1c50446e4678010c016c4fe29b",
+      "story_beats": [
+        {
+          "headline": "CATALOGUE CARDS SPROUTED",
+          "speech": "Library catalogue cards sprouted green shoots overnight, and Tansy the squirrel found leaves poking from every drawer. Sunlight turned the new leaves translucent green.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Library catalogue cards sprouted green shoots overnight, and Tansy the squirrel found leaves poking from every drawer. Sunlight turned the new leaves translucent green.",
+          "visual_intent": "Library catalogue cards sprouted green shoots overnight, and Tansy the squirrel found leaves poking from every drawer. Sunlight turned the new leaves translucent green.",
+          "label": "CARDS GROWING",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "squirrel": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "TITLES TURNED TO VINES",
+          "speech": "Vines curled around the shelves, hiding book titles and tickling readers who reached for the morning story collection. Readers ducked beneath the curling green vines.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Vines curled around the shelves, hiding book titles and tickling readers who reached for the morning story collection. Readers ducked beneath the curling green vines.",
+          "visual_intent": "Vines curled around the shelves, hiding book titles and tickling readers who reached for the morning story collection. Readers ducked beneath the curling green vines.",
+          "label": "VINES EVERYWHERE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SEEDS IN THE PAPER",
+          "speech": "Tansy examined a card and found seeds pressed into its handmade paper, awakened by the library's new watering can. Tiny roots threaded through the damp fibres.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Tansy examined a card and found seeds pressed into its handmade paper, awakened by the library's new watering can. Tiny roots threaded through the damp fibres.",
+          "visual_intent": "Tansy examined a card and found seeds pressed into its handmade paper, awakened by the library's new watering can. Tiny roots threaded through the damp fibres.",
+          "label": "SEEDS IN PAPER",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A WINDOW GARDEN",
+          "speech": "She transplanted the shoots into window boxes, recopied the cards, and the library gained its own reading garden. Story time smelled of leaves and paper.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: She transplanted the shoots into window boxes, recopied the cards, and the library gained its own reading garden. Story time smelled of leaves and paper.",
+          "visual_intent": "She transplanted the shoots into window boxes, recopied the cards, and the library gained its own reading garden. Story time smelled of leaves and paper.",
+          "label": "READING GARDEN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

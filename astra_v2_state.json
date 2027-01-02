@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 15,
-  "confirmed_today": 14,
+  "confirmed_today": 15,
   "last_attempt_at": "2027-01-02T14:19:55.219072+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19782,18 +19782,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "QGePkHFSNr8": {
-      "content_id": "rayvan-forge-4169c5c1f80bfe00",
+    },
+    "rayvan-forge-4169c5c1f80bfe00": {
+      "video_id": "QGePkHFSNr8",
+      "confirmed_at": "2027-01-02T14:22:36.549041+00:00",
       "title": "The Squirrel and the Sprouting Cards",
-      "day": "2027-01-02",
-      "attempt_id": "d389c3f8c5b84771bce6beb4f26eced9",
-      "uploaded_at": "2027-01-02T14:19:56.794205+00:00",
-      "expires_at": "2027-01-05T14:19:56.794208+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T14:19:56.794205+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "93752a24998b2fcd4dd59153e9e48334f0733d1c50446e4678010c016c4fe29b",
       "story_beats": [
@@ -19848,9 +19844,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40658,7 +40655,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T12:56:29.969933+00:00",
+  "last_reconciliation_at": "2027-01-02T14:22:36.134648+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T12:53:05.341701+00:00",
