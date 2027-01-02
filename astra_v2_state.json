@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 7,
+  "attempts": 8,
   "confirmed_today": 7,
-  "last_attempt_at": "2027-01-02T07:30:03.743717+00:00",
+  "last_attempt_at": "2027-01-02T07:59:25.606428+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19400,7 +19400,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "4DbeOq0xDpw": {
+      "content_id": "rayvan-forge-69773fc6901d1dae",
+      "title": "The Cat and the Uphill River",
+      "day": "2027-01-02",
+      "attempt_id": "fd60f957ea6e4bdb897017ad07857ea1",
+      "uploaded_at": "2027-01-02T07:59:27.490900+00:00",
+      "expires_at": "2027-01-05T07:59:27.490901+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "3f0e287869227acd37512300dba8581651a23e6e2ff37594928396114d148e9b",
+      "story_beats": [
+        {
+          "headline": "THE RIVER CLIMBED",
+          "speech": "On market morning the river flowed uphill past the village, carrying Miso the cat's parcel raft toward the mountain. Reeds bent the wrong way along both banks.",
+          "visual": "cat",
+          "visual_prompt": "cat: On market morning the river flowed uphill past the village, carrying Miso the cat's parcel raft toward the mountain. Reeds bent the wrong way along both banks.",
+          "visual_intent": "On market morning the river flowed uphill past the village, carrying Miso the cat's parcel raft toward the mountain. Reeds bent the wrong way along both banks.",
+          "label": "RIVER REVERSED",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "PARCELS AT RISK",
+          "speech": "Miso chased along the bank as the raft sped upward, bouncing over rocks toward the old mill wheel. Market parcels bobbed dangerously near the surface.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso chased along the bank as the raft sped upward, bouncing over rocks toward the old mill wheel. Market parcels bobbed dangerously near the surface.",
+          "visual_intent": "Miso chased along the bank as the raft sped upward, bouncing over rocks toward the old mill wheel. Market parcels bobbed dangerously near the surface.",
+          "label": "RAFT ESCAPING",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE OPEN SLUICE",
+          "speech": "She spotted the mill sluice left open, its channel pulling river water backward through the wheel race overnight. Water rushed backward through the dark channel.",
+          "visual": "cat",
+          "visual_prompt": "cat: She spotted the mill sluice left open, its channel pulling river water backward through the wheel race overnight. Water rushed backward through the dark channel.",
+          "visual_intent": "She spotted the mill sluice left open, its channel pulling river water backward through the wheel race overnight. Water rushed backward through the dark channel.",
+          "label": "SLUICE LEFT OPEN",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "DELIVERED DOWNSTREAM",
+          "speech": "Miso closed the sluice, the current turned, and her raft drifted gently back to the waiting market dock. Neighbours waved from the market dock steps.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso closed the sluice, the current turned, and her raft drifted gently back to the waiting market dock. Neighbours waved from the market dock steps.",
+          "visual_intent": "Miso closed the sluice, the current turned, and her raft drifted gently back to the waiting market dock. Neighbours waved from the market dock steps.",
+          "label": "CURRENT RESTORED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39117,6 +39181,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T07:30:05.244921+00:00",
       "video_id": "zWfesr23LBY"
+    },
+    "rayvan-forge-69773fc6901d1dae": {
+      "title": "The Cat and the Uphill River",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "3f0e287869227acd37512300dba8581651a23e6e2ff37594928396114d148e9b",
+      "story_beats": [
+        {
+          "headline": "THE RIVER CLIMBED",
+          "speech": "On market morning the river flowed uphill past the village, carrying Miso the cat's parcel raft toward the mountain. Reeds bent the wrong way along both banks.",
+          "visual": "cat",
+          "visual_prompt": "cat: On market morning the river flowed uphill past the village, carrying Miso the cat's parcel raft toward the mountain. Reeds bent the wrong way along both banks.",
+          "visual_intent": "On market morning the river flowed uphill past the village, carrying Miso the cat's parcel raft toward the mountain. Reeds bent the wrong way along both banks.",
+          "label": "RIVER REVERSED",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "PARCELS AT RISK",
+          "speech": "Miso chased along the bank as the raft sped upward, bouncing over rocks toward the old mill wheel. Market parcels bobbed dangerously near the surface.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso chased along the bank as the raft sped upward, bouncing over rocks toward the old mill wheel. Market parcels bobbed dangerously near the surface.",
+          "visual_intent": "Miso chased along the bank as the raft sped upward, bouncing over rocks toward the old mill wheel. Market parcels bobbed dangerously near the surface.",
+          "label": "RAFT ESCAPING",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE OPEN SLUICE",
+          "speech": "She spotted the mill sluice left open, its channel pulling river water backward through the wheel race overnight. Water rushed backward through the dark channel.",
+          "visual": "cat",
+          "visual_prompt": "cat: She spotted the mill sluice left open, its channel pulling river water backward through the wheel race overnight. Water rushed backward through the dark channel.",
+          "visual_intent": "She spotted the mill sluice left open, its channel pulling river water backward through the wheel race overnight. Water rushed backward through the dark channel.",
+          "label": "SLUICE LEFT OPEN",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "DELIVERED DOWNSTREAM",
+          "speech": "Miso closed the sluice, the current turned, and her raft drifted gently back to the waiting market dock. Neighbours waved from the market dock steps.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso closed the sluice, the current turned, and her raft drifted gently back to the waiting market dock. Neighbours waved from the market dock steps.",
+          "visual_intent": "Miso closed the sluice, the current turned, and her raft drifted gently back to the waiting market dock. Neighbours waved from the market dock steps.",
+          "label": "CURRENT RESTORED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T07:59:25.606334+00:00",
+      "reserved_at": "2027-01-02T07:59:25.606334+00:00",
+      "expires_at": "2027-01-02T13:59:25.606334+00:00",
+      "attempt_id": "fd60f957ea6e4bdb897017ad07857ea1",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T07:59:27.490750+00:00",
+      "video_id": "4DbeOq0xDpw"
     }
   },
   "needs_review": {},
@@ -39256,15 +39384,24 @@
       "outcome": "accepted",
       "video_id": "zWfesr23LBY",
       "updated_at": "2027-01-02T07:30:05.244921+00:00"
+    },
+    {
+      "attempt_id": "fd60f957ea6e4bdb897017ad07857ea1",
+      "content_id": "rayvan-forge-69773fc6901d1dae",
+      "started_at": "2027-01-02T07:59:25.606334+00:00",
+      "expires_at": "2027-01-02T13:59:25.606334+00:00",
+      "outcome": "accepted",
+      "video_id": "4DbeOq0xDpw",
+      "updated_at": "2027-01-02T07:59:27.490750+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T07:28:27.187114+00:00",
+  "last_preflight_at": "2027-01-02T07:57:46.759066+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T07:30:06.793662+00:00",
+    "at": "2027-01-02T07:59:29.372607+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -39283,7 +39420,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T00:21:18.349323+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T07:30:06.793618+00:00",
+    "at": "2027-01-02T07:59:29.372561+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -39294,21 +39431,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T07:30:06.793654+00:00",
+    "at": "2027-01-02T07:59:29.372599+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T07:28:56.615890+00:00",
+    "at": "2027-01-02T07:58:16.430952+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-cfba6f77301fcdd2",
-    "video_url": "https://www.youtube.com/watch?v=zWfesr23LBY",
+    "content_id": "rayvan-forge-69773fc6901d1dae",
+    "video_url": "https://www.youtube.com/watch?v=4DbeOq0xDpw",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T07:30:06.792747+00:00",
+    "at": "2027-01-02T07:59:29.371626+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -39320,33 +39457,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T07:30:06.793428+00:00",
+    "at": "2027-01-02T07:59:29.372366+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 16,
+        "eligible": 15,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 177
+        "total": 176
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 177,
+        "before": 176,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 138,
+        "remaining": 137,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 138,
-        "remaining": 16
+        "pool": 137,
+        "remaining": 15
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
