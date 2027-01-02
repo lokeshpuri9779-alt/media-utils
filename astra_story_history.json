@@ -18677,6 +18677,66 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-1bbdc94d0cee2f4f",
+      "video_id": "0SgVnxB7mUI",
+      "confirmed_at": "2027-01-02T19:23:31.846629+00:00",
+      "title": "TOOLS THAT TIDIED THEMSELVES: The Dog and the Tidy Tools #Shorts",
+      "plot_fingerprint": "f660ececd597f7d854ef40f2520562fe7bfae7777a99a47a9c30a270bd1f3090",
+      "story_beats": [
+        {
+          "headline": "TOOLS THAT TIDIED THEMSELVES",
+          "speech": "Every morning in the workshop, Bruno the dog found every hammer, wrench and screwdriver lined up by size, although he always left them scattered at night. Someone was tidying while he slept.",
+          "visual": "dog",
+          "visual_prompt": "dog: Every morning in the workshop, Bruno the dog found every hammer, wrench and screwdriver lined up by size, although he always left them scattered at night. Someone was tidying while he slept.",
+          "visual_intent": "Every morning in the workshop, Bruno the dog found every hammer, wrench and screwdriver lined up by size, although he always left them scattered at night. Someone was tidying while he slept.",
+          "label": "WHO TIDIED",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "dog": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "FLOUR ON THE FLOORBOARDS",
+          "speech": "Bruno dusted the workshop floor with flour and waited behind the workbench, listening to soft metallic clicks in the darkness. Tiny tracks crossed the flour toward the tallest shelf.",
+          "visual": "dog",
+          "visual_prompt": "dog: Bruno dusted the workshop floor with flour and waited behind the workbench, listening to soft metallic clicks in the darkness. Tiny tracks crossed the flour toward the tallest shelf.",
+          "visual_intent": "Bruno dusted the workshop floor with flour and waited behind the workbench, listening to soft metallic clicks in the darkness. Tiny tracks crossed the flour toward the tallest shelf.",
+          "label": "TINY TRACKS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MAGNET ON THE ROOF",
+          "speech": "Above the shelf he found a powerful magnet bolted beneath the roof beam, dragging every steel tool upward into neat rows overnight. The workshop roof had been tidying for him.",
+          "visual": "dog",
+          "visual_prompt": "dog: Above the shelf he found a powerful magnet bolted beneath the roof beam, dragging every steel tool upward into neat rows overnight. The workshop roof had been tidying for him.",
+          "visual_intent": "Above the shelf he found a powerful magnet bolted beneath the roof beam, dragging every steel tool upward into neat rows overnight. The workshop roof had been tidying for him.",
+          "label": "MAGNET ROOF",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A BETTER PLACE FOR IT",
+          "speech": "Bruno moved the magnet beside his bench, where it held screws in a shining row exactly when he needed them. The tools stayed scattered, and somehow the workshop felt friendlier. Bruno still scattered the tools nightly, purely to enjoy finding them exactly where he left them.",
+          "visual": "dog",
+          "visual_prompt": "dog: Bruno moved the magnet beside his bench, where it held screws in a shining row exactly when he needed them. The tools stayed scattered, and somehow the workshop felt friendlier. Bruno still scattered the tools nightly, purely to enjoy finding them exactly where he left them.",
+          "visual_intent": "Bruno moved the magnet beside his bench, where it held screws in a shining row exactly when he needed them. The tools stayed scattered, and somehow the workshop felt friendlier. Bruno still scattered the tools nightly, purely to enjoy finding them exactly where he left them.",
+          "label": "SCREWS READY",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
