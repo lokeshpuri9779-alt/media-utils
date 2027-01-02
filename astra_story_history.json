@@ -17790,6 +17790,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-267887885c80418e",
+      "video_id": "c8eTCQSY7Ok",
+      "confirmed_at": "2027-01-02T12:56:30.251501+00:00",
+      "title": "The Rabbit and the Prints Ahead",
+      "plot_fingerprint": "0863a5466e152738c3acef127a431c059966e2222376155461612a1a4cd813aa",
+      "story_beats": [
+        {
+          "headline": "PRINTS BEFORE HER FEET",
+          "speech": "Fresh pawprints appeared in the snow ahead of Hazel the rabbit, always one hop beyond wherever she landed. Her own trail vanished behind her quickly.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Fresh pawprints appeared in the snow ahead of Hazel the rabbit, always one hop beyond wherever she landed. Her own trail vanished behind her quickly.",
+          "visual_intent": "Fresh pawprints appeared in the snow ahead of Hazel the rabbit, always one hop beyond wherever she landed. Her own trail vanished behind her quickly.",
+          "label": "PRINTS AHEAD",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRAIL CLIMBED STEEPER",
+          "speech": "Following them upward, Hazel reached a slope too steep to descend safely as the mountain wind began to rise. Snow squeaked beneath her trembling hind paws.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Following them upward, Hazel reached a slope too steep to descend safely as the mountain wind began to rise. Snow squeaked beneath her trembling hind paws.",
+          "visual_intent": "Following them upward, Hazel reached a slope too steep to descend safely as the mountain wind began to rise. Snow squeaked beneath her trembling hind paws.",
+          "label": "TOO STEEP BACK",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WIND CARVED THE SNOW",
+          "speech": "She realised gusts through the rocks were stamping her own earlier prints into the fresh snow ahead of her. Each gust stamped another perfect false print.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: She realised gusts through the rocks were stamping her own earlier prints into the fresh snow ahead of her. Each gust stamped another perfect false print.",
+          "visual_intent": "She realised gusts through the rocks were stamping her own earlier prints into the fresh snow ahead of her. Each gust stamped another perfect false print.",
+          "label": "WIND STAMPS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHELTER IN THE ROCKS",
+          "speech": "Hazel dug a snow shelter between the rocks, waited out the wind, and descended safely at calm dawn. Village smoke rose straight into calm air.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Hazel dug a snow shelter between the rocks, waited out the wind, and descended safely at calm dawn. Village smoke rose straight into calm air.",
+          "visual_intent": "Hazel dug a snow shelter between the rocks, waited out the wind, and descended safely at calm dawn. Village smoke rose straight into calm air.",
+          "label": "DAWN DESCENT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
