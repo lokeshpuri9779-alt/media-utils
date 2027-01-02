@@ -17369,6 +17369,66 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-e42ded6aa4160039",
+      "video_id": "ZWTKIt6r0Aw",
+      "confirmed_at": "2027-01-02T07:24:13.856848+00:00",
+      "title": "The Mouse and the Rewriting Book",
+      "plot_fingerprint": "4409960320e7a4f2ea7a3d78a953f14d52e7ca6da18b3e1a43ad0a3efb5796de",
+      "story_beats": [
+        {
+          "headline": "THE LAST PAGE CHANGED",
+          "speech": "Every morning the library's oldest storybook ended differently, and Pip the mouse found the ink still wet at opening time. Dust on the cover remained completely undisturbed.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Every morning the library's oldest storybook ended differently, and Pip the mouse found the ink still wet at opening time. Dust on the cover remained completely undisturbed.",
+          "visual_intent": "Every morning the library's oldest storybook ended differently, and Pip the mouse found the ink still wet at opening time. Dust on the cover remained completely undisturbed.",
+          "label": "A NEW ENDING DAILY",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "mouse": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "FOOTPRINTS IN INK",
+          "speech": "Tiny ink footprints crossed the reading desk, far too small for any visitor Pip had ever welcomed through the library door. They led from the book to the inkwell.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Tiny ink footprints crossed the reading desk, far too small for any visitor Pip had ever welcomed through the library door. They led from the book to the inkwell.",
+          "visual_intent": "Tiny ink footprints crossed the reading desk, far too small for any visitor Pip had ever welcomed through the library door. They led from the book to the inkwell.",
+          "label": "INKY PRINTS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE DAMP BOOKMARK",
+          "speech": "Following the prints, Pip found a damp leaf bookmark pressed inside, its moisture loosening the old ink into new shapes. Its edges curled as the pages dried.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Following the prints, Pip found a damp leaf bookmark pressed inside, its moisture loosening the old ink into new shapes. Its edges curled as the pages dried.",
+          "visual_intent": "Following the prints, Pip found a damp leaf bookmark pressed inside, its moisture loosening the old ink into new shapes. Its edges curled as the pages dried.",
+          "label": "THE WET LEAF",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRUE ENDING DRIES",
+          "speech": "He dried each page gently and stored the bookmark separately, so the story finally kept its true ending every morning. Readers finally learned how the story ended.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: He dried each page gently and stored the bookmark separately, so the story finally kept its true ending every morning. Readers finally learned how the story ended.",
+          "visual_intent": "He dried each page gently and stored the bookmark separately, so the story finally kept its true ending every morning. Readers finally learned how the story ended.",
+          "label": "ENDING KEPT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
