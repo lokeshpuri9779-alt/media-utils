@@ -303,3 +303,67 @@ def build_manifest_from_bridge_queue(
         manifest["rejected"] = pre_rejected + manifest["rejected"]
         manifest["manifest_sha256"] = manifest_hash(manifest)
     return manifest
+
+
+def publisher_reverify(
+    manifest: dict,
+    authorisation: dict | None,
+    *,
+    package_id: str,
+    actual_content_sha256: str | None,
+    quota_remaining_units: int = 0,
+    upload_units_estimate: int = DEFAULT_UPLOAD_UNITS_ESTIMATE,
+    kill_switch_engaged: bool = True,
+    already_published_package_ids=(),
+    now: datetime | None = None,
+) -> dict:
+    """Publisher-side re-verification for ONE package, fail-closed.
+
+    The publisher must call this immediately before uploading a package
+    from a signed manifest.  It re-derives the manifest hash from the
+    package list (a stored hash alone is never trusted), re-checks the
+    authorisation, binds the upload to the exact rendered bytes via
+    ``actual_content_sha256``, and enforces quota headroom, the kill
+    switch and duplicate-receipt protection.  Defaults are the safe
+    ones: no quota and kill switch engaged, so a caller that forgets
+    an argument cannot publish.
+
+    This never uploads and never mutates the manifest; ``may_publish``
+    is a single-package, single-moment decision for the existing
+    publisher, which still owns quota reservation and the receipt.
+    """
+    reasons: list[str] = []
+    if not isinstance(manifest, dict):
+        manifest = {}
+        reasons.append("manifest_not_a_dict")
+    if manifest.get("manifest_sha256") != manifest_hash(manifest):
+        reasons.append("manifest_hash_tampered_or_stale")
+    if manifest.get("publisher_eligible") is not False:
+        reasons.append("manifest_publisher_eligible_not_false")
+    packages = {p.get("package_id"): p
+                for p in manifest.get("packages", []) if isinstance(p, dict)}
+    package = packages.get(package_id)
+    if package is None:
+        reasons.append("package_not_in_manifest")
+    else:
+        if package.get("approved") is not False or \
+                package.get("publisher_eligible") is not False:
+            reasons.append("package_pre_approved")
+        if not actual_content_sha256 or \
+                actual_content_sha256 != package.get("content_sha256"):
+            reasons.append("content_hash_mismatch")
+    auth = verify_authorisation(manifest, authorisation, now=now)
+    reasons.extend(f"authorisation:{r}" for r in auth["reasons"])
+    if kill_switch_engaged is not False:
+        reasons.append("kill_switch_engaged")
+    if not isinstance(quota_remaining_units, (int, float)) or \
+            quota_remaining_units < upload_units_estimate:
+        reasons.append("quota_insufficient")
+    if package_id in set(already_published_package_ids or ()):
+        reasons.append("already_published")
+    return {
+        "package_id": package_id,
+        "may_publish": not reasons,
+        "publisher_eligible": False,
+        "reasons": reasons,
+    }

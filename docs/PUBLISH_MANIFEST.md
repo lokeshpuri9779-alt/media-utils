@@ -56,3 +56,14 @@ admission fails closed. Only entries still
 `awaiting_signed_authorisation` with `approved`/`publisher_eligible`
 explicitly `False` convert — anything else is rejected by name. Planned
 `target_seconds` is never treated as a rendered duration.
+
+## Publisher-side re-verification
+
+Before uploading any package from a signed manifest, the publisher calls
+`publisher_reverify(...)` for that single package. It re-derives the
+manifest hash from the package list, re-checks the authorisation, binds
+the upload to the exact rendered bytes (`actual_content_sha256`), and
+enforces quota headroom, the kill switch and duplicate-receipt
+protection. Defaults are safe (no quota, kill switch engaged), so a
+forgotten argument cannot publish. It never uploads; the existing
+publisher still owns quota reservation, the upload and the receipt.

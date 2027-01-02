@@ -204,3 +204,49 @@ class BridgeQueueManifestTests(unittest.TestCase):
              "publisher_eligible": False},
             quota_budget_units=10000)
         self.assertEqual(m["packages"], [])
+
+
+class PublisherReverifyTests(unittest.TestCase):
+    def setUp(self):
+        self.manifest = build_manifest([short(), long_video()],
+                                       quota_budget_units=10000)
+        self.auth = authorisation(self.manifest)
+
+    def reverify(self, **overrides):
+        kwargs = dict(package_id="pkg-1", actual_content_sha256=HASH,
+                      quota_remaining_units=10000,
+                      kill_switch_engaged=False, now=NOW)
+        kwargs.update(overrides)
+        from astra_v2.publish_manifest import publisher_reverify
+        return publisher_reverify(self.manifest, self.auth, **kwargs)
+
+    def test_valid_package_may_publish(self):
+        result = self.reverify()
+        self.assertTrue(result["may_publish"], result)
+        self.assertFalse(result["publisher_eligible"])
+
+    def test_safe_defaults_block(self):
+        from astra_v2.publish_manifest import publisher_reverify
+        result = publisher_reverify(self.manifest, self.auth,
+                                    package_id="pkg-1",
+                                    actual_content_sha256=HASH, now=NOW)
+        self.assertFalse(result["may_publish"])
+        self.assertIn("kill_switch_engaged", result["reasons"])
+        self.assertIn("quota_insufficient", result["reasons"])
+
+    def test_tampered_manifest_and_wrong_bytes_block(self):
+        self.manifest["packages"][0]["content_sha256"] = "b" * 64
+        result = self.reverify()
+        self.assertFalse(result["may_publish"])
+        self.assertIn("manifest_hash_tampered_or_stale", result["reasons"])
+        self.assertIn("content_hash_mismatch", result["reasons"])
+
+    def test_unknown_duplicate_and_expired_block(self):
+        self.assertIn("package_not_in_manifest",
+                      self.reverify(package_id="nope")["reasons"])
+        self.assertIn("already_published",
+                      self.reverify(already_published_package_ids=["pkg-1"])["reasons"])
+        self.auth["revoked"] = True
+        result = self.reverify()
+        self.assertFalse(result["may_publish"])
+        self.assertIn("authorisation:authorisation_revoked", result["reasons"])
