@@ -205,22 +205,41 @@ def _sentence_excerpt(value, max_words=32):
 
 
 
+_THUMBNAIL_CONNECTORS = frozenset({
+    'a','an','the','and','or','of','for','to','in','on','with','as','by',
+    'after','before','over','under','among','amid','into','from','at',
+})
+
+
 def _distinctive_thumbnail_copy(headline, topic):
-    """Create a compact, readable hook while preserving the source headline's wording."""
-    words=re.findall(r"[A-Za-z0-9']+", str(headline or ''))
+    """Compact hook for phone previews: at most five words, never a fragment.
+
+    A post-colon/dash punch segment ("...: the rules just changed") beats the
+    headline's opening words, which often truncate mid-thought. The title
+    carries the full headline, so the thumbnail only needs the tension.
+    """
+    text = ' '.join(str(headline or '').split())
+    segment = ''
+    for sep in (':', ' \u2014 ', ' - '):
+        if sep in text:
+            tail = text.rsplit(sep, 1)[1]
+            if 2 <= len(re.findall(r"[A-Za-z0-9']+", tail)) <= 5:
+                segment = tail
+                break
+    words = re.findall(r"[A-Za-z0-9']+", segment or text)
+    while words and words[0].lower() in {'a', 'an', 'the'}:
+        words.pop(0)
     if len(words) >= 3:
-        chosen=words[:6]
-        # Avoid ending the thumbnail on a dangling connector.
-        while len(chosen)>3 and chosen[-1].lower() in {
-            'a','an','the','and','or','of','for','to','in','on','with','as','by'
-        }:
+        chosen = words[:5]
+        while len(chosen) > 3 and chosen[-1].lower() in _THUMBNAIL_CONNECTORS:
             chosen.pop()
-        phrase=' '.join(chosen)
-        if len(phrase)>42:
-            phrase=' '.join(chosen[:5])
-        return phrase.upper()
-    fallback=' '.join(str(topic or 'CURRENT STORY').split())
-    return fallback.upper()[:42]
+        while len(chosen) > 3 and len(' '.join(chosen)) > 36:
+            chosen.pop()
+            while len(chosen) > 3 and chosen[-1].lower() in _THUMBNAIL_CONNECTORS:
+                chosen.pop()
+        return ' '.join(chosen).upper()
+    fallback = ' '.join(str(topic or 'CURRENT STORY').split())
+    return fallback.upper()[:36].rstrip()
 
 
 def _retention_opening(headline, topic, source_name='', source_summary=''):
@@ -619,19 +638,78 @@ def thumbnail(path, topics):
     d.rounded_rectangle((65, 65, 1090, 1015), radius=42, fill=(8, 19, 34), outline=(38, 68, 94), width=3)
     d.rounded_rectangle((105, 125, 125, 245), radius=9, fill=accent)
     d.text((165, 145), 'RAYVAN / EXPLAINED', font=studio.font(34), fill=(203, 220, 236))
-    # Short copy is intentionally oversized for phone-sized previews.
-    studio.fit_text(d, headline_copy, (115, 310, 1035, 745), size=132,
-                    fill='white', align='left', max_lines=3)
-    d.rounded_rectangle((110, 805, 1060, 910), radius=18, fill=(17, 35, 55))
-    d.text((145, 840), topic.upper()[:42], font=studio.font(25), fill=accent)
+    # Short copy is intentionally oversized for phone-sized previews; five
+    # words maximum means it can fill the panel instead of floating in it.
+    d.rounded_rectangle((115, 272, 335, 292), radius=9, fill=accent)
+    # Balance the hook over two left-aligned lines at the largest size that
+    # fits, with the closing line in the accent colour for a focal point.
+    hook_words = headline_copy.split() or ['CURRENT', 'STORY']
+    # Split where the two lines are closest in length, so neither line
+    # forces the whole hook down to a smaller size.
+    split = min(range(1, len(hook_words)),
+                key=lambda i: abs(len(' '.join(hook_words[:i]))
+                                  - len(' '.join(hook_words[i:]))),
+                default=len(hook_words)) if len(hook_words) >= 3 else len(hook_words)
+    hook_lines = [' '.join(hook_words[:split])]
+    if split < len(hook_words):
+        hook_lines.append(' '.join(hook_words[split:]))
+    hook_size = 196
+    while hook_size > 60:
+        hook_font = studio.font(hook_size)
+        if all(d.textlength(line, font=hook_font) <= 920 for line in hook_lines):
+            break
+        hook_size -= 6
+    line_height = int(hook_size * 1.12)
+    hook_y = 545 - (line_height * len(hook_lines)) // 2
+    for index, line in enumerate(hook_lines):
+        d.text((115, hook_y + index * line_height), line, font=hook_font,
+               fill=accent if index == len(hook_lines) - 1 and len(hook_lines) > 1 else 'white')
+    # Promise strip states what the episode actually delivers (confirmed vs
+    # unconfirmed) instead of repeating the topic in unreadable small type.
+    d.rounded_rectangle((110, 815, 1060, 925), radius=18, fill=accent)
+    d.text((585, 870), "WHAT'S CONFIRMED \u2014 AND WHAT ISN'T",
+           font=studio.font(36), fill=(8, 19, 34), anchor='mm')
     _draw_thumbnail_hero(d, style, accent)
     im.resize((1280, 720), Image.Resampling.LANCZOS).save(path, 'JPEG', quality=94, optimize=True)
 
 
-def _trend_title(topic):
-    """Use a grammar-neutral title template for singular, plural, and proper-noun topics."""
-    clean_topic=' '.join(str(topic or 'the story').split()).strip()
-    return f'A closer look at {clean_topic} | RAYVAN'
+def _pretty_topic(topic):
+    words = ' '.join(str(topic or '').split()).split()
+    return ' '.join(w if w.isupper() else w[:1].upper() + w[1:] for w in words)
+
+
+def _trend_title(topic, headline=''):
+    """Headline-led long-form title, sized to survive mobile truncation.
+
+    The publisher headline carries the curiosity; a generic template
+    ("A closer look at X | RAYVAN") wastes the visible characters and the
+    channel name is already shown beside the title. Long headlines are cut
+    at a clause boundary, never mid-word, and no claim is added beyond the
+    headline itself. Without a usable headline the topic leads with the
+    episode's honest promise.
+    """
+    clean = ' '.join(str(headline or '').split()).strip(' -:|')
+    clean = re.sub(r'[\u2018\u2019\u201c\u201d"]', '', clean)
+    # Drop a trailing publisher attribution ("... - BBC News", "... | Reuters").
+    clean = re.sub(r'\s+[-|]\s+[^-|]{2,30}$', '', clean).strip()
+    if len(clean) >= 18:
+        if len(clean) > 72:
+            cut = clean[:73]
+            clause = max(cut.rfind(sep) for sep in (': ', '; ', ' \u2014 ', ', '))
+            if clause >= 35:
+                clean = cut[:clause]
+            else:
+                clean = cut.rsplit(' ', 1)[0]
+            words = clean.split()
+            while len(words) > 3 and words[-1].lower().strip('.,;:') in _THUMBNAIL_CONNECTORS:
+                words.pop()
+            clean = ' '.join(words)
+        clean = clean.rstrip(' .,:;-')
+        return clean[:1].upper() + clean[1:]
+    pretty = _pretty_topic(topic)
+    if pretty:
+        return f'{pretty}: What We Know So Far'[:100]
+    return 'What We Know So Far'
 
 
 def render(out, episode_id, trend_items):
@@ -730,6 +808,8 @@ def render(out, episode_id, trend_items):
     out.with_suffix('.json').write_text(json.dumps(report,indent=2),encoding='utf-8')
     print('Trend long-form complete:',json.dumps(report),flush=True)
     topic=topics[0]['topic'] if topics else 'Current Story'
-    # Natural, topic-led packaging; distribution.py may refine this later from
-    # measured search/browse evidence without adding unsupported claims.
-    return _trend_title(topic),description,report
+    headline=topics[0].get('headline','') if topics else ''
+    title=_trend_title(topic, headline)
+    report['packaging']={'title':title,
+                         'thumbnail_copy':topics[0].get('thumbnail_copy','') if topics else ''}
+    return title,description,report

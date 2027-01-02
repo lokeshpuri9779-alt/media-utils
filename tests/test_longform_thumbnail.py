@@ -40,7 +40,8 @@ class LongformThumbnailTests(unittest.TestCase):
             "Major discovery reveals a hidden ocean beneath the surface",
             "Ocean discovery",
         )
-        self.assertLessEqual(len(copy), 42)
+        self.assertLessEqual(len(copy), 36)
+        self.assertLessEqual(len(copy.split()), 5)
         self.assertNotIn(copy.split()[-1].lower(), {
             "a", "an", "the", "and", "or", "of", "for", "to", "in", "on", "with", "as", "by"
         })
@@ -51,6 +52,21 @@ class LongformThumbnailTests(unittest.TestCase):
             thumbnail(path, [])
             with Image.open(path) as image:
                 self.assertEqual(image.size, (1280, 720))
+
+
+    def test_thumbnail_copy_prefers_post_colon_punch_segment(self):
+        from longform_trends import _distinctive_thumbnail_copy
+        copy = _distinctive_thumbnail_copy(
+            "Regulators announce a long-awaited decision: the rules just changed",
+            "Regulation",
+        )
+        self.assertEqual(copy, "RULES JUST CHANGED")
+
+    def test_thumbnail_copy_drops_dangling_preposition(self):
+        from longform_trends import _distinctive_thumbnail_copy
+        copy = _distinctive_thumbnail_copy(
+            "Mars mission reaches orbit after launch", "Mars mission")
+        self.assertEqual(copy, "MARS MISSION REACHES ORBIT")
 
 
 if __name__ == "__main__":
