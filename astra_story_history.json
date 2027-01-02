@@ -17605,6 +17605,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-b3b3608204c4716a",
+      "video_id": "xcCsC3ZjU0U",
+      "confirmed_at": "2027-01-02T08:33:51.936036+00:00",
+      "title": "The Fox and the Whispering Leaves",
+      "plot_fingerprint": "da9156bc0b2ada49ee42a8d4e72c6d65aad44bdd31d1988195379fd664a43a95",
+      "story_beats": [
+        {
+          "headline": "LEAVES SPELLED HER NAME",
+          "speech": "Fallen leaves arranged themselves into Rowan the fox's name across the forest path, although no wind stirred the branches. The letters rustled although the air felt still.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fallen leaves arranged themselves into Rowan the fox's name across the forest path, although no wind stirred the branches. The letters rustled although the air felt still.",
+          "visual_intent": "Fallen leaves arranged themselves into Rowan the fox's name across the forest path, although no wind stirred the branches. The letters rustled although the air felt still.",
+          "label": "HER NAME IN LEAVES",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRAIL GREW LONGER",
+          "speech": "Each step she took, more leaves slid into arrows pointing deeper between the trees, away from the village lights. Village lights shrank behind the dark trunks.",
+          "visual": "fox",
+          "visual_prompt": "fox: Each step she took, more leaves slid into arrows pointing deeper between the trees, away from the village lights. Village lights shrank behind the dark trunks.",
+          "visual_intent": "Each step she took, more leaves slid into arrows pointing deeper between the trees, away from the village lights. Village lights shrank behind the dark trunks.",
+          "label": "ARROWS OF LEAVES",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A HOLLOW TRUNK",
+          "speech": "Rowan found a hollow trunk breathing warm air, and its sighs pushed the dry leaves into patterns along the path. Warm air smelled of resin and earth.",
+          "visual": "fox",
+          "visual_prompt": "fox: Rowan found a hollow trunk breathing warm air, and its sighs pushed the dry leaves into patterns along the path. Warm air smelled of resin and earth.",
+          "visual_intent": "Rowan found a hollow trunk breathing warm air, and its sighs pushed the dry leaves into patterns along the path. Warm air smelled of resin and earth.",
+          "label": "THE BREATHING TRUNK",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SHELTER FOUND",
+          "speech": "Following the warm draft, she discovered a dry hollow perfect for storm shelter and marked it for every neighbour. She carved a small marker beside it.",
+          "visual": "fox",
+          "visual_prompt": "fox: Following the warm draft, she discovered a dry hollow perfect for storm shelter and marked it for every neighbour. She carved a small marker beside it.",
+          "visual_intent": "Following the warm draft, she discovered a dry hollow perfect for storm shelter and marked it for every neighbour. She carved a small marker beside it.",
+          "label": "SHELTER MARKED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

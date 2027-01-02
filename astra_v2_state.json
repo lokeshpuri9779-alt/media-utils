@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 10,
-  "confirmed_today": 9,
+  "confirmed_today": 10,
   "last_attempt_at": "2027-01-02T08:31:01.402133+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19522,18 +19522,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "xcCsC3ZjU0U": {
-      "content_id": "rayvan-forge-b3b3608204c4716a",
+    },
+    "rayvan-forge-b3b3608204c4716a": {
+      "video_id": "xcCsC3ZjU0U",
+      "confirmed_at": "2027-01-02T08:33:51.936036+00:00",
       "title": "The Fox and the Whispering Leaves",
-      "day": "2027-01-02",
-      "attempt_id": "e8a5208e755543a6b8c33d998b716823",
-      "uploaded_at": "2027-01-02T08:31:02.926916+00:00",
-      "expires_at": "2027-01-05T08:31:02.926918+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T08:31:02.926916+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "da9156bc0b2ada49ee42a8d4e72c6d65aad44bdd31d1988195379fd664a43a95",
       "story_beats": [
@@ -19586,9 +19582,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39974,7 +39971,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T08:22:27.713682+00:00",
+  "last_reconciliation_at": "2027-01-02T08:33:51.415014+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T00:21:18.349323+00:00",
