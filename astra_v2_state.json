@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 9,
-  "confirmed_today": 8,
+  "confirmed_today": 9,
   "last_attempt_at": "2027-01-02T08:20:15.878551+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19459,18 +19459,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "GPxsxW8XbIM": {
-      "content_id": "rayvan-forge-e8ee6e0fd7a04c69",
+    },
+    "rayvan-forge-e8ee6e0fd7a04c69": {
+      "video_id": "GPxsxW8XbIM",
+      "confirmed_at": "2027-01-02T08:22:28.074112+00:00",
       "title": "The Dog and the Wrong Shadows",
-      "day": "2027-01-02",
-      "attempt_id": "d0b15622a13047c4896fcb83662302e4",
-      "uploaded_at": "2027-01-02T08:20:17.553393+00:00",
-      "expires_at": "2027-01-05T08:20:17.553395+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T08:20:17.553393+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "6a7f929c49ab5a0a531bb3682f1a266bc6396f03b60cc0e0c07bbb1d13ee94ff",
       "story_beats": [
@@ -19525,9 +19521,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39840,7 +39837,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T08:01:29.845632+00:00",
+  "last_reconciliation_at": "2027-01-02T08:22:27.713682+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T00:21:18.349323+00:00",
