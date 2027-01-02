@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 23,
+  "attempts": 24,
   "confirmed_today": 23,
-  "last_attempt_at": "2027-01-02T17:09:56.063739+00:00",
+  "last_attempt_at": "2027-01-02T17:27:59.142523+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -20464,7 +20464,73 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "CUHL8hhSiNA": {
+      "content_id": "rayvan-forge-346b487f647a9a64",
+      "title": "BOATS ROSE WITHOUT WATER: The Otter and the Floating Boats #Shorts",
+      "day": "2027-01-02",
+      "attempt_id": "782d64ac63a34c85a533533fa1ab0596",
+      "uploaded_at": "2027-01-02T17:28:00.471175+00:00",
+      "expires_at": "2027-01-05T17:28:00.471177+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "8838a9f65e92b4b1ea91186fa5b23cca7c292adc2764172ec8fa4bb664bea065",
+      "story_beats": [
+        {
+          "headline": "BOATS ROSE WITHOUT WATER",
+          "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+          "visual": "otter",
+          "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+          "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+          "label": "TIDE GONE, BOATS UP",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "otter": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ROPES SANG IN THE WIND",
+          "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+          "visual": "otter",
+          "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+          "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+          "label": "ROPES STRAINING",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "AIR TRAPPED BELOW",
+          "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+          "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+          "label": "TRAPPED AIR",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A GENTLE LANDING",
+          "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+          "visual": "otter",
+          "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+          "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+          "label": "SAFE IN THE MUD",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -41293,6 +41359,72 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T17:09:57.316131+00:00",
       "video_id": "ssjw_z9jGi8"
+    },
+    "rayvan-forge-346b487f647a9a64": {
+      "title": "BOATS ROSE WITHOUT WATER: The Otter and the Floating Boats #Shorts",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "8838a9f65e92b4b1ea91186fa5b23cca7c292adc2764172ec8fa4bb664bea065",
+      "story_beats": [
+        {
+          "headline": "BOATS ROSE WITHOUT WATER",
+          "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+          "visual": "otter",
+          "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+          "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+          "label": "TIDE GONE, BOATS UP",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "otter": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ROPES SANG IN THE WIND",
+          "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+          "visual": "otter",
+          "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+          "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+          "label": "ROPES STRAINING",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "AIR TRAPPED BELOW",
+          "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+          "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+          "label": "TRAPPED AIR",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A GENTLE LANDING",
+          "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+          "visual": "otter",
+          "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+          "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+          "label": "SAFE IN THE MUD",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T17:27:59.142408+00:00",
+      "reserved_at": "2027-01-02T17:27:59.142408+00:00",
+      "expires_at": "2027-01-02T23:27:59.142408+00:00",
+      "attempt_id": "782d64ac63a34c85a533533fa1ab0596",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T17:28:00.471017+00:00",
+      "video_id": "CUHL8hhSiNA"
     }
   },
   "needs_review": {},
@@ -41576,15 +41708,24 @@
       "outcome": "accepted",
       "video_id": "ssjw_z9jGi8",
       "updated_at": "2027-01-02T17:09:57.316131+00:00"
+    },
+    {
+      "attempt_id": "782d64ac63a34c85a533533fa1ab0596",
+      "content_id": "rayvan-forge-346b487f647a9a64",
+      "started_at": "2027-01-02T17:27:59.142408+00:00",
+      "expires_at": "2027-01-02T23:27:59.142408+00:00",
+      "outcome": "accepted",
+      "video_id": "CUHL8hhSiNA",
+      "updated_at": "2027-01-02T17:28:00.471017+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T17:08:00.581982+00:00",
+  "last_preflight_at": "2027-01-02T17:25:22.837572+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T17:09:58.617393+00:00",
+    "at": "2027-01-02T17:28:01.241604+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -41603,7 +41744,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T17:09:58.617334+00:00",
+    "at": "2027-01-02T17:28:01.241522+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -41614,21 +41755,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T17:09:58.617383+00:00",
+    "at": "2027-01-02T17:28:01.241591+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T17:08:32.658537+00:00",
+    "at": "2027-01-02T17:25:54.983940+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-openrouter-2aba687d454c57ddea0e",
-    "video_url": "https://www.youtube.com/watch?v=ssjw_z9jGi8",
+    "content_id": "rayvan-forge-346b487f647a9a64",
+    "video_url": "https://www.youtube.com/watch?v=CUHL8hhSiNA",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T17:09:58.616345+00:00",
+    "at": "2027-01-02T17:28:01.240289+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -41640,7 +41781,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T17:09:58.617091+00:00",
+    "at": "2027-01-02T17:28:01.241334+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
@@ -41671,210 +41812,9 @@
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
         "approved": 1,
-        "background_preflight_rejected": 2,
-        "background_review_gaps": [
-          {
-            "content_id": "rayvan-forge-346b487f647a9a64",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
-                    "visual": "otter",
-                    "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water sho",
-                    "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where wa"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 1
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
-                    "visual": "otter",
-                    "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every",
-                    "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly fro"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 2
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
-                    "visual": "otter",
-                    "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn ",
-                    "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft'"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 3
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
-                    "visual": "otter",
-                    "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall abov",
-                    "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wa"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 4
-              }
-            ],
-            "publication_approval": false,
-            "reason": "missing_backgrounds",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-forge-346b487f647a9a64",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
-                  "visual": "otter",
-                  "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
-                  "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been."
-                },
-                {
-                  "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
-                  "visual": "otter",
-                  "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
-                  "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast."
-                },
-                {
-                  "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
-                  "visual": "otter",
-                  "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
-                  "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam."
-                },
-                {
-                  "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
-                  "visual": "otter",
-                  "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
-                  "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above."
-                }
-              ],
-              "title": "The Otter and the Floating Boats"
-            }
-          },
-          {
-            "content_id": "rayvan-forge-54c6494240cf3811",
-            "missing_shots": [
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
-                    "visual": "otter",
-                    "visual_intent": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
-                    "visual_prompt": "otter: Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bu"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 1
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
-                    "visual": "otter",
-                    "visual_intent": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
-                    "visual_prompt": "otter: Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace."
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 2
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
-                    "visual": "otter",
-                    "visual_intent": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
-                    "visual_prompt": "otter: He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling f"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 3
-              },
-              {
-                "authored_context": {
-                  "authored_fields": {
-                    "speech": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
-                    "visual": "otter",
-                    "visual_intent": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that ",
-                    "visual_prompt": "otter: Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbou"
-                  },
-                  "review_only": true,
-                  "source": "unmodified_story_input",
-                  "source_beat_found": true
-                },
-                "reason": "scene_unresolved",
-                "shot": 4
-              }
-            ],
-            "publication_approval": false,
-            "reason": "missing_backgrounds",
-            "semantic_quality": "not_verified",
-            "shot_count": 4,
-            "story_context": {
-              "content_id": "rayvan-forge-54c6494240cf3811",
-              "genre": "fiction",
-              "story_beats": [
-                {
-                  "speech": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
-                  "visual": "otter",
-                  "visual_intent": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
-                  "visual_prompt": "otter: Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles."
-                },
-                {
-                  "speech": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
-                  "visual": "otter",
-                  "visual_intent": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
-                  "visual_prompt": "otter: Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace."
-                },
-                {
-                  "speech": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
-                  "visual": "otter",
-                  "visual_intent": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
-                  "visual_prompt": "otter: He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam."
-                },
-                {
-                  "speech": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
-                  "visual": "otter",
-                  "visual_intent": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
-                  "visual_prompt": "otter: Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night."
-                }
-              ],
-              "title": "The Otter and the Upward Falls"
-            }
-          }
-        ],
-        "considered": 3,
+        "background_preflight_rejected": 0,
+        "background_review_gaps": [],
+        "considered": 1,
         "duration_rejected": 0,
         "not_ready": 0,
         "policy_rejected": {},
