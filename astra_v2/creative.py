@@ -587,6 +587,17 @@ def make_candidate(path, excluded_ids, excluded_titles):
                 {k: portfolio_slot[k] for k in
                  ("pillar", "format", "style_pack", "hook_type")},
                 sort_keys=True))
+    # 45-60s experiment: prefer stories whose narration predicts an
+    # in-band runtime; shorter supply stays as fallback (never excluded,
+    # never padded) so live uploads continue if in-band supply fails a
+    # later gate. Serialised preload keeps episode order untouched.
+    if not serialized_preload:
+        from astra_v2.duration_ordering import (
+            order_candidates_by_duration_band)
+        premium_stories, duration_summary = (
+            order_candidates_by_duration_band(premium_stories))
+        print("ASTRA_DURATION_ORDER=" + json.dumps(
+            duration_summary, sort_keys=True))
     from astra_v2.publication_quality import publication_rejection
     selection = {"considered": 0, "not_ready": 0, "policy_rejected": {},
                  "already_seen": 0, "duration_rejected": 0,
