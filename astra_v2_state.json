@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 7,
-  "confirmed_today": 6,
+  "confirmed_today": 7,
   "last_attempt_at": "2027-01-02T07:30:03.743717+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19337,18 +19337,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "zWfesr23LBY": {
-      "content_id": "rayvan-forge-cfba6f77301fcdd2",
+    },
+    "rayvan-forge-cfba6f77301fcdd2": {
+      "video_id": "zWfesr23LBY",
+      "confirmed_at": "2027-01-02T07:32:10.579896+00:00",
       "title": "The Squirrel and the Early Echo",
-      "day": "2027-01-02",
-      "attempt_id": "751d86932e5847418b315ed308d2da57",
-      "uploaded_at": "2027-01-02T07:30:05.245062+00:00",
-      "expires_at": "2027-01-05T07:30:05.245064+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T07:30:05.245062+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "52ecd49c8964d23665a207ecb2b98644db5072d3356db5d3cd5845ef6070b039",
       "story_beats": [
@@ -19401,9 +19397,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39568,7 +39565,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T07:24:13.514869+00:00",
+  "last_reconciliation_at": "2027-01-02T07:32:10.200439+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T00:21:18.349323+00:00",

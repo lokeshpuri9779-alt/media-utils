@@ -17429,6 +17429,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-cfba6f77301fcdd2",
+      "video_id": "zWfesr23LBY",
+      "confirmed_at": "2027-01-02T07:32:10.579896+00:00",
+      "title": "The Squirrel and the Early Echo",
+      "plot_fingerprint": "52ecd49c8964d23665a207ecb2b98644db5072d3356db5d3cd5845ef6070b039",
+      "story_beats": [
+        {
+          "headline": "THE ECHO ANSWERED FIRST",
+          "speech": "On the mountain path, an echo answered Tansy the squirrel before she called, repeating words she had not yet spoken. Pine branches swayed although the air felt still.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: On the mountain path, an echo answered Tansy the squirrel before she called, repeating words she had not yet spoken. Pine branches swayed although the air felt still.",
+          "visual_intent": "On the mountain path, an echo answered Tansy the squirrel before she called, repeating words she had not yet spoken. Pine branches swayed although the air felt still.",
+          "label": "ECHO TOO EARLY",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "IT KNEW HER PLANS",
+          "speech": "The voice announced her picnic spot aloud, and loose stones rattled down exactly where she had planned to sit. Her picnic basket tipped beside the path.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: The voice announced her picnic spot aloud, and loose stones rattled down exactly where she had planned to sit. Her picnic basket tipped beside the path.",
+          "visual_intent": "The voice announced her picnic spot aloud, and loose stones rattled down exactly where she had planned to sit. Her picnic basket tipped beside the path.",
+          "label": "IT WARNED HER",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A HOLLOW ROCK",
+          "speech": "Tansy traced the sound to a hollow rock where wind through a crack replayed yesterday's picnic chatter in fragments. Old carvings ringed the rock's dark opening.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Tansy traced the sound to a hollow rock where wind through a crack replayed yesterday's picnic chatter in fragments. Old carvings ringed the rock's dark opening.",
+          "visual_intent": "Tansy traced the sound to a hollow rock where wind through a crack replayed yesterday's picnic chatter in fragments. Old carvings ringed the rock's dark opening.",
+          "label": "THE HOLLOW ROCK",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SAFER PICNIC",
+          "speech": "She chose the sheltered ledge instead, marked the loose stones with ribbons, and picnicked while the rock murmured harmlessly. The valley spread golden below her ledge.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: She chose the sheltered ledge instead, marked the loose stones with ribbons, and picnicked while the rock murmured harmlessly. The valley spread golden below her ledge.",
+          "visual_intent": "She chose the sheltered ledge instead, marked the loose stones with ribbons, and picnicked while the rock murmured harmlessly. The valley spread golden below her ledge.",
+          "label": "SAFE LEDGE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
