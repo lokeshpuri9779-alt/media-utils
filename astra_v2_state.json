@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 19,
+  "attempts": 20,
   "confirmed_today": 19,
-  "last_attempt_at": "2027-01-02T15:59:20.677020+00:00",
+  "last_attempt_at": "2027-01-02T16:18:29.020936+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -20173,7 +20173,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "qSEtKyWCuTw": {
+      "content_id": "rayvan-forge-9cba1bf1aa79458a",
+      "title": "The Fox and the Yesterday Well",
+      "day": "2027-01-02",
+      "attempt_id": "761ab42fa53b4b65b4a7ffce605894d4",
+      "uploaded_at": "2027-01-02T16:18:31.293021+00:00",
+      "expires_at": "2027-01-05T16:18:31.293024+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "1196f021044d5a7c0af7f480f4d018dba19e397b52746ab2259e61698be01c62",
+      "story_beats": [
+        {
+          "headline": "THE WELL SHOWED YESTERDAY",
+          "speech": "Village well water reflected yesterday's market instead of the sky, and Rowan the fox saw herself buying ribbons. Market bunting fluttered in the reflected scene.",
+          "visual": "fox",
+          "visual_prompt": "fox: Village well water reflected yesterday's market instead of the sky, and Rowan the fox saw herself buying ribbons. Market bunting fluttered in the reflected scene.",
+          "visual_intent": "Village well water reflected yesterday's market instead of the sky, and Rowan the fox saw herself buying ribbons. Market bunting fluttered in the reflected scene.",
+          "label": "YESTERDAY BELOW",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "BUCKETS ROSE EMPTY",
+          "speech": "Every bucket came up empty although the reflection showed full water, and neighbours queued with growing worry. Thirsty neighbours shifted their empty jars impatiently.",
+          "visual": "fox",
+          "visual_prompt": "fox: Every bucket came up empty although the reflection showed full water, and neighbours queued with growing worry. Thirsty neighbours shifted their empty jars impatiently.",
+          "visual_intent": "Every bucket came up empty although the reflection showed full water, and neighbours queued with growing worry. Thirsty neighbours shifted their empty jars impatiently.",
+          "label": "EMPTY BUCKETS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A MIRROR UNDERWATER",
+          "speech": "Rowan lowered a lantern and spotted a fallen market mirror wedged across the well shaft, hiding the real water. Its silvered surface explained the impossible reflection.",
+          "visual": "fox",
+          "visual_prompt": "fox: Rowan lowered a lantern and spotted a fallen market mirror wedged across the well shaft, hiding the real water. Its silvered surface explained the impossible reflection.",
+          "visual_intent": "Rowan lowered a lantern and spotted a fallen market mirror wedged across the well shaft, hiding the real water. Its silvered surface explained the impossible reflection.",
+          "label": "THE FALLEN MIRROR",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WATER FOR EVERYONE",
+          "speech": "She hooked the mirror free with the bucket rope, and clear water rose for the whole village queue. Neighbours filled their jars in cheerful turns.",
+          "visual": "fox",
+          "visual_prompt": "fox: She hooked the mirror free with the bucket rope, and clear water rose for the whole village queue. Neighbours filled their jars in cheerful turns.",
+          "visual_intent": "She hooked the mirror free with the bucket rope, and clear water rose for the whole village queue. Neighbours filled their jars in cheerful turns.",
+          "label": "WELL RESTORED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40699,6 +40763,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T15:59:22.233424+00:00",
       "video_id": "OaPRNKRtbog"
+    },
+    "rayvan-forge-9cba1bf1aa79458a": {
+      "title": "The Fox and the Yesterday Well",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "1196f021044d5a7c0af7f480f4d018dba19e397b52746ab2259e61698be01c62",
+      "story_beats": [
+        {
+          "headline": "THE WELL SHOWED YESTERDAY",
+          "speech": "Village well water reflected yesterday's market instead of the sky, and Rowan the fox saw herself buying ribbons. Market bunting fluttered in the reflected scene.",
+          "visual": "fox",
+          "visual_prompt": "fox: Village well water reflected yesterday's market instead of the sky, and Rowan the fox saw herself buying ribbons. Market bunting fluttered in the reflected scene.",
+          "visual_intent": "Village well water reflected yesterday's market instead of the sky, and Rowan the fox saw herself buying ribbons. Market bunting fluttered in the reflected scene.",
+          "label": "YESTERDAY BELOW",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "BUCKETS ROSE EMPTY",
+          "speech": "Every bucket came up empty although the reflection showed full water, and neighbours queued with growing worry. Thirsty neighbours shifted their empty jars impatiently.",
+          "visual": "fox",
+          "visual_prompt": "fox: Every bucket came up empty although the reflection showed full water, and neighbours queued with growing worry. Thirsty neighbours shifted their empty jars impatiently.",
+          "visual_intent": "Every bucket came up empty although the reflection showed full water, and neighbours queued with growing worry. Thirsty neighbours shifted their empty jars impatiently.",
+          "label": "EMPTY BUCKETS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A MIRROR UNDERWATER",
+          "speech": "Rowan lowered a lantern and spotted a fallen market mirror wedged across the well shaft, hiding the real water. Its silvered surface explained the impossible reflection.",
+          "visual": "fox",
+          "visual_prompt": "fox: Rowan lowered a lantern and spotted a fallen market mirror wedged across the well shaft, hiding the real water. Its silvered surface explained the impossible reflection.",
+          "visual_intent": "Rowan lowered a lantern and spotted a fallen market mirror wedged across the well shaft, hiding the real water. Its silvered surface explained the impossible reflection.",
+          "label": "THE FALLEN MIRROR",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WATER FOR EVERYONE",
+          "speech": "She hooked the mirror free with the bucket rope, and clear water rose for the whole village queue. Neighbours filled their jars in cheerful turns.",
+          "visual": "fox",
+          "visual_prompt": "fox: She hooked the mirror free with the bucket rope, and clear water rose for the whole village queue. Neighbours filled their jars in cheerful turns.",
+          "visual_intent": "She hooked the mirror free with the bucket rope, and clear water rose for the whole village queue. Neighbours filled their jars in cheerful turns.",
+          "label": "WELL RESTORED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T16:18:29.020820+00:00",
+      "reserved_at": "2027-01-02T16:18:29.020820+00:00",
+      "expires_at": "2027-01-02T22:18:29.020820+00:00",
+      "attempt_id": "761ab42fa53b4b65b4a7ffce605894d4",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T16:18:31.292840+00:00",
+      "video_id": "qSEtKyWCuTw"
     }
   },
   "needs_review": {},
@@ -40946,15 +41074,24 @@
       "outcome": "accepted",
       "video_id": "OaPRNKRtbog",
       "updated_at": "2027-01-02T15:59:22.233424+00:00"
+    },
+    {
+      "attempt_id": "761ab42fa53b4b65b4a7ffce605894d4",
+      "content_id": "rayvan-forge-9cba1bf1aa79458a",
+      "started_at": "2027-01-02T16:18:29.020820+00:00",
+      "expires_at": "2027-01-02T22:18:29.020820+00:00",
+      "outcome": "accepted",
+      "video_id": "qSEtKyWCuTw",
+      "updated_at": "2027-01-02T16:18:31.292840+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T15:56:54.483054+00:00",
+  "last_preflight_at": "2027-01-02T16:15:47.421315+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T15:59:24.313405+00:00",
+    "at": "2027-01-02T16:18:33.491443+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -40973,7 +41110,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T15:59:24.313351+00:00",
+    "at": "2027-01-02T16:18:33.491358+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -40984,21 +41121,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T15:59:24.313396+00:00",
+    "at": "2027-01-02T16:18:33.491428+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T15:57:39.967803+00:00",
+    "at": "2027-01-02T16:16:32.900812+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-2b3bf92e01d5a40f",
-    "video_url": "https://www.youtube.com/watch?v=OaPRNKRtbog",
+    "content_id": "rayvan-forge-9cba1bf1aa79458a",
+    "video_url": "https://www.youtube.com/watch?v=qSEtKyWCuTw",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T15:59:24.312181+00:00",
+    "at": "2027-01-02T16:18:33.489930+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -41010,33 +41147,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T15:59:24.313076+00:00",
+    "at": "2027-01-02T16:18:33.491032+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 7,
+        "eligible": 6,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 168
+        "total": 167
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 168,
+        "before": 167,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 129,
+        "remaining": 128,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 129,
-        "remaining": 7
+        "pool": 128,
+        "remaining": 6
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
