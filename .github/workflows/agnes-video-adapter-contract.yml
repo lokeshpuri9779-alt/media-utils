@@ -1,0 +1,35 @@
+name: Agnes video adapter contract
+
+on:
+  push:
+    paths:
+      - "astra_v2/agnes_video_adapter.py"
+      - "tests/test_agnes_video_adapter.py"
+      - ".github/workflows/agnes-video-adapter-contract.yml"
+  pull_request:
+    paths:
+      - "astra_v2/agnes_video_adapter.py"
+      - "tests/test_agnes_video_adapter.py"
+      - ".github/workflows/agnes-video-adapter-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ASTRA_AGNES_VIDEO_ENABLED: "0"
+      ASTRA_AGNES_FREE_CONFIRMED: "0"
+      AGNES_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile adapter and tests
+        run: python -m py_compile astra_v2/agnes_video_adapter.py tests/test_agnes_video_adapter.py
+      - name: Run mocked HTTP contract tests
+        run: python -m unittest tests.test_agnes_video_adapter -v

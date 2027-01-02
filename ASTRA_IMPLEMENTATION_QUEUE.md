@@ -170,3 +170,9 @@ Design and acceptance criteria: [docs/ASTRA_NEW_TECHNOLOGY_INTEGRATIONS.md](docs
 [x] Add regression tests proving the creative exemption works only when all editorial flags match and factual lanes cannot claim it.
 [x] Acceptance workflow passed (run 52230555502; compile + 18 tests).
 [ ] Inspect a newly scheduled batch artifact after this change; verify manifest classification, source policy, ffprobe and acceptance report against the actual MP4. Review eligibility is not publication approval.
+
+## Agnes Free Video Generator — isolated evaluation (2026-12-29)
+
+[~] Verify upstream MIT license, API endpoints, key requirement, documented model/frame limits, and provider's free-tier claims. Record an isolated ASTRA integration plan; keep provider disabled and out of scheduled/publishing workflows. [ ] Add mocked adapter contract tests. [ ] Run one manually triggered clip canary only after a valid key is supplied and the user authorizes its use. [ ] Validate ASTRA narration, captions, provenance, renderer acceptance, and human visual review before any production consideration.
+
+See [docs/AGNES_FREE_VIDEO_ASTRA_EVALUATION.md](docs/AGNES_FREE_VIDEO_ASTRA_EVALUATION.md).
