@@ -143,6 +143,14 @@ def bridge_supply(candidates: list[dict], history: list[dict] | None = None,
                              "reason": "insufficient quota budget estimate"})
             continue
         units_reserved += upload_units_estimate
+        # Preserve the gate evidence this bridge actually verified, plus
+        # the rendered artifact identity when the candidate carries it,
+        # so a signed publish manifest can be built from the queue
+        # without re-trusting unverified claims.  Missing hash/duration
+        # stays missing (manifest admission then fails closed); planned
+        # target_seconds is never passed off as a rendered duration.
+        content_hash = cand.get("content_sha256") or cand.get("sha256")
+        duration = cand.get("duration_s")
         queue.append({
             "title": cand.get("title"), "lane": scored["lane"],
             "premise": cand.get("premise"),
@@ -154,6 +162,22 @@ def bridge_supply(candidates: list[dict], history: list[dict] | None = None,
             "published": False, "publisher_eligible": False,
             "review_required": True,
             "quota_units_estimate": upload_units_estimate,
+            "gates": {
+                "media_qa": True,
+                "originality": True,
+                "copyright_attestation": True,
+                "factual_sources": True if (
+                    cand.get("sources") or cand.get("source_pack"))
+                    else "not_applicable",
+                "dedupe": True,
+            },
+            "content_sha256": content_hash if (
+                isinstance(content_hash, str)
+                and len(content_hash) == 64) else None,
+            "duration_s": duration if isinstance(
+                duration, (int, float)) else None,
+            "motion_qa": cand.get("motion_qa") if isinstance(
+                cand.get("motion_qa"), dict) else None,
             "next_step": "signed authorisation chain: independent review -> "
                          "editorial -> AV QA -> production approval -> "
                          "release + single-upload authorisation",

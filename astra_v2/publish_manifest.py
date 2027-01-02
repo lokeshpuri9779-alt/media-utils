@@ -232,3 +232,74 @@ def verify_authorisation(
         "publisher_eligible": False,
         "reasons": reasons,
     }
+
+
+def build_manifest_from_bridge_queue(
+    bridge_result: dict,
+    *,
+    quota_budget_units: int = 0,
+    shorts_cap: int = 9,
+    long_cap: int = 1,
+    per_lane_cap: int = 2,
+    upload_units_estimate: int = DEFAULT_UPLOAD_UNITS_ESTIMATE,
+) -> dict:
+    """Build a manifest from a nine-lane supply-bridge queue result.
+
+    Only entries still ``awaiting_signed_authorisation`` with explicit
+    ``approved``/``publisher_eligible`` False are converted; anything
+    else is rejected by name rather than silently dropped, so a queue
+    that was tampered with or already approved cannot slip through.
+    Gate evidence, content hash and rendered duration must be present
+    on the queue entry (the bridge preserves what it verified);
+    ``build_manifest`` re-validates every gate and cap fail-closed.
+    """
+    entries: list[dict] = []
+    pre_rejected: list[dict] = []
+    queue = bridge_result.get("queue") if isinstance(bridge_result, dict) else None
+    if not isinstance(queue, list):
+        queue = []
+        pre_rejected.append({"package_id": None,
+                             "reasons": ["bridge_queue_missing"]})
+    if isinstance(bridge_result, dict) and \
+            bridge_result.get("publisher_eligible") is not False:
+        pre_rejected.append({"package_id": None,
+                             "reasons": ["bridge_result_publisher_eligible"]})
+        queue = []
+    for item in queue:
+        if not isinstance(item, dict):
+            pre_rejected.append({"package_id": None,
+                                 "reasons": ["queue_entry_not_a_dict"]})
+            continue
+        pid = _package_id(item)
+        reasons = []
+        if item.get("status") != MANIFEST_STATUS_AWAITING:
+            reasons.append(f"queue_status_not_awaiting:{item.get('status')}")
+        if item.get("approved") is not False:
+            reasons.append("queue_entry_approved_not_false")
+        if item.get("publisher_eligible") is not False:
+            reasons.append("queue_entry_publisher_eligible_not_false")
+        if reasons:
+            pre_rejected.append({"package_id": pid or None,
+                                 "reasons": reasons})
+            continue
+        entries.append({
+            "package_id": pid,
+            "kind": item.get("kind") or "short",
+            "lane": item.get("lane"),
+            "content_sha256": item.get("content_sha256"),
+            "duration_s": item.get("duration_s"),
+            "gates": item.get("gates"),
+            "motion_qa": item.get("motion_qa"),
+        })
+    manifest = build_manifest(
+        entries,
+        quota_budget_units=quota_budget_units,
+        shorts_cap=shorts_cap,
+        long_cap=long_cap,
+        per_lane_cap=per_lane_cap,
+        upload_units_estimate=upload_units_estimate,
+    )
+    if pre_rejected:
+        manifest["rejected"] = pre_rejected + manifest["rejected"]
+        manifest["manifest_sha256"] = manifest_hash(manifest)
+    return manifest

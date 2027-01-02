@@ -113,3 +113,32 @@ class TestSupplyBridge(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestQueuePreservesManifestEvidence(unittest.TestCase):
+    def test_gate_evidence_hash_and_duration_preserved(self):
+        result = bridge_supply(
+            [cand(content_sha256="b" * 64, duration_s=47)],
+            quota_budget_units=10000)
+        entry = result["queue"][0]
+        self.assertEqual(entry["content_sha256"], "b" * 64)
+        self.assertEqual(entry["duration_s"], 47)
+        self.assertEqual(entry["gates"], {
+            "media_qa": True, "originality": True,
+            "copyright_attestation": True,
+            "factual_sources": "not_applicable", "dedupe": True})
+
+    def test_missing_artifact_identity_stays_missing(self):
+        result = bridge_supply([cand()], quota_budget_units=10000)
+        entry = result["queue"][0]
+        self.assertIsNone(entry["content_sha256"])
+        self.assertIsNone(entry["duration_s"])
+        self.assertNotEqual(entry["duration_s"], entry["target_seconds"])
+
+    def test_factual_lane_records_sources_gate_true(self):
+        result = bridge_supply(
+            [cand(lane="science_explained", title="Why the sky is blue",
+                  premise="Air scatters blue light most",
+                  sources=[{"title": "source"}])],
+            quota_budget_units=10000)
+        self.assertIs(result["queue"][0]["gates"]["factual_sources"], True)

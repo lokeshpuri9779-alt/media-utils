@@ -43,3 +43,16 @@ sign-off becomes one signature over an exact manifest.
   current stage.
 - Long-form stays a separate pipeline until a signed compile is published
   and measured; compiles need new bridge narration (reused-content gate).
+
+## Bridge queue wiring (2027-01-02)
+
+`build_manifest_from_bridge_queue` builds a manifest directly from a
+nine-lane supply-bridge result. The bridge queue now preserves the gate
+evidence it verified (media QA, originality, copyright attestation,
+factual sources or explicit not-applicable, dedupe) plus the rendered
+artifact's `content_sha256`, `duration_s` and `motion_qa` when the
+candidate carries them; missing identity stays missing and manifest
+admission fails closed. Only entries still
+`awaiting_signed_authorisation` with `approved`/`publisher_eligible`
+explicitly `False` convert — anything else is rejected by name. Planned
+`target_seconds` is never treated as a rendered duration.
