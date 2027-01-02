@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 13,
+  "attempts": 14,
   "confirmed_today": 13,
-  "last_attempt_at": "2027-01-02T10:25:35.138906+00:00",
+  "last_attempt_at": "2027-01-02T12:54:14.729659+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19723,7 +19723,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "c8eTCQSY7Ok": {
+      "content_id": "rayvan-forge-267887885c80418e",
+      "title": "The Rabbit and the Prints Ahead",
+      "day": "2027-01-02",
+      "attempt_id": "7659166738864631a80e1ae086a0728b",
+      "uploaded_at": "2027-01-02T12:54:16.700652+00:00",
+      "expires_at": "2027-01-05T12:54:16.700654+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "0863a5466e152738c3acef127a431c059966e2222376155461612a1a4cd813aa",
+      "story_beats": [
+        {
+          "headline": "PRINTS BEFORE HER FEET",
+          "speech": "Fresh pawprints appeared in the snow ahead of Hazel the rabbit, always one hop beyond wherever she landed. Her own trail vanished behind her quickly.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Fresh pawprints appeared in the snow ahead of Hazel the rabbit, always one hop beyond wherever she landed. Her own trail vanished behind her quickly.",
+          "visual_intent": "Fresh pawprints appeared in the snow ahead of Hazel the rabbit, always one hop beyond wherever she landed. Her own trail vanished behind her quickly.",
+          "label": "PRINTS AHEAD",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRAIL CLIMBED STEEPER",
+          "speech": "Following them upward, Hazel reached a slope too steep to descend safely as the mountain wind began to rise. Snow squeaked beneath her trembling hind paws.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Following them upward, Hazel reached a slope too steep to descend safely as the mountain wind began to rise. Snow squeaked beneath her trembling hind paws.",
+          "visual_intent": "Following them upward, Hazel reached a slope too steep to descend safely as the mountain wind began to rise. Snow squeaked beneath her trembling hind paws.",
+          "label": "TOO STEEP BACK",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WIND CARVED THE SNOW",
+          "speech": "She realised gusts through the rocks were stamping her own earlier prints into the fresh snow ahead of her. Each gust stamped another perfect false print.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: She realised gusts through the rocks were stamping her own earlier prints into the fresh snow ahead of her. Each gust stamped another perfect false print.",
+          "visual_intent": "She realised gusts through the rocks were stamping her own earlier prints into the fresh snow ahead of her. Each gust stamped another perfect false print.",
+          "label": "WIND STAMPS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHELTER IN THE ROCKS",
+          "speech": "Hazel dug a snow shelter between the rocks, waited out the wind, and descended safely at calm dawn. Village smoke rose straight into calm air.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Hazel dug a snow shelter between the rocks, waited out the wind, and descended safely at calm dawn. Village smoke rose straight into calm air.",
+          "visual_intent": "Hazel dug a snow shelter between the rocks, waited out the wind, and descended safely at calm dawn. Village smoke rose straight into calm air.",
+          "label": "DAWN DESCENT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39781,6 +39845,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T10:25:37.241665+00:00",
       "video_id": "weS0Rc5FLl0"
+    },
+    "rayvan-forge-267887885c80418e": {
+      "title": "The Rabbit and the Prints Ahead",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "0863a5466e152738c3acef127a431c059966e2222376155461612a1a4cd813aa",
+      "story_beats": [
+        {
+          "headline": "PRINTS BEFORE HER FEET",
+          "speech": "Fresh pawprints appeared in the snow ahead of Hazel the rabbit, always one hop beyond wherever she landed. Her own trail vanished behind her quickly.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Fresh pawprints appeared in the snow ahead of Hazel the rabbit, always one hop beyond wherever she landed. Her own trail vanished behind her quickly.",
+          "visual_intent": "Fresh pawprints appeared in the snow ahead of Hazel the rabbit, always one hop beyond wherever she landed. Her own trail vanished behind her quickly.",
+          "label": "PRINTS AHEAD",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRAIL CLIMBED STEEPER",
+          "speech": "Following them upward, Hazel reached a slope too steep to descend safely as the mountain wind began to rise. Snow squeaked beneath her trembling hind paws.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Following them upward, Hazel reached a slope too steep to descend safely as the mountain wind began to rise. Snow squeaked beneath her trembling hind paws.",
+          "visual_intent": "Following them upward, Hazel reached a slope too steep to descend safely as the mountain wind began to rise. Snow squeaked beneath her trembling hind paws.",
+          "label": "TOO STEEP BACK",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WIND CARVED THE SNOW",
+          "speech": "She realised gusts through the rocks were stamping her own earlier prints into the fresh snow ahead of her. Each gust stamped another perfect false print.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: She realised gusts through the rocks were stamping her own earlier prints into the fresh snow ahead of her. Each gust stamped another perfect false print.",
+          "visual_intent": "She realised gusts through the rocks were stamping her own earlier prints into the fresh snow ahead of her. Each gust stamped another perfect false print.",
+          "label": "WIND STAMPS",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHELTER IN THE ROCKS",
+          "speech": "Hazel dug a snow shelter between the rocks, waited out the wind, and descended safely at calm dawn. Village smoke rose straight into calm air.",
+          "visual": "rabbit",
+          "visual_prompt": "rabbit: Hazel dug a snow shelter between the rocks, waited out the wind, and descended safely at calm dawn. Village smoke rose straight into calm air.",
+          "visual_intent": "Hazel dug a snow shelter between the rocks, waited out the wind, and descended safely at calm dawn. Village smoke rose straight into calm air.",
+          "label": "DAWN DESCENT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T12:54:14.729582+00:00",
+      "reserved_at": "2027-01-02T12:54:14.729582+00:00",
+      "expires_at": "2027-01-02T18:54:14.729582+00:00",
+      "attempt_id": "7659166738864631a80e1ae086a0728b",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T12:54:16.700529+00:00",
+      "video_id": "c8eTCQSY7Ok"
     }
   },
   "needs_review": {},
@@ -39974,15 +40102,24 @@
       "outcome": "accepted",
       "video_id": "weS0Rc5FLl0",
       "updated_at": "2027-01-02T10:25:37.241665+00:00"
+    },
+    {
+      "attempt_id": "7659166738864631a80e1ae086a0728b",
+      "content_id": "rayvan-forge-267887885c80418e",
+      "started_at": "2027-01-02T12:54:14.729582+00:00",
+      "expires_at": "2027-01-02T18:54:14.729582+00:00",
+      "outcome": "accepted",
+      "video_id": "c8eTCQSY7Ok",
+      "updated_at": "2027-01-02T12:54:16.700529+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T10:23:16.981388+00:00",
+  "last_preflight_at": "2027-01-02T12:52:18.463782+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T10:25:38.967321+00:00",
+    "at": "2027-01-02T12:54:18.787645+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -39999,9 +40136,9 @@
     "oauth_tests": "success",
     "layer_tests": "success"
   },
-  "last_feedback_attempt_at": "2027-01-02T00:21:18.349323+00:00",
+  "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T10:25:38.967239+00:00",
+    "at": "2027-01-02T12:54:18.787573+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -40012,21 +40149,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T10:25:38.967308+00:00",
+    "at": "2027-01-02T12:54:18.787633+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T10:23:50.126400+00:00",
+    "at": "2027-01-02T12:53:05.029227+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-e88d141b958ed35e",
-    "video_url": "https://www.youtube.com/watch?v=weS0Rc5FLl0",
+    "content_id": "rayvan-forge-267887885c80418e",
+    "video_url": "https://www.youtube.com/watch?v=c8eTCQSY7Ok",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T10:25:38.965944+00:00",
+    "at": "2027-01-02T12:54:18.786444+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -40038,33 +40175,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T10:25:38.966919+00:00",
+    "at": "2027-01-02T12:54:18.787276+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 11,
+        "eligible": 10,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 172
+        "total": 171
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 172,
+        "before": 171,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 133,
+        "remaining": 132,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 133,
-        "remaining": 11
+        "pool": 132,
+        "remaining": 10
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
@@ -40386,16 +40523,16 @@
   "last_reconciliation_at": "2027-01-02T10:28:13.416205+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
-    "checked_at": "2027-01-02T00:21:18.349323+00:00",
+    "checked_at": "2027-01-02T12:53:05.341701+00:00",
     "status": "error",
     "stage": "refresh_performance",
     "error_type": "RuntimeError"
   },
   "feedback_health": {
     "status": "error",
-    "last_attempt_at": "2027-01-02T00:21:18.451920+00:00",
+    "last_attempt_at": "2027-01-02T12:53:05.451095+00:00",
     "last_success_at": "",
-    "consecutive_failures": 2,
+    "consecutive_failures": 3,
     "analytics_status": "unknown",
     "videos_updated": 0,
     "queries_succeeded": 0,
