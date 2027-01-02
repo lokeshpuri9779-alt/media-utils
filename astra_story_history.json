@@ -18561,6 +18561,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-54c6494240cf3811",
+      "video_id": "5HmaELS_W9E",
+      "confirmed_at": "2027-01-02T17:39:02.679234+00:00",
+      "title": "BUBBLES CLIMBED THE FALLS: The Otter and the Upward Falls #Shorts",
+      "plot_fingerprint": "c6f2f291a48a6dcee0ca9ceb70ec32731d25b74a83b67086ca89da88bffc0ac0",
+      "story_beats": [
+        {
+          "headline": "BUBBLES CLIMBED THE FALLS",
+          "speech": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+          "visual_intent": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+          "label": "NOTES RISING",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "EVERY NOTE BLANK",
+          "speech": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+          "visual_intent": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+          "label": "BLANK NOTES",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "INK IN THE POOL",
+          "speech": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+          "visual": "otter",
+          "visual_prompt": "otter: He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+          "visual_intent": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+          "label": "THE SUNKEN BOTTLE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MESSAGE RECOVERED",
+          "speech": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+          "visual_intent": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+          "label": "WARNING DELIVERED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
