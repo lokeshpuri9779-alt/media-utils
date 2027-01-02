@@ -67,3 +67,15 @@ enforces quota headroom, the kill switch and duplicate-receipt
 protection. Defaults are safe (no quota, kill switch engaged), so a
 forgotten argument cannot publish. It never uploads; the existing
 publisher still owns quota reservation, the upload and the receipt.
+
+## Batch preflight (report-only)
+
+`preflight_manifest_packages(...)` runs the publisher-side
+re-verification for every package in manifest order and simulates quota
+consumption, so a batch that would exhaust the day's quota mid-way (or
+hit the kill switch, a byte-hash mismatch or a duplicate receipt) is
+visible before any upload starts. Defaults are safe — no quota, kill
+switch engaged, no hashes supplied — so a bare call blocks everything
+with named reasons. It is report-only: it never uploads or approves,
+`publisher_eligible` stays `False`, and the publisher must still
+re-verify each package at upload time and write back its receipt.

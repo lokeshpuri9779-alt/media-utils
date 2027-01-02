@@ -250,3 +250,53 @@ class PublisherReverifyTests(unittest.TestCase):
         result = self.reverify()
         self.assertFalse(result["may_publish"])
         self.assertIn("authorisation:authorisation_revoked", result["reasons"])
+
+
+class PreflightManifestPackagesTests(unittest.TestCase):
+    def setUp(self):
+        self.manifest = build_manifest([short(), long_video()],
+                                       quota_budget_units=10000)
+        self.auth = authorisation(self.manifest)
+
+    def preflight(self, **overrides):
+        kwargs = dict(
+            actual_content_sha256_by_package={"pkg-1": HASH, "long-1": HASH},
+            quota_remaining_units=10000,
+            kill_switch_engaged=False, now=NOW)
+        kwargs.update(overrides)
+        from astra_v2.publish_manifest import preflight_manifest_packages
+        return preflight_manifest_packages(self.manifest, self.auth, **kwargs)
+
+    def test_all_packages_may_publish_and_quota_simulated(self):
+        result = self.preflight()
+        self.assertTrue(result["report_only"])
+        self.assertFalse(result["publisher_eligible"])
+        self.assertEqual(result["may_publish_package_ids"],
+                         ["pkg-1", "long-1"])
+        self.assertEqual(result["blocked_package_ids"], [])
+        self.assertEqual(result["quota_remaining_units_after"], 10000 - 3200)
+
+    def test_safe_defaults_block_everything(self):
+        from astra_v2.publish_manifest import preflight_manifest_packages
+        result = preflight_manifest_packages(self.manifest, self.auth, now=NOW)
+        self.assertEqual(result["may_publish_package_ids"], [])
+        self.assertEqual(result["blocked_package_ids"], ["pkg-1", "long-1"])
+        for verdict in result["verdicts"]:
+            self.assertIn("kill_switch_engaged", verdict["reasons"])
+            self.assertIn("content_hash_mismatch", verdict["reasons"])
+
+    def test_quota_exhaustion_visible_mid_batch(self):
+        result = self.preflight(quota_remaining_units=1600)
+        self.assertEqual(result["may_publish_package_ids"], ["pkg-1"])
+        self.assertEqual(result["blocked_package_ids"], ["long-1"])
+        self.assertIn("quota_insufficient", result["verdicts"][1]["reasons"])
+        self.assertEqual(result["quota_remaining_units_after"], 0)
+
+    def test_already_published_and_wrong_bytes_block_named(self):
+        result = self.preflight(
+            actual_content_sha256_by_package={"pkg-1": "b" * 64,
+                                              "long-1": HASH},
+            already_published_package_ids=["long-1"])
+        self.assertEqual(result["may_publish_package_ids"], [])
+        self.assertIn("content_hash_mismatch", result["verdicts"][0]["reasons"])
+        self.assertIn("already_published", result["verdicts"][1]["reasons"])
