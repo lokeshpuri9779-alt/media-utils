@@ -17173,6 +17173,82 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-bfbe5593c2da3487207a",
+      "video_id": "Q36U0cc37r8",
+      "confirmed_at": "2027-01-02T00:24:43.335709+00:00",
+      "title": "The Fox and the Frosted Key",
+      "plot_fingerprint": "e2e2d3b016b1e38604d3fb8e2094dcc74cb64885f72bc3277d49723e024c038c",
+      "story_beats": [
+        {
+          "headline": "Frost creeps across the garden path",
+          "speech": "Barnaby froze. \"The gate is icing shut.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox standing at the edge of a frosted garden path, nose twitching as thin white ice spreads across the stone toward a metal garden gate. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby spots the brass key",
+          "speech": "Ears forward. \"There it is.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox crouching low beside a frosted flowerbed in the garden, staring at a small brass key half-buried in the icy soil near the gate. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby paws at the frozen ground",
+          "speech": "Paws scrape. \"Come out.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox digging with its front paws into hard frosted soil in the garden, small chips of ice flying as it works toward the buried brass key. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Ice cracks under Barnaby's weight",
+          "speech": "A sharp crack. \"Hold.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox pausing mid-dig in the garden as a thin web of ice cracks across the frosted path beneath its paws, the brass key still just out of reach. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby grips the key in his jaws",
+          "speech": "Got it. \"Got it.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox standing in the frosted garden, the brass key held gently between its teeth, eyes fixed on the iced-over garden gate lock. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Barnaby unlocks the gate before the frost seals it",
+          "speech": "Click. \"Open.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox nudging the brass key into the garden gate lock, the metal turning as frost creeps across the latch behind it. Environment tag: garden.",
+          "story_environment": "garden",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
