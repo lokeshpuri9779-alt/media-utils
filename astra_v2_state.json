@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 24,
-  "confirmed_today": 23,
+  "confirmed_today": 24,
   "last_attempt_at": "2027-01-02T17:27:59.142523+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -20462,18 +20462,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "CUHL8hhSiNA": {
-      "content_id": "rayvan-forge-346b487f647a9a64",
+    },
+    "rayvan-forge-346b487f647a9a64": {
+      "video_id": "CUHL8hhSiNA",
+      "confirmed_at": "2027-01-02T17:30:47.691848+00:00",
       "title": "BOATS ROSE WITHOUT WATER: The Otter and the Floating Boats #Shorts",
-      "day": "2027-01-02",
-      "attempt_id": "782d64ac63a34c85a533533fa1ab0596",
-      "uploaded_at": "2027-01-02T17:28:00.471175+00:00",
-      "expires_at": "2027-01-05T17:28:00.471177+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T17:28:00.471175+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "8838a9f65e92b4b1ea91186fa5b23cca7c292adc2764172ec8fa4bb664bea065",
       "story_beats": [
@@ -20528,9 +20524,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -41825,7 +41822,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T17:12:14.492702+00:00",
+  "last_reconciliation_at": "2027-01-02T17:30:47.121597+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T12:53:05.341701+00:00",

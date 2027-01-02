@@ -18501,6 +18501,66 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-346b487f647a9a64",
+      "video_id": "CUHL8hhSiNA",
+      "confirmed_at": "2027-01-02T17:30:47.691848+00:00",
+      "title": "BOATS ROSE WITHOUT WATER: The Otter and the Floating Boats #Shorts",
+      "plot_fingerprint": "8838a9f65e92b4b1ea91186fa5b23cca7c292adc2764172ec8fa4bb664bea065",
+      "story_beats": [
+        {
+          "headline": "BOATS ROSE WITHOUT WATER",
+          "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+          "visual": "otter",
+          "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+          "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+          "label": "TIDE GONE, BOATS UP",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "otter": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "ROPES SANG IN THE WIND",
+          "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+          "visual": "otter",
+          "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+          "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+          "label": "ROPES STRAINING",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "AIR TRAPPED BELOW",
+          "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+          "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+          "label": "TRAPPED AIR",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A GENTLE LANDING",
+          "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+          "visual": "otter",
+          "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+          "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+          "label": "SAFE IN THE MUD",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
