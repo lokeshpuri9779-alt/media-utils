@@ -95,7 +95,8 @@ def ease(v):
     return 1 - (1-v)**3
 
 
-def fit_text(draw, text, box, size=90, fill='white', align='center', max_lines=4):
+def fit_text(draw, text, box, size=90, fill='white', align='center', max_lines=4,
+             stroke_width=0, stroke_fill=None):
     """Wrap to measured pixels and shrink to the complete box, including height."""
     x0, y0, x1, y1 = box
     for n in range(size, 21, -2):
@@ -115,7 +116,8 @@ def fit_text(draw, text, box, size=90, fill='white', align='center', max_lines=4
         bb = draw.multiline_textbbox((0,0), result, font=f, spacing=int(n*.16))
         if len(lines) <= max_lines and bb[2]-bb[0] <= x1-x0 and bb[3]-bb[1] <= y1-y0:
             draw.multiline_text(((x0+x1)/2, (y0+y1)/2), result, font=f,
-                                fill=fill, anchor='mm', align=align, spacing=int(n*.16))
+                                fill=fill, anchor='mm', align=align, spacing=int(n*.16),
+                                stroke_width=stroke_width, stroke_fill=stroke_fill)
             return
     raise ValueError('Text cannot fit safely: '+str(text)[:60])
 
@@ -1376,6 +1378,38 @@ def _caption_chunks_for_shot(shot):
     return segment_for_captions(speech, max_words=7, max_chars=42)
 
 
+def _draw_caption_band(im, box, radius):
+    """Composite the shared 70%-transparent caption band onto a frame.
+
+    Lokesh's spec (2027-01-01): caption background 70% transparent
+    (alpha 77/255, astra_v2.caption_style). The live Studio formats
+    previously drew opaque RGB bands, so the spec never reached
+    published Shorts. Pillow's ImageDraw replaces pixels instead of
+    blending, so composite an overlay over just the band region and
+    paste it back in place: frame mode (RGB for the encoder) and the
+    caller's ImageDraw binding stay valid. Readability over bright
+    scenes is carried by the caption text stroke, per caption_style.
+    """
+    try:
+        from astra_v2.caption_style import CAPTION_BG_RGBA
+    except Exception:
+        CAPTION_BG_RGBA = (18, 16, 28, 77)
+    x0, y0, x1, y1 = (int(v) for v in box)
+    x0, y0 = max(0, x0), max(0, y0)
+    x1, y1 = min(im.width, x1 + 1), min(im.height, y1 + 1)
+    if x1 <= x0 or y1 <= y0:
+        return im
+    region = im.crop((x0, y0, x1, y1)).convert('RGBA')
+    overlay = Image.new('RGBA', region.size, (0, 0, 0, 0))
+    ImageDraw.Draw(overlay).rounded_rectangle(
+        (0, 0, region.width - 1, region.height - 1),
+        radius=radius, fill=CAPTION_BG_RGBA)
+    region.alpha_composite(overlay)
+    im.paste(region.convert(im.mode if im.mode in ('RGB', 'RGBA') else 'RGB'),
+             (x0, y0))
+    return im
+
+
 def caption_qa_report(plan):
     """Prove every narrated Studio shot has readable, fully covering burned-in caption phrases."""
     failures = []
@@ -1403,6 +1437,8 @@ def caption_qa_report(plan):
         "burned_in": True,
         "timing": "scene_voice_window_phrase_progress",
         "style": "native_shorts_floating_captions",
+        "caption_band_bg_transparency": 0.70,
+        "caption_band_bg_alpha": 77,
         "scene_count": total,
         "covered_scenes": total - len(failures),
         "caption_phrases": phrase_count,
@@ -1595,8 +1631,9 @@ def render_frame(plan,t,genre,total):
     if s.get('countdown') and t>s['voice_start']+dur+.1: text='YOUR TURN'
     # Caption surface also changes with the selected creative format.
     if fmt in {'cinematic_mini_doc','microfiction_cinematic'}:
-        d.rounded_rectangle((118,1530,900,1636),radius=18,fill=(5,8,14))
-        fit_text(d,text,(145,1538,874,1628),size=37,fill=(242,245,250),max_lines=2)
+        _draw_caption_band(im,(118,1530,900,1636),radius=18)
+        fit_text(d,text,(145,1538,874,1628),size=37,fill=(242,245,250),max_lines=2,
+                 stroke_width=3,stroke_fill=(0,0,0))
     elif fmt=='documentary_montage':
         # Native Shorts-style floating captions: no permanent card/strip.
         # Draw a soft shadow for legibility, then clean white text above it.
@@ -1605,11 +1642,13 @@ def render_frame(plan,t,genre,total):
                  size=46,fill=(0,0,0),max_lines=2)
         fit_text(d,text.upper(),shadow_box,size=46,fill='white',max_lines=2)
     elif fmt=='animated_infographic':
-        d.rounded_rectangle((170,1450,910,1560),radius=28,fill=(8,12,23))
-        fit_text(d,text,(195,1458,885,1552),size=44,fill=accent,max_lines=2)
+        _draw_caption_band(im,(170,1450,910,1560),radius=28)
+        fit_text(d,text,(195,1458,885,1552),size=44,fill=accent,max_lines=2,
+                 stroke_width=3,stroke_fill=(0,0,0))
     else:
-        d.rounded_rectangle((126,1470,880,1578),radius=20,fill=(8,12,23))
-        fit_text(d,text,(150,1478,856,1568),size=42,fill=(242,245,250),max_lines=2)
+        _draw_caption_band(im,(126,1470,880,1578),radius=20)
+        fit_text(d,text,(150,1478,856,1568),size=42,fill=(242,245,250),max_lines=2,
+                 stroke_width=3,stroke_fill=(0,0,0))
     # Brief ink-dark cut transition rather than full-screen flashing.
     if genre != 'fiction' and index>0 and u<.13:
         transition=s.get('format_transition','cinematic')
