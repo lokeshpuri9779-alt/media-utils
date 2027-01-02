@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 9,
+  "attempts": 10,
   "confirmed_today": 9,
-  "last_attempt_at": "2027-01-02T08:20:15.878551+00:00",
+  "last_attempt_at": "2027-01-02T08:31:01.402133+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19524,7 +19524,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "xcCsC3ZjU0U": {
+      "content_id": "rayvan-forge-b3b3608204c4716a",
+      "title": "The Fox and the Whispering Leaves",
+      "day": "2027-01-02",
+      "attempt_id": "e8a5208e755543a6b8c33d998b716823",
+      "uploaded_at": "2027-01-02T08:31:02.926916+00:00",
+      "expires_at": "2027-01-05T08:31:02.926918+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "da9156bc0b2ada49ee42a8d4e72c6d65aad44bdd31d1988195379fd664a43a95",
+      "story_beats": [
+        {
+          "headline": "LEAVES SPELLED HER NAME",
+          "speech": "Fallen leaves arranged themselves into Rowan the fox's name across the forest path, although no wind stirred the branches. The letters rustled although the air felt still.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fallen leaves arranged themselves into Rowan the fox's name across the forest path, although no wind stirred the branches. The letters rustled although the air felt still.",
+          "visual_intent": "Fallen leaves arranged themselves into Rowan the fox's name across the forest path, although no wind stirred the branches. The letters rustled although the air felt still.",
+          "label": "HER NAME IN LEAVES",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRAIL GREW LONGER",
+          "speech": "Each step she took, more leaves slid into arrows pointing deeper between the trees, away from the village lights. Village lights shrank behind the dark trunks.",
+          "visual": "fox",
+          "visual_prompt": "fox: Each step she took, more leaves slid into arrows pointing deeper between the trees, away from the village lights. Village lights shrank behind the dark trunks.",
+          "visual_intent": "Each step she took, more leaves slid into arrows pointing deeper between the trees, away from the village lights. Village lights shrank behind the dark trunks.",
+          "label": "ARROWS OF LEAVES",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A HOLLOW TRUNK",
+          "speech": "Rowan found a hollow trunk breathing warm air, and its sighs pushed the dry leaves into patterns along the path. Warm air smelled of resin and earth.",
+          "visual": "fox",
+          "visual_prompt": "fox: Rowan found a hollow trunk breathing warm air, and its sighs pushed the dry leaves into patterns along the path. Warm air smelled of resin and earth.",
+          "visual_intent": "Rowan found a hollow trunk breathing warm air, and its sighs pushed the dry leaves into patterns along the path. Warm air smelled of resin and earth.",
+          "label": "THE BREATHING TRUNK",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SHELTER FOUND",
+          "speech": "Following the warm draft, she discovered a dry hollow perfect for storm shelter and marked it for every neighbour. She carved a small marker beside it.",
+          "visual": "fox",
+          "visual_prompt": "fox: Following the warm draft, she discovered a dry hollow perfect for storm shelter and marked it for every neighbour. She carved a small marker beside it.",
+          "visual_intent": "Following the warm draft, she discovered a dry hollow perfect for storm shelter and marked it for every neighbour. She carved a small marker beside it.",
+          "label": "SHELTER MARKED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39371,6 +39435,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T08:20:17.553247+00:00",
       "video_id": "GPxsxW8XbIM"
+    },
+    "rayvan-forge-b3b3608204c4716a": {
+      "title": "The Fox and the Whispering Leaves",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "da9156bc0b2ada49ee42a8d4e72c6d65aad44bdd31d1988195379fd664a43a95",
+      "story_beats": [
+        {
+          "headline": "LEAVES SPELLED HER NAME",
+          "speech": "Fallen leaves arranged themselves into Rowan the fox's name across the forest path, although no wind stirred the branches. The letters rustled although the air felt still.",
+          "visual": "fox",
+          "visual_prompt": "fox: Fallen leaves arranged themselves into Rowan the fox's name across the forest path, although no wind stirred the branches. The letters rustled although the air felt still.",
+          "visual_intent": "Fallen leaves arranged themselves into Rowan the fox's name across the forest path, although no wind stirred the branches. The letters rustled although the air felt still.",
+          "label": "HER NAME IN LEAVES",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRAIL GREW LONGER",
+          "speech": "Each step she took, more leaves slid into arrows pointing deeper between the trees, away from the village lights. Village lights shrank behind the dark trunks.",
+          "visual": "fox",
+          "visual_prompt": "fox: Each step she took, more leaves slid into arrows pointing deeper between the trees, away from the village lights. Village lights shrank behind the dark trunks.",
+          "visual_intent": "Each step she took, more leaves slid into arrows pointing deeper between the trees, away from the village lights. Village lights shrank behind the dark trunks.",
+          "label": "ARROWS OF LEAVES",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A HOLLOW TRUNK",
+          "speech": "Rowan found a hollow trunk breathing warm air, and its sighs pushed the dry leaves into patterns along the path. Warm air smelled of resin and earth.",
+          "visual": "fox",
+          "visual_prompt": "fox: Rowan found a hollow trunk breathing warm air, and its sighs pushed the dry leaves into patterns along the path. Warm air smelled of resin and earth.",
+          "visual_intent": "Rowan found a hollow trunk breathing warm air, and its sighs pushed the dry leaves into patterns along the path. Warm air smelled of resin and earth.",
+          "label": "THE BREATHING TRUNK",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A SHELTER FOUND",
+          "speech": "Following the warm draft, she discovered a dry hollow perfect for storm shelter and marked it for every neighbour. She carved a small marker beside it.",
+          "visual": "fox",
+          "visual_prompt": "fox: Following the warm draft, she discovered a dry hollow perfect for storm shelter and marked it for every neighbour. She carved a small marker beside it.",
+          "visual_intent": "Following the warm draft, she discovered a dry hollow perfect for storm shelter and marked it for every neighbour. She carved a small marker beside it.",
+          "label": "SHELTER MARKED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T08:31:01.402022+00:00",
+      "reserved_at": "2027-01-02T08:31:01.402022+00:00",
+      "expires_at": "2027-01-02T14:31:01.402022+00:00",
+      "attempt_id": "e8a5208e755543a6b8c33d998b716823",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T08:31:02.926775+00:00",
+      "video_id": "xcCsC3ZjU0U"
     }
   },
   "needs_review": {},
@@ -39528,15 +39656,24 @@
       "outcome": "accepted",
       "video_id": "GPxsxW8XbIM",
       "updated_at": "2027-01-02T08:20:17.553247+00:00"
+    },
+    {
+      "attempt_id": "e8a5208e755543a6b8c33d998b716823",
+      "content_id": "rayvan-forge-b3b3608204c4716a",
+      "started_at": "2027-01-02T08:31:01.402022+00:00",
+      "expires_at": "2027-01-02T14:31:01.402022+00:00",
+      "outcome": "accepted",
+      "video_id": "xcCsC3ZjU0U",
+      "updated_at": "2027-01-02T08:31:02.926775+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T08:17:36.739777+00:00",
+  "last_preflight_at": "2027-01-02T08:29:10.370796+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T08:20:19.474519+00:00",
+    "at": "2027-01-02T08:31:04.590161+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -39555,7 +39692,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T00:21:18.349323+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T08:20:19.474472+00:00",
+    "at": "2027-01-02T08:31:04.590099+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -39566,21 +39703,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T08:20:19.474512+00:00",
+    "at": "2027-01-02T08:31:04.590151+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T08:18:23.026361+00:00",
+    "at": "2027-01-02T08:29:43.892056+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-e8ee6e0fd7a04c69",
-    "video_url": "https://www.youtube.com/watch?v=GPxsxW8XbIM",
+    "content_id": "rayvan-forge-b3b3608204c4716a",
+    "video_url": "https://www.youtube.com/watch?v=xcCsC3ZjU0U",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T08:20:19.473655+00:00",
+    "at": "2027-01-02T08:31:04.588809+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -39592,33 +39729,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T08:20:19.474283+00:00",
+    "at": "2027-01-02T08:31:04.589849+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 14,
+        "eligible": 13,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 175
+        "total": 174
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 175,
+        "before": 174,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 136,
+        "remaining": 135,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 136,
-        "remaining": 14
+        "pool": 135,
+        "remaining": 13
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
