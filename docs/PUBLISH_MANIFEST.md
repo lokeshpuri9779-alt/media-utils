@@ -1,0 +1,45 @@
+# Signed publish manifest — long-form + nine-lane auto-publish design
+
+Goal: every long video and Short uploaded with 100% automation at ₹0,
+without weakening quota, copyright, originality or publication gates.
+Removing human sign-off (PR #1696 direction) is rejected; instead the
+sign-off becomes one signature over an exact manifest.
+
+## Flow
+
+1. **Supply** — nine-lane bridge queues gate-passing Shorts packages as
+   `awaiting_signed_authorisation`; long-form compile plans (8–12 min,
+   bridge narration, rights attestation, ≥3 chapters) join the same queue.
+   Nothing in this layer approves or publishes.
+2. **Manifest** (`astra_v2/publish_manifest.py`, opt-in) — admits only
+   packages with complete gate evidence (media QA, originality, copyright
+   attestation, factual sources or explicit not-applicable, dedupe), a
+   content SHA-256, a non-retired lane, and non-near-static motion QA.
+   Caps fail closed: Shorts/day (ramp stage), long-form/day, per-lane cap,
+   and a quota-unit budget covering the upload estimate. Rejected
+   packages are named with reasons; missing evidence never passes.
+3. **Signature** — the owner signs the manifest hash once (scope = exactly
+   those package ids, expiry, revocable). A widened/blanket scope, hash
+   mismatch, expiry or revocation fails closed. This replaces N per-video
+   sign-offs with one reviewable batch, at India prime slots
+   (07:00/13:00/16:00 IST Shorts; long-form Friday 16:00–19:00 IST).
+4. **Publisher (existing, unchanged)** — re-verifies the manifest hash and
+   authorisation at upload time, reserves quota in its own ledger, honours
+   its kill switch and blocked-until state, uploads through the existing
+   safeguards only, and writes back a verified receipt per video. No
+   receipt, no "published" claim. A policy/originality signal stops the
+   ramp and revokes outstanding manifests.
+5. **Measure** — receipts feed the uploads tracker; analytics learning
+   resumes when the YouTube Analytics scope is re-authorised.
+
+## Invariants
+
+- `publisher_eligible` stays `False` everywhere in this layer; the
+  publisher remains the sole publish path.
+- Standing owner approval is encoded as scoped, expiring, revocable
+  manifest signatures — never as a blanket bypass.
+- Volume follows the staged ramp (2→4→8→16→32→48→66) gated on supply,
+  quota headroom and policy signals; caps in the manifest enforce the
+  current stage.
+- Long-form stays a separate pipeline until a signed compile is published
+  and measured; compiles need new bridge narration (reused-content gate).
