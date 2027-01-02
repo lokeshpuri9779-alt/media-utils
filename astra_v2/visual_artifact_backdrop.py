@@ -16,8 +16,10 @@ from astra_v2.visual_artifact_library import SCENES, PALETTES
 
 SCENE_TERMS = {
     "observatory": ("observatory", "telescope", "planetarium", "stargazing"),
-    "forest": ("log cabin", "mossy tree", "tree root", "forest", "woods", "woodland", "jungle", "rainforest"),
-    "harbor": ("riverside festival", "river bridge", "river crossing", "river race", "riverbank", "riverside", "harbor", "dock", "port", "marina", "seaport", "pier", "river"),
+    "forest": ("log cabin", "mossy tree", "tree root", "plunge pool", "waterfall", "waterfalls", "forest", "woods", "woodland", "jungle", "rainforest"),
+    # British "harbour" is the spelling the story forge authors; without it
+    # harbour-set stories fail background preflight as scene_unresolved.
+    "harbor": ("riverside festival", "river bridge", "river crossing", "river race", "riverbank", "riverside", "harbor", "harbour", "dock", "port", "marina", "seaport", "pier", "quay", "quayside", "jetty", "wharf", "river"),
     "library": ("sealed archive", "archive room", "archive", "archives", "archive stacks", "record room", "records room", "bookshelf", "bookshelves", "book stacks", "stacks", "shelves", "shelf", "reading room", "library", "bookstore"),
     # Bare "station" also means the International Space Station; require rail context.
     "railway": ("railway", "train", "train station", "railway station",
