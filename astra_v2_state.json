@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 16,
+  "attempts": 17,
   "confirmed_today": 16,
-  "last_attempt_at": "2027-01-02T14:29:39.794920+00:00",
+  "last_attempt_at": "2027-01-02T14:56:20.958288+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19970,7 +19970,89 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "PjlvaOtq8VM": {
+      "content_id": "rayvan-openrouter-65f21e181ac691c0c53f",
+      "title": "The Observatory Clock",
+      "day": "2027-01-02",
+      "attempt_id": "8ba790f3e4cd4cfebd52dd551c595848",
+      "uploaded_at": "2027-01-02T14:56:23.133265+00:00",
+      "expires_at": "2027-01-05T14:56:23.133267+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "5aeaf95870b8a9ef20104a91f2e0223568da17051fba62c82bd411ff4a6b616d",
+      "story_beats": [
+        {
+          "headline": "Gear Missing",
+          "speech": "Whisker: \"The gear is gone.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands before a domed observatory, pawing at the empty clock face. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Trail Found",
+          "speech": "Whisker: \"Footprints lead up.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox follows fresh paw prints snowy tracks up the observatory hill. Environment tag: mountain.",
+          "story_environment": "mountain",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Cave Discovery",
+          "speech": "Whisker: \"Stars inside.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox peers into a dark cave mouth, moonlight glinting off scattered gears. Environment tag: cave.",
+          "story_environment": "cave",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Gear Reclaimed",
+          "speech": "Whisker: \"Mine now.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox carries the star-metal gear in its mouth across a frosty cavern floor. Environment tag: cave.",
+          "story_environment": "cave",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Clock Wound",
+          "speech": "Whisker: \"Tick.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox inserts the gear into the clock mechanism, gears grinding to life. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Chime Sounded",
+          "speech": "Whisker: \"Time returns.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox watches the clock hands move, the bell beginning to swing. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40284,6 +40366,88 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T14:29:41.253790+00:00",
       "video_id": "-bsVEbaFoFM"
+    },
+    "rayvan-openrouter-65f21e181ac691c0c53f": {
+      "title": "The Observatory Clock",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "5aeaf95870b8a9ef20104a91f2e0223568da17051fba62c82bd411ff4a6b616d",
+      "story_beats": [
+        {
+          "headline": "Gear Missing",
+          "speech": "Whisker: \"The gear is gone.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox stands before a domed observatory, pawing at the empty clock face. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Trail Found",
+          "speech": "Whisker: \"Footprints lead up.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox follows fresh paw prints snowy tracks up the observatory hill. Environment tag: mountain.",
+          "story_environment": "mountain",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Cave Discovery",
+          "speech": "Whisker: \"Stars inside.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox peers into a dark cave mouth, moonlight glinting off scattered gears. Environment tag: cave.",
+          "story_environment": "cave",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Gear Reclaimed",
+          "speech": "Whisker: \"Mine now.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox carries the star-metal gear in its mouth across a frosty cavern floor. Environment tag: cave.",
+          "story_environment": "cave",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Clock Wound",
+          "speech": "Whisker: \"Tick.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox inserts the gear into the clock mechanism, gears grinding to life. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Chime Sounded",
+          "speech": "Whisker: \"Time returns.\"",
+          "visual": "fox",
+          "visual_prompt": "A fox watches the clock hands move, the bell beginning to swing. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T14:56:20.958188+00:00",
+      "reserved_at": "2027-01-02T14:56:20.958188+00:00",
+      "expires_at": "2027-01-02T20:56:20.958188+00:00",
+      "attempt_id": "8ba790f3e4cd4cfebd52dd551c595848",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T14:56:23.133133+00:00",
+      "video_id": "PjlvaOtq8VM"
     }
   },
   "needs_review": {},
@@ -40504,15 +40668,24 @@
       "outcome": "accepted",
       "video_id": "-bsVEbaFoFM",
       "updated_at": "2027-01-02T14:29:41.253790+00:00"
+    },
+    {
+      "attempt_id": "8ba790f3e4cd4cfebd52dd551c595848",
+      "content_id": "rayvan-openrouter-65f21e181ac691c0c53f",
+      "started_at": "2027-01-02T14:56:20.958188+00:00",
+      "expires_at": "2027-01-02T20:56:20.958188+00:00",
+      "outcome": "accepted",
+      "video_id": "PjlvaOtq8VM",
+      "updated_at": "2027-01-02T14:56:23.133133+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T14:27:44.701109+00:00",
+  "last_preflight_at": "2027-01-02T14:54:49.793248+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T14:29:41.850638+00:00",
+    "at": "2027-01-02T14:56:23.774329+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -40531,7 +40704,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T14:29:41.850592+00:00",
+    "at": "2027-01-02T14:56:23.774281+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -40542,21 +40715,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T14:29:41.850631+00:00",
+    "at": "2027-01-02T14:56:23.774321+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T14:28:13.014894+00:00",
+    "at": "2027-01-02T14:55:22.527855+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-openrouter-b202fd4ac1dbd54f7b77",
-    "video_url": "https://www.youtube.com/watch?v=-bsVEbaFoFM",
+    "content_id": "rayvan-openrouter-65f21e181ac691c0c53f",
+    "video_url": "https://www.youtube.com/watch?v=PjlvaOtq8VM",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T14:29:41.849778+00:00",
+    "at": "2027-01-02T14:56:23.773230+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -40568,7 +40741,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T14:29:41.850446+00:00",
+    "at": "2027-01-02T14:56:23.774145+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
