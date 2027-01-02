@@ -17670,6 +17670,66 @@
       "confirmed_at": "2027-01-02T09:39:00.283425+00:00",
       "title": "A closer look at tobacco | RAYVAN",
       "format": "long"
+    },
+    {
+      "content_id": "rayvan-forge-131375503726910e",
+      "video_id": "2UuXHKrwETs",
+      "confirmed_at": "2027-01-02T09:48:05.430068+00:00",
+      "title": "The Owl and the Bending Beam",
+      "plot_fingerprint": "6e852f2f8e077935f98e58fe94603814f1ca6ba821e156dc51be569798affbc0",
+      "story_beats": [
+        {
+          "headline": "THE BEAM BENT SIDEWAYS",
+          "speech": "The lighthouse beam bent around the harbour corner, and Wren the owl watched it point at the fish market roof. Fog swallowed the harbour mouth below her.",
+          "visual": "owl",
+          "visual_prompt": "owl: The lighthouse beam bent around the harbour corner, and Wren the owl watched it point at the fish market roof. Fog swallowed the harbour mouth below her.",
+          "visual_intent": "The lighthouse beam bent around the harbour corner, and Wren the owl watched it point at the fish market roof. Fog swallowed the harbour mouth below her.",
+          "label": "BEAM OFF COURSE",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "owl": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "BOATS TURNED CONFUSED",
+          "speech": "Returning boats steered toward the market instead of the harbour mouth, circling dangerously near the shallow sandbank in fog. Their lanterns swung in the choppy water.",
+          "visual": "owl",
+          "visual_prompt": "owl: Returning boats steered toward the market instead of the harbour mouth, circling dangerously near the shallow sandbank in fog. Their lanterns swung in the choppy water.",
+          "visual_intent": "Returning boats steered toward the market instead of the harbour mouth, circling dangerously near the shallow sandbank in fog. Their lanterns swung in the choppy water.",
+          "label": "BOATS MISLED",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A POLISHED SIGN",
+          "speech": "Wren found a newly polished harbour sign reflecting the beam sideways, its bright surface acting like an accidental mirror. Fresh polish gleamed on its broad face.",
+          "visual": "owl",
+          "visual_prompt": "owl: Wren found a newly polished harbour sign reflecting the beam sideways, its bright surface acting like an accidental mirror. Fresh polish gleamed on its broad face.",
+          "visual_intent": "Wren found a newly polished harbour sign reflecting the beam sideways, its bright surface acting like an accidental mirror. Fresh polish gleamed on its broad face.",
+          "label": "THE SHINING SIGN",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "STRAIGHT TO HARBOUR",
+          "speech": "She dulled the sign with harbour mud, the beam straightened over the water, and every boat found the channel. Dawn found every boat safely moored.",
+          "visual": "owl",
+          "visual_prompt": "owl: She dulled the sign with harbour mud, the beam straightened over the water, and every boat found the channel. Dawn found every boat safely moored.",
+          "visual_intent": "She dulled the sign with harbour mud, the beam straightened over the water, and every boat found the channel. Dawn found every boat safely moored.",
+          "label": "CHANNEL FOUND",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

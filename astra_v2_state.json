@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 12,
-  "confirmed_today": 11,
+  "confirmed_today": 12,
   "last_attempt_at": "2027-01-02T09:46:06.717229+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19595,18 +19595,14 @@
       "plot_fingerprint": "",
       "story_beats": [],
       "genre": "current"
-    }
-  },
-  "pending": {
-    "2UuXHKrwETs": {
-      "content_id": "rayvan-forge-131375503726910e",
+    },
+    "rayvan-forge-131375503726910e": {
+      "video_id": "2UuXHKrwETs",
+      "confirmed_at": "2027-01-02T09:48:05.430068+00:00",
       "title": "The Owl and the Bending Beam",
-      "day": "2027-01-02",
-      "attempt_id": "4c9c34a869774b899476ff441166516e",
-      "uploaded_at": "2027-01-02T09:46:08.494505+00:00",
-      "expires_at": "2027-01-05T09:46:08.494507+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T09:46:08.494505+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "6e852f2f8e077935f98e58fe94603814f1ca6ba821e156dc51be569798affbc0",
       "story_beats": [
@@ -19661,9 +19657,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40248,7 +40245,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T09:38:59.979791+00:00",
+  "last_reconciliation_at": "2027-01-02T09:48:05.130257+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T00:21:18.349323+00:00",
