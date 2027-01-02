@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 5,
+  "attempts": 6,
   "confirmed_today": 5,
-  "last_attempt_at": "2027-01-02T00:39:11.137904+00:00",
+  "last_attempt_at": "2027-01-02T06:43:52.498084+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19276,7 +19276,73 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "ZWTKIt6r0Aw": {
+      "content_id": "rayvan-forge-e42ded6aa4160039",
+      "title": "The Mouse and the Rewriting Book",
+      "day": "2027-01-02",
+      "attempt_id": "c082e96b06ee4267aee381b47393e3d4",
+      "uploaded_at": "2027-01-02T06:43:54.109195+00:00",
+      "expires_at": "2027-01-05T06:43:54.109197+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "4409960320e7a4f2ea7a3d78a953f14d52e7ca6da18b3e1a43ad0a3efb5796de",
+      "story_beats": [
+        {
+          "headline": "THE LAST PAGE CHANGED",
+          "speech": "Every morning the library's oldest storybook ended differently, and Pip the mouse found the ink still wet at opening time. Dust on the cover remained completely undisturbed.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Every morning the library's oldest storybook ended differently, and Pip the mouse found the ink still wet at opening time. Dust on the cover remained completely undisturbed.",
+          "visual_intent": "Every morning the library's oldest storybook ended differently, and Pip the mouse found the ink still wet at opening time. Dust on the cover remained completely undisturbed.",
+          "label": "A NEW ENDING DAILY",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "mouse": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "FOOTPRINTS IN INK",
+          "speech": "Tiny ink footprints crossed the reading desk, far too small for any visitor Pip had ever welcomed through the library door. They led from the book to the inkwell.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Tiny ink footprints crossed the reading desk, far too small for any visitor Pip had ever welcomed through the library door. They led from the book to the inkwell.",
+          "visual_intent": "Tiny ink footprints crossed the reading desk, far too small for any visitor Pip had ever welcomed through the library door. They led from the book to the inkwell.",
+          "label": "INKY PRINTS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE DAMP BOOKMARK",
+          "speech": "Following the prints, Pip found a damp leaf bookmark pressed inside, its moisture loosening the old ink into new shapes. Its edges curled as the pages dried.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Following the prints, Pip found a damp leaf bookmark pressed inside, its moisture loosening the old ink into new shapes. Its edges curled as the pages dried.",
+          "visual_intent": "Following the prints, Pip found a damp leaf bookmark pressed inside, its moisture loosening the old ink into new shapes. Its edges curled as the pages dried.",
+          "label": "THE WET LEAF",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRUE ENDING DRIES",
+          "speech": "He dried each page gently and stored the bookmark separately, so the story finally kept its true ending every morning. Readers finally learned how the story ended.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: He dried each page gently and stored the bookmark separately, so the story finally kept its true ending every morning. Readers finally learned how the story ended.",
+          "visual_intent": "He dried each page gently and stored the bookmark separately, so the story finally kept its true ending every morning. Readers finally learned how the story ended.",
+          "label": "ENDING KEPT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -38863,6 +38929,72 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T00:39:12.571701+00:00",
       "video_id": "gnZ9PCQIIJ0"
+    },
+    "rayvan-forge-e42ded6aa4160039": {
+      "title": "The Mouse and the Rewriting Book",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "4409960320e7a4f2ea7a3d78a953f14d52e7ca6da18b3e1a43ad0a3efb5796de",
+      "story_beats": [
+        {
+          "headline": "THE LAST PAGE CHANGED",
+          "speech": "Every morning the library's oldest storybook ended differently, and Pip the mouse found the ink still wet at opening time. Dust on the cover remained completely undisturbed.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Every morning the library's oldest storybook ended differently, and Pip the mouse found the ink still wet at opening time. Dust on the cover remained completely undisturbed.",
+          "visual_intent": "Every morning the library's oldest storybook ended differently, and Pip the mouse found the ink still wet at opening time. Dust on the cover remained completely undisturbed.",
+          "label": "A NEW ENDING DAILY",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "mouse": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "FOOTPRINTS IN INK",
+          "speech": "Tiny ink footprints crossed the reading desk, far too small for any visitor Pip had ever welcomed through the library door. They led from the book to the inkwell.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Tiny ink footprints crossed the reading desk, far too small for any visitor Pip had ever welcomed through the library door. They led from the book to the inkwell.",
+          "visual_intent": "Tiny ink footprints crossed the reading desk, far too small for any visitor Pip had ever welcomed through the library door. They led from the book to the inkwell.",
+          "label": "INKY PRINTS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE DAMP BOOKMARK",
+          "speech": "Following the prints, Pip found a damp leaf bookmark pressed inside, its moisture loosening the old ink into new shapes. Its edges curled as the pages dried.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Following the prints, Pip found a damp leaf bookmark pressed inside, its moisture loosening the old ink into new shapes. Its edges curled as the pages dried.",
+          "visual_intent": "Following the prints, Pip found a damp leaf bookmark pressed inside, its moisture loosening the old ink into new shapes. Its edges curled as the pages dried.",
+          "label": "THE WET LEAF",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TRUE ENDING DRIES",
+          "speech": "He dried each page gently and stored the bookmark separately, so the story finally kept its true ending every morning. Readers finally learned how the story ended.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: He dried each page gently and stored the bookmark separately, so the story finally kept its true ending every morning. Readers finally learned how the story ended.",
+          "visual_intent": "He dried each page gently and stored the bookmark separately, so the story finally kept its true ending every morning. Readers finally learned how the story ended.",
+          "label": "ENDING KEPT",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T06:43:52.497958+00:00",
+      "reserved_at": "2027-01-02T06:43:52.497958+00:00",
+      "expires_at": "2027-01-02T12:43:52.497958+00:00",
+      "attempt_id": "c082e96b06ee4267aee381b47393e3d4",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T06:43:54.109042+00:00",
+      "video_id": "ZWTKIt6r0Aw"
     }
   },
   "needs_review": {},
@@ -38984,15 +39116,24 @@
       "outcome": "accepted",
       "video_id": "gnZ9PCQIIJ0",
       "updated_at": "2027-01-02T00:39:12.571701+00:00"
+    },
+    {
+      "attempt_id": "c082e96b06ee4267aee381b47393e3d4",
+      "content_id": "rayvan-forge-e42ded6aa4160039",
+      "started_at": "2027-01-02T06:43:52.497958+00:00",
+      "expires_at": "2027-01-02T12:43:52.497958+00:00",
+      "outcome": "accepted",
+      "video_id": "ZWTKIt6r0Aw",
+      "updated_at": "2027-01-02T06:43:54.109042+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T00:37:21.487694+00:00",
+  "last_preflight_at": "2027-01-02T06:41:43.852921+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T00:39:13.189736+00:00",
+    "at": "2027-01-02T06:43:55.808539+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -39011,7 +39152,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T00:21:18.349323+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T00:39:13.189691+00:00",
+    "at": "2027-01-02T06:43:55.808480+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -39022,21 +39163,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T00:39:13.189729+00:00",
+    "at": "2027-01-02T06:43:55.808530+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T00:37:50.638201+00:00",
+    "at": "2027-01-02T06:42:18.610611+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-openrouter-4bb36d1794bc2fa76801",
-    "video_url": "https://www.youtube.com/watch?v=gnZ9PCQIIJ0",
+    "content_id": "rayvan-forge-e42ded6aa4160039",
+    "video_url": "https://www.youtube.com/watch?v=ZWTKIt6r0Aw",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T00:39:13.188882+00:00",
+    "at": "2027-01-02T06:43:55.807224+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -39048,7 +39189,7 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T00:39:13.189530+00:00",
+    "at": "2027-01-02T06:43:55.808259+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
@@ -39063,25 +39204,126 @@
         "total": 178
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 179,
+        "before": 178,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 140,
+        "remaining": 139,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 140,
-        "remaining": 18
+        "pool": 139,
+        "remaining": 17
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
         "approved": 1,
-        "background_preflight_rejected": 0,
-        "background_review_gaps": [],
-        "considered": 1,
+        "background_preflight_rejected": 1,
+        "background_review_gaps": [
+          {
+            "content_id": "rayvan-forge-346b487f647a9a64",
+            "missing_shots": [
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+                    "visual": "otter",
+                    "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water sho",
+                    "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where wa"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 1
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+                    "visual": "otter",
+                    "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every",
+                    "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly fro"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 2
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+                    "visual": "otter",
+                    "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn ",
+                    "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft'"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 3
+              },
+              {
+                "authored_context": {
+                  "authored_fields": {
+                    "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+                    "visual": "otter",
+                    "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall abov",
+                    "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wa"
+                  },
+                  "review_only": true,
+                  "source": "unmodified_story_input",
+                  "source_beat_found": true
+                },
+                "reason": "scene_unresolved",
+                "shot": 4
+              }
+            ],
+            "publication_approval": false,
+            "reason": "missing_backgrounds",
+            "semantic_quality": "not_verified",
+            "shot_count": 4,
+            "story_context": {
+              "content_id": "rayvan-forge-346b487f647a9a64",
+              "genre": "fiction",
+              "story_beats": [
+                {
+                  "speech": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+                  "visual": "otter",
+                  "visual_intent": "When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been.",
+                  "visual_prompt": "otter: When the harbour tide drained away, every boat floated higher instead of settling, and Bram the otter stared from the mud. Harbour mud glistened where water should have been."
+                },
+                {
+                  "speech": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+                  "visual": "otter",
+                  "visual_intent": "Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast.",
+                  "visual_prompt": "otter: Mooring ropes tightened and hummed while the hulls hovered, threatening to snap and scatter the fleet across the empty harbour. Lanterns swung wildly from every tilting mast."
+                },
+                {
+                  "speech": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+                  "visual": "otter",
+                  "visual_intent": "Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam.",
+                  "visual_prompt": "otter: Bram slid beneath one hull and found storm air trapped inside an upturned storage raft, lifting everything tied above it. Bubbles streamed from the raft's torn seam."
+                },
+                {
+                  "speech": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+                  "visual": "otter",
+                  "visual_intent": "He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above.",
+                  "visual_prompt": "otter: He eased the raft's vent open, the boats settled softly into the mud, and the returning tide lifted them properly. Neighbours cheered from the harbour wall above."
+                }
+              ],
+              "title": "The Otter and the Floating Boats"
+            }
+          }
+        ],
+        "considered": 2,
         "duration_rejected": 0,
         "not_ready": 0,
         "policy_rejected": {},
