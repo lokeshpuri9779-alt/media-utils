@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 12,
+  "attempts": 13,
   "confirmed_today": 12,
-  "last_attempt_at": "2027-01-02T09:46:06.717229+00:00",
+  "last_attempt_at": "2027-01-02T10:25:35.138906+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19660,7 +19660,73 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "weS0Rc5FLl0": {
+      "content_id": "rayvan-forge-e88d141b958ed35e",
+      "title": "The Mouse and the Rolling Cheese",
+      "day": "2027-01-02",
+      "attempt_id": "d67624d8c371463ba5a48262ba1292b4",
+      "uploaded_at": "2027-01-02T10:25:37.241848+00:00",
+      "expires_at": "2027-01-05T10:25:37.241852+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "a3f651337b8b190ed1a5c9f40394647bd49e24596ade6eec473ef676f4f3585d",
+      "story_beats": [
+        {
+          "headline": "CHEESE ROLLED UPHILL",
+          "speech": "A great cheese wheel rolled uphill through the market by itself, and Pip the mouse sprinted after it between stalls. Stall awnings flapped as it thundered past.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: A great cheese wheel rolled uphill through the market by itself, and Pip the mouse sprinted after it between stalls. Stall awnings flapped as it thundered past.",
+          "visual_intent": "A great cheese wheel rolled uphill through the market by itself, and Pip the mouse sprinted after it between stalls. Stall awnings flapped as it thundered past.",
+          "label": "UPHILL CHEESE",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "mouse": "run"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "IT DODGED EVERY CART",
+          "speech": "The wheel swerved around baskets and barrels, always turning toward the clock tower as if following invisible directions. Baskets toppled in its wide rolling wake.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: The wheel swerved around baskets and barrels, always turning toward the clock tower as if following invisible directions. Baskets toppled in its wide rolling wake.",
+          "visual_intent": "The wheel swerved around baskets and barrels, always turning toward the clock tower as if following invisible directions. Baskets toppled in its wide rolling wake.",
+          "label": "IT STEERS ITSELF",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A MAGNET IN THE RIND",
+          "speech": "Pip leapt aboard and found a magnet hidden in the rind, pulling the wheel toward the tower's iron gate. The magnet clicked against the tower gate.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Pip leapt aboard and found a magnet hidden in the rind, pulling the wheel toward the tower's iron gate. The magnet clicked against the tower gate.",
+          "visual_intent": "Pip leapt aboard and found a magnet hidden in the rind, pulling the wheel toward the tower's iron gate. The magnet clicked against the tower gate.",
+          "label": "HIDDEN MAGNET",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "BACK TO THE STALL",
+          "speech": "He pried the magnet free, rolled the cheese home downhill, and the stall keeper awarded him the first slice. Crumbs dusted his whiskers all morning long.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: He pried the magnet free, rolled the cheese home downhill, and the stall keeper awarded him the first slice. Crumbs dusted his whiskers all morning long.",
+          "visual_intent": "He pried the magnet free, rolled the cheese home downhill, and the stall keeper awarded him the first slice. Crumbs dusted his whiskers all morning long.",
+          "label": "FIRST SLICE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39652,6 +39718,72 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T09:46:08.494387+00:00",
       "video_id": "2UuXHKrwETs"
+    },
+    "rayvan-forge-e88d141b958ed35e": {
+      "title": "The Mouse and the Rolling Cheese",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "a3f651337b8b190ed1a5c9f40394647bd49e24596ade6eec473ef676f4f3585d",
+      "story_beats": [
+        {
+          "headline": "CHEESE ROLLED UPHILL",
+          "speech": "A great cheese wheel rolled uphill through the market by itself, and Pip the mouse sprinted after it between stalls. Stall awnings flapped as it thundered past.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: A great cheese wheel rolled uphill through the market by itself, and Pip the mouse sprinted after it between stalls. Stall awnings flapped as it thundered past.",
+          "visual_intent": "A great cheese wheel rolled uphill through the market by itself, and Pip the mouse sprinted after it between stalls. Stall awnings flapped as it thundered past.",
+          "label": "UPHILL CHEESE",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "mouse": "run"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "IT DODGED EVERY CART",
+          "speech": "The wheel swerved around baskets and barrels, always turning toward the clock tower as if following invisible directions. Baskets toppled in its wide rolling wake.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: The wheel swerved around baskets and barrels, always turning toward the clock tower as if following invisible directions. Baskets toppled in its wide rolling wake.",
+          "visual_intent": "The wheel swerved around baskets and barrels, always turning toward the clock tower as if following invisible directions. Baskets toppled in its wide rolling wake.",
+          "label": "IT STEERS ITSELF",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A MAGNET IN THE RIND",
+          "speech": "Pip leapt aboard and found a magnet hidden in the rind, pulling the wheel toward the tower's iron gate. The magnet clicked against the tower gate.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Pip leapt aboard and found a magnet hidden in the rind, pulling the wheel toward the tower's iron gate. The magnet clicked against the tower gate.",
+          "visual_intent": "Pip leapt aboard and found a magnet hidden in the rind, pulling the wheel toward the tower's iron gate. The magnet clicked against the tower gate.",
+          "label": "HIDDEN MAGNET",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "BACK TO THE STALL",
+          "speech": "He pried the magnet free, rolled the cheese home downhill, and the stall keeper awarded him the first slice. Crumbs dusted his whiskers all morning long.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: He pried the magnet free, rolled the cheese home downhill, and the stall keeper awarded him the first slice. Crumbs dusted his whiskers all morning long.",
+          "visual_intent": "He pried the magnet free, rolled the cheese home downhill, and the stall keeper awarded him the first slice. Crumbs dusted his whiskers all morning long.",
+          "label": "FIRST SLICE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T10:25:35.138764+00:00",
+      "reserved_at": "2027-01-02T10:25:35.138764+00:00",
+      "expires_at": "2027-01-02T16:25:35.138764+00:00",
+      "attempt_id": "d67624d8c371463ba5a48262ba1292b4",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T10:25:37.241665+00:00",
+      "video_id": "weS0Rc5FLl0"
     }
   },
   "needs_review": {},
@@ -39836,15 +39968,24 @@
       "outcome": "accepted",
       "video_id": "2UuXHKrwETs",
       "updated_at": "2027-01-02T09:46:08.494387+00:00"
+    },
+    {
+      "attempt_id": "d67624d8c371463ba5a48262ba1292b4",
+      "content_id": "rayvan-forge-e88d141b958ed35e",
+      "started_at": "2027-01-02T10:25:35.138764+00:00",
+      "expires_at": "2027-01-02T16:25:35.138764+00:00",
+      "outcome": "accepted",
+      "video_id": "weS0Rc5FLl0",
+      "updated_at": "2027-01-02T10:25:37.241665+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T09:44:20.701773+00:00",
+  "last_preflight_at": "2027-01-02T10:23:16.981388+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T09:46:09.977026+00:00",
+    "at": "2027-01-02T10:25:38.967321+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -39863,7 +40004,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T00:21:18.349323+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T09:46:09.976985+00:00",
+    "at": "2027-01-02T10:25:38.967239+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -39874,21 +40015,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T09:46:09.977019+00:00",
+    "at": "2027-01-02T10:25:38.967308+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T09:44:48.648140+00:00",
+    "at": "2027-01-02T10:23:50.126400+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-131375503726910e",
-    "video_url": "https://www.youtube.com/watch?v=2UuXHKrwETs",
+    "content_id": "rayvan-forge-e88d141b958ed35e",
+    "video_url": "https://www.youtube.com/watch?v=weS0Rc5FLl0",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T09:46:09.976229+00:00",
+    "at": "2027-01-02T10:25:38.965944+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -39900,33 +40041,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T09:46:09.976801+00:00",
+    "at": "2027-01-02T10:25:38.966919+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 12,
+        "eligible": 11,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 173
+        "total": 172
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 173,
+        "before": 172,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 134,
+        "remaining": 133,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 134,
-        "remaining": 12
+        "pool": 133,
+        "remaining": 11
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
