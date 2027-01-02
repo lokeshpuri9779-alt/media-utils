@@ -53,6 +53,60 @@ class DistributionTests(unittest.TestCase):
         self.assertIn("#Shorts",title)
         self.assertLessEqual(len(title),100)
 
+    def test_explore_strong_hook_leads_short_title(self):
+        # Analytics-blind explore mode must not silently drop a reviewed hook.
+        plan = packaging_plan({"videos": {}}, "fiction", "short")
+        title = optimize_title(
+            "The Owl and the Bending Beam", plan,
+            {"hook": "THE BEAM BENT BACK", "format": "short"},
+        )
+        self.assertEqual(title, "THE BEAM BENT BACK: The Owl and the Bending Beam #Shorts")
+
+    def test_strong_hook_does_not_mutate_long_title(self):
+        plan = {"packaging_hints": ["clear_title", "strong_hook"], "format": "long"}
+        title = optimize_title(
+            "Tobacco: What We Know So Far", plan,
+            {"hook": "A VERY SLOW SPIN", "format": "long"},
+        )
+        self.assertEqual(title, "Tobacco: What We Know So Far")
+
+    def test_search_clear_title_is_never_mutated(self):
+        plan = {"packaging_hints": ["search_clear_title", "strong_hook"], "format": "short"}
+        title = optimize_title(
+            "Venus rotates slowly", plan,
+            {"hook": "A VERY SLOW SPIN", "format": "short"},
+        )
+        self.assertEqual(title, "Venus rotates slowly #Shorts")
+
+    def test_hook_not_duplicated_or_overlong(self):
+        plan = {"packaging_hints": ["strong_hook"], "format": "short"}
+        dup = optimize_title(
+            "The beam bent back tonight", plan,
+            {"hook": "THE BEAM BENT BACK", "format": "short"},
+        )
+        self.assertEqual(dup, "The beam bent back tonight #Shorts")
+        long_hook = optimize_title(
+            "The Owl and the Bending Beam", plan,
+            {"hook": " ".join(["word"] * 20), "format": "short"},
+        )
+        self.assertEqual(long_hook, "The Owl and the Bending Beam #Shorts")
+
+    def test_overlong_short_title_keeps_tag_intact(self):
+        plan = {"packaging_hints": ["strong_hook"], "format": "short"}
+        title = optimize_title(
+            " ".join(["story"] * 40), plan, {"format": "short"},
+        )
+        self.assertLessEqual(len(title), 100)
+        self.assertTrue(title.endswith(" #Shorts"))
+        self.assertNotIn("  ", title)
+
+    def test_no_hook_title_unchanged_but_tagged_once(self):
+        plan = packaging_plan({"videos": {}}, "fiction", "short")
+        title = optimize_title(
+            "The Fox and the Dawn Stop #shorts", plan, {"format": "short"},
+        )
+        self.assertEqual(title, "The Fox and the Dawn Stop #Shorts")
+
 
 if __name__ == "__main__":
     unittest.main()
