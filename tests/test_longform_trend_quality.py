@@ -6,23 +6,37 @@ import longform_trends
 
 
 class LongformTrendQualityTests(unittest.TestCase):
-    def test_title_template_is_grammatical_for_plural_topic(self):
+    def test_title_without_headline_leads_with_topic_and_promise(self):
         self.assertEqual(
             longform_trends._trend_title("symbols"),
-            "A closer look at symbols | RAYVAN",
+            "Symbols: What We Know So Far",
         )
-
-    def test_title_template_handles_singular_topic(self):
         self.assertEqual(
             longform_trends._trend_title("Quebec"),
-            "A closer look at Quebec | RAYVAN",
+            "Quebec: What We Know So Far",
         )
 
-    def test_title_template_has_safe_empty_fallback(self):
+    def test_title_prefers_publisher_headline_over_generic_template(self):
         self.assertEqual(
-            longform_trends._trend_title("  "),
-            "A closer look at the story | RAYVAN",
+            longform_trends._trend_title(
+                "tobacco",
+                "Tobacco products face new rules as regulators weigh health risks",
+            ),
+            "Tobacco products face new rules as regulators weigh health risks",
         )
+
+    def test_title_strips_publisher_attribution_and_caps_length(self):
+        title = longform_trends._trend_title(
+            "mars",
+            "Mars mission reaches orbit after a long cruise through deep space, "
+            "scientists confirm the milestone - Example News",
+        )
+        self.assertLessEqual(len(title), 72)
+        self.assertNotIn("Example News", title)
+        self.assertNotIn("RAYVAN", title)
+
+    def test_title_has_safe_empty_fallback(self):
+        self.assertEqual(longform_trends._trend_title("  "), "What We Know So Far")
 
     @patch("longform_trends.longform_candidate")
     def test_build_plan_allows_missing_second_publisher_summary(self, candidate):
