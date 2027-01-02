@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 26,
-  "confirmed_today": 25,
+  "confirmed_today": 26,
   "last_attempt_at": "2027-01-02T18:19:13.282052+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -20586,18 +20586,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "uApT_cU8Gc0": {
-      "content_id": "rayvan-forge-95b76ebb6f3e60d4",
+    },
+    "rayvan-forge-95b76ebb6f3e60d4": {
+      "video_id": "uApT_cU8Gc0",
+      "confirmed_at": "2027-01-02T18:21:46.895435+00:00",
       "title": "THE PORTRAIT BLINKED FIRST: The Cat and the Watching Portrait #Shorts",
-      "day": "2027-01-02",
-      "attempt_id": "8c936e5ae93d4f36b9e24a4d7d15cd35",
-      "uploaded_at": "2027-01-02T18:19:15.053800+00:00",
-      "expires_at": "2027-01-05T18:19:15.053802+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T18:19:15.053800+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "19c47f556259fe4d63f2a2b7c6db1a6a73773cefc922aa3878c280cbf11a9322",
       "story_beats": [
@@ -20650,9 +20646,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -42093,7 +42090,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T17:39:02.234546+00:00",
+  "last_reconciliation_at": "2027-01-02T18:21:46.578790+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T12:53:05.341701+00:00",

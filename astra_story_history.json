@@ -18619,6 +18619,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-95b76ebb6f3e60d4",
+      "video_id": "uApT_cU8Gc0",
+      "confirmed_at": "2027-01-02T18:21:46.895435+00:00",
+      "title": "THE PORTRAIT BLINKED FIRST: The Cat and the Watching Portrait #Shorts",
+      "plot_fingerprint": "19c47f556259fe4d63f2a2b7c6db1a6a73773cefc922aa3878c280cbf11a9322",
+      "story_beats": [
+        {
+          "headline": "THE PORTRAIT BLINKED FIRST",
+          "speech": "Miso the cat guarded the museum after closing, and the oldest portrait blinked at her from its gilt frame whenever she crossed the hall. Its painted eyes followed her past every marble statue.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso the cat guarded the museum after closing, and the oldest portrait blinked at her from its gilt frame whenever she crossed the hall. Its painted eyes followed her past every marble statue.",
+          "visual_intent": "Miso the cat guarded the museum after closing, and the oldest portrait blinked at her from its gilt frame whenever she crossed the hall. Its painted eyes followed her past every marble statue.",
+          "label": "IT BLINKED",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "PAWPRINTS IN THE DUST",
+          "speech": "She dusted the frame and found tiny pawprints pressed into the varnish, leading from the portrait toward the locked storeroom door. The prints were fresher than the paint beneath them.",
+          "visual": "cat",
+          "visual_prompt": "cat: She dusted the frame and found tiny pawprints pressed into the varnish, leading from the portrait toward the locked storeroom door. The prints were fresher than the paint beneath them.",
+          "visual_intent": "She dusted the frame and found tiny pawprints pressed into the varnish, leading from the portrait toward the locked storeroom door. The prints were fresher than the paint beneath them.",
+          "label": "FRESH PRINTS",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A DOOR BEHIND THE CANVAS",
+          "speech": "Behind the canvas Miso discovered a shallow cupboard where generations of museum cats had hidden ribbons, bells and one very old key. The portrait had been guarding their secret hoard.",
+          "visual": "cat",
+          "visual_prompt": "cat: Behind the canvas Miso discovered a shallow cupboard where generations of museum cats had hidden ribbons, bells and one very old key. The portrait had been guarding their secret hoard.",
+          "visual_intent": "Behind the canvas Miso discovered a shallow cupboard where generations of museum cats had hidden ribbons, bells and one very old key. The portrait had been guarding their secret hoard.",
+          "label": "SECRET HOARD",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SHE LEFT HER OWN RIBBON",
+          "speech": "Miso added her red ribbon to the cupboard, closed the canvas gently, and the portrait's eyes settled into a contented painted smile. Some secrets, she decided, deserved another century of quiet. She slept that night beneath the portrait, and it never blinked at her again.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso added her red ribbon to the cupboard, closed the canvas gently, and the portrait's eyes settled into a contented painted smile. Some secrets, she decided, deserved another century of quiet. She slept that night beneath the portrait, and it never blinked at her again.",
+          "visual_intent": "Miso added her red ribbon to the cupboard, closed the canvas gently, and the portrait's eyes settled into a contented painted smile. Some secrets, she decided, deserved another century of quiet. She slept that night beneath the portrait, and it never blinked at her again.",
+          "label": "KEPT QUIET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
