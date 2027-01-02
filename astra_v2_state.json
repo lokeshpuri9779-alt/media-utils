@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 24,
+  "attempts": 25,
   "confirmed_today": 24,
-  "last_attempt_at": "2027-01-02T17:27:59.142523+00:00",
+  "last_attempt_at": "2027-01-02T17:36:41.196517+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -20527,7 +20527,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "5HmaELS_W9E": {
+      "content_id": "rayvan-forge-54c6494240cf3811",
+      "title": "BUBBLES CLIMBED THE FALLS: The Otter and the Upward Falls #Shorts",
+      "day": "2027-01-02",
+      "attempt_id": "6b5374f269ea45c1bca8443b6c0b89f1",
+      "uploaded_at": "2027-01-02T17:36:43.013158+00:00",
+      "expires_at": "2027-01-05T17:36:43.013160+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "c6f2f291a48a6dcee0ca9ceb70ec32731d25b74a83b67086ca89da88bffc0ac0",
+      "story_beats": [
+        {
+          "headline": "BUBBLES CLIMBED THE FALLS",
+          "speech": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+          "visual_intent": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+          "label": "NOTES RISING",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "EVERY NOTE BLANK",
+          "speech": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+          "visual_intent": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+          "label": "BLANK NOTES",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "INK IN THE POOL",
+          "speech": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+          "visual": "otter",
+          "visual_prompt": "otter: He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+          "visual_intent": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+          "label": "THE SUNKEN BOTTLE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MESSAGE RECOVERED",
+          "speech": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+          "visual_intent": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+          "label": "WARNING DELIVERED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -41422,6 +41486,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T17:28:00.471017+00:00",
       "video_id": "CUHL8hhSiNA"
+    },
+    "rayvan-forge-54c6494240cf3811": {
+      "title": "BUBBLES CLIMBED THE FALLS: The Otter and the Upward Falls #Shorts",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "c6f2f291a48a6dcee0ca9ceb70ec32731d25b74a83b67086ca89da88bffc0ac0",
+      "story_beats": [
+        {
+          "headline": "BUBBLES CLIMBED THE FALLS",
+          "speech": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+          "visual_intent": "Bubbles rose up the waterfall instead of falling, each one carrying a tiny folded note toward Bram the otter. Mist sparkled around the climbing silver bubbles.",
+          "label": "NOTES RISING",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "EVERY NOTE BLANK",
+          "speech": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+          "visual_intent": "Bram caught three bubbles on the rocks, but every note inside was blank, as if the words had washed away. The words had vanished without a trace.",
+          "label": "BLANK NOTES",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "INK IN THE POOL",
+          "speech": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+          "visual": "otter",
+          "visual_prompt": "otter: He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+          "visual_intent": "He noticed dark ink swirling in the plunge pool, leaking from a sunken message bottle wedged between the stones. Its glass glinted beneath the swirling foam.",
+          "label": "THE SUNKEN BOTTLE",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE MESSAGE RECOVERED",
+          "speech": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+          "visual_intent": "Bram freed the bottle, dried its final note by the bank, and delivered the harbour warning before the evening tide. Boats stayed safely inside the harbour that night.",
+          "label": "WARNING DELIVERED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T17:36:41.196417+00:00",
+      "reserved_at": "2027-01-02T17:36:41.196417+00:00",
+      "expires_at": "2027-01-02T23:36:41.196417+00:00",
+      "attempt_id": "6b5374f269ea45c1bca8443b6c0b89f1",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T17:36:43.012968+00:00",
+      "video_id": "5HmaELS_W9E"
     }
   },
   "needs_review": {},
@@ -41714,15 +41842,24 @@
       "outcome": "accepted",
       "video_id": "CUHL8hhSiNA",
       "updated_at": "2027-01-02T17:28:00.471017+00:00"
+    },
+    {
+      "attempt_id": "6b5374f269ea45c1bca8443b6c0b89f1",
+      "content_id": "rayvan-forge-54c6494240cf3811",
+      "started_at": "2027-01-02T17:36:41.196417+00:00",
+      "expires_at": "2027-01-02T23:36:41.196417+00:00",
+      "outcome": "accepted",
+      "video_id": "5HmaELS_W9E",
+      "updated_at": "2027-01-02T17:36:43.012968+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T17:25:22.837572+00:00",
+  "last_preflight_at": "2027-01-02T17:34:47.569883+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T17:28:01.241604+00:00",
+    "at": "2027-01-02T17:36:43.756246+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -41741,7 +41878,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T17:28:01.241522+00:00",
+    "at": "2027-01-02T17:36:43.756187+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -41752,21 +41889,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T17:28:01.241591+00:00",
+    "at": "2027-01-02T17:36:43.756236+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T17:25:54.983940+00:00",
+    "at": "2027-01-02T17:35:19.421975+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-346b487f647a9a64",
-    "video_url": "https://www.youtube.com/watch?v=CUHL8hhSiNA",
+    "content_id": "rayvan-forge-54c6494240cf3811",
+    "video_url": "https://www.youtube.com/watch?v=5HmaELS_W9E",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T17:28:01.240289+00:00",
+    "at": "2027-01-02T17:36:43.755166+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -41778,33 +41915,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T17:28:01.241334+00:00",
+    "at": "2027-01-02T17:36:43.756045+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 4,
+        "eligible": 3,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 165
+        "total": 164
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 166,
+        "before": 164,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 127,
+        "remaining": 125,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 127,
-        "remaining": 5
+        "pool": 125,
+        "remaining": 3
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
