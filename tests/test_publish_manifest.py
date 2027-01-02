@@ -1,7 +1,9 @@
 import unittest
 from datetime import datetime, timedelta, timezone
 
-from astra_v2.publish_manifest import build_manifest, verify_authorisation
+from astra_v2.publish_manifest import (
+    build_manifest, build_manifest_from_bridge_queue, verify_authorisation,
+)
 
 HASH = "a" * 64
 NOW = datetime(2027, 1, 2, 12, 30, tzinfo=timezone.utc)
@@ -135,3 +137,70 @@ class VerifyAuthorisationTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def bridge_entry(**overrides):
+    entry = {
+        "title": "Earth stops spinning at noon",
+        "lane": "what_if",
+        "fingerprint": "fp-1",
+        "status": "awaiting_signed_authorisation",
+        "approved": False,
+        "publisher_eligible": False,
+        "content_sha256": HASH,
+        "duration_s": 45,
+        "gates": {
+            "media_qa": True,
+            "originality": True,
+            "copyright_attestation": True,
+            "factual_sources": "not_applicable",
+            "dedupe": True,
+        },
+    }
+    entry.update(overrides)
+    return entry
+
+
+class BridgeQueueManifestTests(unittest.TestCase):
+    def test_admits_awaiting_gate_complete_queue_entry(self):
+        m = build_manifest_from_bridge_queue(
+            {"queue": [bridge_entry()], "publisher_eligible": False},
+            quota_budget_units=10000)
+        self.assertEqual([p["package_id"] for p in m["packages"]], ["fp-1"])
+        self.assertEqual(m["status"], "awaiting_signed_authorisation")
+        self.assertFalse(m["publisher_eligible"])
+
+    def test_missing_hash_or_duration_fails_closed(self):
+        for over in ({"content_sha256": None}, {"duration_s": None},
+                     {"gates": None}):
+            m = build_manifest_from_bridge_queue(
+                {"queue": [bridge_entry(**over)],
+                 "publisher_eligible": False},
+                quota_budget_units=10000)
+            self.assertEqual(m["packages"], [], over)
+            self.assertTrue(m["rejected"][0]["reasons"], over)
+
+    def test_approved_or_eligible_queue_entry_rejected_by_name(self):
+        for over in ({"approved": True}, {"publisher_eligible": True},
+                     {"status": "approved"}):
+            m = build_manifest_from_bridge_queue(
+                {"queue": [bridge_entry(**over)],
+                 "publisher_eligible": False},
+                quota_budget_units=10000)
+            self.assertEqual(m["packages"], [], over)
+            self.assertTrue(m["rejected"], over)
+
+    def test_publisher_eligible_bridge_result_admits_nothing(self):
+        m = build_manifest_from_bridge_queue(
+            {"queue": [bridge_entry()], "publisher_eligible": True},
+            quota_budget_units=10000)
+        self.assertEqual(m["packages"], [])
+        self.assertIn("bridge_result_publisher_eligible",
+                      m["rejected"][0]["reasons"])
+
+    def test_near_static_motion_qa_rejected(self):
+        m = build_manifest_from_bridge_queue(
+            {"queue": [bridge_entry(motion_qa={"near_static": True})],
+             "publisher_eligible": False},
+            quota_budget_units=10000)
+        self.assertEqual(m["packages"], [])
