@@ -1,10 +1,10 @@
 {
-  "history_records": 2200,
+  "history_records": 2203,
   "max_rows": 500,
   "publication_approval": false,
   "read_only": true,
-  "renderer_art_request_count": 122,
-  "repair_packet_count": 122,
+  "renderer_art_request_count": 124,
+  "repair_packet_count": 124,
   "status": "review_required",
   "stories": [
     {
@@ -348,6 +348,176 @@
         "visual_prompt": "dog: He opened it with the stationmaster's key and found a clockwork choir of tiny brass singers, winding themselves whenever a train shook the floorboards. Each arrival chose a different song."
       },
       "title": "The Dog and the Humming Luggage"
+    },
+    {
+      "content_id": "rayvan-forge-cfbc0ef4cf1bc314",
+      "issues": [
+        "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "repair_packet": {
+        "content_id": "rayvan-forge-cfbc0ef4cf1bc314",
+        "missing_shots": [
+          {
+            "authored_context": {
+              "authored_fields": {
+                "speech": "Next morning the stall sign read grandmother's berry drink, back again, and the queue grew even longer across the city square. People, Miso purred, do not only love new things; they love remembering together.",
+                "story_action": "idle",
+                "story_environment": "city",
+                "story_subject": "cat",
+                "visual": "cat",
+                "visual_intent": "Next morning the stall sign read grandmother's berry drink, back again, and the queue grew even longer across the city square. People, Miso purred, do not only love new things; they love remembering together.",
+                "visual_prompt": "cat: Next morning the stall sign read grandmother's berry drink, back again, and the queue grew even longer across the city square. People, Miso purred, do not only love new things; they love remembering together."
+              },
+              "review_only": true,
+              "source": "unmodified_story_input",
+              "source_beat_found": true
+            },
+            "reason": "scene_unresolved",
+            "renderer_issue": "Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+            "scene_id": "rayvan-forge-cfbc0ef4cf1bc314:shot:4",
+            "shot": 4
+          }
+        ],
+        "publication_approval": false,
+        "reason": "renderer_incompatible",
+        "repair_status": "manual_scene_and_art_review_required",
+        "semantic_quality": "not_verified",
+        "shot_count": 4,
+        "story_context": {
+          "content_id": "rayvan-forge-cfbc0ef4cf1bc314",
+          "genre": "fiction",
+          "story_beats": [
+            {
+              "speech": "At the city market square, Miso the cat tasted the stallholder's brand new berry drink and paused, because the flavour reminded her of summers long ago. Everyone queued for the newest thing in the city.",
+              "visual": "cat",
+              "visual_intent": "At the city market square, Miso the cat tasted the stallholder's brand new berry drink and paused, because the flavour reminded her of summers long ago. Everyone queued for the newest thing in the city.",
+              "visual_prompt": "cat: At the city market square, Miso the cat tasted the stallholder's brand new berry drink and paused, because the flavour reminded her of summers long ago. Everyone queued for the newest thing in the city."
+            },
+            {
+              "speech": "Miso asked how it was made, and the stallholder laughed, showing a recipe card yellowed with age, written by her grandmother in careful purple ink. The drink was older than the market square itself.",
+              "visual": "cat",
+              "visual_intent": "Miso asked how it was made, and the stallholder laughed, showing a recipe card yellowed with age, written by her grandmother in careful purple ink. The drink was older than the market square itself.",
+              "visual_prompt": "cat: Miso asked how it was made, and the stallholder laughed, showing a recipe card yellowed with age, written by her grandmother in careful purple ink. The drink was older than the market square itself."
+            },
+            {
+              "speech": "The berries, honey and mint were exactly the same as always; only the striped cup and the shiny new name had changed. Miso realised novelty often lives in the wrapping, not the taste.",
+              "visual": "cat",
+              "visual_intent": "The berries, honey and mint were exactly the same as always; only the striped cup and the shiny new name had changed. Miso realised novelty often lives in the wrapping, not the taste.",
+              "visual_prompt": "cat: The berries, honey and mint were exactly the same as always; only the striped cup and the shiny new name had changed. Miso realised novelty often lives in the wrapping, not the taste."
+            },
+            {
+              "speech": "Next morning the stall sign read grandmother's berry drink, back again, and the queue grew even longer across the city square. People, Miso purred, do not only love new things; they love remembering together.",
+              "visual": "cat",
+              "visual_intent": "Next morning the stall sign read grandmother's berry drink, back again, and the queue grew even longer across the city square. People, Miso purred, do not only love new things; they love remembering together.",
+              "visual_prompt": "cat: Next morning the stall sign read grandmother's berry drink, back again, and the queue grew even longer across the city square. People, Miso purred, do not only love new things; they love remembering together."
+            }
+          ],
+          "story_environment": "",
+          "title": "The Cat and the New Flavour",
+          "visual_style": ""
+        }
+      },
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 4: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons",
+        "scene_id": "scene-4",
+        "shot": 4,
+        "speech": "Next morning the stall sign read grandmother's berry drink, back again, and the queue grew even longer across the city square. People, Miso purred, do not only love new things; they love remembering together.",
+        "subject": "",
+        "visual": "cat",
+        "visual_prompt": "cat: Next morning the stall sign read grandmother's berry drink, back again, and the queue grew even longer across the city square. People, Miso purred, do not only love new things; they love remembering together."
+      },
+      "title": "The Cat and the New Flavour"
+    },
+    {
+      "content_id": "rayvan-forge-303e3d60eef0f266",
+      "issues": [
+        "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: embodied_character_not_supported_by_directed_icons"
+      ],
+      "publication_approved_by_report": false,
+      "repair_packet": {
+        "content_id": "rayvan-forge-303e3d60eef0f266",
+        "missing_shots": [
+          {
+            "authored_context": {
+              "authored_fields": {
+                "speech": "Holding it in the workshop, Bruno noticed the handle was shaped exactly like his grandfather's old hammer, worn where generations of paws had gripped it. The design was a century old.",
+                "story_action": "carry",
+                "story_environment": "workshop",
+                "story_subject": "dog",
+                "visual": "dog",
+                "visual_intent": "Holding it in the workshop, Bruno noticed the handle was shaped exactly like his grandfather's old hammer, worn where generations of paws had gripped it. The design was a century old.",
+                "visual_prompt": "dog: Holding it in the workshop, Bruno noticed the handle was shaped exactly like his grandfather's old hammer, worn where generations of paws had gripped it. The design was a century old."
+              },
+              "review_only": true,
+              "source": "unmodified_story_input",
+              "source_beat_found": true
+            },
+            "reason": "scene_unresolved",
+            "renderer_issue": "Directed scene requires verified scene artwork: embodied_character_not_supported_by_directed_icons",
+            "scene_id": "rayvan-forge-303e3d60eef0f266:shot:2",
+            "shot": 2
+          }
+        ],
+        "publication_approval": false,
+        "reason": "renderer_incompatible",
+        "repair_status": "manual_scene_and_art_review_required",
+        "semantic_quality": "not_verified",
+        "shot_count": 4,
+        "story_context": {
+          "content_id": "rayvan-forge-303e3d60eef0f266",
+          "genre": "fiction",
+          "story_beats": [
+            {
+              "speech": "Bruno the dog bought the workshop's newest tool, promised to hammer, measure, tighten and shine, all before breakfast. It gleamed in its case like a small silver spaceship.",
+              "visual": "dog",
+              "visual_intent": "Bruno the dog bought the workshop's newest tool, promised to hammer, measure, tighten and shine, all before breakfast. It gleamed in its case like a small silver spaceship.",
+              "visual_prompt": "dog: Bruno the dog bought the workshop's newest tool, promised to hammer, measure, tighten and shine, all before breakfast. It gleamed in its case like a small silver spaceship."
+            },
+            {
+              "speech": "Holding it in the workshop, Bruno noticed the handle was shaped exactly like his grandfather's old hammer, worn where generations of paws had gripped it. The design was a century old.",
+              "visual": "dog",
+              "visual_intent": "Holding it in the workshop, Bruno noticed the handle was shaped exactly like his grandfather's old hammer, worn where generations of paws had gripped it. The design was a century old.",
+              "visual_prompt": "dog: Holding it in the workshop, Bruno noticed the handle was shaped exactly like his grandfather's old hammer, worn where generations of paws had gripped it. The design was a century old."
+            },
+            {
+              "speech": "He opened the workshop catalogue and found the same tool drawn in faded ink, renamed every few years with brighter paint. Each generation had believed it was inventing convenience.",
+              "visual": "dog",
+              "visual_intent": "He opened the workshop catalogue and found the same tool drawn in faded ink, renamed every few years with brighter paint. Each generation had believed it was inventing convenience.",
+              "visual_prompt": "dog: He opened the workshop catalogue and found the same tool drawn in faded ink, renamed every few years with brighter paint. Each generation had believed it was inventing convenience."
+            },
+            {
+              "speech": "Bruno kept the tool, because old ideas can still be good ones, and hung it in the workshop beside his grandfather's hammer. New paint, he barked, never hurt an honest handle. He polished both handles until they shone, an",
+              "visual": "dog",
+              "visual_intent": "Bruno kept the tool, because old ideas can still be good ones, and hung it in the workshop beside his grandfather's hammer. New paint, he barked, never hurt an honest handle. He polished both handles until they shone, an",
+              "visual_prompt": "dog: Bruno kept the tool, because old ideas can still be good ones, and hung it in the workshop beside his grandfather's hammer. New paint, he barked, never hurt an honest handle. He polished both handles until they shon"
+            }
+          ],
+          "story_environment": "",
+          "title": "The Dog and the New Tool",
+          "visual_style": ""
+        }
+      },
+      "review_type": "scene_art_required",
+      "scene_art_request": {
+        "action": "",
+        "asset_scope": "exact_story_and_scene_required",
+        "environment": "",
+        "publication_approval": false,
+        "reason": "publication_renderer_incompatible: shot 2: Directed scene requires verified scene artwork: embodied_character_not_supported_by_directed_icons",
+        "scene_id": "scene-2",
+        "shot": 2,
+        "speech": "Holding it in the workshop, Bruno noticed the handle was shaped exactly like his grandfather's old hammer, worn where generations of paws had gripped it. The design was a century old.",
+        "subject": "",
+        "visual": "dog",
+        "visual_prompt": "dog: Holding it in the workshop, Bruno noticed the handle was shaped exactly like his grandfather's old hammer, worn where generations of paws had gripped it. The design was a century old."
+      },
+      "title": "The Dog and the New Tool"
     },
     {
       "content_id": "rayvan-forge-0d5fcdb9199b54bc",
@@ -10383,6 +10553,6 @@
     }
   ],
   "truncated": false,
-  "visual_review_count": 122,
+  "visual_review_count": 124,
   "visual_variety_review_count": 0
 }
