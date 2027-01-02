@@ -2,7 +2,7 @@
   "approved_production_candidates_before_history": 179,
   "authored_candidates": 297,
   "block_reasons": {
-    "narrative_duplicate": 146,
+    "narrative_duplicate": 147,
     "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: human_actor_not_supported_by_directed_icons": 23,
     "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: unsupported_mechanical_rig_action_requires_scene_art": 1,
     "publication_renderer_incompatible: shot 1: Directed scene requires verified scene artwork: unsupported_scene_scale_action_requires_scene_art": 1,
@@ -42,12 +42,12 @@
     "scene_3_unsupported_mechanical_rig_action_requires_scene_art": 1,
     "scene_4_human_actor_not_supported_by_directed_icons": 42
   },
-  "blocked": 216,
-  "eligible": 81,
-  "history_records": 2182,
+  "blocked": 217,
+  "eligible": 80,
+  "history_records": 2185,
   "latest_production_outcome": "processing",
   "latest_production_reason": "",
   "read_only": true,
   "status": "approved_candidates_present",
-  "structurally_eligible_not_necessarily_approved": 81
+  "structurally_eligible_not_necessarily_approved": 80
 }

@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 20,
+  "attempts": 21,
   "confirmed_today": 20,
-  "last_attempt_at": "2027-01-02T16:18:29.020936+00:00",
+  "last_attempt_at": "2027-01-02T16:28:18.087196+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -20234,7 +20234,71 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "wcfa5_favLw": {
+      "content_id": "rayvan-forge-aeaac5b35abd0e13",
+      "title": "The Otter and the Arrow Lake",
+      "day": "2027-01-02",
+      "attempt_id": "a185bea246234e36908cb29acc65108c",
+      "uploaded_at": "2027-01-02T16:28:20.252547+00:00",
+      "expires_at": "2027-01-05T16:28:20.252551+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "20d4f9617b3d06b0555aec28a61c28043a8a0b3ae7c9c49c981e79299fa3aa68",
+      "story_beats": [
+        {
+          "headline": "ICE FORMED ARROWS",
+          "speech": "The mountain lake froze into shining arrows overnight, all pointing uphill, and Bram the otter slid between them. His breath clouded in the mountain cold.",
+          "visual": "otter",
+          "visual_prompt": "otter: The mountain lake froze into shining arrows overnight, all pointing uphill, and Bram the otter slid between them. His breath clouded in the mountain cold.",
+          "visual_intent": "The mountain lake froze into shining arrows overnight, all pointing uphill, and Bram the otter slid between them. His breath clouded in the mountain cold.",
+          "label": "ARROWS OF ICE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE ARROWS SHIFTED",
+          "speech": "By midday the arrows had rotated toward a narrow crack in the rocks that Bram had never noticed before. Sunlight flashed along every shifting icy arrow.",
+          "visual": "otter",
+          "visual_prompt": "otter: By midday the arrows had rotated toward a narrow crack in the rocks that Bram had never noticed before. Sunlight flashed along every shifting icy arrow.",
+          "visual_intent": "By midday the arrows had rotated toward a narrow crack in the rocks that Bram had never noticed before. Sunlight flashed along every shifting icy arrow.",
+          "label": "ARROWS TURNING",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WARM WATER BELOW",
+          "speech": "He pressed the ice and felt warmth beneath, where a hidden spring melted patterns into the frozen surface. Steam curled where the ice grew thin.",
+          "visual": "otter",
+          "visual_prompt": "otter: He pressed the ice and felt warmth beneath, where a hidden spring melted patterns into the frozen surface. Steam curled where the ice grew thin.",
+          "visual_intent": "He pressed the ice and felt warmth beneath, where a hidden spring melted patterns into the frozen surface. Steam curled where the ice grew thin.",
+          "label": "THE HIDDEN SPRING",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A WINTER WATER SOURCE",
+          "speech": "Bram cleared the crack, warm spring water bubbled up, and mountain travellers gained a reliable winter drinking place. He marked the path with stacked stones.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram cleared the crack, warm spring water bubbled up, and mountain travellers gained a reliable winter drinking place. He marked the path with stacked stones.",
+          "visual_intent": "Bram cleared the crack, warm spring water bubbled up, and mountain travellers gained a reliable winter drinking place. He marked the path with stacked stones.",
+          "label": "SPRING OPEN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40824,6 +40888,70 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T16:18:31.292840+00:00",
       "video_id": "qSEtKyWCuTw"
+    },
+    "rayvan-forge-aeaac5b35abd0e13": {
+      "title": "The Otter and the Arrow Lake",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "20d4f9617b3d06b0555aec28a61c28043a8a0b3ae7c9c49c981e79299fa3aa68",
+      "story_beats": [
+        {
+          "headline": "ICE FORMED ARROWS",
+          "speech": "The mountain lake froze into shining arrows overnight, all pointing uphill, and Bram the otter slid between them. His breath clouded in the mountain cold.",
+          "visual": "otter",
+          "visual_prompt": "otter: The mountain lake froze into shining arrows overnight, all pointing uphill, and Bram the otter slid between them. His breath clouded in the mountain cold.",
+          "visual_intent": "The mountain lake froze into shining arrows overnight, all pointing uphill, and Bram the otter slid between them. His breath clouded in the mountain cold.",
+          "label": "ARROWS OF ICE",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE ARROWS SHIFTED",
+          "speech": "By midday the arrows had rotated toward a narrow crack in the rocks that Bram had never noticed before. Sunlight flashed along every shifting icy arrow.",
+          "visual": "otter",
+          "visual_prompt": "otter: By midday the arrows had rotated toward a narrow crack in the rocks that Bram had never noticed before. Sunlight flashed along every shifting icy arrow.",
+          "visual_intent": "By midday the arrows had rotated toward a narrow crack in the rocks that Bram had never noticed before. Sunlight flashed along every shifting icy arrow.",
+          "label": "ARROWS TURNING",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WARM WATER BELOW",
+          "speech": "He pressed the ice and felt warmth beneath, where a hidden spring melted patterns into the frozen surface. Steam curled where the ice grew thin.",
+          "visual": "otter",
+          "visual_prompt": "otter: He pressed the ice and felt warmth beneath, where a hidden spring melted patterns into the frozen surface. Steam curled where the ice grew thin.",
+          "visual_intent": "He pressed the ice and felt warmth beneath, where a hidden spring melted patterns into the frozen surface. Steam curled where the ice grew thin.",
+          "label": "THE HIDDEN SPRING",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A WINTER WATER SOURCE",
+          "speech": "Bram cleared the crack, warm spring water bubbled up, and mountain travellers gained a reliable winter drinking place. He marked the path with stacked stones.",
+          "visual": "otter",
+          "visual_prompt": "otter: Bram cleared the crack, warm spring water bubbled up, and mountain travellers gained a reliable winter drinking place. He marked the path with stacked stones.",
+          "visual_intent": "Bram cleared the crack, warm spring water bubbled up, and mountain travellers gained a reliable winter drinking place. He marked the path with stacked stones.",
+          "label": "SPRING OPEN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T16:28:18.087069+00:00",
+      "reserved_at": "2027-01-02T16:28:18.087069+00:00",
+      "expires_at": "2027-01-02T22:28:18.087069+00:00",
+      "attempt_id": "a185bea246234e36908cb29acc65108c",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T16:28:20.252369+00:00",
+      "video_id": "wcfa5_favLw"
     }
   },
   "needs_review": {},
@@ -41080,15 +41208,24 @@
       "outcome": "accepted",
       "video_id": "qSEtKyWCuTw",
       "updated_at": "2027-01-02T16:18:31.292840+00:00"
+    },
+    {
+      "attempt_id": "a185bea246234e36908cb29acc65108c",
+      "content_id": "rayvan-forge-aeaac5b35abd0e13",
+      "started_at": "2027-01-02T16:28:18.087069+00:00",
+      "expires_at": "2027-01-02T22:28:18.087069+00:00",
+      "outcome": "accepted",
+      "video_id": "wcfa5_favLw",
+      "updated_at": "2027-01-02T16:28:20.252369+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T16:15:47.421315+00:00",
+  "last_preflight_at": "2027-01-02T16:25:53.815517+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T16:18:33.491443+00:00",
+    "at": "2027-01-02T16:28:21.926665+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -41107,7 +41244,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T16:18:33.491358+00:00",
+    "at": "2027-01-02T16:28:21.926568+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -41118,21 +41255,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T16:18:33.491428+00:00",
+    "at": "2027-01-02T16:28:21.926645+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T16:16:32.900812+00:00",
+    "at": "2027-01-02T16:26:31.189727+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-9cba1bf1aa79458a",
-    "video_url": "https://www.youtube.com/watch?v=qSEtKyWCuTw",
+    "content_id": "rayvan-forge-aeaac5b35abd0e13",
+    "video_url": "https://www.youtube.com/watch?v=wcfa5_favLw",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T16:18:33.489930+00:00",
+    "at": "2027-01-02T16:28:21.925132+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -41144,33 +41281,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T16:18:33.491032+00:00",
+    "at": "2027-01-02T16:28:21.926218+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 6,
+        "eligible": 5,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 167
+        "total": 166
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 167,
+        "before": 166,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 128,
+        "remaining": 127,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 128,
-        "remaining": 6
+        "pool": 127,
+        "remaining": 5
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,
