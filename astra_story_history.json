@@ -17730,6 +17730,66 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-e88d141b958ed35e",
+      "video_id": "weS0Rc5FLl0",
+      "confirmed_at": "2027-01-02T10:28:13.759743+00:00",
+      "title": "The Mouse and the Rolling Cheese",
+      "plot_fingerprint": "a3f651337b8b190ed1a5c9f40394647bd49e24596ade6eec473ef676f4f3585d",
+      "story_beats": [
+        {
+          "headline": "CHEESE ROLLED UPHILL",
+          "speech": "A great cheese wheel rolled uphill through the market by itself, and Pip the mouse sprinted after it between stalls. Stall awnings flapped as it thundered past.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: A great cheese wheel rolled uphill through the market by itself, and Pip the mouse sprinted after it between stalls. Stall awnings flapped as it thundered past.",
+          "visual_intent": "A great cheese wheel rolled uphill through the market by itself, and Pip the mouse sprinted after it between stalls. Stall awnings flapped as it thundered past.",
+          "label": "UPHILL CHEESE",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "mouse": "run"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "IT DODGED EVERY CART",
+          "speech": "The wheel swerved around baskets and barrels, always turning toward the clock tower as if following invisible directions. Baskets toppled in its wide rolling wake.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: The wheel swerved around baskets and barrels, always turning toward the clock tower as if following invisible directions. Baskets toppled in its wide rolling wake.",
+          "visual_intent": "The wheel swerved around baskets and barrels, always turning toward the clock tower as if following invisible directions. Baskets toppled in its wide rolling wake.",
+          "label": "IT STEERS ITSELF",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A MAGNET IN THE RIND",
+          "speech": "Pip leapt aboard and found a magnet hidden in the rind, pulling the wheel toward the tower's iron gate. The magnet clicked against the tower gate.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: Pip leapt aboard and found a magnet hidden in the rind, pulling the wheel toward the tower's iron gate. The magnet clicked against the tower gate.",
+          "visual_intent": "Pip leapt aboard and found a magnet hidden in the rind, pulling the wheel toward the tower's iron gate. The magnet clicked against the tower gate.",
+          "label": "HIDDEN MAGNET",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "BACK TO THE STALL",
+          "speech": "He pried the magnet free, rolled the cheese home downhill, and the stall keeper awarded him the first slice. Crumbs dusted his whiskers all morning long.",
+          "visual": "mouse",
+          "visual_prompt": "mouse: He pried the magnet free, rolled the cheese home downhill, and the stall keeper awarded him the first slice. Crumbs dusted his whiskers all morning long.",
+          "visual_intent": "He pried the magnet free, rolled the cheese home downhill, and the stall keeper awarded him the first slice. Crumbs dusted his whiskers all morning long.",
+          "label": "FIRST SLICE",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

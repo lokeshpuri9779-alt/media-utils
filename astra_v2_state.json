@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 13,
-  "confirmed_today": 12,
+  "confirmed_today": 13,
   "last_attempt_at": "2027-01-02T10:25:35.138906+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -19658,18 +19658,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "weS0Rc5FLl0": {
-      "content_id": "rayvan-forge-e88d141b958ed35e",
+    },
+    "rayvan-forge-e88d141b958ed35e": {
+      "video_id": "weS0Rc5FLl0",
+      "confirmed_at": "2027-01-02T10:28:13.759743+00:00",
       "title": "The Mouse and the Rolling Cheese",
-      "day": "2027-01-02",
-      "attempt_id": "d67624d8c371463ba5a48262ba1292b4",
-      "uploaded_at": "2027-01-02T10:25:37.241848+00:00",
-      "expires_at": "2027-01-05T10:25:37.241852+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T10:25:37.241848+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "a3f651337b8b190ed1a5c9f40394647bd49e24596ade6eec473ef676f4f3585d",
       "story_beats": [
@@ -19724,9 +19720,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -40386,7 +40383,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T09:48:05.130257+00:00",
+  "last_reconciliation_at": "2027-01-02T10:28:13.416205+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T00:21:18.349323+00:00",
