@@ -367,3 +367,63 @@ def publisher_reverify(
         "publisher_eligible": False,
         "reasons": reasons,
     }
+
+
+def preflight_manifest_packages(
+    manifest: dict,
+    authorisation: dict | None,
+    *,
+    actual_content_sha256_by_package: dict | None = None,
+    quota_remaining_units: int = 0,
+    upload_units_estimate: int = DEFAULT_UPLOAD_UNITS_ESTIMATE,
+    kill_switch_engaged: bool = True,
+    already_published_package_ids=(),
+    now: datetime | None = None,
+) -> dict:
+    """Report-only preflight of every package in a signed manifest.
+
+    Runs ``publisher_reverify`` per package in manifest order, simulating
+    quota consumption so a batch that would exhaust the day's quota
+    mid-way is visible before any upload starts.  Defaults stay safe
+    (no quota, kill switch engaged, no byte hashes supplied), so a bare
+    call blocks everything with named reasons.
+
+    This never uploads, never approves and never mutates the manifest;
+    ``may_publish_package_ids`` is a planning verdict for the existing
+    publisher, which must still re-verify each package at upload time,
+    reserve quota in its own ledger and write back a verified receipt.
+    """
+    hashes = actual_content_sha256_by_package or {}
+    packages = []
+    if isinstance(manifest, dict):
+        packages = [p for p in manifest.get("packages", [])
+                    if isinstance(p, dict) and p.get("package_id")]
+    verdicts: list[dict] = []
+    quota_left = quota_remaining_units \
+        if isinstance(quota_remaining_units, (int, float)) else 0
+    for package in packages:
+        pid = package["package_id"]
+        verdict = publisher_reverify(
+            manifest,
+            authorisation,
+            package_id=pid,
+            actual_content_sha256=hashes.get(pid),
+            quota_remaining_units=quota_left,
+            upload_units_estimate=upload_units_estimate,
+            kill_switch_engaged=kill_switch_engaged,
+            already_published_package_ids=already_published_package_ids,
+            now=now,
+        )
+        verdicts.append(verdict)
+        if verdict["may_publish"]:
+            quota_left -= upload_units_estimate
+    return {
+        "report_only": True,
+        "publisher_eligible": False,
+        "verdicts": verdicts,
+        "may_publish_package_ids": [v["package_id"] for v in verdicts
+                                    if v["may_publish"]],
+        "blocked_package_ids": [v["package_id"] for v in verdicts
+                                if not v["may_publish"]],
+        "quota_remaining_units_after": quota_left,
+    }
