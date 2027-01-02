@@ -18425,6 +18425,82 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-openrouter-2aba687d454c57ddea0e",
+      "video_id": "ssjw_z9jGi8",
+      "confirmed_at": "2027-01-02T17:12:14.845453+00:00",
+      "title": "Lens Vanishes Mid-Observation: The Observatory's Missing Lens #Shorts",
+      "plot_fingerprint": "794032b3e23f0882cca3219c163c4ab42f0d71f4fa8e3cc27049353b34686fde",
+      "story_beats": [
+        {
+          "headline": "Lens Vanishes Mid-Observation",
+          "speech": "Gone. The great lens is gone.",
+          "visual": "owl",
+          "visual_prompt": "An owl perched on a dome, staring at a blank telescope tube, one eye closed in confusion. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "reveal",
+          "story_beat": "reveal",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Footprints in the Dust",
+          "speech": "Talon marks. Fresh. They lead to the trees.",
+          "visual": "owl",
+          "visual_prompt": "The owl hops down, leaving sharp talon prints leading toward the forest exit. Environment tag: observatory.",
+          "story_environment": "observatory",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Silent Hoot from the Canopy",
+          "speech": "I carry it. I need it. The stars... they are mine.",
+          "visual": "owl",
+          "visual_prompt": "The owl glides through moonlit pines, wings folded tight, a small lens clutched in her beak. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "mechanism",
+          "story_beat": "mechanism",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A Fox's Curious Sniff",
+          "speech": "Glass? Cold. Not food. Not threat.",
+          "visual": "fox",
+          "visual_prompt": "A fox pauses at the tree line, nose twitching at the lens sitting on a mossy root. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "build",
+          "story_beat": "build",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "The Fox's Offering",
+          "speech": "Trade. Shiny for shiny. You keep the round one.",
+          "visual": "fox",
+          "visual_prompt": "The fox drops a shiny pebble beside the lens and trots away, tail low. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "twist",
+          "story_beat": "twist",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "Owl's Realization",
+          "speech": "The forest is dark. The pebble catches moonlight. The lens makes darkness visible. They need it more.",
+          "visual": "owl",
+          "visual_prompt": "The owl lands, sees the fox's pebble, and gently places the lens on the forest floor. Environment tag: forest.",
+          "story_environment": "forest",
+          "label": "payoff",
+          "story_beat": "payoff",
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }

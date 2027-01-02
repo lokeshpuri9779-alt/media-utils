@@ -3,7 +3,7 @@
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
   "attempts": 23,
-  "confirmed_today": 22,
+  "confirmed_today": 23,
   "last_attempt_at": "2027-01-02T17:09:56.063739+00:00",
   "blocked_until": "",
   "quota_reason": "",
@@ -20383,18 +20383,14 @@
         }
       ],
       "genre": "fiction"
-    }
-  },
-  "pending": {
-    "ssjw_z9jGi8": {
-      "content_id": "rayvan-openrouter-2aba687d454c57ddea0e",
+    },
+    "rayvan-openrouter-2aba687d454c57ddea0e": {
+      "video_id": "ssjw_z9jGi8",
+      "confirmed_at": "2027-01-02T17:12:14.845453+00:00",
       "title": "Lens Vanishes Mid-Observation: The Observatory's Missing Lens #Shorts",
-      "day": "2027-01-02",
-      "attempt_id": "85b9ffc107ac4c0f82b04e39f132d870",
-      "uploaded_at": "2027-01-02T17:09:57.316305+00:00",
-      "expires_at": "2027-01-05T17:09:57.316307+00:00",
-      "genre": "fiction",
       "format": "short",
+      "uploaded_at": "2027-01-02T17:09:57.316305+00:00",
+      "renderer": "studio-7.3.1",
       "plot_key": "",
       "plot_fingerprint": "794032b3e23f0882cca3219c163c4ab42f0d71f4fa8e3cc27049353b34686fde",
       "story_beats": [
@@ -20465,9 +20461,10 @@
           "duration": 2.1
         }
       ],
-      "renderer": "studio-7.3.1"
+      "genre": "fiction"
     }
   },
+  "pending": {},
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -41888,7 +41885,7 @@
     },
     "note": "Diagnostic only; no approval, scheduling or publishing effect"
   },
-  "last_reconciliation_at": "2027-01-02T16:47:02.408864+00:00",
+  "last_reconciliation_at": "2027-01-02T17:12:14.492702+00:00",
   "last_reconciliation_outcome": "confirmed",
   "feedback_state": {
     "checked_at": "2027-01-02T12:53:05.341701+00:00",
