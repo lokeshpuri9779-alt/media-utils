@@ -17487,6 +17487,64 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-69773fc6901d1dae",
+      "video_id": "4DbeOq0xDpw",
+      "confirmed_at": "2027-01-02T08:01:30.278240+00:00",
+      "title": "The Cat and the Uphill River",
+      "plot_fingerprint": "3f0e287869227acd37512300dba8581651a23e6e2ff37594928396114d148e9b",
+      "story_beats": [
+        {
+          "headline": "THE RIVER CLIMBED",
+          "speech": "On market morning the river flowed uphill past the village, carrying Miso the cat's parcel raft toward the mountain. Reeds bent the wrong way along both banks.",
+          "visual": "cat",
+          "visual_prompt": "cat: On market morning the river flowed uphill past the village, carrying Miso the cat's parcel raft toward the mountain. Reeds bent the wrong way along both banks.",
+          "visual_intent": "On market morning the river flowed uphill past the village, carrying Miso the cat's parcel raft toward the mountain. Reeds bent the wrong way along both banks.",
+          "label": "RIVER REVERSED",
+          "story_beat": "reveal",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "PARCELS AT RISK",
+          "speech": "Miso chased along the bank as the raft sped upward, bouncing over rocks toward the old mill wheel. Market parcels bobbed dangerously near the surface.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso chased along the bank as the raft sped upward, bouncing over rocks toward the old mill wheel. Market parcels bobbed dangerously near the surface.",
+          "visual_intent": "Miso chased along the bank as the raft sped upward, bouncing over rocks toward the old mill wheel. Market parcels bobbed dangerously near the surface.",
+          "label": "RAFT ESCAPING",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE OPEN SLUICE",
+          "speech": "She spotted the mill sluice left open, its channel pulling river water backward through the wheel race overnight. Water rushed backward through the dark channel.",
+          "visual": "cat",
+          "visual_prompt": "cat: She spotted the mill sluice left open, its channel pulling river water backward through the wheel race overnight. Water rushed backward through the dark channel.",
+          "visual_intent": "She spotted the mill sluice left open, its channel pulling river water backward through the wheel race overnight. Water rushed backward through the dark channel.",
+          "label": "SLUICE LEFT OPEN",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "DELIVERED DOWNSTREAM",
+          "speech": "Miso closed the sluice, the current turned, and her raft drifted gently back to the waiting market dock. Neighbours waved from the market dock steps.",
+          "visual": "cat",
+          "visual_prompt": "cat: Miso closed the sluice, the current turned, and her raft drifted gently back to the waiting market dock. Neighbours waved from the market dock steps.",
+          "visual_intent": "Miso closed the sluice, the current turned, and her raft drifted gently back to the waiting market dock. Neighbours waved from the market dock steps.",
+          "label": "CURRENT RESTORED",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
