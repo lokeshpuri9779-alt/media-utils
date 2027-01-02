@@ -1,0 +1,234 @@
+"""Signed publish manifest: batch authorisation without weakening gates.
+
+Problem: nine-lane packages queue as ``awaiting_signed_authorisation`` and
+long-form compiles wait for a signed approval, so publishing every long
+video + Short needs one manual sign-off per video.  Removing sign-off
+entirely (the PR #1696 direction) weakens the publication gate and is not
+acceptable.
+
+Design: keep every existing gate, but let ONE signed authorisation cover
+an exact, hash-bound manifest of specific packages:
+
+1. ``build_manifest`` admits only packages with complete gate evidence
+   (media QA, originality, copyright attestation, factual sources or an
+   explicit not-applicable, dedupe), a content hash, a live lane, and --
+   for long-form -- bridge narration, rights attestation, >=3 chapters
+   and an 8-12 minute duration.  Near-static motion QA rejects a package
+   here (opt-in strengthening; the publisher gate is untouched).
+2. Caps are fail-closed: per-day Shorts/long-form caps, per-lane cap,
+   retired lanes excluded, and a quota-unit budget that must cover the
+   upload estimate for every admitted package.
+3. The manifest is canonicalised and SHA-256 hashed.  An authorisation is
+   valid only if it names that exact hash, its scope is exactly the
+   manifest package ids (no additions, no blanket approval), it is
+   unexpired and unrevoked, and a signer is recorded.
+4. This module never uploads, never approves and never sets
+   ``publisher_eligible``.  With a valid authorisation it only marks the
+   manifest ``ready_for_publisher``; the existing publisher must still
+   re-verify the hash, reserve quota in its own ledger, honour its kill
+   switch, and write back a verified receipt per upload.
+
+Anything missing or ambiguous rejects the package (or the whole
+authorisation) with a named reason -- fail closed, never fail open.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from datetime import datetime, timezone
+
+RETIRED_LANES = frozenset({"money_business", "trending_topics"})
+REQUIRED_GATES = (
+    "media_qa",
+    "originality",
+    "copyright_attestation",
+    "factual_sources",
+    "dedupe",
+)
+DEFAULT_UPLOAD_UNITS_ESTIMATE = 1600
+MANIFEST_STATUS_AWAITING = "awaiting_signed_authorisation"
+MANIFEST_STATUS_READY = "ready_for_publisher"
+
+
+def _package_id(entry: dict) -> str:
+    for key in ("package_id", "id", "fingerprint"):
+        value = entry.get(key)
+        if isinstance(value, str) and value.strip():
+            return value.strip()
+    return ""
+
+
+def _gate_value(entry: dict, gate: str):
+    gates = entry.get("gates")
+    if isinstance(gates, dict) and gate in gates:
+        return gates[gate]
+    return entry.get(gate)
+
+
+def _validate_entry(entry: dict) -> list[str]:
+    reasons: list[str] = []
+    if not isinstance(entry, dict):
+        return ["entry_not_a_dict"]
+    if not _package_id(entry):
+        reasons.append("missing_package_id")
+    content_hash = entry.get("content_sha256") or entry.get("sha256")
+    if not (isinstance(content_hash, str) and len(content_hash) == 64):
+        reasons.append("missing_content_sha256")
+    lane = entry.get("lane")
+    if lane in RETIRED_LANES:
+        reasons.append(f"retired_lane:{lane}")
+    for gate in REQUIRED_GATES:
+        value = _gate_value(entry, gate)
+        # factual_sources may be explicitly not-applicable for fiction;
+        # every other gate must be an explicit True.  Missing != pass.
+        if gate == "factual_sources" and value == "not_applicable":
+            continue
+        if value is not True:
+            reasons.append(f"gate_not_passed:{gate}")
+    motion = entry.get("motion_qa")
+    if isinstance(motion, dict) and motion.get("near_static") is True:
+        reasons.append("motion_qa_near_static")
+    kind = entry.get("kind") or entry.get("format") or "short"
+    duration = entry.get("duration_s")
+    if kind == "long":
+        if entry.get("bridge_narration") is not True:
+            reasons.append("long_missing_bridge_narration")
+        if entry.get("rights_attestation") is not True:
+            reasons.append("long_missing_rights_attestation")
+        chapters = entry.get("chapters")
+        if not (isinstance(chapters, (list, tuple)) and len(chapters) >= 3):
+            reasons.append("long_needs_at_least_3_chapters")
+        if not (isinstance(duration, (int, float)) and 480 <= duration <= 720):
+            reasons.append("long_duration_outside_8_12min")
+    elif kind == "short":
+        if not (isinstance(duration, (int, float)) and 15 <= duration <= 60):
+            reasons.append("short_duration_outside_15_60s")
+    else:
+        reasons.append(f"unknown_kind:{kind}")
+    return reasons
+
+
+def build_manifest(
+    entries: list[dict],
+    *,
+    quota_budget_units: int = 0,
+    shorts_cap: int = 9,
+    long_cap: int = 1,
+    per_lane_cap: int = 2,
+    upload_units_estimate: int = DEFAULT_UPLOAD_UNITS_ESTIMATE,
+) -> dict:
+    """Admit gate-complete packages under caps; reject the rest by name."""
+    admitted: list[dict] = []
+    rejected: list[dict] = []
+    seen_ids: set[str] = set()
+    lane_counts: dict[str, int] = {}
+    kind_counts = {"short": 0, "long": 0}
+    quota_needed = 0
+
+    for entry in entries or []:
+        pid = _package_id(entry) if isinstance(entry, dict) else ""
+        reasons = _validate_entry(entry)
+        kind = (entry.get("kind") or entry.get("format") or "short") if isinstance(entry, dict) else "short"
+        lane = entry.get("lane") if isinstance(entry, dict) else None
+        if pid and pid in seen_ids:
+            reasons.append("duplicate_package_id")
+        if not reasons:
+            if kind_counts.get(kind, 0) >= (long_cap if kind == "long" else shorts_cap):
+                reasons.append(f"{kind}_daily_cap_reached")
+            elif lane and lane_counts.get(lane, 0) >= per_lane_cap:
+                reasons.append(f"lane_cap_reached:{lane}")
+            elif quota_needed + upload_units_estimate > quota_budget_units:
+                reasons.append("quota_budget_exceeded")
+        if reasons:
+            rejected.append({"package_id": pid or None, "reasons": reasons})
+            continue
+        seen_ids.add(pid)
+        kind_counts[kind] += 1
+        if lane:
+            lane_counts[lane] = lane_counts.get(lane, 0) + 1
+        quota_needed += upload_units_estimate
+        admitted.append(
+            {
+                "package_id": pid,
+                "kind": kind,
+                "lane": lane,
+                "content_sha256": entry.get("content_sha256") or entry.get("sha256"),
+                "duration_s": entry.get("duration_s"),
+                "publisher_eligible": False,
+                "approved": False,
+            }
+        )
+
+    manifest = {
+        "packages": admitted,
+        "rejected": rejected,
+        "quota_units_estimate": quota_needed,
+        "status": MANIFEST_STATUS_AWAITING,
+        "publisher_eligible": False,
+        "approved": False,
+    }
+    manifest["manifest_sha256"] = manifest_hash(manifest)
+    return manifest
+
+
+def manifest_hash(manifest: dict) -> str:
+    """Hash only the admitted package identity set, canonically ordered."""
+    payload = [
+        {
+            "package_id": p["package_id"],
+            "kind": p["kind"],
+            "lane": p.get("lane"),
+            "content_sha256": p["content_sha256"],
+        }
+        for p in sorted(manifest.get("packages", []), key=lambda p: p["package_id"])
+    ]
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def verify_authorisation(
+    manifest: dict,
+    authorisation: dict | None,
+    *,
+    now: datetime | None = None,
+) -> dict:
+    """Fail-closed check of a signed authorisation against the manifest.
+
+    Returns the manifest status; never mutates the manifest and never
+    marks anything publisher-eligible.
+    """
+    reasons: list[str] = []
+    if not isinstance(authorisation, dict) or not authorisation:
+        reasons.append("missing_authorisation")
+        authorisation = {}
+    if not str(authorisation.get("signer") or "").strip():
+        reasons.append("missing_signer")
+    if authorisation.get("revoked") is True:
+        reasons.append("authorisation_revoked")
+    if authorisation.get("manifest_sha256") != manifest.get("manifest_sha256"):
+        reasons.append("manifest_hash_mismatch")
+    manifest_ids = {p["package_id"] for p in manifest.get("packages", [])}
+    scope = authorisation.get("scope_package_ids")
+    if not isinstance(scope, (list, tuple)) or set(scope) != manifest_ids:
+        reasons.append("scope_not_exactly_manifest_packages")
+    if not manifest_ids:
+        reasons.append("empty_manifest")
+    expires_raw = authorisation.get("expires_at")
+    try:
+        expires = datetime.fromisoformat(str(expires_raw).replace("Z", "+00:00"))
+        if expires.tzinfo is None:
+            expires = expires.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        reasons.append("missing_or_invalid_expiry")
+    else:
+        current = now or datetime.now(timezone.utc)
+        if current >= expires:
+            reasons.append("authorisation_expired")
+    ready = not reasons
+    return {
+        "status": MANIFEST_STATUS_READY if ready else MANIFEST_STATUS_AWAITING,
+        "ready_for_publisher": ready,
+        "publisher_eligible": False,
+        "reasons": reasons,
+    }
