@@ -18162,6 +18162,66 @@
         }
       ],
       "format": "short"
+    },
+    {
+      "content_id": "rayvan-forge-2b3bf92e01d5a40f",
+      "video_id": "OaPRNKRtbog",
+      "confirmed_at": "2027-01-02T16:02:05.241636+00:00",
+      "title": "The Dog and the Humming Anchor",
+      "plot_fingerprint": "d712f6769d1327cf685763ee0d437d15b0408a62b6c7635b682058021098077b",
+      "story_beats": [
+        {
+          "headline": "THE ANCHOR SANG",
+          "speech": "An anchor chain hummed a tune across the harbour, and Biscuit the dog followed the music along the pier. Harbour water slapped softly against the pier.",
+          "visual": "dog",
+          "visual_prompt": "dog: An anchor chain hummed a tune across the harbour, and Biscuit the dog followed the music along the pier. Harbour water slapped softly against the pier.",
+          "visual_intent": "An anchor chain hummed a tune across the harbour, and Biscuit the dog followed the music along the pier. Harbour water slapped softly against the pier.",
+          "label": "MUSIC FROM IRON",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "dog": "walk"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "THE TUNE GREW FASTER",
+          "speech": "Each rising tide quickened the humming, shaking the moored boat until its lanterns rattled against the mast. The whole pier trembled with the sound.",
+          "visual": "dog",
+          "visual_prompt": "dog: Each rising tide quickened the humming, shaking the moored boat until its lanterns rattled against the mast. The whole pier trembled with the sound.",
+          "visual_intent": "Each rising tide quickened the humming, shaking the moored boat until its lanterns rattled against the mast. The whole pier trembled with the sound.",
+          "label": "SHAKING BOAT",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "WIND THROUGH LINKS",
+          "speech": "Biscuit pressed an ear to the chain and heard wind whistling through a cracked link like a tiny flute. Rust dust drifted from the vibrating iron.",
+          "visual": "dog",
+          "visual_prompt": "dog: Biscuit pressed an ear to the chain and heard wind whistling through a cracked link like a tiny flute. Rust dust drifted from the vibrating iron.",
+          "visual_intent": "Biscuit pressed an ear to the chain and heard wind whistling through a cracked link like a tiny flute. Rust dust drifted from the vibrating iron.",
+          "label": "THE CRACKED LINK",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "QUIET MOORING",
+          "speech": "He wrapped the link in rope until repairs could be made, and the boat rested silent beside the pier. Only gentle waves rocked the sleeping boat.",
+          "visual": "dog",
+          "visual_prompt": "dog: He wrapped the link in rope until repairs could be made, and the boat rested silent beside the pier. Only gentle waves rocked the sleeping boat.",
+          "visual_intent": "He wrapped the link in rope until repairs could be made, and the boat rested silent beside the pier. Only gentle waves rocked the sleeping boat.",
+          "label": "HARBOR QUIET",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "format": "short"
     }
   ]
 }
