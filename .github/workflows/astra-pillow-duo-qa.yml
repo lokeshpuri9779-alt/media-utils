@@ -27,11 +27,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
-      - run: python -m pip install 'Pillow>=10,<12' 'imageio-ffmpeg>=0.5,<1' 'numpy>=1.24' 'httpx>=0.25'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
+      - run: python -m pip install 'Pillow>=10,<13' 'imageio-ffmpeg>=0.5,<1' 'numpy>=1.24' 'httpx>=0.25'
       - name: Validate duo matching and animation
         run: |
           python -m unittest discover -s tests -p 'test_astra_icon_visuals.py' -v
@@ -256,7 +260,7 @@ jobs:
         run: python -m tools.pillow_studio_preview
       - name: Render four new actions in actual Studio
         run: python -m tools.astra_four_actions_preview
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: astra-pillow-duo-motion
           path: |

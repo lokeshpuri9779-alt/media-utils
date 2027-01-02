@@ -32,8 +32,8 @@ ALLOWED_PATHS = frozenset({
     REVIEW_WORKFLOW,
 })
 ALLOWED_ACTIONS = frozenset({
-    "actions/checkout@v4",
-    "actions/upload-artifact@v4",
+    "actions/checkout@v7",
+    "actions/upload-artifact@v7",
 })
 EXPECTED_JOB_IF = (
     "    if: github.event_name == 'pull_request' || "

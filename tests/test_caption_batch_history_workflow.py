@@ -81,7 +81,7 @@ class CaptionBatchHistoryWorkflowTests(unittest.TestCase):
             "- name: Ensure FFmpeg is available for rendered-package verification",
             1,
         )[1].split("- name: Verify rendered packages", 1)[0]
-        self.assertIn("imageio-ffmpeg==0.6.0", bootstrap)
+        self.assertIn("imageio-ffmpeg==0.8.2", bootstrap)
         self.assertIn("imageio_ffmpeg.get_ffmpeg_exe()", bootstrap)
         self.assertIn('echo "$RUNNER_TEMP/astra-ffmpeg-bin" >> "$GITHUB_PATH"', bootstrap)
         self.assertNotIn("apt-get", bootstrap)

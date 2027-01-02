@@ -33,12 +33,16 @@ jobs:
           test "${#ASTRA_ART_APPROVAL_HMAC_KEY}" -ge 32
           [[ "$STAGING_RUN_ID" =~ ^[0-9]{1,20}$ ]]
           [[ "$APPROVAL_PATH" =~ ^editorial/art-approvals/[A-Za-z0-9_-]+\.json$ ]]
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install image verification
         run: python -m pip install --disable-pip-version-check Pillow
       - name: Require independently committed signed approval
@@ -70,7 +74,7 @@ jobs:
               raise SystemExit("untrusted_or_incomplete_art_staging_run")
           PY
       - name: Retrieve exact staged images from GitHub Actions
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: astra-pending-art-${{ inputs.staging_run_id }}
           run-id: ${{ inputs.staging_run_id }}
@@ -87,7 +91,7 @@ jobs:
             --decision "$APPROVAL_PATH" \
             --destination runtime-approved-art
       - name: Save validated approved artwork only
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-verified-approved-art-${{ github.run_id }}
           path: runtime-approved-art/

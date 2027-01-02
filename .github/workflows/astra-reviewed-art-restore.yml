@@ -24,10 +24,14 @@ jobs:
       AWS_SECRET_ACCESS_KEY: ${{ secrets.ASTRA_ARTIFACT_AWS_SECRET_ACCESS_KEY }}
       RECEIPT_JSON: ${{ inputs.receipt_json }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install storage and artwork validation dependencies
         run: python -m pip install --disable-pip-version-check boto3 Pillow
       - name: Validate and stage trusted receipt
@@ -63,7 +67,7 @@ jobs:
           print("ASTRA_ARTWORK_REMOTE_RESTORE_VERIFIED=1")
           PY
       - name: Save verified artwork for inspection
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-verified-reviewed-art-${{ github.run_id }}
           path: runtime-reviewed-art/

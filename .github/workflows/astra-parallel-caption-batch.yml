@@ -29,35 +29,35 @@ jobs:
     timeout-minutes: 35
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
           cache-dependency-path: |
             requirements-caption-only.txt
             requirements-story-engine-portable.txt
 
       - name: Restore or create Qwen model cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface/hub
           key: astra-qwen3-4b-q4km-bc640142c66e1fdd
 
       - name: Restore or create Kokoro voice cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-onnx-v1-model-files-v1.1
 
       - name: Restore cached portable story runtime wheelhouse
         id: story-wheelhouse-cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: wheelhouse/
-          key: astra-story-runtime-wheelhouse-v3-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
+          key: astra-story-runtime-wheelhouse-v4-py312-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
 
       - name: Build portable story runtime wheelhouse on cache miss
         if: steps.story-wheelhouse-cache.outputs.cache-hit != 'true'
@@ -72,7 +72,7 @@ jobs:
           python -m pip install --disable-pip-version-check --no-index --find-links wheelhouse -r requirements-story-engine-portable.txt
 
       - name: Upload portable story runtime wheelhouse
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-story-runtime-wheelhouse-${{ github.run_id }}
           path: wheelhouse/
@@ -139,7 +139,7 @@ jobs:
       lanes: ${{ steps.select.outputs.lanes }}
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Select planned rotation lanes
         id: select
         shell: bash
@@ -176,31 +176,31 @@ jobs:
       matrix: ${{ fromJSON(needs.select-planned-lanes.outputs.matrix) }}
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
           cache: pip
           cache-dependency-path: |
             requirements-caption-only.txt
             requirements-story-engine-portable.txt
 
       - name: Restore warmed Qwen model cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/huggingface/hub
           key: astra-qwen3-4b-q4km-bc640142c66e1fdd
 
       - name: Restore warmed Kokoro voice cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/astra-voice
           key: astra-kokoro-onnx-v1-model-files-v1.1
 
       - name: Download verified portable story runtime wheelhouse
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: astra-story-runtime-wheelhouse-${{ github.run_id }}
           path: wheelhouse
@@ -277,7 +277,7 @@ jobs:
       - name: Check out pinned Cinetic Studio for optional canary
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.run_cinetic_review }}
         continue-on-error: true
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: Leonxlnx/cinetic
           ref: 07e41b240ad41e3831732b2257e491882b6c4ef3
@@ -360,7 +360,7 @@ jobs:
 
       - name: Upload this lane's review package
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-short-${{ matrix.lane }}-${{ github.run_id }}
           path: output/${{ matrix.lane }}/
@@ -382,10 +382,10 @@ jobs:
       contents: write
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Download all available lane review packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         continue-on-error: true
         with:
           pattern: astra-short-*-${{ github.run_id }}
@@ -401,7 +401,7 @@ jobs:
           if command -v ffmpeg >/dev/null 2>&1; then
             ffmpeg -version | head -n 1
           else
-            timeout 180s python -m pip install --disable-pip-version-check --no-cache-dir --retries 1 --timeout 30 imageio-ffmpeg==0.6.0
+            timeout 180s python -m pip install --disable-pip-version-check --no-cache-dir --retries 1 --timeout 30 imageio-ffmpeg==0.8.2
             FFMPEG_PATH="$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')"
             mkdir -p "$RUNNER_TEMP/astra-ffmpeg-bin"
             ln -sf "$FFMPEG_PATH" "$RUNNER_TEMP/astra-ffmpeg-bin/ffmpeg"
@@ -584,7 +584,7 @@ jobs:
 
       - name: Upload batch report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-batch-report-${{ github.run_id }}
           path: batch-output/batch-report.json

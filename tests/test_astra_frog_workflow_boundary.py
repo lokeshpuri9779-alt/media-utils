@@ -52,8 +52,8 @@ class FrogReviewBoundaryTest(unittest.TestCase):
 
     def test_extra_action_rejected(self):
         bad = self.review.replace(
-            "      - uses: actions/checkout@v4",
-            "      - uses: actions/checkout@v4\n      - uses: example/publish@v1",
+            "      - uses: actions/checkout@v7",
+            "      - uses: actions/checkout@v7\n      - uses: example/publish@v1",
             1)
         self.assertIn("unapproved", " ".join(self.check(review=bad)))
 

@@ -43,13 +43,17 @@ jobs:
       YOUTUBE_COMMUNITY_CLIENT_SECRET: ${{ secrets.YOUTUBE_COMMUNITY_CLIENT_SECRET }}
       YOUTUBE_COMMUNITY_REFRESH_TOKEN: ${{ secrets.YOUTUBE_COMMUNITY_REFRESH_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
 
       - name: Restore durable publisher journal
         shell: bash
@@ -63,7 +67,7 @@ jobs:
           git checkout origin/astra-state -- astra_story_history.json 2>/dev/null || true
 
       - name: Install minimal YouTube status-check dependency
-        run: python -m pip install --disable-pip-version-check 'httpx==0.28.1'
+        run: python -m pip install --disable-pip-version-check 'httpx==0.29.0'
 
       - name: Reconcile only existing pending uploads
         env:
@@ -109,7 +113,7 @@ jobs:
 
       - name: Archive reconciliation report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-pending-status-report
           path: runtime-health/astra-reconcile-report.json

@@ -63,12 +63,16 @@ jobs:
           else
             exit 1
           fi
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: experiment/openvino-int8-model-candidate
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Verify experimental branch and INT8 model before dependency install
         env:
           ACTUAL_REF: experiment/openvino-int8-model-candidate
@@ -105,7 +109,7 @@ jobs:
           PY
       - name: Install CPU-only benchmark dependencies
         run: |
-          python -m pip install --disable-pip-version-check 'Pillow>=10,<12' 'transformers>=4.40,<5' 'optimum[openvino]' diffusers
+          python -m pip install --disable-pip-version-check 'Pillow>=10,<13' 'transformers>=4.40,<5' 'optimum[openvino]' diffusers
       - name: Log runner limits
         run: |
           nproc
@@ -116,7 +120,7 @@ jobs:
           python -m tools.experimental_openvino_benchmark --profile "${{ github.event_name == 'push' && 'preconverted' || inputs.model_profile }}" --steps "${{ github.event_name == 'push' && '16' || inputs.inference_steps }}" --prompt-profile "${{ github.event_name == 'push' && 'geometry_explicit' || inputs.prompt_profile }}"
       - name: Retain review-only benchmark evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-openvino-cpu-${{ github.run_id }}
           path: artifacts/experimental-openvino/

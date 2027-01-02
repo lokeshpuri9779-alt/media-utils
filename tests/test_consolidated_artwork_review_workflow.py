@@ -18,7 +18,7 @@ class ConsolidatedArtworkReviewWorkflowTests(unittest.TestCase):
         self.assertIn("out/consolidated-artwork-review-packet.json", workflow)
         self.assertIn("astra_v2/artwork_remediation_queue.py", workflow)
         self.assertIn("out/artwork-remediation-queue.json", workflow)
-        self.assertIn("actions/upload-artifact@v4", workflow)
+        self.assertIn("actions/upload-artifact@v7", workflow)
         self.assertIn("Create audit manifest and checksums", workflow)
         self.assertIn("artwork-review-audit-manifest.json", workflow)
         self.assertIn("\"sha256\"", workflow)

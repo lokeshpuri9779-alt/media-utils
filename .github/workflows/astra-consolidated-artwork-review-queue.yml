@@ -22,7 +22,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -37,63 +37,63 @@ jobs:
           test "$(jq -r '.status' <<< "$RUN_JSON")" = "completed"
           test "$(jq -r '.conclusion' <<< "$RUN_JSON")" = "success"
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-0
           path: reports
           run-id: ${{ inputs.source_preload_run_id }}
           github-token: ${{ github.token }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-1
           path: reports
           run-id: ${{ inputs.source_preload_run_id }}
           github-token: ${{ github.token }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-2
           path: reports
           run-id: ${{ inputs.source_preload_run_id }}
           github-token: ${{ github.token }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-3
           path: reports
           run-id: ${{ inputs.source_preload_run_id }}
           github-token: ${{ github.token }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-4
           path: reports
           run-id: ${{ inputs.source_preload_run_id }}
           github-token: ${{ github.token }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-5
           path: reports
           run-id: ${{ inputs.source_preload_run_id }}
           github-token: ${{ github.token }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-6
           path: reports
           run-id: ${{ inputs.source_preload_run_id }}
           github-token: ${{ github.token }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-7
           path: reports
           run-id: ${{ inputs.source_preload_run_id }}
           github-token: ${{ github.token }}
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: astra-artwork-gaps-${{ inputs.source_preload_run_id }}-8
           path: reports
@@ -164,7 +164,7 @@ jobs:
           )
           PY
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: astra-consolidated-artwork-review-${{ inputs.source_preload_run_id }}
           path: |

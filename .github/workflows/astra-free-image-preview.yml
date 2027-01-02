@@ -28,12 +28,16 @@ jobs:
       ASTRA_OMNI_IMAGE_ALLOW_PAID: '0'
       ASTRA_IMAGE_PROMPT: ${{ inputs.prompt }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install image validator
-        run: python -m pip install --disable-pip-version-check 'Pillow>=10,<12'
+        run: python -m pip install --disable-pip-version-check 'Pillow>=10,<13'
       - name: Test image provider adapter without network access
         run: |
           python -m unittest discover -s tests -p 'test_omniroute_image_assets.py' -v
@@ -68,7 +72,7 @@ jobs:
           print("ASTRA_IMAGE_REVIEW_REQUIRED=1")
           PY
       - name: Archive unapproved preview
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-ai-image-preview-${{ github.run_id }}
           path: runtime-artifacts/image-preview/

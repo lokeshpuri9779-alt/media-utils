@@ -21,12 +21,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Download review-only lane artifacts from the exact source run
         env:
           GH_TOKEN: ${{ github.token }}
@@ -53,7 +57,7 @@ jobs:
             --output review-intake/review-intake.json
           cat review-intake/review-intake.json >> "$GITHUB_STEP_SUMMARY"
       - name: Preserve review-only intake artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-review-intake-${{ github.event.workflow_run.id }}
           path: review-intake/review-intake.json

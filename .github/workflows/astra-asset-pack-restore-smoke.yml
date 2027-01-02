@@ -13,16 +13,20 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - run: python -m pip install Pillow
       - name: Restore validated asset ZIP from successful build
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: astra-original-visual-pack
-          run-id: 45008240518
+          run-id: 47895591221
           github-token: ${{ github.token }}
           path: runtime-artifacts/download
       - name: Exercise production asset restoration command
@@ -65,7 +69,7 @@ jobs:
           print('ASTRA_RESTORED_ASSET_PACK=3200 validated; shorts+long smoke previews created')
           PY
       - name: Upload preview images
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-asset-pack-smoke-previews
           path: |
@@ -105,7 +109,7 @@ jobs:
             ffprobe -v error -select_streams v:0 -show_entries stream=width,height,nb_frames -of default=noprint_wrappers=1 "runtime-artifacts/${fmt}-asset-proof.mp4"
           done
       - name: Upload restored asset video proofs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-restored-pack-video-proofs
           path: |

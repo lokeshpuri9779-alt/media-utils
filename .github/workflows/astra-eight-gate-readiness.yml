@@ -23,22 +23,26 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Restore pinned Qwen model cache without downloading
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         id: qwen-cache
         with:
           path: ~/.cache/huggingface/hub
           key: astra-qwen3-4b-q4km-bc640142c66e1fdd
       - name: Restore portable local inference runtime wheelhouse
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         id: runtime-cache
         with:
           path: wheelhouse/
-          key: astra-story-runtime-wheelhouse-v3-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
+          key: astra-story-runtime-wheelhouse-v4-py312-ubuntu24-avx2-${{ hashFiles('requirements-story-engine-portable.txt') }}
       - name: Build Ubuntu 24 compatible local inference wheelhouse on cache miss
         if: steps.runtime-cache.outputs.cache-hit != 'true'
         env:
@@ -90,7 +94,7 @@ jobs:
       - name: Generate eight-gate readiness report
         run: python -m astra_v2.production_readiness
       - name: Archive readiness report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-eight-gate-readiness
           path: runtime-health/production_readiness.json

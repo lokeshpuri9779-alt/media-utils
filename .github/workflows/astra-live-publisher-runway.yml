@@ -32,19 +32,23 @@ jobs:
       ASTRA_GEMINI_ENABLED: '0'
       ASTRA_OPENAI_ENABLED: '0'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Run read-only negative controls
         run: python -m unittest tests.test_astra_live_publisher_runway tests.test_astra_publisher_actions_probe -v
       - name: Install bounded free CPU renderer preflight dependencies
         run: |
           python -m pip install --disable-pip-version-check \
-            'httpx==0.28.1' 'Pillow==11.3.0' \
-            'imageio-ffmpeg==0.6.0' 'numpy==2.2.6'
+            'httpx==0.29.0' 'Pillow==12.3.0' \
+            'imageio-ffmpeg==0.8.2' 'numpy==2.4.6'
       - name: Restore protected publisher journals and signed editorial pair
         run: |
           set -euo pipefail
@@ -70,7 +74,7 @@ jobs:
           python -m tools.astra_publisher_actions_probe             --output runtime-health/astra-publisher-actions.json
       - name: Archive safe summary only
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-live-runway-readonly-${{ github.run_id }}
           path: |

@@ -21,12 +21,16 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install image audit dependency
-        run: python -m pip install --disable-pip-version-check "Pillow>=10,<12"
+        run: python -m pip install --disable-pip-version-check "Pillow>=10,<13"
       - name: Test audit safeguards
         run: python -m unittest discover -s tests -p 'test_audit_astra_visual_pack.py' -v
       - name: Download archived original visual pack
@@ -35,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p /tmp/astra-artifact /tmp/astra-pack
-          gh run download 45008240518 --repo "${GITHUB_REPOSITORY}" \
+          gh run download 47895591221 --repo "${GITHUB_REPOSITORY}" \
             --name astra-original-visual-pack --dir /tmp/astra-artifact
           test -s /tmp/astra-artifact/astra-visual-pack.zip
           unzip -q /tmp/astra-artifact/astra-visual-pack.zip -d /tmp/astra-pack
@@ -47,7 +51,7 @@ jobs:
             --output /tmp/astra-real-pack-review \
             --per-scene 4
       - name: Upload review-only audit packet
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-real-visual-pack-review
           path: /tmp/astra-real-pack-review/

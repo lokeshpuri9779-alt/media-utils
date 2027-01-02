@@ -24,7 +24,7 @@ jobs:
           cache: pip
 
       - name: Cache voice and media assets
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.cache/astra-voice
@@ -42,7 +42,7 @@ jobs:
 
       - name: Upload candidate review
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-candidate-review-${{ github.run_id }}
           path: candidate-review/

@@ -30,10 +30,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Verify free GitHub production contract
         run: python -m unittest discover -s tests -p 'test_astra_github_readiness.py' -v
       - name: Verify publisher artwork review-only handoff
@@ -41,8 +45,8 @@ jobs:
       - name: Install real publisher early-test dependencies
         run: |
           python -m pip install --disable-pip-version-check \
-            'httpx==0.28.1' 'Pillow==11.3.0' \
-            'numpy==2.2.6' 'imageio-ffmpeg==0.6.0'
+            'httpx==0.29.0' 'Pillow==12.3.0' \
+            'numpy==2.4.6' 'imageio-ffmpeg==0.8.2'
       - name: Reproduce real unified-renderer inventory test
         env:
           ASTRA_UNIFIED_STORY_ENGINE: '1'
@@ -57,7 +61,7 @@ jobs:
           python -m tools.astra_story_eligibility_report
       - name: Preserve renderer artwork-gap evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-renderer-artwork-gaps
           path: runtime-health/renderer-artwork-gaps.json

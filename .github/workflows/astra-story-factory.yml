@@ -20,20 +20,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: astra-state
           path: state
           persist-credentials: true
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: code
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install image preproduction dependency
-        run: python -m pip install 'Pillow>=10,<12'
+        run: python -m pip install 'Pillow>=10,<13'
       - name: Verify generation and publishing safety
         working-directory: code
         run: |
@@ -264,7 +268,7 @@ jobs:
             --output ../state/story_factory_asset_readiness.json
       - name: Archive per-run diagnostics even if state push conflicts
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-story-factory-diagnostics-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -291,7 +295,7 @@ jobs:
           fi
       - name: Recover generated scene assets if state push conflicts
         if: always() && steps.scene_asset_delta.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-story-factory-scene-assets-${{ github.run_id }}-${{ github.run_attempt }}
           path: |

@@ -31,10 +31,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Compile proposal modules
         run: python -m py_compile astra_v2/caption_history_pr_proposal.py astra_v2/caption_history_pr_artifact.py astra_v2/branch_protection_policy.py
       - name: Test append-only PR proposal contract

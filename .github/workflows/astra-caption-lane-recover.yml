@@ -31,7 +31,7 @@ jobs:
       ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
     steps:
       - name: Check out ASTRA
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -77,7 +77,7 @@ jobs:
           PY
 
       - name: Download retained upload evidence
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: ${{ inputs.artifact_name }}
           run-id: ${{ inputs.source_run_id }}
@@ -90,7 +90,7 @@ jobs:
           set -euo pipefail
           test -n "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" || { echo "::error::Missing trusted platform public key"; exit 1; }
           printf '%s\n' "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" > "$RUNNER_TEMP/platform.pub"
-          python -m pip install --disable-pip-version-check 'cryptography==46.0.1'
+          python -m pip install --disable-pip-version-check 'cryptography==51.0.1'
           python -m astra_v2.caption_lane_recovery \
             --attempt recovery-evidence/caption-lane-upload-attempt.json \
             --result recovery-evidence/caption-lane-upload-result.json \
@@ -161,7 +161,7 @@ jobs:
 
       - name: Preserve recovery evidence and result
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-recovery-${{ github.run_id }}
           path: |

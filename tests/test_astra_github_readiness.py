@@ -41,8 +41,8 @@ class GithubReadinessTests(unittest.TestCase):
         self.assertLess(tests, preflight)
         self.assertIn("ASTRA_EARLY_IMPORTS=ready", publisher)
         requirements = read(REQUIREMENTS)
-        for pinned in ("httpx==0.28.1", "Pillow==11.3.0",
-                       "numpy==2.2.6", "imageio-ffmpeg==0.6.0"):
+        for pinned in ("httpx==0.29.0", "Pillow==12.3.0",
+                       "numpy==2.4.6", "imageio-ffmpeg==0.8.2"):
             self.assertIn(pinned, requirements)
             self.assertIn(pinned, publisher)
 
@@ -126,7 +126,7 @@ class GithubReadinessTests(unittest.TestCase):
                 self.assertLess(minimal, download)
                 self.assertLess(download, restore)
                 self.assertLess(restore, full)
-                self.assertIn("Pillow==11.3.0", source)
+                self.assertIn("Pillow==12.3.0", source)
                 self.assertIn("ASTRA_ASSET_VALIDATION_IMPORT=ready", source)
 
     def test_publisher_keeps_independent_signed_video_review_optional(self):
@@ -139,7 +139,7 @@ class GithubReadinessTests(unittest.TestCase):
     def test_preload_media_probe_uses_pinned_pyav_without_system_apt(self):
         preload = read(PRELOAD)
         requirements = read(REQUIREMENTS)
-        self.assertIn("av==18.1.0", requirements)
+        self.assertIn("av==18.1.1", requirements)
         self.assertIn("ASTRA_PYAV_REAL_MP4_DECODE_SMOKE=passed", preload)
         self.assertIn("import av", preload)
         self.assertIn("media.decode(video=0)", preload)

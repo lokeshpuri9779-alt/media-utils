@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Check independent narrative and continuity contract
         run: |
           python3 -m tools.experimental_story_diversity
@@ -230,7 +230,7 @@ jobs:
           PY
       - name: Preserve optional transition dip cut (not publication evidence)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-frog-transition-dip-review
           path: artifacts/experimental-frog-transition-dissolve/
@@ -238,7 +238,7 @@ jobs:
           if-no-files-found: warn
       - name: Preserve optional extended payoff cut (not publication evidence)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-frog-payoff-hold-review
           path: artifacts/experimental-frog-payoff-hold/
@@ -246,14 +246,14 @@ jobs:
           if-no-files-found: warn
       - name: Preserve frog video and frames for review
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-frog-story-review
           path: artifacts/experimental-frog-render/
           retention-days: 7
           if-no-files-found: warn
       - name: Preserve story plan for manual review
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-distinct-story-plan
           path: artifacts/experimental-story-diversity/

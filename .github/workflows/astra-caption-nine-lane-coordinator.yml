@@ -32,7 +32,7 @@ jobs:
       ASTRA_CAPTION_PLATFORM_PUBLIC_KEY: ${{ secrets.ASTRA_CAPTION_PLATFORM_PUBLIC_KEY }}
       ASTRA_EXPECTED_CHANNEL_ID: UCc9fHSuRnqq_C2C0DpLyRRg
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: main
 
@@ -125,7 +125,7 @@ jobs:
           printf '%s\n' "$ASTRA_CAPTION_QA_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/qa.pub"
           printf '%s\n' "$ASTRA_CAPTION_PRODUCTION_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/production.pub"
           printf '%s\n' "$ASTRA_CAPTION_PLATFORM_PUBLIC_KEY" > "$RUNNER_TEMP/astra-caption-keys/platform.pub"
-          python -m pip install --disable-pip-version-check 'httpx==0.28.1' 'cryptography==46.0.1'
+          python -m pip install --disable-pip-version-check 'httpx==0.29.0' 'cryptography==51.0.1'
           python - <<'PY'
           import json, os, shutil, subprocess
           from pathlib import Path
@@ -217,7 +217,7 @@ jobs:
 
       - name: Preserve review-only journal proposal artifact
         if: always() && hashFiles('journal-proposal/journal-pr-proposal.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-journal-pr-proposal-${{ github.run_id }}
           path: journal-proposal/journal-pr-proposal.json
@@ -246,7 +246,7 @@ jobs:
 
       - name: Preserve immutable serial journal artifact
         if: always() && hashFiles('serial-journal/serial-journal.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-serial-journal-${{ github.run_id }}
           path: serial-journal/serial-journal.json
@@ -255,7 +255,7 @@ jobs:
 
       - name: Preserve verification evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-caption-nine-lane-dry-run-${{ github.run_id }}
           path: |

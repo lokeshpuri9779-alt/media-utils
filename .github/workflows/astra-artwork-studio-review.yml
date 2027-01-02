@@ -35,8 +35,8 @@ jobs:
       ASTRA_OPENAI_ENABLED: '0'
       ASTRA_OPENAI_ALLOW_PAID_API: '0'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
           cache: pip
@@ -45,7 +45,7 @@ jobs:
           # This review exercises Studio rendering, Kokoro narration and artwork proofs.
           # Avoid installing unrelated VCS-only transcription/scene-detection packages.
           grep -vE '^[[:space:]]*(scenedetect-core|faster-whisper)[[:space:]]*@' requirements.txt > /tmp/astra-studio-review-requirements.txt
-          python -m pip install --disable-pip-version-check --prefer-binary -r /tmp/astra-studio-review-requirements.txt 'cryptography==46.0.1'
+          python -m pip install --disable-pip-version-check --prefer-binary -r /tmp/astra-studio-review-requirements.txt 'cryptography==51.0.1'
           if ! command -v ffmpeg >/dev/null; then
             sudo apt-get update -qq
             sudo apt-get install -y ffmpeg
@@ -106,7 +106,7 @@ jobs:
               raise SystemExit('Narration audio too quiet or silent')
           print('ASTRA_NARRATION_RMS_DB=',max(float(x) for x in matches))
           PY
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: astra-studio-narrated-review
           path: |

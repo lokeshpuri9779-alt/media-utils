@@ -38,10 +38,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - run: pip install --disable-pip-version-check -r requirements.txt
       - name: Validate curated story supply
         run: |
@@ -94,7 +98,7 @@ jobs:
           python -m tools.verify_broken_bridge_mp4 duo-preview/duo-short.mp4 --output duo-preview/broken-bridge-pixel-evidence.json
       - name: Render all 80 authored story beats as storyboard contact sheet
         run: python -m tools.editorial_oct2026_preview
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: astra-duo-voiced-preview

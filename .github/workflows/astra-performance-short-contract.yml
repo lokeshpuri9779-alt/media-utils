@@ -41,14 +41,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install CPU-only Studio planning dependencies
         run: |
           python -m pip install --disable-pip-version-check \
-            'httpx==0.28.1' 'Pillow==11.3.0' 'imageio-ffmpeg==0.6.0' 'numpy==2.2.6' 'cryptography==45.0.7'
+            'httpx==0.29.0' 'Pillow==12.3.0' 'imageio-ffmpeg==0.8.2' 'numpy==2.4.6' 'cryptography==45.0.7'
       - name: Validate multi-format content contract and legacy compatibility
         run: |
           python -m unittest discover -s tests -p "test_performance_short_*.py" -v

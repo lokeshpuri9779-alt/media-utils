@@ -82,10 +82,14 @@ jobs:
       ASTRA_OPENAI_ENABLED: '0'
       ASTRA_OPENAI_ALLOW_PAID_API: '0'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: '3.11'
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements*.txt
+            integrations/requirements*.txt
       - name: Install pinned Studio and local video verifier
         run: |
           python -m pip install -r requirements.txt
@@ -106,7 +110,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_human_cinematic_staging.py' -v
           python -m unittest discover -s tests -p 'test_omniroute_local.py' -v
       - name: Restore verified original background pack
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: astra-original-visual-pack
           run-id: 47895591221
@@ -115,7 +119,7 @@ jobs:
       - name: Validate 3200 background files before rendering
         run: python -m tools.astra_restore_visual_pack runtime-artifacts/download/astra-visual-pack.zip runtime-artifacts/verified-pack --expected 3200 --approve-original-backgrounds
       - name: Download pinned user-approved episode artwork
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: astra-cinematic-background-review-pack
           run-id: 47895591221
@@ -238,7 +242,7 @@ jobs:
           PY
       - name: Upload nonpublishing evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: astra-season-one-episode-two-visual-review
           path: runtime-artifacts/episode-two/
