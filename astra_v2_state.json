@@ -2,9 +2,9 @@
   "version": 2,
   "day": "2027-01-02",
   "created_at": "2026-10-12T18:44:27.511371+00:00",
-  "attempts": 14,
+  "attempts": 15,
   "confirmed_today": 14,
-  "last_attempt_at": "2027-01-02T12:54:14.729659+00:00",
+  "last_attempt_at": "2027-01-02T14:19:55.219072+00:00",
   "blocked_until": "",
   "quota_reason": "",
   "published": {
@@ -19784,7 +19784,73 @@
       "genre": "fiction"
     }
   },
-  "pending": {},
+  "pending": {
+    "QGePkHFSNr8": {
+      "content_id": "rayvan-forge-4169c5c1f80bfe00",
+      "title": "The Squirrel and the Sprouting Cards",
+      "day": "2027-01-02",
+      "attempt_id": "d389c3f8c5b84771bce6beb4f26eced9",
+      "uploaded_at": "2027-01-02T14:19:56.794205+00:00",
+      "expires_at": "2027-01-05T14:19:56.794208+00:00",
+      "genre": "fiction",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "93752a24998b2fcd4dd59153e9e48334f0733d1c50446e4678010c016c4fe29b",
+      "story_beats": [
+        {
+          "headline": "CATALOGUE CARDS SPROUTED",
+          "speech": "Library catalogue cards sprouted green shoots overnight, and Tansy the squirrel found leaves poking from every drawer. Sunlight turned the new leaves translucent green.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Library catalogue cards sprouted green shoots overnight, and Tansy the squirrel found leaves poking from every drawer. Sunlight turned the new leaves translucent green.",
+          "visual_intent": "Library catalogue cards sprouted green shoots overnight, and Tansy the squirrel found leaves poking from every drawer. Sunlight turned the new leaves translucent green.",
+          "label": "CARDS GROWING",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "squirrel": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "TITLES TURNED TO VINES",
+          "speech": "Vines curled around the shelves, hiding book titles and tickling readers who reached for the morning story collection. Readers ducked beneath the curling green vines.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Vines curled around the shelves, hiding book titles and tickling readers who reached for the morning story collection. Readers ducked beneath the curling green vines.",
+          "visual_intent": "Vines curled around the shelves, hiding book titles and tickling readers who reached for the morning story collection. Readers ducked beneath the curling green vines.",
+          "label": "VINES EVERYWHERE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SEEDS IN THE PAPER",
+          "speech": "Tansy examined a card and found seeds pressed into its handmade paper, awakened by the library's new watering can. Tiny roots threaded through the damp fibres.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Tansy examined a card and found seeds pressed into its handmade paper, awakened by the library's new watering can. Tiny roots threaded through the damp fibres.",
+          "visual_intent": "Tansy examined a card and found seeds pressed into its handmade paper, awakened by the library's new watering can. Tiny roots threaded through the damp fibres.",
+          "label": "SEEDS IN PAPER",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A WINDOW GARDEN",
+          "speech": "She transplanted the shoots into window boxes, recopied the cards, and the library gained its own reading garden. Story time smelled of leaves and paper.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: She transplanted the shoots into window boxes, recopied the cards, and the library gained its own reading garden. Story time smelled of leaves and paper.",
+          "visual_intent": "She transplanted the shoots into window boxes, recopied the cards, and the library gained its own reading garden. Story time smelled of leaves and paper.",
+          "label": "READING GARDEN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1"
+    }
+  },
   "reserved": {
     "rayvan-gemini-ed365c573c8c2d479669": {
       "at": "2026-10-22T23:52:30.401944+00:00",
@@ -39906,6 +39972,72 @@
       "result": "accepted",
       "outcome_at": "2027-01-02T12:54:16.700529+00:00",
       "video_id": "c8eTCQSY7Ok"
+    },
+    "rayvan-forge-4169c5c1f80bfe00": {
+      "title": "The Squirrel and the Sprouting Cards",
+      "format": "short",
+      "plot_key": "",
+      "plot_fingerprint": "93752a24998b2fcd4dd59153e9e48334f0733d1c50446e4678010c016c4fe29b",
+      "story_beats": [
+        {
+          "headline": "CATALOGUE CARDS SPROUTED",
+          "speech": "Library catalogue cards sprouted green shoots overnight, and Tansy the squirrel found leaves poking from every drawer. Sunlight turned the new leaves translucent green.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Library catalogue cards sprouted green shoots overnight, and Tansy the squirrel found leaves poking from every drawer. Sunlight turned the new leaves translucent green.",
+          "visual_intent": "Library catalogue cards sprouted green shoots overnight, and Tansy the squirrel found leaves poking from every drawer. Sunlight turned the new leaves translucent green.",
+          "label": "CARDS GROWING",
+          "story_beat": "reveal",
+          "story_actor_actions": {
+            "squirrel": "look"
+          },
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "TITLES TURNED TO VINES",
+          "speech": "Vines curled around the shelves, hiding book titles and tickling readers who reached for the morning story collection. Readers ducked beneath the curling green vines.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Vines curled around the shelves, hiding book titles and tickling readers who reached for the morning story collection. Readers ducked beneath the curling green vines.",
+          "visual_intent": "Vines curled around the shelves, hiding book titles and tickling readers who reached for the morning story collection. Readers ducked beneath the curling green vines.",
+          "label": "VINES EVERYWHERE",
+          "story_beat": "build",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "SEEDS IN THE PAPER",
+          "speech": "Tansy examined a card and found seeds pressed into its handmade paper, awakened by the library's new watering can. Tiny roots threaded through the damp fibres.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: Tansy examined a card and found seeds pressed into its handmade paper, awakened by the library's new watering can. Tiny roots threaded through the damp fibres.",
+          "visual_intent": "Tansy examined a card and found seeds pressed into its handmade paper, awakened by the library's new watering can. Tiny roots threaded through the damp fibres.",
+          "label": "SEEDS IN PAPER",
+          "story_beat": "twist",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        },
+        {
+          "headline": "A WINDOW GARDEN",
+          "speech": "She transplanted the shoots into window boxes, recopied the cards, and the library gained its own reading garden. Story time smelled of leaves and paper.",
+          "visual": "squirrel",
+          "visual_prompt": "squirrel: She transplanted the shoots into window boxes, recopied the cards, and the library gained its own reading garden. Story time smelled of leaves and paper.",
+          "visual_intent": "She transplanted the shoots into window boxes, recopied the cards, and the library gained its own reading garden. Story time smelled of leaves and paper.",
+          "label": "READING GARDEN",
+          "story_beat": "payoff",
+          "story_actor_actions": {},
+          "sub": "AN ORIGINAL RAYVAN STORY",
+          "duration": 2.1
+        }
+      ],
+      "renderer": "studio-7.3.1",
+      "at": "2027-01-02T14:19:55.218957+00:00",
+      "reserved_at": "2027-01-02T14:19:55.218957+00:00",
+      "expires_at": "2027-01-02T20:19:55.218957+00:00",
+      "attempt_id": "d389c3f8c5b84771bce6beb4f26eced9",
+      "result": "accepted",
+      "outcome_at": "2027-01-02T14:19:56.794063+00:00",
+      "video_id": "QGePkHFSNr8"
     }
   },
   "needs_review": {},
@@ -40108,15 +40240,24 @@
       "outcome": "accepted",
       "video_id": "c8eTCQSY7Ok",
       "updated_at": "2027-01-02T12:54:16.700529+00:00"
+    },
+    {
+      "attempt_id": "d389c3f8c5b84771bce6beb4f26eced9",
+      "content_id": "rayvan-forge-4169c5c1f80bfe00",
+      "started_at": "2027-01-02T14:19:55.218957+00:00",
+      "expires_at": "2027-01-02T20:19:55.218957+00:00",
+      "outcome": "accepted",
+      "video_id": "QGePkHFSNr8",
+      "updated_at": "2027-01-02T14:19:56.794063+00:00"
     }
   ],
   "last_outcome": "processing",
   "last_error": "",
-  "last_preflight_at": "2027-01-02T12:52:18.463782+00:00",
+  "last_preflight_at": "2027-01-02T14:17:46.392245+00:00",
   "last_preflight_reason": "ready",
   "last_preflight_outcome": "ready",
   "last_publisher_job_diagnostic": {
-    "at": "2027-01-02T12:54:18.787645+00:00",
+    "at": "2027-01-02T14:19:58.521892+00:00",
     "early_tests": "success",
     "preflight_step": "success",
     "render_due": "true",
@@ -40135,7 +40276,7 @@
   },
   "last_feedback_attempt_at": "2027-01-02T12:53:05.341701+00:00",
   "last_character_memory_diagnostic": {
-    "at": "2027-01-02T12:54:18.787573+00:00",
+    "at": "2027-01-02T14:19:58.521812+00:00",
     "publication_outcome": "processing",
     "publication_reason": "",
     "character_memory": "not_approved_or_missing_identity",
@@ -40146,21 +40287,21 @@
     "continuity_snapshot_present": false
   },
   "last_story_history_diagnostic": {
-    "at": "2027-01-02T12:54:18.787633+00:00",
+    "at": "2027-01-02T14:19:58.521881+00:00",
     "history_file_present": true,
     "publication_outcome": "processing",
     "note": "Missing history is not evidence of an upload or a complete fingerprint archive"
   },
   "last_production_result": {
-    "at": "2027-01-02T12:53:05.029227+00:00",
+    "at": "2027-01-02T14:18:22.525540+00:00",
     "outcome": "processing",
     "reason": "",
-    "content_id": "rayvan-forge-267887885c80418e",
-    "video_url": "https://www.youtube.com/watch?v=c8eTCQSY7Ok",
+    "content_id": "rayvan-forge-4169c5c1f80bfe00",
+    "video_url": "https://www.youtube.com/watch?v=QGePkHFSNr8",
     "story_selection": {}
   },
   "last_workflow_result": {
-    "at": "2027-01-02T12:54:18.786444+00:00",
+    "at": "2027-01-02T14:19:58.520729+00:00",
     "preflight_due": "true",
     "preflight_step": "success",
     "publish_step": "success",
@@ -40172,33 +40313,33 @@
     "reconciled_previous_publication": false
   },
   "last_story_selection_diagnostics": {
-    "at": "2027-01-02T12:54:18.787276+00:00",
+    "at": "2027-01-02T14:19:58.521544+00:00",
     "collection_status": "collected",
     "publish_step": "success",
     "selection_source": "fresh_candidate_evaluation",
     "counters": {
       "ASTRA_STORY_SUPPLY": {
-        "eligible": 10,
+        "eligible": 9,
         "not_ready": 64,
         "publication_rejected": {
           "not_production_ready": 3
         },
         "seen": 94,
-        "total": 171
+        "total": 170
       },
       "ASTRA_STORY_HISTORY_FILTER": {
-        "before": 171,
+        "before": 170,
         "fingerprint": 0,
         "id": 39,
         "near_duplicate": 0,
         "plot_key": 0,
-        "remaining": 132,
+        "remaining": 131,
         "title": 0,
         "unplanned_original": 0
       },
       "ASTRA_STORY_SUPPLY_AFTER_HISTORY": {
-        "pool": 132,
-        "remaining": 10
+        "pool": 131,
+        "remaining": 9
       },
       "ASTRA_STORY_SELECTION": {
         "already_seen": 0,

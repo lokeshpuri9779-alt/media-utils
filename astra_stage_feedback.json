@@ -2,39 +2,6 @@
   "schema_version": 1,
   "events": [
     {
-      "at": "2026-11-01T22:38:52.013276+00:00",
-      "stage": "quality",
-      "element": "creative_director",
-      "outcome": "pass",
-      "evidence": {
-        "scores": {
-          "hook": 94.0,
-          "retention": 92.0,
-          "visual": 98.0,
-          "pacing": 100.0,
-          "audio": 99.49,
-          "captions": 100.0,
-          "novelty": 100.0,
-          "coherence": 92.0,
-          "technical": 100.0
-        }
-      },
-      "proposed_action": "",
-      "candidate_id": "rayvan-gemini-49290843971f4e313877"
-    },
-    {
-      "at": "2026-11-01T22:38:52.022493+00:00",
-      "stage": "render",
-      "element": "studio_render",
-      "outcome": "pass",
-      "evidence": {
-        "duration": 26.433,
-        "renderer": "studio-7.3.1"
-      },
-      "proposed_action": "",
-      "candidate_id": "rayvan-gemini-49290843971f4e313877"
-    },
-    {
       "at": "2026-11-01T23:02:44.656729+00:00",
       "stage": "quality",
       "element": "candidate_selection",
@@ -7546,6 +7513,39 @@
       },
       "proposed_action": "",
       "candidate_id": "rayvan-forge-267887885c80418e"
+    },
+    {
+      "at": "2027-01-02T14:19:55.109049+00:00",
+      "stage": "quality",
+      "element": "creative_director",
+      "outcome": "pass",
+      "evidence": {
+        "scores": {
+          "hook": 94.0,
+          "retention": 92.0,
+          "visual": 100.0,
+          "pacing": 100.0,
+          "audio": 95.67,
+          "captions": 96.6,
+          "novelty": 100.0,
+          "coherence": 92.0,
+          "technical": 100.0
+        }
+      },
+      "proposed_action": "",
+      "candidate_id": "rayvan-forge-4169c5c1f80bfe00"
+    },
+    {
+      "at": "2027-01-02T14:19:55.118111+00:00",
+      "stage": "render",
+      "element": "studio_render",
+      "outcome": "pass",
+      "evidence": {
+        "duration": 36.233,
+        "renderer": "studio-7.3.1"
+      },
+      "proposed_action": "",
+      "candidate_id": "rayvan-forge-4169c5c1f80bfe00"
     }
   ],
   "stage_counts": {
